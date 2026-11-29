@@ -27,6 +27,14 @@ import type {
   FichaResumoDto,
   FichaVisibilidadeAlteradaDto,
 } from '@contratados-rpg/shared/dtos/ficha';
+import type {
+  QuadroCategoriaEventoDto,
+  QuadroFioEventoDto,
+  QuadroItemEventoDto,
+  QuadroLugarEventoDto,
+  QuadroRemocaoEventoDto,
+  QuadroZonaEventoDto,
+} from '@contratados-rpg/shared/dtos/quadro';
 import type { RolagemExcluidaDto, RolagemResumoDto, RolagemRecortesAlteradosDto } from '@contratados-rpg/shared/dtos/rolagem';
 import type {
   PaginaCadernoEsquadraoAlteradaDto,
@@ -113,6 +121,19 @@ export class TempoRealService {
   private readonly fichaRecortesAlteradosSubject = new Subject<FichaCampanhaRecortesAlteradosDto>();
   private readonly fichaRemovidaDaCampanhaSubject = new Subject<FichaCampanhaRemovidaDto>();
   private readonly membroEntrouSubject = new Subject<CampanhaMembroEntradaDto>();
+  private readonly quadroLugarAlteradoSubject = new Subject<QuadroLugarEventoDto>();
+  private readonly quadroItemAlteradoSubject = new Subject<QuadroItemEventoDto>();
+  private readonly quadroFioAlteradoSubject = new Subject<QuadroFioEventoDto>();
+  private readonly quadroZonaAlteradaSubject = new Subject<QuadroZonaEventoDto>();
+  private readonly quadroCategoriaAlteradaSubject = new Subject<QuadroCategoriaEventoDto>();
+  private readonly quadroRemovidoSubject = new Subject<QuadroRemocaoEventoDto>();
+  /** Quadro de investigação (quadro-02): cada evento traz o objeto, menos a remoção (só ids). */
+  readonly quadroLugarAlterado$ = this.quadroLugarAlteradoSubject.asObservable();
+  readonly quadroItemAlterado$ = this.quadroItemAlteradoSubject.asObservable();
+  readonly quadroFioAlterado$ = this.quadroFioAlteradoSubject.asObservable();
+  readonly quadroZonaAlterada$ = this.quadroZonaAlteradaSubject.asObservable();
+  readonly quadroCategoriaAlterada$ = this.quadroCategoriaAlteradaSubject.asObservable();
+  readonly quadroRemovido$ = this.quadroRemovidoSubject.asObservable();
   private readonly campanhaAcessoAlteradoSubject = new Subject<CampanhaAcessoAlteradoDto>();
   private readonly acessoRevogadoSubject = new Subject<FichaAcessoRevogadoDto>();
   private readonly rolagemRecortesAlteradosSubject = new Subject<RolagemRecortesAlteradosDto>();
@@ -355,6 +376,25 @@ export class TempoRealService {
     );
     this.socket.on('documento:leitores', (retrato: DocumentoLeitoresDto) =>
       this.documentoLeitoresSubject.next(retrato),
+    );
+    // Quadro de investigação (quadro-02): o gateway já manda só o que quem está na sala pode ver.
+    this.socket.on('quadro:lugar-alterado', (evento: QuadroLugarEventoDto) =>
+      this.quadroLugarAlteradoSubject.next(evento),
+    );
+    this.socket.on('quadro:item-alterado', (evento: QuadroItemEventoDto) =>
+      this.quadroItemAlteradoSubject.next(evento),
+    );
+    this.socket.on('quadro:fio-alterado', (evento: QuadroFioEventoDto) =>
+      this.quadroFioAlteradoSubject.next(evento),
+    );
+    this.socket.on('quadro:zona-alterada', (evento: QuadroZonaEventoDto) =>
+      this.quadroZonaAlteradaSubject.next(evento),
+    );
+    this.socket.on('quadro:categoria-alterada', (evento: QuadroCategoriaEventoDto) =>
+      this.quadroCategoriaAlteradaSubject.next(evento),
+    );
+    this.socket.on('quadro:removido', (evento: QuadroRemocaoEventoDto) =>
+      this.quadroRemovidoSubject.next(evento),
     );
     this.socket.on(
       'encontro:iniciativa-pedido',

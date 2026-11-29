@@ -1,0 +1,60 @@
+@if (forma() !== "nota" && categoria(); as cat) {
+    <span class="quadro-papel__faixa" [style.background-color]="'var(--quadro-papel-' + cat.cor + ')'"></span>
+}
+
+<div class="quadro-papel__selos">
+    @if (seloPrivado(); as selo) {
+        <span class="quadro-papel__selo quadro-papel__selo--privado">
+            <app-icone nome="olho-fechado" />
+            {{ selo }}
+        </span>
+    }
+    @if (dosJogadores()) {
+        <span class="quadro-papel__selo quadro-papel__selo--origem">Dos jogadores</span>
+    }
+    @if (nova()) {
+        <span class="quadro-papel__selo quadro-papel__selo--nova">Nova</span>
+    }
+</div>
+
+@switch (forma()) {
+    @case ("foto") {
+        @if (lugar().documento?.imagemUrl; as url) {
+            <img class="quadro-papel__imagem" [src]="url" alt="" draggable="false" />
+        } @else {
+            <span class="quadro-papel__imagem quadro-papel__imagem--vazia">
+                <app-icone nome="imagem" />
+            </span>
+        }
+        <span class="quadro-papel__titulo quadro-papel__titulo--legenda">{{ titulo() }}</span>
+    }
+    @case ("documento") {
+        <span class="quadro-papel__tipo">Documento · Biblioteca</span>
+        <span class="quadro-papel__titulo">{{ titulo() }}</span>
+        @if (corpo()) {
+            <div class="quadro-papel__texto" [innerHTML]="corpo()"></div>
+        }
+    }
+    @case ("pagina") {
+        <span class="quadro-papel__tipo">
+            Página@if (categoria(); as cat) { · {{ cat.nome }} }
+        </span>
+        <span class="quadro-papel__titulo">{{ titulo() }}</span>
+        @if (corpo()) {
+            <div class="quadro-papel__texto" [innerHTML]="corpo()"></div>
+        }
+    }
+    @default {
+        @if (categoria(); as cat) {
+            <span class="quadro-papel__categoria">{{ cat.nome }}</span>
+        }
+        <span class="quadro-papel__titulo">{{ titulo() }}</span>
+        @if (corpo()) {
+            <div class="quadro-papel__texto" [innerHTML]="corpo()"></div>
+        }
+    }
+}
+
+@if (autor(); as nome) {
+    <span class="quadro-papel__autor">por {{ nome }}</span>
+}

@@ -6,6 +6,7 @@ import { mestreCampanhaGuard } from './core/guards/mestre-campanha.guard';
 import { espectadorCampanhaResolver } from './core/guards/espectador-campanha.guard';
 import { previaJogadorCampanhaResolver } from './core/guards/previa-jogador-campanha.guard';
 import { redirecionarEncontroParaCena } from './modules/cena/redirecionar-encontro-para-cena';
+import { rascunhoDocumentoPainelGuard } from './modules/documento/rascunho-documento.guard';
 
 export const routes: Routes = [
   {
@@ -119,6 +120,16 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./modules/documento/documento.routes').then((modulo) => modulo.documentoRoutes),
   },
+  // Quadro de investigação do mestre e do jogador (quadro-02). Mesma convenção de precedência; o
+  // papel é resolvido na tela e o recorte é do backend. A guarda cobre uma edição não salva na
+  // Biblioteca flutuante da tela.
+  {
+    path: 'campanhas/:campanhaId/quadro',
+    canActivate: [autenticacaoGuard],
+    canDeactivate: [rascunhoDocumentoPainelGuard],
+    loadComponent: () =>
+      import('./modules/quadro/paginas/quadro/quadro.page').then((pagina) => pagina.QuadroPagina),
+  },
   // Endereços da antiga tela "Iniciativa" (links salvos, abas abertas): a mesa vai para o hub, e o
   // combate do histórico para a cena dona do encontro (resolvida no backend).
   {
@@ -165,6 +176,16 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./modules/documento/paginas/biblioteca-espectador/biblioteca-espectador.page').then(
         (pagina) => pagina.BibliotecaEspectador,
+      ),
+  },
+  // Quadro do espectador (quadro-02): só o dos jogadores, em leitura.
+  {
+    path: 'campanhas/:id/espectador/quadro',
+    canActivate: [autenticacaoGuard],
+    resolve: { painelEspectador: espectadorCampanhaResolver },
+    loadComponent: () =>
+      import('./modules/quadro/paginas/quadro-espectador/quadro-espectador.page').then(
+        (pagina) => pagina.QuadroEspectador,
       ),
   },
   // Prévia de jogador (m8-04) — só o mestre da campanha, para um `usuarioAlvoId` `JOGADOR` ativo

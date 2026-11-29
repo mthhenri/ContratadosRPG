@@ -1,0 +1,219 @@
+<app-cartao [titulo]="cabecalho()">
+    <span cartaoIndice>//</span>
+    <button
+        cartaoFim
+        app-botao-icone
+        type="button"
+        aria-label="Fechar o inspetor"
+        appTooltip="Fechar"
+        (click)="fechar.emit()"
+    >
+        <app-icone nome="fechar-painel" />
+    </button>
+
+    <div class="quadro-inspetor__corpo">
+        @if (lugar(); as item) {
+            @if (notaEditavel()) {
+                <app-campo rotulo="Título" [erro]="titulo().trim() ? '' : 'Informe o título.'">
+                    <input
+                        class="campo__controle"
+                        data-foco-inicial
+                        [value]="titulo()"
+                        [attr.maxlength]="limites.titulo"
+                        (input)="digitarNota('titulo', $event)"
+                        (blur)="gravarPendente()"
+                    />
+                </app-campo>
+                <app-campo rotulo="Texto">
+                    <textarea
+                        class="campo__controle campo__controle--area quadro-inspetor__texto"
+                        rows="4"
+                        [value]="texto()"
+                        [attr.maxlength]="limites.texto"
+                        (input)="digitarNota('texto', $event)"
+                        (blur)="gravarPendente()"
+                    ></textarea>
+                </app-campo>
+            } @else {
+                <!-- Só leitura: o mesmo papel do mural, inteiro. -->
+                <div
+                    class="quadro-inspetor__previa"
+                    [style.background-color]="
+                        forma() === 'nota'
+                            ? categoria()
+                                ? 'var(--quadro-papel-' + categoria()!.cor + ')'
+                                : 'var(--quadro-papel-sem)'
+                            : 'var(--quadro-papel-' + forma() + ')'
+                    "
+                >
+                    <app-quadro-papel [lugar]="item" [categoria]="categoria()" />
+                </div>
+                @if (forma() === "documento" || forma() === "foto") {
+                    <app-chip variante="sutil" class="quadro-inspetor__chip">Da Biblioteca</app-chip>
+                }
+            }
+
+            @if (editavel()) {
+                <app-campo rotulo="Categoria">
+                    <app-seletor
+                        rotulo="Categoria"
+                        [opcoes]="opcoesCategoria()"
+                        [formControl]="controleCategoria"
+                    />
+                </app-campo>
+            }
+
+            @if (podeMarcarPrivada()) {
+                <app-segmentado rotulo="Quem vê esta nota" [fluido]="true">
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="!privado()"
+                        [desabilitado]="!titulo().trim()"
+                        (click)="escolherPrivado(false)"
+                    >
+                        Todos veem
+                    </button>
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="privado()"
+                        [desabilitado]="!titulo().trim()"
+                        (click)="escolherPrivado(true)"
+                    >
+                        Só eu vejo
+                    </button>
+                </app-segmentado>
+            }
+
+            @if (dosJogadores()) {
+                <p class="quadro-inspetor__nota">
+                    É o mesmo item do quadro dos jogadores. O que eles mudarem aparece aqui.
+                </p>
+            }
+
+            @if (editavel()) {
+                <div class="quadro-inspetor__acoes">
+                    <button
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        tamanho="pequeno"
+                        class="quadro-inspetor__acao"
+                        (click)="ligarDeste.emit(item.id)"
+                    >
+                        Ligar
+                    </button>
+                    <button
+                        app-botao
+                        type="button"
+                        variante="perigo"
+                        tamanho="pequeno"
+                        class="quadro-inspetor__acao"
+                        (click)="tirar.emit(item)"
+                    >
+                        Tirar do quadro
+                    </button>
+                </div>
+            } @else if (podeLevar()) {
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    tamanho="pequeno"
+                    class="quadro-inspetor__acao"
+                    [fluido]="true"
+                    [disabled]="jaNoMeuQuadro()"
+                    (click)="levar.emit(item)"
+                >
+                    {{ jaNoMeuQuadro() ? "Já está no seu quadro" : "Levar para o meu quadro" }}
+                </button>
+            }
+        } @else if (fio(); as ligacao) {
+            <p class="quadro-inspetor__nota">{{ pontasDoFio() }}</p>
+            @if (editavel()) {
+                <app-campo rotulo="Rótulo">
+                    <input
+                        class="campo__controle"
+                        data-foco-inicial
+                        placeholder="Ex.: mesmo horário"
+                        [value]="rotulo()"
+                        [attr.maxlength]="limites.rotulo"
+                        (input)="digitarRotulo($event)"
+                        (blur)="gravarPendente()"
+                        (keydown.enter)="gravarPendente()"
+                    />
+                </app-campo>
+                <app-segmentado rotulo="Certeza do fio" [fluido]="true">
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="!ligacao.duvida"
+                        (click)="escolherDuvida(false)"
+                    >
+                        Firme
+                    </button>
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="ligacao.duvida"
+                        (click)="escolherDuvida(true)"
+                    >
+                        Em dúvida
+                    </button>
+                </app-segmentado>
+                <button
+                    app-botao
+                    type="button"
+                    variante="perigo"
+                    tamanho="pequeno"
+                    class="quadro-inspetor__acao"
+                    [fluido]="true"
+                    (click)="pedirCorte(ligacao)"
+                >
+                    Cortar o fio
+                </button>
+            } @else {
+                @if (ligacao.rotulo) {
+                    <app-chip variante="sutil" class="quadro-inspetor__chip" [quebravel]="true">
+                        {{ ligacao.rotulo }}
+                    </app-chip>
+                }
+                @if (ligacao.duvida) {
+                    <app-chip severidade="aviso" class="quadro-inspetor__chip">Em dúvida</app-chip>
+                }
+            }
+        } @else if (zona(); as regiao) {
+            @if (editavel()) {
+                <app-campo rotulo="Nome" [erro]="nomeZona().trim() ? '' : 'Informe o nome.'">
+                    <input
+                        class="campo__controle"
+                        data-foco-inicial
+                        [value]="nomeZona()"
+                        [attr.maxlength]="limites.zona"
+                        (input)="digitarZona($event)"
+                        (blur)="gravarPendente()"
+                        (keydown.enter)="gravarPendente()"
+                    />
+                </app-campo>
+                <button
+                    app-botao
+                    type="button"
+                    variante="perigo"
+                    tamanho="pequeno"
+                    class="quadro-inspetor__acao"
+                    [fluido]="true"
+                    (click)="excluirZona.emit(regiao)"
+                >
+                    Excluir zona
+                </button>
+            } @else {
+                <p class="quadro-inspetor__zona">{{ regiao.nome }}</p>
+            }
+        }
+    </div>
+</app-cartao>

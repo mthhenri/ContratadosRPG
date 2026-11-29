@@ -1,0 +1,800 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  type OnDestroy,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+
+import type {
+  QuadroCategoriaDto,
+  QuadroDto,
+  QuadroFioDto,
+  QuadroLugarDto,
+  QuadroZonaDto,
+} from '@contratados-rpg/shared/dtos/quadro';
+
+import {
+  type FormaDoItem,
+  type LeitorDoQuadro,
+  ROTULO_FORMA,
+  ehPrivado,
+  formaDoLugar,
+  seloPrivado,
+  tituloDoLugar,
+} from '../../quadro-apresentacao';
+import {
+  type Ponto,
+  type Retangulo,
+  type Vista,
+  ampliarNoPonto,
+  centralizar,
+  curvaDoFio,
+  enquadrar,
+  paraMundo,
+  passouDoLimiar,
+  pontoDoAlfinete,
+} from '../../quadro-geometria';
+import { type QuadroLembrado, gravarVista, lerVista } from '../../quadro-preferencias';
+import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
+
+/** O que está selecionado — é o que o inspetor mostra. */
+export interface SelecaoDoQuadro {
+  readonly tipo: 'lugar' | 'fio' | 'zona';
+  readonly id: number;
+}
+
+/** Destaque pedido pela legenda: uma categoria, ou os itens da Biblioteca. */
+export type DestaqueDoQuadro = number | 'biblioteca' | null;
+
+interface ItemDesenhado {
+  readonly lugar: QuadroLugarDto;
+  readonly x: number;
+  readonly y: number;
+  readonly forma: FormaDoItem;
+  readonly categoria: QuadroCategoriaDto | null;
+  readonly papel: string;
+  readonly privado: boolean;
+  readonly seloPrivado: string | null;
+  readonly dosJogadores: boolean;
+  readonly rotuloAcessivel: string;
+  readonly apagado: boolean;
+}
+
+interface ZonaDesenhada {
+  readonly zona: QuadroZonaDto;
+  readonly x: number;
+  readonly y: number;
+}
+
+interface FioDesenhado {
+  readonly fio: QuadroFioDto;
+  readonly caminho: string;
+  readonly meio: Ponto;
+  readonly rotuloAcessivel: string;
+}
+
+type Movel = 'lugar' | 'zona';
+
+interface Deslocamento {
+  readonly tipo: Movel;
+  readonly id: number;
+  readonly posicao: Ponto;
+}
+
+type Gesto =
+  | {
+      readonly tipo: 'vista';
+      readonly inicio: Ponto;
+      readonly vistaInicial: Vista;
+      readonly toque: boolean;
+      /** Toque no fundo (limpa a seleção); num item em só leitura, não. */
+      readonly noFundo: boolean;
+      moveu: boolean;
+    }
+  | {
+      readonly tipo: Movel;
+      readonly id: number;
+      readonly inicio: Ponto;
+      readonly origem: Ponto;
+      readonly toque: boolean;
+      moveu: boolean;
+    }
+  | {
+      readonly tipo: 'fio';
+      readonly origemId: number;
+      readonly inicio: Ponto;
+      readonly toque: boolean;
+      moveu: boolean;
+    }
+  | {
+      readonly tipo: 'pinca';
+      readonly distancia: number;
+      readonly centro: Ponto;
+      readonly vistaInicial: Vista;
+    }
+  /** Resto de uma pinça: o dedo que sobrou não arrasta nada. */
+  | { readonly tipo: 'nenhum' };
+
+/** Passo das setas, em unidades do quadro; com Shift, o maior. */
+const PASSO_TECLADO = 10;
+const PASSO_TECLADO_LONGO = 40;
+/** As setas gravam uma vez, depois que a tecla sossega. */
+const ESPERA_TECLADO_MS = 450;
+/** Toque duplo detectado no próprio `pointerdown` (a captura engole o `dblclick`). */
+const TOQUE_DUPLO_MS = 350;
+const ESPERA_VISTA_MS = 300;
+
+/** Altura que a legenda flutuante ocupa embaixo, com a margem dela. */
+const FAIXA_DA_LEGENDA = 56;
+/** Altura estimada de um papel antes de medido (enquadrar um quadro ainda não pintado). */
+const ALTURA_ESTIMADA = 160;
+
+let sequenciaMural = 0;
+
+/**
+ * O mural (`quadro-02`): a cortiça, os papéis, os fios e as etiquetas de zona, com os gestos —
+ * arrastar o fundo move a vista, roda e pinça dão zoom no ponto, arrastar um papel o move, puxar o
+ * alfinete cria um fio — e o teclado: setas movem, Enter abre, Delete tira.
+ *
+ * Só apresenta e traduz gestos: quem grava é quem escuta os eventos. Os papéis, o pino, as zonas e
+ * as etiquetas são o **objeto** do quadro (exceção sancionada, `DESIGN.md`), não controles da
+ * biblioteca.
+ *
+ * **Desenho:** papéis em DOM (foco, leitor de tela e texto nativos) e fios num `<svg>` único,
+ * dentro de um "mundo" movido por `transform`. Medido com 300 itens e 600 fios (relatório da
+ * `quadro-02`): com a camada promovida só durante o gesto, pan e zoom custam menos que em canvas, e
+ * o arrasto atualiza só os fios do papel movido.
+ */
+@Component({
+  selector: 'app-quadro-mural',
+  imports: [QuadroPapel],
+  templateUrl: './quadro-mural.component.html',
+  styleUrl: './quadro-mural.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class QuadroMural implements OnDestroy {
+  readonly quadro = input.required<QuadroDto>();
+  readonly leitor = input.required<LeitorDoQuadro>();
+  readonly editavel = input(false);
+  readonly novas = input<ReadonlySet<number>>(new Set());
+  readonly selecao = input<SelecaoDoQuadro | null>(null);
+  /** Modo "Ligar": tocar (ou Enter) em dois itens cria o fio. */
+  readonly ligando = input(false);
+  readonly origemLigacao = input<number | null>(null);
+  readonly destaque = input<DestaqueDoQuadro>(null);
+  /** Qual quadro, para lembrar a vista neste navegador. */
+  readonly lembrar = input.required<QuadroLembrado>();
+
+  readonly selecionar = output<SelecaoDoQuadro | null>();
+  /** Enter ou toque duplo: abrir o inspetor com o foco dentro dele. */
+  readonly abrir = output<SelecaoDoQuadro>();
+  readonly moverLugar = output<{ readonly lugar: QuadroLugarDto; readonly posicao: Ponto }>();
+  readonly moverZona = output<{ readonly zona: QuadroZonaDto; readonly posicao: Ponto }>();
+  readonly ligar = output<{ readonly origemId: number; readonly destinoId: number }>();
+  readonly alvoDeLigacao = output<number>();
+  readonly cancelarLigacao = output<void>();
+  /** Delete num papel, fio ou zona focados. */
+  readonly remover = output<SelecaoDoQuadro>();
+
+  private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
+  private readonly injector = inject(Injector);
+
+  protected readonly idBase = `quadro-mural-${(sequenciaMural += 1)}`;
+  protected readonly vista = signal<Vista>({ x: 0, y: 0, escala: 1 });
+  protected readonly emGesto = signal(false);
+  protected readonly arrastando = signal(false);
+  private readonly deslocamento = signal<Deslocamento | null>(null);
+  private readonly pontaSolta = signal<{ origemId: number; ponta: Ponto } | null>(null);
+
+  private readonly ponteiros = new Map<number, Ponto>();
+  private gesto: Gesto = { tipo: 'nenhum' };
+  private ultimoToque: { readonly chave: string; readonly instante: number } | null = null;
+  private esperaGesto: ReturnType<typeof setTimeout> | null = null;
+  private esperaTeclado: ReturnType<typeof setTimeout> | null = null;
+  private esperaVista: ReturnType<typeof setTimeout> | null = null;
+  private vistaPronta: string | null = null;
+
+  protected readonly transformacao = computed(() => {
+    const { x, y, escala } = this.vista();
+    return `translate(${x}px, ${y}px) scale(${escala})`;
+  });
+  /** Alvos de toque do pino em pixels de **tela**: o CSS divide pela escala. */
+  protected readonly escala = computed(() => this.vista().escala);
+
+  protected readonly itens = computed<readonly ItemDesenhado[]>(() => {
+    const quadro = this.quadro();
+    const leitor = this.leitor();
+    const categorias = new Map(quadro.categorias.map((categoria) => [categoria.id, categoria]));
+    const movido = this.deslocamento();
+    const destaque = this.destaque();
+    return quadro.lugares.map((lugar) => {
+      const forma = formaDoLugar(lugar);
+      const categoria =
+        lugar.categoriaId === null ? null : (categorias.get(lugar.categoriaId) ?? null);
+      const posicao =
+        movido?.tipo === 'lugar' && movido.id === lugar.id
+          ? movido.posicao
+          : { x: lugar.posicaoX, y: lugar.posicaoY };
+      const privado = ehPrivado(lugar);
+      const selo = seloPrivado(leitor, lugar);
+      const dosJogadores = quadro.tipo === 'MESTRE' && lugar.dosJogadores;
+      return {
+        lugar,
+        x: posicao.x,
+        y: posicao.y,
+        forma,
+        categoria,
+        papel:
+          forma === 'nota'
+            ? categoria
+              ? `var(--quadro-papel-${categoria.cor})`
+              : 'var(--quadro-papel-sem)'
+            : `var(--quadro-papel-${forma})`,
+        privado,
+        seloPrivado: selo,
+        dosJogadores,
+        rotuloAcessivel: [
+          `${ROTULO_FORMA[forma]}: ${tituloDoLugar(lugar)}`,
+          categoria?.nome,
+          selo?.toLowerCase(),
+          dosJogadores ? 'dos jogadores' : null,
+          this.novas().has(lugar.id) ? 'nova' : null,
+        ]
+          .filter(Boolean)
+          .join(', '),
+        apagado:
+          destaque !== null &&
+          (destaque === 'biblioteca'
+            ? forma !== 'documento' && forma !== 'foto'
+            : lugar.categoriaId !== destaque),
+      };
+    });
+  });
+
+  protected readonly zonas = computed<readonly ZonaDesenhada[]>(() => {
+    const movido = this.deslocamento();
+    return this.quadro().zonas.map((zona) => {
+      const posicao =
+        movido?.tipo === 'zona' && movido.id === zona.id
+          ? movido.posicao
+          : { x: zona.posicaoX, y: zona.posicaoY };
+      return { zona, x: posicao.x, y: posicao.y };
+    });
+  });
+
+  private readonly alfinetes = computed(
+    () =>
+      new Map(
+        this.itens().map((item) => [
+          item.lugar.id,
+          {
+            ponto: pontoDoAlfinete(item.x, item.y, item.lugar.largura),
+            titulo: tituloDoLugar(item.lugar),
+          },
+        ]),
+      ),
+  );
+
+  protected readonly fios = computed<readonly FioDesenhado[]>(() => {
+    const alfinetes = this.alfinetes();
+    return this.quadro().fios.flatMap((fio) => {
+      const origem = alfinetes.get(fio.lugarOrigemId);
+      const destino = alfinetes.get(fio.lugarDestinoId);
+      if (!origem || !destino) return [];
+      const curva = curvaDoFio(origem.ponto, destino.ponto);
+      return [
+        {
+          fio,
+          caminho: curva.caminho,
+          meio: curva.meio,
+          rotuloAcessivel: [
+            `Fio de ${origem.titulo} a ${destino.titulo}`,
+            fio.rotulo,
+            fio.duvida ? 'em dúvida' : null,
+          ]
+            .filter(Boolean)
+            .join(', '),
+        },
+      ];
+    });
+  });
+
+  protected readonly fioPuxado = computed(() => {
+    const solta = this.pontaSolta();
+    const origem = solta ? this.alfinetes().get(solta.origemId) : null;
+    return solta && origem ? curvaDoFio(origem.ponto, solta.ponta).caminho : null;
+  });
+
+  constructor() {
+    // Trocar de quadro (o mestre) restaura a vista lembrada, ou enquadra na primeira visita.
+    effect(() => {
+      const alvo = this.lembrar();
+      const chave = `${alvo.campanhaId}:${alvo.quadro}:${alvo.usuarioId}`;
+      untracked(() => {
+        if (chave === this.vistaPronta) return;
+        this.vistaPronta = chave;
+        const lembrada = lerVista(alvo);
+        if (lembrada) {
+          this.vista.set(lembrada);
+        } else {
+          afterNextRender(() => this.aplicarEnquadramento(), { injector: this.injector });
+        }
+      });
+    });
+  }
+
+  /** Grava o que as setas moveram antes de os `output()` morrerem. */
+  ngOnDestroy(): void {
+    this.gravarTeclado();
+    if (this.esperaGesto) clearTimeout(this.esperaGesto);
+    if (this.esperaVista) clearTimeout(this.esperaVista);
+  }
+
+  // ── Comandos da tela ───────────────────────────────────────────────────
+
+  /** "Ver tudo": papéis e zonas com folga. */
+  enquadrarTudo(): void {
+    this.aplicarEnquadramento();
+    this.lembrarVista();
+  }
+
+  /** O ponto do quadro no meio da tela — onde nascem notas e zonas novas. */
+  centroVisivel(): Ponto {
+    const { clientWidth, clientHeight } = this.area().nativeElement;
+    return paraMundo(this.vista(), { x: clientWidth / 2, y: clientHeight / 2 });
+  }
+
+  /** Centraliza o papel e o foca. */
+  irAte(lugarId: number): void {
+    const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
+    if (!lugar) return;
+    const elemento = this.elemento('lugar', lugarId);
+    this.centralizarCaixa(lugar.posicaoX, lugar.posicaoY, lugar.largura, elemento);
+    elemento?.focus({ preventScroll: true });
+  }
+
+  focar(tipo: SelecaoDoQuadro['tipo'], id: number): void {
+    this.elemento(tipo, id)?.focus({ preventScroll: true });
+  }
+
+  // ── Ponteiro ───────────────────────────────────────────────────────────
+
+  protected aoPressionar(evento: PointerEvent): void {
+    if (evento.pointerType === 'mouse' && evento.button !== 0) return;
+    const posicao = this.posicaoNaArea(evento);
+    this.ponteiros.set(evento.pointerId, posicao);
+    if (this.ponteiros.size === 2) {
+      this.iniciarPinca(evento);
+      return;
+    }
+    if (this.ponteiros.size > 2) return;
+
+    const alvo = evento.target as Element;
+    const toque = evento.pointerType !== 'mouse';
+    const lugarId = this.idDo(alvo, 'lugar');
+    const zonaId = this.idDo(alvo, 'zona');
+    const fioId = this.idDo(alvo, 'fio');
+
+    // A etiqueta do fio é um botão: o clique dela seleciona, sem captura que o engula.
+    if (fioId !== null) {
+      this.gesto = { tipo: 'nenhum' };
+      if (!alvo.closest('button')) this.selecionar.emit({ tipo: 'fio', id: fioId });
+      return;
+    }
+
+    if (lugarId !== null) {
+      if (this.ligando()) {
+        this.gesto = { tipo: 'nenhum' };
+        this.alvoDeLigacao.emit(lugarId);
+        return;
+      }
+      if (alvo.closest('[data-pino]') && this.editavel()) {
+        this.gesto = { tipo: 'fio', origemId: lugarId, inicio: posicao, toque, moveu: false };
+        this.capturar(evento);
+        evento.preventDefault();
+        return;
+      }
+      if (this.tocouDuasVezes(`lugar:${lugarId}`)) {
+        this.gesto = { tipo: 'nenhum' };
+        this.abrir.emit({ tipo: 'lugar', id: lugarId });
+        return;
+      }
+      this.selecionar.emit({ tipo: 'lugar', id: lugarId });
+      const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
+      if (lugar && this.editavel()) {
+        this.gravarTeclado();
+        this.gesto = {
+          tipo: 'lugar',
+          id: lugarId,
+          inicio: posicao,
+          origem: { x: lugar.posicaoX, y: lugar.posicaoY },
+          toque,
+          moveu: false,
+        };
+        this.capturar(evento);
+        return;
+      }
+    } else if (zonaId !== null) {
+      this.selecionar.emit({ tipo: 'zona', id: zonaId });
+      const zona = this.quadro().zonas.find((candidata) => candidata.id === zonaId);
+      if (zona && this.editavel()) {
+        this.gravarTeclado();
+        this.gesto = {
+          tipo: 'zona',
+          id: zonaId,
+          inicio: posicao,
+          origem: { x: zona.posicaoX, y: zona.posicaoY },
+          toque,
+          moveu: false,
+        };
+        this.capturar(evento);
+        return;
+      }
+    }
+
+    // Fundo — ou item em só leitura: o arrasto move a vista.
+    this.gesto = {
+      tipo: 'vista',
+      inicio: posicao,
+      vistaInicial: this.vista(),
+      toque,
+      noFundo: lugarId === null && zonaId === null,
+      moveu: false,
+    };
+    this.capturar(evento);
+  }
+
+  protected aoMover(evento: PointerEvent): void {
+    if (!this.ponteiros.has(evento.pointerId)) return;
+    const posicao = this.posicaoNaArea(evento);
+    this.ponteiros.set(evento.pointerId, posicao);
+    const gesto = this.gesto;
+
+    if (gesto.tipo === 'pinca') {
+      const medida = this.medirPinca();
+      if (!medida) return;
+      const ampliada = ampliarNoPonto(
+        gesto.vistaInicial,
+        gesto.centro,
+        medida.distancia / gesto.distancia,
+      );
+      this.marcarGesto();
+      this.vista.set({
+        escala: ampliada.escala,
+        x: ampliada.x + medida.centro.x - gesto.centro.x,
+        y: ampliada.y + medida.centro.y - gesto.centro.y,
+      });
+      return;
+    }
+    if (gesto.tipo === 'fio') {
+      if (!gesto.moveu && !passouDoLimiar(gesto.inicio, posicao, gesto.toque)) return;
+      gesto.moveu = true;
+      this.pontaSolta.set({ origemId: gesto.origemId, ponta: paraMundo(this.vista(), posicao) });
+      return;
+    }
+    if (gesto.tipo === 'nenhum') return;
+
+    if (!gesto.moveu) {
+      if (!passouDoLimiar(gesto.inicio, posicao, gesto.toque)) return;
+      gesto.moveu = true;
+      this.arrastando.set(true);
+    }
+    const delta = { x: posicao.x - gesto.inicio.x, y: posicao.y - gesto.inicio.y };
+    if (gesto.tipo === 'vista') {
+      this.marcarGesto();
+      this.vista.set({
+        escala: gesto.vistaInicial.escala,
+        x: gesto.vistaInicial.x + delta.x,
+        y: gesto.vistaInicial.y + delta.y,
+      });
+      return;
+    }
+    const { escala } = this.vista();
+    this.deslocamento.set({
+      tipo: gesto.tipo,
+      id: gesto.id,
+      posicao: { x: gesto.origem.x + delta.x / escala, y: gesto.origem.y + delta.y / escala },
+    });
+  }
+
+  protected aoSoltar(evento: PointerEvent): void {
+    if (!this.ponteiros.delete(evento.pointerId)) return;
+    const gesto = this.gesto;
+    if (gesto.tipo === 'pinca') {
+      this.gesto = { tipo: 'nenhum' };
+      this.lembrarVista();
+      return;
+    }
+    this.gesto = { tipo: 'nenhum' };
+    this.arrastando.set(false);
+
+    if (gesto.tipo === 'fio') {
+      this.pontaSolta.set(null);
+      // Toque no pino sem arrastar é um toque no item.
+      if (!gesto.moveu) {
+        this.selecionar.emit({ tipo: 'lugar', id: gesto.origemId });
+        return;
+      }
+      const solto = document.elementFromPoint(evento.clientX, evento.clientY);
+      const destinoId = solto ? this.idDo(solto, 'lugar') : null;
+      if (destinoId !== null && destinoId !== gesto.origemId) {
+        this.ligar.emit({ origemId: gesto.origemId, destinoId });
+      }
+      return;
+    }
+    if (gesto.tipo === 'vista') {
+      if (gesto.moveu) {
+        this.lembrarVista();
+      } else if (gesto.noFundo) {
+        if (this.ligando()) this.cancelarLigacao.emit();
+        else this.selecionar.emit(null);
+      }
+      return;
+    }
+    if (gesto.tipo === 'nenhum') return;
+
+    const movido = this.deslocamento();
+    // Primeiro quem grava (que passa a segurar a posição nova), depois some o ajuste local.
+    if (movido && gesto.moveu) this.emitirMovimento(movido);
+    this.deslocamento.set(null);
+  }
+
+  protected aoCancelar(evento: PointerEvent): void {
+    this.ponteiros.delete(evento.pointerId);
+    this.gesto = { tipo: 'nenhum' };
+    this.arrastando.set(false);
+    this.deslocamento.set(null);
+    this.pontaSolta.set(null);
+  }
+
+  protected aoRolar(evento: WheelEvent): void {
+    evento.preventDefault();
+    const fator = Math.exp(-evento.deltaY * (evento.ctrlKey ? 0.01 : 0.0015));
+    this.marcarGesto();
+    this.vista.set(ampliarNoPonto(this.vista(), this.posicaoNaArea(evento), fator));
+    this.lembrarVista();
+  }
+
+  /** O foco rolaria a área (`overflow: hidden` ainda rola por programa): a vista é quem anda. */
+  protected anularRolagem(): void {
+    const elemento = this.area().nativeElement;
+    elemento.scrollLeft = 0;
+    elemento.scrollTop = 0;
+  }
+
+  /** Tab até um papel fora da tela traz o papel para o meio. */
+  protected aoFocar(elemento: HTMLElement, x: number, y: number): void {
+    // O foco que vem de um toque não move nada: o papel já está sob o dedo.
+    if (this.ponteiros.size > 0) return;
+    const area = this.area().nativeElement.getBoundingClientRect();
+    const caixa = elemento.getBoundingClientRect();
+    if (area.width === 0) return;
+    const fora =
+      caixa.left < area.left ||
+      caixa.right > area.right ||
+      caixa.top < area.top ||
+      caixa.top + Math.min(caixa.height, 80) > area.bottom;
+    if (fora) {
+      this.centralizarCaixa(x, y, elemento.offsetWidth, elemento);
+      this.lembrarVista();
+    }
+  }
+
+  // ── Teclado ────────────────────────────────────────────────────────────
+
+  protected aoTeclarNoLugar(evento: KeyboardEvent, item: ItemDesenhado): void {
+    if (evento.key === 'Enter' || evento.key === ' ') {
+      evento.preventDefault();
+      this.gravarTeclado();
+      if (this.ligando()) this.alvoDeLigacao.emit(item.lugar.id);
+      else this.abrir.emit({ tipo: 'lugar', id: item.lugar.id });
+      return;
+    }
+    this.aoTeclarNoMovel(evento, 'lugar', item.lugar.id, { x: item.x, y: item.y });
+  }
+
+  protected aoTeclarNaZona(evento: KeyboardEvent, item: ZonaDesenhada): void {
+    if (evento.key === 'Enter' || evento.key === ' ') {
+      evento.preventDefault();
+      this.gravarTeclado();
+      this.abrir.emit({ tipo: 'zona', id: item.zona.id });
+      return;
+    }
+    this.aoTeclarNoMovel(evento, 'zona', item.zona.id, { x: item.x, y: item.y });
+  }
+
+  /** Clique seleciona; Enter ou Espaço (sem contagem de cliques) leva o foco ao inspetor. */
+  protected aoClicarNaEtiqueta(evento: MouseEvent, id: number): void {
+    const alvo: SelecaoDoQuadro = { tipo: 'fio', id };
+    if (evento.detail === 0) this.abrir.emit(alvo);
+    else this.selecionar.emit(alvo);
+  }
+
+  protected aoTeclarNoFio(evento: KeyboardEvent, id: number): void {
+    if ((evento.key === 'Delete' || evento.key === 'Backspace') && this.editavel()) {
+      evento.preventDefault();
+      this.remover.emit({ tipo: 'fio', id });
+    }
+  }
+
+  /** Grava o que as setas moveram — ao sossegar, ao perder o foco ou antes de outro gesto. */
+  protected gravarTeclado(): void {
+    if (!this.esperaTeclado) return;
+    clearTimeout(this.esperaTeclado);
+    this.esperaTeclado = null;
+    const movido = this.deslocamento();
+    if (movido) this.emitirMovimento(movido);
+    this.deslocamento.set(null);
+  }
+
+  private aoTeclarNoMovel(
+    evento: KeyboardEvent,
+    tipo: Movel,
+    id: number,
+    atual: Ponto,
+  ): void {
+    if (!this.editavel()) return;
+    if (evento.key === 'Delete' || evento.key === 'Backspace') {
+      evento.preventDefault();
+      this.gravarTeclado();
+      this.remover.emit({ tipo, id });
+      return;
+    }
+    const passo = evento.shiftKey ? PASSO_TECLADO_LONGO : PASSO_TECLADO;
+    const direcao: Partial<Record<string, Ponto>> = {
+      ArrowLeft: { x: -passo, y: 0 },
+      ArrowRight: { x: passo, y: 0 },
+      ArrowUp: { x: 0, y: -passo },
+      ArrowDown: { x: 0, y: passo },
+    };
+    const delta = direcao[evento.key];
+    if (!delta) return;
+    evento.preventDefault();
+    const anterior = this.deslocamento();
+    const mesmo = anterior?.tipo === tipo && anterior.id === id;
+    if (anterior && !mesmo) this.gravarTeclado();
+    // Parte do movimento ainda não gravado: a tela pode não ter redesenhado entre duas teclas.
+    const base = anterior && mesmo ? anterior.posicao : atual;
+    this.deslocamento.set({ tipo, id, posicao: { x: base.x + delta.x, y: base.y + delta.y } });
+    if (this.esperaTeclado) clearTimeout(this.esperaTeclado);
+    this.esperaTeclado = setTimeout(() => this.gravarTeclado(), ESPERA_TECLADO_MS);
+  }
+
+  // ── Interno ────────────────────────────────────────────────────────────
+
+  private emitirMovimento(movido: Deslocamento): void {
+    const posicao = { x: Math.round(movido.posicao.x), y: Math.round(movido.posicao.y) };
+    if (movido.tipo === 'lugar') {
+      const lugar = this.quadro().lugares.find((candidato) => candidato.id === movido.id);
+      if (lugar) this.moverLugar.emit({ lugar, posicao });
+    } else {
+      const zona = this.quadro().zonas.find((candidata) => candidata.id === movido.id);
+      if (zona) this.moverZona.emit({ zona, posicao });
+    }
+  }
+
+  private idDo(alvo: Element, tipo: SelecaoDoQuadro['tipo']): number | null {
+    const elemento = alvo.closest(`[data-${tipo}]`);
+    if (!elemento || !this.area().nativeElement.contains(elemento)) return null;
+    return Number(elemento.getAttribute(`data-${tipo}`));
+  }
+
+  private elemento(tipo: SelecaoDoQuadro['tipo'], id: number): HTMLElement | null {
+    const seletor = tipo === 'fio' ? `button[data-fio="${id}"]` : `[data-${tipo}="${id}"]`;
+    return this.area().nativeElement.querySelector<HTMLElement>(seletor);
+  }
+
+  private posicaoNaArea(evento: MouseEvent): Ponto {
+    const caixa = this.area().nativeElement.getBoundingClientRect();
+    return { x: evento.clientX - caixa.left, y: evento.clientY - caixa.top };
+  }
+
+  private capturar(evento: PointerEvent): void {
+    try {
+      this.area().nativeElement.setPointerCapture(evento.pointerId);
+    } catch {
+      // O ponteiro pode já ter sido solto; o gesto termina no `pointerup` normal.
+    }
+  }
+
+  private tocouDuasVezes(chave: string): boolean {
+    const agora = Date.now();
+    const duplo =
+      this.ultimoToque?.chave === chave && agora - this.ultimoToque.instante < TOQUE_DUPLO_MS;
+    this.ultimoToque = duplo ? null : { chave, instante: agora };
+    return duplo;
+  }
+
+  private iniciarPinca(evento: PointerEvent): void {
+    const medida = this.medirPinca();
+    if (!medida) return;
+    this.deslocamento.set(null);
+    this.pontaSolta.set(null);
+    this.arrastando.set(false);
+    this.gesto = {
+      tipo: 'pinca',
+      distancia: medida.distancia,
+      centro: medida.centro,
+      vistaInicial: this.vista(),
+    };
+    this.capturar(evento);
+  }
+
+  private medirPinca(): { distancia: number; centro: Ponto } | null {
+    const [a, b] = [...this.ponteiros.values()];
+    if (!a || !b) return null;
+    return {
+      distancia: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+      centro: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    };
+  }
+
+  /** Promove a camada do mundo só durante o gesto: parada, o texto é redesenhado nítido. */
+  private marcarGesto(): void {
+    this.emGesto.set(true);
+    if (this.esperaGesto) clearTimeout(this.esperaGesto);
+    this.esperaGesto = setTimeout(() => this.emGesto.set(false), 200);
+  }
+
+  private lembrarVista(): void {
+    if (this.esperaVista) clearTimeout(this.esperaVista);
+    // Quadro e vista capturados agora: o mestre pode trocar de quadro antes de a espera vencer.
+    const alvo = this.lembrar();
+    const vista = this.vista();
+    this.esperaVista = setTimeout(() => gravarVista(alvo, vista), ESPERA_VISTA_MS);
+  }
+
+  private aplicarEnquadramento(): void {
+    const area = this.area().nativeElement;
+    const caixas: Retangulo[] = [
+      ...this.itens().map((item) => ({
+        x: item.x,
+        y: item.y,
+        largura: item.lugar.largura,
+        altura: this.elemento('lugar', item.lugar.id)?.offsetHeight || ALTURA_ESTIMADA,
+      })),
+      ...this.zonas().map((item) => {
+        const elemento = this.elemento('zona', item.zona.id);
+        return {
+          x: item.x,
+          y: item.y,
+          largura: elemento?.offsetWidth || 200,
+          altura: elemento?.offsetHeight || 40,
+        };
+      }),
+    ];
+    // A faixa de baixo é da legenda: o enquadramento não põe papel atrás dela.
+    const vista = enquadrar(caixas, {
+      largura: area.clientWidth,
+      altura: area.clientHeight - FAIXA_DA_LEGENDA,
+    });
+    this.vista.set(vista ?? { x: 40, y: 40, escala: 1 });
+  }
+
+  private centralizarCaixa(
+    x: number,
+    y: number,
+    largura: number,
+    elemento: HTMLElement | null,
+  ): void {
+    const area = this.area().nativeElement;
+    const altura = elemento?.offsetHeight || ALTURA_ESTIMADA;
+    this.vista.set(
+      centralizar(
+        this.vista(),
+        { x: x + largura / 2, y: y + Math.min(altura, 300) / 2 },
+        { largura: area.clientWidth, altura: area.clientHeight },
+      ),
+    );
+  }
+}

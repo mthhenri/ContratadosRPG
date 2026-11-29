@@ -1,0 +1,40 @@
+<button
+    app-botao
+    type="button"
+    variante="secundario"
+    estilo="texto"
+    tamanho="pequeno"
+    posicaoIcone="direita"
+    class="quadro-legenda__titulo"
+    [attr.aria-expanded]="!recolhida()"
+    (click)="recolher.emit(!recolhida())"
+>
+    <app-icone
+        nome="chevron"
+        class="quadro-legenda__seta"
+        [class.quadro-legenda__seta--recolhida]="recolhida()"
+    />
+    Legenda
+</button>
+<app-segmentado
+    class="quadro-legenda__entradas"
+    [class.quadro-legenda__entradas--recolhida]="recolhida()"
+    rotulo="Categorias do quadro"
+>
+    @for (entrada of entradas(); track entrada.destaque) {
+        <button
+            app-segmentado-item
+            type="button"
+            class="quadro-legenda__entrada"
+            [ativo]="destaque() === entrada.destaque"
+            [attr.aria-label]="entrada.nome + ', ' + entrada.quantidade"
+            (click)="alternar(entrada)"
+        >
+            <span class="quadro-legenda__amostra" [style.background-color]="entrada.cor"></span>
+            @if (!recolhida()) {
+                {{ entrada.nome }}
+                <span class="quadro-legenda__quantidade">{{ entrada.quantidade }}</span>
+            }
+        </button>
+    }
+</app-segmentado>

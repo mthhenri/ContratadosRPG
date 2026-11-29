@@ -13,7 +13,14 @@ import { rotuloTipoCena } from '../../../cena/rotulos-cena';
 import { CampanhaCenaAtivaService } from './campanha-cena-ativa.service';
 
 /** Onde o usuário está agora — o item correspondente vem marcado (`aria-current="page"`). */
-export type CampanhaIrParaAtual = 'campanha' | 'cena' | 'cenas' | 'biblioteca' | 'iniciativa' | null;
+export type CampanhaIrParaAtual =
+  | 'campanha'
+  | 'cena'
+  | 'cenas'
+  | 'quadro'
+  | 'biblioteca'
+  | 'iniciativa'
+  | null;
 
 /** Prévia do mestre (m8-04/m8): a coluna aponta para as rotas da prévia, nunca para as reais. */
 export interface CampanhaIrParaPrevia {
@@ -27,13 +34,16 @@ export interface CampanhaIrParaPrevia {
  * `<app-coluna-acoes-regiao tipo="ir-para">` (o host é `display: contents`, então os itens entram
  * direto na pilha do andar — e, no mobile, na barra de baixo).
  *
- * - Mestre: Campanha · Cena ao vivo · Cenas · Biblioteca.
- * - Jogador: Campanha · Cena ao vivo · Biblioteca.
- * - Espectador: Campanha · Cena atual (a Iniciativa do espectador, sempre presente) · Biblioteca.
+ * - Mestre: Campanha · Cena ao vivo · Cenas · Quadro · Biblioteca.
+ * - Jogador: Campanha · Cena ao vivo · Quadro · Biblioteca.
+ * - Espectador: Campanha · Cena atual (a Iniciativa do espectador, sempre presente) · Quadro ·
+ *   Biblioteca.
  *
  * "Cena ao vivo" só aparece com cena aberta. A Biblioteca abre o painel flutuante quando a tela o
- * tem (`bibliotecaAberta` não nulo) e vai para a página quando não tem. O Quadro entra quando a
- * rota dele existir (`quadro-02`).
+ * tem (`bibliotecaAberta` não nulo) e vai para a página quando não tem. O Quadro (`quadro-02`)
+ * leva cada papel à rota dele; o espectador o ganhou por decisão do autor, fora da tabela da
+ * `ui-46`. Na prévia de espectador ele funciona, porque a rota do espectador tira os privados; na de
+ * jogador fica indisponível, porque a rota responderia com o recorte do mestre.
  *
  * A cena ao vivo vem do consumidor quando ele já a tem (`cenaAtiva`); se ele passa `undefined`, o
  * componente a lê sozinho por `CampanhaCenaAtivaService`.
@@ -92,6 +102,12 @@ export class CampanhaIrPara {
     if (!this.ehMestre()) return ['/campanhas', id, 'cenas'];
     return ['/campanhas', id, 'cenas', cena.id];
   });
+
+  protected readonly rotaQuadro = computed<readonly (string | number)[]>(() =>
+    this.ehEspectador()
+      ? ['/campanhas', this.campanhaId(), 'espectador', 'quadro']
+      : ['/campanhas', this.campanhaId(), 'quadro'],
+  );
 
   protected readonly rotaBiblioteca = computed<readonly (string | number)[]>(() =>
     this.ehEspectador()

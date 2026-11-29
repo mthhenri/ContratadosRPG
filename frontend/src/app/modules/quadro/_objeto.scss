@@ -1,0 +1,47 @@
+// Cores do **objeto** do quadro de investigação (quadro-02): cortiça, papel, pino e fio. É a
+// exceção sancionada aos tokens (`docs/design/DESIGN.md`, "Quadro de investigação"; decisão 7 da
+// guarda-chuva): o objeto é físico e não muda com o tema. Barra, painéis e textos de interface
+// continuam nos tokens. Os valores vêm do `prototipo-cena.html` aprovado.
+
+@mixin cores {
+    --quadro-cortica: #9a6c40;
+    --quadro-texto: #1f1b16;
+    --quadro-fio: #b3141c;
+    --quadro-fio-sombra: rgba(25, 8, 0, 0.28);
+
+    // Papel sem categoria e papel de cada forma.
+    --quadro-papel-sem: #efe7d8;
+    --quadro-papel-documento: #fffaf0;
+    --quadro-papel-foto: #fbfaf6;
+    --quadro-papel-pagina: #f7f3ea;
+    --quadro-papel-zona: #f3ead6;
+
+    // Paleta fixa das categorias (`TipoQuadroCategoriaCorEnum`).
+    --quadro-papel-AMARELO: #fbe7a1;
+    --quadro-papel-ROSA: #f3a3ad;
+    --quadro-papel-PESSEGO: #f8c8a0;
+    --quadro-papel-LILAS: #dccbf2;
+    --quadro-papel-VERDE: #bfe3c8;
+    --quadro-papel-AZUL: #bcd9f2;
+    --quadro-papel-AREIA: #e9dcc6;
+    --quadro-papel-MAGENTA: #f6c6e0;
+
+    // Sombra de papel sobre a cortiça.
+    --quadro-sombra: 0 1px 0 rgba(0, 0, 0, 0.12), 0 12px 20px -6px rgba(30, 14, 2, 0.55);
+    --quadro-sombra-alta: 0 1px 0 rgba(0, 0, 0, 0.12), 0 22px 30px -8px rgba(30, 14, 2, 0.7);
+    --quadro-pino: radial-gradient(circle at 35% 35%, #ff6d6d, #b3141c 55%, #55070b);
+    --quadro-pino-sombra: 2px 4px 3px rgba(25, 8, 0, 0.35);
+    // Contorno de seleção e de foco sobre a cortiça — branco, para ler sobre qualquer papel.
+    --quadro-realce: #ffffff;
+}
+
+// Textura da cortiça, sem grade (`design.md`): três camadas de pontos irregulares e a vinheta.
+@mixin cortica {
+    background-color: var(--quadro-cortica);
+    background-image:
+        radial-gradient(circle at 30% 40%, rgba(255, 226, 180, 0.16) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 70% 60%, rgba(52, 28, 10, 0.34) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 50% 50%, rgba(80, 48, 22, 0.22) 0 2px, transparent 3.2px),
+        radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(40, 20, 6, 0.45));
+    background-size: 7px 9px, 11px 13px, 29px 23px, 100% 100%;
+}

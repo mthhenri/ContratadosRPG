@@ -1,0 +1,304 @@
+<div class="quadro-tela__barra">
+    @if (ehMestre()) {
+        <app-segmentado class="quadro-tela__qual" rotulo="Qual quadro">
+            <button
+                app-segmentado-item
+                type="button"
+                class="quadro-tela__qual-item"
+                [ativo]="store.ativo() === quadros.MESTRE"
+                (click)="trocarQuadro(quadros.MESTRE)"
+            >
+                Meu quadro
+            </button>
+            <button
+                app-segmentado-item
+                type="button"
+                class="quadro-tela__qual-item"
+                [ativo]="store.ativo() === quadros.JOGADOR"
+                (click)="trocarQuadro(quadros.JOGADOR)"
+            >
+                {{ rotuloJogadores() }}
+            </button>
+        </app-segmentado>
+    } @else {
+        <span class="quadro-tela__nome">Quadro dos jogadores</span>
+    }
+    @if (quadro() && !editavel()) {
+        <app-chip severidade="secundario">Só leitura</app-chip>
+    }
+
+    <span class="quadro-tela__espaco"></span>
+
+    <div class="quadro-tela__acoes">
+        @if (editavel()) {
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                (click)="novaNota()"
+            >
+                + Nota
+            </button>
+            <button
+                app-botao
+                type="button"
+                [variante]="ligando() ? 'primario' : 'secundario'"
+                estilo="contorno"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                [attr.aria-pressed]="ligando()"
+                (click)="alternarLigar()"
+            >
+                Ligar
+            </button>
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                (click)="novaZona()"
+            >
+                + Zona
+            </button>
+        }
+        @if (quadro() && !editavel() && store.novas().size > 0 && store.ativo() === quadros.JOGADOR) {
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                (click)="store.marcarComoLidas()"
+            >
+                Marcar como lidas
+            </button>
+        }
+        <button
+            app-botao
+            type="button"
+            [variante]="painel() === 'categorias' ? 'primario' : 'secundario'"
+            estilo="contorno"
+            tamanho="pequeno"
+            class="quadro-tela__acao"
+            [attr.aria-pressed]="painel() === 'categorias'"
+            [disabled]="!quadro()"
+            (click)="alternarPainel('categorias')"
+        >
+            Categorias
+        </button>
+        <button
+            app-botao
+            type="button"
+            [variante]="painel() === 'sumario' ? 'primario' : 'secundario'"
+            estilo="contorno"
+            tamanho="pequeno"
+            class="quadro-tela__acao"
+            [attr.aria-pressed]="painel() === 'sumario'"
+            [disabled]="!quadro()"
+            (click)="alternarPainel('sumario')"
+        >
+            Sumário
+        </button>
+        <button
+            app-botao
+            type="button"
+            variante="secundario"
+            tamanho="pequeno"
+            class="quadro-tela__acao"
+            [disabled]="!quadro()"
+            (click)="verTudo()"
+        >
+            Ver tudo
+        </button>
+        <button
+            app-botao-icone
+            tamanho="padrao"
+            type="button"
+            class="quadro-tela__cheia"
+            [ativo]="emTelaCheia()"
+            [attr.aria-pressed]="emTelaCheia()"
+            [attr.aria-label]="emTelaCheia() ? 'Sair da tela cheia' : 'Abrir o quadro em tela cheia'"
+            [appTooltip]="emTelaCheia() ? 'Sair da tela cheia' : 'Tela cheia'"
+            (click)="alternarTelaCheia()"
+        >
+            <app-icone nome="tela-cheia" />
+        </button>
+    </div>
+</div>
+
+<div class="quadro-tela__palco">
+    @if (store.erro()) {
+        <app-estado-vazio
+            class="quadro-tela__erro"
+            icone="alerta"
+            titulo="Não foi possível abrir o quadro."
+            linhaApoio="Confira a conexão e tente de novo."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                (click)="store.recarregar()"
+            >
+                Tentar novamente
+            </button>
+        </app-estado-vazio>
+    } @else if (quadro(); as atual) {
+        <app-quadro-mural
+            class="quadro-tela__mural"
+            [quadro]="atual"
+            [leitor]="leitor()"
+            [editavel]="editavel()"
+            [novas]="store.ativo() === quadros.JOGADOR ? store.novas() : semNovas"
+            [selecao]="selecao()"
+            [ligando]="ligando()"
+            [origemLigacao]="origemLigacao()"
+            [destaque]="destaque()"
+            [lembrar]="lembrar()!"
+            (selecionar)="selecionar($event)"
+            (abrir)="abrir($event)"
+            (moverLugar)="moverLugar($event)"
+            (moverZona)="moverZona($event)"
+            (ligar)="criarFio($event.origemId, $event.destinoId)"
+            (alvoDeLigacao)="aoEscolherNaLigacao($event)"
+            (cancelarLigacao)="sairDoModoLigar()"
+            (remover)="remover($event)"
+        />
+
+        @if (ligando()) {
+            <div class="quadro-tela__dica" role="status">
+                <span>{{ avisoLigacao() }}</span>
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    tamanho="pequeno"
+                    class="quadro-tela__acao"
+                    (click)="sairDoModoLigar()"
+                >
+                    Cancelar
+                </button>
+            </div>
+        }
+
+        @if (vazio() || sugestoes().length > 0) {
+            <div class="quadro-tela__centro">
+                @if (vazio()) {
+                    <app-estado-vazio
+                        class="quadro-tela__vazio"
+                        icone="quadro"
+                        titulo="Nada preso ainda."
+                        [linhaApoio]="
+                            editavel()
+                                ? 'Escreva uma nota ou prenda um documento da Biblioteca.'
+                                : 'Quando algo for preso neste quadro, aparece aqui.'
+                        "
+                        tamanho="compacto"
+                    />
+                }
+                @if (sugestoes().length > 0) {
+                    <app-cartao class="quadro-tela__sugestao" titulo="Categorias sugeridas">
+                        <span cartaoIndice>//</span>
+                        <p class="quadro-tela__apoio">
+                            @for (sugestao of sugestoes(); track sugestao.nome; let ultimo = $last) {
+                                <span class="quadro-tela__sugerida">
+                                    <span
+                                        class="quadro-tela__amostra"
+                                        [style.background-color]="'var(--quadro-papel-' + sugestao.cor + ')'"
+                                    ></span>
+                                    {{ sugestao.nome }}
+                                </span>
+                            }
+                        </p>
+                        <div class="quadro-tela__sugestao-acoes">
+                            <button
+                                app-botao
+                                type="button"
+                                variante="primario"
+                                tamanho="pequeno"
+                                class="quadro-tela__acao"
+                                (click)="criarSugeridas()"
+                            >
+                                Criar sugeridas
+                            </button>
+                            <button
+                                app-botao
+                                type="button"
+                                variante="secundario"
+                                tamanho="pequeno"
+                                class="quadro-tela__acao"
+                                (click)="dispensarSugestao()"
+                            >
+                                Agora não
+                            </button>
+                        </div>
+                    </app-cartao>
+                }
+            </div>
+        }
+
+        @if (painel() === "categorias") {
+            <app-quadro-categorias
+                class="quadro-tela__painel"
+                role="dialog"
+                aria-label="Categorias"
+                [quadro]="atual"
+                [editavel]="editavel()"
+                (fechar)="painel.set(null)"
+                (criar)="criarCategoria($event)"
+                (alterar)="alterarCategoria($event)"
+                (excluir)="excluirCategoria($event)"
+            />
+        } @else if (painel() === "sumario") {
+            <app-quadro-sumario
+                class="quadro-tela__painel"
+                role="dialog"
+                aria-label="Sumário"
+                [quadro]="atual"
+                [editavel]="editavel()"
+                (fechar)="painel.set(null)"
+                (ir)="irAte($event)"
+                (prenderDeNovo)="prenderDeNovo($event)"
+            />
+        }
+
+        @if (selecao(); as escolhido) {
+            <app-quadro-inspetor
+                class="quadro-tela__inspetor"
+                role="dialog"
+                aria-label="Item selecionado"
+                [quadro]="atual"
+                [selecao]="escolhido"
+                [leitor]="leitor()"
+                [editavel]="editavel()"
+                (fechar)="fecharInspetor()"
+                (alterarNota)="alterarNota($event)"
+                (categorizar)="categorizar($event)"
+                (ligarDeste)="ligarDeste($event)"
+                (tirar)="tirar($event)"
+                (levar)="levar($event)"
+                (alterarFio)="alterarFio($event)"
+                (cortarFio)="cortarFio($event)"
+                (renomearZona)="renomearZona($event)"
+                (excluirZona)="excluirZona($event)"
+            />
+        }
+
+        <app-quadro-legenda
+            class="quadro-tela__legenda"
+            [class.quadro-tela__legenda--coberta]="selecao() || painel()"
+            [quadro]="atual"
+            [destaque]="destaque()"
+            [recolhida]="legendaRecolhida()"
+            (destacar)="destacar($event)"
+            (recolher)="recolherLegenda($event)"
+        />
+    } @else {
+        <app-esqueleto class="quadro-tela__esqueleto" />
+    }
+</div>

@@ -1,0 +1,89 @@
+<div class="quadro-pagina">
+    @if (papel(); as papelAtual) {
+        <app-coluna-acoes id="quadro" rotulo="Ações do quadro">
+            <app-coluna-acoes-regiao tipo="ir-para">
+                <app-campanha-ir-para
+                    atual="quadro"
+                    [papel]="papelAtual"
+                    [campanhaId]="campanhaId"
+                    [bibliotecaAberta]="bibliotecaAberta()"
+                    (alternarBiblioteca)="alternarBiblioteca()"
+                />
+            </app-coluna-acoes-regiao>
+            <app-coluna-acoes-regiao tipo="ferramentas">
+                <button
+                    app-coluna-acoes-item
+                    icone="calculadora"
+                    appTooltip="Calculadora"
+                    [pressionado]="calculadoraAberta()"
+                    (click)="alternarCalculadora()"
+                >
+                    Calculadora
+                </button>
+                <button
+                    app-coluna-acoes-item
+                    icone="caderno"
+                    appTooltip="Caderno"
+                    [pressionado]="cadernoAberto()"
+                    (click)="alternarCaderno()"
+                >
+                    Caderno
+                </button>
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="quadro-pagina__conteudo">
+        <header class="quadro-pagina__cabecalho">
+            <a
+                app-botao-icone
+                tamanho="padrao"
+                aria-label="Voltar à campanha"
+                appTooltip="Voltar à campanha"
+                [routerLink]="['/campanhas', campanhaId]"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="quadro-pagina__indice">//</span>
+            <h1 class="quadro-pagina__titulo">Quadro</h1>
+            @if (campanhaNome()) {
+                <span class="quadro-pagina__campanha">{{ campanhaNome() }}</span>
+            }
+            <span class="quadro-pagina__regua"></span>
+        </header>
+
+        @if (papel()) {
+            <app-quadro-tela
+                class="quadro-pagina__tela"
+                [prenderDocumentoId]="prenderDocumentoId()"
+                (documentoPreso)="limparPedido()"
+            />
+        } @else {
+            <app-esqueleto class="quadro-pagina__esqueleto" />
+        }
+    </div>
+</div>
+
+@if (papel()) {
+    <app-biblioteca-flutuante
+        #biblioteca
+        [campanhaId]="campanhaId"
+        [campanhaNome]="campanhaNome()"
+        [ehMestre]="ehMestre()"
+    />
+    <app-calculadora-flutuante #calculadora [(aberta)]="calculadoraAberta" [mostrarGatilho]="false" />
+    @if (usuarioAtivoId(); as usuarioId) {
+        <app-caderno-flutuante
+            #caderno
+            [mostrarGatilho]="false"
+            [campanhaId]="campanhaId"
+            [campanhaNome]="campanhaNome()"
+            [usuarioAtivoId]="usuarioId"
+            [ehMestre]="ehMestre()"
+            [membros]="membros()"
+            [temInventario]="false"
+            (abrirFicha)="abrirFichaDoCaderno($event)"
+        />
+    }
+    <app-ficha-flutuante #fichaFlutuante [ehMestre]="ehMestre()" />
+}

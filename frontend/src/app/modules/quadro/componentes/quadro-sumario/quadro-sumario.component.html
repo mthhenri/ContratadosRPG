@@ -1,0 +1,76 @@
+<app-cartao [titulo]="titulo()">
+    <span cartaoIndice>//</span>
+    <button
+        cartaoFim
+        app-botao-icone
+        type="button"
+        aria-label="Fechar o sumário"
+        appTooltip="Fechar"
+        (click)="fechar.emit()"
+    >
+        <app-icone nome="fechar-painel" />
+    </button>
+
+    <div class="quadro-sumario">
+        @for (grupo of grupos(); track grupo.id) {
+            <section class="quadro-sumario__grupo" [attr.aria-label]="grupo.nome">
+                <span class="quadro-sumario__categoria">
+                    <span class="quadro-sumario__amostra" [style.background-color]="grupo.cor"></span>
+                    {{ grupo.nome }}
+                </span>
+                @for (item of grupo.itens; track item.id) {
+                    <button
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="pequeno"
+                        class="quadro-sumario__item"
+                        (click)="ir.emit(item.id)"
+                    >
+                        <span class="quadro-sumario__titulo">
+                            @if (item.marca) {
+                                <span class="quadro-sumario__marca">{{ item.marca }} ·</span>
+                            }
+                            {{ item.titulo }}
+                        </span>
+                        @if (item.privado) {
+                            <app-icone nome="olho-fechado" />
+                            <span class="quadro-sumario__so-leitor">privado</span>
+                        }
+                    </button>
+                }
+            </section>
+        } @empty {
+            <p class="quadro-sumario__apoio">Nada preso neste quadro.</p>
+        }
+
+        @if (quadro().notasSoltas.length > 0) {
+            <section class="quadro-sumario__grupo quadro-sumario__soltas" aria-label="Notas fora do quadro">
+                <span class="quadro-sumario__categoria">Fora do quadro</span>
+                @for (nota of quadro().notasSoltas; track nota.id) {
+                    <div class="quadro-sumario__solta">
+                        <span class="quadro-sumario__titulo">{{ nota.titulo }}</span>
+                        @if (nota.privado) {
+                            <app-icone nome="olho-fechado" />
+                            <span class="quadro-sumario__so-leitor">privada</span>
+                        }
+                        @if (editavel()) {
+                            <button
+                                app-botao
+                                type="button"
+                                variante="secundario"
+                                tamanho="pequeno"
+                                class="quadro-sumario__prender"
+                                [attr.aria-label]="'Prender de novo: ' + nota.titulo"
+                                (click)="prenderDeNovo.emit(nota)"
+                            >
+                                Prender de novo
+                            </button>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</app-cartao>

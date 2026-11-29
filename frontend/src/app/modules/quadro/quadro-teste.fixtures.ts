@@ -1,0 +1,115 @@
+/** Montagem de quadros para os specs do módulo (`quadro-02`). Só os testes importam. */
+import type {
+  QuadroDto,
+  QuadroFioDto,
+  QuadroLugarDto,
+  QuadroNotaDto,
+} from '@contratados-rpg/shared/dtos/quadro';
+import {
+  TipoDocumentoEnum,
+  TipoQuadroCategoriaCorEnum,
+  TipoQuadroEnum,
+  TipoQuadroItemEnum,
+  TipoQuadroZonaEnum,
+} from '@contratados-rpg/shared/enums';
+
+export const DATA = '2026-11-29T10:00:00.000000Z';
+
+export function nota(id: number, dados: Partial<QuadroNotaDto> = {}): QuadroNotaDto {
+  return {
+    id,
+    quadroOrigem: TipoQuadroEnum.JOGADOR,
+    titulo: `Nota ${id}`,
+    conteudoMarkdown: 'texto',
+    usuarioAutorId: 2,
+    autorNome: 'Ana',
+    privado: false,
+    createdDate: DATA,
+    updatedDate: DATA,
+    ...dados,
+  };
+}
+
+export function lugarNota(
+  id: number,
+  dados: Partial<QuadroLugarDto> = {},
+  conteudo: Partial<QuadroNotaDto> = {},
+): QuadroLugarDto {
+  return {
+    id,
+    tipoItem: TipoQuadroItemEnum.NOTA,
+    posicaoX: id * 100,
+    posicaoY: 50,
+    largura: 250,
+    rotacao: 0,
+    categoriaId: null,
+    dosJogadores: true,
+    createdDate: DATA,
+    nota: nota(id + 1000, conteudo),
+    documento: null,
+    pagina: null,
+    ...dados,
+  };
+}
+
+export function lugarDocumento(
+  id: number,
+  documentoId: number,
+  tipo: TipoDocumentoEnum = TipoDocumentoEnum.TEXTO,
+): QuadroLugarDto {
+  return {
+    ...lugarNota(id),
+    tipoItem: TipoQuadroItemEnum.DOCUMENTO,
+    nota: null,
+    documento: {
+      id: documentoId,
+      titulo: `Documento ${documentoId}`,
+      tipo,
+      trecho: tipo === TipoDocumentoEnum.TEXTO ? 'começo' : null,
+      imagemUrl: tipo === TipoDocumentoEnum.IMAGEM ? '/uploads/x.png' : null,
+      revelado: true,
+    },
+  };
+}
+
+export function fio(
+  id: number,
+  lugarOrigemId: number,
+  lugarDestinoId: number,
+  dados: Partial<QuadroFioDto> = {},
+): QuadroFioDto {
+  return {
+    id,
+    lugarOrigemId,
+    lugarDestinoId,
+    rotulo: null,
+    duvida: false,
+    ancoraOrigem: null,
+    ancoraDestino: null,
+    ...dados,
+  };
+}
+
+export function quadro(dados: Partial<QuadroDto> = {}): QuadroDto {
+  return {
+    campanhaId: 7,
+    tipo: TipoQuadroEnum.JOGADOR,
+    editavel: true,
+    lugares: [lugarNota(1), lugarNota(2)],
+    fios: [fio(10, 1, 2)],
+    zonas: [
+      {
+        id: 30,
+        tipo: TipoQuadroZonaEnum.REGIAO,
+        nome: 'Suspeitos',
+        posicaoX: 0,
+        posicaoY: 0,
+        largura: null,
+      },
+    ],
+    categorias: [{ id: 20, nome: 'Pista', cor: TipoQuadroCategoriaCorEnum.AMARELO, ordem: 1 }],
+    notasSoltas: [],
+    itensNoQuadroMestre: [],
+    ...dados,
+  };
+}

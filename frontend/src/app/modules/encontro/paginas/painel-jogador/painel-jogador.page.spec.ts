@@ -87,7 +87,7 @@ describe('PainelEncontroJogador', () => {
         elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__categoria'),
       ).map((categoria) => texto(categoria));
 
-      expect(rotulos).toEqual(['Campanha', 'Biblioteca', 'Calculadora', 'Caderno']);
+      expect(rotulos).toEqual(['Campanha', 'Quadro', 'Biblioteca', 'Calculadora', 'Caderno']);
       expect(categorias).toEqual(['Ir para', 'Ferramentas']);
     });
 
@@ -207,7 +207,7 @@ describe('PainelEncontroJogador', () => {
       expect(elemento.querySelector('.iniciativa-jogador__esqueleto-identidade')).not.toBeNull();
       expect(elemento.querySelector('.iniciativa-jogador__esqueleto-conteudo')).not.toBeNull();
       // A coluna de ações e o cabeçalho são os reais: não dependem do encontro.
-      expect(elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)')).toHaveLength(4);
+      expect(elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)')).toHaveLength(5);
       expect(elemento.querySelector('.iniciativa-jogador__vazio')).toBeNull();
       expect(elemento.querySelector('app-trilha-turnos')).toBeNull();
     });

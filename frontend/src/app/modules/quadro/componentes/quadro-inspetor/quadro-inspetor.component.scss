@@ -1,0 +1,83 @@
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+:host {
+    display: block;
+}
+
+.quadro-inspetor {
+    &__corpo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin-top: var(--space-8);
+    }
+
+    &__texto {
+        font-family: var(--font-sans);
+        line-height: 1.45;
+    }
+
+    // O papel em só leitura, com as cores do objeto e o texto inteiro.
+    &__previa {
+        @include objeto.cores;
+
+        position: relative;
+        margin-top: var(--space-8);
+        padding: var(--space-12);
+        color: var(--quadro-texto);
+        border-radius: 2px;
+
+        ::ng-deep .quadro-papel__texto {
+            max-height: none;
+            mask-image: none;
+        }
+    }
+
+    &__chip {
+        align-self: flex-start;
+    }
+
+    &__nota {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    &__zona {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-weight: 700;
+    }
+
+    &__opcao {
+        flex: 1;
+        min-height: 30px;
+        font-size: 11px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+
+        .quadro-inspetor__acao {
+            flex: 1 1 auto;
+            white-space: nowrap;
+        }
+    }
+
+    &__acao {
+        justify-content: center;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

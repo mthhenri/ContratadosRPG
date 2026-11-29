@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import type { Observable } from 'rxjs';
 
 import { SessaoService } from './sessao.service';
 import { SOCKET_FACTORY, TempoRealService } from './tempo-real.service';
@@ -483,5 +484,25 @@ describe('TempoRealService', () => {
     const evento = { campanhaId: 9, organizacao: 'JOGADOR' };
     socketFake.disparar('documento:organizacao-alterada', evento);
     expect(recebidos).toEqual([evento]);
+  });
+
+  it('repassa os eventos do quadro de investigação (quadro-02) tal como chegaram', () => {
+    const { servico } = criar(() => 'jwt');
+    servico.conectar();
+    const canais = [
+      ['quadro:lugar-alterado', servico.quadroLugarAlterado$],
+      ['quadro:item-alterado', servico.quadroItemAlterado$],
+      ['quadro:fio-alterado', servico.quadroFioAlterado$],
+      ['quadro:zona-alterada', servico.quadroZonaAlterada$],
+      ['quadro:categoria-alterada', servico.quadroCategoriaAlterada$],
+      ['quadro:removido', servico.quadroRemovido$],
+    ] as readonly (readonly [string, Observable<unknown>])[];
+    for (const [nome, fluxo] of canais) {
+      const recebidos: unknown[] = [];
+      fluxo.subscribe((evento) => recebidos.push(evento));
+      const evento = { campanhaId: 9, quadro: 'JOGADOR', nome };
+      socketFake.disparar(nome, evento);
+      expect(recebidos).toEqual([evento]);
+    }
   });
 });

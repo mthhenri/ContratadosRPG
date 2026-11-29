@@ -549,9 +549,9 @@ ordem, seja qual for a ordem no template:
 
 1. **Ir para** (`tipo="ir-para"`): os lugares da campanha, iguais em toda tela para o mesmo papel.
    - Componente único: `app-campanha-ir-para` (`modules/campanha/componentes/campanha-ir-para/`).
-   - Mestre: Campanha · cena ao vivo · Cenas · Biblioteca.
-   - Jogador: Campanha · cena ao vivo · Biblioteca.
-   - Espectador: Campanha · Cena atual · Biblioteca.
+   - Mestre: Campanha · cena ao vivo · Cenas · Quadro · Biblioteca.
+   - Jogador: Campanha · cena ao vivo · Quadro · Biblioteca.
+   - Espectador: Campanha · Cena atual · Quadro · Biblioteca.
    - O lugar atual leva `aria-current="page"`.
    - A Biblioteca abre o painel flutuante onde a tela o tem e leva à página onde não tem.
    - A cena ao vivo só aparece com cena aberta.
@@ -1063,6 +1063,44 @@ por `entrada.duracaoMs`, ligado a `animation-duration` no template — nunca um 
 escrito solto no SCSS. O par `pausar`/`retomar` do serviço (mesmo par de `BandejaDadosService`)
 cancela e reagenda o timer de auto-sumir junto com o hover, para a barra visual e o fechamento de
 verdade nunca discordarem. `prefers-reduced-motion` zera a animação da barra.
+
+## Quadro de investigação (`quadro-02`)
+
+Tela em `modules/quadro` (`/campanhas/:id/quadro` e `/campanhas/:id/espectador/quadro`). O análogo
+de forma e comportamento é
+[`prototipo-cena.html`](../specs/backlog/quadro-investigacao-campanha/prototipo-cena.html).
+
+**Exceção sancionada aos tokens: o objeto.** Cortiça, papel, pino e fio têm cor própria, que não
+muda com o tema, porque representam coisas físicas. Os valores moram num lugar só,
+`modules/quadro/_objeto.scss` (mixins `cores` e `cortica`), como custom properties `--quadro-*`;
+nenhum componente repete o hex. Vale também para a paleta fixa das 8 categorias
+(`--quadro-papel-<COR>`, com o nome do `TipoQuadroCategoriaCorEnum`). **Tudo o que é interface** —
+barra, painéis, inspetor, legenda, avisos — usa os tokens do tema e os primitivos. Só IBM Plex.
+
+**Objeto, não controle.** Papéis, pino, etiqueta de zona e etiqueta de fio são elementos próprios do
+mural (como o `app-step-input` é exceção ao `app-botao-icone`): o gesto deles é posição e ligação,
+não uma ação isolada. Têm nome acessível, foco visível branco sobre a cortiça e teclado.
+
+**Camadas.** Zonas, fios, papéis, etiquetas de fio. O fio passa **por baixo** do papel e sai do pino
+(topo central, `y + 12`), numa curva com caída `min(170, distância × 0,2)`; "em dúvida" é
+tracejado. O pino faz parte do papel, que gira em torno dele.
+
+**Sobre o mural.** Painel (Categorias, Sumário) no alto à esquerda; inspetor embaixo à direita;
+legenda embaixo à esquerda (o "Ver tudo" não põe papel atrás dela); sugestão de categorias e vazio no
+meio; instrução do modo Ligar no alto. Os painéis são `app-cartao` com índice `//` e botão de fechar
+em `[cartaoFim]`. Escolhas de dois estados ("Todos veem / Só eu vejo", "Firme / Em dúvida"), a
+paleta e a legenda são `app-segmentado`.
+
+**Celular (`$bp-mobile`).** A barra é uma linha que rola para o lado; o seletor do mestre divide a
+largura em duas metades; painel e inspetor viram folhas de baixo com até 66% da altura; a legenda
+nasce recolhida e some sob uma folha aberta; o alvo do pino é de 44px de tela em qualquer zoom.
+
+**Gestos.** Arrastar o fundo move a vista; roda e pinça dão zoom no ponto (0,12 a 2); o arrasto só
+começa depois de 4px no mouse e 9px no toque e grava uma vez, ao soltar. Toque duplo é detectado no
+`pointerdown` (a captura de ponteiro engole o `dblclick`).
+
+**Armadilha do SVG.** O preflight põe `max-width: 100%` em `svg`; dentro do "mundo", de largura
+zero, o desenho some sem erro. O `<svg>` dos fios declara `width/height: 1px; max-width: none`.
 
 ## Cor de ficha (identidade por personagem, m3-61)
 

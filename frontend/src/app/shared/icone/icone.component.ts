@@ -77,6 +77,8 @@ import { Component, computed, input } from "@angular/core";
 // Ações: desenhos originais Codex (OpenAI), votos de 20/10/2026, prancha-acoes aprovada.
 export type IconeNome =
   | 'menu-acoes'
+  | 'quadro'
+  | 'tela-cheia'
   | 'alca-arrastar'
   | 'apagar-termo'
   | 'rolagem-encadeada'

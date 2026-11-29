@@ -54,6 +54,29 @@
     </a>
 }
 
+@if (previa()?.tipo === "jogador") {
+    <!-- A rota do quadro responderia com o recorte do mestre, não o do alvo da prévia. -->
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="quadro"
+        appTooltip="Quadro indisponível na prévia"
+        [disabled]="true"
+    >
+        Quadro
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="quadro"
+        appTooltip="Quadro"
+        [ativo]="atual() === 'quadro'"
+        [routerLink]="rotaQuadro()"
+    >
+        Quadro
+    </a>
+}
+
 @if (previa()) {
     <!-- A rota da Biblioteca responderia com o recorte do mestre, não o do alvo da prévia. -->
     <button

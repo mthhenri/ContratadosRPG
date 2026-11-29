@@ -1,0 +1,179 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+
+import type { QuadroDto } from '@contratados-rpg/shared/dtos/quadro';
+import {
+  TipoCampanhaMembroPapelEnum,
+  TipoQuadroEnum,
+  TipoQuadroItemEnum,
+} from '@contratados-rpg/shared/enums';
+
+import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
+import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
+import { fio, lugarDocumento, lugarNota, quadro } from '../../quadro-teste.fixtures';
+import { QuadroStore } from '../../quadro.store';
+import { QuadroTela } from './quadro-tela.component';
+
+describe('QuadroTela', () => {
+  let fixture: ComponentFixture<QuadroTela>;
+  let atual: ReturnType<typeof signal<QuadroDto | null>>;
+  let store: Record<string, unknown>;
+  let confirmar: ReturnType<typeof vi.fn>;
+  let notificar: ReturnType<typeof vi.fn>;
+
+  const raiz = () => fixture.nativeElement as HTMLElement;
+  const botao = (texto: string) =>
+    Array.from(raiz().querySelectorAll<HTMLButtonElement>('.quadro-tela__barra button')).find(
+      (item) => item.textContent?.trim() === texto,
+    );
+  const papel = (id: number) => raiz().querySelector<HTMLElement>(`[data-lugar="${id}"]`)!;
+  const teclar = (alvo: HTMLElement, key: string) => {
+    alvo.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    fixture.detectChanges();
+  };
+
+  function montar(inicial: QuadroDto, papelDoLeitor = TipoCampanhaMembroPapelEnum.JOGADOR): void {
+    atual = signal<QuadroDto | null>(inicial);
+    confirmar = vi.fn(() => Promise.resolve(false));
+    notificar = vi.fn();
+    store = {
+      campanhaId: 7,
+      quadro: atual,
+      editavel: signal(inicial.editavel),
+      leitor: signal({ usuarioId: 2, papel: papelDoLeitor }),
+      novas: signal(new Set<number>()),
+      ativo: signal(inicial.tipo),
+      carregando: signal(false),
+      erro: signal(false),
+      trocar: vi.fn(),
+      criarFio: vi.fn(() => of(fio(99, 1, 2))),
+      tirar: vi.fn(),
+      cortarFio: vi.fn(),
+      prender: vi.fn(() => of(lugarDocumento(5, 55))),
+      criarCategoria: vi.fn(() => of({ id: 1 })),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: QuadroStore, useValue: store },
+        { provide: ConfirmacaoService, useValue: { confirmar } },
+        { provide: NotificacaoService, useValue: { notificar } },
+      ],
+    });
+    fixture = TestBed.createComponent(QuadroTela);
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => localStorage.clear());
+
+  it('quem edita vê criar e Ligar; só leitura mostra o chip e esconde a criação', () => {
+    montar(quadro());
+    expect(botao('+ Nota')).toBeDefined();
+    expect(botao('Ligar')).toBeDefined();
+    expect(raiz().textContent).not.toContain('Só leitura');
+    TestBed.resetTestingModule();
+    montar(quadro({ editavel: false }));
+    expect(botao('+ Nota')).toBeUndefined();
+    expect(botao('+ Zona')).toBeUndefined();
+    expect(botao('Categorias')).toBeDefined();
+    expect(raiz().textContent).toContain('Só leitura');
+  });
+
+  it('o mestre tem o seletor dos dois quadros', () => {
+    montar(quadro({ tipo: TipoQuadroEnum.MESTRE }), TipoCampanhaMembroPapelEnum.MESTRE);
+    const opcoes = Array.from(raiz().querySelectorAll('.quadro-tela__qual-item')).map((item) =>
+      item.textContent?.trim(),
+    );
+    expect(opcoes).toEqual(['Meu quadro', 'Quadro dos jogadores']);
+  });
+
+  it('modo Ligar por teclado liga dois itens; Esc sai do modo', () => {
+    montar(quadro({ fios: [] }));
+    botao('Ligar')!.click();
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Escolha o primeiro item');
+    teclar(papel(1), 'Enter');
+    teclar(papel(2), 'Enter');
+    expect(store['criarFio']).toHaveBeenCalledWith(1, 2);
+    botao('Ligar')!.click();
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(raiz().querySelector('.quadro-tela__dica')).toBeNull();
+  });
+
+  it('não liga duas vezes o mesmo par, em qualquer sentido', () => {
+    montar(quadro({ fios: [fio(10, 2, 1)] }));
+    botao('Ligar')!.click();
+    fixture.detectChanges();
+    teclar(papel(1), 'Enter');
+    teclar(papel(2), 'Enter');
+    expect(store['criarFio']).not.toHaveBeenCalled();
+    expect(notificar).toHaveBeenCalled();
+  });
+
+  it('tirar um item com fios pergunta antes; sem fios, tira direto', async () => {
+    montar(quadro());
+    teclar(papel(1), 'Delete');
+    await Promise.resolve();
+    expect(confirmar).toHaveBeenCalled();
+    expect(store['tirar']).not.toHaveBeenCalled();
+    atual.set(quadro({ fios: [] }));
+    fixture.detectChanges();
+    confirmar.mockClear();
+    teclar(papel(1), 'Delete');
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(store['tirar']).toHaveBeenCalled();
+  });
+
+  it('sugere categorias na primeira abertura, sem gravar sozinho, e lembra o "Agora não"', () => {
+    montar(quadro({ categorias: [] }));
+    expect(raiz().textContent).toContain('Categorias sugeridas');
+    expect(store['criarCategoria']).not.toHaveBeenCalled();
+    Array.from(raiz().querySelectorAll('button'))
+      .find((item) => item.textContent?.includes('Agora não'))!
+      .click();
+    fixture.detectChanges();
+    expect(raiz().textContent).not.toContain('Categorias sugeridas');
+    TestBed.resetTestingModule();
+    montar(quadro({ categorias: [] }));
+    expect(raiz().textContent).not.toContain('Categorias sugeridas');
+  });
+
+  it('o destaque de uma categoria excluída por outra pessoa se desfaz sozinho', () => {
+    montar(quadro({ lugares: [lugarNota(1, { categoriaId: 20 }), lugarNota(2)] }));
+    const apagados = () => raiz().querySelectorAll('.quadro-mural__item--apagado').length;
+    raiz()
+      .querySelector<HTMLButtonElement>('.quadro-legenda__entrada[aria-label^="Pista"]')!
+      .click();
+    fixture.detectChanges();
+    expect(apagados()).toBe(1);
+    atual.set(quadro({ categorias: [] }));
+    fixture.detectChanges();
+    expect(apagados()).toBe(0);
+  });
+
+  it('quadro vazio mostra o aviso', () => {
+    montar(quadro({ lugares: [], fios: [], zonas: [] }));
+    expect(raiz().textContent).toContain('Nada preso ainda.');
+  });
+
+  it('prender um documento já preso não duplica: avisa e vai até ele', () => {
+    montar(quadro({ lugares: [lugarNota(1), lugarDocumento(2, 55)], fios: [] }));
+    fixture.componentRef.setInput('prenderDocumentoId', 55);
+    fixture.detectChanges();
+    expect(store['prender']).not.toHaveBeenCalled();
+    expect(notificar).toHaveBeenCalledWith(
+      expect.objectContaining({ resumo: 'Isso já está no quadro.' }),
+    );
+  });
+
+  it('prender um documento novo grava o lugar no quadro', () => {
+    montar(quadro({ fios: [] }));
+    fixture.componentRef.setInput('prenderDocumentoId', 55);
+    fixture.detectChanges();
+    expect(store['prender']).toHaveBeenCalledWith(
+      expect.objectContaining({ tipoItem: TipoQuadroItemEnum.DOCUMENTO, itemId: 55 }),
+    );
+  });
+});

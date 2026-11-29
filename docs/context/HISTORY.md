@@ -1,5 +1,36 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — quadro-02: a tela do quadro de investigação
+
+A tela do quadro para mestre, jogador e espectador (`modules/quadro`), sobre o contrato da
+`quadro-01`, sem mudança no backend nem em `shared/`. Decisões, medição, impacto e limites em
+[verificacao.md](../specs/done/quadro-02-mural/verificacao.md).
+
+**Técnica de desenho decidida por medição:** papéis em DOM e fios num SVG único, com a camada
+promovida só durante o gesto. Canvas redesenhava os 600 fios a cada arrasto e perderia foco e texto.
+
+**Dois achados que só a tela mostrou.** Os fios não apareciam: o preflight põe `max-width: 100%` no
+`<svg>` e o "mundo" tem largura zero, então o desenho sumia sem erro, com teste e build verdes. E no
+celular a barra em três linhas espremia a cortiça.
+
+**Nenhum primitivo novo:** escolhas de dois estados e a paleta viraram `app-segmentado`; os painéis,
+`app-cartao`. Dois glifos próprios, `quadro` e `tela-cheia`.
+
+**A revisão independente e o app ao vivo acharam o que os testes verdes não viam:** criação do mestre
+caindo no quadro dos jogadores, renomear desfeito pela troca de cor, rascunho perdido ao destruir o
+inspetor e, no toque, o alvo do pino cobrindo o papel inteiro com o quadro afastado.
+
+**Números:** frontend 3.912 testes verdes (com as exceções do `P-144`), lint sem erros, build com o
+aviso do `P-004`, `repo:test` 14; 89 conferências ao vivo com até quatro sessões, quatro viewports e
+um desenho conferido no Firefox.
+
+**Depois do fecho, o autor decidiu pôr "Quadro" também na navegação do espectador**, que a tabela da
+`ui-46` não previa (era o `P-146`). Funciona na prévia de espectador, porque aquela rota tira os
+privados; na de jogador fica indisponível. Suíte com 3.913 testes verdes e 17 conferências ao vivo nos
+quatro viewports.
+
+**Ficou em aberto:** documento e foto sem autor (`P-145`).
+
 ## 2026-11-29 — quadro-01: contrato e backend do quadro de investigação
 
 Primeira tarefa da frente do quadro, sem tela. Migration `0042`, contrato em `shared/`, módulo

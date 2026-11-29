@@ -1,0 +1,124 @@
+<!-- A cortiça. Gestos de ponteiro são tratados aqui; o teclado, em cada papel, zona e fio. -->
+<div
+    #area
+    class="quadro-mural"
+    [class.quadro-mural--arrastando]="arrastando()"
+    [class.quadro-mural--ligando]="ligando()"
+    [class.quadro-mural--leitura]="!editavel()"
+    role="group"
+    aria-label="Mural do quadro"
+    [attr.aria-describedby]="idBase + '-ajuda'"
+    (pointerdown)="aoPressionar($event)"
+    (pointermove)="aoMover($event)"
+    (pointerup)="aoSoltar($event)"
+    (pointercancel)="aoCancelar($event)"
+    (wheel)="aoRolar($event)"
+    (scroll)="anularRolagem()"
+>
+    <span class="quadro-mural__so-leitor" [id]="idBase + '-ajuda'">
+        Tab percorre os itens. Enter abre o item.
+        @if (editavel()) {
+            Setas movem, com Shift movem mais. Delete tira do quadro. Esc sai do modo ou da seleção.
+        }
+    </span>
+
+    <div
+        class="quadro-mural__mundo"
+        [class.quadro-mural__mundo--gesto]="emGesto()"
+        [style.transform]="transformacao()"
+        [style.--quadro-escala]="escala()"
+    >
+        @for (item of zonas(); track item.zona.id) {
+            <button
+                type="button"
+                class="quadro-mural__zona"
+                [class.quadro-mural__zona--selecionada]="selecao()?.tipo === 'zona' && selecao()?.id === item.zona.id"
+                [attr.data-zona]="item.zona.id"
+                [attr.aria-label]="'Zona ' + item.zona.nome"
+                [style.left.px]="item.x"
+                [style.top.px]="item.y"
+                (keydown)="aoTeclarNaZona($event, item)"
+                (blur)="gravarTeclado()"
+            >
+                {{ item.zona.nome }}
+            </button>
+        }
+
+        <!-- Os fios passam por baixo dos papéis (protótipo aprovado). -->
+        <svg class="quadro-mural__fios" width="1" height="1" aria-hidden="true">
+            @for (desenhado of fios(); track desenhado.fio.id) {
+                <g [attr.data-fio]="desenhado.fio.id">
+                    <path
+                        class="quadro-mural__fio-sombra"
+                        [class.quadro-mural__fio--duvida]="desenhado.fio.duvida"
+                        [attr.d]="desenhado.caminho"
+                        transform="translate(3 6)"
+                    />
+                    <path
+                        class="quadro-mural__fio"
+                        [class.quadro-mural__fio--duvida]="desenhado.fio.duvida"
+                        [class.quadro-mural__fio--selecionado]="selecao()?.tipo === 'fio' && selecao()?.id === desenhado.fio.id"
+                        [attr.d]="desenhado.caminho"
+                    />
+                    <path class="quadro-mural__fio-alvo" [attr.d]="desenhado.caminho" />
+                </g>
+            }
+            @if (fioPuxado(); as caminho) {
+                <path class="quadro-mural__fio quadro-mural__fio--puxado" [attr.d]="caminho" />
+            }
+        </svg>
+
+        @for (item of itens(); track item.lugar.id) {
+            <div
+                #papel
+                class="quadro-mural__item"
+                [class.quadro-mural__item--nota]="item.forma === 'nota'"
+                [class.quadro-mural__item--foto]="item.forma === 'foto'"
+                [class.quadro-mural__item--pagina]="item.forma === 'pagina'"
+                [class.quadro-mural__item--privado]="item.privado"
+                [class.quadro-mural__item--selecionado]="selecao()?.tipo === 'lugar' && selecao()?.id === item.lugar.id"
+                [class.quadro-mural__item--origem]="origemLigacao() === item.lugar.id"
+                [class.quadro-mural__item--apagado]="item.apagado"
+                role="button"
+                tabindex="0"
+                [attr.data-lugar]="item.lugar.id"
+                [attr.aria-label]="item.rotuloAcessivel"
+                [attr.aria-current]="selecao()?.tipo === 'lugar' && selecao()?.id === item.lugar.id ? 'true' : null"
+                [style.left.px]="item.x"
+                [style.top.px]="item.y"
+                [style.width.px]="item.lugar.largura"
+                [style.transform]="'rotate(' + item.lugar.rotacao + 'deg)'"
+                [style.background-color]="item.papel"
+                (keydown)="aoTeclarNoLugar($event, item)"
+                (focus)="aoFocar(papel, item.x, item.y)"
+                (blur)="gravarTeclado()"
+            >
+                <span class="quadro-mural__pino" data-pino aria-hidden="true"></span>
+                <app-quadro-papel
+                    [lugar]="item.lugar"
+                    [categoria]="item.categoria"
+                    [nova]="novas().has(item.lugar.id)"
+                    [seloPrivado]="item.seloPrivado"
+                    [dosJogadores]="item.dosJogadores"
+                />
+            </div>
+        }
+
+        @for (desenhado of fios(); track desenhado.fio.id) {
+            <button
+                type="button"
+                class="quadro-mural__etiqueta"
+                [class.quadro-mural__etiqueta--sem-rotulo]="!desenhado.fio.rotulo"
+                [class.quadro-mural__etiqueta--selecionada]="selecao()?.tipo === 'fio' && selecao()?.id === desenhado.fio.id"
+                [attr.data-fio]="desenhado.fio.id"
+                [attr.aria-label]="desenhado.rotuloAcessivel"
+                [style.left.px]="desenhado.meio.x"
+                [style.top.px]="desenhado.meio.y"
+                (click)="aoClicarNaEtiqueta($event, desenhado.fio.id)"
+                (keydown)="aoTeclarNoFio($event, desenhado.fio.id)"
+            >
+                {{ desenhado.fio.rotulo }}
+            </button>
+        }
+    </div>
+</div>

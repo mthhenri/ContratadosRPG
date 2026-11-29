@@ -1,0 +1,101 @@
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+:host {
+    @include objeto.cores;
+
+    display: block;
+}
+
+.quadro-categorias {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+
+    &__linha {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__cor {
+        flex: none;
+    }
+
+    &__nome {
+        flex: 1;
+        min-width: 0;
+        min-height: 32px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__leitura {
+        flex: 1;
+        min-width: 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    &__quantidade {
+        flex: none;
+        min-width: 20px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: var(--text-mute);
+    }
+
+    &__amostra {
+        display: inline-block;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: var(--radius-compact);
+    }
+
+    &__nova {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        padding-top: var(--space-8);
+        border-top: 1px solid var(--border);
+    }
+
+    &__cores {
+        flex-wrap: wrap;
+        align-self: flex-start;
+    }
+
+    &__opcao-cor {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__criar {
+        justify-content: center;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__apoio {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-mute);
+    }
+}

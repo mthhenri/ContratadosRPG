@@ -1,0 +1,72 @@
+import {
+  ESCALA_ENQUADRADA_MAXIMA,
+  ESCALA_MAXIMA,
+  ESCALA_MINIMA,
+  ampliarNoPonto,
+  centralizar,
+  curvaDoFio,
+  enquadrar,
+  paraMundo,
+  paraTela,
+  passouDoLimiar,
+  pontoDoAlfinete,
+} from './quadro-geometria';
+
+describe('quadro-geometria', () => {
+  it('põe o alfinete no topo central do papel', () => {
+    expect(pontoDoAlfinete(100, 40, 250)).toEqual({ x: 225, y: 52 });
+  });
+
+  it('converte tela e mundo como inversos', () => {
+    const vista = { x: 30, y: -10, escala: 0.5 };
+    expect(paraMundo(vista, paraTela(vista, { x: 200, y: 80 }))).toEqual({ x: 200, y: 80 });
+  });
+
+  it('dá zoom mantendo parado o ponto sob o cursor, dentro dos limites', () => {
+    const vista = { x: 10, y: 20, escala: 1 };
+    const centro = { x: 300, y: 200 };
+    const ampliada = ampliarNoPonto(vista, centro, 1.5);
+    expect(paraMundo(ampliada, centro)).toEqual(paraMundo(vista, centro));
+    expect(ampliarNoPonto(vista, centro, 100).escala).toBe(ESCALA_MAXIMA);
+    expect(ampliarNoPonto(vista, centro, 0.001).escala).toBe(ESCALA_MINIMA);
+  });
+
+  it('o fio é uma curva com caída, limitada em fios longos', () => {
+    const curta = curvaDoFio({ x: 0, y: 0 }, { x: 100, y: 0 });
+    expect(curta.caminho).toBe('M0 0 Q50 20 100 0');
+    expect(curta.meio).toEqual({ x: 50, y: 10 });
+    expect(curvaDoFio({ x: 0, y: 0 }, { x: 4000, y: 0 }).caminho).toBe('M0 0 Q2000 170 4000 0');
+  });
+
+  it('enquadra as caixas no meio, sem ampliar demais', () => {
+    const area = { largura: 1000, altura: 600 };
+    const vista = enquadrar([{ x: 0, y: 0, largura: 200, altura: 100 }], area)!;
+    expect(vista.escala).toBe(ESCALA_ENQUADRADA_MAXIMA);
+    expect(paraTela(vista, { x: 100, y: 50 })).toEqual({ x: 500, y: 300 });
+    const grande = enquadrar([{ x: -5000, y: 0, largura: 10000, altura: 500 }], area)!;
+    expect(grande.escala).toBe(ESCALA_MINIMA);
+  });
+
+  it('não enquadra o vazio nem uma área sem tamanho', () => {
+    expect(enquadrar([], { largura: 100, altura: 100 })).toBeNull();
+    const caixa = { x: 0, y: 0, largura: 1, altura: 1 };
+    expect(enquadrar([caixa], { largura: 0, altura: 0 })).toBeNull();
+  });
+
+  it('centraliza um ponto sem mudar a escala', () => {
+    const vista = centralizar(
+      { x: 0, y: 0, escala: 0.5 },
+      { x: 400, y: 200 },
+      { largura: 800, altura: 600 },
+    );
+    expect(paraTela(vista, { x: 400, y: 200 })).toEqual({ x: 400, y: 300 });
+  });
+
+  it('o toque precisa andar mais que o mouse para virar arrasto', () => {
+    const inicio = { x: 0, y: 0 };
+    expect(passouDoLimiar(inicio, { x: 6, y: 0 }, false)).toBe(true);
+    expect(passouDoLimiar(inicio, { x: 6, y: 0 }, true)).toBe(false);
+    expect(passouDoLimiar(inicio, { x: 10, y: 0 }, true)).toBe(true);
+    expect(passouDoLimiar(inicio, { x: 4, y: 0 }, false)).toBe(false);
+  });
+});

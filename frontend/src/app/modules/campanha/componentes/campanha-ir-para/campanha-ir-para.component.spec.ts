@@ -66,11 +66,12 @@ describe('CampanhaIrPara', () => {
     }));
   const textos = () => itens().map((i) => i.texto);
 
-  it('mestre sem cena: Campanha (atual), Cenas e Biblioteca, que abre o painel', () => {
-    expect(textos()).toEqual(['Campanha', 'Cenas', 'Biblioteca']);
+  it('mestre sem cena: Campanha (atual), Cenas, Quadro e Biblioteca, que abre o painel', () => {
+    expect(textos()).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca']);
+    expect(itens()[2].href).toBe(`/campanhas/${CAMPANHA}/quadro`);
     expect(itens()[0]).toMatchObject({ href: `/campanhas/${CAMPANHA}`, atual: 'page' });
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas`);
-    const biblioteca = itens()[2];
+    const biblioteca = itens()[3];
     expect(biblioteca.href).toBeNull();
     biblioteca.el.click();
     expect(fixture.componentInstance.alternou()).toBe(1);
@@ -79,7 +80,7 @@ describe('CampanhaIrPara', () => {
   it('mestre com cena aberta: o item da cena leva direto a ela, com o rótulo do tipo', () => {
     fixture.componentInstance.cenaAtiva.set(INVESTIGACAO);
     fixture.detectChanges();
-    expect(textos()).toEqual(['Campanha', 'Investigação', 'Cenas', 'Biblioteca']);
+    expect(textos()).toEqual(['Campanha', 'Investigação', 'Cenas', 'Quadro', 'Biblioteca']);
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas/91`);
   });
 
@@ -87,7 +88,7 @@ describe('CampanhaIrPara', () => {
     fixture.componentInstance.papel.set('JOGADOR');
     fixture.componentInstance.cenaAtiva.set(INVESTIGACAO);
     fixture.detectChanges();
-    expect(textos()).toEqual(['Campanha', 'Investigação', 'Biblioteca']);
+    expect(textos()).toEqual(['Campanha', 'Investigação', 'Quadro', 'Biblioteca']);
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas`);
   });
 
@@ -98,18 +99,27 @@ describe('CampanhaIrPara', () => {
     expect(itens().map(({ texto, href }) => [texto, href])).toEqual([
       ['Campanha', `/campanhas/${CAMPANHA}/espectador`],
       ['Cena atual', `/campanhas/${CAMPANHA}/espectador/iniciativa`],
+      ['Quadro', `/campanhas/${CAMPANHA}/espectador/quadro`],
       ['Biblioteca', `/campanhas/${CAMPANHA}/espectador/documentos`],
     ]);
+  });
+
+  it('prévia de espectador: o Quadro leva à rota do espectador, que tira os privados', () => {
+    fixture.componentInstance.papel.set('ESPECTADOR');
+    fixture.componentInstance.previa.set({ tipo: 'espectador' });
+    fixture.detectChanges();
+    const item = itens().find((candidato) => candidato.texto === 'Quadro')!;
+    expect(item.href).toBe(`/campanhas/${CAMPANHA}/espectador/quadro`);
   });
 
   it('sem painel da Biblioteca na tela, o item navega; na própria Biblioteca, é o atual', () => {
     fixture.componentInstance.bibliotecaAberta.set(null);
     fixture.detectChanges();
-    expect(itens()[2].href).toBe(`/campanhas/${CAMPANHA}/documentos`);
+    expect(itens()[3].href).toBe(`/campanhas/${CAMPANHA}/documentos`);
 
     fixture.componentInstance.atual.set('biblioteca');
     fixture.detectChanges();
-    expect(itens()[2].atual).toBe('page');
+    expect(itens()[3].atual).toBe('page');
     expect(itens()[0].atual).toBeNull();
   });
 
@@ -122,9 +132,17 @@ describe('CampanhaIrPara', () => {
       ['Sair da prévia', `/campanhas/${CAMPANHA}`],
       ['Campanha', `/campanhas/${CAMPANHA}/previa/3`],
       ['Investigação', `/campanhas/${CAMPANHA}/previa/3/investigacao`],
+      ['Quadro', null],
       ['Biblioteca', null],
     ]);
     expect((itens()[3].el as HTMLButtonElement).disabled).toBe(true);
+    expect((itens()[4].el as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('Quadro (quadro-02): é o atual na própria tela', () => {
+    fixture.componentInstance.atual.set('quadro');
+    fixture.detectChanges();
+    expect(itens()[2]).toMatchObject({ texto: 'Quadro', atual: 'page' });
   });
 
   it('lê a cena sozinho só quando o consumidor não a fornece', () => {

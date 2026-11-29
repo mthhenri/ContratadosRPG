@@ -1,0 +1,292 @@
+// O mural (quadro-02). Cores do objeto: `_objeto.scss` (exceção sancionada aos tokens). Medidas e
+// formas vêm do `prototipo-cena.html` aprovado.
+
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+// Tetos, em unidades do quadro, dos alvos de toque que crescem quando se afasta.
+$alvo-maximo-no-quadro: 88px;
+$alvo-fio-no-quadro: 48px;
+
+:host {
+    display: block;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+}
+
+.quadro-mural {
+    @include objeto.cores;
+    @include objeto.cortica;
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &--arrastando,
+    &--arrastando * {
+        cursor: grabbing;
+    }
+
+    &--ligando,
+    &--ligando &__item {
+        cursor: crosshair;
+    }
+
+    &__so-leitor {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    &__mundo {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+
+        &--gesto {
+            will-change: transform;
+        }
+    }
+
+    // ── Papéis ─────────────────────────────────────────────────────────────
+
+    &__item {
+        position: absolute;
+        padding: 22px 14px 12px;
+        color: var(--quadro-texto);
+        font-family: var(--font-sans);
+        border-radius: 2px;
+        box-shadow: var(--quadro-sombra);
+        transform-origin: 50% 0;
+        outline: 0;
+
+        &--foto {
+            padding: 20px 12px 12px;
+        }
+
+        &--pagina {
+            padding: 22px 22px 14px;
+            border-left: 3px double rgba(180, 40, 40, 0.35);
+        }
+
+        &--privado {
+            box-shadow:
+                0 0 0 2px rgba(10, 12, 15, 0.65),
+                0 12px 20px -6px rgba(30, 14, 2, 0.55);
+            background-image: repeating-linear-gradient(
+                135deg,
+                transparent 0 10px,
+                rgba(0, 0, 0, 0.04) 10px 20px
+            );
+        }
+
+        &--selecionado {
+            z-index: 1;
+            outline: 2px solid var(--quadro-realce);
+            outline-offset: 3px;
+        }
+
+        &--origem {
+            outline: 2px dashed var(--quadro-realce);
+            outline-offset: 4px;
+        }
+
+        &--apagado {
+            opacity: 0.28;
+        }
+
+        &:focus-visible {
+            z-index: 2;
+            outline: 3px solid var(--quadro-realce);
+            outline-offset: 3px;
+        }
+    }
+
+    &--arrastando &__item--selecionado {
+        z-index: 3;
+        box-shadow: var(--quadro-sombra-alta);
+    }
+
+    // Pino no topo central: o centro fica em (largura/2, 12), de onde sai o fio.
+    &__pino {
+        position: absolute;
+        left: 50%;
+        top: 4px;
+        width: 16px;
+        height: 16px;
+        margin-left: -8px;
+        border-radius: 50%;
+        background: var(--quadro-pino);
+        box-shadow: var(--quadro-pino-sombra);
+        cursor: crosshair;
+        z-index: 1;
+
+        // Alvo maior que o desenho; no toque, 44px de tela até o zoom de 0,5. Mais afastado que
+        // isso o alvo cobriria o papel inteiro, e tocar a nota puxaria um fio.
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+        }
+
+        @media (pointer: coarse) {
+            &::after {
+                inset: calc((16px - min(calc(#{bp.$alvo-toque} / var(--quadro-escala, 1)), #{$alvo-maximo-no-quadro})) / 2);
+            }
+        }
+    }
+
+    &--leitura &__pino {
+        cursor: inherit;
+    }
+
+    // ── Fios ───────────────────────────────────────────────────────────────
+
+    // 1×1 com `overflow: visible`: o desenho ocupa o plano inteiro. O preflight põe
+    // `max-width: 100%` no svg, e o "mundo" tem largura zero — sem isto o fio some.
+    &__fios {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        max-width: none;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    &__fio,
+    &__fio-sombra,
+    &__fio-alvo {
+        fill: none;
+        stroke-linecap: round;
+    }
+
+    &__fio {
+        stroke: var(--quadro-fio);
+        stroke-width: 2.4;
+
+        &--selecionado {
+            stroke: var(--quadro-realce);
+            stroke-width: 3;
+        }
+
+        &--puxado {
+            opacity: 0.8;
+        }
+    }
+
+    &__fio-sombra {
+        stroke: var(--quadro-fio-sombra);
+        stroke-width: 3;
+    }
+
+    &__fio--duvida {
+        stroke-dasharray: 7 6;
+    }
+
+    &__fio-alvo {
+        stroke: transparent;
+        stroke-width: 16;
+        pointer-events: stroke;
+        cursor: pointer;
+    }
+
+    &__etiqueta {
+        position: absolute;
+        z-index: 1;
+        transform: translate(-50%, -50%) rotate(-2deg);
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 2px 8px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.4;
+        color: #5a1a14;
+        background: var(--quadro-papel-documento);
+        border: 1px solid #d9c9b0;
+        cursor: pointer;
+
+        // Sem rótulo: só um alvo no meio do fio, visível ao passar o mouse ou focar.
+        &--sem-rotulo {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border-radius: 50%;
+            opacity: 0;
+
+            &:hover,
+            &:focus-visible {
+                opacity: 0.9;
+            }
+
+            // Fica por cima dos papéis: cresce menos que o do pino, para não roubar o toque deles.
+            @media (pointer: coarse) {
+                width: min(calc(#{bp.$alvo-toque} / var(--quadro-escala, 1)), #{$alvo-fio-no-quadro});
+                height: min(calc(#{bp.$alvo-toque} / var(--quadro-escala, 1)), #{$alvo-fio-no-quadro});
+            }
+        }
+
+        &--selecionada {
+            outline: 2px solid var(--quadro-realce);
+            opacity: 1;
+        }
+
+        &:focus-visible {
+            z-index: 2;
+            outline: 3px solid var(--quadro-realce);
+            outline-offset: 2px;
+        }
+    }
+
+    // ── Zonas ──────────────────────────────────────────────────────────────
+
+    &__zona {
+        position: absolute;
+        padding: 4px 14px;
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        color: #2a2117;
+        white-space: nowrap;
+        background: var(--quadro-papel-zona);
+        border: 0;
+        transform: rotate(-1.2deg);
+        box-shadow: 0 6px 12px -6px rgba(30, 14, 2, 0.6);
+        cursor: grab;
+
+        &--selecionada {
+            outline: 2px solid var(--quadro-realce);
+            outline-offset: 3px;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--quadro-realce);
+            outline-offset: 3px;
+        }
+    }
+
+    &--leitura &__zona {
+        cursor: pointer;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quadro-mural * {
+        transition: none;
+    }
+}

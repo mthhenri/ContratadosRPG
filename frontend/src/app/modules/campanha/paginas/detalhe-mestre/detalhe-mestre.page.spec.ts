@@ -396,7 +396,7 @@ describe('CampanhaDetalheMestre', () => {
       Array.from(raiz.querySelectorAll(`.coluna-acoes__regiao--${andar} [app-coluna-acoes-item]`)).map((el) =>
         el.textContent?.trim(),
       );
-    expect(rotulosDe('ir-para')).toEqual(['Campanha', 'Cenas', 'Biblioteca']);
+    expect(rotulosDe('ir-para')).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca']);
     expect(rotulosDe('nesta-tela')).toEqual(['Membros', 'Convites', 'Editar campanha', 'Excluir campanha']);
     expect(rotulosDe('ferramentas')).toEqual(['Calculadora', 'Caderno']);
     expect(item('Excluir campanha').classList).toContain('coluna-acoes__item--perigo');

@@ -1,0 +1,654 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  type OnDestroy,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+
+import type {
+  QuadroCategoriaDto,
+  QuadroDto,
+  QuadroFioDto,
+  QuadroLugarDto,
+  QuadroNotaDto,
+  QuadroZonaDto,
+} from '@contratados-rpg/shared/dtos/quadro';
+import {
+  TipoCampanhaMembroPapelEnum,
+  TipoQuadroCategoriaCorEnum,
+  TipoQuadroEnum,
+  TipoQuadroItemEnum,
+} from '@contratados-rpg/shared/enums';
+import { QUADRO_ROTACAO_MAXIMA } from '@contratados-rpg/shared/validators';
+
+import { Icone } from '../../../../shared/icone/icone.component';
+import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
+import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
+import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
+import { Chip } from '../../../../shared/ui/chip/chip.component';
+import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
+import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
+import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
+import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
+import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
+import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
+import { categoriasSugeridas, tituloDoLugar } from '../../quadro-apresentacao';
+import type { Ponto } from '../../quadro-geometria';
+import {
+  type QuadroLembrado,
+  gravarLegendaRecolhida,
+  gravarSugestaoDispensada,
+  lerLegendaRecolhida,
+  lerSugestaoDispensada,
+} from '../../quadro-preferencias';
+import { QuadroStore } from '../../quadro.store';
+import { QuadroCategorias } from '../quadro-categorias/quadro-categorias.component';
+import {
+  type NotaEditada,
+  QuadroInspetor,
+} from '../quadro-inspetor/quadro-inspetor.component';
+import { QuadroLegenda } from '../quadro-legenda/quadro-legenda.component';
+import {
+  type DestaqueDoQuadro,
+  QuadroMural,
+  type SelecaoDoQuadro,
+} from '../quadro-mural/quadro-mural.component';
+import { QuadroSumario } from '../quadro-sumario/quadro-sumario.component';
+
+type Painel = 'categorias' | 'sumario';
+
+const NOTA_NOVA = 'Nova nota';
+const ZONA_NOVA = 'Nova zona';
+/** Onde o item novo cai em relação ao meio da tela, com um sorteio para não empilhar. */
+const DESVIO = 30;
+
+function sortear(amplitude: number): number {
+  return (Math.random() * 2 - 1) * amplitude;
+}
+
+/** Leve rotação do papel preso, dentro do que o servidor aceita. */
+function rotacaoNova(): number {
+  return Math.round(sortear(Math.min(1.4, QUADRO_ROTACAO_MAXIMA)) * 10) / 10;
+}
+
+/**
+ * A tela do quadro (`quadro-02`): barra, mural e o que flutua sobre ele (categorias, sumário,
+ * inspetor, legenda, sugestão e aviso do modo Ligar). Serve aos três papéis — o que cada um pode
+ * vem do quadro carregado (`editavel`) e do papel. Estado e escritas são da `QuadroStore`.
+ */
+@Component({
+  selector: 'app-quadro-tela',
+  imports: [
+    Botao,
+    BotaoIcone,
+    Cartao,
+    Chip,
+    Esqueleto,
+    EstadoVazio,
+    Icone,
+    QuadroCategorias,
+    QuadroInspetor,
+    QuadroLegenda,
+    QuadroMural,
+    QuadroSumario,
+    Segmentado,
+    SegmentadoItem,
+    Tooltip,
+  ],
+  templateUrl: './quadro-tela.component.html',
+  styleUrl: './quadro-tela.component.scss',
+  host: {
+    '(document:keydown.escape)': 'aoPressionarEsc($event)',
+    '(document:fullscreenchange)': 'aoMudarTelaCheia()',
+  },
+})
+export class QuadroTela implements OnDestroy {
+  protected readonly store = inject(QuadroStore);
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly notificacao = inject(NotificacaoService);
+  private readonly documento = inject(DOCUMENT);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** Documento pedido pela Biblioteca ("Prender no quadro"). */
+  readonly prenderDocumentoId = input<number | null>(null);
+  readonly documentoPreso = output<void>();
+
+  /** A resposta de um pedido pode chegar depois de a tela sair. */
+  private destruida = false;
+  private readonly mural = viewChild(QuadroMural);
+  private readonly inspetor = viewChild(QuadroInspetor);
+
+  protected readonly quadros = TipoQuadroEnum;
+  protected readonly semNovas: ReadonlySet<number> = new Set();
+  protected readonly quadro = this.store.quadro;
+  protected readonly editavel = this.store.editavel;
+  protected readonly leitor = this.store.leitor;
+
+  protected readonly ehMestre = computed(
+    () => this.leitor().papel === TipoCampanhaMembroPapelEnum.MESTRE,
+  );
+
+  protected readonly painel = signal<Painel | null>(null);
+  protected readonly ligando = signal(false);
+  protected readonly origemLigacao = signal<number | null>(null);
+  protected readonly emTelaCheia = signal(false);
+  private readonly selecaoPedida = signal<SelecaoDoQuadro | null>(null);
+
+  /** A seleção some sozinha quando o item deixa de existir (alguém tirou, ficou privado). */
+  protected readonly selecao = computed<SelecaoDoQuadro | null>(() => {
+    const pedida = this.selecaoPedida();
+    const quadro = this.quadro();
+    if (!pedida || !quadro) return null;
+    const lista: readonly { readonly id: number }[] =
+      pedida.tipo === 'lugar'
+        ? quadro.lugares
+        : pedida.tipo === 'fio'
+          ? quadro.fios
+          : quadro.zonas;
+    return lista.some((item) => item.id === pedida.id) ? pedida : null;
+  });
+
+  private readonly lembrado = computed<QuadroLembrado | null>(
+    () => {
+      const tipo = this.quadro()?.tipo;
+      return tipo
+        ? {
+            campanhaId: this.store.campanhaId,
+            quadro: tipo,
+            usuarioId: this.leitor().usuarioId,
+          }
+        : null;
+    },
+    {
+      equal: (a, b) =>
+        a === b ||
+        (a !== null &&
+          b !== null &&
+          a.campanhaId === b.campanhaId &&
+          a.quadro === b.quadro &&
+          a.usuarioId === b.usuarioId),
+    },
+  );
+  protected readonly lembrar = this.lembrado;
+
+  /** O destaque da legenda vale para um quadro: trocar de quadro o desfaz. */
+  private readonly destaquePedido = linkedSignal<QuadroLembrado | null, DestaqueDoQuadro>({
+    source: this.lembrado,
+    computation: () => null,
+  });
+  /** Categoria excluída (por outra pessoa, inclusive) não deixa o mural apagado sem saída. */
+  protected readonly destaque = computed<DestaqueDoQuadro>(() => {
+    const pedido = this.destaquePedido();
+    if (typeof pedido !== 'number') return pedido;
+    return this.quadro()?.categorias.some((categoria) => categoria.id === pedido)
+      ? pedido
+      : null;
+  });
+
+  protected readonly legendaRecolhida = linkedSignal<QuadroLembrado | null, boolean>({
+    source: this.lembrado,
+    computation: (alvo) => {
+      const escolhida = alvo ? lerLegendaRecolhida(alvo) : null;
+      // No celular a legenda nasce recolhida.
+      return escolhida ?? this.telaEstreita();
+    },
+  });
+
+  private readonly sugestaoDispensada = linkedSignal<QuadroLembrado | null, boolean>({
+    source: this.lembrado,
+    computation: (alvo) => (alvo ? lerSugestaoDispensada(alvo) : true),
+  });
+
+  protected readonly sugestoes = computed(() => {
+    const quadro = this.quadro();
+    if (!quadro || !this.editavel() || this.sugestaoDispensada()) return [];
+    return quadro.categorias.length > 0 ? [] : categoriasSugeridas(quadro.tipo);
+  });
+
+  protected readonly vazio = computed(() => {
+    const quadro = this.quadro();
+    return quadro !== null && quadro.lugares.length === 0 && quadro.zonas.length === 0;
+  });
+
+  protected readonly rotuloJogadores = computed(() => {
+    const quantidade = this.store.novas().size;
+    if (quantidade === 0) return 'Quadro dos jogadores';
+    return `Quadro dos jogadores · ${quantidade} ${quantidade === 1 ? 'nova' : 'novas'}`;
+  });
+
+  protected readonly avisoLigacao = computed(() =>
+    this.origemLigacao() === null
+      ? 'Escolha o primeiro item da ligação.'
+      : 'Agora escolha o item de destino.',
+  );
+
+  constructor() {
+    // "Prender no quadro" vindo da Biblioteca: espera o quadro próprio carregar.
+    effect(() => {
+      const documentoId = this.prenderDocumentoId();
+      const carregando = this.store.carregando();
+      if (documentoId === null || carregando) return;
+      untracked(() => this.prenderDocumento(documentoId));
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destruida = true;
+  }
+
+  // ── Barra ──────────────────────────────────────────────────────────────
+
+  protected trocarQuadro(tipo: TipoQuadroEnum): void {
+    if (this.store.ativo() === tipo) return;
+    this.gravarPendencias();
+    this.selecaoPedida.set(null);
+    this.sairDoModoLigar();
+    this.store.trocar(tipo);
+  }
+
+  protected novaNota(): void {
+    const centro = this.centro();
+    this.store
+      .criarNota({
+        titulo: NOTA_NOVA,
+        posicao: { x: centro.x - 125 + sortear(DESVIO), y: centro.y - 70 + sortear(DESVIO) },
+        rotacao: rotacaoNova(),
+      })
+      .subscribe((lugar) => this.selecionarEFocar({ tipo: 'lugar', id: lugar.id }));
+  }
+
+  protected novaZona(): void {
+    const centro = this.centro();
+    this.store
+      .criarZona(ZONA_NOVA, { x: centro.x - 80, y: centro.y - 140 })
+      .subscribe((zona) => this.selecionarEFocar({ tipo: 'zona', id: zona.id }));
+  }
+
+  protected alternarLigar(): void {
+    if (this.ligando()) {
+      this.sairDoModoLigar();
+    } else {
+      this.selecaoPedida.set(null);
+      this.ligando.set(true);
+    }
+  }
+
+  protected alternarPainel(painel: Painel): void {
+    this.painel.update((atual) => (atual === painel ? null : painel));
+  }
+
+  protected verTudo(): void {
+    this.mural()?.enquadrarTudo();
+  }
+
+  protected alternarTelaCheia(): void {
+    const falhou = (): void => {
+      this.notificacao.notificar({
+        severidade: 'aviso',
+        resumo: 'Tela cheia não está disponível neste navegador.',
+      });
+    };
+    try {
+      if (this.documento.fullscreenElement) {
+        void this.documento.exitFullscreen().catch(falhou);
+        return;
+      }
+      const pedido = this.elemento.nativeElement.requestFullscreen?.();
+      if (pedido) void pedido.catch(falhou);
+      else falhou();
+    } catch {
+      falhou();
+    }
+  }
+
+  protected aoMudarTelaCheia(): void {
+    this.emTelaCheia.set(this.documento.fullscreenElement === this.elemento.nativeElement);
+  }
+
+  // ── Mural ──────────────────────────────────────────────────────────────
+
+  protected selecionar(selecao: SelecaoDoQuadro | null): void {
+    this.selecaoPedida.set(selecao);
+  }
+
+  /** Enter ou toque duplo: o foco vai para dentro do inspetor. */
+  protected abrir(selecao: SelecaoDoQuadro): void {
+    this.selecionarEFocar(selecao);
+  }
+
+  protected aoEscolherNaLigacao(lugarId: number): void {
+    const origem = this.origemLigacao();
+    if (origem === null) {
+      this.origemLigacao.set(lugarId);
+    } else if (origem === lugarId) {
+      this.origemLigacao.set(null);
+    } else {
+      this.sairDoModoLigar();
+      this.criarFio(origem, lugarId);
+    }
+  }
+
+  protected criarFio(origemId: number, destinoId: number): void {
+    const ligados = this.quadro()?.fios.some(
+      (fio) =>
+        (fio.lugarOrigemId === origemId && fio.lugarDestinoId === destinoId) ||
+        (fio.lugarOrigemId === destinoId && fio.lugarDestinoId === origemId),
+    );
+    if (ligados) {
+      this.notificacao.notificar({
+        severidade: 'informacao',
+        resumo: 'Esses dois já estão ligados.',
+      });
+      return;
+    }
+    this.store
+      .criarFio(origemId, destinoId)
+      .subscribe((fio) => this.selecionarEFocar({ tipo: 'fio', id: fio.id }));
+  }
+
+  protected sairDoModoLigar(): void {
+    this.ligando.set(false);
+    this.origemLigacao.set(null);
+  }
+
+  protected moverLugar(movimento: { lugar: QuadroLugarDto; posicao: Ponto }): void {
+    this.store.moverLugar(movimento.lugar.id, movimento.posicao);
+  }
+
+  protected moverZona(movimento: { zona: QuadroZonaDto; posicao: Ponto }): void {
+    this.store.moverZona(movimento.zona, movimento.posicao);
+  }
+
+  /** Delete no mural. */
+  protected remover(alvo: SelecaoDoQuadro): void {
+    const quadro = this.quadro();
+    if (!quadro || !this.editavel()) return;
+    if (alvo.tipo === 'lugar') {
+      const lugar = quadro.lugares.find((item) => item.id === alvo.id);
+      if (lugar) void this.tirar(lugar);
+    } else if (alvo.tipo === 'fio') {
+      const fio = quadro.fios.find((item) => item.id === alvo.id);
+      if (fio) void this.cortarFio(fio);
+    } else {
+      const zona = quadro.zonas.find((item) => item.id === alvo.id);
+      if (zona) void this.excluirZona(zona);
+    }
+  }
+
+  // ── Inspetor ───────────────────────────────────────────────────────────
+
+  protected fecharInspetor(): void {
+    const selecao = this.selecao();
+    this.gravarPendencias();
+    this.selecaoPedida.set(null);
+    if (selecao) this.mural()?.focar(selecao.tipo, selecao.id);
+  }
+
+  protected alterarNota(nota: NotaEditada): void {
+    this.store.alterarNota(nota).subscribe();
+  }
+
+  protected categorizar(dto: { lugarId: number; categoriaId: number | null }): void {
+    this.store.categorizar(dto.lugarId, dto.categoriaId);
+  }
+
+  protected ligarDeste(lugarId: number): void {
+    this.gravarPendencias();
+    this.selecaoPedida.set(null);
+    this.ligando.set(true);
+    this.origemLigacao.set(lugarId);
+    this.mural()?.focar('lugar', lugarId);
+  }
+
+  /** Tirar do quadro nunca apaga o item; só pergunta quando há fios, que não voltam. */
+  protected async tirar(lugar: QuadroLugarDto): Promise<void> {
+    const fios =
+      this.quadro()?.fios.filter(
+        (fio) => fio.lugarOrigemId === lugar.id || fio.lugarDestinoId === lugar.id,
+      ).length ?? 0;
+    if (fios > 0) {
+      const confirmado = await this.confirmacao.confirmar({
+        titulo: 'Tirar do quadro',
+        mensagem: `${fios === 1 ? 'O fio ligado a' : `Os ${fios} fios ligados a`} este item ${
+          fios === 1 ? 'será cortado' : 'serão cortados'
+        }. O item continua existindo.`,
+        entidade: tituloDoLugar(lugar),
+        rotuloConfirmar: 'Tirar do quadro',
+      });
+      if (!confirmado) return;
+    }
+    this.selecaoPedida.set(null);
+    this.store.tirar(lugar);
+    if (lugar.nota && lugar.nota.quadroOrigem === this.quadro()?.tipo) {
+      this.notificacao.notificar({
+        severidade: 'informacao',
+        resumo: 'A nota saiu do quadro. Ela fica em "Fora do quadro", no Sumário.',
+      });
+    }
+  }
+
+  protected levar(lugar: QuadroLugarDto): void {
+    this.store
+      .levarParaMeuQuadro(lugar, { x: lugar.posicaoX + 30, y: lugar.posicaoY + 30 })
+      .subscribe(() => {
+        this.notificacao.notificar({
+          severidade: 'sucesso',
+          resumo: `"${tituloDoLugar(lugar)}" está no seu quadro.`,
+          detalhe: 'É o mesmo item: o que os jogadores mudarem muda lá também.',
+        });
+      });
+  }
+
+  protected alterarFio(dto: { id: number; rotulo: string | null; duvida: boolean }): void {
+    this.store.alterarFio(dto.id, dto.rotulo, dto.duvida);
+  }
+
+  protected async cortarFio(fio: QuadroFioDto): Promise<void> {
+    // Um fio sem rótulo se refaz num gesto; com rótulo, o texto se perde.
+    if (fio.rotulo) {
+      const confirmado = await this.confirmacao.confirmar({
+        titulo: 'Cortar o fio',
+        mensagem: 'O rótulo deste fio se perde.',
+        entidade: fio.rotulo,
+        rotuloConfirmar: 'Cortar o fio',
+      });
+      if (!confirmado) return;
+    }
+    this.selecaoPedida.set(null);
+    this.store.cortarFio(fio.id);
+  }
+
+  protected renomearZona(dto: { zona: QuadroZonaDto; nome: string }): void {
+    this.store.renomearZona(dto.zona, dto.nome);
+  }
+
+  protected async excluirZona(zona: QuadroZonaDto): Promise<void> {
+    const confirmado = await this.confirmacao.confirmar({
+      titulo: 'Excluir zona',
+      mensagem: 'A etiqueta sai do quadro. Os itens ficam onde estão.',
+      entidade: zona.nome,
+      rotuloConfirmar: 'Excluir zona',
+    });
+    if (!confirmado) return;
+    this.selecaoPedida.set(null);
+    this.store.excluirZona(zona.id);
+  }
+
+  // ── Categorias, sumário, legenda e sugestão ────────────────────────────
+
+  protected criarCategoria(dto: { nome: string; cor: TipoQuadroCategoriaCorEnum }): void {
+    this.store.criarCategoria(dto.nome, dto.cor).subscribe();
+  }
+
+  protected alterarCategoria(dto: {
+    id: number;
+    nome: string;
+    cor: TipoQuadroCategoriaCorEnum;
+  }): void {
+    this.store.alterarCategoria(dto.id, dto.nome, dto.cor);
+  }
+
+  protected async excluirCategoria(categoria: QuadroCategoriaDto): Promise<void> {
+    const confirmado = await this.confirmacao.confirmar({
+      titulo: 'Excluir categoria',
+      mensagem: 'Os itens dela ficam sem categoria.',
+      entidade: categoria.nome,
+      rotuloConfirmar: 'Excluir categoria',
+    });
+    if (!confirmado) return;
+    this.store.excluirCategoria(categoria.id);
+  }
+
+  protected irAte(lugarId: number): void {
+    // No celular o sumário é uma folha sobre o mural: fecha para o item aparecer.
+    if (this.telaEstreita()) this.painel.set(null);
+    this.marcar(lugarId);
+    this.mural()?.irAte(lugarId);
+  }
+
+  protected prenderDeNovo(nota: QuadroNotaDto): void {
+    const centro = this.centro();
+    this.store
+      .prender({
+        tipoItem: TipoQuadroItemEnum.NOTA,
+        itemId: nota.id,
+        posicao: { x: centro.x - 125 + sortear(DESVIO), y: centro.y - 70 + sortear(DESVIO) },
+        rotacao: rotacaoNova(),
+      })
+      .subscribe((lugar) => this.selecaoPedida.set({ tipo: 'lugar', id: lugar.id }));
+  }
+
+  protected destacar(destaque: DestaqueDoQuadro): void {
+    this.destaquePedido.set(destaque);
+  }
+
+  protected recolherLegenda(recolhida: boolean): void {
+    this.legendaRecolhida.set(recolhida);
+    const alvo = this.lembrado();
+    if (alvo) gravarLegendaRecolhida(alvo, recolhida);
+  }
+
+  protected criarSugeridas(): void {
+    const sugestoes = this.sugestoes();
+    this.dispensarSugestao();
+    // Uma de cada vez, para as categorias nascerem na ordem sugerida.
+    const criar = (indice: number): void => {
+      const sugestao = sugestoes[indice];
+      if (!sugestao) return;
+      this.store
+        .criarCategoria(sugestao.nome, sugestao.cor)
+        .subscribe(() => criar(indice + 1));
+    };
+    criar(0);
+  }
+
+  protected dispensarSugestao(): void {
+    const alvo = this.lembrado();
+    if (alvo) gravarSugestaoDispensada(alvo);
+    this.sugestaoDispensada.set(true);
+  }
+
+  // ── Teclado ────────────────────────────────────────────────────────────
+
+  /** Esc sai do modo, depois da seleção, depois do painel. */
+  protected aoPressionarEsc(evento: Event): void {
+    const alvo = evento.target as Element | null;
+    // Um diálogo, menu ou lista aberta trata o próprio Esc.
+    if (evento.defaultPrevented || alvo?.closest?.('dialog, [role="listbox"], [role="menu"]')) {
+      return;
+    }
+    if (this.ligando()) {
+      this.sairDoModoLigar();
+    } else if (this.selecao()) {
+      this.fecharInspetor();
+    } else if (this.painel()) {
+      this.painel.set(null);
+    }
+  }
+
+  // ── Interno ────────────────────────────────────────────────────────────
+
+  private gravarPendencias(): void {
+    this.inspetor()?.gravarPendente(true);
+  }
+
+  private centro(): Ponto {
+    return this.mural()?.centroVisivel() ?? { x: 0, y: 0 };
+  }
+
+  private selecionarEFocar(selecao: SelecaoDoQuadro): void {
+    if (this.destruida) return;
+    this.selecaoPedida.set(selecao);
+    afterNextRender(() => this.inspetor()?.focarPrimeiroCampo(), { injector: this.injector });
+  }
+
+  private prenderDocumento(documentoId: number): void {
+    this.documentoPreso.emit();
+    const proprio = this.ehMestre() ? TipoQuadroEnum.MESTRE : TipoQuadroEnum.JOGADOR;
+    this.trocarQuadro(proprio);
+    const quadro: QuadroDto | null = this.quadro();
+    if (!quadro?.editavel) return;
+    const preso = quadro.lugares.find((lugar) => lugar.documento?.id === documentoId);
+    if (preso) {
+      this.notificacao.notificar({
+        severidade: 'informacao',
+        resumo: 'Isso já está no quadro.',
+      });
+      this.mostrarQuandoPintado(preso.id);
+      return;
+    }
+    // O mural pode ainda não ter sido desenhado: o centro só existe depois.
+    afterNextRender(
+      () => {
+        const centro = this.centro();
+        this.store
+          .prender({
+            tipoItem: TipoQuadroItemEnum.DOCUMENTO,
+            itemId: documentoId,
+            posicao: { x: centro.x - 135 + sortear(DESVIO), y: centro.y - 70 + sortear(DESVIO) },
+            rotacao: rotacaoNova(),
+          })
+          .subscribe((lugar) => {
+            // O painel da Biblioteca pode estar por cima do meio da tela: o aviso confirma.
+            this.notificacao.notificar({
+              severidade: 'sucesso',
+              resumo: `"${tituloDoLugar(lugar)}" foi preso no quadro.`,
+            });
+            this.mostrarQuandoPintado(lugar.id);
+          });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private mostrarQuandoPintado(lugarId: number): void {
+    if (this.destruida) return;
+    this.marcar(lugarId);
+    afterNextRender(() => this.mural()?.irAte(lugarId), { injector: this.injector });
+  }
+
+  /**
+   * Marca o item a que se foi. No celular o inspetor é uma folha que o cobriria: ali só o foco,
+   * posto pelo mural, o marca.
+   */
+  private marcar(lugarId: number): void {
+    this.selecaoPedida.set(this.telaEstreita() ? null : { tipo: 'lugar', id: lugarId });
+  }
+
+  private telaEstreita(): boolean {
+    return Boolean(globalThis.matchMedia?.('(max-width: 560px)').matches);
+  }
+}

@@ -1,0 +1,145 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { TipoCampanhaMembroPapelEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
+
+import { fio, lugarNota, quadro } from '../../quadro-teste.fixtures';
+import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
+import { type NotaEditada, QuadroInspetor } from './quadro-inspetor.component';
+
+@Component({
+  imports: [QuadroInspetor],
+  template: `@if (aberto()) {
+    <app-quadro-inspetor
+      [quadro]="quadro()"
+      [selecao]="selecao()"
+      [leitor]="leitor()"
+      [editavel]="editavel()"
+      (alterarNota)="notas.push($event)"
+      (alterarFio)="fios.push($event)"
+    />
+  }`,
+})
+class Hospedeiro {
+  readonly aberto = signal(true);
+  readonly quadro = signal(quadro());
+  readonly selecao = signal<SelecaoDoQuadro>({ tipo: 'lugar', id: 1 });
+  readonly leitor = signal({ usuarioId: 2, papel: TipoCampanhaMembroPapelEnum.JOGADOR });
+  readonly editavel = signal(true);
+  readonly notas: NotaEditada[] = [];
+  readonly fios: unknown[] = [];
+}
+
+describe('QuadroInspetor', () => {
+  let fixture: ComponentFixture<Hospedeiro>;
+  let hospedeiro: Hospedeiro;
+  const raiz = () => fixture.nativeElement as HTMLElement;
+  const titulo = () => raiz().querySelector<HTMLInputElement>('input[data-foco-inicial]')!;
+  const digitar = (campo: HTMLInputElement, valor: string) => {
+    campo.value = valor;
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+  const botao = (texto: string) =>
+    Array.from(raiz().querySelectorAll('button')).find((item) =>
+      item.textContent?.includes(texto),
+    );
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fixture = TestBed.createComponent(Hospedeiro);
+    hospedeiro = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('digitar grava uma vez, depois da pausa', () => {
+    digitar(titulo(), 'A');
+    digitar(titulo(), 'Ab');
+    expect(hospedeiro.notas).toEqual([]);
+    vi.advanceTimersByTime(700);
+    expect(hospedeiro.notas).toEqual([
+      { id: 1001, titulo: 'Ab', conteudoMarkdown: 'texto', privado: false },
+    ]);
+  });
+
+  it('o eco do tempo real não sobrescreve o que está sendo digitado', () => {
+    digitar(titulo(), 'Meu título');
+    hospedeiro.quadro.set(quadro({ lugares: [lugarNota(1, {}, { titulo: 'De outro' })] }));
+    fixture.detectChanges();
+    expect(titulo().value).toBe('Meu título');
+  });
+
+  it('trocar de seleção grava o rascunho anterior', () => {
+    digitar(titulo(), 'Antes de sair');
+    hospedeiro.selecao.set({ tipo: 'lugar', id: 2 });
+    fixture.detectChanges();
+    expect(hospedeiro.notas.map((item) => [item.id, item.titulo])).toEqual([
+      [1001, 'Antes de sair'],
+    ]);
+    expect(titulo().value).toBe('Nota 1002');
+  });
+
+  it('fechar o inspetor com digitação pendente não a perde', () => {
+    digitar(titulo(), 'Fechado no meio');
+    hospedeiro.aberto.set(false);
+    fixture.detectChanges();
+    expect(hospedeiro.notas.map((item) => item.titulo)).toEqual(['Fechado no meio']);
+  });
+
+  it('saindo com o título apagado, o texto não se perde', () => {
+    const area = raiz().querySelector('textarea')!;
+    area.value = 'texto novo';
+    area.dispatchEvent(new Event('input'));
+    digitar(titulo(), '');
+    vi.advanceTimersByTime(700);
+    expect(hospedeiro.notas).toEqual([]);
+    expect(botao('Só eu vejo')?.disabled).toBe(true);
+    hospedeiro.selecao.set({ tipo: 'lugar', id: 2 });
+    fixture.detectChanges();
+    expect(hospedeiro.notas).toEqual([
+      { id: 1001, titulo: 'Nota 1001', conteudoMarkdown: 'texto novo', privado: false },
+    ]);
+  });
+
+  it('sem título não grava, e o campo avisa', () => {
+    digitar(titulo(), '  ');
+    vi.advanceTimersByTime(700);
+    expect(hospedeiro.notas).toEqual([]);
+    expect(raiz().textContent).toContain('Informe o título.');
+  });
+
+  it('"Só eu vejo" grava na hora e só aparece para a autora', () => {
+    botao('Só eu vejo')!.click();
+    expect(hospedeiro.notas.at(-1)?.privado).toBe(true);
+    hospedeiro.leitor.set({ usuarioId: 3, papel: TipoCampanhaMembroPapelEnum.JOGADOR });
+    fixture.detectChanges();
+    expect(botao('Só eu vejo')).toBeUndefined();
+    expect(titulo()).not.toBeNull();
+  });
+
+  it('fio: "em dúvida" grava na hora, com o rótulo digitado', () => {
+    hospedeiro.quadro.set(quadro({ fios: [fio(10, 1, 2)] }));
+    hospedeiro.selecao.set({ tipo: 'fio', id: 10 });
+    fixture.detectChanges();
+    digitar(titulo(), ' mesmo horário ');
+    botao('Em dúvida')!.click();
+    vi.advanceTimersByTime(700);
+    expect(hospedeiro.fios).toEqual([{ id: 10, rotulo: 'mesmo horário', duvida: true }]);
+  });
+
+  it('só leitura do mestre: "Levar para o meu quadro" vira "Já está no seu quadro"', () => {
+    hospedeiro.leitor.set({ usuarioId: 1, papel: TipoCampanhaMembroPapelEnum.MESTRE });
+    hospedeiro.editavel.set(false);
+    fixture.detectChanges();
+    expect(titulo()).toBeNull();
+    expect(botao('Levar para o meu quadro')?.disabled).toBe(false);
+    hospedeiro.quadro.set(
+      quadro({ itensNoQuadroMestre: [{ tipoItem: TipoQuadroItemEnum.NOTA, itemId: 1001 }] }),
+    );
+    fixture.detectChanges();
+    expect(botao('Já está no seu quadro')?.disabled).toBe(true);
+    expect(botao('Tirar do quadro')).toBeUndefined();
+  });
+});

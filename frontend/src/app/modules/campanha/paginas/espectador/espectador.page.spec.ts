@@ -202,9 +202,10 @@ describe('CampanhaEspectador', () => {
       ],
     });
     expect(raiz.querySelector('.espectador__preview-barra')).toBeNull();
-    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Campanha', 'Cena atual', 'Biblioteca', 'Rolagens']);
+    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Campanha', 'Cena atual', 'Quadro', 'Biblioteca', 'Rolagens']);
     // m9-12: "Biblioteca" abre o painel flutuante (forma leitura), cuja página é a do espectador.
-    const biblioteca = itensColuna(raiz)[2];
+    expect(itensColuna(raiz)[2].getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador/quadro`);
+    const biblioteca = itensColuna(raiz)[3];
     expect(biblioteca.getAttribute('href')).toBeNull();
     const painel = fixture.debugElement.query(By.directive(BibliotecaFlutuante))
       .componentInstance as BibliotecaFlutuante;
@@ -228,7 +229,8 @@ describe('CampanhaEspectador', () => {
 
     expect(raiz.querySelector('.espectador__preview-barra')).toBeNull();
     expect(raiz.querySelector('app-coluna-acoes .coluna-acoes__categoria')?.textContent).toContain('Prévia');
-    const [sair, campanha, iniciativa, biblioteca] = itensColuna(raiz);
+    const [sair, campanha, iniciativa, quadro, biblioteca] = itensColuna(raiz);
+    expect(quadro.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador/quadro`);
     expect(campanha.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador`);
     expect(sair.textContent).toContain('Sair da prévia');
     expect(sair.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}`);

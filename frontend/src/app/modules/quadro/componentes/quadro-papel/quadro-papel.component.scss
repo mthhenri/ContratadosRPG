@@ -1,0 +1,170 @@
+// Conteúdo do papel (quadro-02). Cores do objeto vêm de `_objeto.scss` (exceção sancionada),
+// herdadas do mural; fontes são as do tema.
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.quadro-papel {
+    &__faixa {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 6px;
+    }
+
+    &__selos {
+        position: absolute;
+        top: -10px;
+        right: -8px;
+        left: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+        pointer-events: none;
+    }
+
+    &__selo {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: var(--radius-compact);
+        box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.5);
+
+        app-icone {
+            width: 11px;
+            height: 11px;
+        }
+
+        &--privado {
+            margin-right: auto;
+            background: var(--quadro-texto);
+            color: var(--quadro-papel-zona);
+        }
+
+        &--origem {
+            background: var(--quadro-papel-zona);
+            color: var(--quadro-texto);
+        }
+
+        &--nova {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+    }
+
+    &__tipo {
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a1a1a;
+    }
+
+    &__categoria {
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.62;
+    }
+
+    &__titulo {
+        margin-bottom: 6px;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+
+        &--legenda {
+            margin: 10px 0 0;
+            font-size: 13px;
+        }
+    }
+
+    // A altura acompanha o texto até um teto; o resto se lê no inspetor.
+    &__texto {
+        max-height: 260px;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        mask-image: linear-gradient(180deg, #000 0, #000 228px, transparent 260px);
+
+        ::ng-deep {
+            p,
+            ul,
+            ol,
+            h1,
+            h2,
+            h3,
+            h4,
+            blockquote,
+            pre {
+                margin: 0 0 6px;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4 {
+                font-family: var(--font-mono);
+                font-size: 13px;
+            }
+
+            ul,
+            ol {
+                padding-left: 18px;
+            }
+
+            pre {
+                white-space: pre-wrap;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    &__imagem {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        pointer-events: none;
+
+        &--vazia {
+            display: grid;
+            place-items: center;
+            background: var(--quadro-papel-sem);
+
+            app-icone {
+                width: 32px;
+                height: 32px;
+                opacity: 0.4;
+            }
+        }
+    }
+
+    &__autor {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.6;
+    }
+}

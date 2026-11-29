@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 
 import type {
   DocumentoRecuperadoDto,
@@ -34,10 +35,13 @@ import { PastaDestinoDialog } from '../pasta-destino-dialog/pasta-destino-dialog
  * As ações do documento aberto (ui-47) — **as mesmas na página e no painel flutuante**, num lugar
  * só: o `BibliotecaCorpo` as desenha no cabeçalho do documento, e quem monta só recebe os eventos.
  *
- * - **Mestre** (`gerir`): Revelar/Ocultar e Editar como botões; no ⋯, Mover para pasta…, Subir,
- *   Descer e, por último e em perigo, Remover.
- * - **Jogador** (organização editável, sem `gerir`): o ⋯ com Mover para pasta…, e Subir/Descer
- *   quando o documento mora numa pasta (a raiz da mesa segue a ordem de criação).
+ * - **Mestre** (`gerir`): Revelar/Ocultar e Editar como botões; no ⋯, Prender no quadro, Mover para
+ *   pasta…, Subir, Descer e, por último e em perigo, Remover.
+ * - **Jogador** (organização editável, sem `gerir`): o ⋯ com Prender no quadro e Mover para pasta…,
+ *   e Subir/Descer quando o documento mora numa pasta (a raiz da mesa segue a ordem de criação).
+ *
+ * "Prender no quadro" (`quadro-02`) leva ao quadro do papel com o pedido na URL: o quadro prende o
+ * documento no meio da vista ou, se ele já está lá, vai até ele.
  * - **Espectador:** nada.
  *
  * Mover entre pastas e a ordem dentro de uma pasta são escritas da organização
@@ -54,6 +58,7 @@ import { PastaDestinoDialog } from '../pasta-destino-dialog/pasta-destino-dialog
 export class DocumentoAcoes {
   private readonly store = inject(BibliotecaOrganizacaoStore, { optional: true });
   private readonly injector = inject(Injector);
+  private readonly roteador = inject(Router);
 
   readonly documento = input.required<DocumentoRecuperadoDto>();
   /** A lista inteira — onde o aberto mora na árvore decide Subir/Descer. */
@@ -91,6 +96,9 @@ export class DocumentoAcoes {
     const itens: MenuAcoesItem[] = [];
     const posicao = this.posicao();
     const travado = this.travado();
+    if (this.gerir() || this.editavel()) {
+      itens.push({ id: 'prender', rotulo: 'Prender no quadro' });
+    }
     if (this.editavel() && posicao) {
       itens.push({ id: 'mover', rotulo: 'Mover para pasta…', desabilitado: travado });
     }
@@ -128,6 +136,9 @@ export class DocumentoAcoes {
 
   protected aoEscolher(acao: string): void {
     switch (acao) {
+      case 'prender':
+        this.prenderNoQuadro();
+        break;
       case 'mover':
         this.movendo.set(true);
         break;
@@ -141,6 +152,13 @@ export class DocumentoAcoes {
         this.remover.emit();
         break;
     }
+  }
+
+  private prenderNoQuadro(): void {
+    const { campanhaId, id } = this.documento();
+    void this.roteador.navigate(['/campanhas', campanhaId, 'quadro'], {
+      queryParams: { prender: id },
+    });
   }
 
   protected confirmarDestino(destinoId: number | null): void {

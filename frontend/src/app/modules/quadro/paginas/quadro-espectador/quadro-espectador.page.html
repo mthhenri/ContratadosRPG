@@ -1,0 +1,53 @@
+<div class="quadro-espectador">
+    <app-coluna-acoes id="quadro-espectador" rotulo="Ações do espectador">
+        <app-coluna-acoes-regiao
+            tipo="ir-para"
+            [rotulo]="ehMestrePreview() ? 'Prévia · Espectador' : null"
+        >
+            <app-campanha-ir-para
+                papel="ESPECTADOR"
+                atual="quadro"
+                [campanhaId]="campanhaId"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                [previa]="ehMestrePreview() ? { tipo: 'espectador' } : null"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
+    </app-coluna-acoes>
+
+    <div class="quadro-espectador__conteudo">
+        <header class="quadro-espectador__cabecalho">
+            <a
+                app-botao-icone
+                tamanho="padrao"
+                aria-label="Voltar ao painel do espectador"
+                appTooltip="Voltar ao painel do espectador"
+                [routerLink]="['/campanhas', campanhaId, 'espectador']"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="quadro-espectador__indice">//</span>
+            <h1 class="quadro-espectador__titulo">Quadro</h1>
+            @if (campanhaNome) {
+                <span class="quadro-espectador__campanha">{{ campanhaNome }}</span>
+            }
+            <app-chip severidade="secundario">
+                <app-icone nome="fantasma" />
+                Modo espectador
+            </app-chip>
+            <span class="quadro-espectador__regua"></span>
+        </header>
+
+        <app-quadro-tela class="quadro-espectador__tela" />
+    </div>
+</div>
+
+@if (ehMestrePreview() === false) {
+    <app-biblioteca-flutuante
+        #biblioteca
+        [campanhaId]="campanhaId"
+        [campanhaNome]="campanhaNome"
+        [ehMestre]="false"
+        [paginaRota]="['/campanhas', campanhaId, 'espectador', 'documentos']"
+    />
+}

@@ -883,6 +883,7 @@ describe('PainelEncontroMestre', () => {
       expect(rotulos).toEqual([
         'Campanha',
         'Cenas',
+        'Quadro',
         'Biblioteca',
         'Selecionar combatentes',
         'Adicionar avulso',

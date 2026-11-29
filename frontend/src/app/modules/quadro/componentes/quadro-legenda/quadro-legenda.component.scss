@@ -1,0 +1,65 @@
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+:host {
+    @include objeto.cores;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+}
+
+.quadro-legenda {
+    &__titulo {
+        min-height: 28px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__seta--recolhida {
+        transform: rotate(180deg);
+    }
+
+    &__entradas {
+        flex-wrap: wrap;
+        background: transparent;
+        border: 0;
+    }
+
+    &__entrada {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 26px;
+        min-width: 26px;
+        padding: 2px 6px;
+        font-size: 11px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+            min-width: bp.$alvo-toque;
+        }
+    }
+
+    &__amostra {
+        flex: none;
+        width: 14px;
+        height: 10px;
+        border-radius: 2px;
+    }
+
+    // Um degrau abaixo do nome, na cor que o item tiver (legível também quando ativo).
+    &__quantidade {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.65;
+    }
+}

@@ -104,4 +104,15 @@ describe('Rotas — autenticação', () => {
   it('não mantém rota nem redirecionamento de compatibilidade para /painel', () => {
     expect(routes.some((candidata) => candidata.path?.startsWith('painel'))).toBe(false);
   });
+
+  it('declara as duas rotas do quadro (quadro-02) antes do prefixo genérico `campanhas`', () => {
+    const caminhos = routes.map((candidata) => candidata.path);
+    const generica = caminhos.indexOf('campanhas');
+    for (const caminho of ['campanhas/:campanhaId/quadro', 'campanhas/:id/espectador/quadro']) {
+      expect(caminhos.indexOf(caminho)).toBeGreaterThan(-1);
+      expect(caminhos.indexOf(caminho)).toBeLessThan(generica);
+    }
+    const espectador = routes.find((rota) => rota.path === 'campanhas/:id/espectador/quadro');
+    expect(espectador?.resolve?.['painelEspectador']).toBeDefined();
+  });
 });

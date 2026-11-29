@@ -1,0 +1,40 @@
+// A casca comum das duas páginas do quadro (quadro-02): a de `_casca-iniciativa`, presa à altura da
+// janela — o mural rola e dá zoom por dentro; a página não rola.
+
+@use "tema/breakpoints" as bp;
+@use "../../encontro/paginas/casca-iniciativa" as casca;
+
+@mixin casca($bloco) {
+    :host {
+        display: block;
+    }
+
+    @include casca.casca($bloco);
+
+    .#{$bloco} {
+        height: calc(100dvh - var(--altura-topbar));
+        min-height: 520px;
+
+        @include bp.mobile {
+            // Sem a margem negativa no celular: desconta o respiro de `.conteudo` (16px).
+            height: calc(100dvh - var(--altura-topbar) - 16px);
+            margin-top: -8px;
+            margin-bottom: -16px;
+        }
+
+        &__conteudo {
+            min-height: 0;
+            gap: var(--space-12);
+        }
+
+        &__tela {
+            flex: 1;
+            min-height: 0;
+        }
+
+        &__esqueleto {
+            flex: 1;
+            border-radius: var(--radius-card);
+        }
+    }
+}

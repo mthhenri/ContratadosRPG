@@ -25,8 +25,9 @@
 > **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena e o mobile. O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha ([guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md)). A
-> [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) está pronta; a
-> próxima é a `quadro-02` (mural), e depois as demais.
+> [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) e a
+> [quadro-02](../specs/done/quadro-02-mural.spec.md) (a tela) estão prontas; depois dela, as tarefas
+> 03, 05, 06, 07 e 09 são independentes entre si.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)
@@ -3386,7 +3387,7 @@ persistia corretamente mas nunca atualizava os cartões da Iniciativa em tempo r
 importa `EncontroModule` (`forwardRef`, mesmo padrão de `FichaModule`/`CampanhaModule`); a direção
 inversa (`Ficha` → `Encontro`) continua proibida.
 
-### Quadro de investigação — `backend/quadro` (quadro-01, sem tela)
+### Quadro de investigação — `backend/quadro` e `modules/quadro` (quadro-01 e 02)
 
 Dois quadros por campanha, escolhidos pelo papel: o mestre cria no dele e **lê** o dos jogadores; os
 jogadores editam o deles juntos; o espectador só lê. **Item** (nota, documento ou página) existe uma
@@ -3396,6 +3397,14 @@ vejo" é do autor e do mestre, em REST e em evento. Nota tirada do quadro vira *
 recuperável; documento ocultado some do quadro dos jogadores sem perder o lugar. O espectador lê as
 páginas compartilhadas do esquadrão por aqui. Edição de página feita pelo Caderno **ainda não** emite
 evento do quadro (chega na `quadro-03`).
+
+A tela é `/campanhas/:id/quadro` (mestre e jogador) e `/campanhas/:id/espectador/quadro`, as três
+com "Quadro" no "Ir para". O
+mestre alterna entre o dele e o dos jogadores, em leitura, com "N novas" contadas no navegador. Há
+notas, documentos e fotos, fios pelo alfinete ou pelo modo "Ligar", zonas, categorias, sumário com as
+notas fora do quadro, "Levar para o meu quadro" e "Prender no quadro" a partir da Biblioteca.
+Documento e foto **não mostram autor**: o lugar não guarda quem prendeu. Papéis são DOM e os fios um
+SVG único (medição no [relatório](../specs/done/quadro-02-mural/verificacao.md)).
 
 ### Biblioteca de documentos — `backend/documento` (M9)
 
