@@ -57,7 +57,10 @@
   // ocultar|imagem`. Regex com o mesmo boundary de /ficha e /cena — a rota de app da biblioteca é
   // "/campanhas/:id/documentos" (plural), e o boundary impede que um "/documentos" seja encaminhado
   // à API por prefixo (Vite: doesProxyContextMatchUrl faz url.startsWith(context)).
-  "^/documento(?:$|[/?])": {
+  // Pastas da Biblioteca (biblioteca-pastas): `PUT/DELETE /documento-pasta/:id` e
+  // `PUT /documento-pasta/:id/posicao` — o `(?:-pasta)?` as inclui; sem ele, renomear, mover e excluir
+  // pasta voltavam "Cannot PUT" do próprio dev server.
+  "^/documento(?:-pasta)?(?:$|[/?])": {
     "target": "http://localhost:3100",
     "secure": false,
     "changeOrigin": true

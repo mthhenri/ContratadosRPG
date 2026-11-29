@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — Proxy de desenvolvimento não encaminhava `/documento-pasta`
+
+O autor arrastou a subpasta "Transmissões" para fora de "Pedreira de Santa Aurora" e recebeu
+"Cannot PUT /documento-pasta/…/posicao". O backend estava certo (a mesma chamada direto na 3100 move a
+pasta); o defeito era o `frontend/proxy.conf.json`: a regra `^/documento(?:$|[/?])` não aceita o hífen
+de `documento-pasta`, e o dev server respondia 404 por conta própria. Renomear, mover e excluir pasta
+falhavam no ambiente local desde a `biblioteca-pastas`; criar funcionava porque usa `/campanha/:id/…`.
+Produção não era afetada (lá o `apiBase` é a URL absoluta do backend). A regra virou
+`^/documento(?:-pasta)?(?:$|[/?])`, e o levantamento das rotas dos controllers confirmou que nenhuma
+outra raiz de API ficou de fora do proxy. Verificado com um `ng serve` temporário na 4301: o PUT chega ao
+backend, e a página `/campanhas/:id/documentos` continua servida pelo Angular. O `ng serve` do autor
+precisa ser reiniciado para ler o proxy novo.
+
 ## 2026-11-29 — ui-47: a Biblioteca vira uma peça só, página e painel
 
 O autor escolheu, no canvas da Biblioteca, a direção "A · Uma peça só, em dois tamanhos". A página e o
