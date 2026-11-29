@@ -1,6 +1,6 @@
 <!-- Biblioteca do mestre (m9-04): a estrutura comum da Biblioteca (m9-05, `app-biblioteca-layout`)
-     com o que é só do mestre — "Novo documento", chips de estado, setas de ordem, as ações do
-     documento aberto e a edição no próprio lugar. -->
+     com o que é só do mestre — "Novo documento", chips de estado, a ordem da raiz, as ações do
+     documento aberto (as mesmas do painel, ui-47) e a edição no próprio lugar. -->
 <app-biblioteca-layout
     [campanhaId]="campanhaId"
     [campanhaNome]="campanhaNome()"
@@ -14,6 +14,9 @@
     [leitoresPorDocumento]="leitoresPorDocumento()"
     [ordenavel]="true"
     [bloqueado]="bloqueado()"
+    [gerir]="true"
+    [podeRevelar]="podeRevelar()"
+    [editando]="editando()"
     [comColuna]="true"
     vazioTitulo="Nenhum documento ainda."
     vazioApoio="Crie cartas, relatórios e imagens para revelar à mesa na hora certa."
@@ -22,6 +25,9 @@
     (abrir)="abrirDocumento($event)"
     (mover)="mover($event)"
     (fecharDocumento)="fecharDocumento()"
+    (alternarRevelacao)="alternarRevelacao()"
+    (editar)="iniciarEdicao()"
+    (remover)="remover()"
 >
     <!-- ui-43: as Ferramentas da cena (a Biblioteca é a própria página, então fica de fora). -->
     <app-coluna-acoes bibliotecaColuna id="biblioteca-mestre" rotulo="Ações da biblioteca">
@@ -51,7 +57,7 @@
     </app-coluna-acoes>
 
     <button
-        bibliotecaAcao
+        bibliotecaAcaoLista
         app-botao
         variante="primario"
         tamanho="pequeno"
@@ -63,48 +69,6 @@
         <app-icone nome="mais" />
         Novo documento
     </button>
-
-    <!-- Com edição aberta, as ações que mexem na versão saem (o rodapé traz Cancelar/Salvar). -->
-    <div bibliotecaAcoesDocumento class="biblioteca__documento-acoes">
-        @if (aberto(); as documento) { @if (!editando()) {
-        <button
-            app-botao
-            [variante]="documento.revelado ? 'secundario' : 'primario'"
-            tamanho="pequeno"
-            class="biblioteca__acao"
-            type="button"
-            [disabled]="bloqueado() || (!documento.revelado && !podeRevelar())"
-            (click)="alternarRevelacao()"
-        >
-            <app-icone [nome]="documento.revelado ? 'olho-fechado' : 'olho'" />
-            {{ documento.revelado ? 'Ocultar' : 'Revelar' }}
-        </button>
-        <button
-            app-botao
-            variante="secundario"
-            tamanho="pequeno"
-            class="biblioteca__acao"
-            type="button"
-            [disabled]="bloqueado()"
-            (click)="iniciarEdicao()"
-        >
-            <app-icone nome="editar" />
-            Editar
-        </button>
-        <button
-            app-botao
-            variante="perigo"
-            tamanho="pequeno"
-            class="biblioteca__acao"
-            type="button"
-            [disabled]="bloqueado()"
-            (click)="remover()"
-        >
-            <app-icone nome="excluir" />
-            Remover
-        </button>
-        } }
-    </div>
 
     <div bibliotecaCorpoDocumento class="biblioteca__documento-corpo">
         @if (aberto(); as documento) { @if (!editando() && !documento.revelado && !podeRevelar()) {

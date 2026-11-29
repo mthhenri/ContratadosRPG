@@ -46,6 +46,19 @@ describe('MenuAcoes', () => {
     expect(painel()!.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
   });
 
+  it('item de perigo ganha a classe própria; os demais não (ui-47)', () => {
+    const { fixture, gatilho, painel } = montar();
+    fixture.componentInstance.itens.set([
+      { id: 'mover', rotulo: 'Mover' },
+      { id: 'remover', rotulo: 'Remover', perigo: true },
+    ]);
+    gatilho().click();
+    fixture.detectChanges();
+    const itens = painel()!.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    expect(itens[0].classList.contains('menu-acoes__item--perigo')).toBe(false);
+    expect(itens[1].classList.contains('menu-acoes__item--perigo')).toBe(true);
+  });
+
   it('escolher um item emite o id e fecha o menu', () => {
     const { fixture, gatilho, painel } = montar();
     gatilho().click();

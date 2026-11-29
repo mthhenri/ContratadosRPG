@@ -1,0 +1,61 @@
+<!-- Ações do documento aberto (ui-47): as mesmas na página e no painel. -->
+@if (!editando()) {
+    @if (gerir()) {
+        <button
+            app-botao
+            [variante]="documento().revelado ? 'secundario' : 'primario'"
+            tamanho="pequeno"
+            class="documento-acoes__acao"
+            type="button"
+            [disabled]="bloqueado() || (!documento().revelado && !podeRevelar())"
+            (click)="alternarRevelacao.emit()"
+        >
+            <app-icone [nome]="documento().revelado ? 'olho-fechado' : 'olho'" />
+            {{ documento().revelado ? "Ocultar" : "Revelar" }}
+        </button>
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="pequeno"
+            class="documento-acoes__acao"
+            type="button"
+            [disabled]="bloqueado()"
+            (click)="editar.emit()"
+        >
+            <app-icone nome="editar" />
+            Editar
+        </button>
+    }
+    @if (itensMenu().length > 0) {
+        <button
+            app-botao-icone
+            tamanho="padrao"
+            class="documento-acoes__mais"
+            type="button"
+            aria-haspopup="menu"
+            [attr.aria-label]="'Mais ações de ' + documento().titulo"
+            appTooltip="Mais ações"
+            (click)="abrirMenu($event)"
+        >
+            <app-icone nome="opcoes" />
+        </button>
+        <app-menu-acoes
+            #menu
+            rotulo="Ações do documento"
+            [contextual]="true"
+            [itens]="itensMenu()"
+            (escolheu)="aoEscolher($event)"
+        />
+    }
+}
+
+@if (movendo()) {
+    <app-pasta-destino-dialog
+        [titulo]="'Mover ' + documento().titulo"
+        [destinos]="destinos()"
+        [atualId]="pastaAtual()"
+        [enviando]="enviando()"
+        (confirmou)="confirmarDestino($event)"
+        (fechou)="movendo.set(false)"
+    />
+}

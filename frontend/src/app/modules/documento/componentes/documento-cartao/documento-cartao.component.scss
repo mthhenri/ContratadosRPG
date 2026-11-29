@@ -101,3 +101,56 @@
         color: var(--text-mute);
     }
 }
+
+// Uma linha só (ui-47): título com reticências e a meta (chips) à direita, na mesma linha. Altura
+// de controle no desktop; no celular o alvo de toque da regra do host continua valendo, e o título
+// pode ocupar duas linhas.
+:host(.documento-cartao--compacto) {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+
+    .documento-cartao__texto {
+        flex: 1;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    .documento-cartao__nome {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12.5px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
+
+        // No celular o chip come quase um terço da linha: o título ganha até duas linhas (a mesma
+        // receita do cartão inteiro), em vez de cortar o nome no meio.
+        @include bp.mobile {
+            display: -webkit-box;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+    }
+
+    .documento-cartao__meta {
+        flex: none;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+}
+
+// O tipo e a palavra "lendo" continuam no nome acessível do cartão compacto, sem ocupar a linha.
+.documento-cartao__so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 
 import type {
   DocumentoRecuperadoDto,
@@ -17,7 +27,10 @@ import {
   type DocumentoLeitoresPorDocumento,
 } from '../../documento-leitores';
 import { iconeTipoDocumento } from '../../documento-tipo';
+import { linhasVisiveis, montarArvore } from '../../documento-arvore';
+import { gravarUltimoLido, lerUltimoLido } from '../../documento-ultimo-lido';
 import { BuscaDocumentos } from '../busca-documentos/busca-documentos.component';
+import { DocumentoAcoes } from '../documento-acoes/documento-acoes.component';
 import { LeitorDocumento } from '../leitor-documento/leitor-documento.component';
 import {
   ListaDocumentos,
@@ -35,15 +48,26 @@ import {
  * estreitar sem o viewport mudar.
  *
  * Só apresenta — o estado é de quem monta. O que muda por papel entra por input e por projeção:
- * - `[bibliotecaAcoesDocumento]`: as ações no cabeçalho do documento aberto (mestre);
+ * - as ações do documento aberto são a `DocumentoAcoes` (ui-47), desenhada aqui e igual na página e
+ *   no painel; `gerir` liga as do mestre, e os eventos sobem para quem monta;
  * - `[bibliotecaCorpoDocumento]`: o corpo do documento aberto — sem projeção, o `LeitorDocumento`.
- * - `[bibliotecaAcaoLista]`: uma ação no fim do divisor da lista (m9-13, o "Novo documento" do
- *   painel; a página tem a dela no cabeçalho da casca).
+ * - `[bibliotecaAcaoLista]`: uma ação no fim do divisor da lista — o "Novo documento" do mestre, no
+ *   mesmo lugar na página e no painel (ui-47).
+ *
+ * **Abrir ao entrar (ui-47):** com a lista carregada e nada aberto, o corpo pede (`abrir`) o último
+ * documento lido nesta campanha (`documento-ultimo-lido`), ou o primeiro da lista. Só quando lista e
+ * documento aparecem lado a lado — na vista única (celular, painel estreito) a entrada continua na
+ * lista. Uma vez por montagem: fechar o documento depois não o reabre.
  *
  * **Pastas (biblioteca-pastas):** o corpo provê a `BibliotecaOrganizacaoStore` — a organização em
  * pastas do cargo do usuário —, compartilhada pela lista em árvore e pela busca. Mestre, jogador,
  * espectador e painel flutuante ganham as pastas por aqui, sem mudar nenhuma das três visões.
  */
+/** `$bp-mobile` (`_breakpoints.scss`): abaixo dele, uma vista por vez na página. */
+const LARGURA_MOBILE = 560;
+/** `$painel-vista-unica` (`biblioteca-corpo.component.scss`): abaixo dele, uma vista por vez no painel. */
+const LARGURA_PAINEL_LADO_A_LADO = 800;
+
 @Component({
   selector: 'app-biblioteca-corpo',
   imports: [
@@ -53,6 +77,7 @@ import {
     Esqueleto,
     EstadoVazio,
     BuscaDocumentos,
+    DocumentoAcoes,
     LeitorDocumento,
     ListaDocumentos,
   ],
@@ -84,9 +109,15 @@ export class BibliotecaCorpo {
    * documento aberto. Só a página do mestre passa; a mesa fica com o mapa vazio e nada aparece.
    */
   readonly leitoresPorDocumento = input<DocumentoLeitoresPorDocumento>(NENHUM_LEITOR);
-  /** Setas de ordem na lista — só a página do mestre. */
+  /** Ordem manual da raiz (modo Organizar e ⋯ do aberto) — só o mestre. */
   readonly ordenavel = input(false);
   readonly bloqueado = input(false);
+  /** Ações do mestre no documento aberto: Revelar/Ocultar, Editar e Remover (ui-47). */
+  readonly gerir = input(false);
+  /** Um `IMAGEM` sem arquivo não pode ser revelado. */
+  readonly podeRevelar = input(true);
+  /** Edição aberta: as ações do documento saem (o rodapé da edição traz Cancelar/Salvar). */
+  readonly editando = input(false);
   /** Dentro do painel flutuante: cada coluna rola por dentro e a vista única segue a janela. */
   readonly emPainel = input(false);
 
@@ -100,17 +131,73 @@ export class BibliotecaCorpo {
   readonly mover = output<DocumentoMovimento>();
   /** "Voltar" da vista única: quem monta fecha o documento (o mestre confirma o rascunho). */
   readonly fecharDocumento = output<void>();
+  readonly alternarRevelacao = output<void>();
+  readonly editar = output<void>();
+  readonly remover = output<void>();
 
   protected readonly buscaAtiva = signal(false);
   protected readonly totalBusca = signal<number | null>(null);
 
   protected readonly iconeTipo = iconeTipoDocumento;
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** O abrir ao entrar já foi decidido nesta montagem. */
+  private entrouDecidido = false;
+
   constructor() {
     effect(() => {
       const campanhaId = this.campanhaId();
       untracked(() => this.organizacao.iniciar(campanhaId));
     });
+
+    // Lembra o último documento aberto, na página ou no painel.
+    effect(() => {
+      const abertoId = this.abertoId();
+      if (abertoId !== null) {
+        gravarUltimoLido(untracked(this.campanhaId), abertoId);
+      }
+    });
+
+    effect(() => this.abrirAoEntrar());
+  }
+
+  /** Abrir ao entrar (ui-47): decide uma vez, quando a lista e as pastas chegaram. */
+  private abrirAoEntrar(): void {
+    if (this.entrouDecidido || this.carregandoLista() || this.organizacao.carregando()) {
+      return;
+    }
+    const documentos = this.documentos();
+    const organizacao = this.organizacao.organizacao();
+    const jaAberto = this.abertoId() !== null;
+    this.entrouDecidido = true;
+    if (jaAberto || documentos.length === 0 || !this.ladoALado()) {
+      return;
+    }
+    const lembrado = lerUltimoLido(untracked(this.campanhaId));
+    const alvo =
+      documentos.find((documento) => documento.id === lembrado)?.id ??
+      this.primeiroDaLista(montarArvore(organizacao, documentos));
+    if (alvo !== null) {
+      untracked(() => this.abrir.emit(alvo));
+    }
+  }
+
+  /** O primeiro documento na ordem de desenho, com todas as pastas abertas. */
+  private primeiroDaLista(arvore: ReturnType<typeof montarArvore>): number | null {
+    const linha = linhasVisiveis(arvore, new Set(arvore.porId.keys())).find(
+      (item) => item.tipo === 'documento',
+    );
+    return linha?.tipo === 'documento' ? linha.documento.id : null;
+  }
+
+  /** Lista e documento lado a lado? No painel pela largura dele; na página, pelo viewport. */
+  private ladoALado(): boolean {
+    if (this.emPainel()) {
+      return this.host.nativeElement.getBoundingClientRect().width >= LARGURA_PAINEL_LADO_A_LADO;
+    }
+    return typeof window.matchMedia === 'function'
+      ? !window.matchMedia(`(max-width: ${LARGURA_MOBILE}px)`).matches
+      : window.innerWidth > LARGURA_MOBILE;
   }
 
   protected readonly leitoresAberto = computed(() =>

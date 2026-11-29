@@ -127,6 +127,12 @@ produção ou contra banco remoto.
   competências, equipamento, habilidades da biblioteca, sanidade e conduta de combate. As categorias
   exercitam ausência de Energia, reserva fixa e pool com recarga. Os NPCs pertencem ao mestre,
   não possuem retrato obrigatório e não são compartilhados nem geram rolagens públicas pelo seed.
+- Cada campanha ganha uma Biblioteca de teste (`backend/tools/database/documentos-dev.ts`): documentos
+  de texto e um de imagem, revelados e ocultos, um título longo, pastas do mestre com uma subpasta e
+  uma pasta da mesa com os revelados. As imagens saem de `tools/database/assets/documentos/` e são
+  copiadas para `backend/uploads/documentos/dev/`. Documentos são reconhecidos pelo título dentro da
+  campanha: o seed atualiza texto, imagem e estado (revelado/oculto), mas não mexe na ordem de um
+  documento que já existe nem apaga documentos criados à mão.
 
 Os convites determinísticos são `DEVMT001` e `DEVCD001`. IDs seriais não fazem parte do contrato do
 cenário e não devem ser assumidos por testes ou ferramentas.

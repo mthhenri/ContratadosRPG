@@ -19,8 +19,10 @@
 > celular, a barra mostra "Ir para" + "Mais". A exceção são as telas com a ficha embutida, que
 > mantêm o menu ⋯ por decisão do autor
 > ([ui-46](../specs/done/ui-46-coluna-acoes-tres-andares.spec.md)).
-> **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena, a Biblioteca
-> como página e o mobile. O **quadro de investigação** foi
+> A Biblioteca virou **uma peça só** ([ui-47](../specs/done/ui-47-biblioteca-uma-peca.spec.md)): página e
+> painel têm as mesmas ações (Remover e a ordem no ⋯), a lista tem uma linha por documento, sem setas, e a
+> Biblioteca abre no último documento lido quando lista e documento cabem lado a lado.
+> **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena e o mobile. O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha. A [guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md) e as
 > tarefas `quadro-01` a `quadro-09` estão no backlog. A ordem é 01 (contrato e backend), depois 02

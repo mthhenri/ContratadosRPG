@@ -39,6 +39,26 @@
         opacity: 0.5;
         cursor: not-allowed;
     }
+
+    // Ação destrutiva (ui-47): a receita do Excluir da coluna (`coluna-acoes__item--perigo`) — cor de
+    // erro e um traço que a separa das demais.
+    &--perigo {
+        position: relative;
+        margin-top: 9px;
+
+        .menu-acoes__rotulo {
+            color: var(--erro);
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -5px;
+            border-top: 1px solid var(--border);
+        }
+    }
 }
 .menu-acoes__rotulo {
     color: var(--text);

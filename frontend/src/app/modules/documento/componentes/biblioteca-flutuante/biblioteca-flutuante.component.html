@@ -1,6 +1,5 @@
 <!-- Biblioteca em painel flutuante (m9-11): a casca do Caderno (sem gatilho próprio — abre pelo item
-     da coluna de ações) com o corpo da página. Leitura e busca; o mestre também Revela/Oculta, cria
-     e edita (m9-13). -->
+     da coluna de ações) com o corpo da página — a mesma peça, com as mesmas ações (ui-47). -->
 <app-painel-flutuante
     #painel="appPainelFlutuante"
     id="biblioteca"
@@ -74,6 +73,12 @@
                     [abertoId]="store.abertoId()"
                     [documento]="store.aberto()"
                     [mostrarEstado]="ehMestre()"
+                    [leitoresPorDocumento]="leitores()"
+                    [ordenavel]="ehMestre()"
+                    [bloqueado]="store.emOperacao() || store.editando()"
+                    [gerir]="ehMestre()"
+                    [podeRevelar]="podeRevelar()"
+                    [editando]="store.editando()"
                     [vazioTitulo]="
                         ehMestre() ? 'Nenhum documento ainda.' : 'Nenhum documento revelado ainda.'
                     "
@@ -90,6 +95,10 @@
                     (selecionar)="selecionar($event)"
                     (abrir)="abrirDocumento($event)"
                     (fecharDocumento)="fecharDocumento()"
+                    (alternarRevelacao)="store.alternarRevelacao()"
+                    (editar)="store.iniciarEdicao()"
+                    (remover)="remover()"
+                    (mover)="mover($event)"
                 >
                     @if (ehMestre()) {
                         <button
@@ -105,45 +114,6 @@
                             <app-icone nome="mais" />
                             Novo documento
                         </button>
-                    }
-                    <!-- Mestre: Revelar/Ocultar e Editar; com edição aberta, o rodapé dela traz
-                         Cancelar/Salvar. Remover e ordem ficam na página. -->
-                    @if (ehMestre()) {
-                        <div bibliotecaAcoesDocumento class="biblioteca-flutuante__acoes">
-                            @if (store.aberto(); as documento) {
-                                @if (!store.editando()) {
-                                    <button
-                                        app-botao
-                                        [variante]="documento.revelado ? 'secundario' : 'primario'"
-                                        tamanho="pequeno"
-                                        class="biblioteca-flutuante__acao"
-                                        type="button"
-                                        [disabled]="
-                                            store.emOperacao() ||
-                                            (!documento.revelado && !podeRevelar())
-                                        "
-                                        (click)="store.alternarRevelacao()"
-                                    >
-                                        <app-icone
-                                            [nome]="documento.revelado ? 'olho-fechado' : 'olho'"
-                                        />
-                                        {{ documento.revelado ? "Ocultar" : "Revelar" }}
-                                    </button>
-                                    <button
-                                        app-botao
-                                        variante="secundario"
-                                        tamanho="pequeno"
-                                        class="biblioteca-flutuante__acao"
-                                        type="button"
-                                        [disabled]="store.emOperacao()"
-                                        (click)="store.iniciarEdicao()"
-                                    >
-                                        <app-icone nome="editar" />
-                                        Editar
-                                    </button>
-                                }
-                            }
-                        </div>
                     }
                     <!-- Sempre projetado: um `@if` em volta ocuparia o slot mesmo falso e o corpo
                          perderia o leitor padrão. -->

@@ -297,3 +297,71 @@ export function caminhosDosDocumentos(
   }
   return caminhos;
 }
+
+/** Onde um documento mora na árvore: a pasta (`null` = raiz), os irmãos em ordem e o índice nele. */
+export interface PosicaoDocumento {
+  readonly pastaMaeId: number | null;
+  readonly irmaos: readonly DocumentoResumoDto[];
+  readonly indice: number;
+}
+
+export function posicaoDoDocumento(
+  arvore: ArvoreDocumentos,
+  documentoId: number,
+): PosicaoDocumento | null {
+  const naRaiz = arvore.documentos.findIndex((documento) => documento.id === documentoId);
+  if (naRaiz >= 0) {
+    return { pastaMaeId: null, irmaos: arvore.documentos, indice: naRaiz };
+  }
+  for (const no of arvore.porId.values()) {
+    const indice = no.documentos.findIndex((documento) => documento.id === documentoId);
+    if (indice >= 0) {
+      return { pastaMaeId: no.pasta.id, irmaos: no.documentos, indice };
+    }
+  }
+  return null;
+}
+
+/**
+ * Subir/descer um documento entre os irmãos (ui-47: o ⋯ do documento aberto e o modo Organizar).
+ * Na raiz, a ordem é a manual do mestre e troca com o vizinho pela página (`raiz`); numa pasta, é a
+ * posição do vínculo (`pasta`), escrita pela organização. `null` no limite do grupo.
+ */
+export type MovimentoDocumento =
+  | {
+      readonly tipo: 'raiz';
+      readonly documento: DocumentoResumoDto;
+      readonly vizinho: DocumentoResumoDto;
+      readonly deslocamento: -1 | 1;
+    }
+  | {
+      readonly tipo: 'pasta';
+      readonly documentoId: number;
+      readonly pastaId: number;
+      readonly posicao: number;
+    };
+
+export function movimentoDoDocumento(
+  arvore: ArvoreDocumentos,
+  documentoId: number,
+  deslocamento: -1 | 1,
+): MovimentoDocumento | null {
+  const posicao = posicaoDoDocumento(arvore, documentoId);
+  if (!posicao) {
+    return null;
+  }
+  const destino = posicao.indice + deslocamento;
+  const vizinho = posicao.irmaos[destino];
+  if (!vizinho) {
+    return null;
+  }
+  if (posicao.pastaMaeId === null) {
+    return {
+      tipo: 'raiz',
+      documento: posicao.irmaos[posicao.indice],
+      vizinho,
+      deslocamento,
+    };
+  }
+  return { tipo: 'pasta', documentoId, pastaId: posicao.pastaMaeId, posicao: destino };
+}

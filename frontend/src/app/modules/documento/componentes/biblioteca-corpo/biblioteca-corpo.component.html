@@ -120,7 +120,19 @@
                             </div>
                         }
                     </div>
-                    <ng-content select="[bibliotecaAcoesDocumento]" />
+                    <app-documento-acoes
+                        [documento]="aberto"
+                        [documentos]="documentos()"
+                        [gerir]="gerir()"
+                        [podeRevelar]="podeRevelar()"
+                        [ordenavel]="ordenavel()"
+                        [bloqueado]="bloqueado()"
+                        [editando]="editando()"
+                        (alternarRevelacao)="alternarRevelacao.emit()"
+                        (editar)="editar.emit()"
+                        (remover)="remover.emit()"
+                        (mover)="mover.emit($event)"
+                    />
                 </header>
 
                 <ng-content select="[bibliotecaCorpoDocumento]">

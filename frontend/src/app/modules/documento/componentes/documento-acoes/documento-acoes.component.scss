@@ -1,0 +1,30 @@
+// Ações do documento aberto (ui-47) — no cabeçalho do documento, à direita, com quebra quando falta
+// largura. Os botões são `app-botao` pequeno; o ⋯ é `app-botao-icone`. Só tokens (#29).
+
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.documento-acoes__acao,
+.documento-acoes__mais {
+    flex: none;
+
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}
+
+.documento-acoes__mais {
+    @include bp.mobile {
+        min-width: bp.$alvo-toque;
+    }
+}

@@ -11,6 +11,8 @@ export interface MenuAcoesItem {
   readonly rotulo: string;
   readonly descricao?: string;
   readonly desabilitado?: boolean;
+  /** Ação destrutiva (ui-47): cor de erro e um traço acima, separada das outras — vai por último. */
+  readonly perigo?: boolean;
 }
 
 /** Sequência para os `id` de `aria-controls` de cada menu. */

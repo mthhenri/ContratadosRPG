@@ -16,6 +16,9 @@ import { iconeTipoDocumento, rotuloTipoDocumento } from '../../documento-tipo';
  * `revelado` `null` omite o chip — jogador e espectador só veem o revelado, e o chip seria ruído.
  * `leitores` (m9-10, só o mestre) liga o chip "N lendo"; vazio, nada aparece (nunca "0 lendo").
  * O que o consumidor projeta desce abaixo da linha de meta (o trecho da busca).
+ *
+ * `compacto` (ui-47, a lista da Biblioteca): uma linha só — ícone, título com reticências e os chips
+ * à direita. O rótulo do tipo sai da vista (o ícone já diz) e continua no nome acessível.
  */
 @Component({
   selector: 'button[app-documento-cartao]',
@@ -26,6 +29,7 @@ import { iconeTipoDocumento, rotuloTipoDocumento } from '../../documento-tipo';
     class: 'documento-cartao',
     type: 'button',
     '[class.documento-cartao--aberto]': 'aberto()',
+    '[class.documento-cartao--compacto]': 'compacto()',
     '[attr.aria-pressed]': 'aberto()',
   },
 })
@@ -34,6 +38,8 @@ export class DocumentoCartao {
   readonly tipo = input.required<TipoDocumentoEnum>();
   readonly revelado = input<boolean | null>(null);
   readonly aberto = input(false);
+  /** Uma linha só (ui-47) — a lista da Biblioteca; a busca e as cenas seguem com o cartão inteiro. */
+  readonly compacto = input(false);
   /** Quem está com este documento aberto agora — só o mestre recebe. */
   readonly leitores = input<readonly DocumentoLeitorNomeado[]>([]);
 

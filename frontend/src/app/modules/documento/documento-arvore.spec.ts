@@ -15,8 +15,10 @@ import {
   idsSubarvore,
   linhasVisiveis,
   montarArvore,
+  movimentoDoDocumento,
   podeCriarSubpasta,
   podeMoverPasta,
+  posicaoDoDocumento,
   type LinhaArvore,
 } from './documento-arvore';
 
@@ -237,6 +239,46 @@ describe('documento-arvore', () => {
       // A subárvore da pasta 1 tem altura 5: nem a pasta 6 a comporta, só a raiz.
       const paraPasta = destinosDeMovimento(cadeia, cadeia.porId.get(1)!);
       expect(paraPasta.map((d) => d.id)).toEqual([null]);
+    });
+  });
+
+  describe('posição e movimento de documento (ui-47)', () => {
+    const arvore = montarArvore(
+      organizacao(
+        [pasta(1, null)],
+        [
+          { documentoId: 3, pastaId: 1, ordem: 0 },
+          { documentoId: 4, pastaId: 1, ordem: 1 },
+        ],
+      ),
+      [documento(1), documento(2), documento(3), documento(4)],
+    );
+
+    it('acha o documento na raiz e na pasta', () => {
+      expect(posicaoDoDocumento(arvore, 2)).toMatchObject({ pastaMaeId: null, indice: 1 });
+      expect(posicaoDoDocumento(arvore, 4)).toMatchObject({ pastaMaeId: 1, indice: 1 });
+      expect(posicaoDoDocumento(arvore, 99)).toBeNull();
+    });
+
+    it('na raiz, troca com o vizinho; na pasta, muda a posição do vínculo', () => {
+      expect(movimentoDoDocumento(arvore, 2, -1)).toMatchObject({
+        tipo: 'raiz',
+        documento: { id: 2 },
+        vizinho: { id: 1 },
+        deslocamento: -1,
+      });
+      expect(movimentoDoDocumento(arvore, 3, 1)).toEqual({
+        tipo: 'pasta',
+        documentoId: 3,
+        pastaId: 1,
+        posicao: 1,
+      });
+    });
+
+    it('no limite do grupo não há movimento', () => {
+      expect(movimentoDoDocumento(arvore, 1, -1)).toBeNull();
+      expect(movimentoDoDocumento(arvore, 2, 1)).toBeNull();
+      expect(movimentoDoDocumento(arvore, 4, 1)).toBeNull();
     });
   });
 });

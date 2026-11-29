@@ -14,6 +14,7 @@ import { TipoDocumentoEnum } from '@contratados-rpg/shared/enums';
 
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
 import { BibliotecaEspectador } from './biblioteca-espectador.page';
+import { restaurarViewport, simularViewport } from '../../biblioteca-viewport.testing';
 
 /**
  * Prova a biblioteca do espectador (m9-05): o nome da campanha vem do painel resolvido pelo
@@ -22,6 +23,12 @@ import { BibliotecaEspectador } from './biblioteca-espectador.page';
  * rede (`HttpTestingController`), com os serviços reais. O voltar leva ao painel do espectador.
  */
 describe('BibliotecaEspectador', () => {
+  beforeEach(() => simularViewport(true));
+  afterEach(() => {
+    restaurarViewport();
+    localStorage.clear();
+  });
+
   const CAMPANHA_ID = 9;
   const documento: DocumentoResumoDto = {
     id: 1,

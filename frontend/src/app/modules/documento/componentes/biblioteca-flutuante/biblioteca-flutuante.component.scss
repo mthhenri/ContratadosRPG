@@ -22,16 +22,6 @@
         }
     }
 
-    &__acoes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-8);
-
-        &:empty {
-            display: none;
-        }
-    }
-
     &__acao {
         flex: none;
 

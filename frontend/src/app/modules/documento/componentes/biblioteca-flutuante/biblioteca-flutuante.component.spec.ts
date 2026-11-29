@@ -11,6 +11,7 @@ import type {
 import { TipoDocumentoEnum } from '@contratados-rpg/shared/enums';
 
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
+import { CampanhaService } from '../../../campanha/campanha.service';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { EditorMarkdown } from '../../../../shared/ui/editor-markdown/editor-markdown.component';
 import { DocumentoService } from '../../documento.service';
@@ -66,6 +67,7 @@ describe('BibliotecaFlutuante', () => {
       reconexao$: new Subject<void>().asObservable(),
       documentoAlterado$: new Subject<DocumentoBibliotecaAlteradaDto>(),
       documentoOrganizacaoAlterada$: new Subject<never>(),
+      documentoLeitores$: new Subject<never>(),
     };
     const documentoService = {
       recuperarOrganizacao: vi.fn(() =>
@@ -81,10 +83,15 @@ describe('BibliotecaFlutuante', () => {
       criar: vi.fn(),
       alterar: vi.fn(),
       enviarImagem: vi.fn(),
+      remover: vi.fn(() => of(undefined)),
+      reordenar: vi.fn((_campanhaId: number, ordem: readonly number[]) =>
+        of(ordem.map((id) => documentos.find((item) => item.id === id)!)),
+      ),
     };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: CampanhaService, useValue: { listarMembros: vi.fn(() => of([])) } },
         { provide: DocumentoService, useValue: documentoService },
         { provide: TempoRealService, useValue: tempoReal },
       ],
@@ -184,7 +191,7 @@ describe('BibliotecaFlutuante', () => {
     }
   });
 
-  it('mestre: chip de estado, Revelar/Ocultar, Editar e Novo documento — sem Remover nem setas', async () => {
+  it('mestre: chip de estado, Revelar/Ocultar, Editar, Novo documento e o ⋯ da página (ui-47)', async () => {
     const { fixture, biblioteca, raiz, abrirDocumento } = montar(true);
     biblioteca.abrir();
     fixture.detectChanges();
@@ -197,10 +204,54 @@ describe('BibliotecaFlutuante', () => {
     for (const rotulo of ['Revelar', 'Editar', 'Novo documento']) {
       expect(botoes).toContain(rotulo);
     }
+    // Remover e a ordem moram no ⋯, como na página — nenhum botão solto nem seta fixa.
     expect(botoes).not.toContain('Remover');
     expect(raiz.querySelector('[aria-label^="Subir"], [aria-label^="Descer"]')).toBeNull();
+    expect(raiz.querySelector('[aria-label="Mais ações de Diário do capitão"]')).not.toBeNull();
     expect(raiz.querySelector('input[type="file"]')).toBeNull();
     expect(raiz.querySelector('app-leitor-documento')).not.toBeNull();
+  });
+
+  it('mestre: Remover pelo ⋯ confirma, remove e fecha o documento (ui-47)', async () => {
+    const { fixture, biblioteca, raiz, abrirDocumento, documentoService, confirmar } =
+      montar(true);
+    biblioteca.abrir();
+    fixture.detectChanges();
+    abrirDocumento('Diário do capitão');
+    await estabilizar(fixture);
+
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Mais ações de Diário do capitão"]')!.click();
+    await estabilizar(fixture);
+    const itens = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    expect(itens.map((item) => item.textContent?.trim())).toEqual([
+      'Mover para pasta…',
+      'Subir na lista',
+      'Descer na lista',
+      'Remover',
+    ]);
+    itens.at(-1)!.click();
+    await estabilizar(fixture);
+
+    expect(confirmar).toHaveBeenCalled();
+    expect(documentoService.remover).toHaveBeenCalledWith(2);
+    expect(raiz.querySelector('.biblioteca__documento-titulo')).toBeNull();
+  });
+
+  it('mestre: Subir pelo ⋯ reordena a raiz com a lista inteira (ui-47)', async () => {
+    const { fixture, biblioteca, raiz, abrirDocumento, documentoService } = montar(true);
+    biblioteca.abrir();
+    fixture.detectChanges();
+    abrirDocumento('Diário do capitão');
+    await estabilizar(fixture);
+
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Mais ações de Diário do capitão"]')!.click();
+    await estabilizar(fixture);
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+      .find((item) => item.textContent?.trim() === 'Subir na lista')!
+      .click();
+    await estabilizar(fixture);
+
+    expect(documentoService.reordenar).toHaveBeenCalledWith(9, [2, 1]);
   });
 
   // ── Criar e editar no painel (m9-13) ─────────────────────────────────────

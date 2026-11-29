@@ -27,6 +27,7 @@ import {
   contarItens,
   linhasVisiveis,
   montarArvore,
+  movimentoDoDocumento,
   podeCriarSubpasta,
   podeMoverPasta,
   type LinhaArvore,
@@ -78,11 +79,11 @@ type Arrastado = { readonly tipo: 'pasta' | 'documento'; readonly id: number };
  *   nova subpasta) — ícones de edição só aparecem sob demanda — e liga o arrastar e soltar no
  *   desktop. "Mover para…" é a ação equivalente para o toque e o teclado.
  * - **Ordem:** pastas por `ordem`; documentos na pasta pelo vínculo; na raiz, a ordem manual do
- *   mestre ou a de criação para a mesa. As setas de ordem do mestre (`ordenavel`) valem para os
- *   documentos em qualquer nível.
+ *   mestre ou a de criação para a mesa. Subir/descer um documento fica no menu do modo Organizar
+ *   (ui-47, sem setas fixas): numa pasta, para quem edita; na raiz, só com `ordenavel` (o mestre).
  *
- * O que muda por papel entra por input — o mestre liga o chip de estado (`mostrarEstado`) e as setas
- * (`ordenavel`). Selecionar e mover na raiz saem como eventos para a página.
+ * O que muda por papel entra por input — o mestre liga o chip de estado (`mostrarEstado`) e a ordem
+ * da raiz (`ordenavel`). Selecionar e mover na raiz saem como eventos para a página.
  */
 @Component({
   selector: 'app-lista-documentos',
@@ -116,9 +117,9 @@ export class ListaDocumentos {
   readonly mostrarEstado = input(false);
   /** Quem está lendo cada documento (m9-10) — só o mestre recebe; a mesa fica com o vazio. */
   readonly leitoresPorDocumento = input<DocumentoLeitoresPorDocumento>(NENHUM_LEITOR);
-  /** Setas de ordem — só o mestre. */
+  /** Subir/descer na raiz (a ordem manual) — só o mestre. */
   readonly ordenavel = input(false);
-  /** Setas travadas (escrita em voo, edição aberta). */
+  /** Ordem travada (escrita em voo, edição aberta). */
   readonly bloqueado = input(false);
   readonly vazioTitulo = input.required<string>();
   readonly vazioApoio = input.required<string>();
@@ -159,7 +160,17 @@ export class ListaDocumentos {
       return [];
     }
     if (alvo.tipo === 'documento') {
-      return [{ id: 'mover', rotulo: 'Mover para…' }];
+      const { pastaMaeId, primeiro, ultimo } = alvo.linha;
+      const itens: MenuAcoesItem[] = [{ id: 'mover', rotulo: 'Mover para…' }];
+      // Na raiz a ordem é a manual do mestre; na pasta, a de quem organiza (ui-47).
+      if (pastaMaeId !== null || this.ordenavel()) {
+        const travado = this.bloqueado();
+        itens.push(
+          { id: 'subir', rotulo: 'Subir na ordem', desabilitado: primeiro || travado },
+          { id: 'descer', rotulo: 'Descer na ordem', desabilitado: ultimo || travado },
+        );
+      }
+      return itens;
     }
     const { no, primeiro, ultimo } = alvo.linha;
     return [
@@ -257,6 +268,10 @@ export class ListaDocumentos {
       return;
     }
     if (alvo.tipo === 'documento') {
+      if (acao === 'subir' || acao === 'descer') {
+        this.moverDocumento(alvo.linha, acao === 'subir' ? -1 : 1);
+        return;
+      }
       this.dialogo.set({ tipo: 'mover-documento', documento: alvo.linha.documento });
       return;
     }
@@ -336,23 +351,21 @@ export class ListaDocumentos {
     return dialogo?.tipo === 'mover-documento' ? `Mover ${dialogo.documento.titulo}` : 'Mover';
   }
 
-  // ── Setas de ordem do mestre ───────────────────────────────────────────────
+  // ── Ordem dos documentos ────────────────────────────────────────────────────
 
   /** Troca o documento com o vizinho do mesmo grupo: na raiz, pela página; na pasta, pelo vínculo. */
   protected moverDocumento(linha: LinhaDocumento, deslocamento: -1 | 1): void {
-    if (linha.pastaMaeId === null) {
-      const vizinho = this.arvore().documentos[this.indiceDoDocumento(linha) + deslocamento];
-      if (vizinho) {
-        this.mover.emit({ documento: linha.documento, vizinho, deslocamento });
-      }
+    const movimento = movimentoDoDocumento(this.arvore(), linha.documento.id, deslocamento);
+    if (!movimento) {
+      return;
+    }
+    if (movimento.tipo === 'raiz') {
+      const { documento, vizinho } = movimento;
+      this.mover.emit({ documento, vizinho, deslocamento: movimento.deslocamento });
       return;
     }
     this.exigirStore()
-      .moverDocumento(
-        linha.documento.id,
-        linha.pastaMaeId,
-        this.indiceDoDocumento(linha) + deslocamento,
-      )
+      .moverDocumento(movimento.documentoId, movimento.pastaId, movimento.posicao)
       .subscribe();
   }
 
@@ -495,13 +508,5 @@ export class ListaDocumentos {
 
   private indiceDaPasta(linha: LinhaPasta): number {
     return this.irmasDaPasta(linha).findIndex((no) => no.pasta.id === linha.no.pasta.id);
-  }
-
-  private indiceDoDocumento(linha: LinhaDocumento): number {
-    const grupo =
-      linha.pastaMaeId === null
-        ? this.arvore().documentos
-        : (this.arvore().porId.get(linha.pastaMaeId)?.documentos ?? []);
-    return grupo.findIndex((documento) => documento.id === linha.documento.id);
   }
 }

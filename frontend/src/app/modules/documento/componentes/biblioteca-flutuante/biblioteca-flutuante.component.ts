@@ -26,7 +26,10 @@ import {
   PainelFlutuante,
   type PainelFlutuantePosicao,
 } from '../../../../shared/ui/painel-flutuante/painel-flutuante.component';
+import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
+import { BibliotecaLeitoresStore } from '../../biblioteca-leitores.store';
 import { BibliotecaLeituraStore } from '../../biblioteca-leitura.store';
+import { NENHUM_LEITOR } from '../../documento-leitores';
 import { podeRevelarDocumento } from '../../documento-revelacao.service';
 import {
   RascunhoDocumentoRegistro,
@@ -36,6 +39,7 @@ import { BibliotecaCorpo } from '../biblioteca-corpo/biblioteca-corpo.component'
 import { DocumentoCriarDialog } from '../documento-criar-dialog/documento-criar-dialog.component';
 import { DocumentoEdicao } from '../documento-edicao/documento-edicao.component';
 import { LeitorDocumento } from '../leitor-documento/leitor-documento.component';
+import type { DocumentoMovimento } from '../lista-documentos/lista-documentos.component';
 
 /** Tamanho da janela — posição e minimizado são de `app-painel-flutuante` (`id="biblioteca"`). */
 interface BibliotecaTamanho {
@@ -70,8 +74,10 @@ const BREAKPOINT_MOBILE = 560;
  *
  * O mestre lê qualquer documento, alterna Revelar/Ocultar e — desde a m9-13 — cria e edita sem sair
  * da tela: o "Novo documento" é o `DocumentoCriarDialog` da página, e a edição (texto, imagem,
- * conflito) é a `DocumentoEdicao`, a mesma da página; o estado de edição fica na store. Reordenar e
- * remover continuam só na página, aberta pelo botão "Abrir página da Biblioteca" do cabeçalho.
+ * conflito) é a `DocumentoEdicao`, a mesma da página; o estado de edição fica na store. Desde a
+ * ui-47 o painel é a mesma peça da página: as ações do documento aberto (`DocumentoAcoes`, com
+ * Remover e a ordem no ⋯) e o "Lendo agora" (`BibliotecaLeitoresStore`, só o mestre) valem aqui
+ * também.
  *
  * **Rascunho:** trocar ou fechar o documento, criar outro e fechar o painel pedem o mesmo
  * "Descartar alterações?" da página; sair da tela hospedeira também (`rascunhoDocumentoPainelGuard`
@@ -92,7 +98,7 @@ const BREAKPOINT_MOBILE = 560;
     DocumentoCriarDialog,
     DocumentoEdicao,
   ],
-  providers: [BibliotecaLeituraStore],
+  providers: [BibliotecaLeituraStore, BibliotecaLeitoresStore],
   templateUrl: './biblioteca-flutuante.component.html',
   styleUrl: './biblioteca-flutuante.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,7 +122,13 @@ export class BibliotecaFlutuante implements TelaComRascunhoDocumento {
   readonly paginaRota = input<readonly (string | number)[] | null>(null);
 
   protected readonly store = inject(BibliotecaLeituraStore);
+  private readonly leitoresStore = inject(BibliotecaLeitoresStore);
+  private readonly confirmacaoService = inject(ConfirmacaoService);
   private readonly roteador = inject(Router);
+  /** Quem está lendo cada documento (m9-10) — só o mestre recebe; a mesa fica com o vazio. */
+  protected readonly leitores = computed(() =>
+    this.ehMestre() ? this.leitoresStore.leitoresPorDocumento() : NENHUM_LEITOR,
+  );
 
   private readonly abertoInterno = signal(false);
   /** A store só é iniciada na primeira abertura (montagem sob demanda). */
@@ -158,6 +170,10 @@ export class BibliotecaFlutuante implements TelaComRascunhoDocumento {
   abrir(): void {
     if (!this.iniciado()) {
       this.store.iniciar(this.campanhaId(), { mestre: this.ehMestre() });
+      if (this.ehMestre()) {
+        // Sem a lista de membros da tela: os nomes vêm da recarga que a store faz para id novo.
+        this.leitoresStore.iniciar(this.campanhaId(), signal([]));
+      }
       this.iniciado.set(true);
     }
     this.store.retomarLeitura();
@@ -195,7 +211,7 @@ export class BibliotecaFlutuante implements TelaComRascunhoDocumento {
   }
 
   /**
-   * A página tem o resto da gestão (ordem, remover); a tela hospedeira sai com o painel — com
+   * A página é a mesma peça em tamanho cheio (ui-47); a tela hospedeira sai com o painel — com
    * rascunho, a guarda da rota pergunta antes.
    */
   protected abrirPagina(): void {
@@ -226,6 +242,28 @@ export class BibliotecaFlutuante implements TelaComRascunhoDocumento {
       this.store.encerrarEdicao();
       this.criando.set(true);
     });
+  }
+
+  /** Remover o aberto (ui-47): a mesma confirmação da página, e a store remove. */
+  protected async remover(): Promise<void> {
+    const documento = this.store.aberto();
+    if (!documento) {
+      return;
+    }
+    const confirmado = await this.confirmacaoService.confirmar({
+      titulo: 'Remover documento',
+      mensagem: `Remover ${documento.titulo}? Ele sai da biblioteca e da vista da mesa. Esta ação não pode ser desfeita.`,
+      entidade: documento.titulo,
+      rotuloConfirmar: 'Remover',
+    });
+    if (confirmado) {
+      this.store.remover();
+    }
+  }
+
+  /** Ordem da raiz pelo ⋯ ou pelo modo Organizar (ui-47). */
+  protected mover({ documento, vizinho }: DocumentoMovimento): void {
+    this.store.reordenarRaiz(documento.id, vizinho.id);
   }
 
   protected aoCriarDocumento(documento: DocumentoCriadoDto): void {

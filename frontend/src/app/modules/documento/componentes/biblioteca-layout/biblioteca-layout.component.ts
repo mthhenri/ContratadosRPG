@@ -23,9 +23,12 @@ import type { DocumentoMovimento } from '../lista-documentos/lista-documentos.co
  *
  * Só apresenta — o estado (lista, documento aberto, tempo real) é da página. O que muda por papel
  * entra por input (`mostrarEstado`, `ordenavel`, os textos dos vazios) e por projeção:
- * - `[bibliotecaAcao]`: a ação do cabeçalho (o "Novo documento" do mestre);
- * - `[bibliotecaAcoesDocumento]`: as ações no cabeçalho do documento aberto (mestre);
+ * - `[bibliotecaAcaoLista]`: a ação da lista (o "Novo documento" do mestre), no mesmo lugar do
+ *   painel flutuante (ui-47);
  * - `[bibliotecaCorpoDocumento]`: o corpo do documento aberto — sem projeção, o `LeitorDocumento`.
+ *
+ * As ações do documento aberto são do corpo (`DocumentoAcoes`, ui-47): aqui só atravessam `gerir`,
+ * `podeRevelar`, `editando` e os eventos.
  */
 @Component({
   selector: 'app-biblioteca-layout',
@@ -54,8 +57,12 @@ export class BibliotecaLayout {
    * documento aberto. Só o mestre passa; a mesa fica com o mapa vazio e nada aparece.
    */
   readonly leitoresPorDocumento = input<DocumentoLeitoresPorDocumento>(NENHUM_LEITOR);
-  /** Setas de ordem na lista — só o mestre. */
+  /** Ordem manual da raiz (modo Organizar e ⋯ do aberto) — só o mestre. */
   readonly ordenavel = input(false);
+  /** Ações do mestre no documento aberto (ui-47). */
+  readonly gerir = input(false);
+  readonly podeRevelar = input(true);
+  readonly editando = input(false);
   /**
    * Há uma `app-coluna-acoes` projetada em `[bibliotecaColuna]` (ui-43, só o mestre): a casca a põe
    * antes do conteúdo e, no celular, mantém o piso da barra inferior que ela vira.
@@ -73,4 +80,7 @@ export class BibliotecaLayout {
   readonly mover = output<DocumentoMovimento>();
   /** "Voltar" do celular: a página fecha o documento (o mestre pergunta antes, se há rascunho). */
   readonly fecharDocumento = output<void>();
+  readonly alternarRevelacao = output<void>();
+  readonly editar = output<void>();
+  readonly remover = output<void>();
 }

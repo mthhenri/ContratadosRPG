@@ -1,5 +1,6 @@
 <!-- Lista da biblioteca (m9-04 → m9-05; em árvore com pastas na biblioteca-pastas): esqueleto,
-     vazio ou as pastas e os cartões. Setas de ordem só para o mestre; organizar só para quem edita. -->
+     vazio ou as pastas e os cartões, uma linha cada (ui-47). A ordem sai das setas fixas: fica no
+     modo Organizar e no ⋯ do documento aberto. Organizar só para quem edita. -->
 @if (carregando()) {
 <div class="lista-documentos__esqueleto" role="status" aria-label="Carregando os documentos">
     @for (i of [0, 1, 2]; track i) {
@@ -93,6 +94,7 @@
             [revelado]="mostrarEstado() ? linha.documento.revelado : null"
             [leitores]="leitoresDoDocumento(leitoresPorDocumento(), linha.documento.id)"
             [aberto]="abertoId() === linha.documento.id"
+            [compacto]="true"
             [attr.draggable]="arrastavel() ? 'true' : null"
             (click)="selecionar.emit(linha.documento.id)"
             (dragstart)="aoArrastar($event, { tipo: 'documento', id: linha.documento.id })"
@@ -105,38 +107,12 @@
             type="button"
             aria-haspopup="menu"
             [attr.aria-label]="'Ações de ' + linha.documento.titulo"
-            [appTooltip]="'Mover para…'"
+            [appTooltip]="'Ações do documento'"
             [disabled]="emOperacao()"
             (click)="abrirMenu({ tipo: 'documento', linha }, $event)"
         >
             <app-icone nome="opcoes" />
         </button>
-        }
-        @if (ordenavel()) {
-        <div class="lista-documentos__controles">
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                [attr.aria-label]="'Subir ' + linha.documento.titulo"
-                [appTooltip]="'Subir na ordem'"
-                [disabled]="linha.primeiro || bloqueado() || emOperacao()"
-                (click)="moverDocumento(linha, -1)"
-            >
-                <app-icone nome="chevron" class="lista-documentos__seta-cima" />
-            </button>
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                [attr.aria-label]="'Descer ' + linha.documento.titulo"
-                [appTooltip]="'Descer na ordem'"
-                [disabled]="linha.ultimo || bloqueado() || emOperacao()"
-                (click)="moverDocumento(linha, 1)"
-            >
-                <app-icone nome="chevron" />
-            </button>
-        </div>
         }
     </li>
     }

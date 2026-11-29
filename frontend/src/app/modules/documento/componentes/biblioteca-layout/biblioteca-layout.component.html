@@ -20,7 +20,6 @@
                 <span class="biblioteca__campanha">{{ campanhaNome() }}</span>
             }
             <span class="biblioteca__regua"></span>
-            <ng-content select="[bibliotecaAcao]" />
         </header>
 
         <app-biblioteca-corpo
@@ -33,6 +32,9 @@
             [leitoresPorDocumento]="leitoresPorDocumento()"
             [ordenavel]="ordenavel()"
             [bloqueado]="bloqueado()"
+            [gerir]="gerir()"
+            [podeRevelar]="podeRevelar()"
+            [editando]="editando()"
             [vazioTitulo]="vazioTitulo()"
             [vazioApoio]="vazioApoio()"
             [painelVazioApoio]="painelVazioApoio()"
@@ -40,11 +42,14 @@
             (abrir)="abrir.emit($event)"
             (mover)="mover.emit($event)"
             (fecharDocumento)="fecharDocumento.emit()"
+            (alternarRevelacao)="alternarRevelacao.emit()"
+            (editar)="editar.emit()"
+            (remover)="remover.emit()"
         >
             <!-- Reprojeção dos slots da página no corpo (m9-11). O `ng-container` sempre chega ao
                  corpo, então o leitor padrão (sem projeção da página) é o fallback daqui. -->
-            <ng-container ngProjectAs="[bibliotecaAcoesDocumento]">
-                <ng-content select="[bibliotecaAcoesDocumento]" />
+            <ng-container ngProjectAs="[bibliotecaAcaoLista]">
+                <ng-content select="[bibliotecaAcaoLista]" />
             </ng-container>
             <ng-container ngProjectAs="[bibliotecaCorpoDocumento]">
                 <ng-content select="[bibliotecaCorpoDocumento]">

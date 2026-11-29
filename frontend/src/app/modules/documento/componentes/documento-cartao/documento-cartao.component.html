@@ -2,7 +2,11 @@
 <span class="documento-cartao__texto">
     <span class="documento-cartao__nome">{{ titulo() }}</span>
     <span class="documento-cartao__meta">
-        <span class="documento-cartao__rotulo-tipo">{{ rotuloTipo() }}</span>
+        <span
+            class="documento-cartao__rotulo-tipo"
+            [class.documento-cartao__so-leitor]="compacto()"
+            >{{ rotuloTipo() }}</span
+        >
         @if (revelado() === true) {
         <app-chip severidade="primario"><app-icone nome="olho" /> Revelado</app-chip>
         } @else if (revelado() === false) {
@@ -17,7 +21,13 @@
             tom="contorno"
             [appTooltip]="descricaoLeitores()"
         >
-            <app-icone nome="olho-membros" /> {{ leitores().length }} lendo<span
+            <app-icone nome="olho-membros" /> {{ leitores().length
+            }}<span
+                class="documento-cartao__leitores-palavra"
+                [class.documento-cartao__so-leitor]="compacto()"
+            >
+                lendo</span
+            ><span
                 class="documento-cartao__leitores-nomes"
                 >: {{ descricaoLeitores() }}</span
             >

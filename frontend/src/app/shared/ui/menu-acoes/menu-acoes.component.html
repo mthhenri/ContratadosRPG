@@ -43,6 +43,7 @@
                 [id]="id(i)"
                 [class.menu-acoes__item--ativo]="i === indiceAtivo()"
                 [class.menu-acoes__item--desabilitado]="item.desabilitado"
+                [class.menu-acoes__item--perigo]="item.perigo"
                 [attr.aria-disabled]="item.desabilitado ? 'true' : null"
                 (mousedown)="$event.preventDefault()"
                 (click)="escolher(item)"

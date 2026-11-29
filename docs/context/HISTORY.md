@@ -1,5 +1,44 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — ui-47: a Biblioteca vira uma peça só, página e painel
+
+O autor escolheu, no canvas da Biblioteca, a direção "A · Uma peça só, em dois tamanhos". A página e o
+painel flutuante já usavam o mesmo corpo, mas divergiam: só a página tinha Remover, as setas de ordem e o
+"Lendo agora". Além disso, a página deixava metade da tela vazia até alguém abrir um documento.
+
+**O que mudou:**
+- **Ações do documento aberto:** viraram um componente só (`app-documento-acoes`), desenhado pelo corpo.
+  Revelar/Ocultar e Editar são botões; o ⋯ traz Mover para pasta, Subir, Descer e Remover em perigo.
+  O jogador tem o ⋯ só com o que organiza; o espectador não tem ações.
+- **Painel:** ganhou Remover, a ordem da raiz e o "Lendo agora" (store de leitura e de leitores).
+- **Lista compacta:** uma linha por documento, sem as setas fixas; a ordem foi para o modo Organizar e
+  para o ⋯.
+- **Criar:** "Novo documento" fica no topo da lista, no mesmo lugar nos dois tamanhos (decisão do autor).
+- **Abrir ao entrar:** com lista e documento lado a lado, abre o último lido na campanha (neste
+  navegador) ou o primeiro da lista; no celular e no painel estreito, a entrada fica na lista. Vale para
+  os três papéis (decisão do autor).
+- **Primitivo:** `app-menu-acoes` ganhou o item `perigo` (decisão do autor).
+
+**Achados ao vivo.** Em 360px o chip de estado cortava o nome do documento no meio, e no painel o chip
+"1 lendo" deixava só "Relatório da e…". O título passou a ter até duas linhas no celular, e o chip de
+presença da lista mostra só o ícone e o número.
+
+**Testes.** 3.834 verdes no frontend. Os novos cobrem o item de perigo, a posição na árvore, a ordem pelo
+Organizar, o ⋯ do painel e o abrir ao entrar. Os testes das páginas que não são sobre isso fingem um
+celular (`biblioteca-viewport.testing.ts`).
+
+**Verificação ao vivo:** página do mestre, do jogador e do espectador e o painel, em 1920, 1366, 960 e 360,
+sem overflow. Ficaram sem captura o seletor de documento do Caderno (não há página de Caderno no banco
+local) e o painel do jogador em 360.
+[Spec](../specs/done/ui-47-biblioteca-uma-peca.spec.md) e
+[relatório](../specs/done/ui-47-biblioteca-uma-peca/relatorio.md).
+
+**Seed com Biblioteca (pedido do autor na mesma sessão).** O `db:seed:dev` passou a criar 13 documentos
+em 8 pastas nas duas campanhas (`documentos-dev.ts`): textos e uma imagem por campanha, revelados e
+ocultos, um título longo, subpasta do mestre e pasta da mesa. As imagens são desenhos gerados para o seed
+(planta do pátio, croqui da pedreira). Rodado duas vezes no banco local sem duplicar nada; isso também
+fechou a verificação de pastas e títulos longos da `ui-47`.
+
 ## 2026-11-28 — ui-46: coluna de ações em três andares
 
 O autor escolheu, no canvas da coluna de ações, a direção "A · Três andares fixos". O levantamento das 12 telas

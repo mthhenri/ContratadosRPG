@@ -1,0 +1,169 @@
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+import type {
+  DocumentoRecuperadoDto,
+  DocumentoResumoDto,
+} from '@contratados-rpg/shared/dtos/documento';
+
+import { Icone } from '../../../../shared/icone/icone.component';
+import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
+import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
+import { MenuAcoes, type MenuAcoesItem } from '../../../../shared/ui/menu-acoes/menu-acoes.component';
+import { BibliotecaOrganizacaoStore } from '../../biblioteca-organizacao.store';
+import {
+  destinosDeMovimento,
+  montarArvore,
+  movimentoDoDocumento,
+  posicaoDoDocumento,
+} from '../../documento-arvore';
+import type { DocumentoMovimento } from '../lista-documentos/lista-documentos.component';
+import { PastaDestinoDialog } from '../pasta-destino-dialog/pasta-destino-dialog.component';
+
+/**
+ * As ações do documento aberto (ui-47) — **as mesmas na página e no painel flutuante**, num lugar
+ * só: o `BibliotecaCorpo` as desenha no cabeçalho do documento, e quem monta só recebe os eventos.
+ *
+ * - **Mestre** (`gerir`): Revelar/Ocultar e Editar como botões; no ⋯, Mover para pasta…, Subir,
+ *   Descer e, por último e em perigo, Remover.
+ * - **Jogador** (organização editável, sem `gerir`): o ⋯ com Mover para pasta…, e Subir/Descer
+ *   quando o documento mora numa pasta (a raiz da mesa segue a ordem de criação).
+ * - **Espectador:** nada.
+ *
+ * Mover entre pastas e a ordem dentro de uma pasta são escritas da organização
+ * (`BibliotecaOrganizacaoStore`, provida pelo corpo); a ordem da raiz é de quem monta (`mover`),
+ * como nas setas antigas. Com edição aberta, nada aparece: o rodapé da edição traz Cancelar/Salvar.
+ */
+@Component({
+  selector: 'app-documento-acoes',
+  imports: [Icone, Tooltip, Botao, BotaoIcone, MenuAcoes, PastaDestinoDialog],
+  templateUrl: './documento-acoes.component.html',
+  styleUrl: './documento-acoes.component.scss',
+  host: { class: 'documento-acoes' },
+})
+export class DocumentoAcoes {
+  private readonly store = inject(BibliotecaOrganizacaoStore, { optional: true });
+  private readonly injector = inject(Injector);
+
+  readonly documento = input.required<DocumentoRecuperadoDto>();
+  /** A lista inteira — onde o aberto mora na árvore decide Subir/Descer. */
+  readonly documentos = input.required<readonly DocumentoResumoDto[]>();
+  /** Os poderes do mestre: revelar, editar, remover. */
+  readonly gerir = input(false);
+  /** Um `IMAGEM` sem arquivo não pode ser revelado. */
+  readonly podeRevelar = input(true);
+  /** Ordem manual da raiz — só o mestre. */
+  readonly ordenavel = input(false);
+  /** Escrita em voo do lado de quem monta. */
+  readonly bloqueado = input(false);
+  readonly editando = input(false);
+
+  readonly alternarRevelacao = output<void>();
+  readonly editar = output<void>();
+  readonly remover = output<void>();
+  readonly mover = output<DocumentoMovimento>();
+
+  protected readonly menu = viewChild<MenuAcoes>('menu');
+  protected readonly movendo = signal(false);
+
+  private readonly arvore = computed(() =>
+    montarArvore(this.store?.organizacao() ?? null, this.documentos()),
+  );
+  private readonly posicao = computed(() =>
+    posicaoDoDocumento(this.arvore(), this.documento().id),
+  );
+  private readonly editavel = computed(() => this.store?.editavel() ?? false);
+  private readonly travado = computed(
+    () => this.bloqueado() || (this.store?.emOperacao() ?? false),
+  );
+
+  protected readonly itensMenu = computed<readonly MenuAcoesItem[]>(() => {
+    const itens: MenuAcoesItem[] = [];
+    const posicao = this.posicao();
+    const travado = this.travado();
+    if (this.editavel() && posicao) {
+      itens.push({ id: 'mover', rotulo: 'Mover para pasta…', desabilitado: travado });
+    }
+    if (posicao && (posicao.pastaMaeId !== null ? this.editavel() : this.ordenavel())) {
+      itens.push(
+        { id: 'subir', rotulo: 'Subir na lista', desabilitado: travado || posicao.indice === 0 },
+        {
+          id: 'descer',
+          rotulo: 'Descer na lista',
+          desabilitado: travado || posicao.indice === posicao.irmaos.length - 1,
+        },
+      );
+    }
+    if (this.gerir()) {
+      itens.push({
+        id: 'remover',
+        rotulo: 'Remover',
+        perigo: true,
+        desabilitado: this.bloqueado(),
+      });
+    }
+    return itens;
+  });
+
+  protected readonly destinos = computed(() => destinosDeMovimento(this.arvore(), null));
+  protected readonly pastaAtual = computed(() => this.posicao()?.pastaMaeId ?? null);
+  protected readonly enviando = computed(() => this.store?.emOperacao() ?? false);
+
+  protected abrirMenu(evento: Event): void {
+    const gatilho = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    afterNextRender(() => this.menu()?.abrirContextual(gatilho.right, gatilho.bottom), {
+      injector: this.injector,
+    });
+  }
+
+  protected aoEscolher(acao: string): void {
+    switch (acao) {
+      case 'mover':
+        this.movendo.set(true);
+        break;
+      case 'subir':
+        this.moverNaOrdem(-1);
+        break;
+      case 'descer':
+        this.moverNaOrdem(1);
+        break;
+      case 'remover':
+        this.remover.emit();
+        break;
+    }
+  }
+
+  protected confirmarDestino(destinoId: number | null): void {
+    this.store?.moverDocumento(this.documento().id, destinoId).subscribe({
+      next: () => this.movendo.set(false),
+    });
+  }
+
+  private moverNaOrdem(deslocamento: -1 | 1): void {
+    const movimento = movimentoDoDocumento(this.arvore(), this.documento().id, deslocamento);
+    if (!movimento) {
+      return;
+    }
+    if (movimento.tipo === 'raiz') {
+      this.mover.emit({
+        documento: movimento.documento,
+        vizinho: movimento.vizinho,
+        deslocamento: movimento.deslocamento,
+      });
+      return;
+    }
+    this.store
+      ?.moverDocumento(movimento.documentoId, movimento.pastaId, movimento.posicao)
+      .subscribe();
+  }
+}

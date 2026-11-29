@@ -17,6 +17,7 @@ import { CampanhaService } from '../../../campanha/campanha.service';
 import { BibliotecaLayout } from '../../componentes/biblioteca-layout/biblioteca-layout.component';
 import { DocumentoService } from '../../documento.service';
 import { BibliotecaJogador } from './biblioteca-jogador.page';
+import { restaurarViewport, simularViewport } from '../../biblioteca-viewport.testing';
 
 /**
  * Prova a biblioteca do jogador (m9-05): só o que o backend listou (o revelado), sem nenhum
@@ -25,6 +26,11 @@ import { BibliotecaJogador } from './biblioteca-jogador.page';
  * nova recarrega em silêncio e a reconexão refaz a lista.
  */
 describe('BibliotecaJogador', () => {
+  afterEach(() => {
+    restaurarViewport();
+    localStorage.clear();
+  });
+
   const CAMPANHA_ID = 9;
   const V1 = '2026-09-26 10:00:00.000001+00';
   const V2 = '2026-09-26 10:05:00.000002+00';
@@ -53,7 +59,10 @@ describe('BibliotecaJogador', () => {
   const carta = resumo(1, 'Carta do informante');
   const mapa = resumo(2, 'Mapa do porto');
 
-  function montar(opcoes: { documentos?: DocumentoResumoDto[]; pendente?: boolean } = {}) {
+  function montar(
+    opcoes: { documentos?: DocumentoResumoDto[]; pendente?: boolean; celular?: boolean } = {},
+  ) {
+    simularViewport(opcoes.celular ?? true);
     let lista = [...(opcoes.documentos ?? [carta, mapa])];
     const listagem$ = new Subject<DocumentoResumoDto[]>();
     const documentoAlterado$ = new Subject<DocumentoBibliotecaAlteradaDto>();
@@ -127,6 +136,23 @@ describe('BibliotecaJogador', () => {
     fixture.detectChanges();
   };
   const tituloAberto = (raiz: HTMLElement) => texto(raiz.querySelector('.biblioteca__documento-titulo'));
+
+  it('lado a lado, entra no último lido; o ⋯ do jogador organiza, mas não remove (ui-47)', async () => {
+    localStorage.setItem('contratados-rpg:biblioteca-ultimo-lido:9', '2');
+    const { fixture, raiz } = montar({ celular: false });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(tituloAberto(raiz)).toBe('Mapa do porto');
+
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Mais ações de Mapa do porto"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const itens = Array.from(document.querySelectorAll('[role="menuitem"]')).map(texto);
+    expect(itens).toContain('Mover para pasta…');
+    expect(itens).not.toContain('Remover');
+    // Na raiz da mesa a ordem é a de criação: sem Subir/Descer.
+    expect(itens).not.toContain('Subir na lista');
+  });
 
   it('lista alterna fechar e busca mantém o aberto no store de leitura', () => {
     const { fixture, raiz, documentoService } = montar();

@@ -1,7 +1,11 @@
 import type { FichaCriaturaDadosDto, FichaJogadorDadosDto, FichaNpcDadosDto } from '@contratados-rpg/shared/dtos/ficha';
-import type { TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
+import type {
+  TipoCampanhaMembroPapelEnum,
+  TipoDocumentoOrganizacaoEnum,
+} from '@contratados-rpg/shared/enums';
 import { describe, expect, it } from 'vitest';
 import type { DefinicaoCampanhaDev, DefinicaoUsuarioDev } from './cenario-dev';
+import type { DefinicaoDocumentoDev, DefinicaoPastaDev } from './documentos-dev';
 import {
   executarSeedDevComPersistencia,
   type FichaComumDev,
@@ -15,6 +19,9 @@ interface EstadoEmMemoria {
   membros: Map<string, TipoCampanhaMembroPapelEnum>;
   fichas: Map<string, { id: number; cor: string; dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto }>;
   rolagens: Map<number, string>;
+  pastas: Map<string, number>;
+  documentos: Map<string, { id: number; imagemUrl: string | null; revelado: boolean }>;
+  vinculos: Map<string, { pastaId: number; ordem: number }>;
 }
 
 function copiarEstado(estado: EstadoEmMemoria): EstadoEmMemoria {
@@ -24,6 +31,9 @@ function copiarEstado(estado: EstadoEmMemoria): EstadoEmMemoria {
     membros: new Map(estado.membros),
     fichas: new Map(estado.fichas),
     rolagens: new Map(estado.rolagens),
+    pastas: new Map(estado.pastas),
+    documentos: new Map(estado.documentos),
+    vinculos: new Map(estado.vinculos),
   };
 }
 
@@ -36,6 +46,9 @@ class PersistenciaEmMemoria implements PersistenciaSeedDev, OperacoesSeedDev {
     membros: new Map(),
     fichas: new Map(),
     rolagens: new Map(),
+    pastas: new Map(),
+    documentos: new Map(),
+    vinculos: new Map(),
   };
   falharNaFicha: number | null = null;
   private proximoId = 2;
@@ -51,6 +64,9 @@ class PersistenciaEmMemoria implements PersistenciaSeedDev, OperacoesSeedDev {
       this.estado.membros = anterior.membros;
       this.estado.fichas = anterior.fichas;
       this.estado.rolagens = anterior.rolagens;
+      this.estado.pastas = anterior.pastas;
+      this.estado.documentos = anterior.documentos;
+      this.estado.vinculos = anterior.vinculos;
       throw erro;
     }
   }
@@ -106,6 +122,38 @@ class PersistenciaEmMemoria implements PersistenciaSeedDev, OperacoesSeedDev {
     this.estado.fichas.set(chave, { id, cor: ficha.cor, dados });
     return Promise.resolve(id);
   }
+
+  garantirPastaDocumento(
+    campanhaId: number,
+    pasta: DefinicaoPastaDev,
+    pastaMaeId: number | null,
+  ): Promise<number> {
+    const chave = `${campanhaId}:${pasta.organizacao}:${pastaMaeId}:${pasta.nome}`;
+    const id = this.estado.pastas.get(chave) ?? this.proximoId++;
+    this.estado.pastas.set(chave, id);
+    return Promise.resolve(id);
+  }
+
+  garantirDocumento(
+    campanhaId: number,
+    documento: DefinicaoDocumentoDev,
+    imagemUrl: string | null,
+  ): Promise<number> {
+    const chave = `${campanhaId}:${documento.titulo}`;
+    const id = this.estado.documentos.get(chave)?.id ?? this.proximoId++;
+    this.estado.documentos.set(chave, { id, imagemUrl, revelado: documento.revelado });
+    return Promise.resolve(id);
+  }
+
+  garantirVinculoDocumento(
+    documentoId: number,
+    pastaId: number,
+    organizacao: TipoDocumentoOrganizacaoEnum,
+    ordem: number,
+  ): Promise<void> {
+    this.estado.vinculos.set(`${documentoId}:${organizacao}`, { pastaId, ordem });
+    return Promise.resolve();
+  }
 }
 
 describe('executarSeedDevComPersistencia', () => {
@@ -130,12 +178,34 @@ describe('executarSeedDevComPersistencia', () => {
     await executarSeedDevComPersistencia(persistencia, 'hash-dev');
     const resumo = await executarSeedDevComPersistencia(persistencia, 'hash-dev');
 
-    expect(resumo).toEqual({ usuarios: 5, campanhas: 2, membros: 10, fichas: 8, criaturas: 3, npcs: 6 });
+    expect(resumo).toEqual({
+      usuarios: 5,
+      campanhas: 2,
+      membros: 10,
+      fichas: 8,
+      criaturas: 3,
+      npcs: 6,
+      documentos: 13,
+      pastas: 8,
+    });
     expect(persistencia.estado.usuarios.size).toBe(5);
     expect(persistencia.estado.campanhas.size).toBe(2);
     expect(persistencia.estado.membros.size).toBe(10);
     expect(persistencia.estado.fichas.size).toBe(17);
     expect(persistencia.estado.rolagens.size).toBe(11);
+    expect(persistencia.estado.pastas.size).toBe(8);
+    expect(persistencia.estado.documentos.size).toBe(13);
+    expect(persistencia.estado.vinculos.size).toBe(13);
+  });
+
+  it('documentos de imagem apontam para a cópia em uploads/documentos/dev', async () => {
+    const persistencia = new PersistenciaEmMemoria();
+    await executarSeedDevComPersistencia(persistencia, 'hash-dev');
+    const imagens = [...persistencia.estado.documentos.values()].filter((item) => item.imagemUrl);
+    expect(imagens.map((item) => item.imagemUrl)).toEqual([
+      '/uploads/documentos/dev/planta-patio-manobras.jpg',
+      '/uploads/documentos/dev/croqui-pedreira.jpg',
+    ]);
   });
 
   it('não cria rolagens públicas para NPCs ocultos', async () => {

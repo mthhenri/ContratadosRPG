@@ -2,6 +2,7 @@ import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { FichaCriaturaDadosDto, FichaJogadorDadosDto, FichaNpcDadosDto } from '@contratados-rpg/shared/dtos/ficha';
 import {
+  TipoDocumentoOrganizacaoEnum,
   TipoUsuarioEnum,
   type TipoCampanhaMembroPapelEnum,
   type TipoFichaEnum,
@@ -18,7 +19,16 @@ import {
   montarDadosFichaDev,
   SENHA_CONTAS_DEV,
 } from './cenario-dev';
+import {
+  type DefinicaoDocumentoDev,
+  type DefinicaoPastaDev,
+  DOCUMENTOS_DEV,
+  PASTAS_DEV,
+} from './documentos-dev';
 import { validarConfiguracaoResetDev } from './reset-dev.guard';
+
+/** Onde as imagens dos documentos dev ficam servidas (`/uploads` é estático no backend). */
+const URL_IMAGENS_DOCUMENTO_DEV = '/uploads/documentos/dev/';
 
 export interface ResumoSeedDev {
   readonly usuarios: number;
@@ -27,6 +37,8 @@ export interface ResumoSeedDev {
   readonly fichas: number;
   readonly criaturas: number;
   readonly npcs: number;
+  readonly documentos: number;
+  readonly pastas: number;
 }
 
 /** Recorte comum entre `DefinicaoFichaDev` e `DefinicaoCriaturaDev` — o único usado por
@@ -54,6 +66,25 @@ export interface OperacoesSeedDev {
     ficha: FichaComumDev,
     dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto,
   ): Promise<number>;
+  /** Pasta da Biblioteca, pelo nome dentro da campanha, organização e pasta mãe. */
+  garantirPastaDocumento(
+    campanhaId: number,
+    pasta: DefinicaoPastaDev,
+    pastaMaeId: number | null,
+  ): Promise<number>;
+  /** Documento da Biblioteca, pelo título dentro da campanha. `imagemUrl` só para `IMAGEM`. */
+  garantirDocumento(
+    campanhaId: number,
+    documento: DefinicaoDocumentoDev,
+    imagemUrl: string | null,
+  ): Promise<number>;
+  /** O documento numa pasta de uma organização (um vínculo por documento e organização). */
+  garantirVinculoDocumento(
+    documentoId: number,
+    pastaId: number,
+    organizacao: TipoDocumentoOrganizacaoEnum,
+    ordem: number,
+  ): Promise<void>;
 }
 
 export interface PersistenciaSeedDev {
@@ -114,6 +145,54 @@ export async function executarSeedDevComPersistencia(
       );
     }
 
+    // Biblioteca: as pastas antes (as mães primeiro, na ordem da fixture), depois os documentos e
+    // os vínculos, na ordem em que cada documento aparece na sua pasta.
+    const pastas = new Map<string, number>();
+    for (const pasta of PASTAS_DEV) {
+      const maeId = pasta.mae
+        ? obterId(pastas, chavePastaDev(pasta.campanha, pasta.organizacao, pasta.mae))
+        : null;
+      const id = await transacao.garantirPastaDocumento(
+        obterId(campanhas, pasta.campanha),
+        pasta,
+        maeId,
+      );
+      pastas.set(chavePastaDev(pasta.campanha, pasta.organizacao, pasta.nome), id);
+    }
+
+    const ordemNaPasta = new Map<number, number>();
+    const vincular = async (
+      documentoId: number,
+      campanha: ChaveCampanhaDev,
+      organizacao: TipoDocumentoOrganizacaoEnum,
+      nome: string | undefined,
+    ): Promise<void> => {
+      if (!nome) return;
+      const pastaId = obterId(pastas, chavePastaDev(campanha, organizacao, nome));
+      const ordem = (ordemNaPasta.get(pastaId) ?? 0) + 1;
+      ordemNaPasta.set(pastaId, ordem);
+      await transacao.garantirVinculoDocumento(documentoId, pastaId, organizacao, ordem);
+    };
+    for (const documento of DOCUMENTOS_DEV) {
+      const documentoId = await transacao.garantirDocumento(
+        obterId(campanhas, documento.campanha),
+        documento,
+        documento.imagem ? URL_IMAGENS_DOCUMENTO_DEV + documento.imagem : null,
+      );
+      await vincular(
+        documentoId,
+        documento.campanha,
+        TipoDocumentoOrganizacaoEnum.MESTRE,
+        documento.pastaMestre,
+      );
+      await vincular(
+        documentoId,
+        documento.campanha,
+        TipoDocumentoOrganizacaoEnum.JOGADOR,
+        documento.pastaJogadores,
+      );
+    }
+
     return {
       usuarios: CENARIO_DEV.usuarios.length,
       campanhas: CENARIO_DEV.campanhas.length,
@@ -121,8 +200,18 @@ export async function executarSeedDevComPersistencia(
       fichas: CENARIO_DEV.fichas.length,
       criaturas: CENARIO_DEV.criaturas.length,
       npcs: CENARIO_DEV.npcs.length,
+      documentos: DOCUMENTOS_DEV.length,
+      pastas: PASTAS_DEV.length,
     };
   });
+}
+
+function chavePastaDev(
+  campanha: ChaveCampanhaDev,
+  organizacao: TipoDocumentoOrganizacaoEnum,
+  nome: string,
+): string {
+  return `${campanha}:${organizacao}:${nome}`;
 }
 
 function obterId<Chave extends string>(mapa: Map<Chave, number>, chave: Chave): number {
@@ -322,6 +411,139 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
     );
   }
 
+  async garantirPastaDocumento(
+    campanhaId: number,
+    pasta: DefinicaoPastaDev,
+    pastaMaeId: number | null,
+  ): Promise<number> {
+    const bindings = {
+      campanhaId,
+      organizacao: pasta.organizacao,
+      nome: pasta.nome,
+      pastaMaeId,
+      ordem: pasta.ordem,
+    };
+    // `IS NOT DISTINCT FROM`: a pasta da raiz tem mãe `NULL`, que `=` nunca casaria.
+    const filtro = `pasta_existente.campanha_id = :campanhaId
+      AND pasta_existente.nome = :nome
+      AND pasta_existente.is_deleted = false
+      AND pasta_existente.documento_pasta_mae_id IS NOT DISTINCT FROM CAST(:pastaMaeId AS INTEGER)
+      AND pasta_existente.tipo_documento_organizacao_id = (
+        SELECT tipo_organizacao.id FROM tipo_documento_organizacao AS tipo_organizacao
+        WHERE tipo_organizacao.codigo = :organizacao AND tipo_organizacao.is_deleted = false
+      )`;
+    await this.transacao.raw(
+      `INSERT INTO documento_pasta
+         (campanha_id, tipo_documento_organizacao_id, documento_pasta_mae_id, nome, ordem,
+          created_date, updated_date, is_deleted)
+       SELECT :campanhaId, tipo_organizacao.id, CAST(:pastaMaeId AS INTEGER), :nome, :ordem,
+              NOW(), NOW(), false
+       FROM tipo_documento_organizacao AS tipo_organizacao
+       WHERE tipo_organizacao.codigo = :organizacao AND tipo_organizacao.is_deleted = false
+         AND NOT EXISTS (SELECT 1 FROM documento_pasta AS pasta_existente WHERE ${filtro})`,
+      bindings,
+    );
+    return this.exigirId(
+      await this.selecionarId(
+        `SELECT pasta_existente.id FROM documento_pasta AS pasta_existente WHERE ${filtro}`,
+        bindings,
+      ),
+      `pasta ${pasta.nome}`,
+    );
+  }
+
+  async garantirDocumento(
+    campanhaId: number,
+    documento: DefinicaoDocumentoDev,
+    imagemUrl: string | null,
+  ): Promise<number> {
+    const bindings = {
+      campanhaId,
+      tipo: documento.tipo,
+      titulo: documento.titulo,
+      conteudo: documento.conteudoMarkdown ?? null,
+      imagemUrl,
+      revelado: documento.revelado,
+    };
+    // Novo documento entra no fim da ordem do mestre; a ordem de um que já existe não é mexida
+    // (o autor pode ter reordenado à mão).
+    await this.transacao.raw(
+      `INSERT INTO documento
+         (campanha_id, tipo_documento_id, titulo, conteudo_markdown, imagem_url, revelado, ordem,
+          created_date, updated_date, is_deleted)
+       SELECT :campanhaId, tipo_documento.id, :titulo, :conteudo, :imagemUrl, :revelado,
+              COALESCE((
+                SELECT MAX(documento_existente.ordem) FROM documento AS documento_existente
+                WHERE documento_existente.campanha_id = :campanhaId
+                  AND documento_existente.is_deleted = false
+              ), 0) + 1,
+              NOW(), NOW(), false
+       FROM tipo_documento
+       WHERE tipo_documento.codigo = :tipo AND tipo_documento.is_deleted = false
+         AND NOT EXISTS (
+           SELECT 1 FROM documento AS documento_existente
+           WHERE documento_existente.campanha_id = :campanhaId
+             AND documento_existente.titulo = :titulo
+             AND documento_existente.is_deleted = false
+         )`,
+      bindings,
+    );
+    await this.transacao.raw(
+      `UPDATE documento
+       SET tipo_documento_id = (
+             SELECT tipo_documento.id FROM tipo_documento
+             WHERE tipo_documento.codigo = :tipo AND tipo_documento.is_deleted = false
+           ),
+           conteudo_markdown = :conteudo, imagem_url = :imagemUrl, revelado = :revelado,
+           updated_date = NOW()
+       WHERE campanha_id = :campanhaId AND titulo = :titulo AND is_deleted = false`,
+      bindings,
+    );
+    return this.exigirId(
+      await this.selecionarId(
+        `SELECT documento_existente.id FROM documento AS documento_existente
+         WHERE documento_existente.campanha_id = :campanhaId
+           AND documento_existente.titulo = :titulo
+           AND documento_existente.is_deleted = false`,
+        { campanhaId, titulo: documento.titulo },
+      ),
+      `documento ${documento.titulo}`,
+    );
+  }
+
+  async garantirVinculoDocumento(
+    documentoId: number,
+    pastaId: number,
+    organizacao: TipoDocumentoOrganizacaoEnum,
+    ordem: number,
+  ): Promise<void> {
+    const bindings = { documentoId, pastaId, organizacao, ordem };
+    const organizacaoId = `(
+      SELECT tipo_organizacao.id FROM tipo_documento_organizacao AS tipo_organizacao
+      WHERE tipo_organizacao.codigo = :organizacao AND tipo_organizacao.is_deleted = false
+    )`;
+    await this.transacao.raw(
+      `INSERT INTO documento_pasta_vinculo
+         (documento_id, documento_pasta_id, tipo_documento_organizacao_id, ordem,
+          created_date, updated_date, is_deleted)
+       SELECT :documentoId, :pastaId, ${organizacaoId}, :ordem, NOW(), NOW(), false
+       WHERE NOT EXISTS (
+         SELECT 1 FROM documento_pasta_vinculo AS vinculo_existente
+         WHERE vinculo_existente.documento_id = :documentoId
+           AND vinculo_existente.is_deleted = false
+           AND vinculo_existente.tipo_documento_organizacao_id = ${organizacaoId}
+       )`,
+      bindings,
+    );
+    await this.transacao.raw(
+      `UPDATE documento_pasta_vinculo
+       SET documento_pasta_id = :pastaId, ordem = :ordem, updated_date = NOW()
+       WHERE documento_id = :documentoId AND is_deleted = false
+         AND tipo_documento_organizacao_id = ${organizacaoId}`,
+      bindings,
+    );
+  }
+
   private async selecionarId(sql: string, bindings: Knex.ValueDict): Promise<number | null> {
     const resultado = await this.transacao.raw<{ rows: LinhaId[] }>(sql, bindings);
     return resultado.rows[0]?.id ?? null;
@@ -343,6 +565,7 @@ class PersistenciaKnexSeedDev implements PersistenciaSeedDev {
 
 export async function executarSeedDev(conexao: Knex): Promise<ResumoSeedDev> {
   await garantirAvataresDev();
+  await garantirImagensDocumentoDev();
   const senhaHash = await bcrypt.hash(SENHA_CONTAS_DEV, 10);
   return executarSeedDevComPersistencia(new PersistenciaKnexSeedDev(conexao), senhaHash);
 }
@@ -353,6 +576,17 @@ async function garantirAvataresDev(): Promise<void> {
   await mkdir(destino, { recursive: true });
   for (const arquivo of await readdir(origem)) {
     if (arquivo.endsWith('.png')) await copyFile(resolve(origem, arquivo), resolve(destino, arquivo));
+  }
+}
+
+async function garantirImagensDocumentoDev(): Promise<void> {
+  const origem = resolve(__dirname, 'assets', 'documentos');
+  const destino = resolve(__dirname, '..', '..', 'uploads', 'documentos', 'dev');
+  await mkdir(destino, { recursive: true });
+  for (const arquivo of await readdir(origem)) {
+    if (/\.(png|jpe?g|webp)$/.test(arquivo)) {
+      await copyFile(resolve(origem, arquivo), resolve(destino, arquivo));
+    }
   }
 }
 
@@ -374,7 +608,8 @@ export async function main(): Promise<void> {
     const resumo = await executarSeedDev(conexao);
     console.log(
       `[db:seed:dev] ${resumo.usuarios} usuários, ${resumo.campanhas} campanhas, ` +
-        `${resumo.membros} membros, ${resumo.fichas} fichas, ${resumo.criaturas} criaturas, ${resumo.npcs} NPCs.`,
+        `${resumo.membros} membros, ${resumo.fichas} fichas, ${resumo.criaturas} criaturas, ` +
+        `${resumo.npcs} NPCs, ${resumo.documentos} documentos em ${resumo.pastas} pastas.`,
     );
   } finally {
     await conexao.destroy();

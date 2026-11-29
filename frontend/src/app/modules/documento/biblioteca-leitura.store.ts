@@ -58,6 +58,10 @@ export interface BibliotecaLeituraOpcoes {
  * {@link aplicarNoAberto}. Trocar ou fechar o documento encerra a edição — confirmar o descarte é
  * de quem monta, antes de chamar.
  *
+ * **Remover e ordem da raiz (ui-47, forma mestre):** o painel ganhou o que antes era só da página —
+ * `remover` (a confirmação é de quem monta, antes) e `reordenarRaiz` (a troca com o vizinho, com a
+ * lista inteira, como a página). O eco `REMOVIDO` do próprio mestre não vira "indisponível".
+ *
  * **Sala da campanha:** `entrarSalaCampanha`/`sairSalaCampanha` contam referência no
  * `TempoRealService`, então uma store dentro de uma tela que já está na sala (o painel flutuante)
  * não tira a tela dela ao ser destruída.
@@ -81,6 +85,8 @@ export class BibliotecaLeituraStore {
   readonly emOperacao = signal(false);
   /** Edição do aberto em curso (forma mestre, m9-13). */
   readonly editando = signal(false);
+  /** O id que este mestre remove: o eco `REMOVIDO` dele não é "removido em outra sessão". */
+  private removendoId: number | null = null;
 
   /** Pedidos de recarga da lista (evento). */
   private readonly recarregar$ = new Subject<void>();
@@ -174,6 +180,70 @@ export class BibliotecaLeituraStore {
             updatedDate: resposta.updatedDate,
           }),
       });
+  }
+
+  /**
+   * Remover o aberto (forma mestre, ui-47) — quem monta confirma antes. A lista perde o documento,
+   * o painel fecha e o toast de sucesso sai daqui, como na página.
+   */
+  remover(): void {
+    const documento = this.aberto();
+    if (!this.mestre || !documento || this.emOperacao() || this.editando()) {
+      return;
+    }
+    this.removendoId = documento.id;
+    this.emOperacao.set(true);
+    this.documentoService
+      .remover(documento.id)
+      .pipe(
+        finalize(() => this.emOperacao.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.documentos.update((documentos) =>
+            documentos.filter((item) => item.id !== documento.id),
+          );
+          if (this.abertoId() === documento.id) {
+            this.fecharDocumento();
+          }
+          this.notificacaoService.notificar({
+            severidade: 'sucesso',
+            resumo: 'Documento removido',
+            detalhe: documento.titulo,
+          });
+        },
+      });
+  }
+
+  /**
+   * Troca um documento da raiz com o vizinho (forma mestre, ui-47). O backend exige a lista
+   * **inteira** (m9-02): a troca é feita sobre ela e enviada completa, como na página.
+   */
+  reordenarRaiz(documentoId: number, vizinhoId: number): void {
+    const campanhaId = this.campanhaId;
+    const ordem = this.documentos().map((item) => item.id);
+    const origem = ordem.indexOf(documentoId);
+    const destino = ordem.indexOf(vizinhoId);
+    if (
+      !this.mestre ||
+      campanhaId === null ||
+      origem < 0 ||
+      destino < 0 ||
+      this.emOperacao() ||
+      this.editando()
+    ) {
+      return;
+    }
+    [ordem[origem], ordem[destino]] = [ordem[destino], ordem[origem]];
+    this.emOperacao.set(true);
+    this.documentoService
+      .reordenar(campanhaId, ordem)
+      .pipe(
+        finalize(() => this.emOperacao.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({ next: (documentos) => this.aplicarLista(documentos) });
   }
 
   /** Editar o aberto (forma mestre). */
@@ -344,6 +414,9 @@ export class BibliotecaLeituraStore {
     const fecha =
       evento.alteracao === DocumentoAlteracaoEnum.REMOVIDO ||
       (!this.mestre && evento.alteracao === DocumentoAlteracaoEnum.OCULTADO);
+    if (evento.documentoId !== null && evento.documentoId === this.removendoId) {
+      return;
+    }
     if (evento.documentoId !== null && evento.documentoId === this.abertoId() && fecha) {
       this.fecharIndisponivel();
     }

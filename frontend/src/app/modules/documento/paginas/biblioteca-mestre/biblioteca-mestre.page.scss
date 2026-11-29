@@ -13,16 +13,6 @@
         }
     }
 
-    &__documento-acoes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-8);
-
-        &:empty {
-            display: none;
-        }
-    }
-
     // O corpo do documento aberto, projetado no painel: o mesmo respiro do painel entre nota e corpo.
     &__documento-corpo {
         min-width: 0;

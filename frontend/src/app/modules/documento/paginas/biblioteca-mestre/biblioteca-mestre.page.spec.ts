@@ -29,6 +29,7 @@ import { BibliotecaLayout } from '../../componentes/biblioteca-layout/biblioteca
 import { DocumentoService } from '../../documento.service';
 import { BibliotecaMestre } from './biblioteca-mestre.page';
 import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
+import { restaurarViewport, simularViewport } from '../../biblioteca-viewport.testing';
 
 /**
  * Prova a biblioteca do mestre (m9-04): lista (vazia, esqueleto, ordem e setas), o documento aberto
@@ -36,6 +37,11 @@ import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha
  * revelar/ocultar, remover, criar `TEXTO`/`IMAGEM`, upload e o tempo real.
  */
 describe('BibliotecaMestre', () => {
+  afterEach(() => {
+    restaurarViewport();
+    localStorage.clear();
+  });
+
   const CAMPANHA_ID = 9;
   const V1 = '2026-09-26 10:00:00.000001+00';
   const V2 = '2026-09-26 10:05:00.000002+00';
@@ -73,10 +79,18 @@ describe('BibliotecaMestre', () => {
     readonly documentos?: readonly DocumentoResumoDto[];
     readonly listagemPendente?: boolean;
     readonly membros?: readonly CampanhaMembroResumoDto[];
+    /** Vista única (celular): a entrada fica na lista, sem abrir o último lido. */
+    readonly celular?: boolean;
   }
 
   function montar(opcoes: Opcoes = {}) {
-    const { documentos = [carta, mapa, relatorio], listagemPendente = false, membros = [] } = opcoes;
+    const {
+      documentos = [carta, mapa, relatorio],
+      listagemPendente = false,
+      membros = [],
+      celular = true,
+    } = opcoes;
+    simularViewport(celular);
     const documentoAlterado$ = new Subject<DocumentoBibliotecaAlteradaDto>();
     const documentoLeitores$ = new Subject<DocumentoLeitoresDto>();
     const listagem$ = new Subject<DocumentoResumoDto[]>();
@@ -177,6 +191,20 @@ describe('BibliotecaMestre', () => {
       contexto.raiz.querySelectorAll<HTMLButtonElement>('.documento-cartao'),
     ).find((item) => texto(item.querySelector('.documento-cartao__nome')) === titulo)!;
     cartao.click();
+    await estabilizar(contexto.fixture);
+  }
+
+  /** O ⋯ do documento aberto (ui-47): abre o menu e escolhe o item. */
+  async function acaoDoMenu(
+    contexto: ReturnType<typeof montar>,
+    titulo: string,
+    rotulo: string,
+  ): Promise<void> {
+    botao(painel(contexto.raiz), `Mais ações de ${titulo}`)!.click();
+    await estabilizar(contexto.fixture);
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+      .find((item) => texto(item) === rotulo)!
+      .click();
     await estabilizar(contexto.fixture);
   }
 
@@ -408,15 +436,59 @@ describe('BibliotecaMestre', () => {
     expect(chips).toEqual(['Oculto', 'Revelado', 'Oculto']);
   });
 
-  it('reordena enviando a lista completa, e a seta no limite fica desabilitada', () => {
-    const { fixture, raiz, documentoService } = montar();
-    expect(botao(raiz, 'Subir Carta do informante')?.disabled).toBe(true);
-    expect(botao(raiz, 'Descer Relatório')?.disabled).toBe(true);
+  it('reordena pelo ⋯ enviando a lista completa; no limite, o item fica desabilitado (ui-47)', async () => {
+    const contexto = montar();
+    const { raiz, documentoService } = contexto;
+    expect(raiz.querySelector('[aria-label^="Subir"], [aria-label^="Descer"]')).toBeNull();
+    await abrir(contexto, 'Carta do informante');
 
-    botao(raiz, 'Descer Carta do informante')!.click();
-    fixture.detectChanges();
+    botao(painel(raiz), 'Mais ações de Carta do informante')!.click();
+    await estabilizar(contexto.fixture);
+    const subir = Array.from(document.querySelectorAll('[role="menuitem"]')).find(
+      (item) => texto(item) === 'Subir na lista',
+    );
+    expect(subir?.getAttribute('aria-disabled')).toBe('true');
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+      .find((item) => texto(item) === 'Descer na lista')!
+      .click();
+    await estabilizar(contexto.fixture);
+
     expect(documentoService.reordenar).toHaveBeenCalledWith(CAMPANHA_ID, [2, 1, 3]);
     expect(titulos(raiz)).toEqual(['Mapa do porto', 'Carta do informante', 'Relatório']);
+  });
+
+  describe('abrir ao entrar (ui-47)', () => {
+    it('lado a lado, abre o último lido nesta campanha', async () => {
+      localStorage.setItem('contratados-rpg:biblioteca-ultimo-lido:9', '3');
+      const { fixture, raiz, documentoService } = montar({ celular: false });
+      await estabilizar(fixture);
+
+      expect(documentoService.recuperar).toHaveBeenCalledWith(3);
+      expect(texto(painel(raiz).querySelector('h2'))).toBe('Relatório');
+    });
+
+    it('sem lembrança (ou lembrado que não existe mais), abre o primeiro da lista', async () => {
+      localStorage.setItem('contratados-rpg:biblioteca-ultimo-lido:9', '77');
+      const { fixture, raiz } = montar({ celular: false });
+      await estabilizar(fixture);
+
+      expect(texto(painel(raiz).querySelector('h2'))).toBe('Carta do informante');
+    });
+
+    it('lembra o documento aberto para a próxima entrada', async () => {
+      const contexto = montar();
+      await abrir(contexto, 'Mapa do porto');
+
+      expect(localStorage.getItem('contratados-rpg:biblioteca-ultimo-lido:9')).toBe('2');
+    });
+
+    it('no celular (vista única), a entrada continua na lista', async () => {
+      localStorage.setItem('contratados-rpg:biblioteca-ultimo-lido:9', '3');
+      const { fixture, documentoService } = montar({ celular: true });
+      await estabilizar(fixture);
+
+      expect(documentoService.recuperar).not.toHaveBeenCalled();
+    });
   });
 
   it('refaz a lista a cada evento da campanha, e ignora o de outra campanha', () => {
@@ -708,13 +780,12 @@ describe('BibliotecaMestre', () => {
     const contexto = montar();
     await abrir(contexto, 'Carta do informante');
     contexto.confirmar.mockResolvedValue(false);
-    botao(painel(contexto.raiz), 'Remover')!.click();
-    await estabilizar(contexto.fixture);
+    expect(botao(painel(contexto.raiz), 'Remover')).toBeUndefined();
+    await acaoDoMenu(contexto, 'Carta do informante', 'Remover');
     expect(contexto.documentoService.remover).not.toHaveBeenCalled();
 
     contexto.confirmar.mockResolvedValue(true);
-    botao(painel(contexto.raiz), 'Remover')!.click();
-    await estabilizar(contexto.fixture);
+    await acaoDoMenu(contexto, 'Carta do informante', 'Remover');
     expect(contexto.confirmar).toHaveBeenLastCalledWith(
       expect.objectContaining({ titulo: 'Remover documento', rotuloConfirmar: 'Remover' }),
     );
@@ -734,8 +805,7 @@ describe('BibliotecaMestre', () => {
       });
       return of(undefined);
     });
-    botao(painel(contexto.raiz), 'Remover')!.click();
-    await estabilizar(contexto.fixture);
+    await acaoDoMenu(contexto, 'Carta do informante', 'Remover');
     expect(contexto.notificar).not.toHaveBeenCalledWith(expect.objectContaining({ severidade: 'aviso' }));
   });
 

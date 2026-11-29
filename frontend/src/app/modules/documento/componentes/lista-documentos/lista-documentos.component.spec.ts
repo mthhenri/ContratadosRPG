@@ -351,16 +351,49 @@ describe('ListaDocumentos', () => {
     });
   });
 
-  describe('setas de ordem do mestre', () => {
-    it('na raiz, emite o movimento com o vizinho visível da raiz', () => {
+  describe('ordem dos documentos no modo Organizar (ui-47, sem setas fixas)', () => {
+    const itemDoMenu = (raiz: HTMLElement, texto: string): HTMLElement | undefined =>
+      Array.from(raiz.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((item) =>
+        item.textContent?.includes(texto),
+      );
+
+    async function abrirMenuDoDocumento(
+      fixture: ReturnType<typeof montar>['fixture'],
+      raiz: HTMLElement,
+      titulo: string,
+    ): Promise<void> {
+      botaoPorRotulo(raiz, `Ações de ${titulo}`)!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    function organizando(fixture: ReturnType<typeof montar>['fixture'], raiz: HTMLElement) {
+      botaoPorTexto(raiz, 'Organizar')!.click();
+      fixture.detectChanges();
+    }
+
+    it('nenhuma seta fixa ao lado dos documentos, nem para o mestre', () => {
+      const { fixture, raiz, host } = montar({
+        organizacao: organizacaoBase(true, TipoDocumentoOrganizacaoEnum.MESTRE),
+      });
+      host.ordenavel.set(true);
+      fixture.detectChanges();
+
+      expect(raiz.querySelector('[aria-label^="Subir"], [aria-label^="Descer"]')).toBeNull();
+      expect(raiz.querySelector('.documento-cartao--compacto')).not.toBeNull();
+    });
+
+    it('na raiz, o mestre desce pelo menu e emite o movimento com o vizinho da raiz', async () => {
       const { fixture, raiz, host } = montar({
         organizacao: organizacaoBase(true, TipoDocumentoOrganizacaoEnum.MESTRE),
       });
       host.documentos.set([carta, mapa, diario, relatorio, documento(5, 'Boletim')]);
       host.ordenavel.set(true);
       fixture.detectChanges();
+      organizando(fixture, raiz);
+      await abrirMenuDoDocumento(fixture, raiz, 'Carta');
 
-      botaoPorRotulo(raiz, 'Descer Carta')!.click();
+      itemDoMenu(raiz, 'Descer na ordem')!.click();
 
       expect(host.movimentos).toHaveLength(1);
       expect(host.movimentos[0]).toMatchObject({
@@ -370,31 +403,27 @@ describe('ListaDocumentos', () => {
       });
     });
 
-    it('dentro da pasta, a seta reposiciona pelo vínculo (posição no grupo)', () => {
-      const { fixture, raiz, host, store } = montar({
-        organizacao: organizacaoBase(true, TipoDocumentoOrganizacaoEnum.MESTRE),
-      });
-      host.ordenavel.set(true);
+    it('na raiz da mesa (sem ordenavel), o menu só tem "Mover para…"', async () => {
+      const { fixture, raiz } = montar();
+      organizando(fixture, raiz);
+      await abrirMenuDoDocumento(fixture, raiz, 'Carta');
+
+      expect(itemDoMenu(raiz, 'Subir na ordem')).toBeUndefined();
+      expect(itemDoMenu(raiz, 'Mover para…')).toBeDefined();
+    });
+
+    it('dentro da pasta, reposiciona pelo vínculo e trava os limites do grupo', async () => {
+      const { fixture, raiz, host, store } = montar();
+      organizando(fixture, raiz);
       (raiz.querySelector('.pasta-linha__alternar') as HTMLButtonElement).click();
       fixture.detectChanges();
+      await abrirMenuDoDocumento(fixture, raiz, 'Mapa');
 
-      botaoPorRotulo(raiz, 'Descer Mapa')!.click();
+      expect(itemDoMenu(raiz, 'Subir na ordem')?.getAttribute('aria-disabled')).toBe('true');
+      itemDoMenu(raiz, 'Descer na ordem')!.click();
 
       expect(store.moverDocumento).toHaveBeenCalledWith(2, 10, 1);
       expect(host.movimentos).toHaveLength(0);
-    });
-
-    it('a primeira e a última seta do grupo ficam desabilitadas', () => {
-      const { fixture, raiz, host } = montar({
-        organizacao: organizacaoBase(true, TipoDocumentoOrganizacaoEnum.MESTRE),
-      });
-      host.ordenavel.set(true);
-      (raiz.querySelector('.pasta-linha__alternar') as HTMLButtonElement).click();
-      fixture.detectChanges();
-
-      expect(botaoPorRotulo(raiz, 'Subir Mapa')!.disabled).toBe(true);
-      expect(botaoPorRotulo(raiz, 'Descer Diário')!.disabled).toBe(true);
-      expect(botaoPorRotulo(raiz, 'Descer Mapa')!.disabled).toBe(false);
     });
   });
 });

@@ -202,7 +202,7 @@ aponta, bloco a bloco, para a implementação correspondente.
 | `.gaveta` | Painel deslizante confinado ao ancestral posicionado, com véu local e texto visível por trás (`m10-05`) | `[(aberta)]` (model), `[lado]` `inicio`/`fim`, `[rotulo]` acessível e conteúdo projetado; fecha por Esc, véu ou botão, circula Tab e devolve foco ao gatilho. Movimento reduzido respeitado; largura `min(320px, 85%)`, corpo rolável e cabeçalho da família do painel flutuante. Consumidor define o contêiner com `position: relative` e altura; para cobrir a viewport, dimensiona esse contêiner à viewport. Não usa `fixed` global, top layer nem trava global da página. `[modo]="lateral"` (m11-10): sem véu e sem deslizar, ocupa só a coluna livre à direita do contêiner (largura em `--gaveta-lateral-largura`), deixa a página ao lado clicável e do mesmo tamanho e não prende o foco; o consumidor decide quando há folga (no "O que mudou" das Regras, ≥ 360px livres ao lado do livro, senão volta a sobrepor) | **`<app-gaveta [(aberta)]="…" rotulo="Sumário">…</app-gaveta>`** (`shared/ui/gaveta/`) |
 | `.barra-ferramentas` | Fileira compacta de ações unitárias sobre algo selecionado — a barra da peça aberta na Oficina das Regras (`m11-06`); bloco `.ferramentas` do exemplão da Oficina | Superfície `--surface-2`, borda `--border-strong`, raio `--radius-control` e sombra elevada; papel ARIA `toolbar` com `[rotulo]` obrigatório e roving de foco (← → Home End entre os itens habilitados). Os itens são `app-botao-icone` (`aria-pressed` quando alternam, `variante="perigo"` na ação destrutiva) ou `app-botao` pequeno, e `app-barra-ferramentas-separador` entre grupos. O posicionamento (flutuar sobre a peça, fixar numa barra) é do consumidor | **`<app-barra-ferramentas rotulo="Ferramentas da peça">…</app-barra-ferramentas>`** (`shared/ui/barra-ferramentas/`) |
 | `.menu-insercao` | Popover de inserção com filtro — o "+" entre as peças e o "/" da Oficina das Regras (`m11-07`); `.paleta-insercao` do exemplão da Oficina | Superfície `--surface`, borda `--border-strong`, raio `--radius-card` e sombra elevada; campo de filtro mono e lista `listbox` de opções com marca, rótulo e descrição (ativa com `--surface-2` e `--accent-border`). Combobox ARIA: ↑ ↓ Home End movem a opção, Enter escolhe, Esc/Tab fecham, clique fora fecha; `[ancora]` posiciona abaixo (ou acima, se faltar espaço) e acompanha rolagem e redimensionamento; `[opcoes]` com `termos` (apelidos como `/hab`). Controlado (`[aberto]`, `(escolheu)`, `(fechou)`); quem hospeda decide o que a opção faz | **`<app-menu-insercao [aberto] [opcoes] [ancora] (escolheu) (fechou) />`** (`shared/ui/menu-insercao/`) |
-| `.menu-acoes` | Menu suspenso de ações — o "Publicar ▾" da Oficina das Regras (`m11-09`); `.publicar-grupo`/`.menu` do exemplão da Oficina | Gatilho `app-botao` com seta; painel `--surface`, borda `--border-strong`, raio `--radius-card` e sombra elevada, itens com rótulo mono e descrição (ativo com `--surface-2` e `--accent-border`). Menu ARIA: ↓ ↑ Home End movem o item, Enter/Espaço escolhem, Esc fecha e devolve o foco ao botão, Tab e clique fora fecham; abre abaixo (ou acima) com a borda direita alinhada ao botão. Controlado pelo consumidor via `[itens]`/`(escolheu)`; item `desabilitado` é pulado | **`<app-menu-acoes rotulo [itens] [variante] [tamanho] [desabilitado] (escolheu) />`** (`shared/ui/menu-acoes/`) |
+| `.menu-acoes` | Menu suspenso de ações — o "Publicar ▾" da Oficina das Regras (`m11-09`); `.publicar-grupo`/`.menu` do exemplão da Oficina | Gatilho `app-botao` com seta; painel `--surface`, borda `--border-strong`, raio `--radius-card` e sombra elevada, itens com rótulo mono e descrição (ativo com `--surface-2` e `--accent-border`). Menu ARIA: ↓ ↑ Home End movem o item, Enter/Espaço escolhem, Esc fecha e devolve o foco ao botão, Tab e clique fora fecham; abre abaixo (ou acima) com a borda direita alinhada ao botão. Controlado pelo consumidor via `[itens]`/`(escolheu)`; item `desabilitado` é pulado; item `perigo` (`ui-47`) vai por último, com rótulo em `--erro` e um traço acima | **`<app-menu-acoes rotulo [itens] [variante] [tamanho] [desabilitado] (escolheu) />`** (`shared/ui/menu-acoes/`) |
 | Seleção única com ícones | Campo de 44px, placeholder e valor selecionado com ícone opcional. Lista no top layer, alinhada ao campo, abre acima quando necessário, opções de 44px e rolagem. Combobox/listbox: setas/Home/End, Enter/Espaço, Escape, Tab, clique fora e localização por letras. Integra formulário reativo (CVA); disabled e opções desabilitadas | **`<app-seletor rotulo [opcoes] placeholder [obrigatorio] [desabilitado] formControlName />`** (`shared/ui/seletor/`); `SeletorOpcao`: valor, rotulo, icone?, desabilitada? |
 | `.paginador` | Paginação com salto para extremos — `Primeira < […] [x] […] > Última` | `[paginasVizinhas]` (padrão 2 de cada lado da atual); a janela desliza perto das bordas em vez de encolher; `Primeira`/`Anterior`/`Próxima`/`Última` desabilitam nos extremos | **`<app-paginador [pagina]="…" [totalPaginas]="…" (paginaAlterada)="…">`** (`shared/ui/paginador/`) |
 | `.cartao-receita` | Ponto de partida clicável — título (conteúdo projetado, como o rótulo de `app-botao`) e descrição curta; caixa interna `--surface-2`, hover `--accent-border` | `[ativo]` (receita em uso, `aria-pressed` + `--accent-dim`/`--accent-border`); `[descricao]` opcional. O host é o `<button>` nativo; grade e largura são do consumidor. Nasceu no experimento do montador (`montador-rolagem-experimento`) | **`<button app-cartao-receita [descricao]="…">Título</button>`** (`shared/ui/cartao-receita/`) |
@@ -803,23 +803,38 @@ leitor das regras na topbar) junta dois análogos aprovados: a **casca do hub de
 composição **lista | conteúdo do Caderno**. A `m9-05` (visão da mesa) reusa a mesma composição sem
 os controles do mestre.
 
+**Uma peça só (`ui-47`).** A página e o painel flutuante são a mesma peça, com os mesmos recursos:
+a página é o painel encaixado na tela, e o painel é a página por cima da cena. As ações do documento
+aberto são um componente só, `app-documento-acoes`, desenhado pelo `app-biblioteca-corpo`:
+`Revelar`/`Ocultar` e `Editar` em `app-botao` `pequeno`, e um ⋯ (`app-botao-icone` `opcoes` →
+`app-menu-acoes`) com Mover para pasta…, Subir na lista, Descer na lista e, por último, **Remover**
+em perigo (item `perigo` do menu: `--erro` e um traço acima). O jogador tem o ⋯ só com o que organiza
+(Mover, e Subir/Descer dentro de pasta); o espectador, nada. "Lendo agora" vale nos dois tamanhos.
+"Novo documento" fica no divisor da lista, no mesmo lugar na página e no painel. **Ao entrar**, com a
+lista e o documento lado a lado, abre o último documento lido nesta campanha (`localStorage`, por
+campanha) ou o primeiro da lista; na vista única (celular, painel abaixo de 800px) a entrada continua
+na lista.
+
 - **Casca:** o mixin `casca` de `_casca-iniciativa.scss` com o bloco `biblioteca`. Só a visão do
   **mestre** tem coluna de ações (`ui-43`): "Ferramentas" (Calculadora e Caderno), projetada em
   `[bibliotecaColuna]` com `[comColuna]="true"`; mesa, espectador e prévias seguem sem coluna —
-  cabeçalho com voltar, `//`, "Biblioteca", nome da campanha, régua e a ação principal
-  (`app-botao` `primario` `pequeno`, "Novo documento"); divisor de seção "Documentos" com a contagem.
+  cabeçalho com voltar, `//`, "Biblioteca", nome da campanha e régua; divisor de seção "Documentos"
+  com a contagem e, para o mestre, "Novo documento" (`app-botao` `primario` `pequeno`, `ui-47`).
 - **Lista** (360px no desktop): `ol` de **`.documento-cartao`**, a receita do `.cena-cartao` do hub
-  (superfície, borda, raio de cartão, hover com `--accent-border`). O cartão leva o ícone do tipo
-  (`anotacoes` para texto, `imagem` para imagem), o título em mono e, abaixo, o rótulo do tipo e o
-  **chip de estado**: `Revelado` (`severidade="primario"` + `olho`) ou `Oculto` (`secundario` +
-  `olho-fechado`). O aberto fica com a borda de destaque parada e o ícone em `--accent`. As setas de
-  ordem são as do hub (`app-botao-icone` `padrao` + `chevron` girado), desabilitadas nos limites.
+  (superfície, borda, raio de cartão, hover com `--accent-border`). Na lista o cartão é **compacto**
+  (`[compacto]`, `ui-47`): uma linha com o ícone do tipo (`anotacoes` para texto, `imagem` para
+  imagem), o título em mono com reticências e, à direita, o **chip de estado** — `Revelado`
+  (`severidade="primario"` + `olho`) ou `Oculto` (`secundario` + `olho-fechado`) — e, para o mestre,
+  o chip de presença só com o ícone e o número. O rótulo do tipo e a palavra "lendo" saem da vista e
+  ficam no nome acessível. No celular o título ganha até duas linhas. A busca e as cenas seguem com
+  o cartão inteiro (título e, abaixo, tipo e chips). O aberto fica com a borda de destaque parada e
+  o ícone em `--accent`. **Sem setas de ordem fixas** (`ui-47`): a ordem fica no modo Organizar e no
+  ⋯ do documento aberto.
 - **Seleção (`m9-07`):** clicar de novo no cartão aberto fecha o painel; `aria-pressed` reflete
   a seleção e o foco permanece no cartão. Com rascunho, o mestre confirma o descarte. O resultado
   da busca apenas abre: clicar no documento já aberto mantém o painel.
 - **Painel** (resto da largura): a caixa do cartão (`--surface`, borda, raio) com o cabeçalho do
-  documento (ícone + título, chip de estado e as ações `Revelar`/`Ocultar`, `Editar`, `Remover` em
-  `app-botao` `pequeno`) e o corpo — o `app-leitor-documento` ou, no mesmo lugar, a edição (título em
+  documento (ícone + título, chip de estado e as ações do `app-documento-acoes`, acima) e o corpo — o `app-leitor-documento` ou, no mesmo lugar, a edição (título em
   `app-campo` + `campo__controle`, texto no `app-editor-markdown`, limites de `shared` como dica).
   Na edição, as ações do cabeçalho saem e o rodapé traz `Cancelar`/`Salvar`. Sem documento aberto,
   um `app-estado-vazio` sem a caixa; sem nenhum documento, o painel nem aparece (o vazio da lista
@@ -838,7 +853,7 @@ os controles do mestre.
   a receita do chip `aviso`) com `Recarregar` (`app-botao` `aviso` `contorno`) — nunca um toast
   genérico, e o rascunho continua no editor.
 - **Mobile:** duas vistas, como o Caderno — a lista, ou o documento com um "voltar" (`app-botao`
-  `secundario` `texto`, "Documentos") que só existe abaixo de `bp.mobile`. Ações e setas passam ao
+  `secundario` `texto`, "Documentos") que só existe abaixo de `bp.mobile`. As ações e o ⋯ passam ao
   alvo de 44px.
 - **Faixa 561–1080px (`m9-06`):** sem breakpoint próprio — a lista fixa de 360px ao lado do painel
   (o mesmo arranjo do desktop) já cabe sem espremer em `960×1080`, a tela dividida de referência do
@@ -849,8 +864,8 @@ os controles do mestre.
   legível por inteiro quando lido).
 - **Estrutura comum (`m9-05`):** casca, coluna da lista, painel e as duas vistas do celular moram
   em `app-biblioteca-layout` (`modules/documento/componentes/`), usado pelas três visões. O que é
-  só do mestre entra por projeção (`[bibliotecaAcao]`, `[bibliotecaAcoesDocumento]`,
-  `[bibliotecaCorpoDocumento]`) e por input (`mostrarEstado` liga os chips, `ordenavel` as setas).
+  só do mestre entra por projeção (`[bibliotecaAcaoLista]`, `[bibliotecaCorpoDocumento]`) e por input
+  (`mostrarEstado` liga os chips, `ordenavel` a ordem da raiz, `gerir` as ações do mestre; `ui-47`).
   O cartão é o `button[app-documento-cartao]`, o mesmo na lista e na busca. Desde a `m9-11`, a
   lista e o documento aberto são o `app-biblioteca-corpo` (o host **é** o `.biblioteca__corpo`, sem
   nó novo — a página ficou idêntica pixel a pixel nas três visões e nos quatro viewports), que o
@@ -865,7 +880,8 @@ os controles do mestre.
   (`app-botao` `secundario` `pequeno`; Organizar vira `Concluir` com `check`). Os controles de
   edição por item **só existem no modo Organizar**: um `app-botao-icone` (`mais`) abre o
   `app-menu-acoes` contextual — pasta: Nova subpasta, Renomear, Mover para…, Subir/Descer, Excluir;
-  documento: Mover para…. Arrastar e soltar vale no desktop dentro do modo Organizar (item sobre a
+  documento: Mover para… e Subir/Descer na ordem (dentro de pasta para quem edita; na raiz só o
+  mestre, `ui-47`). Arrastar e soltar vale no desktop dentro do modo Organizar (item sobre a
   pasta ou sobre o alvo "Soltar na raiz da Biblioteca"); "Mover para…" (dialog com `app-seletor`) é a
   ação equivalente para o toque e o teclado. A busca mostra, sobre o trecho, o caminho da pasta do
   resultado (`pasta` + mono 10px).
