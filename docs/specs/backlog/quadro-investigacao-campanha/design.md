@@ -4,6 +4,24 @@
 > 2026-11-25 (`prototipo.html`, com dados fictícios). Os valores abaixo são os do protótipo e
 > servem de ponto de partida. Na implementação, a interface usa os tokens do Terminal de
 > Contenção, e só o objeto (cortiça, papel, pino e fio) tem cor própria.
+>
+> **Revisado em 2026-11-28.** Quando este anexo e o `prototipo-cena.html` divergirem, vale o
+> protótipo novo. As mudanças em relação ao texto abaixo são estas:
+>
+> - **Só IBM Plex.** Onde abaixo aparece Special Elite, use `--font-mono`.
+> - **Categorias no lugar dos tipos fixos.** A cor do papel vem da categoria do lugar, escolhida
+>   numa paleta de 8 papéis. Os tipos `PISTA`, `AMEACA`, `ABERTO` e `BASTIDOR`, e as faixas
+>   "Bastidor" e "Decidir", saem. O bastidor do mestre vira uma categoria dele ou uma página.
+> - **Quatro formas de item:**
+>   - **nota:** papel na cor da categoria;
+>   - **documento:** papel claro, "Documento · Biblioteca";
+>   - **foto:** polaroide;
+>   - **página:** folha pautada, sem rotação, com pinos de trecho na margem.
+> - **O fio sai do pino**, puxado com o mouse, ou de um trecho ou de um ponto da foto. Ele tem
+>   rótulo e a marca "em dúvida" (tracejado).
+> - **Selos no topo do papel:** "Nova", "Só você vê", "Dos jogadores", "Do mestre" e o nome de quem
+>   segura.
+> - **Sem importação.** A seção "Formato de importação" no fim é histórica.
 
 ## Mural
 

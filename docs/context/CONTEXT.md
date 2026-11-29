@@ -15,9 +15,11 @@
 > Documentos e última página do Caderno embaixo das fichas, e a lateral só para as rolagens (em linha),
 > com a página travada na altura da tela.
 > **Próximo, em conversa com o autor:** os mockups que restam: a organização da coluna de ações, as
-> telas de cena, a Biblioteca como página e o mobile. Também falta o quadro de investigação
-> (`quadro-investigacao-campanha`, ainda com as decisões do autor a registrar em `pendencias.md`;
-> "fixar página do Caderno" segue em aberto lá).
+> telas de cena, a Biblioteca como página e o mobile. O **quadro de investigação** foi
+> redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
+> quadros por campanha. A [guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md) e as
+> tarefas `quadro-01` a `quadro-09` estão no backlog. A ordem é 01 (contrato e backend), depois 02
+> (mural), e então as demais.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)

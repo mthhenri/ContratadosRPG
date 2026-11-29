@@ -1,180 +1,173 @@
 # quadro-investigacao-campanha.spec.md
 
-> Spec avulsa (autor, 2026-11-25). Promove a `I-042` (`docs/context/IDEAS.md`), a "mesa
-> investigativa/mapa mental" deixada fora de escopo na `m9-documentos-campanha`. O desenho
-> visual e de interação vem de um protótipo aprovado pelo autor, anexado em
-> `quadro-investigacao-campanha/prototipo.html` com dados fictícios. Os detalhes estão em
-> `quadro-investigacao-campanha/design.md`.
+> **Guarda-chuva.** Promove a `I-042` (`docs/context/IDEAS.md`). A primeira versão (2026-11-25)
+> tratava o quadro como uma superfície à parte. Em 2026-11-28, depois dos mockups da cena de
+> Investigação e de um protótipo clicável, o autor redefiniu o quadro como **o lugar onde tudo da
+> investigação se encontra**: notas, documentos e fotos da Biblioteca e as páginas do Caderno
+> viram uma coisa só. Esta spec substitui a anterior e não se implementa direto: a implementação
+> segue as tarefas `quadro-01` a `quadro-09`, listadas abaixo.
+>
+> Anexos em `quadro-investigacao-campanha/`:
+> - `prototipo-cena.html`: o protótipo clicável aprovado, com dados fictícios. Mostra a cena, o
+>   quadro unificado, as ligações por trecho, os itens privados e as mãos ao vivo. É a fonte de
+>   comportamento e de forma.
+> - `design.md`: o objeto (cortiça, papel, pino e fio) e a interface sobre o mural.
+> - `pendencias.md`: a revisão de 2026-11-25 e as decisões que a fecharam.
+> - `prototipo.html`: o protótipo da primeira versão. É histórico e vale só para o desenho do
+>   objeto.
 
 ## Objetivo
 
-Dar a cada campanha **dois quadros de investigação**: um mural de cortiça onde se prendem fichas
-com pino, se movem livremente e se ligam com fio vermelho para mostrar a relação entre pistas,
-pessoas, lugares e eventos.
+Cada campanha tem **dois quadros de cortiça**, um do mestre e um dos jogadores. Neles, as pessoas
+prendem **itens** com pino, movem-nos livremente, agrupam-nos por categoria e zona e os ligam com
+fio vermelho. Um item é **o mesmo objeto** onde quer que apareça: editar uma página no quadro muda
+a página no Caderno, e editar no Caderno muda no quadro.
 
-- **Quadro do mestre:** a preparação dele, com bastidor e o que falta decidir. Só ele vê.
-- **Quadro dos jogadores:** a teia que a mesa monta, compartilhada entre os jogadores e lida
-  pelos espectadores.
+## Modelo (o que todas as tarefas compartilham)
 
-Uma ficha também pode prender um documento da Biblioteca.
+- **Item:** o conteúdo. Existe uma vez só e pode ter quatro formas:
+  - **Nota:** papel pequeno com título e texto. É nova e nasce no quadro.
+  - **Documento:** um documento de texto da Biblioteca (`documento` com tipo `TEXTO`).
+  - **Foto:** um documento de imagem da Biblioteca (`documento` com tipo `IMAGEM`).
+  - **Página:** uma página do Caderno (`pagina_caderno`). É folha grande, com texto rico.
+- **Lugar:** a presença de um item num quadro, com posição, largura, rotação e categoria. O mesmo
+  item pode ter um lugar em cada quadro ("Levar para o meu quadro"). Tirar do quadro apaga o
+  lugar, nunca o item.
+- **Fio:** liga dois lugares do mesmo quadro. Tem rótulo opcional e a marca "em dúvida", que
+  deixa o fio tracejado. A ponta pode sair do item inteiro, de um **trecho** de página
+  (`quadro-04`) ou de um **ponto** de foto (`quadro-05`). Os fios são do quadro: a teoria do
+  mestre não aparece para os jogadores.
+- **Categoria:** é de cada quadro. Tem nome e uma cor de papel de uma paleta fixa. Quem edita o
+  quadro cria, renomeia, troca a cor e exclui. Excluir uma categoria deixa os lugares dela sem
+  categoria. As categorias substituem os tipos fixos da versão anterior (`PISTA`, `AMEACA`,
+  `ABERTO`, `BASTIDOR`).
+- **Zona:** etiqueta de papel arrastável que nomeia uma região do quadro. A Linha do tempo
+  (`quadro-09`) é um tipo especial de zona.
 
-## Decisões do autor (2026-11-25)
+## Decisões do autor
 
-- **Dois quadros por campanha, um por cargo**, no molde das organizações da Biblioteca
-  (`biblioteca-pastas`): o do **mestre** e o dos **jogadores**. O cargo de quem acessa escolhe o
-  quadro, e nenhuma rota recebe o cargo do cliente.
-- **O quadro dos jogadores é colaborativo:** qualquer jogador cria, edita, move e exclui; o
-  espectador só lê.
-- **Notas livres + documento fixado:** a ficha pode ser texto próprio ou um documento da Biblioteca.
-- **Visual:** a cortiça, os papéis, os pinos e o fio do protótipo são o objeto. Barra de
-  ferramentas, legenda, sumário e editor seguem o Terminal de Contenção.
-- **A confirmar:** o mestre pode **ler** o quadro dos jogadores, só leitura, para acompanhar o que
-  a mesa deduz? A spec assume que **sim**. Se o autor preferir como nas pastas (o mestre nunca vê
-  a organização dos jogadores), basta tirar o mestre da leitura e da sala do evento do quadro dos
-  jogadores.
+As de 2026-11-25 e 2026-11-28, consolidadas aqui:
 
-## Regras do quadro
+1. **Dois quadros por campanha**, um do mestre e um dos jogadores. O cargo vem do papel na
+   campanha, nunca do cliente. Não existe quadro por cena nem quadro próprio por jogador.
+2. **O mestre lê o quadro dos jogadores**, em só leitura. Ele pode levar um item dos jogadores
+   para o quadro dele, e aí é o mesmo item, não uma cópia. O espectador lê o quadro dos
+   jogadores.
+3. **O quadro dos jogadores é colaborativo:** qualquer jogador cria, edita, move e tira itens de
+   lá, e cria, edita e exclui categorias, zonas e fios.
+4. **Privado:** o jogador pode marcar um item dele como **"Só eu vejo"**. Esse item, e os fios que
+   tocam nele, aparecem só para o autor e para o mestre. Isso herda a regra do caderno pessoal de
+   hoje, que o mestre também lê. Outros jogadores e o espectador não recebem nada do item privado,
+   nem em REST nem em evento.
+5. **Os Cadernos viram páginas do quadro:**
+   - página pessoal de jogador → página privada no quadro dos jogadores;
+   - página do esquadrão → página compartilhada no quadro dos jogadores;
+   - página do mestre → página no quadro do mestre.
 
-Valem para REST e WebSocket, arbitradas na service (como em `SYSTEM.SPEC.md` §14):
+   O **Caderno flutuante continua**, como uma lista das mesmas páginas, para escrever fora da
+   cena. Ele não guarda nada próprio (`quadro-03`).
+6. **"Nota", não "ficha"**, no texto, na UI e nos DTOs.
+7. **Só IBM Plex.** Sem Special Elite. A cortiça, o papel, o pino e o fio são a exceção de cor do
+   objeto. Barra, painéis e textos de interface usam os tokens.
+8. **Espectador** segue o padrão de rotas dele (`/campanhas/:id/espectador/...`).
+9. **Sem importar nem exportar JSON.**
+10. **Acessibilidade:**
+    - alternativa por teclado para mover, ligar e abrir itens;
+    - nomes acessíveis;
+    - foco visível;
+    - `prefers-reduced-motion`;
+    - alvos de toque de 44px.
+11. **A cena de Investigação usa o quadro como palco** (direção "1 · O quadro é o palco" do canvas
+    de 2026-11-28). A disposição é:
+    - documentos da cena à esquerda;
+    - o quadro no centro;
+    - o documento apresentado num cartão flutuante;
+    - agentes e rolagens à direita.
 
-1. **Quem faz o quê:**
+    Isso responde à questão b) das pendências: o quadro é tela da campanha e também o centro da
+    cena (`quadro-07`).
+12. **Ideias aprovadas para entrar:**
+    - revelar direto no quadro (`quadro-08`);
+    - ligar a partir de um ponto na foto (`quadro-05`);
+    - linha do tempo (`quadro-09`).
 
-   | Ação | Mestre | Jogador | Espectador |
-   |---|---|---|---|
-   | Quadro do mestre: ver | ✅ | ❌ (404) | ❌ (404) |
-   | Quadro do mestre: criar, editar, mover, excluir | ✅ | ❌ | ❌ |
-   | Quadro dos jogadores: ver | ✅ (só leitura) | ✅ | ✅ |
-   | Quadro dos jogadores: criar, editar, mover, excluir | ❌ (403) | ✅ | ❌ (403) |
+    As outras ideias da conversa ficaram de fora: comparar quadros, "desde a última sessão",
+    seguir alguém, item lembrar a cena e fio confirmado pelo mestre.
 
-   O quadro do outro cargo não existe para quem não pode vê-lo: responde 404, como um id
-   inexistente. Excluir no quadro dos jogadores não pede papel especial, como nas pastas da
-   Biblioteca.
-2. **Tipos de ficha** (cor do papel): `PISTA` (amarelo, "A mesa sabe"), `AMEACA` (rosa),
-   `ABERTO` (laranja, "Aberto: decidir"/hipótese) e `BASTIDOR` (roxo). `BASTIDOR` só existe no
-   quadro do mestre.
-3. **Faixas "Bastidor" e "Decidir"** (o rodapé roxo e laranja das fichas) só existem no quadro do
-   mestre. O quadro dos jogadores recusa esses campos.
-4. **Fio:** liga duas fichas do mesmo quadro. Excluir uma ficha exclui os fios dela.
-5. **Documento fixado:** a ficha mostra título e começo do texto (ou miniatura da imagem) do
-   documento e abre a Biblioteca nele ao toque. No quadro do mestre, vale qualquer documento da
-   campanha. No dos jogadores, só documento revelado. Ocultar um documento esconde as fichas
-   dele no quadro dos jogadores sem apagá-las; ao revelar de novo, voltam na mesma posição.
-   Excluir o documento exclui as fichas e os fios delas nos dois quadros.
-6. **Edição simultânea:** vence a última gravação, sem estado corrompido (igual às pastas da
-   Biblioteca). Mover grava uma vez, ao soltar.
+## Regras de visão e escrita
 
-## Entregáveis
+Valem para REST e WebSocket, arbitradas na service (`SYSTEM.SPEC.md` §14):
 
-1. **Contrato em `shared/`**: DTOs `QuadroNota*Dto`, `QuadroFio*Dto`, `QuadroZona*Dto` e
-   `QuadroDto` (o quadro inteiro do cargo), enum do tipo de ficha e validadores com os limites:
-   título da ficha 1–120, texto até 10 000, cada faixa até 10 000, rótulo do fio até 60, nome da
-   zona 1–60, largura ∈ {260, 320, 380, 460}, rotação de −3 a 3 graus, e por quadro até 500
-   fichas, 1 000 fios e 50 zonas.
-2. **Schema** (skill `sql-migrations`), com BaseEntity e soft delete. Em todas as tabelas, o cargo
-   do quadro (`MESTRE` | `JOGADOR`) é uma coluna de enum por tabela de referência, seguindo a
-   convenção; avaliar reaproveitar `tipo_documento_organizacao`.
-   - tabela de referência do tipo de ficha (`PISTA`, `AMEACA`, `ABERTO`, `BASTIDOR`);
-   - `quadro_nota`: `campanha_id`, cargo do quadro, autor, tipo, `titulo`,
-     `conteudo_markdown`, `bastidor_markdown` e `decidir_markdown` (só no quadro do mestre),
-     `documento_id` opcional (título e texto vazios quando preenchido), `posicao_x`,
-     `posicao_y`, `largura`, `rotacao`;
-   - `quadro_fio`: `campanha_id`, cargo, nota de origem, nota de destino (diferentes, do mesmo
-     quadro) e `rotulo` opcional;
-   - `quadro_zona`: `campanha_id`, cargo, `nome`, `posicao_x`, `posicao_y`;
-   - `docs/SCHEMA.md` atualizado.
-3. **Backend** (`backend/src/modules/quadro/`, controller → service → repository): `GET` do
-   quadro do cargo; criar, editar, mover e excluir ficha, fio e zona. Ficha de documento validada
-   contra a `DocumentoService` (mesma campanha, documento revelado no quadro dos jogadores). A
-   service é o único árbitro. Para o mestre, a leitura do quadro dos jogadores é uma rota ou um
-   parâmetro explícito de leitura, nunca um cargo escolhido pelo cliente.
-4. **Tempo real** (broadcast-only, `SYSTEM.SPEC.md` §9): eventos por item (`quadro:nota-alterada`,
-   `quadro:fio-alterado`, `quadro:zona-alterada`, `quadro:item-removido`) com o cargo do quadro no
-   payload.
-   - O quadro do **mestre** emite só para `campanha:<id>:mestre`.
-   - O dos **jogadores** emite para `campanha:<id>` e `campanha:<id>:espectador`.
-   - Ocultar um documento emite a remoção das fichas dele no quadro dos jogadores, só com o id,
-     sem título.
-   - O cliente refaz o `GET` ao reconectar.
-5. **Frontend**: rota `/campanhas/:campanhaId/quadro` em tela cheia, com entrada nas abas da
-   campanha. O jogador cai no quadro dos jogadores; o espectador também, em só leitura; o mestre
-   cai no dele, com um seletor "Meu quadro / Quadro dos jogadores" (o segundo em só leitura).
-   - **Mural:** fundo de cortiça sem grade; arrastar o fundo move a vista; roda e pinça dão zoom;
-     "Ver tudo" enquadra. A vista é lembrada por quadro neste navegador.
-   - **Fichas:** papel na cor do tipo, pino vermelho no topo, leve rotação, faixas do mestre no
-     rodapé (no quadro dele) e "editar" visível. Arrastar livre. Toque duplo ou "editar" abre o
-     editor.
-   - **Fios:** curva com caída entre os pinos, sombra, etiqueta opcional no meio. "Ligar" e depois
-     duas fichas criam o fio; tocar o fio edita a etiqueta ou o exclui.
-   - **Zonas:** etiqueta de papel com fita, arrastável, para agrupar regiões.
-   - **Legenda flutuante** fixa na tela, recolhível. No celular abre recolhida, só com as cores.
-     No quadro dos jogadores, mostra só os tipos dele.
-   - **Sumário:** painel com todas as fichas agrupadas por zona, busca, ir até a ficha e renomear
-     ali mesmo. No celular vira gaveta de baixo.
-   - **Editor:** nome, tipo, largura e texto (Markdown do site); no quadro do mestre, também as
-     duas faixas. Tela cheia no celular, com ações fixas embaixo. Ficha de documento escolhe o
-     documento pela busca da Biblioteca.
-   - **Só leitura** (espectador, e o mestre no quadro dos jogadores): sem barra de edição e sem
-     arrastar fichas. Navegar, sumário e legenda continuam.
-   - Componentes de `shared/ui` para barra, painéis, modal, campo, segmentado e confirmação.
-6. **Importar e exportar:** quem edita um quadro exporta esse quadro em JSON e importa um JSON no
-   mesmo formato para dentro dele. O formato do protótipo também é aceito (`notes`, `links`,
-   `zones`, descrito no anexo `design.md`). No quadro dos jogadores, `BASTIDOR` e as faixas do
-   JSON são descartados na importação.
-7. **Documentação**: `docs/SYSTEM.SPEC.md` §9 e §14 com as regras e salas dos quadros,
-   `docs/design/DESIGN.md` com a seção do quadro (o objeto cortiça é a exceção sancionada aos
-   tokens), `I-042` movida para "Promovidas" com o link desta spec, e `HISTORY.md`.
+| Ação | Mestre | Jogador | Espectador |
+|---|---|---|---|
+| Quadro do mestre: ver | ✅ | ❌ (404) | ❌ (404) |
+| Quadro do mestre: criar, editar, mover, tirar | ✅ | ❌ | ❌ |
+| Quadro dos jogadores: ver | ✅ (só leitura, inclui privados) | ✅ (sem os privados dos outros) | ✅ (sem nenhum privado) |
+| Quadro dos jogadores: criar, editar, mover, tirar | ❌ (403) | ✅ | ❌ (403) |
+| Levar item dos jogadores para o quadro do mestre | ✅ | — | — |
 
-## Critérios de Aceite
+- **Conteúdo do item:**
+  - **Nota e página de jogador:** quem pode alterar é o autor, ou qualquer jogador quando o item
+    é compartilhado.
+  - **Nota e página do mestre:** só o mestre altera.
+  - **Item dos jogadores levado ao quadro do mestre:** continua só leitura para o mestre. Ele move
+    e categoriza o lugar dele, mas não o conteúdo.
+  - **Documento e foto:** o conteúdo nunca é editado no quadro. Ele é editado na Biblioteca, pelo
+    mestre.
+- **Documento no quadro dos jogadores:** só pode ser documento revelado. Ocultar o documento
+  esconde os lugares dele no quadro dos jogadores sem apagá-los, e revelar de novo traz de volta na
+  mesma posição. Excluir o documento apaga os lugares e os fios dele nos dois quadros.
+- **Edição simultânea:** vence a última gravação, sem estado corrompido. Mover grava uma vez, ao
+  soltar. O que acontece durante o arrasto é presença (`quadro-06`) e não é gravado.
 
-1. O jogador e o espectador recebem 404 no quadro do mestre, em REST e evento. Nenhum evento do
-   quadro do mestre chega a `campanha:<id>` nem a `campanha:<id>:espectador`. Há testes de
-   service e de gateway.
-2. A ficha que um jogador cria aparece na hora para os outros jogadores, o espectador e o mestre
-   (no seletor "Quadro dos jogadores"). O espectador e o mestre recebem 403 ao tentar escrever
-   nele.
-3. O quadro dos jogadores recusa o tipo `BASTIDOR` e as faixas, inclusive na importação.
-4. Ficha de documento: ocultar o documento a tira do quadro dos jogadores sem recarregar e sem o
-   título no evento; revelar de novo a traz na mesma posição; excluir o documento exclui a ficha e
-   seus fios nos dois quadros.
-5. Dois jogadores movendo a mesma ficha terminam no mesmo lugar (a última gravação), sem erro.
-6. Exportar e importar recriam fichas, fios e zonas iguais, e o JSON do protótipo importa sem
-   ajuste manual.
-7. `npm run repo:test`, lint e builds passam. A aplicação real é verificada em `1920×1080` e
-   `360×800` contra o análogo `quadro-investigacao-campanha/prototipo.html`, com capturas em
-   `.artifacts/quadro-investigacao-campanha/`: arrastar, pinça, fio, sumário, legenda recolhida,
-   editor em tela cheia e as visões de mestre (os dois quadros), jogador e espectador.
+## Tarefas
 
-## Fora de Escopo
+| Tarefa | Entrega | Depende de |
+|---|---|---|
+| `quadro-01-contrato-e-backend` | Schema, contrato em `shared/`, REST, regras e eventos de item, lugar, fio, zona e categoria | — |
+| `quadro-02-mural` | A tela do quadro: notas, documentos, fotos, fios pelo alfinete, categorias, zonas, sumário, legenda, privado e "Levar para o meu quadro" | 01 |
+| `quadro-03-paginas-no-quadro` | Páginas do Caderno como itens, editor da página, migração dos cadernos e Caderno flutuante como lista | 02 |
+| `quadro-04-ligacao-por-trecho` | Fio que sai de um trecho de página | 03 |
+| `quadro-05-ponto-na-foto` | Fio que sai de um ponto marcado na foto | 02 |
+| `quadro-06-presenca-ao-vivo` | Mãos, arrasto e fio sendo puxado ao vivo | 02 |
+| `quadro-07-cena-investigacao` | A cena de Investigação com o quadro como palco, para mestre, jogador e espectador | 02 |
+| `quadro-08-revelar-no-quadro` | O mestre revela um documento direto no quadro dos jogadores | 07 |
+| `quadro-09-linha-do-tempo` | Zona de linha do tempo com itens ordenados por hora | 02 |
 
-- Mais de dois quadros por campanha, quadro por cena ou por missão.
-- Mandar uma ficha do quadro do mestre para o dos jogadores (copiar ou revelar). O mestre
-  revela material pela Biblioteca, como hoje, e os jogadores fixam o documento revelado.
-- Cursores ou presença ao vivo de quem está mexendo no quadro.
-- Desenho livre, imagens soltas, anexos e comentários nas fichas.
-- Histórico de versões e desfazer entre sessões.
-- Mudar a Biblioteca, as pastas ou o Caderno, além de ler o documento fixado.
+Depois de `quadro-02`, as tarefas 03, 05, 06, 07 e 09 são independentes entre si. A 04 espera a
+03, e a 08 espera a 07.
+
+## Fora de Escopo (de toda a frente)
+
+- Mais de dois quadros por campanha, quadro por cena, por missão ou por jogador.
+- Importar e exportar JSON.
+- Comparar quadros, resumo "desde a última sessão", seguir a vista de alguém, item que lembra a
+  cena de origem e fio "confirmado pelo mestre". Este último criaria mecânica e só entra com
+  decisão no livro de regras.
+- Desenho livre, comentários nos itens, histórico de versões e desfazer entre sessões.
 - Tabletop tático, mapas e tokens (`I-016`/M11).
-- Janela externa do quadro (pode virar ideia própria depois, no molde da `I-027`).
 
 ## Dependências
 
-`docs/SYSTEM.SPEC.md` (§9 tempo real, §14 permissões), `docs/CONVENTIONS.md`, `docs/SCHEMA.md`,
-`docs/design/DESIGN.md`, `docs/specs/done/m9-documentos-campanha.spec.md`,
-`docs/specs/done/biblioteca-pastas.spec.md` (organização por cargo, 404 para a do outro cargo,
-eventos por sala), `docs/specs/done/caderno-esquadrao-colaborativo.spec.md` (colaboração) e os
-anexos `quadro-investigacao-campanha/design.md` e `prototipo.html`.
+- `docs/SYSTEM.SPEC.md` §9 (tempo real) e §14 (permissões).
+- `docs/CONVENTIONS.md`, `docs/SCHEMA.md` e `docs/design/DESIGN.md`.
+- Specs concluídas que este trabalho altera ou reaproveita:
+  - `docs/specs/done/m9-documentos-campanha.spec.md`;
+  - `docs/specs/done/biblioteca-pastas.spec.md`: organização por cargo, 404 para a do outro cargo
+    e eventos por sala;
+  - `docs/specs/done/caderno-esquadrao-colaborativo.spec.md`: Yjs e presença do caderno;
+  - `docs/specs/done/ui-45-campanha-mestre-roteiro.spec.md`: "Caderno · última editada" na tela do
+    mestre.
+- Os anexos desta pasta.
 
-## Riscos e Mitigação
+## Riscos (de toda a frente)
 
-- **Vazar o quadro do mestre.** É o risco central. O cargo vem do papel na campanha, nunca do
-  cliente. Os eventos do quadro do mestre têm como alvo só a sala do mestre, por construção. Os
-  testes do critério 1 entram antes da tela.
-- **Documento fixado revelando o que não devia.** No quadro dos jogadores, a ficha de documento
-  passa pelo mesmo recorte da Biblioteca (`revelado = true`) na listagem, na leitura direta e no
-  evento.
-- **Desempenho do arrasto.** Durante o arrasto, só a ficha e os fios dela se redesenham. A
-  gravação acontece ao soltar e não a cada movimento.
-- **Gesto no celular.** Um toque não pode virar arrasto: há limiar de movimento maior no toque,
-  pinça com dois dedos e alvos de 44px nas ações. Isso é verificado em `360×800`.
-- **Cortiça fora dos tokens.** Registrar no `DESIGN.md` como exceção do objeto (o mural e os
-  papéis), mantendo barra, painéis e textos de interface nos tokens do tema.
+- **Vazar o quadro do mestre ou um item privado.** É o risco central. O cargo vem do papel na
+  campanha. Os eventos do quadro do mestre vão só para a sala do mestre. Evento de item privado
+  vai só para o mestre e para o autor. Os testes de service e de gateway que provam isso entram na
+  `quadro-01`, antes de qualquer tela.
+- **Quebrar o Caderno que existe.** A `quadro-03` migra dados reais. A tabela `pagina_caderno`, o
+  Yjs do esquadrão e a busca continuam sendo a fonte do conteúdo da página. O quadro guarda só o
+  lugar.
+- **Desempenho.** Durante o arrasto só o item e os fios dele se redesenham. A técnica de desenho
+  (DOM, SVG ou canvas) é decidida na `quadro-02`, medida com 300 itens e 600 fios.

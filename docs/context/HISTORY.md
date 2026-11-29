@@ -1,5 +1,34 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-28 — Quadro de investigação redefinido: um item só, nove tarefas
+
+O autor viu os mockups da cena de Investigação e escolheu a direção "1 · O quadro é o palco". Depois pediu um
+protótipo clicável, que acabou em `quadro-investigacao-campanha/prototipo-cena.html`. Ao usá-lo, ele mudou a ideia
+do quadro: notas, documentos e fotos da Biblioteca e páginas do Caderno passam a ser **o mesmo item**. Mexer no
+quadro muda o Caderno, e o contrário também vale. Nas palavras dele, os cadernos "são meio que grandes folhas no
+quadro".
+
+Decisões do autor nesta conversa:
+- **Quadros:** continuam dois por campanha, o do mestre e o dos jogadores, sem quadro próprio por jogador.
+- **Privado:** o jogador marca itens "Só eu vejo", que o mestre também lê, como no caderno pessoal.
+- **Caderno flutuante:** continua, como lista das mesmas páginas.
+- **Categorias:** os jogadores criam e editam as do quadro deles.
+- **Mãos ao vivo:** o autor pediu as mãos das outras pessoas no quadro, como num tabletop.
+- **Ideias aprovadas:** revelar direto no quadro, ligar a partir de um ponto na foto e linha do tempo.
+- **Ideias que ficaram de fora:** comparar quadros, "desde a última sessão", seguir alguém e fio confirmado pelo
+  mestre.
+
+A spec `quadro-investigacao-campanha` virou guarda-chuva, reescrita com essas decisões. Ela foi dividida em
+`quadro-01` a `quadro-09`, todas no backlog, e `pendencias.md` registra como cada ponto da revisão de 25/11 se
+fechou.
+
+O levantamento do código achou alguns fatos que entraram nas specs:
+- a migration `0041` já está usada, então a `quadro-01` parte da `0042`;
+- `docs/SCHEMA.md` está desatualizado para `pagina_caderno`;
+- o jogador ainda não tem palco de documento (só lista e modal). A `quadro-07` cria o evento que faltava.
+
+Nenhum código foi escrito.
+
 ## 2026-11-28 — ui-45: tela de campanha do mestre com o roteiro no topo
 
 O autor queria ver de relance, na tela de campanha, o que importa durante a sessão: a cena aberta, as

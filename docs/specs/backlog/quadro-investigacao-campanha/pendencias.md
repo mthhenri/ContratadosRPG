@@ -49,3 +49,39 @@
   antes de implementar.
 - A autoria da nota é gravada, mas ninguém lê: definir o que acontece com as notas de um jogador removido da
   campanha (a spec não diz).
+
+## Decisões do autor (registradas em 2026-11-28)
+
+Vindas da conversa com o autor em outra sessão e trazidas para cá. A spec ainda **não** foi reescrita com elas:
+isso fica para quando ela for aberta.
+
+1. **O mestre lê o quadro dos jogadores**, só leitura. Fecha o "A confirmar" da spec e o ponto 1 acima: o
+   mestre continua na sala do evento do quadro dos jogadores.
+2. **"Nota", não "ficha"**, no texto, na UI e nos DTOs (ponto 2).
+3. **Acoplamento com a Biblioteca:** decidir depois (ponto 3 continua aberto).
+4. **Sem Special Elite:** o quadro usa só IBM Plex (ponto 4). A cortiça, o papel, o pino e o fio continuam
+   como exceção de cor do objeto.
+5. **Espectador** segue o padrão de rotas dele, `/campanhas/:id/espectador/...` (ponto 5).
+6. **Sem importar nem exportar JSON** (ponto 6 e entregável 6 da spec saem).
+7. **Acessibilidade entra:** alternativa por teclado para mover e ligar notas, nomes acessíveis, foco
+   visível e `prefers-reduced-motion` (ponto 7).
+8. **O painel de Investigação de hoje não é o que o autor imagina** (ponto 8): a relação entre a cena de
+   Investigação e o quadro vai ser desenhada em mockup antes da spec.
+9. **Migration `0041`:** fica com quem executar primeiro (ponto 9).
+
+## Fechado em 2026-11-28 (spec reescrita)
+
+A spec foi reescrita como guarda-chuva, com as tarefas `quadro-01` a `quadro-09`. Ficou assim:
+
+- **a)** As páginas do Caderno não são "fixadas": elas **são** itens do quadro (`quadro-03`). O Caderno
+  flutuante continua como lista das mesmas páginas.
+- **b)** O quadro é tela da campanha e também o centro da cena de Investigação (`quadro-07`, direção "1 · O
+  quadro é o palco").
+- **Ponto 3, acoplamento com a Biblioteca:** um item é o mesmo objeto em todo lugar. O mecanismo do gancho
+  fica para a `quadro-01` decidir e registrar.
+- **Privado:** item "Só eu vejo" do jogador. O autor e o mestre veem, como no caderno pessoal de hoje.
+- **Migration:** a `0041` já foi usada (vários encontros por cena), então a `quadro-01` parte da `0042`.
+- **Observações menores:** a técnica de desenho é medida na `quadro-02`. O análogo visual passa a ser o
+  `prototipo-cena.html`. As notas de jogador removido da campanha ficam como estão, porque o conteúdo é do
+  esquadrão. A `quadro-01` registra se mudar isso.
+
