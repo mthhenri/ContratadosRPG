@@ -29,6 +29,17 @@
 
 ## Ativos
 
+### P-144 — `detalhe-shell.page.spec` derruba a suíte do frontend com exceção não tratada · `ABERTO` · testes/frontend
+
+- **Sintoma:** os 3.837 testes passam, mas o comando sai com erro: duas `Uncaught Exception: Cannot read
+  properties of undefined (reading 'pipe')` originadas em
+  `modules/campanha/paginas/detalhe/detalhe-shell.page.spec.ts`.
+- **Causa:** não investigada; o formato sugere um dublê sem o Observable que a página assina.
+- **Contorno:** conferir a contagem de testes, não o código de saída.
+- **Correção:** completar o dublê no spec.
+- **Desde:** observado na `quadro-01` (2026-11-29), sem arquivo-fonte do frontend alterado; rodado com o
+  contorno da `P-138`.
+
 ### P-138 — Suíte do frontend falha em massa no Node 26 · `CONTORNADO` · testes/ambiente
 
 - **Sintoma:** `npm run test --workspace=frontend` falha em 33 arquivos (688 testes) com

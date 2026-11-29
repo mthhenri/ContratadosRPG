@@ -2,6 +2,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { ArmazenamentoModule } from '../../core/armazenamento';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
+import { QuadroPropagacaoModule } from '../quadro/quadro-propagacao.module';
 import { DocumentoController } from './documento.controller';
 import { DocumentoPastaController } from './documento-pasta.controller';
 import { DocumentoPastaRepository } from './documento-pasta.repository';
@@ -22,10 +23,16 @@ import { DocumentoService } from './documento.service';
  * papel — o gateway importa este módulo por `forwardRef`, como este importa o dele.
  *
  * As pastas da Biblioteca (`DocumentoPastaService`) são serviço próprio no mesmo módulo; a
- * `DocumentoService` só a chama para limpar vínculos ao ocultar ou excluir um documento.
+ * `DocumentoService` só a chama para limpar vínculos ao ocultar ou excluir um documento. Pelo
+ * mesmo motivo ela avisa o `QuadroPropagacaoService` ao ocultar, revelar e excluir (quadro-01).
  */
 @Module({
-  imports: [CampanhaModule, ArmazenamentoModule, forwardRef(() => GatewayModule)],
+  imports: [
+    CampanhaModule,
+    ArmazenamentoModule,
+    QuadroPropagacaoModule,
+    forwardRef(() => GatewayModule),
+  ],
   controllers: [DocumentoController, DocumentoPastaController],
   providers: [
     DocumentoRepository,

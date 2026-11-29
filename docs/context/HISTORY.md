@@ -1,5 +1,25 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — quadro-01: contrato e backend do quadro de investigação
+
+Primeira tarefa da frente do quadro, sem tela. Migration `0042`, contrato em `shared/`, módulo
+`backend/src/modules/quadro` (itens, lugares, fios, zonas, categorias), regras de visão e escrita,
+eventos, e ganchos da Biblioteca e do Caderno. Relatório, impacto e limites em
+[verificacao.md](../specs/done/quadro-01-contrato-e-backend/verificacao.md).
+
+**Duas decisões do autor ao abrir.** O **espectador lê as páginas compartilhadas** do esquadrão pelo
+quadro: a guarda-chuva dizia "vê tudo que não é privado" e o `SYSTEM.SPEC` §14 negava o Caderno a
+ele; o §14 mudou. E **nota tirada do quadro é recuperável** (`notasSoltas`), porque a spec mandava
+nunca apagar e nenhuma tela permitiria achá-la; a lista entrou na `quadro-02`.
+
+**Revisão independente** achou cinco defeitos que os testes e o cenário ao vivo não pegaram, o
+principal uma corrida em que outro jogador desfazia o "Só eu vejo" sem querer. Corrigidos com teste.
+A lição para as próximas tarefas: permissão decidida sobre uma leitura precisa ir também no `UPDATE`.
+
+**Testes:** backend 1.434 verdes, shared 1.362, `repo:test` 14; lint e builds sem erros; 62
+conferências ao vivo com quatro sockets numa cópia do banco. A migration `0042` foi aplicada no banco
+de desenvolvimento. O frontend passa os 3.837 testes, mas sai com duas exceções não tratadas (`P-144`).
+
 ## 2026-11-29 — Defeitos P-136, P-137 e P-139; o item "celular" da revisão já estava feito
 
 O autor pediu o ajuste do celular da revisão das telas do mestre e os defeitos abertos de tela.

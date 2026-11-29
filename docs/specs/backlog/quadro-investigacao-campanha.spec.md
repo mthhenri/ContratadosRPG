@@ -94,6 +94,14 @@ As de 2026-11-25 e 2026-11-28, consolidadas aqui:
     As outras ideias da conversa ficaram de fora: comparar quadros, "desde a última sessão",
     seguir alguém, item lembrar a cena e fio confirmado pelo mestre.
 
+13. **O espectador vê as páginas compartilhadas** do esquadrão no quadro dos jogadores, só para
+    leitura (2026-11-29). Isso muda o `SYSTEM.SPEC.md` §14, que negava o Caderno ao espectador: ele
+    continua sem acessar o Caderno flutuante e as rotas do Caderno, e passa a ler essas páginas pelo
+    quadro.
+14. **Nota solta é recuperável** (2026-11-29): tirar do quadro nunca apaga a nota. O quadro de origem
+    lista as notas que não estão presas nele, para prender de novo (`quadro-01` entrega a leitura,
+    `quadro-02` a lista).
+
 ## Regras de visão e escrita
 
 Valem para REST e WebSocket, arbitradas na service (`SYSTEM.SPEC.md` §14):

@@ -19,6 +19,8 @@ import type {
 import {
   BuscaCampanhaFonteEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoPaginaCadernoEnum,
+  TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
 import { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import {
@@ -38,6 +40,7 @@ import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
+import { QuadroPropagacaoService } from '../quadro/quadro-propagacao.service';
 import { PaginaCadernoRepository } from './pagina-caderno.repository';
 import * as Y from 'yjs';
 
@@ -50,6 +53,8 @@ export class PaginaCadernoService {
     private readonly campanhaService: CampanhaService,
     @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
+    @Inject(forwardRef(() => QuadroPropagacaoService))
+    private readonly quadroPropagacaoService: QuadroPropagacaoService,
   ) {}
 
   async criarPagina(dto: PaginaCadernoCriarDto, usuarioAtivo: JwtPayload): Promise<PaginaCadernoDto> {
@@ -116,6 +121,32 @@ export class PaginaCadernoService {
     return this.mapearPagina(pagina, !ehAutor);
   }
 
+  /**
+   * Página que o quadro de investigação pode prender: do esquadrão, para qualquer membro que acessa o
+   * caderno; privada, só para o autor e o mestre. O que o usuário não pode ler responde 404.
+   */
+  async recuperarPaginaDoQuadro(
+    dto: PaginaCadernoRecuperarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoDto> {
+    const pagina =
+      (await this.paginaCadernoRepositorio.recuperarPaginaEsquadrao(dto.id)) ??
+      (await this.recuperarPaginaPersistida(dto));
+    const papelAtivo = await this.recuperarPapelMembro({
+      campanhaId: pagina.campanhaId,
+      usuarioId: usuarioAtivo.sub,
+    });
+    const ehAutor = pagina.usuarioAutorId === usuarioAtivo.sub;
+    if (
+      pagina.tipo !== TipoPaginaCadernoEnum.ESQUADRAO &&
+      !ehAutor &&
+      papelAtivo !== TipoCampanhaMembroPapelEnum.MESTRE
+    ) {
+      throw new ResourceNotFoundException('Página do caderno');
+    }
+    return this.mapearPagina(pagina, !ehAutor);
+  }
+
   async alterarPagina(
     dto: PaginaCadernoAlterarDto,
     usuarioAtivo: JwtPayload,
@@ -149,7 +180,9 @@ export class PaginaCadernoService {
       usuarioId: usuarioAtivo.sub,
     });
     this.validarAutoria(pagina, usuarioAtivo.sub);
+    const removerDosQuadros = await this.prepararRemocaoDosQuadros(pagina.id);
     await this.paginaCadernoRepositorio.excluirPagina(dto);
+    await removerDosQuadros();
   }
 
   async criarPaginaEsquadrao(
@@ -239,7 +272,9 @@ export class PaginaCadernoService {
     if (papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
       throw new UnauthorizedAccessException();
     }
+    const removerDosQuadros = await this.prepararRemocaoDosQuadros(pagina.id);
     await this.paginaCadernoRepositorio.excluirPaginaEsquadrao(dto);
+    await removerDosQuadros();
     this.campanhaGateway.emitirPaginaEsquadraoExcluida({
       campanhaId: pagina.campanhaId,
       paginaId: pagina.id,
@@ -296,6 +331,14 @@ export class PaginaCadernoService {
       fontes,
       pagina,
       limite,
+    });
+  }
+
+  /** Lê os lugares da página antes de excluí-la; o retorno apaga e avisa os quadros depois. */
+  private prepararRemocaoDosQuadros(paginaId: number): Promise<() => Promise<void>> {
+    return this.quadroPropagacaoService.prepararRemocaoItem({
+      tipoItem: TipoQuadroItemEnum.PAGINA,
+      itemId: paginaId,
     });
   }
 

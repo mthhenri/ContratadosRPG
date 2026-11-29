@@ -375,6 +375,15 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   `campanha:<id>:mestre` (a sala cheia contém o mestre, por isso o `except`): o mestre nunca recebe
   a mutação da organização dos jogadores. Ocultar um documento emite a da organização `JOGADOR`
   (o vínculo some); excluí-lo emite as duas.
+- **Quadro de investigação (quadro-01):** eventos `quadro:lugar-alterado`, `quadro:item-alterado`,
+  `quadro:fio-alterado`, `quadro:zona-alterada`, `quadro:categoria-alterada` e `quadro:removido`
+  (só ids), todos com `campanhaId` e o cargo do quadro. O quadro do mestre vai só para
+  `campanha:<id>:mestre`; o dos jogadores, para `campanha:<id>` e `campanha:<id>:espectador`. Item
+  "Só eu vejo", e fio que o toca, vão só para `campanha:<id>:mestre` e para
+  `campanha:<id>:usuario:<usuarioId>` — sala por usuário em que entram mestre e jogador, nunca o
+  espectador, recalibrada junto com as de papel. Quem perde um item que virou privado recebe
+  `quadro:removido` com os ids. A audiência é decidida pela `QuadroPropagacaoService`; o gateway só a
+  traduz em salas. O cliente refaz o `GET` ao reconectar.
 - **Permissões:** a service de ficha/campanha é o único árbitro — o gateway consulta a
   mesma verificação usada pelo REST. Proibido duplicar regra de permissão no gateway.
 - **Resiliência:** cliente ressincroniza (refetch da ficha aberta) ao reconectar —
@@ -605,10 +614,22 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
 | Ver rolagem pública da campanha | ✅ | ✅ | ✅ | ✅ |
 | Ver rolagem privada | autor/mestre | ✅ | só se autor | ❌ |
 | Caderno / inventário de esquadrão | — | ✅ | ✅ | ❌ |
+| Quadro do mestre: ver e editar | — | ✅ | ❌ (404) | ❌ (404) |
+| Quadro dos jogadores: ver | — | ✅ (só leitura, inclui privados) | ✅ (sem os privados dos outros) | ✅ (sem privados) |
+| Quadro dos jogadores: editar | — | ❌ (403) | ✅ | ❌ (403) |
 | Gerenciar campanha (convite, membros, papel) | — | ✅ | ❌ | ❌ |
 
 ### Regras fundamentais
 
+- **Quadro de investigação** (quadro-01; guarda-chuva `quadro-investigacao-campanha`): dois quadros
+  por campanha, escolhidos pelo papel, nunca pelo cliente. O que não se pode ver responde 404; o que
+  se vê e não se altera, 403. Item privado ("Só eu vejo": nota marcada ou página `PRIVADA` no quadro
+  dos jogadores) é do autor e do mestre. Conteúdo de nota: a do mestre, só ele; a de jogador, o autor
+  ou qualquer jogador quando compartilhada; só o autor muda o "Só eu vejo"; o mestre não altera nota
+  de jogador, mesmo levada ao quadro dele. Documento no quadro dos jogadores só revelado: ocultar o
+  esconde sem apagar o lugar, excluir apaga lugares e fios. **O espectador lê as páginas
+  compartilhadas do esquadrão por este quadro** (decisão do autor, 2026-11-29); as rotas do Caderno
+  continuam negando-o.
 - Criatura e NPC usam o **mesmo mecanismo** de ficha: dono = mestre; invisíveis aos
   jogadores por padrão; reveláveis via `usuario_ficha_acesso`. Sem caso especial.
 - **Ocultação prevalece sobre concessão** (fix-ficha-oculta-concessao-e-leitura): uma ficha de

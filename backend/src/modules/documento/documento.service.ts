@@ -25,6 +25,7 @@ import {
   DocumentoAlteracaoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
+  TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
 import { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import {
@@ -52,6 +53,7 @@ import { TransacaoService } from '../../database/transacao.service';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
+import { QuadroPropagacaoService } from '../quadro/quadro-propagacao.service';
 import { DocumentoLeituraService } from './documento-leitura.service';
 import { DocumentoPastaService } from './documento-pasta.service';
 import { DocumentoRepository } from './documento.repository';
@@ -93,6 +95,8 @@ export class DocumentoService {
     private readonly armazenamentoProvedor: ArmazenamentoProvedor,
     @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
+    @Inject(forwardRef(() => QuadroPropagacaoService))
+    private readonly quadroPropagacaoService: QuadroPropagacaoService,
   ) {}
 
   /**
@@ -267,6 +271,7 @@ export class DocumentoService {
       DocumentoAlteracaoEnum.REVELADO,
       true,
     );
+    await this.quadroPropagacaoService.revelarDocumento(documentoRevelado.id);
     return {
       id: documentoRevelado.id,
       revelado: documentoRevelado.revelado,
@@ -305,6 +310,7 @@ export class DocumentoService {
       campanhaId: documentoOcultado.campanhaId,
       documentoId: documentoOcultado.id,
     });
+    await this.quadroPropagacaoService.ocultarDocumento(documentoOcultado.id);
     return {
       id: documentoOcultado.id,
       revelado: documentoOcultado.revelado,
@@ -315,7 +321,13 @@ export class DocumentoService {
   /** Exclusão lógica, revelado ou não. O arquivo de imagem fica no armazenamento. */
   async removerDocumento(dto: DocumentoRemoverDto, usuarioAtivo: JwtPayload): Promise<void> {
     const documento = await this.recuperarParaMestre(dto.id, usuarioAtivo);
+    // Lê os lugares antes de excluir; apaga e avisa os quadros depois.
+    const removerDosQuadros = await this.quadroPropagacaoService.prepararRemocaoItem({
+      tipoItem: TipoQuadroItemEnum.DOCUMENTO,
+      itemId: dto.id,
+    });
     await this.documentoRepositorio.removerDocumento({ id: dto.id });
+    await removerDosQuadros();
     this.emitir(
       documento.campanhaId,
       documento.id,

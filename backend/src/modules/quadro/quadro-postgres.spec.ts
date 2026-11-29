@@ -1,0 +1,153 @@
+import { TipoQuadroEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
+import knex, { type Knex } from 'knex';
+import { describe, expect, it } from 'vitest';
+import configuracao from '../../../knexfile';
+import { contextoTransacao } from '../../database/transacao.service';
+import { QuadroRepository } from './quadro.repository';
+
+/**
+ * Travas do schema do quadro (migration 0042) no PostgreSQL local, que o repositório dublado não
+ * alcança. Exige um banco migrado com ao menos um membro de campanha; tudo é desfeito no fim.
+ * Rodar com `TESTAR_POSTGRES_QUADRO=1`.
+ */
+describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL local', () => {
+  it('um lugar ativo por item e quadro, uma referência e coerente com o tipo', async () => {
+    const parametros = configuracao.connection as Knex.PgConnectionConfig;
+    expect(['localhost', '127.0.0.1', '::1']).toContain(parametros.host);
+    const conexao = knex(configuracao);
+    const repositorio = new QuadroRepository(conexao);
+    const desfazer = new Error('desfazer');
+
+    try {
+      await expect(
+        conexao.transaction(async (transacao) => {
+          await contextoTransacao.run(transacao, async () => {
+            const membro = await transacao.raw<{
+              rows: { campanhaId: number; usuarioId: number }[];
+            }>(
+              `SELECT campanha_id AS "campanhaId", usuario_id AS "usuarioId"
+               FROM campanha_membro WHERE is_deleted = false LIMIT 1`,
+            );
+            const { campanhaId, usuarioId } = membro.rows[0];
+            const quadro = TipoQuadroEnum.JOGADOR;
+            const notaId = await repositorio.criarNota({
+              campanhaId,
+              quadroOrigem: quadro,
+              usuarioAutorId: usuarioId,
+              titulo: 'Trava',
+              conteudoMarkdown: '',
+              privado: true,
+            });
+            const novoLugar = {
+              campanhaId,
+              quadro,
+              tipoItem: TipoQuadroItemEnum.NOTA,
+              itemId: notaId,
+              posicaoX: 1,
+              posicaoY: 2,
+              largura: 250,
+              rotacao: -1.5,
+              categoriaId: null,
+            };
+
+            const lugarId = (await repositorio.criarLugar(novoLugar)) as number;
+            await expect(repositorio.criarLugar(novoLugar)).resolves.toBeNull();
+
+            const lugar = await repositorio.recuperarLugar(lugarId);
+            expect(lugar).toMatchObject({
+              privadoAutorId: usuarioId,
+              dosJogadores: true,
+              rotacao: -1.5,
+              nota: { titulo: 'Trava', quadroOrigem: quadro },
+              documento: null,
+              pagina: null,
+            });
+
+            // Quem não é autor não grava numa nota privada.
+            await expect(
+              repositorio.alterarNota({
+                id: notaId,
+                titulo: 'Invasão',
+                conteudoMarkdown: '',
+                privado: false,
+                usuarioEditorId: usuarioId + 1_000_000,
+              }),
+            ).resolves.toBe(false);
+            await expect(
+              repositorio.alterarNota({
+                id: notaId,
+                titulo: 'Trava',
+                conteudoMarkdown: 'x',
+                privado: true,
+                usuarioEditorId: usuarioId,
+              }),
+            ).resolves.toBe(true);
+
+            // Fios e remoção pelo item rodam o SQL real.
+            const outraNotaId = await repositorio.criarNota({
+              campanhaId,
+              quadroOrigem: quadro,
+              usuarioAutorId: usuarioId,
+              titulo: 'Outra',
+              conteudoMarkdown: '',
+              privado: false,
+            });
+            const outroLugarId = (await repositorio.criarLugar({
+              ...novoLugar,
+              itemId: outraNotaId,
+            })) as number;
+            const fioId = await repositorio.criarFio({
+              campanhaId,
+              quadro,
+              lugarOrigemId: lugarId,
+              lugarDestinoId: outroLugarId,
+              rotulo: null,
+              duvida: true,
+            });
+            await expect(repositorio.recuperarFio(fioId)).resolves.toMatchObject({
+              origemPrivadoAutorId: usuarioId,
+              destinoPrivadoAutorId: null,
+              origemOculta: false,
+              destinoOculta: false,
+            });
+            await repositorio.excluirLugaresDoItem({
+              tipoItem: TipoQuadroItemEnum.NOTA,
+              itemId: outraNotaId,
+            });
+            await expect(repositorio.recuperarFio(fioId)).resolves.toBeNull();
+            await expect(repositorio.recuperarLugar(outroLugarId)).resolves.toBeNull();
+
+            // Violações em savepoint, para a transação externa continuar utilizável.
+            const violar = (sql: string) =>
+              transacao.transaction((salvaguarda) => salvaguarda.raw(sql, { lugarId }));
+            await expect(
+              violar(`UPDATE quadro_lugar SET documento_id = (SELECT MIN(id) FROM documento)
+                      WHERE id = :lugarId AND (SELECT MIN(id) FROM documento) IS NOT NULL`)
+                .then(() =>
+                  violar('UPDATE quadro_lugar SET quadro_nota_id = NULL WHERE id = :lugarId'),
+                ),
+            ).rejects.toThrow(/chk_quadro_lugar_uma_referencia|referência incompatível/);
+            await expect(
+              violar(`UPDATE quadro_lugar SET tipo_quadro_item_id =
+                        (SELECT id FROM tipo_quadro_item WHERE codigo = 'PAGINA')
+                      WHERE id = :lugarId`),
+            ).rejects.toThrow(/referência incompatível/);
+            await expect(
+              violar('UPDATE quadro_lugar SET rotacao = 4 WHERE id = :lugarId'),
+            ).rejects.toThrow(/chk_quadro_lugar_rotacao/);
+
+            // Tirado do quadro, o item pode ser preso de novo.
+            await repositorio.removerLugar(lugarId);
+            await expect(repositorio.listarNotasSoltas({ campanhaId, quadro })).resolves.toEqual(
+              expect.arrayContaining([expect.objectContaining({ id: notaId })]),
+            );
+            await expect(repositorio.criarLugar(novoLugar)).resolves.toEqual(expect.any(Number));
+          });
+          throw desfazer;
+        }),
+      ).rejects.toBe(desfazer);
+    } finally {
+      await conexao.destroy();
+    }
+  });
+});

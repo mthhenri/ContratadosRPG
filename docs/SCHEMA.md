@@ -225,18 +225,23 @@ CREATE TABLE usuario_ficha_acesso (
 ## pagina_caderno (cadernos de campanha)
 
 Uma linha representa uma página. O caderno não possui tabela própria: é o agrupamento lógico das
-páginas ativas por `(campanha_id, usuario_autor_id)`. O autor precisa ser membro ativo da campanha
-para a página aparecer; remover o membro preserva os dados, mas os exclui de listagens e buscas.
+páginas ativas por `(campanha_id, usuario_autor_id)`. O tipo (`tipo_pagina_caderno`: `PRIVADA` ou
+`ESQUADRAO`, migration 0026) separa a página pessoal da colaborativa. Na `PRIVADA`, o autor precisa
+ser membro ativo da campanha para a página aparecer; remover o membro preserva os dados, mas os
+exclui de listagens e buscas. A `ESQUADRAO` não tem autor e guarda o estado Yjs.
 
 ```sql
 CREATE TABLE pagina_caderno (
   -- BaseEntity...
   campanha_id        INTEGER      NOT NULL, -- fk_pagina_caderno_campanha
-  usuario_autor_id   INTEGER      NOT NULL, -- fk_pagina_caderno_usuario_autor
+  tipo_pagina_caderno_id INTEGER  NOT NULL, -- fk_pagina_caderno_tipo
+  usuario_autor_id   INTEGER,               -- fk_pagina_caderno_usuario_autor (null = esquadrão)
   titulo             VARCHAR(120) NOT NULL,
   conteudo_markdown  TEXT         NOT NULL,
+  estado_colaborativo BYTEA,                -- estado Yjs (só esquadrão)
   busca              TSVECTOR     NOT NULL
 );
+-- chk_pagina_caderno_autoria_estado: autor sem estado, ou estado sem autor
 
 -- ix_pagina_caderno_campanha_autor: (campanha_id, usuario_autor_id)
 -- ix_pagina_caderno_busca: GIN (busca)
@@ -247,6 +252,55 @@ A configuração `contratados_portugues` encadeia `unaccent` e `portuguese_stem`
 consulta sem acento encontre texto acentuado. As anotações existentes em `ficha.dados.anotacoes`
 permanecem no JSONB e usam o índice parcial de expressão `ix_ficha_anotacoes_busca`, que combina o
 nome da ficha em peso A com as anotações em peso B.
+
+## Quadro de investigação (quadro-01 — migration 0042)
+
+Dois quadros por campanha, distinguidos por `tipo_quadro` (`MESTRE`, `JOGADOR`). Demais tabelas de
+referência: `tipo_quadro_item` (`NOTA`, `DOCUMENTO`, `PAGINA`), `tipo_quadro_zona` (`REGIAO`,
+`LINHA_DO_TEMPO`) e `tipo_quadro_categoria_cor` (`AMARELO`, `ROSA`, `PESSEGO`, `LILAS`, `VERDE`, `AZUL`,
+`AREIA`, `MAGENTA`). Todas as de negócio têm BaseEntity, `campanha_id` e `tipo_quadro_id`.
+
+```sql
+CREATE TABLE quadro_nota (       -- conteúdo da nota; tipo_quadro_id é o quadro em que NASCEU
+  usuario_autor_id  INTEGER        NOT NULL,
+  titulo            VARCHAR(120)   NOT NULL,
+  conteudo_markdown VARCHAR(10000) NOT NULL,
+  privado           BOOLEAN        NOT NULL  -- "Só eu vejo"; sempre false na nota do mestre
+);
+CREATE TABLE quadro_categoria (
+  tipo_quadro_categoria_cor_id INTEGER NOT NULL,
+  nome  VARCHAR(40) NOT NULL,
+  ordem INTEGER     NOT NULL
+);
+CREATE TABLE quadro_lugar (      -- a presença de um item num quadro
+  tipo_quadro_item_id INTEGER NOT NULL,
+  quadro_nota_id      INTEGER,          -- exatamente uma das três referências
+  documento_id        INTEGER,
+  pagina_caderno_id   INTEGER,
+  quadro_categoria_id INTEGER,
+  posicao_x INTEGER NOT NULL, posicao_y INTEGER NOT NULL,
+  largura   INTEGER NOT NULL,           -- atribuída pelo servidor (QUADRO_LUGAR_LARGURAS)
+  rotacao   DOUBLE PRECISION NOT NULL   -- −3 a 3
+);
+-- chk_quadro_lugar_uma_referencia; trg_quadro_lugar_validar_item (referência coerente com o tipo)
+-- uix_quadro_lugar_{nota,documento,pagina}_ativo: um lugar ativo por item e quadro
+CREATE TABLE quadro_fio (
+  quadro_lugar_origem_id INTEGER NOT NULL, quadro_lugar_destino_id INTEGER NOT NULL,
+  rotulo VARCHAR(60), duvida BOOLEAN NOT NULL,
+  ancora_origem JSONB, ancora_destino JSONB  -- reservadas (quadro-04/05); validarQuadroAncora
+);
+-- chk_quadro_fio_pontas_diferentes
+CREATE TABLE quadro_zona (
+  tipo_quadro_zona_id INTEGER NOT NULL,
+  nome VARCHAR(60) NOT NULL,
+  posicao_x INTEGER NOT NULL, posicao_y INTEGER NOT NULL, largura INTEGER
+);
+```
+
+Permissão, privacidade, "mesmo quadro" e os limites por quadro (500 lugares, 1 000 fios, 50 zonas, 20
+categorias) são arbitrados pela `QuadroService`. Uma **nota solta** é a que não tem lugar ativo no
+quadro em que nasceu. Ocultar um documento não altera `quadro_lugar` (a leitura o filtra); excluir
+documento, página ou nota faz soft delete dos lugares e fios.
 
 ## rolagem (M3 — m3-27)
 

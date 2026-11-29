@@ -11661,6 +11661,1226 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Saída do reinício do cache em memória dos patchnotes (pn-06) — só `ADMIN`. Sem DTO de entrada: a\noperação não recebe dados. `entradasRemovidas` conta o índice e cada nota que estavam em cache."
     },
+    "QuadroAncoraTrechoDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "citacao": {
+                "type": "string"
+            },
+            "posicaoRelativa": {
+                "type": "string",
+                "description": "Posição relativa do Yjs, em base64, nas páginas colaborativas."
+            },
+            "indiceBloco": {
+                "type": "number",
+                "description": "Índice do bloco, nas páginas privadas."
+            }
+        },
+        "required": [
+            "tipo",
+            "citacao",
+            "posicaoRelativa",
+            "indiceBloco"
+        ],
+        "additionalProperties": false,
+        "description": "Ponta de fio num trecho de página — formato reservado para a `quadro-04`."
+    },
+    "QuadroAncoraPontoDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "x": {
+                "type": "number"
+            },
+            "y": {
+                "type": "number"
+            },
+            "rotulo": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "x",
+            "y",
+            "rotulo"
+        ],
+        "additionalProperties": false,
+        "description": "Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem — reservado para a `quadro-05`."
+    },
+    "QuadroNotaDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "quadroOrigem": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "usuarioAutorId": {
+                "type": "number"
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "privado": {
+                "type": "boolean"
+            },
+            "createdDate": {
+                "type": "string"
+            },
+            "updatedDate": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id",
+            "quadroOrigem",
+            "titulo",
+            "conteudoMarkdown",
+            "usuarioAutorId",
+            "autorNome",
+            "privado",
+            "createdDate",
+            "updatedDate"
+        ],
+        "additionalProperties": false,
+        "description": "Conteúdo de uma nota. `quadroOrigem` é o quadro em que ela nasceu e decide quem a altera."
+    },
+    "QuadroDocumentoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "TEXTO",
+                    "IMAGEM"
+                ]
+            },
+            "trecho": {
+                "type": "string",
+                "description": "Começo do texto de um documento `TEXTO`; `null` na imagem."
+            },
+            "imagemUrl": {
+                "type": "string"
+            },
+            "revelado": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "titulo",
+            "tipo",
+            "trecho",
+            "imagemUrl",
+            "revelado"
+        ],
+        "additionalProperties": false,
+        "description": "Resumo de um documento da Biblioteca no papel. O conteúdo é editado só na Biblioteca."
+    },
+    "QuadroPaginaDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "PRIVADA",
+                    "ESQUADRAO"
+                ]
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "usuarioAutorId": {
+                "type": "number"
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "privado": {
+                "type": "boolean"
+            },
+            "createdDate": {
+                "type": "string"
+            },
+            "updatedDate": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id",
+            "tipo",
+            "titulo",
+            "conteudoMarkdown",
+            "usuarioAutorId",
+            "autorNome",
+            "privado",
+            "createdDate",
+            "updatedDate"
+        ],
+        "additionalProperties": false,
+        "description": "Página do Caderno presa no quadro. `usuarioAutorId` é `null` na página do esquadrão."
+    },
+    "QuadroLugarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "tipoItem": {
+                "type": "string",
+                "enum": [
+                    "NOTA",
+                    "DOCUMENTO",
+                    "PAGINA"
+                ]
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "largura": {
+                "type": "number"
+            },
+            "rotacao": {
+                "type": "number"
+            },
+            "categoriaId": {
+                "type": "number"
+            },
+            "dosJogadores": {
+                "type": "boolean",
+                "description": "Item que nasceu entre os jogadores: no quadro do mestre, é só leitura."
+            },
+            "createdDate": {
+                "type": "string"
+            },
+            "nota": {
+                "$ref": "#/components/schemas/QuadroNotaDto"
+            },
+            "documento": {
+                "$ref": "#/components/schemas/QuadroDocumentoDto"
+            },
+            "pagina": {
+                "$ref": "#/components/schemas/QuadroPaginaDto"
+            }
+        },
+        "required": [
+            "id",
+            "tipoItem",
+            "posicaoX",
+            "posicaoY",
+            "largura",
+            "rotacao",
+            "categoriaId",
+            "dosJogadores",
+            "createdDate",
+            "nota",
+            "documento",
+            "pagina"
+        ],
+        "additionalProperties": false,
+        "description": "A presença de um item num quadro. Só o campo do `tipoItem` vem preenchido."
+    },
+    "QuadroFioDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "lugarOrigemId": {
+                "type": "number"
+            },
+            "lugarDestinoId": {
+                "type": "number"
+            },
+            "rotulo": {
+                "type": "string"
+            },
+            "duvida": {
+                "type": "boolean"
+            },
+            "ancoraOrigem": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraTrechoDto"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraPontoDto"
+                    }
+                ]
+            },
+            "ancoraDestino": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraTrechoDto"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraPontoDto"
+                    }
+                ]
+            }
+        },
+        "required": [
+            "id",
+            "lugarOrigemId",
+            "lugarDestinoId",
+            "rotulo",
+            "duvida",
+            "ancoraOrigem",
+            "ancoraDestino"
+        ],
+        "additionalProperties": false,
+        "description": "Fio entre dois lugares do mesmo quadro."
+    },
+    "QuadroZonaDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "REGIAO",
+                    "LINHA_DO_TEMPO"
+                ]
+            },
+            "nome": {
+                "type": "string"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "largura": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "tipo",
+            "nome",
+            "posicaoX",
+            "posicaoY",
+            "largura"
+        ],
+        "additionalProperties": false,
+        "description": "Etiqueta que nomeia uma região do quadro."
+    },
+    "QuadroCategoriaDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string",
+                "enum": [
+                    "AMARELO",
+                    "ROSA",
+                    "PESSEGO",
+                    "LILAS",
+                    "VERDE",
+                    "AZUL",
+                    "AREIA",
+                    "MAGENTA"
+                ]
+            },
+            "ordem": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "nome",
+            "cor",
+            "ordem"
+        ],
+        "additionalProperties": false,
+        "description": "Categoria de um quadro: nome e cor de papel."
+    },
+    "QuadroItemDto": {
+        "type": "object",
+        "properties": {
+            "tipoItem": {
+                "type": "string",
+                "enum": [
+                    "NOTA",
+                    "DOCUMENTO",
+                    "PAGINA"
+                ]
+            },
+            "itemId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "tipoItem",
+            "itemId"
+        ],
+        "additionalProperties": false,
+        "description": "Item já presente no quadro do mestre — só o mestre recebe."
+    },
+    "QuadroRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da leitura de um quadro — o `campanhaId` vem da rota."
+    },
+    "QuadroDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "editavel": {
+                "type": "boolean",
+                "description": "`false` para o mestre no quadro dos jogadores e para o espectador."
+            },
+            "lugares": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroLugarDto"
+                }
+            },
+            "fios": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroFioDto"
+                }
+            },
+            "zonas": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroZonaDto"
+                }
+            },
+            "categorias": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroCategoriaDto"
+                }
+            },
+            "notasSoltas": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroNotaDto"
+                },
+                "description": "Notas nascidas neste quadro que não estão presas nele — recuperáveis."
+            },
+            "itensNoQuadroMestre": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroItemDto"
+                },
+                "description": "Para o mestre lendo o quadro dos jogadores; vazio para os demais."
+            }
+        },
+        "required": [
+            "campanhaId",
+            "tipo",
+            "editavel",
+            "lugares",
+            "fios",
+            "zonas",
+            "categorias",
+            "notasSoltas",
+            "itensNoQuadroMestre"
+        ],
+        "additionalProperties": false,
+        "description": "O quadro inteiro, já recortado para quem pede."
+    },
+    "QuadroNotaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "privado": {
+                "type": "boolean",
+                "description": "\"Só eu vejo\" — só no quadro dos jogadores."
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "rotacao": {
+                "type": "number"
+            },
+            "categoriaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "titulo",
+            "conteudoMarkdown",
+            "privado",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da criação de nota: ela nasce presa no quadro de quem cria."
+    },
+    "QuadroNotaCriadaDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da criação de nota — o lugar em que ela nasceu."
+    },
+    "QuadroNotaAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "privado": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "titulo",
+            "conteudoMarkdown",
+            "privado"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da alteração do conteúdo de uma nota. Vence a última gravação."
+    },
+    "QuadroNotaAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "nota": {
+                "$ref": "#/components/schemas/QuadroNotaDto"
+            }
+        },
+        "required": [
+            "nota"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da alteração de nota."
+    },
+    "QuadroNotaExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da exclusão lógica de uma nota, com os lugares e fios dela."
+    },
+    "QuadroLugarCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "tipoItem": {
+                "type": "string",
+                "enum": [
+                    "NOTA",
+                    "DOCUMENTO",
+                    "PAGINA"
+                ]
+            },
+            "itemId": {
+                "type": "number"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "rotacao": {
+                "type": "number"
+            },
+            "categoriaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "tipoItem",
+            "itemId",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"prender no quadro\" um item que já existe. Idempotente."
+    },
+    "QuadroLugarCriadoDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"prender no quadro\" — o lugar, novo ou já existente."
+    },
+    "QuadroLugarPosicaoAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"mover\" — grava uma vez, ao soltar."
+    },
+    "QuadroLugarPosicaoAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"mover\"."
+    },
+    "QuadroLugarCategoriaAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "categoriaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "categoriaId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da categorização de um lugar; `null` tira a categoria."
+    },
+    "QuadroLugarCategoriaAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da categorização."
+    },
+    "QuadroLugarRemoverDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"tirar do quadro\": apaga o lugar e os fios dele, nunca o item."
+    },
+    "QuadroLugarMestreCriarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"levar para o meu quadro\" — o `id` é o lugar no quadro dos jogadores."
+    },
+    "QuadroLugarMestreCriadoDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"levar para o meu quadro\" — o lugar no quadro do mestre, novo ou já existente."
+    },
+    "QuadroFioCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "lugarOrigemId": {
+                "type": "number"
+            },
+            "lugarDestinoId": {
+                "type": "number"
+            },
+            "rotulo": {
+                "type": "string"
+            },
+            "duvida": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "lugarOrigemId",
+            "lugarDestinoId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da criação de fio."
+    },
+    "QuadroFioCriadoDto": {
+        "type": "object",
+        "properties": {
+            "fio": {
+                "$ref": "#/components/schemas/QuadroFioDto"
+            }
+        },
+        "required": [
+            "fio"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da criação de fio."
+    },
+    "QuadroFioAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "rotulo": {
+                "type": "string"
+            },
+            "duvida": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "rotulo",
+            "duvida"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da alteração do rótulo e da marca \"em dúvida\"."
+    },
+    "QuadroFioAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "fio": {
+                "$ref": "#/components/schemas/QuadroFioDto"
+            }
+        },
+        "required": [
+            "fio"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da alteração de fio."
+    },
+    "QuadroFioExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"cortar o fio\"."
+    },
+    "QuadroZonaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "REGIAO",
+                    "LINHA_DO_TEMPO"
+                ]
+            },
+            "nome": {
+                "type": "string"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "largura": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "tipo",
+            "nome",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da criação de zona."
+    },
+    "QuadroZonaCriadaDto": {
+        "type": "object",
+        "properties": {
+            "zona": {
+                "$ref": "#/components/schemas/QuadroZonaDto"
+            }
+        },
+        "required": [
+            "zona"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da criação de zona."
+    },
+    "QuadroZonaAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "largura": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "nome",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da alteração de zona: renomear, arrastar ou redimensionar."
+    },
+    "QuadroZonaAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "zona": {
+                "$ref": "#/components/schemas/QuadroZonaDto"
+            }
+        },
+        "required": [
+            "zona"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da alteração de zona."
+    },
+    "QuadroZonaExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da exclusão de zona."
+    },
+    "QuadroCategoriaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string",
+                "enum": [
+                    "AMARELO",
+                    "ROSA",
+                    "PESSEGO",
+                    "LILAS",
+                    "VERDE",
+                    "AZUL",
+                    "AREIA",
+                    "MAGENTA"
+                ]
+            }
+        },
+        "required": [
+            "campanhaId",
+            "nome",
+            "cor"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da criação de categoria."
+    },
+    "QuadroCategoriaCriadaDto": {
+        "type": "object",
+        "properties": {
+            "categoria": {
+                "$ref": "#/components/schemas/QuadroCategoriaDto"
+            }
+        },
+        "required": [
+            "categoria"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da criação de categoria."
+    },
+    "QuadroCategoriaAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string",
+                "enum": [
+                    "AMARELO",
+                    "ROSA",
+                    "PESSEGO",
+                    "LILAS",
+                    "VERDE",
+                    "AZUL",
+                    "AREIA",
+                    "MAGENTA"
+                ]
+            }
+        },
+        "required": [
+            "id",
+            "nome",
+            "cor"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da alteração de categoria."
+    },
+    "QuadroCategoriaAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "categoria": {
+                "$ref": "#/components/schemas/QuadroCategoriaDto"
+            }
+        },
+        "required": [
+            "categoria"
+        ],
+        "additionalProperties": false,
+        "description": "Saída da alteração de categoria."
+    },
+    "QuadroCategoriaExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da exclusão de categoria; os lugares dela ficam sem categoria."
+    },
+    "QuadroLugarEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:lugar-alterado` — lugar novo, movido, categorizado ou de volta à vista."
+    },
+    "QuadroItemEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "nota": {
+                "$ref": "#/components/schemas/QuadroNotaDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "nota"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:item-alterado` — o conteúdo mudou; vale para o lugar e para as notas soltas."
+    },
+    "QuadroFioEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "fio": {
+                "$ref": "#/components/schemas/QuadroFioDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "fio"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:fio-alterado`."
+    },
+    "QuadroZonaEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "zona": {
+                "$ref": "#/components/schemas/QuadroZonaDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "zona"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:zona-alterada`."
+    },
+    "QuadroCategoriaEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "categoria": {
+                "$ref": "#/components/schemas/QuadroCategoriaDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "categoria"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:categoria-alterada`."
+    },
+    "QuadroRemocaoEventoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "lugarIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            },
+            "fioIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            },
+            "zonaIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            },
+            "categoriaIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            },
+            "notaIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                },
+                "description": "Notas que deixaram de existir (ou de ser visíveis a quem recebe)."
+            }
+        },
+        "required": [
+            "campanhaId",
+            "quadro",
+            "lugarIds",
+            "fioIds",
+            "zonaIds",
+            "categoriaIds",
+            "notaIds"
+        ],
+        "additionalProperties": false,
+        "description": "Evento `quadro:removido` — só ids, nunca título nem conteúdo."
+    },
     "RolagemRegistrarDto": {
         "type": "object",
         "properties": {
@@ -15136,6 +16356,170 @@ export const operacoesContratosPublicos = {
         "tag": "Patchnotes",
         "publica": false,
         "responseSchema": "PatchnoteCacheReiniciadoDto"
+    },
+    "QuadroController_recuperar": {
+        "controller": "QuadroController",
+        "metodo": "get",
+        "caminho": "/campanha/:campanhaId/quadro",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "QuadroDto"
+    },
+    "QuadroController_recuperarJogadores": {
+        "controller": "QuadroController",
+        "metodo": "get",
+        "caminho": "/campanha/:campanhaId/quadro-jogadores",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "QuadroDto"
+    },
+    "QuadroController_criarNota": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-nota",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroNotaCriarDto",
+        "responseSchema": "QuadroNotaCriadaDto"
+    },
+    "QuadroController_alterarNota": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-nota/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroNotaAlterarDto",
+        "responseSchema": "QuadroNotaAlteradaDto"
+    },
+    "QuadroController_excluirNota": {
+        "controller": "QuadroController",
+        "metodo": "delete",
+        "caminho": "/quadro-nota/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "null"
+    },
+    "QuadroController_criarLugar": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-lugar",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroLugarCriarDto",
+        "responseSchema": "QuadroLugarCriadoDto"
+    },
+    "QuadroController_criarLugarMestre": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/quadro-lugar/:id/mestre",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroLugarMestreCriarDto",
+        "responseSchema": "QuadroLugarMestreCriadoDto"
+    },
+    "QuadroController_alterarPosicaoLugar": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-lugar/:id/posicao",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroLugarPosicaoAlterarDto",
+        "responseSchema": "QuadroLugarPosicaoAlteradaDto"
+    },
+    "QuadroController_alterarCategoriaLugar": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-lugar/:id/categoria",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroLugarCategoriaAlterarDto",
+        "responseSchema": "QuadroLugarCategoriaAlteradaDto"
+    },
+    "QuadroController_removerLugar": {
+        "controller": "QuadroController",
+        "metodo": "delete",
+        "caminho": "/quadro-lugar/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "null"
+    },
+    "QuadroController_criarFio": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-fio",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroFioCriarDto",
+        "responseSchema": "QuadroFioCriadoDto"
+    },
+    "QuadroController_alterarFio": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-fio/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroFioAlterarDto",
+        "responseSchema": "QuadroFioAlteradoDto"
+    },
+    "QuadroController_excluirFio": {
+        "controller": "QuadroController",
+        "metodo": "delete",
+        "caminho": "/quadro-fio/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "null"
+    },
+    "QuadroController_criarZona": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-zona",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroZonaCriarDto",
+        "responseSchema": "QuadroZonaCriadaDto"
+    },
+    "QuadroController_alterarZona": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-zona/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroZonaAlterarDto",
+        "responseSchema": "QuadroZonaAlteradaDto"
+    },
+    "QuadroController_excluirZona": {
+        "controller": "QuadroController",
+        "metodo": "delete",
+        "caminho": "/quadro-zona/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "null"
+    },
+    "QuadroController_criarCategoria": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-categoria",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroCategoriaCriarDto",
+        "responseSchema": "QuadroCategoriaCriadaDto"
+    },
+    "QuadroController_alterarCategoria": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-categoria/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroCategoriaAlterarDto",
+        "responseSchema": "QuadroCategoriaAlteradaDto"
+    },
+    "QuadroController_excluirCategoria": {
+        "controller": "QuadroController",
+        "metodo": "delete",
+        "caminho": "/quadro-categoria/:id",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "null"
     },
     "RolagemController_registrar": {
         "controller": "RolagemController",

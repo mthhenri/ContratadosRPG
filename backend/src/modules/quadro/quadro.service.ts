@@ -1,0 +1,1033 @@
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import type {
+  QuadroCategoriaAlteradaDto,
+  QuadroCategoriaAlterarDto,
+  QuadroCategoriaCriadaDto,
+  QuadroCategoriaCriarDto,
+  QuadroCategoriaExcluirDto,
+  QuadroCategoriaInternoRecuperadaDto,
+  QuadroDto,
+  QuadroFioAlteradoDto,
+  QuadroFioAlterarDto,
+  QuadroFioCriadoDto,
+  QuadroFioCriarDto,
+  QuadroFioExcluirDto,
+  QuadroFioInternoRecuperadoDto,
+  QuadroLugarCategoriaAlteradaDto,
+  QuadroLugarCategoriaAlterarDto,
+  QuadroLugarCriadoDto,
+  QuadroLugarCriarDto,
+  QuadroLugarDto,
+  QuadroLugarInternoRecuperadoDto,
+  QuadroLugarMestreCriadoDto,
+  QuadroLugarMestreCriarDto,
+  QuadroLugarPosicaoAlteradaDto,
+  QuadroLugarPosicaoAlterarDto,
+  QuadroLugarRemoverDto,
+  QuadroNotaAlteradaDto,
+  QuadroNotaAlterarDto,
+  QuadroNotaCriadaDto,
+  QuadroNotaCriarDto,
+  QuadroNotaExcluirDto,
+  QuadroNotaInternoRecuperadaDto,
+  QuadroRecuperarDto,
+  QuadroZonaAlteradaDto,
+  QuadroZonaAlterarDto,
+  QuadroZonaCriadaDto,
+  QuadroZonaCriarDto,
+  QuadroZonaExcluirDto,
+  QuadroZonaInternoRecuperadaDto,
+} from '@contratados-rpg/shared/dtos/quadro';
+import {
+  TipoCampanhaMembroPapelEnum,
+  TipoDocumentoEnum,
+  TipoPaginaCadernoEnum,
+  TipoQuadroCategoriaCorEnum,
+  TipoQuadroEnum,
+  TipoQuadroItemEnum,
+  TipoQuadroZonaEnum,
+} from '@contratados-rpg/shared/enums';
+import {
+  QUADRO_CATEGORIA_NOME_MAXIMO,
+  QUADRO_CATEGORIAS_MAXIMO,
+  QUADRO_FIO_ROTULO_MAXIMO,
+  QUADRO_FIOS_MAXIMO,
+  QUADRO_LUGAR_LARGURAS,
+  QUADRO_LUGARES_MAXIMO,
+  QUADRO_NOTA_CONTEUDO_MAXIMO,
+  QUADRO_NOTA_TITULO_MAXIMO,
+  QUADRO_POSICAO_LIMITE,
+  QUADRO_ROTACAO_MAXIMA,
+  QUADRO_ZONA_LARGURA_MAXIMA,
+  QUADRO_ZONA_LARGURA_MINIMA,
+  QUADRO_ZONA_NOME_MAXIMO,
+  QUADRO_ZONAS_MAXIMO,
+} from '@contratados-rpg/shared/validators';
+import {
+  BusinessException,
+  ResourceNotFoundException,
+  UnauthorizedAccessException,
+} from '../../core/exceptions';
+import { TransacaoService } from '../../database/transacao.service';
+import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import { CampanhaRepository } from '../campanha/campanha.repository';
+import { DocumentoService } from '../documento/documento.service';
+import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';
+import { QuadroPropagacaoService } from './quadro-propagacao.service';
+import {
+  type LeitorQuadro,
+  podeVerLugar,
+  podeVerNota,
+  projetarFio,
+  projetarLugar,
+  projetarNota,
+} from './quadro-visibilidade';
+import { QuadroRepository, type QuadroRecursoContado } from './quadro.repository';
+
+/** Quem pede, em que quadro escreve e se escreve. */
+interface ContextoQuadro extends LeitorQuadro {
+  readonly campanhaId: number;
+  /** O quadro do cargo: o do mestre para o mestre, o dos jogadores para os demais. */
+  readonly quadroProprio: TipoQuadroEnum;
+  /** `false` para o espectador. */
+  readonly escreve: boolean;
+}
+
+/**
+ * Regras do quadro de investigação — o único árbitro de quem vê e quem altera.
+ *
+ * Há **dois quadros por campanha**. O papel do usuário escolhe em qual ele cria: o mestre no dele, o
+ * jogador no dos jogadores; o espectador não escreve. O mestre **lê** o quadro dos jogadores. O que
+ * não se pode ver responde 404, como um id inexistente (o quadro do mestre para os outros; o item
+ * "Só eu vejo" de outro jogador; o documento ocultado no quadro dos jogadores); o que se vê e não se
+ * pode alterar responde 403.
+ *
+ * Edição simultânea: vence a última gravação. Emissão sempre depois de persistir (§9), fora de
+ * transação, pela `QuadroPropagacaoService`.
+ */
+@Injectable()
+export class QuadroService {
+  constructor(
+    private readonly quadroRepositorio: QuadroRepository,
+    private readonly quadroPropagacaoService: QuadroPropagacaoService,
+    private readonly campanhaRepositorio: CampanhaRepository,
+    private readonly transacaoService: TransacaoService,
+    @Inject(forwardRef(() => DocumentoService))
+    private readonly documentoService: DocumentoService,
+    @Inject(forwardRef(() => PaginaCadernoService))
+    private readonly paginaCadernoService: PaginaCadernoService,
+  ) {}
+
+  // ── Leitura ────────────────────────────────────────────────────────────────
+
+  /** O quadro do cargo de quem pede. */
+  async recuperarQuadro(dto: QuadroRecuperarDto, usuarioAtivo: JwtPayload): Promise<QuadroDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    return this.montarQuadro(contexto, contexto.quadroProprio);
+  }
+
+  /** O quadro dos jogadores — o caminho do mestre até ele, em só leitura. */
+  async recuperarQuadroJogadores(
+    dto: QuadroRecuperarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    return this.montarQuadro(contexto, TipoQuadroEnum.JOGADOR);
+  }
+
+  // ── Notas ──────────────────────────────────────────────────────────────────
+
+  /** A nota nasce presa no quadro de quem a cria. */
+  async criarNota(
+    dto: QuadroNotaCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroNotaCriadaDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
+    const quadro = contexto.quadroProprio;
+    const titulo = this.validarTexto(dto.titulo, QUADRO_NOTA_TITULO_MAXIMO, 'título da nota');
+    const conteudoMarkdown = this.validarConteudo(dto.conteudoMarkdown);
+    const privado = this.validarPrivado(dto.privado, quadro);
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    const rotacao = this.validarRotacao(dto.rotacao);
+    const categoriaId = await this.validarCategoriaDoQuadro(dto.categoriaId, contexto, quadro);
+    await this.validarLimite('quadro_lugar', contexto.campanhaId, quadro);
+
+    const lugarId = await this.transacaoService.executar(async () => {
+      const notaId = await this.quadroRepositorio.criarNota({
+        campanhaId: contexto.campanhaId,
+        quadroOrigem: quadro,
+        usuarioAutorId: contexto.usuarioId,
+        titulo,
+        conteudoMarkdown,
+        privado,
+      });
+      return this.quadroRepositorio.criarLugar({
+        campanhaId: contexto.campanhaId,
+        quadro,
+        tipoItem: TipoQuadroItemEnum.NOTA,
+        itemId: notaId,
+        ...posicao,
+        largura: QUADRO_LUGAR_LARGURAS.NOTA,
+        rotacao,
+        categoriaId,
+      });
+    });
+
+    const lugar = await this.recuperarLugarPersistido(lugarId as number);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  /**
+   * Altera o conteúdo. Nota do mestre: só o mestre. Nota de jogador: o autor, ou qualquer jogador
+   * quando compartilhada; marcar e desmarcar "Só eu vejo" é só do autor.
+   */
+  async alterarNota(
+    dto: QuadroNotaAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroNotaAlteradaDto> {
+    const { nota, contexto } = await this.recuperarNotaParaEdicao(dto.id, usuarioAtivo);
+    const titulo = this.validarTexto(dto.titulo, QUADRO_NOTA_TITULO_MAXIMO, 'título da nota');
+    const conteudoMarkdown = this.validarConteudo(dto.conteudoMarkdown);
+    const privado = this.validarPrivado(dto.privado, nota.quadroOrigem);
+    if (privado !== nota.privado && nota.usuarioAutorId !== contexto.usuarioId) {
+      throw new UnauthorizedAccessException('Só o autor muda o "Só eu vejo" da nota');
+    }
+
+    const gravou = await this.quadroRepositorio.alterarNota({
+      id: nota.id,
+      titulo,
+      conteudoMarkdown,
+      privado,
+      usuarioEditorId: contexto.usuarioId,
+    });
+    const notaAlterada = gravou ? await this.quadroRepositorio.recuperarNota(nota.id) : null;
+    if (!notaAlterada) {
+      throw new ResourceNotFoundException('Nota');
+    }
+    await this.propagarNota(nota, notaAlterada);
+    // O autor pode ter marcado "Só eu vejo" entre a gravação e esta releitura.
+    if (!podeVerNota(contexto, notaAlterada)) {
+      throw new ResourceNotFoundException('Nota');
+    }
+    return { nota: projetarNota(notaAlterada) };
+  }
+
+  /** Exclui a nota, com os lugares e os fios dela nos dois quadros. */
+  async excluirNota(dto: QuadroNotaExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
+    const { nota } = await this.recuperarNotaParaEdicao(dto.id, usuarioAtivo);
+    const removerDosQuadros = await this.quadroPropagacaoService.prepararRemocaoItem({
+      tipoItem: TipoQuadroItemEnum.NOTA,
+      itemId: nota.id,
+    });
+    await this.quadroRepositorio.excluirNota(nota.id);
+    await removerDosQuadros();
+    this.quadroPropagacaoService.emitirRemocao(
+      nota.campanhaId,
+      nota.quadroOrigem,
+      { notaIds: [nota.id] },
+      nota.privado ? { alvo: 'PRIVADO', usuarioAutorId: nota.usuarioAutorId } : undefined,
+    );
+  }
+
+  // ── Lugares ────────────────────────────────────────────────────────────────
+
+  /** "Prender no quadro" um item que já existe. Se já está preso, devolve o lugar. */
+  async criarLugar(
+    dto: QuadroLugarCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarCriadoDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
+    const quadro = contexto.quadroProprio;
+    const largura = await this.validarItem(dto, contexto, usuarioAtivo);
+    const consulta = {
+      campanhaId: contexto.campanhaId,
+      quadro,
+      tipoItem: dto.tipoItem,
+      itemId: dto.itemId,
+    };
+    const lugarExistente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);
+    if (lugarExistente) {
+      return { lugar: this.responderLugar(contexto, lugarExistente) };
+    }
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    const rotacao = this.validarRotacao(dto.rotacao);
+    const categoriaId = await this.validarCategoriaDoQuadro(dto.categoriaId, contexto, quadro);
+    await this.validarLimite('quadro_lugar', contexto.campanhaId, quadro);
+
+    const lugarId = await this.quadroRepositorio.criarLugar({
+      ...consulta,
+      ...posicao,
+      largura,
+      rotacao,
+      categoriaId,
+    });
+    if (lugarId === null) {
+      // Outro pedido prendeu o mesmo item entre a consulta e a gravação.
+      const lugarConcorrente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);
+      return {
+        lugar: this.responderLugar(
+          contexto,
+          lugarConcorrente as QuadroLugarInternoRecuperadoDto,
+        ),
+      };
+    }
+    const lugar = await this.recuperarLugarPersistido(lugarId);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  /** "Levar para o meu quadro": o mestre prende no dele o mesmo item dos jogadores. */
+  async criarLugarMestre(
+    dto: QuadroLugarMestreCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarMestreCriadoDto> {
+    const { lugar: origem, contexto } = await this.recuperarLugarVisivel(dto.id, usuarioAtivo);
+    if (contexto.papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
+      throw new UnauthorizedAccessException();
+    }
+    if (origem.quadro !== TipoQuadroEnum.JOGADOR) {
+      throw new BusinessException('Esse item já está no seu quadro');
+    }
+    const consulta = {
+      campanhaId: origem.campanhaId,
+      quadro: TipoQuadroEnum.MESTRE,
+      tipoItem: origem.tipoItem,
+      itemId: origem.itemId,
+    };
+    const lugarExistente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);
+    if (lugarExistente) {
+      return { lugar: projetarLugar(lugarExistente) };
+    }
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    await this.validarLimite('quadro_lugar', origem.campanhaId, TipoQuadroEnum.MESTRE);
+
+    const lugarId = await this.quadroRepositorio.criarLugar({
+      ...consulta,
+      ...posicao,
+      largura: origem.largura,
+      rotacao: origem.rotacao,
+      categoriaId: null,
+    });
+    if (lugarId === null) {
+      const lugarConcorrente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);
+      return { lugar: projetarLugar(lugarConcorrente as QuadroLugarInternoRecuperadoDto) };
+    }
+    const lugar = await this.recuperarLugarPersistido(lugarId);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: projetarLugar(lugar) };
+  }
+
+  async alterarPosicaoLugar(
+    dto: QuadroLugarPosicaoAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarPosicaoAlteradaDto> {
+    const { contexto } = await this.recuperarLugarParaEdicao(dto.id, usuarioAtivo);
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    await this.quadroRepositorio.alterarPosicaoLugar({ id: dto.id, ...posicao });
+    const lugar = await this.recuperarLugarPersistido(dto.id);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  async alterarCategoriaLugar(
+    dto: QuadroLugarCategoriaAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarCategoriaAlteradaDto> {
+    const { lugar: atual, contexto } = await this.recuperarLugarParaEdicao(dto.id, usuarioAtivo);
+    const categoriaId = await this.validarCategoriaDoQuadro(
+      dto.categoriaId,
+      contexto,
+      atual.quadro,
+    );
+    await this.quadroRepositorio.alterarCategoriaLugar({ id: dto.id, categoriaId });
+    const lugar = await this.recuperarLugarPersistido(dto.id);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  /** "Tirar do quadro": apaga o lugar e os fios dele, nunca o item. */
+  async removerLugar(dto: QuadroLugarRemoverDto, usuarioAtivo: JwtPayload): Promise<void> {
+    const { lugar } = await this.recuperarLugarParaEdicao(dto.id, usuarioAtivo);
+    const removidos = await this.quadroPropagacaoService.recolher([lugar]);
+    await this.transacaoService.executar(async () => {
+      await this.quadroRepositorio.excluirFiosDoLugar(lugar.id);
+      await this.quadroRepositorio.removerLugar(lugar.id);
+    });
+    this.quadroPropagacaoService.emitirRemovidos(removidos);
+    // A nota que saiu do quadro de origem passa a ser uma nota solta.
+    if (lugar.nota && lugar.nota.quadroOrigem === lugar.quadro) {
+      const nota = await this.quadroRepositorio.recuperarNota(lugar.nota.id);
+      if (nota) {
+        this.quadroPropagacaoService.emitirNota(nota, lugar.quadro);
+      }
+    }
+  }
+
+  // ── Fios ───────────────────────────────────────────────────────────────────
+
+  async criarFio(
+    dto: QuadroFioCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroFioCriadoDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    const origem = await this.recuperarPonta(dto.lugarOrigemId, contexto);
+    const destino = await this.recuperarPonta(dto.lugarDestinoId, contexto);
+    if (origem.id === destino.id) {
+      throw new BusinessException('Um fio liga dois itens diferentes');
+    }
+    if (origem.quadro !== destino.quadro) {
+      throw new BusinessException('Um fio liga itens do mesmo quadro');
+    }
+    this.exigirEscritaNoQuadro(contexto, origem.quadro);
+    const rotulo = this.validarRotulo(dto.rotulo);
+    await this.validarLimite('quadro_fio', contexto.campanhaId, origem.quadro);
+
+    const fioId = await this.quadroRepositorio.criarFio({
+      campanhaId: contexto.campanhaId,
+      quadro: origem.quadro,
+      lugarOrigemId: origem.id,
+      lugarDestinoId: destino.id,
+      rotulo,
+      duvida: dto.duvida === true,
+    });
+    const fio = await this.recuperarFioPersistido(fioId);
+    this.quadroPropagacaoService.emitirFio(fio);
+    return { fio: projetarFio(fio) };
+  }
+
+  async alterarFio(
+    dto: QuadroFioAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroFioAlteradoDto> {
+    await this.recuperarFioParaEdicao(dto.id, usuarioAtivo);
+    const rotulo = this.validarRotulo(dto.rotulo);
+    await this.quadroRepositorio.alterarFio({ id: dto.id, rotulo, duvida: dto.duvida === true });
+    const fio = await this.recuperarFioPersistido(dto.id);
+    this.quadroPropagacaoService.emitirFio(fio);
+    return { fio: projetarFio(fio) };
+  }
+
+  async excluirFio(dto: QuadroFioExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
+    const fio = await this.recuperarFioParaEdicao(dto.id, usuarioAtivo);
+    await this.quadroRepositorio.excluirFio(fio.id);
+    this.quadroPropagacaoService.emitirRemovidos({ lugares: [], fios: [fio] });
+  }
+
+  // ── Zonas ──────────────────────────────────────────────────────────────────
+
+  async criarZona(
+    dto: QuadroZonaCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroZonaCriadaDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
+    const quadro = contexto.quadroProprio;
+    if (!(Object.values(TipoQuadroZonaEnum) as string[]).includes(dto.tipo)) {
+      throw new BusinessException('Tipo de zona inválido');
+    }
+    const nome = this.validarTexto(dto.nome, QUADRO_ZONA_NOME_MAXIMO, 'nome da zona');
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    const largura = this.validarLarguraZona(dto.largura);
+    await this.validarLimite('quadro_zona', contexto.campanhaId, quadro);
+
+    const zonaId = await this.quadroRepositorio.criarZona({
+      campanhaId: contexto.campanhaId,
+      quadro,
+      tipo: dto.tipo,
+      nome,
+      ...posicao,
+      largura,
+    });
+    const zona = await this.recuperarZonaPersistida(zonaId);
+    this.quadroPropagacaoService.emitirZona(zona);
+    return { zona: this.projetarZona(zona) };
+  }
+
+  async alterarZona(
+    dto: QuadroZonaAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroZonaAlteradaDto> {
+    await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
+    const nome = this.validarTexto(dto.nome, QUADRO_ZONA_NOME_MAXIMO, 'nome da zona');
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    const largura = this.validarLarguraZona(dto.largura);
+    await this.quadroRepositorio.alterarZona({ id: dto.id, nome, ...posicao, largura });
+    const zona = await this.recuperarZonaPersistida(dto.id);
+    this.quadroPropagacaoService.emitirZona(zona);
+    return { zona: this.projetarZona(zona) };
+  }
+
+  async excluirZona(dto: QuadroZonaExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
+    const zona = await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
+    await this.quadroRepositorio.excluirZona(zona.id);
+    this.quadroPropagacaoService.emitirRemocao(zona.campanhaId, zona.quadro, {
+      zonaIds: [zona.id],
+    });
+  }
+
+  // ── Categorias ─────────────────────────────────────────────────────────────
+
+  async criarCategoria(
+    dto: QuadroCategoriaCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroCategoriaCriadaDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
+    const quadro = contexto.quadroProprio;
+    const nome = this.validarTexto(dto.nome, QUADRO_CATEGORIA_NOME_MAXIMO, 'nome da categoria');
+    this.validarCor(dto.cor);
+    await this.validarLimite('quadro_categoria', contexto.campanhaId, quadro);
+
+    const categoriaId = await this.quadroRepositorio.criarCategoria({
+      campanhaId: contexto.campanhaId,
+      quadro,
+      nome,
+      cor: dto.cor,
+    });
+    const categoria = await this.recuperarCategoriaPersistida(categoriaId);
+    this.quadroPropagacaoService.emitirCategoria(categoria);
+    return { categoria: this.projetarCategoria(categoria) };
+  }
+
+  async alterarCategoria(
+    dto: QuadroCategoriaAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroCategoriaAlteradaDto> {
+    await this.recuperarCategoriaParaEdicao(dto.id, usuarioAtivo);
+    const nome = this.validarTexto(dto.nome, QUADRO_CATEGORIA_NOME_MAXIMO, 'nome da categoria');
+    this.validarCor(dto.cor);
+    await this.quadroRepositorio.alterarCategoria({ id: dto.id, nome, cor: dto.cor });
+    const categoria = await this.recuperarCategoriaPersistida(dto.id);
+    this.quadroPropagacaoService.emitirCategoria(categoria);
+    return { categoria: this.projetarCategoria(categoria) };
+  }
+
+  /** Os lugares da categoria excluída ficam sem categoria. */
+  async excluirCategoria(
+    dto: QuadroCategoriaExcluirDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<void> {
+    const categoria = await this.recuperarCategoriaParaEdicao(dto.id, usuarioAtivo);
+    await this.transacaoService.executar(() =>
+      this.quadroRepositorio.excluirCategoria(categoria.id),
+    );
+    this.quadroPropagacaoService.emitirRemocao(categoria.campanhaId, categoria.quadro, {
+      categoriaIds: [categoria.id],
+    });
+  }
+
+  // ── Contexto e recuperação ─────────────────────────────────────────────────
+
+  private async resolverContexto(
+    campanhaId: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<ContextoQuadro> {
+    const membro = await this.campanhaRepositorio.recuperarMembro({
+      campanhaId,
+      usuarioId: usuarioAtivo.sub,
+    });
+    if (!membro) {
+      throw new UnauthorizedAccessException();
+    }
+    return {
+      campanhaId,
+      usuarioId: usuarioAtivo.sub,
+      papel: membro.papel,
+      quadroProprio:
+        membro.papel === TipoCampanhaMembroPapelEnum.MESTRE
+          ? TipoQuadroEnum.MESTRE
+          : TipoQuadroEnum.JOGADOR,
+      escreve: membro.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR,
+    };
+  }
+
+  private async montarQuadro(
+    contexto: ContextoQuadro,
+    quadro: TipoQuadroEnum,
+  ): Promise<QuadroDto> {
+    const consulta = { campanhaId: contexto.campanhaId, quadro };
+    const [lugares, fios, zonas, categorias, notasSoltas] = await Promise.all([
+      this.quadroRepositorio.listarLugares(consulta),
+      this.quadroRepositorio.listarFios(consulta),
+      this.quadroRepositorio.listarZonas(consulta),
+      this.quadroRepositorio.listarCategorias(consulta),
+      this.quadroRepositorio.listarNotasSoltas(consulta),
+    ]);
+    const lugaresVisiveis = lugares.filter((lugar) => podeVerLugar(contexto, lugar));
+    const idsVisiveis = new Set(lugaresVisiveis.map((lugar) => lugar.id));
+
+    const mestreLendoJogadores =
+      contexto.papel === TipoCampanhaMembroPapelEnum.MESTRE && quadro === TipoQuadroEnum.JOGADOR;
+    const lugaresDoMestre = mestreLendoJogadores
+      ? await this.quadroRepositorio.listarLugares({
+          campanhaId: contexto.campanhaId,
+          quadro: TipoQuadroEnum.MESTRE,
+        })
+      : [];
+
+    return {
+      campanhaId: contexto.campanhaId,
+      tipo: quadro,
+      editavel: contexto.escreve && quadro === contexto.quadroProprio,
+      lugares: lugaresVisiveis.map(projetarLugar),
+      fios: fios
+        .filter((fio) => idsVisiveis.has(fio.lugarOrigemId) && idsVisiveis.has(fio.lugarDestinoId))
+        .map(projetarFio),
+      zonas: zonas.map((zona) => this.projetarZona(zona)),
+      categorias: categorias.map((categoria) => this.projetarCategoria(categoria)),
+      notasSoltas: notasSoltas.filter((nota) => podeVerNota(contexto, nota)).map(projetarNota),
+      itensNoQuadroMestre: lugaresDoMestre.map((lugar) => ({
+        tipoItem: lugar.tipoItem,
+        itemId: lugar.itemId,
+      })),
+    };
+  }
+
+  /** O lugar, se quem pede o pode ver; senão a mesma 404 de um id inexistente. */
+  private async recuperarLugarVisivel(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<{ lugar: QuadroLugarInternoRecuperadoDto; contexto: ContextoQuadro }> {
+    const lugar = await this.quadroRepositorio.recuperarLugar(id);
+    if (!lugar) {
+      throw new ResourceNotFoundException('Item do quadro');
+    }
+    const contexto = await this.resolverContexto(lugar.campanhaId, usuarioAtivo);
+    if (!podeVerLugar(contexto, lugar)) {
+      throw new ResourceNotFoundException('Item do quadro');
+    }
+    return { lugar, contexto };
+  }
+
+  private async recuperarLugarParaEdicao(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<{ lugar: QuadroLugarInternoRecuperadoDto; contexto: ContextoQuadro }> {
+    const encontrado = await this.recuperarLugarVisivel(id, usuarioAtivo);
+    this.exigirEscritaNoQuadro(encontrado.contexto, encontrado.lugar.quadro);
+    return encontrado;
+  }
+
+  private async recuperarPonta(
+    lugarId: number,
+    contexto: ContextoQuadro,
+  ): Promise<QuadroLugarInternoRecuperadoDto> {
+    const lugar = await this.quadroRepositorio.recuperarLugar(lugarId);
+    if (!lugar || lugar.campanhaId !== contexto.campanhaId || !podeVerLugar(contexto, lugar)) {
+      throw new ResourceNotFoundException('Item do quadro');
+    }
+    return lugar;
+  }
+
+  private async recuperarFioParaEdicao(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroFioInternoRecuperadoDto> {
+    const fio = await this.quadroRepositorio.recuperarFio(id);
+    if (!fio) {
+      throw new ResourceNotFoundException('Fio do quadro');
+    }
+    const contexto = await this.resolverContexto(fio.campanhaId, usuarioAtivo);
+    await this.recuperarPonta(fio.lugarOrigemId, contexto);
+    await this.recuperarPonta(fio.lugarDestinoId, contexto);
+    this.exigirEscritaNoQuadro(contexto, fio.quadro);
+    return fio;
+  }
+
+  /** Nota visível a quem pede e que ele pode alterar. */
+  private async recuperarNotaParaEdicao(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<{ nota: QuadroNotaInternoRecuperadaDto; contexto: ContextoQuadro }> {
+    const nota = await this.quadroRepositorio.recuperarNota(id);
+    if (!nota) {
+      throw new ResourceNotFoundException('Nota');
+    }
+    const contexto = await this.resolverContexto(nota.campanhaId, usuarioAtivo);
+    if (!podeVerNota(contexto, nota)) {
+      throw new ResourceNotFoundException('Nota');
+    }
+    // O cargo de origem decide: o mestre não altera nota dos jogadores, mesmo levada ao quadro dele.
+    this.exigirEscritaNoQuadro(contexto, nota.quadroOrigem);
+    return { nota, contexto };
+  }
+
+  private async recuperarZonaParaEdicao(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroZonaInternoRecuperadaDto> {
+    const zona = await this.quadroRepositorio.recuperarZona(id);
+    if (!zona) {
+      throw new ResourceNotFoundException('Zona');
+    }
+    await this.validarRecursoDoQuadro(zona, usuarioAtivo, 'Zona');
+    return zona;
+  }
+
+  private async recuperarCategoriaParaEdicao(
+    id: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroCategoriaInternoRecuperadaDto> {
+    const categoria = await this.quadroRepositorio.recuperarCategoria(id);
+    if (!categoria) {
+      throw new ResourceNotFoundException('Categoria');
+    }
+    await this.validarRecursoDoQuadro(categoria, usuarioAtivo, 'Categoria');
+    return categoria;
+  }
+
+  private async validarRecursoDoQuadro(
+    recurso: { readonly campanhaId: number; readonly quadro: TipoQuadroEnum },
+    usuarioAtivo: JwtPayload,
+    nome: string,
+  ): Promise<void> {
+    const contexto = await this.resolverContexto(recurso.campanhaId, usuarioAtivo);
+    if (
+      recurso.quadro === TipoQuadroEnum.MESTRE &&
+      contexto.papel !== TipoCampanhaMembroPapelEnum.MESTRE
+    ) {
+      throw new ResourceNotFoundException(nome);
+    }
+    this.exigirEscritaNoQuadro(contexto, recurso.quadro);
+  }
+
+  private async recuperarLugarPersistido(id: number): Promise<QuadroLugarInternoRecuperadoDto> {
+    return (await this.quadroRepositorio.recuperarLugar(id)) as QuadroLugarInternoRecuperadoDto;
+  }
+
+  /**
+   * O lugar como resposta: entre a checagem e a releitura o item pode ter virado "Só eu vejo" ou o
+   * documento ter sido ocultado, e a resposta não pode levar o que o usuário deixou de ver.
+   */
+  private responderLugar(
+    contexto: ContextoQuadro,
+    lugar: QuadroLugarInternoRecuperadoDto,
+  ): QuadroLugarDto {
+    if (!podeVerLugar(contexto, lugar)) {
+      throw new ResourceNotFoundException('Item do quadro');
+    }
+    return projetarLugar(lugar);
+  }
+
+  private async recuperarFioPersistido(id: number): Promise<QuadroFioInternoRecuperadoDto> {
+    return (await this.quadroRepositorio.recuperarFio(id)) as QuadroFioInternoRecuperadoDto;
+  }
+
+  private async recuperarZonaPersistida(id: number): Promise<QuadroZonaInternoRecuperadaDto> {
+    return (await this.quadroRepositorio.recuperarZona(id)) as QuadroZonaInternoRecuperadaDto;
+  }
+
+  private async recuperarCategoriaPersistida(
+    id: number,
+  ): Promise<QuadroCategoriaInternoRecuperadaDto> {
+    return (await this.quadroRepositorio.recuperarCategoria(
+      id,
+    )) as QuadroCategoriaInternoRecuperadaDto;
+  }
+
+  /**
+   * Depois de alterar uma nota: quem deixou de vê-la recebe só os ids; quem passou a ver recebe os
+   * lugares e os fios; e o conteúdo vai a cada quadro em que ela aparece.
+   */
+  private async propagarNota(
+    anterior: QuadroNotaInternoRecuperadaDto,
+    atual: QuadroNotaInternoRecuperadaDto,
+  ): Promise<void> {
+    const lugares = await this.quadroRepositorio.listarLugaresDoItem({
+      tipoItem: TipoQuadroItemEnum.NOTA,
+      itemId: atual.id,
+    });
+    const dosJogadores = lugares.filter((lugar) => lugar.quadro === TipoQuadroEnum.JOGADOR);
+
+    if (!anterior.privado && atual.privado) {
+      await this.avisarNotaPrivada(atual, dosJogadores);
+    }
+    if (anterior.privado && !atual.privado) {
+      for (const lugar of dosJogadores) {
+        this.quadroPropagacaoService.emitirLugar(lugar);
+        await this.quadroPropagacaoService.emitirFiosDoLugar(lugar.id);
+      }
+    }
+
+    const quadros = new Set([atual.quadroOrigem, ...lugares.map((lugar) => lugar.quadro)]);
+    for (const quadro of quadros) {
+      this.quadroPropagacaoService.emitirNota(atual, quadro);
+    }
+  }
+
+  /**
+   * A nota acabou de virar "Só eu vejo": os demais perdem o lugar. Cada fio vai só a quem o via — o
+   * que já tocava o item privado de outro jogador era só dele (e do mestre, que continua vendo).
+   */
+  private async avisarNotaPrivada(
+    nota: QuadroNotaInternoRecuperadaDto,
+    lugares: readonly QuadroLugarInternoRecuperadoDto[],
+  ): Promise<void> {
+    const autorId = nota.usuarioAutorId;
+    const { fios } = await this.quadroPropagacaoService.recolher(lugares);
+    const visiveis = fios.filter((fio) => !fio.origemOculta && !fio.destinoOculta);
+    const outroAutor = (fio: QuadroFioInternoRecuperadoDto): number | null =>
+      [fio.origemPrivadoAutorId, fio.destinoPrivadoAutorId].find(
+        (autor) => autor !== null && autor !== autorId,
+      ) ?? null;
+
+    this.quadroPropagacaoService.emitirRemocao(
+      nota.campanhaId,
+      TipoQuadroEnum.JOGADOR,
+      {
+        lugarIds: lugares.map((lugar) => lugar.id),
+        fioIds: visiveis.filter((fio) => outroAutor(fio) === null).map((fio) => fio.id),
+        notaIds: [nota.id],
+      },
+      { alvo: 'JOGADORES_EXCETO_AUTOR', usuarioAutorId: autorId },
+    );
+    for (const fio of visiveis) {
+      const usuarioId = outroAutor(fio);
+      if (usuarioId === null) continue;
+      this.quadroPropagacaoService.emitirRemocao(
+        nota.campanhaId,
+        TipoQuadroEnum.JOGADOR,
+        { fioIds: [fio.id] },
+        { alvo: 'USUARIO', usuarioId },
+      );
+    }
+  }
+
+  // ── Permissão e validação ──────────────────────────────────────────────────
+
+  private exigirEscrita(contexto: ContextoQuadro): void {
+    if (!contexto.escreve) {
+      throw new UnauthorizedAccessException();
+    }
+  }
+
+  private exigirEscritaNoQuadro(contexto: ContextoQuadro, quadro: TipoQuadroEnum): void {
+    if (!contexto.escreve || contexto.quadroProprio !== quadro) {
+      throw new UnauthorizedAccessException();
+    }
+  }
+
+  /**
+   * O item existe, é desta campanha e quem pede pode prendê-lo no quadro dele. Devolve a largura do
+   * papel. Documento e página são validados pelas services donas.
+   */
+  private async validarItem(
+    dto: QuadroLugarCriarDto,
+    contexto: ContextoQuadro,
+    usuarioAtivo: JwtPayload,
+  ): Promise<number> {
+    const ehQuadroJogadores = contexto.quadroProprio === TipoQuadroEnum.JOGADOR;
+    this.validarId(dto.itemId);
+
+    if (dto.tipoItem === TipoQuadroItemEnum.NOTA) {
+      const nota = await this.quadroRepositorio.recuperarNota(dto.itemId);
+      if (
+        !nota ||
+        nota.campanhaId !== contexto.campanhaId ||
+        !podeVerNota(contexto, nota) ||
+        (ehQuadroJogadores && nota.quadroOrigem !== TipoQuadroEnum.JOGADOR)
+      ) {
+        throw new ResourceNotFoundException('Nota');
+      }
+      return QUADRO_LUGAR_LARGURAS.NOTA;
+    }
+
+    if (dto.tipoItem === TipoQuadroItemEnum.DOCUMENTO) {
+      const documento = await this.documentoService.recuperarDocumento(
+        { id: dto.itemId },
+        usuarioAtivo,
+      );
+      if (
+        documento.campanhaId !== contexto.campanhaId ||
+        (ehQuadroJogadores && !documento.revelado)
+      ) {
+        throw new ResourceNotFoundException('Documento');
+      }
+      return documento.tipo === TipoDocumentoEnum.IMAGEM
+        ? QUADRO_LUGAR_LARGURAS.FOTO
+        : QUADRO_LUGAR_LARGURAS.DOCUMENTO;
+    }
+
+    if (dto.tipoItem === TipoQuadroItemEnum.PAGINA) {
+      const pagina = await this.paginaCadernoService.recuperarPaginaDoQuadro(
+        { id: dto.itemId },
+        usuarioAtivo,
+      );
+      if (
+        pagina.campanhaId !== contexto.campanhaId ||
+        (ehQuadroJogadores &&
+          pagina.tipo === TipoPaginaCadernoEnum.PRIVADA &&
+          pagina.usuarioAutorId !== contexto.usuarioId)
+      ) {
+        throw new ResourceNotFoundException('Página do caderno');
+      }
+      return QUADRO_LUGAR_LARGURAS.PAGINA;
+    }
+
+    throw new BusinessException('Tipo de item inválido');
+  }
+
+  private async validarCategoriaDoQuadro(
+    categoriaId: number | null | undefined,
+    contexto: ContextoQuadro,
+    quadro: TipoQuadroEnum,
+  ): Promise<number | null> {
+    if (categoriaId === null || categoriaId === undefined) {
+      return null;
+    }
+    this.validarId(categoriaId);
+    const categoria = await this.quadroRepositorio.recuperarCategoria(categoriaId);
+    if (!categoria || categoria.campanhaId !== contexto.campanhaId || categoria.quadro !== quadro) {
+      throw new BusinessException('A categoria não é deste quadro');
+    }
+    return categoria.id;
+  }
+
+  private async validarLimite(
+    recurso: QuadroRecursoContado,
+    campanhaId: number,
+    quadro: TipoQuadroEnum,
+  ): Promise<void> {
+    const limites: Readonly<Record<QuadroRecursoContado, [number, string]>> = {
+      quadro_lugar: [QUADRO_LUGARES_MAXIMO, 'itens'],
+      quadro_fio: [QUADRO_FIOS_MAXIMO, 'fios'],
+      quadro_zona: [QUADRO_ZONAS_MAXIMO, 'zonas'],
+      quadro_categoria: [QUADRO_CATEGORIAS_MAXIMO, 'categorias'],
+    };
+    const [maximo, nome] = limites[recurso];
+    if ((await this.quadroRepositorio.contar(recurso, { campanhaId, quadro })) >= maximo) {
+      throw new BusinessException(`O quadro chegou ao limite de ${maximo} ${nome}`);
+    }
+  }
+
+  private validarId(id: unknown): void {
+    if (!Number.isInteger(id) || (id as number) < 1) {
+      throw new BusinessException('Identificador inválido');
+    }
+  }
+
+  private validarTexto(valor: unknown, maximo: number, campo: string): string {
+    const aparado = typeof valor === 'string' ? valor.trim() : '';
+    if (!aparado) {
+      throw new BusinessException(`Informe o ${campo}`);
+    }
+    if (aparado.length > maximo) {
+      throw new BusinessException(`O ${campo} tem no máximo ${maximo} caracteres`);
+    }
+    return aparado;
+  }
+
+  private validarConteudo(valor: unknown): string {
+    if (typeof valor !== 'string') {
+      throw new BusinessException('Texto da nota inválido');
+    }
+    if (valor.length > QUADRO_NOTA_CONTEUDO_MAXIMO) {
+      throw new BusinessException(
+        `O texto da nota tem no máximo ${
+          QUADRO_NOTA_CONTEUDO_MAXIMO.toLocaleString('pt-BR')
+        } caracteres`,
+      );
+    }
+    return valor;
+  }
+
+  private validarPrivado(valor: unknown, quadro: TipoQuadroEnum): boolean {
+    if (typeof valor !== 'boolean') {
+      throw new BusinessException('Informe se a nota é "Só eu vejo"');
+    }
+    if (valor && quadro === TipoQuadroEnum.MESTRE) {
+      throw new BusinessException('A nota do mestre já é só dele');
+    }
+    return valor;
+  }
+
+  private validarPosicao(
+    posicaoX: unknown,
+    posicaoY: unknown,
+  ): { posicaoX: number; posicaoY: number } {
+    const validar = (valor: unknown): number => {
+      if (typeof valor !== 'number' || !Number.isFinite(valor)) {
+        throw new BusinessException('Posição inválida');
+      }
+      if (Math.abs(valor) > QUADRO_POSICAO_LIMITE) {
+        throw new BusinessException('Posição fora do quadro');
+      }
+      return Math.round(valor);
+    };
+    return { posicaoX: validar(posicaoX), posicaoY: validar(posicaoY) };
+  }
+
+  private validarRotacao(valor: unknown): number {
+    if (valor === undefined || valor === null) {
+      return 0;
+    }
+    if (
+      typeof valor !== 'number' ||
+      !Number.isFinite(valor) ||
+      Math.abs(valor) > QUADRO_ROTACAO_MAXIMA
+    ) {
+      throw new BusinessException('Rotação inválida');
+    }
+    return valor;
+  }
+
+  /** Rótulo aparado; vazio vira `null`. */
+  private validarRotulo(valor: unknown): string | null {
+    if (valor === undefined || valor === null) {
+      return null;
+    }
+    if (typeof valor !== 'string') {
+      throw new BusinessException('Rótulo do fio inválido');
+    }
+    const aparado = valor.trim();
+    if (aparado.length > QUADRO_FIO_ROTULO_MAXIMO) {
+      throw new BusinessException(
+        `O rótulo do fio tem no máximo ${QUADRO_FIO_ROTULO_MAXIMO} caracteres`,
+      );
+    }
+    return aparado || null;
+  }
+
+  private validarLarguraZona(valor: unknown): number | null {
+    if (valor === undefined || valor === null) {
+      return null;
+    }
+    if (
+      !Number.isInteger(valor) ||
+      (valor as number) < QUADRO_ZONA_LARGURA_MINIMA ||
+      (valor as number) > QUADRO_ZONA_LARGURA_MAXIMA
+    ) {
+      throw new BusinessException('Largura da zona inválida');
+    }
+    return valor as number;
+  }
+
+  private validarCor(cor: unknown): void {
+    if (!(Object.values(TipoQuadroCategoriaCorEnum) as unknown[]).includes(cor)) {
+      throw new BusinessException('Cor de categoria inválida');
+    }
+  }
+
+  private projetarZona(zona: QuadroZonaInternoRecuperadaDto) {
+    return {
+      id: zona.id,
+      tipo: zona.tipo,
+      nome: zona.nome,
+      posicaoX: zona.posicaoX,
+      posicaoY: zona.posicaoY,
+      largura: zona.largura,
+    };
+  }
+
+  private projetarCategoria(categoria: QuadroCategoriaInternoRecuperadaDto) {
+    return {
+      id: categoria.id,
+      nome: categoria.nome,
+      cor: categoria.cor,
+      ordem: categoria.ordem,
+    };
+  }
+}

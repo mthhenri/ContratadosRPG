@@ -112,6 +112,7 @@ describe('PaginaCadernoService', () => {
       campanhaRepositorio as unknown as CampanhaRepository,
       campanhaServico as never,
       campanhaGateway as never,
+      { prepararRemocaoItem: vi.fn().mockResolvedValue(vi.fn()) } as never,
     );
   });
 

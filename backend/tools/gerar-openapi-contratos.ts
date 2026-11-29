@@ -40,6 +40,7 @@ const TAGS_POR_CONTROLLER: Readonly<Record<string, string>> = {
     EncontroController: "Encontros",
     CenaController: "Cenas",
     DocumentoController: "Documentos",
+    QuadroController: "Quadro",
     TranscricaoController: "Transcrições",
     GlossarioController: "Transcrições",
     IdentidadeController: "Transcrições",

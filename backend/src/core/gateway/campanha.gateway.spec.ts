@@ -994,4 +994,57 @@ describe('CampanhaGateway', () => {
       });
     });
   });
+
+  describe('quadro de investigação (quadro-01)', () => {
+    const evento = { campanhaId: 3 } as never;
+
+    function servidorDublado() {
+      const emit = vi.fn();
+      const except = vi.fn(() => ({ emit }));
+      const to = vi.fn(() => ({ emit, except }));
+      (gateway as unknown as { servidor: Server }).servidor = { to } as unknown as Server;
+      return { to, except, emit };
+    }
+
+    it.each([
+      ['JOGADOR', TipoCampanhaMembroPapelEnum.JOGADOR, true],
+      ['MESTRE', TipoCampanhaMembroPapelEnum.MESTRE, true],
+      ['ESPECTADOR', TipoCampanhaMembroPapelEnum.ESPECTADOR, false],
+    ])('%s entra na sala própria do usuário? %s', async (_nome, papel, entra) => {
+      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({ papel });
+      const { cliente, join } = criarSocket({ usuario });
+
+      await gateway.entrarSalaCampanha(cliente, { id: 3 });
+
+      expect(join.mock.calls.some(([sala]) => sala === 'campanha:3:usuario:42')).toBe(entra);
+    });
+
+    it('o quadro do mestre vai só para a sala do mestre', () => {
+      const { to } = servidorDublado();
+      gateway.emitirQuadro('quadro:lugar-alterado', evento, { alvo: 'MESTRE' });
+      expect(to.mock.calls).toEqual([['campanha:3:mestre']]);
+    });
+
+    it('o item privado vai só para o mestre e o autor', () => {
+      const { to } = servidorDublado();
+      gateway.emitirQuadro('quadro:item-alterado', evento, { alvo: 'PRIVADO', usuarioAutorId: 7 });
+      expect(to.mock.calls).toEqual([[['campanha:3:mestre', 'campanha:3:usuario:7']]]);
+    });
+
+    it('o compartilhado vai à mesa e ao espectador', () => {
+      const { to, except } = servidorDublado();
+      gateway.emitirQuadro('quadro:fio-alterado', evento, { alvo: 'JOGADORES' });
+      expect(to).toHaveBeenCalledWith(['campanha:3', 'campanha:3:espectador']);
+      expect(except).not.toHaveBeenCalled();
+    });
+
+    it('quem perde um item que virou privado não inclui o mestre nem o autor', () => {
+      const { except } = servidorDublado();
+      gateway.emitirQuadro('quadro:removido', evento, {
+        alvo: 'JOGADORES_EXCETO_AUTOR',
+        usuarioAutorId: 7,
+      });
+      expect(except).toHaveBeenCalledWith(['campanha:3:mestre', 'campanha:3:usuario:7']);
+    });
+  });
 });

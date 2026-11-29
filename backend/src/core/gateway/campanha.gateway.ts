@@ -58,6 +58,16 @@ import type {
   PaginaCadernoEsquadraoPresencaDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
+import type {
+  QuadroAudienciaInternoDto,
+  QuadroCategoriaEventoDto,
+  QuadroEventoNomeInternoDto,
+  QuadroFioEventoDto,
+  QuadroItemEventoDto,
+  QuadroLugarEventoDto,
+  QuadroRemocaoEventoDto,
+  QuadroZonaEventoDto,
+} from '@contratados-rpg/shared/dtos/quadro';
 import type { Server, Socket } from 'socket.io';
 import type { JwtPayload } from '../../modules/autenticacao/jwt-payload.interface';
 import { CampanhaService } from '../../modules/campanha/campanha.service';
@@ -216,6 +226,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     if (membroEncontrado.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
       await cliente.join(this.salaCampanhaMestre(dto.id));
     }
+    // Sala do usuário na campanha: é para onde vai o item "Só eu vejo" do quadro. O espectador não
+    // entra — ele não vê item privado, nem um que tenha escrito quando jogava.
+    if (membroEncontrado.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR) {
+      await cliente.join(this.salaCampanhaUsuario(dto.id, usuario.sub));
+    }
     return { sucesso: true };
   }
 
@@ -228,7 +243,9 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() cliente: Socket,
     @MessageBody() dto: CampanhaSalaSairDto,
   ): Promise<void> {
+    const usuario = this.obterUsuario(cliente);
     await Promise.all([
+      ...(usuario ? [cliente.leave(this.salaCampanhaUsuario(dto.id, usuario.sub))] : []),
       cliente.leave(this.salaCampanha(dto.id)),
       cliente.leave(this.salaCampanhaMestre(dto.id)),
       cliente.leave(this.salaCampanhaEspectador(dto.id)),
@@ -474,6 +491,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       this.salaCampanha(dto.campanhaId),
       this.salaCampanhaMestre(dto.campanhaId),
       this.salaCampanhaEspectador(dto.campanhaId),
+      this.salaCampanhaUsuario(dto.campanhaId, dto.usuarioId),
     ];
     const sockets = await this.servidor.in(salas).fetchSockets();
     for (const socket of sockets) {
@@ -487,6 +505,9 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
         );
         if (dto.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
           socket.join(this.salaCampanhaMestre(dto.campanhaId));
+        }
+        if (dto.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR) {
+          socket.join(this.salaCampanhaUsuario(dto.campanhaId, dto.usuarioId));
         }
       }
       const evento: CampanhaAcessoAlteradoDto = { campanhaId: dto.campanhaId };
@@ -774,6 +795,53 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   /**
+   * Emite um evento do quadro de investigação para a audiência que a `QuadroPropagacaoService`
+   * decidiu — o gateway só traduz a audiência em salas. O quadro do mestre vai só para
+   * `campanha:<id>:mestre`; o item "Só eu vejo", para o mestre e para a sala do autor.
+   */
+  emitirQuadro(
+    nome: QuadroEventoNomeInternoDto,
+    evento:
+      | QuadroLugarEventoDto
+      | QuadroItemEventoDto
+      | QuadroFioEventoDto
+      | QuadroZonaEventoDto
+      | QuadroCategoriaEventoDto
+      | QuadroRemocaoEventoDto,
+    audiencia: QuadroAudienciaInternoDto,
+  ): void {
+    const mestre = this.salaCampanhaMestre(evento.campanhaId);
+    const mesa = [
+      this.salaCampanha(evento.campanhaId),
+      this.salaCampanhaEspectador(evento.campanhaId),
+    ];
+    switch (audiencia.alvo) {
+      case 'MESTRE':
+        this.servidor.to(mestre).emit(nome, evento);
+        return;
+      case 'JOGADORES':
+        this.servidor.to(mesa).emit(nome, evento);
+        return;
+      case 'PRIVADO':
+        this.servidor
+          .to([mestre, this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
+          .emit(nome, evento);
+        return;
+      case 'JOGADORES_EXCETO_AUTOR':
+        this.servidor
+          .to(mesa)
+          .except([mestre, this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
+          .emit(nome, evento);
+        return;
+      case 'USUARIO':
+        this.servidor
+          .to(this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioId))
+          .emit(nome, evento);
+        return;
+    }
+  }
+
+  /**
    * Emite `encontro:iniciativa-pedido` na sala `campanha:<id>` (m7-04) — o mestre chamando os
    * jogadores a rolar a própria iniciativa. É só o **chamado**: a rolagem em si entra pelo fluxo
    * REST de rolagem, como qualquer outra (§9, broadcast-only).
@@ -831,6 +899,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   private salaCampanha(campanhaId: number): string {
     return `campanha:${campanhaId}`;
+  }
+
+  /** Conexões de um jogador ou do mestre nesta campanha (quadro-01). */
+  private salaCampanhaUsuario(campanhaId: number, usuarioId: number): string {
+    return `campanha:${campanhaId}:usuario:${usuarioId}`;
   }
 
   /**

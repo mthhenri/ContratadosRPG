@@ -116,6 +116,7 @@ consomem os dois o mesmo motor — nunca reimplemente uma fórmula de um lado s�
 | Quero mexer em | Fica em |
 |---|---|
 | Módulos de domínio | `backend/src/modules/` — `autenticacao/`, `campanha/`, `campanha-projecao/`, `ficha/`, `pagina-caderno/`, `rolagem/`, `usuario/` |
+| Quadro de investigação: regra de quem vê, eventos e ganchos da Biblioteca/Caderno | `backend/src/modules/quadro/` (`quadro-visibilidade.ts`, `quadro.service.ts`, `quadro-propagacao.service.ts`); contrato em `shared/src/dtos/quadro/`; limites e âncoras em `shared/src/validators/quadro.validators.ts`; migration `0042`; travas do banco em `quadro-postgres.spec.ts` (`TESTAR_POSTGRES_QUADRO=1`) |
 | Cadernos privados e busca textual da campanha | `backend/src/modules/pagina-caderno/` + `backend/src/database/migrations/0018 - Caderno de campanha e busca textual.sql` |
 | Predicados de papel de campanha (`ehMestre`/`ehJogador`/`ehEspectador`) e `validarMembro` (devolve o vínculo) | `CampanhaService` (m8-02) — `ficha`/`rolagem`/`pagina-caderno` reusam, nunca comparam `papel === TipoCampanhaMembroPapelEnum.X` por conta própria |
 | Painel do espectador e prévia de jogador (projeções de leitura só-GET) | `backend/src/modules/campanha-projecao/` (m8-02) — módulo próprio pra não criar ciclo entre `campanha`/`ficha`/`rolagem` (os dois últimos já importam `campanha`) |

@@ -65,6 +65,13 @@
     "secure": false,
     "changeOrigin": true
   },
+  // Quadro de investigação (quadro-01): `quadro-nota|lugar|fio|zona|categoria/:id`. As leituras e as
+  // criações ficam sob "/campanha". A tela do quadro é "/campanhas/:id/quadro", sem colisão.
+  "^/quadro-(?:nota|lugar|fio|zona|categoria)(?:$|[/?])": {
+    "target": "http://localhost:3100",
+    "secure": false,
+    "changeOrigin": true
+  },
   // Patchnotes públicos (pn-03): `GET /patchnote` e `GET /patchnote/:versao`. Regex com o mesmo
   // boundary de /ficha e /documento — a página é "/patchnotes" (plural), que um prefixo simples
   // "/patchnote" capturaria por engano e serviria JSON no lugar da tela.

@@ -1,6 +1,6 @@
 # quadro-01-contrato-e-backend.spec.md
 
-> Task 1/9 de [`quadro-investigacao-campanha.spec.md`](quadro-investigacao-campanha.spec.md).
+> Task 1/9 de [`quadro-investigacao-campanha.spec.md`](../backlog/quadro-investigacao-campanha.spec.md).
 > O modelo, as decisões e as regras de visão estão lá. Esta tarefa não tem tela.
 
 ## Objetivo
@@ -8,6 +8,17 @@
 Criar o schema, o contrato em `shared/`, as rotas REST, as regras de permissão e os eventos dos
 dois quadros: itens (nota, documento, foto e página), lugares, fios, zonas e categorias. As
 tarefas de tela consomem tudo isso sem decidir regra.
+
+## Decisões ao abrir (2026-11-29)
+
+- **Espectador lê as páginas compartilhadas** pelo quadro dos jogadores, só leitura (decisão do
+  autor). O `SYSTEM.SPEC.md` §14 muda nesta tarefa. As rotas do Caderno continuam negando o
+  espectador.
+- **Nota solta é recuperável** (decisão do autor). Tirar nunca apaga a nota, e o `QuadroDto` traz
+  `notasSoltas`: as notas do cargo de origem sem lugar ativo no quadro delas, com a mesma regra de
+  privacidade.
+- **Cargo de origem da nota** (técnica): `quadro_nota` grava o cargo em que a nota nasceu. É ele,
+  e não o papel atual do autor nem o lugar, que decide quem altera o conteúdo.
 
 ## Entregáveis
 

@@ -79,6 +79,8 @@ interface DocumentoRepositorioDublado {
 
 describe('DocumentoService', () => {
   let documentoRepositorio: DocumentoRepositorioDublado;
+  let removerDosQuadros: Mock;
+  let quadroPropagacao: { ocultarDocumento: Mock; revelarDocumento: Mock; prepararRemocaoItem: Mock };
   let campanhaRepositorio: { recuperarMembro: Mock<CampanhaRepository['recuperarMembro']> };
   let transacaoService: { executar: Mock<(operacao: () => Promise<unknown>) => Promise<unknown>> };
   let armazenamentoProvedor: {
@@ -178,6 +180,12 @@ describe('DocumentoService', () => {
       limparVinculoJogadores: vi.fn().mockResolvedValue(undefined),
       limparVinculosDocumento: vi.fn().mockResolvedValue(undefined),
     };
+    removerDosQuadros = vi.fn().mockResolvedValue(undefined);
+    quadroPropagacao = {
+      ocultarDocumento: vi.fn(),
+      revelarDocumento: vi.fn(),
+      prepararRemocaoItem: vi.fn().mockResolvedValue(removerDosQuadros),
+    };
     campanhaGateway = {
       emitirDocumentoAlterado: vi.fn(),
       emitirDocumentoLeitores: vi.fn(),
@@ -203,7 +211,37 @@ describe('DocumentoService', () => {
       documentoPastaService as unknown as DocumentoPastaService,
       armazenamentoProvedor,
       campanhaGateway as unknown as CampanhaGateway,
+      quadroPropagacao as never,
     );
+  });
+
+  describe('ganchos do quadro de investigação (quadro-01)', () => {
+    it('revelar e ocultar avisam o quadro depois de persistir', async () => {
+      documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento());
+      documentoRepositorio.alterarRevelado.mockResolvedValue(criarDocumento({ revelado: true }));
+      await service.revelarDocumento({ id: 70 }, usuario(MESTRE));
+      expect(quadroPropagacao.revelarDocumento).toHaveBeenCalledWith(70);
+
+      documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento({ revelado: true }));
+      documentoRepositorio.alterarRevelado.mockResolvedValue(criarDocumento());
+      await service.ocultarDocumento({ id: 70 }, usuario(MESTRE));
+      expect(quadroPropagacao.ocultarDocumento).toHaveBeenCalledWith(70);
+    });
+
+    it('excluir lê os lugares antes e só apaga do quadro depois de excluir o documento', async () => {
+      documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento());
+      await service.removerDocumento({ id: 70 }, usuario(MESTRE));
+
+      expect(quadroPropagacao.prepararRemocaoItem).toHaveBeenCalledWith({
+        tipoItem: 'DOCUMENTO',
+        itemId: 70,
+      });
+      const [ordemLeitura] = quadroPropagacao.prepararRemocaoItem.mock.invocationCallOrder;
+      const [ordemExclusao] = documentoRepositorio.removerDocumento.mock.invocationCallOrder;
+      const [ordemQuadro] = removerDosQuadros.mock.invocationCallOrder;
+      expect(ordemLeitura).toBeLessThan(ordemExclusao);
+      expect(ordemExclusao).toBeLessThan(ordemQuadro);
+    });
   });
 
   describe('matriz de permissões', () => {

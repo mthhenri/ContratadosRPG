@@ -62,6 +62,10 @@ seguintes.
     - "Prender no quadro" a partir da Biblioteca;
     - para o jogador, só aparecem documentos revelados;
     - prender um documento que já está no quadro leva até ele.
+
+    **Notas fora do quadro** (decisão do autor, 2026-11-29): tirar uma nota do quadro nunca a apaga.
+    O quadro de origem dela mostra a lista das notas que não estão presas nele, com "Prender de
+    novo". A lista segue a mesma regra de privacidade do quadro, e no só leitura não tem ação.
 11. **Tempo real:**
     - aplica os eventos da `quadro-01`;
     - refaz o `GET` ao reconectar;

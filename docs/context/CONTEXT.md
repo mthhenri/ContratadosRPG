@@ -24,9 +24,9 @@
 > Biblioteca abre no último documento lido quando lista e documento cabem lado a lado.
 > **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena e o mobile. O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
-> quadros por campanha. A [guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md) e as
-> tarefas `quadro-01` a `quadro-09` estão no backlog. A ordem é 01 (contrato e backend), depois 02
-> (mural), e então as demais.
+> quadros por campanha ([guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md)). A
+> [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) está pronta; a
+> próxima é a `quadro-02` (mural), e depois as demais.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)
@@ -3366,7 +3366,8 @@ reusando a permissão §14 das services. Eventos: `ficha:criada`, `ficha:alterad
 `encontro:alterado` (por usuário — ver "Encontro de Combate" abaixo), `cena:alterada` (`m7-22`:
 cena `PLANEJADA` só na sala `campanha:<id>:mestre`; aberta/encerrada na sala cheia + espectador) e
 `documento:alterado` (`m9-02`: o que nunca foi visível à mesa só na sala do mestre — ver "Biblioteca
-de documentos" abaixo). **Presença de leitura (`m9-09`):** o cliente envia `documento:leitura`
+de documentos" abaixo) e os `quadro:*` (`quadro-01`, com a sala por usuário
+`campanha:<id>:usuario:<usuarioId>` para o item privado — `SYSTEM.SPEC.md` §9). **Presença de leitura (`m9-09`):** o cliente envia `documento:leitura`
 (`{ campanhaId, documentoId | null }`) e o mestre recebe `documento:leitores` — ver "Biblioteca de
 documentos".
 Os eventos de inventário/estado sinalizam o frontend para reler a fonte de verdade por REST.
@@ -3384,6 +3385,17 @@ retransmitido — sem isso, qualquer edição de Vida/Energia/Condição feita *
 persistia corretamente mas nunca atualizava os cartões da Iniciativa em tempo real. `GatewayModule`
 importa `EncontroModule` (`forwardRef`, mesmo padrão de `FichaModule`/`CampanhaModule`); a direção
 inversa (`Ficha` → `Encontro`) continua proibida.
+
+### Quadro de investigação — `backend/quadro` (quadro-01, sem tela)
+
+Dois quadros por campanha, escolhidos pelo papel: o mestre cria no dele e **lê** o dos jogadores; os
+jogadores editam o deles juntos; o espectador só lê. **Item** (nota, documento ou página) existe uma
+vez; **lugar** é a presença dele num quadro; há ainda fios, zonas e categorias. REST em
+`GET campanha/:id/quadro` e `quadro-jogadores`, e `quadro-{nota,lugar,fio,zona,categoria}`. "Só eu
+vejo" é do autor e do mestre, em REST e em evento. Nota tirada do quadro vira **nota solta**,
+recuperável; documento ocultado some do quadro dos jogadores sem perder o lugar. O espectador lê as
+páginas compartilhadas do esquadrão por aqui. Edição de página feita pelo Caderno **ainda não** emite
+evento do quadro (chega na `quadro-03`).
 
 ### Biblioteca de documentos — `backend/documento` (M9)
 
