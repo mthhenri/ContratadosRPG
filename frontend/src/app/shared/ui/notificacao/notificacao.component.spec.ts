@@ -18,6 +18,47 @@ describe('Notificacoes', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.notificacoes')).toBeNull();
   });
 
+  it('a fila mora na camada de topo e é reerguida a cada aviso novo (P-139)', async () => {
+    const abertos = new WeakSet<Element>();
+    const mostrar = vi.fn(function (this: HTMLElement) {
+      abertos.add(this);
+    });
+    const esconder = vi.fn(function (this: HTMLElement) {
+      abertos.delete(this);
+    });
+    const prototipo = HTMLElement.prototype as unknown as Record<string, unknown>;
+    const originais = { showPopover: prototipo['showPopover'], hidePopover: prototipo['hidePopover'] };
+    prototipo['showPopover'] = mostrar;
+    prototipo['hidePopover'] = esconder;
+    const matchesOriginal = Element.prototype.matches;
+    Element.prototype.matches = function (this: Element, seletor: string) {
+      return seletor === ':popover-open' ? abertos.has(this) : matchesOriginal.call(this, seletor);
+    };
+    try {
+      const fixture = montar();
+      const servico = TestBed.inject(NotificacaoService);
+      servico.notificar({ severidade: 'sucesso', resumo: 'Um' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const fila = (fixture.nativeElement as HTMLElement).querySelector('.notificacoes')!;
+      expect(fila.getAttribute('popover')).toBe('manual');
+      expect(mostrar).toHaveBeenCalledTimes(1);
+      expect(esconder).not.toHaveBeenCalled();
+
+      servico.notificar({ severidade: 'aviso', resumo: 'Dois' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      // Fecha e reabre: volta ao topo da pilha, acima de um modal aberto depois do primeiro aviso.
+      expect(esconder).toHaveBeenCalledTimes(1);
+      expect(mostrar).toHaveBeenCalledTimes(2);
+    } finally {
+      prototipo['showPopover'] = originais.showPopover;
+      prototipo['hidePopover'] = originais.hidePopover;
+      Element.prototype.matches = matchesOriginal;
+    }
+  });
+
   it('renderiza resumo, detalhe e a classe de severidade de cada entrada', () => {
     const fixture = montar();
     const servico = TestBed.inject(NotificacaoService);

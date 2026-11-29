@@ -1,5 +1,36 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — Defeitos P-136, P-137 e P-139; o item "celular" da revisão já estava feito
+
+O autor pediu o ajuste do celular da revisão das telas do mestre e os defeitos abertos de tela.
+
+**Celular (rolagens no fim, barra só com ícones):** a verificação em 360px mostrou que já estava
+entregue: a `ui-45` pôs as rolagens no fim da campanha do mestre, e a `ui-46` deixou a barra de baixo
+com "Ir para" em ícones mais "Mais". A tela do espectador também já termina nas rolagens. Nada mudou.
+
+**P-136 (nota do montador):** digitar no visor agora apaga a nota "… começa do ponto de partida do
+modelo", que descrevia uma fórmula que já não estava lá. Teste novo no `montador-rolagem`.
+
+**P-137 (segmentado):** o item ativo saiu da regra de hover do `app-segmentado-item`, que tinha
+especificidade maior e trocava o `--accent-text` por `--text` sob o ponteiro. Os 22 consumidores
+recebem o mesmo efeito (nenhum sobrescreve a cor do item; os ajustes locais são só de altura).
+Medido ao vivo: o ativo continua branco no hover, o inativo continua clareando.
+
+**P-139 (avisos cobertos):** subir o `z-index` não resolveria, porque as janelas flutuantes começam em
+1200 e sobem a cada foco, e o modal nativo fica na camada de topo do navegador. A fila de avisos virou um
+`popover="manual"`, reaberto a cada aviso novo para ir ao topo da pilha. A centralização deixou de usar
+`transform` (que deslocaria o tooltip do "×"), e o tooltip passou a se anexar dentro de um `popover`
+como já fazia num `<dialog>` aberto — só o "×" do aviso tem tooltip dentro de um popover hoje.
+Verificado ao vivo: o aviso fica por cima da gaveta das Regras e da Biblioteca flutuante em 360px, e de um
+modal em 1920. Limite: com um modal aberto, o aviso aparece, mas o "×" não recebe clique até o modal
+fechar (o resto da página fica inerte); ele some sozinho no tempo dele.
+
+**P-132 (avatar)** ficou para uma tarefa própria, por decisão do autor: reaplicar a leitura autenticada
+envolve migrar avatares de produção e testar no R2.
+
+**Testes:** 3.837 verdes no frontend; lint sem erros. Capturas em `.artifacts/defeitos-p136-p137-p139/`
+e `.artifacts/celular-rolagens-fim/`.
+
 ## 2026-11-29 — Proxy de desenvolvimento não encaminhava `/documento-pasta`
 
 O autor arrastou a subpasta "Transmissões" para fora de "Pedreira de Santa Aurora" e recebeu

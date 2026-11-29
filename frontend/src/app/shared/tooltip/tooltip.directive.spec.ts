@@ -60,6 +60,17 @@ class Hospedeiro {
 })
 class HospedeiroComDialog {}
 
+/** Host dentro de um `popover` — a fila de avisos (P-139) também pinta na top layer. */
+@Component({
+  imports: [Tooltip],
+  template: `
+    <div popover="manual">
+      <button data-teste="dentro-do-popover" type="button" [appTooltip]="'Fechar'">×</button>
+    </div>
+  `,
+})
+class HospedeiroComPopover {}
+
 describe('Tooltip', () => {
   it('indica a dica somente quando solicitado e há descrição, retirando o indicativo ao esvaziar', () => {
     TestBed.configureTestingModule({ imports: [Hospedeiro] });
@@ -350,6 +361,25 @@ describe('Tooltip', () => {
       expect(balao()?.textContent).toContain('Soma sua Força');
       botao.dispatchEvent(new Event('focusout'));
       expect(balao()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('dentro de um popover, anexa o balão no próprio popover (P-139)', () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.configureTestingModule({ imports: [HospedeiroComPopover] });
+      const fixture = TestBed.createComponent(HospedeiroComPopover);
+      fixture.detectChanges();
+      const popover = fixture.nativeElement.querySelector('[popover]') as HTMLElement;
+      const botao = popover.querySelector<HTMLButtonElement>('[data-teste="dentro-do-popover"]')!;
+
+      botao.dispatchEvent(new Event('pointerenter'));
+      vi.advanceTimersByTime(300);
+
+      expect(popover.querySelector('[role="tooltip"]')?.textContent).toBe('Fechar');
+      expect(document.body.querySelector(':scope > [role="tooltip"]')).toBeNull();
     } finally {
       vi.useRealTimers();
     }

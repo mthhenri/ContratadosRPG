@@ -19,7 +19,9 @@
     white-space: nowrap;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
+    // O item ativo fica de fora (P-137): esta regra tem especificidade maior que a do ativo e trocava
+    // o `--accent-text` por `--text` sob o ponteiro (ou depois de um toque), escuro sobre o vermelho.
+    &:hover:not(:disabled):not(.segmentado__item--ativo) {
         color: var(--text);
     }
 

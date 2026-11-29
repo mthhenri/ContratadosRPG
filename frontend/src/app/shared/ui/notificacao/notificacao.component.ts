@@ -1,4 +1,13 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  effect,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
 
 import { Icone, IconeNome } from '../../icone/icone.component';
 import { Botao, BotaoVariante } from '../botao/botao.component';
@@ -47,6 +56,41 @@ const VARIANTE_POR_SEVERIDADE: Record<NotificacaoSeveridade, BotaoVariante> = {
 })
 export class Notificacoes {
   protected readonly servico = inject(NotificacaoService);
+  private readonly injector = inject(Injector);
+  private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
+  /** Maior `id` já mostrado — só um aviso novo reergue a fila. */
+  private ultimoMostrado = 0;
+
+  constructor() {
+    // P-139: a fila é um `popover="manual"` na camada de topo. Cada aviso novo a abre — ou a fecha
+    // e reabre, porque a camada de topo empilha pela ordem de abertura: assim ela fica acima até de
+    // um modal ou menu aberto depois do aviso anterior.
+    effect(() => {
+      const maiorId = Math.max(0, ...this.servico.fila().map((entrada) => entrada.id));
+      if (maiorId <= this.ultimoMostrado) {
+        return;
+      }
+      this.ultimoMostrado = maiorId;
+      untracked(() =>
+        afterNextRender(() => this.erguerFila(), { injector: this.injector }),
+      );
+    });
+  }
+
+  private erguerFila(): void {
+    const fila = this.fila()?.nativeElement;
+    if (!fila || typeof fila.showPopover !== 'function') {
+      return;
+    }
+    try {
+      if (fila.matches(':popover-open')) {
+        fila.hidePopover();
+      }
+      fila.showPopover();
+    } catch {
+      // Navegador sem popover: a fila segue no fluxo com o `z-index` de antes.
+    }
+  }
 
   protected icone(severidade: NotificacaoSeveridade): IconeNome {
     return ICONE_POR_SEVERIDADE[severidade];

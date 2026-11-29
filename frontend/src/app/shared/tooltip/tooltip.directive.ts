@@ -393,7 +393,8 @@ export class Tooltip {
     // ele continua `position: fixed` relativo à janela (mesma matemática de `posicionar()`: nada
     // no `.modal` cria containing block próprio) e escapa do `overflow-y: auto` do dialog do mesmo
     // jeito que escaparia do `<body>`, só que agora participa da MESMA promoção de top layer.
-    const pai = this.host.closest('dialog[open]') ?? this.documento.body;
+    // Um `popover` também pinta na top layer (a fila de avisos, P-139): mesma regra.
+    const pai = this.host.closest('dialog[open], [popover]') ?? this.documento.body;
     this.renderer.appendChild(pai, balao);
     this.balaoPai = pai;
     this.posicionar(balao);

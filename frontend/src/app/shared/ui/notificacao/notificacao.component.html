@@ -1,5 +1,5 @@
 @if (servico.fila().length > 0) {
-    <div class="notificacoes" role="status" aria-live="polite">
+    <div #fila class="notificacoes" popover="manual" role="status" aria-live="polite">
         @for (entrada of servico.fila(); track entrada.id) {
             <article
                 class="notificacoes__item"

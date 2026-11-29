@@ -33,12 +33,23 @@
     }
 }
 
+// P-139: a fila mora na camada de topo do navegador (`popover="manual"`, aberta pelo componente),
+// acima da gaveta das Regras, das janelas flutuantes (z-index a partir de 1200) e dos modais
+// nativos — nenhum `z-index` alcança essa camada. Centralizada por margem, sem `transform`: um
+// `transform` viraria a referência do `position: fixed` do tooltip do "×", deslocando o balão.
+// O `z-index` fica para o navegador sem popover (o mesmo valor de antes).
 .notificacoes {
     position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(20px + var(--piso-flutuante, 0px));
+    inset: auto 0 calc(20px + var(--piso-flutuante, 0px)) 0;
+    margin: 0 auto;
     z-index: 50;
+    // Zera o que o navegador põe num popover (borda, fundo, espaçamento, rolagem, cor).
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    height: auto;
     display: flex;
     flex-direction: column;
     gap: var(--space-12);

@@ -238,6 +238,8 @@ export class MontadorRolagem {
   /** Digitação no visor: é o texto da barra, então não vira passo de Desfazer (o campo de texto já tem o seu). */
   protected aoDigitarVisor(evento: Event): void {
     this.formula.set((evento.target as HTMLInputElement).value);
+    // P-136: a nota da troca de modelo descreve a fórmula de partida; digitada outra, ela some.
+    this.avisoTroca.set(null);
   }
 
   // === Último resultado: some ao fechar e volta a aparecer na próxima rolagem ===

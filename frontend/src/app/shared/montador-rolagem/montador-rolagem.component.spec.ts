@@ -124,6 +124,22 @@ describe('MontadorRolagem', () => {
       expect(raiz.querySelector('.montador-rolagem__nota')).toBeNull();
     });
 
+    it('digitar no visor apaga a nota da troca de modelo (P-136)', () => {
+      const { fixture, raiz, botaoPorTexto } = montar();
+      botaoPorTexto('Teste de atributo').click();
+      fixture.detectChanges();
+      botaoPorTexto('Dados livres').click();
+      fixture.detectChanges();
+      expect(raiz.querySelector('.montador-rolagem__nota')).not.toBeNull();
+
+      const visor = raiz.querySelector<HTMLInputElement>('.montador-rolagem__visor')!;
+      visor.value = '2d6 + 1';
+      visor.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(raiz.querySelector('.montador-rolagem__nota')).toBeNull();
+    });
+
     it('a janela é uma só: trocar de modelo não muda o tamanho nem desmaximiza', () => {
       const { fixture, raiz, botaoPorTexto } = montar();
       const montador = fixture.debugElement.query(By.directive(MontadorRolagem)).componentInstance as unknown as {
