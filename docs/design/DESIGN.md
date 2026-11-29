@@ -581,7 +581,8 @@ Direção "A · Roteiro no topo", escolhida pelo autor entre três mockups. Ela 
 - **Rolagens em foco:** a coluna de 420px da direita é só o painel Rolagens⇆Inventário, com o
   histórico em `[linha]` do `app-cartao-rolagem` (total · teste · quem · hora).
 - **Altura da página:** acima de `$bp-tablet` a página tem a altura da tela e não rola. A coluna das
-  fichas e o painel das rolagens rolam cada um por dentro. Ajuste do autor depois da primeira versão,
+  fichas e o painel das rolagens rolam cada um por dentro. A barra das abas (com "Atualizado…" e o
+  botão de criar) fica presa no topo da coluna das fichas enquanto ela rola. Ajuste do autor depois da primeira versão,
   que punha a mesa na lateral e empurrava as rolagens para baixo.
 - **Tablet e mobile:** fluxo normal, com as rolagens por último.
 

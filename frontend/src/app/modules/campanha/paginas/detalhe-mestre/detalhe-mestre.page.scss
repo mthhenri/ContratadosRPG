@@ -354,10 +354,31 @@
 
         // Cada bloco na própria altura: quem rola é a coluna, não a grade de fichas espremida
         // por cima de Documentos/Caderno (achado ao vivo em 1366×768).
-        > app-campanha-fichas-abas,
         > app-campanha-mesa-mestre {
             flex: none;
         }
+
+        // As abas se desfazem na coluna (`display: contents`) para a barra delas ficar presa no topo
+        // da coluna inteira — também quando o scroll já passou das fichas e está em Documentos ou no
+        // Caderno (pedido do autor). Com o host como caixa, o `sticky` só valeria até o fim da grade.
+        > app-campanha-fichas-abas {
+            display: contents;
+        }
+    }
+
+    // Barra das abas (Esquadrão · Criaturas · NPCs, "Atualizado…" e o botão de criar) presa no topo
+    // da coluna que rola; o fundo cobre o que passa por baixo.
+    .detalhe-mestre__esquadrao ::ng-deep .fichas-abas__barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        flex: none;
+        padding-bottom: var(--space-8);
+        background: var(--bg);
+    }
+
+    .detalhe-mestre__esquadrao ::ng-deep .fichas-abas__painel {
+        flex: none;
     }
 
     .detalhe-mestre__painel-lateral {

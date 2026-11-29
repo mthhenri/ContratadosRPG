@@ -42,6 +42,9 @@ escolheu **Documentos e Caderno abaixo das fichas**.
     apareceu ao vivo e foi corrigida com `flex: none` nos filhos da coluna;
   - no celular a ordem segue fichas → Documentos → Caderno → Rolagens.
 - **Cartões:** cabem 3 por linha em 1920, com Vida e Energia lado a lado.
+- **Barra das abas fixa (pedido seguinte do autor):** a barra (abas, "Atualizado…", botão de criar) fica
+  `sticky` no topo da coluna que rola. As abas viram `display: contents` dentro da coluna para a barra
+  valer também quando o scroll passou das fichas. Verificado em 1366×768 com a coluna rolada até o fim.
 
 ## Mapa de impacto
 
