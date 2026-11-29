@@ -11885,6 +11885,10 @@ export const schemasContratosPublicos = {
             "createdDate": {
                 "type": "string"
             },
+            "presoPorNome": {
+                "type": "string",
+                "description": "Quem prendeu o item neste quadro; `null` no lugar criado antes de isso ser registrado."
+            },
             "nota": {
                 "$ref": "#/components/schemas/QuadroNotaDto"
             },
@@ -11905,6 +11909,7 @@ export const schemasContratosPublicos = {
             "categoriaId",
             "dosJogadores",
             "createdDate",
+            "presoPorNome",
             "nota",
             "documento",
             "pagina"

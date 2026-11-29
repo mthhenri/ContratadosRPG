@@ -28,6 +28,7 @@ describe('QuadroRepository', () => {
       largura: 250,
       rotacao: 0,
       categoriaId: null,
+      usuarioAutorId: 3,
     });
 
     const [sql, parametros] = raw.mock.calls[0] as Chamada;
@@ -35,7 +36,8 @@ describe('QuadroRepository', () => {
     expect(sql).not.toContain('VALUES');
     expect(sql).not.toContain('DEFAULT');
     expect(sql).toContain('ON CONFLICT DO NOTHING');
-    expect(parametros).toMatchObject(referencias);
+    expect(sql).toContain('usuario_autor_id');
+    expect(parametros).toMatchObject({ ...referencias, usuarioAutorId: 3 });
   });
 
   it('o segundo lugar ativo do mesmo item no quadro devolve null (índice único)', async () => {
@@ -51,6 +53,7 @@ describe('QuadroRepository', () => {
         largura: 250,
         rotacao: 0,
         categoriaId: null,
+        usuarioAutorId: 3,
       }),
     ).resolves.toBeNull();
   });
@@ -65,6 +68,7 @@ describe('QuadroRepository', () => {
       expect(sql).toContain(`${tabela}.is_deleted = false`);
     }
     expect(sql).toContain('AS "privadoAutorId"');
+    expect(sql).toContain('AS "presoPorNome"');
     expect(sql).toContain('COALESCE(quadro_nota.id, documento.id, pagina_caderno.id) IS NOT NULL');
   });
 

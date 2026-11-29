@@ -43,9 +43,20 @@ export function tituloDoLugar(lugar: QuadroLugarDto): string {
   return titulo?.trim() ? titulo : 'Sem título';
 }
 
-/** Autor do item — documento e foto não o trazem no contrato da `quadro-01`. */
+/**
+ * Quem o papel e o inspetor nomeiam: na nota e na página, quem escreveu; no documento e na foto,
+ * quem prendeu neste quadro. O `??` do documento cobre o backend ainda sem o campo.
+ */
 export function autorDoLugar(lugar: QuadroLugarDto): string | null {
+  if (lugar.tipoItem === TipoQuadroItemEnum.DOCUMENTO) return lugar.presoPorNome ?? null;
   return lugar.nota?.autorNome ?? lugar.pagina?.autorNome ?? null;
+}
+
+/** A linha no pé do papel. */
+export function assinaturaDoLugar(lugar: QuadroLugarDto): string | null {
+  const autor = autorDoLugar(lugar);
+  if (!autor) return null;
+  return `${lugar.tipoItem === TipoQuadroItemEnum.DOCUMENTO ? 'preso por' : 'por'} ${autor}`;
 }
 
 export function ehPrivado(lugar: QuadroLugarDto): boolean {

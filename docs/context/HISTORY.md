@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — P-145: documento e foto no quadro dizem quem prendeu
+
+A migration `0043` põe `usuario_autor_id` em `quadro_lugar`, e o `QuadroLugarDto` ganhou
+`presoPorNome`. Documento e foto mostram "preso por X" no papel e `Documento · X` no inspetor; nota e
+página seguem com o autor do texto. Spec e relatório em
+[p-145-quem-prendeu-no-quadro](../specs/done/p-145-quem-prendeu-no-quadro/verificacao.md).
+
+**O autor é do lugar, não do item:** em "Levar para o meu quadro" o lugar novo é do mestre, e o dos
+jogadores continua com quem prendeu lá. **Os lugares anteriores ficam sem a linha:** não há registro,
+e a migration não preenche por dedução.
+
+**Testes:** shared 1.359, backend 1.436, frontend 3.915 (com o `P-144`); lint sem erros; trava do
+quadro no PostgreSQL real; roteiro ao vivo com REST, três sockets e quatro viewports, sem falha. A
+`0043` foi aplicada no banco de desenvolvimento. A verificação achou o `P-146`, anterior à mudança.
+
 ## 2026-11-29 — A cortiça do quadro segue o tema
 
 O autor pediu um fundo mais no tema que o marrom da cortiça, escolheu a **cortiça noturna** entre

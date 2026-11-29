@@ -45,6 +45,7 @@ export function lugarNota(
     categoriaId: null,
     dosJogadores: true,
     createdDate: DATA,
+    presoPorNome: 'Bruno',
     nota: nota(id + 1000, conteudo),
     documento: null,
     pagina: null,

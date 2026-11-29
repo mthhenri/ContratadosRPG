@@ -35,6 +35,7 @@ export interface QuadroLugarInternoRecuperadoDto {
   readonly categoriaId: number | null;
   readonly dosJogadores: boolean;
   readonly createdDate: string;
+  readonly presoPorNome: string | null;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;
@@ -66,6 +67,8 @@ export interface QuadroLugarInternoCriarDto {
   readonly largura: number;
   readonly rotacao: number;
   readonly categoriaId: number | null;
+  /** Quem está prendendo. */
+  readonly usuarioAutorId: number;
 }
 
 /** Nota como sai do banco, com a campanha. */

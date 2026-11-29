@@ -280,7 +280,8 @@ CREATE TABLE quadro_lugar (      -- a presença de um item num quadro
   quadro_categoria_id INTEGER,
   posicao_x INTEGER NOT NULL, posicao_y INTEGER NOT NULL,
   largura   INTEGER NOT NULL,           -- atribuída pelo servidor (QUADRO_LUGAR_LARGURAS)
-  rotacao   DOUBLE PRECISION NOT NULL   -- −3 a 3
+  rotacao   DOUBLE PRECISION NOT NULL,  -- −3 a 3
+  usuario_autor_id    INTEGER           -- quem prendeu (0043); NULL só no lugar anterior a ela
 );
 -- chk_quadro_lugar_uma_referencia; trg_quadro_lugar_validar_item (referência coerente com o tipo)
 -- uix_quadro_lugar_{nota,documento,pagina}_ativo: um lugar ativo por item e quadro

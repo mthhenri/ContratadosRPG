@@ -79,6 +79,7 @@ function lugar(
     documento: null,
     pagina: null,
     privadoAutorId: null,
+    presoPorNome: 'Autor',
     ...parcial,
   };
 }
@@ -415,7 +416,11 @@ describe('QuadroService', () => {
       );
       await prender(TipoQuadroItemEnum.DOCUMENTO, MESTRE);
       expect(repositorio.criarLugar).toHaveBeenCalledWith(
-        expect.objectContaining({ quadro: TipoQuadroEnum.MESTRE, largura: 250 }),
+        expect.objectContaining({
+          quadro: TipoQuadroEnum.MESTRE,
+          largura: 250,
+          usuarioAutorId: MESTRE,
+        }),
       );
     });
 
@@ -449,7 +454,51 @@ describe('QuadroService', () => {
       await expect(levar(AUTOR)).rejects.toThrow(UnauthorizedAccessException);
       await levar(MESTRE);
       expect(repositorio.criarLugar).toHaveBeenCalledWith(
-        expect.objectContaining({ quadro: TipoQuadroEnum.MESTRE, itemId: 101 }),
+        expect.objectContaining({
+          quadro: TipoQuadroEnum.MESTRE,
+          itemId: 101,
+          usuarioAutorId: MESTRE,
+        }),
+      );
+    });
+
+    it('o lugar novo guarda quem prendeu e o devolve na resposta e no evento', async () => {
+      documentoService.recuperarDocumento.mockResolvedValue({
+        id: 70,
+        campanhaId: CAMPANHA,
+        tipo: TipoDocumentoEnum.TEXTO,
+        revelado: true,
+      });
+
+      const resposta = await prender(TipoQuadroItemEnum.DOCUMENTO, OUTRO);
+
+      expect(repositorio.criarLugar).toHaveBeenCalledWith(
+        expect.objectContaining({ usuarioAutorId: OUTRO }),
+      );
+      expect(resposta.lugar.presoPorNome).toBe('Autor');
+      expect(gateway.emitirQuadro).toHaveBeenCalledWith(
+        'quadro:lugar-alterado',
+        expect.objectContaining({
+          lugar: expect.objectContaining({ presoPorNome: 'Autor' }) as unknown,
+        }),
+        expect.anything(),
+      );
+    });
+
+    it('a nota nova nasce com quem a criou como quem prendeu', async () => {
+      await service.criarNota(
+        {
+          campanhaId: CAMPANHA,
+          titulo: 'Porão',
+          conteudoMarkdown: '',
+          privado: false,
+          posicaoX: 0,
+          posicaoY: 0,
+        },
+        usuario(AUTOR),
+      );
+      expect(repositorio.criarLugar).toHaveBeenCalledWith(
+        expect.objectContaining({ usuarioAutorId: AUTOR }),
       );
     });
 

@@ -5,7 +5,7 @@ import type { QuadroCategoriaDto, QuadroLugarDto } from '@contratados-rpg/shared
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { renderizarMarkdownSeguro } from '../../../../shared/markdown/markdown-seguro';
-import { autorDoLugar, formaDoLugar, tituloDoLugar } from '../../quadro-apresentacao';
+import { assinaturaDoLugar, formaDoLugar, tituloDoLugar } from '../../quadro-apresentacao';
 
 /**
  * O que está escrito num papel preso (`quadro-02`): nota na cor da categoria, documento claro,
@@ -32,7 +32,7 @@ export class QuadroPapel {
 
   protected readonly forma = computed(() => formaDoLugar(this.lugar()));
   protected readonly titulo = computed(() => tituloDoLugar(this.lugar()));
-  protected readonly autor = computed(() => autorDoLugar(this.lugar()));
+  protected readonly assinatura = computed(() => assinaturaDoLugar(this.lugar()));
 
   /** Texto em Markdown simples; links viram texto — o papel inteiro é um alvo só. */
   protected readonly corpo = computed(() => {

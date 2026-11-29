@@ -85,6 +85,8 @@ export interface QuadroLugarDto {
   /** Item que nasceu entre os jogadores: no quadro do mestre, é só leitura. */
   readonly dosJogadores: boolean;
   readonly createdDate: string;
+  /** Quem prendeu o item neste quadro; `null` no lugar criado antes de isso ser registrado. */
+  readonly presoPorNome: string | null;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;

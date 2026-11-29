@@ -3403,8 +3403,10 @@ com "Quadro" no "Ir para". O
 mestre alterna entre o dele e o dos jogadores, em leitura, com "N novas" contadas no navegador. Há
 notas, documentos e fotos, fios pelo alfinete ou pelo modo "Ligar", zonas, categorias, sumário com as
 notas fora do quadro, "Levar para o meu quadro" e "Prender no quadro" a partir da Biblioteca.
-Documento e foto **não mostram autor**: o lugar não guarda quem prendeu. Papéis são DOM e os fios um
-SVG único (medição no [relatório](../specs/done/quadro-02-mural/verificacao.md)).
+Nota e página assinam quem escreveu ("por X"); documento e foto, quem prendeu **naquele quadro**
+("preso por X", `quadro_lugar.usuario_autor_id`) — lugar anterior à migration `0043` não assina.
+Papéis são DOM e os fios um SVG único (medição no
+[relatório](../specs/done/quadro-02-mural/verificacao.md)).
 
 ### Biblioteca de documentos — `backend/documento` (M9)
 

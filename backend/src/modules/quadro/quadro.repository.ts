@@ -86,6 +86,7 @@ export class QuadroRepository extends BaseRepository {
               quadro_lugar.rotacao,
               quadro_categoria.id AS "categoriaId",
               ${this.dataComoTexto('quadro_lugar.created_date')} AS "createdDate",
+              autor_lugar.nome AS "presoPorNome",
               CASE
                 WHEN quadro_nota.id IS NOT NULL THEN origem_nota.codigo = 'JOGADOR'
                 WHEN pagina_caderno.id IS NOT NULL THEN NOT EXISTS (
@@ -137,6 +138,8 @@ export class QuadroRepository extends BaseRepository {
        INNER JOIN tipo_quadro_item
          ON tipo_quadro_item.id = quadro_lugar.tipo_quadro_item_id
         AND tipo_quadro_item.is_deleted = false
+       LEFT JOIN usuario AS autor_lugar
+         ON autor_lugar.id = quadro_lugar.usuario_autor_id AND autor_lugar.is_deleted = false
        LEFT JOIN quadro_categoria
          ON quadro_categoria.id = quadro_lugar.quadro_categoria_id
         AND quadro_categoria.is_deleted = false
@@ -226,13 +229,13 @@ export class QuadroRepository extends BaseRepository {
       `INSERT INTO quadro_lugar
          (campanha_id, tipo_quadro_id, tipo_quadro_item_id, quadro_nota_id, documento_id,
           pagina_caderno_id, quadro_categoria_id, posicao_x, posicao_y, largura, rotacao,
-          created_date, updated_date, is_deleted)
+          usuario_autor_id, created_date, updated_date, is_deleted)
        SELECT :campanhaId,
               ${this.idTipo('tipo_quadro', 'quadro')},
               ${this.idTipo('tipo_quadro_item', 'tipoItem')},
               :notaId::integer, :documentoId::integer, :paginaId::integer, :categoriaId::integer,
               :posicaoX, :posicaoY, :largura, :rotacao,
-              NOW(), NOW(), false
+              :usuarioAutorId, NOW(), NOW(), false
        ON CONFLICT DO NOTHING
        RETURNING id`,
       {
@@ -247,6 +250,7 @@ export class QuadroRepository extends BaseRepository {
         posicaoY: dto.posicaoY,
         largura: dto.largura,
         rotacao: dto.rotacao,
+        usuarioAutorId: dto.usuarioAutorId,
       },
     );
     return lugar?.id ?? null;

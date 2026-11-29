@@ -171,6 +171,7 @@ export class QuadroService {
         largura: QUADRO_LUGAR_LARGURAS.NOTA,
         rotacao,
         categoriaId,
+        usuarioAutorId: contexto.usuarioId,
       });
     });
 
@@ -263,6 +264,7 @@ export class QuadroService {
       largura,
       rotacao,
       categoriaId,
+      usuarioAutorId: contexto.usuarioId,
     });
     if (lugarId === null) {
       // Outro pedido prendeu o mesmo item entre a consulta e a gravação.
@@ -310,6 +312,7 @@ export class QuadroService {
       largura: origem.largura,
       rotacao: origem.rotacao,
       categoriaId: null,
+      usuarioAutorId: contexto.usuarioId,
     });
     if (lugarId === null) {
       const lugarConcorrente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);

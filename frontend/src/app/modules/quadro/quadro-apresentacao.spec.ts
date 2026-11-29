@@ -8,6 +8,8 @@ import {
 import {
   type LeitorDoQuadro,
   agruparPorCategoria,
+  assinaturaDoLugar,
+  autorDoLugar,
   categoriasSugeridas,
   corLivre,
   formaDoLugar,
@@ -32,6 +34,21 @@ describe('quadro-apresentacao', () => {
     expect(formaDoLugar(lugarNota(1))).toBe('nota');
     expect(formaDoLugar(lugarDocumento(1, 5))).toBe('documento');
     expect(formaDoLugar(lugarDocumento(1, 5, TipoDocumentoEnum.IMAGEM))).toBe('foto');
+  });
+
+  it('na nota assina quem escreveu; no documento e na foto, quem prendeu', () => {
+    expect(assinaturaDoLugar(lugarNota(1))).toBe('por Ana');
+    expect(assinaturaDoLugar(lugarDocumento(1, 5))).toBe('preso por Bruno');
+    expect(assinaturaDoLugar(lugarDocumento(1, 5, TipoDocumentoEnum.IMAGEM))).toBe(
+      'preso por Bruno',
+    );
+    expect(autorDoLugar(lugarDocumento(1, 5))).toBe('Bruno');
+  });
+
+  it('documento sem registro de quem prendeu não assina', () => {
+    const antigo = { ...lugarDocumento(1, 5), presoPorNome: null };
+    expect(assinaturaDoLugar(antigo)).toBeNull();
+    expect(autorDoLugar(antigo)).toBeNull();
   });
 
   it('nota compartilhada: qualquer jogador altera; o mestre e o espectador não', () => {

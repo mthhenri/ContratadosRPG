@@ -6,7 +6,7 @@ import { contextoTransacao } from '../../database/transacao.service';
 import { QuadroRepository } from './quadro.repository';
 
 /**
- * Travas do schema do quadro (migration 0042) no PostgreSQL local, que o repositório dublado não
+ * Travas do schema do quadro (migrations 0042 e 0043) no PostgreSQL local, que o repositório dublado não
  * alcança. Exige um banco migrado com ao menos um membro de campanha; tudo é desfeito no fim.
  * Rodar com `TESTAR_POSTGRES_QUADRO=1`.
  */
@@ -23,10 +23,15 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
         conexao.transaction(async (transacao) => {
           await contextoTransacao.run(transacao, async () => {
             const membro = await transacao.raw<{
-              rows: { campanhaId: number; usuarioId: number }[];
+              rows: { campanhaId: number; usuarioId: number; usuarioNome: string }[];
             }>(
-              `SELECT campanha_id AS "campanhaId", usuario_id AS "usuarioId"
-               FROM campanha_membro WHERE is_deleted = false LIMIT 1`,
+              `SELECT campanha_membro.campanha_id AS "campanhaId",
+                      campanha_membro.usuario_id AS "usuarioId",
+                      usuario.nome AS "usuarioNome"
+               FROM campanha_membro
+               INNER JOIN usuario
+                 ON usuario.id = campanha_membro.usuario_id AND usuario.is_deleted = false
+               WHERE campanha_membro.is_deleted = false LIMIT 1`,
             );
             const { campanhaId, usuarioId } = membro.rows[0];
             const quadro = TipoQuadroEnum.JOGADOR;
@@ -48,6 +53,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
               largura: 250,
               rotacao: -1.5,
               categoriaId: null,
+              usuarioAutorId: usuarioId,
             };
 
             const lugarId = (await repositorio.criarLugar(novoLugar)) as number;
@@ -55,12 +61,21 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
 
             const lugar = await repositorio.recuperarLugar(lugarId);
             expect(lugar).toMatchObject({
+              presoPorNome: membro.rows[0].usuarioNome,
               privadoAutorId: usuarioId,
               dosJogadores: true,
               rotacao: -1.5,
               nota: { titulo: 'Trava', quadroOrigem: quadro },
               documento: null,
               pagina: null,
+            });
+
+            // Lugar anterior à 0043: sem registro de quem prendeu.
+            await transacao.raw('UPDATE quadro_lugar SET usuario_autor_id = NULL WHERE id = ?', [
+              lugarId,
+            ]);
+            await expect(repositorio.recuperarLugar(lugarId)).resolves.toMatchObject({
+              presoPorNome: null,
             });
 
             // Quem não é autor não grava numa nota privada.
