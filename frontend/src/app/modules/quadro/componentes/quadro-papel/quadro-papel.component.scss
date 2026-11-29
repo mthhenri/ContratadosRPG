@@ -49,6 +49,7 @@
             margin-right: auto;
             background: var(--quadro-texto);
             color: var(--quadro-papel-zona);
+            outline: 1px solid var(--quadro-privado-anel, transparent);
         }
 
         &--origem {

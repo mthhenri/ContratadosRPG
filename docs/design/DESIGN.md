@@ -1070,12 +1070,26 @@ Tela em `modules/quadro` (`/campanhas/:id/quadro` e `/campanhas/:id/espectador/q
 de forma e comportamento é
 [`prototipo-cena.html`](../specs/backlog/quadro-investigacao-campanha/prototipo-cena.html).
 
-**Exceção sancionada aos tokens: o objeto.** Cortiça, papel, pino e fio têm cor própria, que não
-muda com o tema, porque representam coisas físicas. Os valores moram num lugar só,
+**Exceção sancionada aos tokens: o objeto.** Cortiça, papel, pino e fio têm cor própria, fora dos
+tokens, porque representam coisas físicas. Papel, pino e zona são iguais nos dois temas; a cortiça e
+o que depende dela acompanham a base (abaixo). Os valores moram num lugar só,
 `modules/quadro/_objeto.scss` (mixins `cores` e `cortica`), como custom properties `--quadro-*`;
 nenhum componente repete o hex. Vale também para a paleta fixa das 8 categorias
 (`--quadro-papel-<COR>`, com o nome do `TipoQuadroCategoriaCorEnum`). **Tudo o que é interface** —
 barra, painéis, inspetor, legenda, avisos — usa os tokens do tema e os primitivos. Só IBM Plex.
+
+**A cortiça segue o tema** (decisão do autor, 2026-11-29). Os pares vêm por `light-dark()`, que lê o
+`color-scheme` do `TemaService`; a textura é a mesma em três camadas, sem grade.
+
+| | Claro | Escuro (cortiça noturna) |
+|---|---|---|
+| Cortiça | `#9a6c40`, a do protótipo | `#2f251c` (a mesma a 26% sobre o fundo) |
+| Fio | `#b3141c` | `#e23b3b` (3,5:1; o do protótipo ficaria em 2,2:1) |
+| Borda do mural | `--border` | `--border-strong` |
+| Item "Só eu vejo" | contorno escuro rente | anel claro separado por um vão |
+
+Nas cores, vale esta seção sobre o `prototipo-cena.html` e o `design.md`. As amostras de papel na
+interface levam um filete `--border-strong`, senão o creme some no tema claro.
 
 **Objeto, não controle.** Papéis, pino, etiqueta de zona e etiqueta de fio são elementos próprios do
 mural (como o `app-step-input` é exceção ao `app-botao-icone`): o gesto deles é posição e ligação,

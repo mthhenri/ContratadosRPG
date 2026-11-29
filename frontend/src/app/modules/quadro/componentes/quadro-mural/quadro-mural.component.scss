@@ -22,7 +22,8 @@ $alvo-fio-no-quadro: 48px;
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: 1px solid var(--border);
+    // Borda forte no escuro: a cortiça noturna fica perto do fundo da página.
+    border: 1px solid light-dark(var(--border), var(--border-strong));
     border-radius: var(--radius-card);
     touch-action: none;
     cursor: grab;
@@ -82,7 +83,9 @@ $alvo-fio-no-quadro: 48px;
 
         &--privado {
             box-shadow:
-                0 0 0 2px rgba(10, 12, 15, 0.65),
+                0 0 0 2px var(--quadro-privado-rente),
+                0 0 0 3px var(--quadro-privado-vao),
+                0 0 0 5px var(--quadro-privado-anel),
                 0 12px 20px -6px rgba(30, 14, 2, 0.55);
             background-image: repeating-linear-gradient(
                 135deg,

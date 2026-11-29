@@ -102,6 +102,10 @@ As de 2026-11-25 e 2026-11-28, consolidadas aqui:
     lista as notas que não estão presas nele, para prender de novo (`quadro-01` entrega a leitura,
     `quadro-02` a lista).
 
+15. **A cortiça segue o tema** (2026-11-29): no claro, a do protótipo; no escuro, a **cortiça
+    noturna**, com o fio um tom acima. Valores no `docs/design/DESIGN.md`; vale para a cena
+    (`quadro-07`).
+
 ## Regras de visão e escrita
 
 Valem para REST e WebSocket, arbitradas na service (`SYSTEM.SPEC.md` §14):

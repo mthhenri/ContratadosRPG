@@ -131,6 +131,17 @@ O sétimo achado (espectador sem entrada de navegação) é decisão do autor, a
   (16px no "Ver tudo" de 360).
 - Roteiros ao vivo repetidos com o código final: 52 e 37 conferências, sem falha.
 
+## Decisão do autor depois do commit: a cortiça segue o tema
+
+No claro, a cortiça do protótipo; no escuro, a noturna (`#2f251c`, fio `#e23b3b`). Tabela no
+`DESIGN.md`, "Quadro de investigação".
+
+- 16 conferências ao vivo (cor da cortiça e do fio, sem overflow) nos dois temas e nos quatro
+  viewports, sem erro de console. Capturas `28-*`, `29-*` (item privado) e `30-*` (painéis no claro).
+- Achado no tema claro, antes não olhado: amostras creme invisíveis na interface; ganharam filete.
+- As capturas `01-*` a `25-*` são anteriores e mostram outra cor de fundo no tema escuro ou a mesma
+  cortiça fixa. A medição de desempenho é anterior; só mudaram cores.
+
 ## Limites da verificação
 
 - Toque só por emulação do Chromium, sem aparelho.

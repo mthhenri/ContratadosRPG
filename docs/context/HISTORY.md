@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — A cortiça do quadro segue o tema
+
+O autor pediu um fundo mais no tema que o marrom da cortiça, escolheu a **cortiça noturna** entre
+três opções e, vendo o tema claro, decidiu: **claro com a cortiça original, escuro com a noturna**.
+Os pares vêm por `light-dark()`, como o empilhamento já fazia. No escuro, o fio sobe um tom (3,5:1) e
+o item "Só eu vejo" ganha um anel claro, porque o contorno escuro sumia. O tema claro, que o gate
+anterior não tinha olhado, mostrou as amostras creme sumindo na interface; ganharam um filete.
+Conferido nos dois temas e nos quatro viewports. Valores no `DESIGN.md`.
+
 ## 2026-11-29 — quadro-02: a tela do quadro de investigação
 
 A tela do quadro para mestre, jogador e espectador (`modules/quadro`), sobre o contrato da
