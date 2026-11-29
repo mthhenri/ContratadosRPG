@@ -13,6 +13,7 @@ import { RolagemService } from "../../rolagem.service";
 import { criarFichaNpcTeste } from "../../testing/ficha-npc.fixture";
 import { NpcVisualizar } from "./visualizar-npc.page";
 import type { FichaNpcRecuperadaDto } from "@contratados-rpg/shared/dtos/ficha";
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 describe("NpcVisualizar — acesso e recuperação", () => {
     async function montar(proprietario = true) {
@@ -29,6 +30,7 @@ describe("NpcVisualizar — acesso e recuperação", () => {
         const router = { navigate: vi.fn() };
         const confirmacao = { confirmar: vi.fn(() => Promise.resolve(false)) };
         TestBed.configureTestingModule({ imports: [NpcVisualizar], providers: [
+            { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
             { provide: FichaService, useValue: api },
             { provide: ActivatedRoute, useValue: {
                 snapshot: { paramMap: { get: () => String(ficha.id) } }, parent: null } },

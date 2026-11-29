@@ -4,34 +4,35 @@
      leitura; sem encontro, um estado vazio. -->
 <div class="iniciativa-jogador" [class.iniciativa-jogador--com-ficha]="comFichaEmCampo()">
     <app-coluna-acoes id="iniciativa-jogador" rotulo="Ações da iniciativa">
-        <div class="coluna-acoes__categoria">Ferramentas</div>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="alternarCalculadora()"
-        >
-            Calculadora
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca"
-            [pressionado]="bibliotecaAberta()"
-            (click)="alternarBiblioteca()"
-        >
-            Biblioteca
-        </button>
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                papel="JOGADOR"
+                atual="cena"
+                [campanhaId]="dados.campanhaId"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="alternarCalculadora()"
+            >
+                Calculadora
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="iniciativa-jogador__conteudo">

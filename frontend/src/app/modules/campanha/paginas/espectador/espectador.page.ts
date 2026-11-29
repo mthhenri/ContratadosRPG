@@ -25,6 +25,8 @@ import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../componentes/campanha-ir-para/campanha-ir-para.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { BibliotecaFlutuante } from '../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component';
@@ -65,6 +67,7 @@ const UM_DIA_MS = 24 * 60 * 60 * 1000;
     EstadoVazio,
     Esqueleto,
     BibliotecaFlutuante,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './espectador.page.html',
   styleUrl: './espectador.page.scss',

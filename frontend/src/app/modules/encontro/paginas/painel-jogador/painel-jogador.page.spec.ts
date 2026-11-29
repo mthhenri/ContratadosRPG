@@ -78,17 +78,17 @@ describe('PainelEncontroJogador', () => {
       expect(elemento.querySelector('app-resumo-combatente')).toBeNull();
     });
 
-    it('a coluna de ações só tem Ferramentas: Calculadora, Caderno e Biblioteca (m9-11)', () => {
+    it('a coluna de ações só tem Ir para (Campanha, Biblioteca) e Ferramentas (m9-11, ui-46)', () => {
       const elemento = montar().fixture.nativeElement as HTMLElement;
       const rotulos = Array.from(
-        elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item'),
+        elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)'),
       ).map((item) => texto(item));
       const categorias = Array.from(
         elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__categoria'),
       ).map((categoria) => texto(categoria));
 
-      expect(rotulos).toEqual(['Calculadora', 'Caderno', 'Biblioteca']);
-      expect(categorias).toEqual(['Ferramentas']);
+      expect(rotulos).toEqual(['Campanha', 'Biblioteca', 'Calculadora', 'Caderno']);
+      expect(categorias).toEqual(['Ir para', 'Ferramentas']);
     });
 
     it('com a ficha no palco, sobe as ferramentas para o cabeçalho (recorte mobile) e marca a casca', () => {
@@ -207,7 +207,7 @@ describe('PainelEncontroJogador', () => {
       expect(elemento.querySelector('.iniciativa-jogador__esqueleto-identidade')).not.toBeNull();
       expect(elemento.querySelector('.iniciativa-jogador__esqueleto-conteudo')).not.toBeNull();
       // A coluna de ações e o cabeçalho são os reais: não dependem do encontro.
-      expect(elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item')).toHaveLength(3);
+      expect(elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)')).toHaveLength(4);
       expect(elemento.querySelector('.iniciativa-jogador__vazio')).toBeNull();
       expect(elemento.querySelector('app-trilha-turnos')).toBeNull();
     });

@@ -544,6 +544,47 @@ nunca a seta `voltar`, que fica reservada ao Voltar do cabeçalho logo ao lado. 
 "Encerrar cena" usa `parar` (quadrado cheio, nunca a lixeira `excluir`) e "Trocar tipo" usa
 `trocar` (nunca o ícone do tipo atual, que já está no título).
 
+**Três andares (`ui-46`).** Toda coluna se organiza em `app-coluna-acoes-regiao`, sempre nesta
+ordem, seja qual for a ordem no template:
+
+1. **Ir para** (`tipo="ir-para"`): os lugares da campanha, iguais em toda tela para o mesmo papel.
+   - Componente único: `app-campanha-ir-para` (`modules/campanha/componentes/campanha-ir-para/`).
+   - Mestre: Campanha · cena ao vivo · Cenas · Biblioteca.
+   - Jogador: Campanha · cena ao vivo · Biblioteca.
+   - Espectador: Campanha · Cena atual · Biblioteca.
+   - O lugar atual leva `aria-current="page"`.
+   - A Biblioteca abre o painel flutuante onde a tela o tem e leva à página onde não tem.
+   - A cena ao vivo só aparece com cena aberta.
+   - Na prévia do mestre, o andar se chama "Prévia · <nome>" e começa por "Sair da prévia".
+2. **Nesta tela** (`tipo="nesta-tela"`): o que se faz aqui. O rótulo pode carregar o tipo
+   (Combate, Perseguição).
+   - Ação destrutiva (Excluir campanha, ficha ou NPC) vai por último, com `[perigo]="true"`: traço
+     acima, cor `--erro`.
+3. **Ferramentas** (`tipo="ferramentas"`): Calculadora e Caderno.
+   - Presas ao pé da coluna e grudadas (`sticky`) quando os itens não cabem.
+
+A coluna é `sticky` na altura da janela, abaixo da topbar: o "Ir para" e as Ferramentas ficam à
+mão enquanto a página rola, e a pilha do meio rola por dentro. Andar sem itens não aparece.
+
+No mobile, a barra de baixo mostra só "Ir para" e o botão **Mais** (`menu-acoes`). Ele abre uma
+folha acima da barra com "Nesta tela" e as Ferramentas, e a folha fecha:
+- ao escolher uma ação;
+- ao tocar fora;
+- com Esc (o foco volta ao "Mais").
+
+**Exceção do celular** (decisão do autor, `ui-46`): algumas telas mostram a ficha embutida, com a
+barra de abas dela (`.ficha-nav`) fixa no rodapé:
+- a campanha do jogador;
+- a ficha do agente;
+- a cena e a Iniciativa do jogador.
+
+Nessas telas, a coluna não vira barra, e as mesmas ações ficam num menu ⋯ do cabeçalho, porque
+duas barras não dividem a mesma faixa. Uma tela nova com a ficha embutida segue essa exceção.
+Qualquer outra usa a barra.
+
+`tipo` precisa ser literal no template: a projeção é por atributo. Um andar dentro de um `@if`
+precisa ser o único nó do bloco (aviso NG8011), senão cai no andar do meio.
+
 `app-coluna-acoes-item` aceita `[pressionado]` (`boolean | null`, `ui-37`) para item de
 **alternância** (Editar combatentes, Selecionar combatentes, Adicionar avulso): vira `aria-pressed`
 e ganha o mesmo destaque `--ativo` do item de rota, sem o `aria-current="page"` que só cabe a rota.

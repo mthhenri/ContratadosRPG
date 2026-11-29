@@ -26,6 +26,8 @@ import { Modal } from '../../../../shared/ui/modal/modal.component';
 import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { SessaoService } from '../../../../core/services/sessao.service';
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
 import { TopbarContextoService } from '../../../../core/services/topbar-contexto.service';
@@ -100,6 +102,7 @@ const ITENS_POR_PAGINA_HISTORICO = 20;
     Tooltip,
     Modal,
     Esqueleto,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   providers: [FichaEdicaoService, FichaRolagemRegistroService],
   templateUrl: './visualizar.page.html',

@@ -33,6 +33,7 @@ import { CampanhaService } from '../../../campanha/campanha.service';
 import { SessaoService } from '../../../../core/services/sessao.service';
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
 import { RolagemService } from '../../rolagem.service';
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Prova a página que junta rota/WS/acesso/exclusão em torno de `CriaturaVisualizacao` (m4-04b) —
@@ -118,7 +119,7 @@ describe('CriaturaVisualizar', () => {
 
     TestBed.configureTestingModule({
       imports: [CriaturaVisualizar],
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: FichaService, useValue: fichaService },
         { provide: CampanhaService, useValue: campanhaService },
@@ -215,20 +216,25 @@ describe('CriaturaVisualizar', () => {
 
   it('mostra Histórico/Anotações/Calculadora/Caderno na coluna de ações mesmo sem podeGerenciar, mas esconde a categoria Gestão (criatura-visualizacao-shell-ui34)', () => {
     const { raiz } = montar({ usuarioLogadoId: 11 });
-    const itens = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).map(
-      (el) => el.textContent?.trim(),
-    );
-    expect(itens).toEqual(['Histórico', 'Anotações', 'Calculadora', 'Caderno']);
+    const andar = (nome: string) =>
+      Array.from(raiz.querySelectorAll(`.coluna-acoes__regiao--${nome} [app-coluna-acoes-item]`)).map(
+        (el) => el.textContent?.trim(),
+      );
+    expect(andar('nesta-tela')).toEqual(['Histórico', 'Anotações']);
+    expect(andar('ferramentas')).toEqual(['Calculadora', 'Caderno']);
   });
 
   it('mostra Histórico/Anotações/Calculadora/Caderno e a categoria Gestão inteira na coluna de ações para o mestre', () => {
     const { raiz } = montar({ usuarioLogadoId: 7 });
-    const itens = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).map(
-      (el) => el.textContent?.trim(),
-    );
-    expect(itens).toEqual([
-      'Histórico', 'Anotações', 'Calculadora', 'Caderno', 'Tornar rolagens públicas', 'Acesso de visualização', 'Ocultar ficha', 'Excluir ficha',
+    const andar = (nome: string) =>
+      Array.from(raiz.querySelectorAll(`.coluna-acoes__regiao--${nome} [app-coluna-acoes-item]`)).map(
+        (el) => el.textContent?.trim(),
+      );
+    // ui-46: o que é da ficha fica em "Nesta tela", com Excluir por último; ferramentas embaixo.
+    expect(andar('nesta-tela')).toEqual([
+      'Histórico', 'Anotações', 'Tornar rolagens públicas', 'Acesso de visualização', 'Ocultar ficha', 'Excluir ficha',
     ]);
+    expect(andar('ferramentas')).toEqual(['Calculadora', 'Caderno']);
   });
 
   it('o botão Anotações da coluna de ações alterna anotacoesAbertas, repassado ao painel flutuante de CriaturaVisualizacao', () => {

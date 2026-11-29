@@ -386,37 +386,35 @@ describe('CampanhaDetalheMestre', () => {
     expect(raiz.querySelector('app-espectador-ficha-card')).toBeNull();
   });
 
-  it('renderiza a coluna de ações com Membros, Cenas, Biblioteca, Convites, Editar, Excluir, Calculadora, Caderno', () => {
-    const { raiz, fixture } = montar();
-    const rotulos = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).map((el) =>
-      el.textContent?.trim(),
-    );
-    expect(rotulos).toEqual(
-      expect.arrayContaining([
-        'Membros',
-        'Cenas',
-        'Biblioteca',
-        'Convites',
-        'Editar',
-        'Excluir',
-        'Calculadora',
-        'Caderno',
-      ]),
-    );
-    // O item "Cenas" (m7-23, antiga "Iniciativa") leva ao hub de cenas.
-    const cenas = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find(
-      (el) => el.textContent?.trim() === 'Cenas',
-    );
-    expect(cenas?.getAttribute('href')).toMatch(/^\/campanhas\/\d+\/cenas$/);
+  it('ui-46: a coluna tem três andares — Ir para, Nesta tela (Excluir por último, em perigo) e Ferramentas', () => {
+    const { raiz, fixture, dados } = montar();
+    const item = (rotulo: string) =>
+      Array.from(raiz.querySelectorAll<HTMLElement>('[app-coluna-acoes-item]')).find(
+        (el) => el.textContent?.trim() === rotulo,
+      )!;
+    const rotulosDe = (andar: string) =>
+      Array.from(raiz.querySelectorAll(`.coluna-acoes__regiao--${andar} [app-coluna-acoes-item]`)).map((el) =>
+        el.textContent?.trim(),
+      );
+    expect(rotulosDe('ir-para')).toEqual(['Campanha', 'Cenas', 'Biblioteca']);
+    expect(rotulosDe('nesta-tela')).toEqual(['Membros', 'Convites', 'Editar campanha', 'Excluir campanha']);
+    expect(rotulosDe('ferramentas')).toEqual(['Calculadora', 'Caderno']);
+    expect(item('Excluir campanha').classList).toContain('coluna-acoes__item--perigo');
+    expect(item('Campanha').getAttribute('aria-current')).toBe('page');
+    expect(item('Cenas').getAttribute('href')).toMatch(/^\/campanhas\/\d+\/cenas$/);
+
+    // Com cena aberta, entra o item da cena ao vivo, que leva direto à cena.
+    dados.cenaAtiva.set({ id: 91, nome: 'Pistas', tipo: CenaTipoEnum.INVESTIGACAO, status: CenaStatusEnum.ATIVA, temEncontro: false });
+    fixture.detectChanges();
+    expect(raiz.querySelector('.coluna-acoes__regiao--ir-para a[href$="/cenas/91"]')).not.toBeNull();
+
     // "Biblioteca" (m9-11) abre o painel flutuante em vez de navegar — a página fica no botão dele.
-    const biblioteca = Array.from(raiz.querySelectorAll<HTMLElement>('[app-coluna-acoes-item]')).find(
-      (el) => el.textContent?.trim() === 'Biblioteca',
-    );
-    expect(biblioteca?.getAttribute('href')).toBeNull();
+    const biblioteca = item('Biblioteca');
+    expect(biblioteca.getAttribute('href')).toBeNull();
     const painel = fixture.debugElement.query(By.directive(BibliotecaFlutuante))
       .componentInstance as BibliotecaFlutuante;
     const alternar = vi.spyOn(painel, 'alternar').mockImplementation(() => undefined);
-    biblioteca!.click();
+    biblioteca.click();
     expect(alternar).toHaveBeenCalledTimes(1);
   });
 
@@ -924,7 +922,7 @@ describe('CampanhaDetalheMestre', () => {
       const { raiz, fixture } = montar();
       expect(raiz.querySelector('app-modal[titulo="Editar campanha"]')).toBeNull();
 
-      (Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find((el) => el.textContent?.trim() === 'Editar') as HTMLButtonElement).click();
+      (Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find((el) => el.textContent?.trim() === 'Editar campanha') as HTMLButtonElement).click();
       fixture.detectChanges();
 
       expect(raiz.querySelector('app-modal[titulo="Editar campanha"]')?.textContent).toContain('Editar campanha');
@@ -933,7 +931,7 @@ describe('CampanhaDetalheMestre', () => {
 
     it('Salvar chama CampanhaService.alterarCampanha e fecha a dialog', () => {
       const { raiz, fixture, campanhaService } = montar();
-      (Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find((el) => el.textContent?.trim() === 'Editar') as HTMLButtonElement).click();
+      (Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find((el) => el.textContent?.trim() === 'Editar campanha') as HTMLButtonElement).click();
       fixture.detectChanges();
 
       const nome = raiz.querySelector('input[formControlName="nome"]') as HTMLInputElement;
@@ -1010,7 +1008,7 @@ describe('CampanhaDetalheMestre', () => {
 
     it('Membros, Convites e Editar ficam selecionados enquanto a dialog respectiva está aberta', () => {
       const { raiz, fixture } = montar();
-      for (const rotulo of ['Membros', 'Convites', 'Editar']) {
+      for (const rotulo of ['Membros', 'Convites', 'Editar campanha']) {
         expect(itemColuna(raiz, rotulo).getAttribute('aria-pressed'), rotulo).toBe('false');
       }
 
@@ -1026,12 +1024,12 @@ describe('CampanhaDetalheMestre', () => {
       expect(itemColuna(raiz, 'Membros').getAttribute('aria-pressed')).toBe('false');
       fixture.componentInstance['dialogConvitesAberta'].set(false);
 
-      itemColuna(raiz, 'Editar').click();
+      itemColuna(raiz, 'Editar campanha').click();
       fixture.detectChanges();
-      expect(itemColuna(raiz, 'Editar').getAttribute('aria-pressed')).toBe('true');
+      expect(itemColuna(raiz, 'Editar campanha').getAttribute('aria-pressed')).toBe('true');
       fixture.componentInstance['cancelarEdicao']();
       fixture.detectChanges();
-      expect(itemColuna(raiz, 'Editar').getAttribute('aria-pressed')).toBe('false');
+      expect(itemColuna(raiz, 'Editar campanha').getAttribute('aria-pressed')).toBe('false');
     });
 
     it('Excluir fica selecionado enquanto a confirmação de exclusão está aberta', async () => {
@@ -1041,15 +1039,15 @@ describe('CampanhaDetalheMestre', () => {
         () => new Promise<boolean>((resolve) => (resolver = resolve)),
       );
 
-      itemColuna(raiz, 'Excluir').click();
+      itemColuna(raiz, 'Excluir campanha').click();
       fixture.detectChanges();
-      expect(itemColuna(raiz, 'Excluir').getAttribute('aria-pressed')).toBe('true');
+      expect(itemColuna(raiz, 'Excluir campanha').getAttribute('aria-pressed')).toBe('true');
 
       resolver(false);
       await Promise.resolve();
       await Promise.resolve();
       fixture.detectChanges();
-      expect(itemColuna(raiz, 'Excluir').getAttribute('aria-pressed')).toBe('false');
+      expect(itemColuna(raiz, 'Excluir campanha').getAttribute('aria-pressed')).toBe('false');
     });
   });
 

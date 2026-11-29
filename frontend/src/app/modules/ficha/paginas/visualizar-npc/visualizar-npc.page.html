@@ -1,65 +1,75 @@
 <app-bandeja-dados />
 <section class="ficha-pagina" [class.ficha-pagina--lateral-aberta]="historicoAberto()">
     <app-coluna-acoes id="ficha-npc" rotulo="Ações da ficha de NPC">
-        @if (edicao.ficha()) {
-        <div class="coluna-acoes__categoria">Ficha</div>
-        @if (gerenciavel()) {
-        <button
-            app-coluna-acoes-item
-            type="button"
-            icone="d20"
-            appTooltip="Histórico"
-            [pressionado]="historicoAberto()"
-            (click)="historicoAberto.set(!historicoAberto())"
-        >
-            Histórico
-        </button>
+        @if (campanhaId(); as campanhaIdAtual) {
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                [papel]="gerenciavel() ? 'MESTRE' : 'JOGADOR'"
+                [campanhaId]="campanhaIdAtual"
+            />
+        </app-coluna-acoes-regiao>
         }
-        <button
-            app-coluna-acoes-item
-            type="button"
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="calculadoraAberta.set(!calculadoraAberta())"
-        >
-            Calculadora
-        </button>
-        @if (gerenciavel()) {
-        <button
-            app-coluna-acoes-item
-            type="button"
-            icone="anotacoes"
-            appTooltip="Anotações privadas"
-            [pressionado]="anotacoesAbertas()"
-            (click)="anotacoesAbertas.set(!anotacoesAbertas())"
-        >
-            Anotações
-        </button>
-        <div class="coluna-acoes__categoria">Gestão</div>
-        @if (campanhaId() !== null) {
-        <button
-            app-coluna-acoes-item
-            type="button"
-            icone="olho-membros"
-            appTooltip="Acesso de visualização"
-            [pressionado]="dialogAcesso()"
-            (click)="abrirAcesso()"
-        >
-            Acesso de visualização
-        </button>
-        }
-        <button
-            app-coluna-acoes-item
-            type="button"
-            icone="excluir"
-            appTooltip="Excluir NPC"
-            [disabled]="edicao.salvando()"
-            (click)="excluir()"
-        >
-            Excluir NPC
-        </button>
-        } }
+        <app-coluna-acoes-regiao tipo="nesta-tela">
+            @if (edicao.ficha() && gerenciavel()) {
+            <button
+                app-coluna-acoes-item
+                type="button"
+                icone="d20"
+                appTooltip="Histórico"
+                [pressionado]="historicoAberto()"
+                (click)="historicoAberto.set(!historicoAberto())"
+            >
+                Histórico
+            </button>
+            <button
+                app-coluna-acoes-item
+                type="button"
+                icone="anotacoes"
+                appTooltip="Anotações privadas"
+                [pressionado]="anotacoesAbertas()"
+                (click)="anotacoesAbertas.set(!anotacoesAbertas())"
+            >
+                Anotações
+            </button>
+            @if (campanhaId() !== null) {
+            <button
+                app-coluna-acoes-item
+                type="button"
+                icone="olho-membros"
+                appTooltip="Acesso de visualização"
+                [pressionado]="dialogAcesso()"
+                (click)="abrirAcesso()"
+            >
+                Acesso de visualização
+            </button>
+            }
+            <button
+                app-coluna-acoes-item
+                type="button"
+                icone="excluir"
+                [perigo]="true"
+                appTooltip="Excluir NPC"
+                [disabled]="edicao.salvando()"
+                (click)="excluir()"
+            >
+                Excluir NPC
+            </button>
+            }
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            @if (edicao.ficha()) {
+            <button
+                app-coluna-acoes-item
+                type="button"
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="calculadoraAberta.set(!calculadoraAberta())"
+            >
+                Calculadora
+            </button>
+            }
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
     <div class="ficha-pagina__conteudo">
         <header class="ficha-pagina__cabecalho">

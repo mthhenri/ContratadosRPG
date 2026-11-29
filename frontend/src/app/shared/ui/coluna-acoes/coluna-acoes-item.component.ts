@@ -41,9 +41,16 @@ export class ColunaAcoesItem {
   /** Badge numérico opcional (ex.: convites pendentes) — usado ou não pelo consumidor. */
   readonly contagem = input<number | null>(null);
 
-  protected readonly classes = computed(() =>
-    this.ativo() || this.pressionado() === true
-      ? 'coluna-acoes__item coluna-acoes__item--ativo'
-      : 'coluna-acoes__item',
-  );
+  /**
+   * Ação destrutiva (ui-46: Excluir campanha/ficha) — vai por último em "Nesta tela", depois de um
+   * traço, na cor de erro, longe da navegação.
+   */
+  readonly perigo = input(false);
+
+  protected readonly classes = computed(() => {
+    const classes = ['coluna-acoes__item'];
+    if (this.ativo() || this.pressionado() === true) classes.push('coluna-acoes__item--ativo');
+    if (this.perigo()) classes.push('coluna-acoes__item--perigo');
+    return classes.join(' ');
+  });
 }

@@ -22,6 +22,8 @@ import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.compon
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { SessaoService } from '../../../../core/services/sessao.service';
@@ -97,6 +99,7 @@ const ATRIBUTOS_NEUTROS: FichaAtributosDto = {
     BotaoIcone,
     Esqueleto,
     EstadoVazio,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './painel-jogador.page.html',
   styleUrl: './painel-jogador.page.scss',

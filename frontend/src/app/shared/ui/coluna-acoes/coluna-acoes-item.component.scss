@@ -47,10 +47,48 @@
     }
 }
 
+// ui-46: dentro da folha "Mais" do mobile, o item volta a ser linha com rótulo, como no desktop
+// expandido — a folha tem largura para isso.
+@include bp.mobile {
+    :host-context(.coluna-acoes__resto) {
+        flex: none;
+        justify-content: flex-start;
+        padding: 0 var(--space-12);
+    }
+}
+
 :host(.coluna-acoes__item--ativo) {
     color: var(--text);
     background: var(--accent-dim);
     box-shadow: inset 2px 0 0 var(--accent);
+}
+
+// ui-46: ação destrutiva, separada das outras por um traço acima e na cor de erro. O traço fica no
+// próprio item (e não num divisor solto) para nunca sobrar sem o item, nem na folha do mobile.
+:host(.coluna-acoes__item--perigo) {
+    margin-top: var(--space-8);
+    color: var(--erro);
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: var(--space-8);
+        right: var(--space-8);
+        top: calc(-1 * var(--space-8));
+        border-top: 1px solid var(--border);
+    }
+
+    &:hover:not(:disabled) {
+        color: var(--erro);
+    }
+}
+
+// Na barra do mobile não existe "Nesta tela"; na folha, o traço acompanha a largura da folha.
+@include bp.mobile {
+    :host(.coluna-acoes__item--perigo)::before {
+        left: 0;
+        right: 0;
+    }
 }
 
 // P-079: desabilitado com a mesma opacidade/cursor canônicos de `app-botao` (`botao.component.scss`),
@@ -99,6 +137,20 @@
         overflow: hidden;
         clip: rect(0 0 0 0);
         white-space: nowrap;
+    }
+
+    // ui-46: na folha "Mais" do mobile o rótulo aparece (a regra acima é para a barra).
+    @include bp.mobile {
+        // Três classes no contexto para empatar com a regra do retraído (`:not(...)`) e vencer
+        // por vir depois, quando a coluna estava retraída no desktop.
+        :host-context(.coluna-acoes .coluna-acoes__resto.coluna-acoes__resto--aberto) & {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: hidden;
+            clip: auto;
+            font-size: 13px;
+        }
     }
 }
 

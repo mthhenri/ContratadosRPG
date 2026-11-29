@@ -1,0 +1,98 @@
+@if (previa()) {
+    <a
+        app-coluna-acoes-item
+        icone="olho"
+        appTooltip="Sair da prévia"
+        [routerLink]="['/campanhas', campanhaId()]"
+    >
+        Sair da prévia
+    </a>
+}
+
+<a
+    app-coluna-acoes-item
+    icone="campanhas"
+    appTooltip="Campanha"
+    [ativo]="atual() === 'campanha'"
+    [routerLink]="rotaCampanha()"
+>
+    Campanha
+</a>
+
+@if (ehEspectador()) {
+    <!-- Sempre presente (como antes da ui-46): a tela do espectador explica quando não há combate. -->
+    <a
+        app-coluna-acoes-item
+        icone="combate"
+        appTooltip="Cena atual"
+        [ativo]="atual() === 'iniciativa'"
+        [routerLink]="['/campanhas', campanhaId(), 'espectador', 'iniciativa']"
+    >
+        Cena atual
+    </a>
+} @else if (rotaCena(); as rota) {
+    <a
+        app-coluna-acoes-item
+        [icone]="iconeCena()"
+        [appTooltip]="rotuloCena() + ' · ao vivo'"
+        [ativo]="atual() === 'cena'"
+        [routerLink]="rota"
+    >
+        {{ rotuloCena() }}
+    </a>
+}
+
+@if (ehMestre()) {
+    <a
+        app-coluna-acoes-item
+        icone="cenas"
+        appTooltip="Cenas"
+        [ativo]="atual() === 'cenas'"
+        [routerLink]="['/campanhas', campanhaId(), 'cenas']"
+    >
+        Cenas
+    </a>
+}
+
+@if (previa()) {
+    <!-- A rota da Biblioteca responderia com o recorte do mestre, não o do alvo da prévia. -->
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="biblioteca"
+        appTooltip="Biblioteca indisponível na prévia"
+        [disabled]="true"
+    >
+        Biblioteca
+    </button>
+} @else if (atual() === "biblioteca") {
+    <a
+        app-coluna-acoes-item
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [ativo]="true"
+        [routerLink]="rotaBiblioteca()"
+    >
+        Biblioteca
+    </a>
+} @else if (bibliotecaAberta() !== null) {
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [pressionado]="bibliotecaAberta()"
+        (click)="alternarBiblioteca.emit()"
+    >
+        Biblioteca
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [routerLink]="rotaBiblioteca()"
+    >
+        Biblioteca
+    </a>
+}

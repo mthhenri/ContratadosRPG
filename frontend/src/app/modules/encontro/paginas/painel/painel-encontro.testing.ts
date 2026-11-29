@@ -48,6 +48,7 @@ import { RolagemService } from '../../../ficha/rolagem.service';
 import { CenaService } from '../../../cena/cena.service';
 import { EncontroService } from '../../encontro.service';
 import { EncontroPainelDadosService } from './encontro-painel-dados.service';
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Apoio de teste da tela "Iniciativa" (`ui-39`): fixtures e providers compartilhados pelos specs da
@@ -464,7 +465,7 @@ export function configurarPainel(opcoes: OpcoesDoPainel = {}) {
   };
 
   TestBed.configureTestingModule({
-    providers: [
+    providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
       provideRouter([]),
       ...(semServicoDeDados ? [] : [EncontroPainelDadosService]),
       { provide: EncontroService, useValue: encontroService },

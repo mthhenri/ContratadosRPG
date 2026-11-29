@@ -25,25 +25,29 @@
 >
     <!-- ui-43: as Ferramentas da cena (a Biblioteca é a própria página, então fica de fora). -->
     <app-coluna-acoes bibliotecaColuna id="biblioteca-mestre" rotulo="Ações da biblioteca">
-        <div class="coluna-acoes__categoria">Ferramentas</div>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="alternarCalculadora()"
-        >
-            Calculadora
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para papel="MESTRE" atual="biblioteca" [campanhaId]="campanhaId" />
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="alternarCalculadora()"
+            >
+                Calculadora
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <button

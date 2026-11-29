@@ -22,6 +22,8 @@ import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
 import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
@@ -75,6 +77,7 @@ const ITENS_POR_PAGINA_HISTORICO = 20;
     Tooltip,
     Modal,
     ExportarFichaJson,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   providers: [FichaEdicaoCriaturaService, FichaRolagemRegistroService],
   templateUrl: './visualizar-criatura.page.html',

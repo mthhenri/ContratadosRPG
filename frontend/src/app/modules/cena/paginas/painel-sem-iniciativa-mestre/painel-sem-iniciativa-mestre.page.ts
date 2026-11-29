@@ -17,6 +17,8 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
@@ -76,6 +78,7 @@ import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/
     EspectadorFichaCard,
     FichaFlutuante,
     CenaTrocarTipoDialog,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './painel-sem-iniciativa-mestre.page.html',
   styleUrl: './painel-sem-iniciativa-mestre.page.scss',

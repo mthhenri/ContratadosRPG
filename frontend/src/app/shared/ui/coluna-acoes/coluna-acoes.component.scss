@@ -9,7 +9,13 @@
     padding: var(--space-8);
     background: var(--surface);
     border-right: 1px solid var(--border);
-    align-self: stretch;
+    // ui-46: presa na altura da janela (abaixo da topbar). Esticada até o fim de uma página longa,
+    // o andar "Ferramentas" — preso ao pé — sumia de vista (achado ao vivo na Iniciativa em
+    // 1366×768); fixa, "Ir para" e "Ferramentas" ficam sempre à mão enquanto a página rola.
+    position: sticky;
+    top: var(--altura-topbar);
+    align-self: flex-start;
+    height: calc(100dvh - var(--altura-topbar));
     transition: width 0.2s ease;
 
     @media (prefers-reduced-motion: reduce) {
@@ -27,12 +33,24 @@
     margin-bottom: var(--space-8);
 }
 
+// ui-46: ocupa a altura toda para o andar "Ferramentas" (margem automática) assentar no pé.
 .coluna-acoes__itens {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
     min-height: 0;
     overflow-y: auto;
+}
+
+// No desktop, o "resto" (Nesta tela + Ferramentas) não é caixa: os andares entram direto na pilha.
+.coluna-acoes__resto {
+    display: contents;
+}
+
+// O botão "Mais" só existe no mobile.
+.coluna-acoes__mais {
+    display: none;
 }
 
 // Cabeçalho de categoria entre grupos de itens — projetado pelo consumidor
@@ -72,6 +90,7 @@
         position: fixed;
         left: 0;
         right: 0;
+        top: auto;
         bottom: 0;
         z-index: 15;
         flex-direction: row;
@@ -142,5 +161,54 @@
     // nenhum item antes dele. Some no mobile — e os 9px que ele ocupava voltam pros itens.
     ::ng-deep .coluna-acoes__categoria:first-child {
         display: none;
+    }
+
+    // ui-46: "Mais" entra na barra, depois dos itens de "Ir para".
+    .coluna-acoes__mais {
+        display: flex;
+    }
+
+    // ui-46: "Nesta tela" e "Ferramentas" viram uma folha acima da barra, fechada até "Mais".
+    .coluna-acoes__resto {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        // Altura da barra: alvo de toque + 12px de padding + a área segura de baixo.
+        bottom: calc(#{bp.$alvo-toque} + 12px + env(safe-area-inset-bottom, 0px));
+        z-index: 16;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-height: 70dvh;
+        overflow-y: auto;
+        padding: var(--space-12) max(var(--space-16), env(safe-area-inset-right, 0px))
+            var(--space-12) max(var(--space-16), env(safe-area-inset-left, 0px));
+        background: var(--surface);
+        border-top: 1px solid var(--border-strong);
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
+        box-shadow: 0 -16px 40px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .coluna-acoes__resto--aberto {
+        display: flex;
+    }
+
+    // Dentro da folha, o rótulo do andar volta a ser título (e não o traço vertical da barra).
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__categoria,
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__categoria:first-child {
+        display: block;
+        width: auto;
+        margin: var(--space-8) 0 0;
+        padding-top: var(--space-8);
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        font-size: 10px;
+        color: var(--text-mute);
+    }
+
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__regiao:first-child > .coluna-acoes__categoria {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
     }
 }

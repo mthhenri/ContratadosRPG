@@ -70,120 +70,122 @@
      Sem encontro (ui-38) a casca fica e o palco vira um estado vazio com "Nova cena" (m7-23). -->
 <div class="iniciativa-mestre">
     <app-coluna-acoes id="iniciativa-mestre" rotulo="Ações da iniciativa">
-        @if (!dados.encontro()) {
-        <div class="coluna-acoes__categoria">Combate</div>
-        <button
-            app-coluna-acoes-item
-            icone="mais"
-            appTooltip="Criar uma cena nova nesta campanha"
-            [disabled]="dados.emOperacao()"
-            (click)="abrirNovaCena()"
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                papel="MESTRE"
+                [atual]="dados.mutavel() && !dados.cenaPlanejada() ? 'cena' : 'cenas'"
+                [campanhaId]="dados.campanhaId"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao
+            tipo="nesta-tela"
+            [rotulo]="dados.encontro() ? rotuloTipo() : null"
         >
-            Nova cena
-        </button>
-        } @else if (dados.mutavel()) {
-        <div class="coluna-acoes__categoria">{{ rotuloTipo() }}</div>
-        @if (dados.cenaPlanejada()) {
-        <!-- Cena planejada (m7-23): a montagem segue livre, mas a mesa só entra depois de aberta. -->
-        <button
-            app-coluna-acoes-item
-            icone="entrar"
-            appTooltip="Abrir a cena para a mesa — os jogadores passam a vê-la"
-            [disabled]="dados.emOperacao()"
-            (click)="abrirCena()"
-        >
-            Abrir cena
-        </button>
-        }
-        <button
-            app-coluna-acoes-item
-            icone="mais"
-            appTooltip="Escolher fichas da campanha para o combate"
-            [pressionado]="selecionandoCombatentes()"
-            [disabled]="dados.emOperacao()"
-            (click)="alternarSelecaoCombatentes()"
-        >
-            Selecionar combatentes
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="novo-agente"
-            appTooltip="Adicionar um inimigo improvisado, sem ficha"
-            [pressionado]="adicionandoAvulso()"
-            [disabled]="dados.emOperacao()"
-            (click)="alternarAdicaoAvulso()"
-        >
-            Adicionar avulso
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="editar"
-            appTooltip="Editar iniciativa e remover combatentes"
-            [pressionado]="modoEdicao()"
-            [disabled]="dados.emOperacao() || !dados.combatentes().length"
-            (click)="alternarEdicao()"
-        >
-            Editar combatentes
-        </button>
-        @if (dados.emCombate()) {
-        <button
-            app-coluna-acoes-item
-            icone="parar"
-            [appTooltip]="
+            @if (!dados.encontro()) {
+            <button
+                app-coluna-acoes-item
+                icone="mais"
+                appTooltip="Criar uma cena nova nesta campanha"
+                [disabled]="dados.emOperacao()"
+                (click)="abrirNovaCena()"
+            >
+                Nova cena
+            </button>
+            } @else if (dados.mutavel()) { @if (dados.cenaPlanejada()) {
+            <!-- Cena planejada (m7-23): a montagem segue livre, mas a mesa só entra depois de aberta. -->
+            <button
+                app-coluna-acoes-item
+                icone="entrar"
+                appTooltip="Abrir a cena para a mesa — os jogadores passam a vê-la"
+                [disabled]="dados.emOperacao()"
+                (click)="abrirCena()"
+            >
+                Abrir cena
+            </button>
+            }
+            <button
+                app-coluna-acoes-item
+                icone="mais"
+                appTooltip="Escolher fichas da campanha para o combate"
+                [pressionado]="selecionandoCombatentes()"
+                [disabled]="dados.emOperacao()"
+                (click)="alternarSelecaoCombatentes()"
+            >
+                Selecionar combatentes
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="novo-agente"
+                appTooltip="Adicionar um inimigo improvisado, sem ficha"
+                [pressionado]="adicionandoAvulso()"
+                [disabled]="dados.emOperacao()"
+                (click)="alternarAdicaoAvulso()"
+            >
+                Adicionar avulso
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="editar"
+                appTooltip="Editar iniciativa e remover combatentes"
+                [pressionado]="modoEdicao()"
+                [disabled]="dados.emOperacao() || !dados.combatentes().length"
+                (click)="alternarEdicao()"
+            >
+                Editar combatentes
+            </button>
+            @if (dados.emCombate()) {
+            <button
+                app-coluna-acoes-item
+                icone="parar"
+                [appTooltip]="
                 'Encerrar ' + artigoEncontro() + ' ' + substantivoEncontro() +
                 ' — depois disso fica só de leitura'
             "
-            [disabled]="dados.emOperacao()"
-            (click)="encerrarCombate()"
-        >
-            Encerrar {{ substantivoEncontro() }}
-        </button>
-        } } @if (dados.encontro() && dados.mutavel() && dados.cena(); as cena) {
-        <!-- Troca de tipo (cena-trocar-tipo): da cena, não do combate — categoria própria, como no
+                [disabled]="dados.emOperacao()"
+                (click)="encerrarCombate()"
+            >
+                Encerrar {{ substantivoEncontro() }}
+            </button>
+            } } @if (dados.encontro() && dados.mutavel() && dados.cena(); as cena) {
+            <!-- Troca de tipo (cena-trocar-tipo): da cena, não do combate — categoria própria, como no
              painel sem iniciativa. Só com a cena viva (encontro aberto). -->
-        <div class="coluna-acoes__categoria">Cena</div>
-        <button
-            app-coluna-acoes-item
-            icone="trocar"
-            [appTooltip]="
+            <button
+                app-coluna-acoes-item
+                icone="trocar"
+                [appTooltip]="
                 'Trocar o tipo desta cena — ' + artigoEncontro() + ' ' + substantivoEncontro() +
                 ' atual é ' + (artigoEncontro() === 'a' ? 'encerrada' : 'encerrado') +
                 ' e vai para o histórico'
             "
-            [disabled]="dados.emOperacao()"
-            (click)="trocandoTipo.set(true)"
-        >
-            Trocar tipo
-        </button>
-        }
-        <div class="coluna-acoes__categoria">Ferramentas</div>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="alternarCalculadora()"
-        >
-            Calculadora
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca"
-            [pressionado]="bibliotecaAberta()"
-            (click)="alternarBiblioteca()"
-        >
-            Biblioteca
-        </button>
+                [disabled]="dados.emOperacao()"
+                (click)="trocandoTipo.set(true)"
+            >
+                Trocar tipo
+            </button>
+            }
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="alternarCalculadora()"
+            >
+                Calculadora
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="iniciativa-mestre__conteudo">

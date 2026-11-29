@@ -13,6 +13,7 @@ import { BibliotecaFlutuante } from '../../../documento/componentes/biblioteca-f
 import { CampanhaProjecaoService } from '../../campanha-projecao.service';
 import { CampanhaService } from '../../campanha.service';
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
+import { CampanhaCenaAtivaService } from '../../componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Prova o Painel do espectador (m8-03, painel de jogadores estendido na m8-07): entrada no painel,
@@ -87,7 +88,7 @@ describe('CampanhaEspectador', () => {
   }
 
   function itensColuna(raiz: HTMLElement): HTMLElement[] {
-    return Array.from(raiz.querySelectorAll<HTMLElement>('app-coluna-acoes [app-coluna-acoes-item]'));
+    return Array.from(raiz.querySelectorAll<HTMLElement>('app-coluna-acoes [app-coluna-acoes-item]:not(.coluna-acoes__mais)'));
   }
 
   function montar(opts: {
@@ -116,7 +117,7 @@ describe('CampanhaEspectador', () => {
 
     TestBed.configureTestingModule({
       imports: [CampanhaEspectador],
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => String(CAMPANHA_ID) } } } },
         { provide: CampanhaProjecaoService, useValue: campanhaProjecaoService },
@@ -157,7 +158,7 @@ describe('CampanhaEspectador', () => {
     };
     TestBed.configureTestingModule({
       imports: [CampanhaEspectador],
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => String(CAMPANHA_ID) } } } },
         { provide: CampanhaProjecaoService, useValue: campanhaProjecaoService },
@@ -201,9 +202,9 @@ describe('CampanhaEspectador', () => {
       ],
     });
     expect(raiz.querySelector('.espectador__preview-barra')).toBeNull();
-    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Cena atual', 'Biblioteca', 'Rolagens']);
+    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Campanha', 'Cena atual', 'Biblioteca', 'Rolagens']);
     // m9-12: "Biblioteca" abre o painel flutuante (forma leitura), cuja página é a do espectador.
-    const biblioteca = itensColuna(raiz)[1];
+    const biblioteca = itensColuna(raiz)[2];
     expect(biblioteca.getAttribute('href')).toBeNull();
     const painel = fixture.debugElement.query(By.directive(BibliotecaFlutuante))
       .componentInstance as BibliotecaFlutuante;
@@ -227,7 +228,8 @@ describe('CampanhaEspectador', () => {
 
     expect(raiz.querySelector('.espectador__preview-barra')).toBeNull();
     expect(raiz.querySelector('app-coluna-acoes .coluna-acoes__categoria')?.textContent).toContain('Prévia');
-    const [sair, iniciativa, biblioteca] = itensColuna(raiz);
+    const [sair, campanha, iniciativa, biblioteca] = itensColuna(raiz);
+    expect(campanha.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador`);
     expect(sair.textContent).toContain('Sair da prévia');
     expect(sair.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}`);
     expect(iniciativa.tagName).toBe('A');
@@ -371,7 +373,7 @@ describe('CampanhaEspectador', () => {
       };
       TestBed.configureTestingModule({
         imports: [CampanhaEspectador],
-        providers: [
+        providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
           provideRouter([]),
           { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => String(CAMPANHA_ID) } } } },
           { provide: CampanhaProjecaoService, useValue: campanhaProjecaoService },
@@ -483,7 +485,9 @@ describe('CampanhaEspectador', () => {
     it('tem a coluna de ações com "Iniciativa" (routerLink) sempre presente, mesmo sem encontro ativo', () => {
       const { raiz } = montar({ painelRetorno: painel([]) });
 
-      const iniciativa = raiz.querySelector('a[app-coluna-acoes-item]');
+      const iniciativa = Array.from(raiz.querySelectorAll('a[app-coluna-acoes-item]')).find(
+        (item) => item.textContent?.includes('Cena atual'),
+      );
       expect(iniciativa?.textContent).toContain('Cena atual');
       expect(iniciativa?.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador/iniciativa`);
       // Botão "Ver Iniciativa"/modal do header antigo não existem mais — a navegação é real.

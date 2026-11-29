@@ -1,5 +1,39 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-28 — ui-46: coluna de ações em três andares
+
+O autor escolheu, no canvas da coluna de ações, a direção "A · Três andares fixos". O levantamento das 12 telas
+que usam a coluna tinha achado quatro problemas:
+- a Biblioteca mudava de grupo;
+- a ficha punha Calculadora e Caderno dentro de "Ficha";
+- da cena, do hub e da Biblioteca não havia caminho pela coluna para o resto da campanha;
+- o "Excluir" ficava colado na navegação.
+
+**O que mudou:**
+- **Primitivo:** `app-coluna-acoes-regiao` organiza toda coluna em "Ir para", "Nesta tela" e "Ferramentas".
+- **"Ir para":** é o componente único `app-campanha-ir-para`, com os mesmos lugares por papel e o atual
+  marcado.
+- **Excluir:** vai por último em "Nesta tela", separado e na cor de erro. Decisão do autor, porque a ficha
+  não tem outro lugar no desktop.
+- **Biblioteca:** abre o painel onde a tela o tem. O levantamento mostrou que isso é quase toda tela.
+- **Celular:** a barra mostra "Ir para" + "Mais", e "Mais" abre uma folha com o resto.
+
+**Achados ao vivo.** Em `1366×768`, as Ferramentas presas ao pé sumiam quando a página era longa. A coluna
+virou `sticky` na altura da janela, com as Ferramentas grudadas no pé. O build também acusou que um andar
+dentro de `@if` com vários nós não é projetado (NG8011, no NPC).
+
+**Testes.** 3.822 verdes no frontend:
+- 13 testes novos, do primitivo e do "Ir para";
+- 21 atualizados para os andares;
+- as telas que montam a coluna substituem `CampanhaCenaAtivaService` nos testes.
+
+**Verificação ao vivo:** 13 telas × 4 viewports, com as contas locais de desenvolvimento.
+
+**Exceção do celular.** A verificação achou a `P-143`. No celular, a campanha do jogador, a ficha do agente e a
+cena/Iniciativa do jogador têm a barra de abas da ficha na mesma faixa do rodapé. O autor decidiu manter o menu ⋯
+como exceção nessas telas. A exceção está registrada na spec e no `DESIGN.md`, e a `P-143` saiu de
+`PROBLEMS.md`. A spec foi para `done/`.
+
 ## 2026-11-28 — Quadro de investigação redefinido: um item só, nove tarefas
 
 O autor viu os mockups da cena de Investigação e escolheu a direção "1 · O quadro é o palco". Depois pediu um

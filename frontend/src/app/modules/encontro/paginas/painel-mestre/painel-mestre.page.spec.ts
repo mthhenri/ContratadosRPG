@@ -627,7 +627,7 @@ describe('PainelEncontroMestre', () => {
       const categorias = Array.from(
         elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__categoria'),
       ).map((categoria) => texto(categoria));
-      expect(categorias[0]).toBe('Perseguição');
+      expect(categorias).toEqual(['Ir para', 'Perseguição', 'Ferramentas']);
     });
 
     it('avança e volta o turno pelos botões da barra', () => {
@@ -877,10 +877,13 @@ describe('PainelEncontroMestre', () => {
     it('reúne na coluna de ações o que é do Combate e o que é Ferramenta', () => {
       const elemento = montar().fixture.nativeElement as HTMLElement;
       const rotulos = Array.from(
-        elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item'),
+        elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)'),
       ).map((item) => texto(item));
 
       expect(rotulos).toEqual([
+        'Campanha',
+        'Cenas',
+        'Biblioteca',
         'Selecionar combatentes',
         'Adicionar avulso',
         'Editar combatentes',
@@ -888,12 +891,11 @@ describe('PainelEncontroMestre', () => {
         'Trocar tipo',
         'Calculadora',
         'Caderno',
-        'Biblioteca',
       ]);
       const categorias = Array.from(
         elemento.querySelectorAll('app-coluna-acoes .coluna-acoes__categoria'),
       ).map((categoria) => texto(categoria));
-      expect(categorias).toEqual(['Combate', 'Cena', 'Ferramentas']);
+      expect(categorias).toEqual(['Ir para', 'Combate', 'Ferramentas']);
     });
 
     it('a ficha resumida é a de quem age agora, com o nível de Ameaça e a Cadência', () => {

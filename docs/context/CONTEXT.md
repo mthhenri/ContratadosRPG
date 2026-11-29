@@ -14,8 +14,13 @@
 > roteiro (cena ativa ou próxima, planejadas, encerradas), cartões compactos sem "última rolagem",
 > Documentos e última página do Caderno embaixo das fichas, e a lateral só para as rolagens (em linha),
 > com a página travada na altura da tela.
-> **Próximo, em conversa com o autor:** os mockups que restam: a organização da coluna de ações, as
-> telas de cena, a Biblioteca como página e o mobile. O **quadro de investigação** foi
+> A coluna de ações virou três andares em todas as telas: "Ir para" (os lugares da campanha, iguais
+> por papel), "Nesta tela" (com Excluir por último, em perigo) e "Ferramentas" presas ao pé. No
+> celular, a barra mostra "Ir para" + "Mais". A exceção são as telas com a ficha embutida, que
+> mantêm o menu ⋯ por decisão do autor
+> ([ui-46](../specs/done/ui-46-coluna-acoes-tres-andares.spec.md)).
+> **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena, a Biblioteca
+> como página e o mobile. O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha. A [guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md) e as
 > tarefas `quadro-01` a `quadro-09` estão no backlog. A ordem é 01 (contrato e backend), depois 02

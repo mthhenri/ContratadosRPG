@@ -5,94 +5,99 @@
     "
 >
     <app-coluna-acoes id="ficha-completa" rotulo="Ações da ficha">
-        <div class="coluna-acoes__categoria">Ficha</div>
-        <button
-            app-coluna-acoes-item
-            icone="d20"
-            appTooltip="Histórico"
-            [pressionado]="historicoSidebarAberto() && !janelaHistorico.estaAbertaFicha(fichaId)"
-            (click)="alternarHistoricoSidebar()"
-        >
-            Histórico
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="anotacoes"
-            appTooltip="Anotações"
-            [pressionado]="anotacoesAbertas() && !janelaAnotacoes.estaAberta(fichaId)"
-            (click)="alternarAnotacoes()"
-        >
-            Anotações
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="alternarCalculadora()"
-        >
-            Calculadora
-        </button>
-        @if (campanhaId() !== null) {
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca"
-            [pressionado]="bibliotecaAberta()"
-            (click)="alternarBiblioteca()"
-        >
-            Biblioteca
-        </button>
-        } @if (podeGerenciar()) {
-        <div class="coluna-acoes__categoria">Gestão</div>
-        <button
-            app-coluna-acoes-item
-            icone="olho-membros"
-            appTooltip="Acesso de visualização"
-            [pressionado]="dialogAcesso()"
-            (click)="abrirAcesso()"
-        >
-            Acesso de visualização
-        </button>
-        <button
-            app-coluna-acoes-item
-            [icone]="ficha()?.oculta ? 'olho' : 'olho-fechado'"
-            [appTooltip]="ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha'"
-            (click)="solicitarAlteracaoVisibilidade()"
-        >
-            {{ ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha' }}
-        </button>
-        @if (campanhaId() !== null) {
-        <button
-            app-coluna-acoes-item
-            icone="voltar"
-            appTooltip="Remover da campanha"
-            [pressionado]="confirmandoRemocao()"
-            [disabled]="removendoDaCampanha()"
-            (click)="pedirRemoverDaCampanha()"
-        >
-            {{ removendoDaCampanha() ? 'Removendo…' : 'Remover da campanha' }}
-        </button>
+        @if (campanhaId(); as campanhaIdAtual) {
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                [papel]="ehMestre() ? 'MESTRE' : 'JOGADOR'"
+                [campanhaId]="campanhaIdAtual"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
         }
-        <button
-            app-coluna-acoes-item
-            icone="excluir"
-            appTooltip="Excluir ficha"
-            [pressionado]="dialogExclusao()"
-            (click)="abrirExclusao()"
-        >
-            Excluir ficha
-        </button>
-        }
+        <app-coluna-acoes-regiao tipo="nesta-tela">
+            <button
+                app-coluna-acoes-item
+                icone="d20"
+                appTooltip="Histórico"
+                [pressionado]="historicoSidebarAberto() && !janelaHistorico.estaAbertaFicha(fichaId)"
+                (click)="alternarHistoricoSidebar()"
+            >
+                Histórico
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="anotacoes"
+                appTooltip="Anotações"
+                [pressionado]="anotacoesAbertas() && !janelaAnotacoes.estaAberta(fichaId)"
+                (click)="alternarAnotacoes()"
+            >
+                Anotações
+            </button>
+            @if (podeGerenciar()) {
+            <button
+                app-coluna-acoes-item
+                icone="olho-membros"
+                appTooltip="Acesso de visualização"
+                [pressionado]="dialogAcesso()"
+                (click)="abrirAcesso()"
+            >
+                Acesso de visualização
+            </button>
+            <button
+                app-coluna-acoes-item
+                [icone]="ficha()?.oculta ? 'olho' : 'olho-fechado'"
+                [appTooltip]="ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha'"
+                (click)="solicitarAlteracaoVisibilidade()"
+            >
+                {{ ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha' }}
+            </button>
+            @if (campanhaId() !== null) {
+            <button
+                app-coluna-acoes-item
+                icone="voltar"
+                appTooltip="Remover da campanha"
+                [pressionado]="confirmandoRemocao()"
+                [disabled]="removendoDaCampanha()"
+                (click)="pedirRemoverDaCampanha()"
+            >
+                {{ removendoDaCampanha() ? 'Removendo…' : 'Remover da campanha' }}
+            </button>
+            }
+            <button
+                app-coluna-acoes-item
+                icone="excluir"
+                [perigo]="true"
+                appTooltip="Excluir ficha"
+                [pressionado]="dialogExclusao()"
+                (click)="abrirExclusao()"
+            >
+                Excluir ficha
+            </button>
+            }
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="alternarCalculadora()"
+            >
+                Calculadora
+            </button>
+            @if (campanhaId() !== null) {
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+            }
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="ficha-pagina__conteudo">

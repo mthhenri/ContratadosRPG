@@ -58,13 +58,13 @@ describe('PainelCenaSemIniciativaJogador', () => {
     expect(raiz.querySelector('app-historico-rolagens-sidebar')).not.toBeNull();
   });
 
-  it('não tem controles de cena — só as Ferramentas', () => {
+  it('não tem controles de cena — só "Ir para" e as Ferramentas (ui-46)', () => {
     const elemento = montar().fixture.nativeElement as HTMLElement;
 
     const categorias = Array.from(elemento.querySelectorAll('.coluna-acoes__categoria')).map(
       (categoria) => texto(categoria),
     );
-    expect(categorias).toEqual(['Ferramentas']);
+    expect(categorias).toEqual(['Ir para', 'Ferramentas']);
     expect(itemDaColuna(elemento, 'Abrir cena')).toBeUndefined();
     expect(itemDaColuna(elemento, 'Encerrar cena')).toBeUndefined();
     expect(elemento.querySelector('app-espectador-ficha-card')).toBeNull();

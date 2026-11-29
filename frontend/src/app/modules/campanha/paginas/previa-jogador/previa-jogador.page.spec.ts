@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { ClasseEnum, EncontroStatusEnum, RolagemVisibilidadeEnum, TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
+import { CenaStatusEnum, CenaTipoEnum, ClasseEnum, EncontroStatusEnum, RolagemVisibilidadeEnum, TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
 import type { CampanhaPreviaJogadorDto } from '@contratados-rpg/shared/dtos/campanha';
 import type { EncontroRecuperadoDto } from '@contratados-rpg/shared/dtos/encontro';
 import type { FichaRecuperadaDto, FichaResumoDto } from '@contratados-rpg/shared/dtos/ficha';
@@ -557,9 +557,15 @@ describe('CampanhaPreviaJogador', () => {
 
   describe('Cenas (antiga Iniciativa, m7-23)', () => {
     it('abre a Investigação em leitura pelo recorte do alvo, sem ativar a rota do mestre', () => {
-      const { raiz } = montar({ previaResposta: previa({ encontroAtivo }) });
+      const { raiz, fixture, campanhaProjecaoService, reconexao$ } = montar({ previaResposta: previa({ encontroAtivo }) });
+      // ui-46: o item da cena ao vivo só existe com cena aberta (antes era o "Cenas" genérico).
+      campanhaProjecaoService.recuperarCenaAtivaPainelEspectador.mockReturnValue(of({
+        id: 91, nome: 'Pistas', tipo: CenaTipoEnum.INVESTIGACAO, status: CenaStatusEnum.ATIVA, encontro: null,
+      } as never));
+      reconexao$.next();
+      fixture.detectChanges();
 
-      const item = itemColuna(raiz, 'Cenas');
+      const item = itemColuna(raiz, 'Investigação');
       expect(item.tagName).toBe('A');
       expect(item.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/previa/${ALVO_ID}/investigacao`);
       expect(raiz.querySelector('app-iniciativa-leitura')).toBeNull();

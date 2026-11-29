@@ -42,6 +42,7 @@ import { FichaService } from '../../ficha.service';
 import { CampanhaService } from '../../../campanha/campanha.service';
 import { SessaoService } from '../../../../core/services/sessao.service';
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Prova a ficha numa tela só (m3-07): leitura por padrão e **edição no próprio lugar** para
@@ -161,7 +162,7 @@ describe('FichaVisualizar', () => {
 
     TestBed.configureTestingModule({
       imports: [FichaVisualizar],
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: FichaService, useValue: fichaService },
         { provide: CampanhaService, useValue: campanhaService },

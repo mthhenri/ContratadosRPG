@@ -19,6 +19,7 @@ import { CampanhaService } from '../../../campanha/campanha.service';
 import { FichaService } from '../../../ficha/ficha.service';
 import { CenaService } from '../../cena.service';
 import { HubCenas } from './hub-cenas.page';
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Prova o hub de cenas (m7-23): para o mestre, os três blocos na ordem que o backend devolve, o tipo
@@ -97,7 +98,7 @@ describe('HubCenas', () => {
       reconexao: ReturnType<typeof signal<number>>;
     };
     TestBed.configureTestingModule({
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: CenaService, useValue: cenaService },
         {
@@ -403,13 +404,15 @@ describe('HubCenas', () => {
     });
   });
 
-  it('a coluna de ações (Nova cena + Ferramentas) é só do mestre (ui-43)', () => {
+  it('a coluna de ações (Ir para, Nova cena e Ferramentas) é só do mestre (ui-43, ui-46)', () => {
     const rotulos = (raiz: HTMLElement) =>
-      Array.from(raiz.querySelectorAll('app-coluna-acoes .coluna-acoes__item')).map((item) =>
+      Array.from(raiz.querySelectorAll('app-coluna-acoes .coluna-acoes__item:not(.coluna-acoes__mais)')).map((item) =>
         texto(item),
       );
 
-    expect(rotulos(montar().raiz)).toEqual(['Nova cena', 'Calculadora', 'Caderno', 'Biblioteca']);
+    expect(rotulos(montar().raiz)).toEqual([
+      'Campanha', 'Cenas', 'Biblioteca', 'Nova cena', 'Calculadora', 'Caderno',
+    ]);
     TestBed.resetTestingModule();
     expect(montar({ usuarioId: JOGADOR, cenas: [] }).raiz.querySelector('app-coluna-acoes')).toBeNull();
   });

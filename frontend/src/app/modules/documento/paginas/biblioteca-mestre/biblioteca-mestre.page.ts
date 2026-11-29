@@ -23,6 +23,8 @@ import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { resolverFichaParaAbrir } from '../../../encontro/encontro-leitura.util';
 import { FichaFlutuante } from '../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component';
 import { FichaService } from '../../../ficha/ficha.service';
@@ -80,6 +82,7 @@ import type { TelaComRascunhoDocumento } from '../../rascunho-documento.guard';
     CalculadoraFlutuante,
     CadernoFlutuante,
     FichaFlutuante,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './biblioteca-mestre.page.html',
   styleUrl: './biblioteca-mestre.page.scss',

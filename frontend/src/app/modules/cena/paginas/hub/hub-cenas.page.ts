@@ -33,6 +33,8 @@ import { NotificacaoService } from '../../../../shared/ui/notificacao/notificaca
 import { CalculadoraFlutuante } from '../../../../shared/calculadora-flutuante/calculadora-flutuante.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { CampanhaService } from '../../../campanha/campanha.service';
 import { BibliotecaFlutuante } from '../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component';
 import { resolverFichaParaAbrir } from '../../../encontro/encontro-leitura.util';
@@ -85,6 +87,7 @@ import { rotuloTipoCena } from '../../rotulos-cena';
     CadernoFlutuante,
     BibliotecaFlutuante,
     FichaFlutuante,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './hub-cenas.page.html',
   styleUrl: './hub-cenas.page.scss',

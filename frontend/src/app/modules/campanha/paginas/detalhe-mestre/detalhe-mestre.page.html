@@ -41,81 +41,75 @@
 </div>
 } @else if (dados.campanha(); as campanhaAtual) {
 <app-coluna-acoes id="campanha-detalhe-mestre" rotulo="Ações da campanha">
-    <div class="coluna-acoes__categoria">Campanha</div>
-    <button
-        app-coluna-acoes-item
-        icone="membros"
-        appTooltip="Membros"
-        [pressionado]="dialogMembrosAberta()"
-        (click)="dialogMembrosAberta.set(true)"
-    >
-        Membros
-    </button>
-    <a
-        app-coluna-acoes-item
-        [icone]="iconeTipoCena(dados.cenaAtiva()?.tipo)"
-        [appTooltip]="rotuloNavegacaoCena(dados.cenaAtiva()?.tipo)"
-        [routerLink]="['/campanhas', campanhaAtual.id, 'cenas']"
-    >
-        Cenas
-    </a>
-    <!-- m9-11: abre o painel flutuante; a página fica no botão do próprio painel. -->
-    <button
-        app-coluna-acoes-item
-        icone="biblioteca"
-        appTooltip="Biblioteca"
-        [pressionado]="bibliotecaAberta()"
-        (click)="alternarBiblioteca()"
-    >
-        Biblioteca
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="convite"
-        appTooltip="Convites"
-        [pressionado]="dialogConvitesAberta()"
-        (click)="dialogConvitesAberta.set(true)"
-    >
-        Convites
-    </button>
-    <div class="coluna-acoes__categoria">Gestão</div>
-    <button
-        app-coluna-acoes-item
-        icone="editar"
-        appTooltip="Editar campanha"
-        [pressionado]="dialogEdicaoAberta()"
-        (click)="abrirEdicao()"
-    >
-        Editar
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="excluir"
-        appTooltip="Excluir campanha"
-        [pressionado]="confirmandoExclusao()"
-        (click)="pedirExclusao()"
-    >
-        Excluir
-    </button>
-    <div class="coluna-acoes__categoria">Ferramentas</div>
-    <button
-        app-coluna-acoes-item
-        icone="calculadora"
-        appTooltip="Calculadora"
-        [pressionado]="calculadoraAberta()"
-        (click)="alternarCalculadora()"
-    >
-        Calculadora
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="caderno"
-        appTooltip="Caderno"
-        [pressionado]="cadernoAberto()"
-        (click)="alternarCaderno()"
-    >
-        Caderno
-    </button>
+    <app-coluna-acoes-regiao tipo="ir-para">
+        <app-campanha-ir-para
+            papel="MESTRE"
+            atual="campanha"
+            [campanhaId]="campanhaAtual.id"
+            [cenaAtiva]="dados.cenaAtiva()"
+            [bibliotecaAberta]="bibliotecaAberta()"
+            (alternarBiblioteca)="alternarBiblioteca()"
+        />
+    </app-coluna-acoes-regiao>
+    <app-coluna-acoes-regiao tipo="nesta-tela">
+        <button
+            app-coluna-acoes-item
+            icone="membros"
+            appTooltip="Membros"
+            [pressionado]="dialogMembrosAberta()"
+            (click)="dialogMembrosAberta.set(true)"
+        >
+            Membros
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="convite"
+            appTooltip="Convites"
+            [pressionado]="dialogConvitesAberta()"
+            (click)="dialogConvitesAberta.set(true)"
+        >
+            Convites
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="editar"
+            appTooltip="Editar campanha"
+            [pressionado]="dialogEdicaoAberta()"
+            (click)="abrirEdicao()"
+        >
+            Editar campanha
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="excluir"
+            appTooltip="Excluir campanha"
+            [perigo]="true"
+            [pressionado]="confirmandoExclusao()"
+            (click)="pedirExclusao()"
+        >
+            Excluir campanha
+        </button>
+    </app-coluna-acoes-regiao>
+    <app-coluna-acoes-regiao tipo="ferramentas">
+        <button
+            app-coluna-acoes-item
+            icone="calculadora"
+            appTooltip="Calculadora"
+            [pressionado]="calculadoraAberta()"
+            (click)="alternarCalculadora()"
+        >
+            Calculadora
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="caderno"
+            appTooltip="Caderno"
+            [pressionado]="cadernoAberto()"
+            (click)="alternarCaderno()"
+        >
+            Caderno
+        </button>
+    </app-coluna-acoes-regiao>
 </app-coluna-acoes>
 
 <div class="detalhe-mestre__conteudo">

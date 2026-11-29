@@ -198,14 +198,14 @@ describe('PainelCenaSemIniciativaMestre', () => {
     });
   });
 
-  it('cena encerrada é só leitura: some a categoria "Cena", ficam as Ferramentas', () => {
+  it('cena encerrada é só leitura: some "Nesta tela", ficam "Ir para" e as Ferramentas (ui-46)', () => {
     const elemento = montar({ cenaStatus: CenaStatusEnum.ENCERRADA }).fixture
       .nativeElement as HTMLElement;
 
     const categorias = Array.from(elemento.querySelectorAll('.coluna-acoes__categoria')).map(
       (categoria) => texto(categoria),
     );
-    expect(categorias).toEqual(['Ferramentas']);
+    expect(categorias).toEqual(['Ir para', 'Ferramentas']);
     expect(itemDaColuna(elemento, 'Abrir cena')).toBeUndefined();
     expect(itemDaColuna(elemento, 'Encerrar cena')).toBeUndefined();
   });

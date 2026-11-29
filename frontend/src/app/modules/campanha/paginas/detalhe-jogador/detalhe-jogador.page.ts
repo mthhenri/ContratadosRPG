@@ -57,6 +57,8 @@ import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.compon
 import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../componentes/campanha-ir-para/campanha-ir-para.component';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
@@ -109,6 +111,7 @@ import { IdentidadeClasse } from '../../../ficha/componentes/identidade-classe/i
     Esqueleto,
     Segmentado,
     SegmentadoItem,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   providers: [FichaEdicaoService, FichaRolagemRegistroService],
   templateUrl: './detalhe-jogador.page.html',

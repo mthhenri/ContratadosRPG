@@ -10,5 +10,31 @@
 </button>
 
 <div class="coluna-acoes__itens">
-    <ng-content />
+    <ng-content select="app-coluna-acoes-regiao[tipo='ir-para']" />
+
+    <!-- ui-46: no mobile, "Nesta tela" e "Ferramentas" ficam numa folha aberta por "Mais". -->
+    @if (temResto()) {
+        <button
+            app-coluna-acoes-item
+            #botaoMais
+            type="button"
+            class="coluna-acoes__mais"
+            icone="menu-acoes"
+            appTooltip="Mais"
+            [attr.aria-expanded]="maisAberto()"
+            [attr.aria-controls]="idResto"
+            (click)="alternarMais($event)"
+        >
+            Mais
+        </button>
+    }
+
+    <div
+        class="coluna-acoes__resto"
+        [class.coluna-acoes__resto--aberto]="maisAberto()"
+        [attr.id]="idResto"
+    >
+        <ng-content />
+        <ng-content select="app-coluna-acoes-regiao[tipo='ferramentas']" />
+    </div>
 </div>

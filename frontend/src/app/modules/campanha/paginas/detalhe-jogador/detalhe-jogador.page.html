@@ -53,131 +53,94 @@
 </section>
 } @else if (dados.campanha(); as campanhaAtual) {
 <app-coluna-acoes id="campanha-detalhe-jogador" rotulo="Ações da ficha">
-    @if (dados.previa(); as previa) {
-    <!-- Prévia de jogador: o aviso "visualizando como" e a saída moram no topo da coluna (antes
-         eram uma barra acima do cabeçalho). Retraída, a categoria some e o tooltip do item diz quem
-         está sendo visualizado. -->
-    <div class="coluna-acoes__categoria">Prévia · {{ previa.nomeAlvo }}</div>
-    <a
-        app-coluna-acoes-item
-        icone="olho"
-        [appTooltip]="'Visualizando como ' + previa.nomeAlvo + ' — sair da prévia'"
-        [routerLink]="['/campanhas', campanhaAtual.id]"
+    <app-coluna-acoes-regiao
+        tipo="ir-para"
+        [rotulo]="dados.previa() ? 'Prévia · ' + dados.previa()!.nomeAlvo : null"
     >
-        Sair da prévia
-    </a>
-    }
-    <div class="coluna-acoes__categoria">Campanha</div>
-    @if (somenteLeitura()) {
-    <!-- A Investigação da prévia usa a projeção do jogador-alvo. -->
-    <a
-        app-coluna-acoes-item
-        [icone]="iconeTipoCena(dados.cenaAtiva()?.tipo)"
-        [appTooltip]="rotuloNavegacaoCena(dados.cenaAtiva()?.tipo)"
-        [routerLink]="['/campanhas', campanhaAtual.id, 'previa', dados.previa()?.usuarioAlvoId, 'investigacao']"
-    >
-        Cenas
-    </a>
-    <button
-        app-coluna-acoes-item
-        icone="biblioteca"
-        appTooltip="Biblioteca indisponível na prévia"
-        [disabled]="true"
-    >
-        Biblioteca
-    </button>
-    } @else {
-    <a
-        app-coluna-acoes-item
-        [icone]="iconeTipoCena(dados.cenaAtiva()?.tipo)"
-        [appTooltip]="rotuloNavegacaoCena(dados.cenaAtiva()?.tipo)"
-        [routerLink]="['/campanhas', campanhaAtual.id, 'cenas']"
-    >
-        Cenas
-    </a>
-    <!-- m9-11: abre o painel flutuante; a página fica no botão do próprio painel. -->
-    <button
-        app-coluna-acoes-item
-        icone="biblioteca"
-        appTooltip="Biblioteca"
-        [pressionado]="bibliotecaAberta()"
-        (click)="alternarBiblioteca()"
-    >
-        Biblioteca
-    </button>
-    }
-    <div class="coluna-acoes__categoria">Ficha</div>
-    <button
-        app-coluna-acoes-item
-        icone="agente"
-        appTooltip="Criar nova ficha"
-        [disabled]="somenteLeitura()"
-        (click)="abrirCriarFicha()"
-    >
-        Criar nova ficha
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="vincular"
-        appTooltip="Vincular ficha existente"
-        [pressionado]="dialogVincular()"
-        [disabled]="somenteLeitura()"
-        (click)="abrirVincularFicha()"
-    >
-        Vincular ficha
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="olho-membros"
-        appTooltip="Acesso de visualização"
-        [contagem]="acessosFichaExibida().length || null"
-        [pressionado]="dialogAcessoFicha()"
-        [disabled]="!minhaFichaExibida()"
-        (click)="abrirAcessoFicha()"
-    >
-        Acesso de visualização
-    </button>
-    <div class="coluna-acoes__categoria">Gestão</div>
-    <button
-        app-coluna-acoes-item
-        icone="voltar"
-        [appTooltip]="rotuloRemoverDaCampanha()"
-        [pressionado]="confirmando() === 'remocao'"
-        [disabled]="!minhaFichaExibida() || removendo() === minhaFichaExibida()?.id"
-        (click)="pedirRemoverDaCampanha(minhaFichaExibida()!.id, minhaFichaExibida()!.nome)"
-    >
-        {{ rotuloRemoverDaCampanha() }}
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="excluir"
-        appTooltip="Excluir ficha"
-        [pressionado]="confirmando() === 'exclusao'"
-        [disabled]="!minhaFichaExibida()"
-        (click)="pedirExcluirFicha(minhaFichaExibida()!.id, minhaFichaExibida()!.nome)"
-    >
-        Excluir ficha
-    </button>
-    <div class="coluna-acoes__categoria">Ferramentas</div>
-    <button
-        app-coluna-acoes-item
-        icone="calculadora"
-        appTooltip="Calculadora"
-        [pressionado]="calculadoraAberta()"
-        (click)="alternarCalculadora()"
-    >
-        Calculadora
-    </button>
-    <button
-        app-coluna-acoes-item
-        icone="caderno"
-        appTooltip="Caderno"
-        [pressionado]="cadernoAberto()"
-        [disabled]="somenteLeitura()"
-        (click)="alternarCaderno()"
-    >
-        Caderno
-    </button>
+        <app-campanha-ir-para
+            papel="JOGADOR"
+            atual="campanha"
+            [campanhaId]="campanhaAtual.id"
+            [cenaAtiva]="dados.cenaAtiva()"
+            [bibliotecaAberta]="bibliotecaAberta()"
+            [previa]="dados.previa() ? { tipo: 'jogador', usuarioAlvoId: dados.previa()!.usuarioAlvoId } : null"
+            (alternarBiblioteca)="alternarBiblioteca()"
+        />
+    </app-coluna-acoes-regiao>
+    <app-coluna-acoes-regiao tipo="nesta-tela">
+        <button
+            app-coluna-acoes-item
+            icone="agente"
+            appTooltip="Criar nova ficha"
+            [disabled]="somenteLeitura()"
+            (click)="abrirCriarFicha()"
+        >
+            Criar nova ficha
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="vincular"
+            appTooltip="Vincular ficha existente"
+            [pressionado]="dialogVincular()"
+            [disabled]="somenteLeitura()"
+            (click)="abrirVincularFicha()"
+        >
+            Vincular ficha
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="olho-membros"
+            appTooltip="Acesso de visualização"
+            [contagem]="acessosFichaExibida().length || null"
+            [pressionado]="dialogAcessoFicha()"
+            [disabled]="!minhaFichaExibida()"
+            (click)="abrirAcessoFicha()"
+        >
+            Acesso de visualização
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="voltar"
+            [appTooltip]="rotuloRemoverDaCampanha()"
+            [pressionado]="confirmando() === 'remocao'"
+            [disabled]="!minhaFichaExibida() || removendo() === minhaFichaExibida()?.id"
+            (click)="pedirRemoverDaCampanha(minhaFichaExibida()!.id, minhaFichaExibida()!.nome)"
+        >
+            {{ rotuloRemoverDaCampanha() }}
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="excluir"
+            appTooltip="Excluir ficha"
+            [perigo]="true"
+            [pressionado]="confirmando() === 'exclusao'"
+            [disabled]="!minhaFichaExibida()"
+            (click)="pedirExcluirFicha(minhaFichaExibida()!.id, minhaFichaExibida()!.nome)"
+        >
+            Excluir ficha
+        </button>
+    </app-coluna-acoes-regiao>
+    <app-coluna-acoes-regiao tipo="ferramentas">
+        <button
+            app-coluna-acoes-item
+            icone="calculadora"
+            appTooltip="Calculadora"
+            [pressionado]="calculadoraAberta()"
+            (click)="alternarCalculadora()"
+        >
+            Calculadora
+        </button>
+        <button
+            app-coluna-acoes-item
+            icone="caderno"
+            appTooltip="Caderno"
+            [pressionado]="cadernoAberto()"
+            [disabled]="somenteLeitura()"
+            (click)="alternarCaderno()"
+        >
+            Caderno
+        </button>
+    </app-coluna-acoes-regiao>
 </app-coluna-acoes>
 
 <section class="detalhe">

@@ -5,81 +5,93 @@
     "
 >
     <app-coluna-acoes id="ficha-criatura" rotulo="Ações da ficha">
-        <div class="coluna-acoes__categoria">Ficha</div>
-        <button
-            app-coluna-acoes-item
-            icone="d20"
-            appTooltip="Histórico"
-            [pressionado]="historicoSidebarAberto() && !janelaHistorico.estaAbertaFicha(fichaId)"
-            (click)="alternarHistoricoSidebar()"
-        >
-            Histórico
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="anotacoes"
-            appTooltip="Anotações"
-            [pressionado]="anotacoesAbertas() && !janelaAnotacoes.estaAberta(fichaId)"
-            (click)="alternarAnotacoes()"
-        >
-            Anotações
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="calculadoraAberta.update((aberta) => !aberta)"
-        >
-            Calculadora
-        </button>
-        @if (campanhaId() !== null) {
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
-        } @if (podeGerenciar()) {
-        <button
-            app-coluna-acoes-item
-            [icone]="rolagemOculta() ? 'olho-rolagens' : 'olho-fechado-rolagens'"
-            [appTooltip]="rolagemOculta() ? 'Tornar rolagens públicas' : 'Ocultar rolagens'"
-            (click)="alternarRolagemOculta()"
-        >
-            {{ rolagemOculta() ? "Tornar rolagens públicas" : "Ocultar rolagens" }}
-        </button>
-        <div class="coluna-acoes__categoria">Gestão</div>
-        <button
-            app-coluna-acoes-item
-            icone="olho-membros"
-            appTooltip="Acesso de visualização"
-            [pressionado]="dialogAcesso()"
-            (click)="abrirAcesso()"
-        >
-            Acesso de visualização
-        </button>
-        <button
-            app-coluna-acoes-item
-            [icone]="ficha()?.oculta ? 'olho' : 'olho-fechado'"
-            [appTooltip]="ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha'"
-            (click)="alternarOculta()"
-        >
-            {{ ficha()?.oculta ? "Exibir ficha" : "Ocultar ficha" }}
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="excluir"
-            appTooltip="Excluir ficha"
-            [pressionado]="confirmandoExclusao()"
-            (click)="abrirExclusao()"
-        >
-            Excluir ficha
-        </button>
+        @if (campanhaId(); as campanhaIdAtual) {
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                [papel]="ehMestre() ? 'MESTRE' : 'JOGADOR'"
+                [campanhaId]="campanhaIdAtual"
+            />
+        </app-coluna-acoes-regiao>
         }
+        <app-coluna-acoes-regiao tipo="nesta-tela">
+            <button
+                app-coluna-acoes-item
+                icone="d20"
+                appTooltip="Histórico"
+                [pressionado]="historicoSidebarAberto() && !janelaHistorico.estaAbertaFicha(fichaId)"
+                (click)="alternarHistoricoSidebar()"
+            >
+                Histórico
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="anotacoes"
+                appTooltip="Anotações"
+                [pressionado]="anotacoesAbertas() && !janelaAnotacoes.estaAberta(fichaId)"
+                (click)="alternarAnotacoes()"
+            >
+                Anotações
+            </button>
+            @if (podeGerenciar()) {
+            <button
+                app-coluna-acoes-item
+                [icone]="rolagemOculta() ? 'olho-rolagens' : 'olho-fechado-rolagens'"
+                [appTooltip]="rolagemOculta() ? 'Tornar rolagens públicas' : 'Ocultar rolagens'"
+                (click)="alternarRolagemOculta()"
+            >
+                {{ rolagemOculta() ? "Tornar rolagens públicas" : "Ocultar rolagens" }}
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="olho-membros"
+                appTooltip="Acesso de visualização"
+                [pressionado]="dialogAcesso()"
+                (click)="abrirAcesso()"
+            >
+                Acesso de visualização
+            </button>
+            <button
+                app-coluna-acoes-item
+                [icone]="ficha()?.oculta ? 'olho' : 'olho-fechado'"
+                [appTooltip]="ficha()?.oculta ? 'Exibir ficha' : 'Ocultar ficha'"
+                (click)="alternarOculta()"
+            >
+                {{ ficha()?.oculta ? "Exibir ficha" : "Ocultar ficha" }}
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="excluir"
+                [perigo]="true"
+                appTooltip="Excluir ficha"
+                [pressionado]="confirmandoExclusao()"
+                (click)="abrirExclusao()"
+            >
+                Excluir ficha
+            </button>
+            }
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="calculadoraAberta.update((aberta) => !aberta)"
+            >
+                Calculadora
+            </button>
+            @if (campanhaId() !== null) {
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+            }
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="ficha-pagina__conteudo">

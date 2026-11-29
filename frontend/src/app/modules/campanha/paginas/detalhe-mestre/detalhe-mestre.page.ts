@@ -21,6 +21,8 @@ import type { EspectadorFichaCardDados } from '../../componentes/espectador-fich
 import { InventarioEsquadrao } from '../../componentes/inventario-esquadrao/inventario-esquadrao.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../componentes/campanha-ir-para/campanha-ir-para.component';
 import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
 import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
@@ -66,7 +68,7 @@ const ATRIBUTOS_NEUTROS: FichaAtributosDto = { destreza: 0, forca: 0, luta: 0, p
     RouterLink,
     ReactiveFormsModule,
     ColunaAcoes,
-    ColunaAcoesItem,
+    ColunaAcoesItem, ColunaAcoesRegiao, CampanhaIrPara,
     Segmentado,
     SegmentadoItem,
     CampanhaFichasAbas,

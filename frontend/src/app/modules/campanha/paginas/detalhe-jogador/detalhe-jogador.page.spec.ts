@@ -344,15 +344,15 @@ describe('CampanhaDetalheJogador', () => {
     expect(corpo.providerTokens).not.toContain(OverflowFade);
   });
 
-  it('o botão Cenas reflete o tipo ativo e volta ao genérico sem cena', () => {
+  it('ui-46: o item da cena ao vivo, em "Ir para", tem o ícone do tipo e some sem cena aberta', () => {
     const { fixture, dados } = montar({ usuarioId: 2, membros: [{ usuarioId: 2, nome: "Jogador", papel: TipoCampanhaMembroPapelEnum.JOGADOR, fichas: [] }] });
     dados.cenaAtiva.set({ id: 91, nome: 'Pistas', tipo: CenaTipoEnum.INVESTIGACAO, status: CenaStatusEnum.ATIVA, temEncontro: false });
     fixture.detectChanges();
-    const icone = fixture.debugElement.query(By.css('app-coluna-acoes a[href$="/cenas"]')).query(By.directive(Icone)).componentInstance as Icone;
-    expect(icone.nome()).toBe('cena-investigacao');
+    const item = fixture.debugElement.query(By.css('app-coluna-acoes a[href$="/cenas"]'));
+    expect((item.query(By.directive(Icone)).componentInstance as Icone).nome()).toBe('cena-investigacao');
     dados.cenaAtiva.set(null);
     fixture.detectChanges();
-    expect(icone.nome()).toBe('cenas');
+    expect(fixture.debugElement.query(By.css('app-coluna-acoes a[href$="/cenas"]'))).toBeNull();
   });
 
   it('esconde o texto da missão e o alterna pelo botão "i" do cabeçalho', () => {
@@ -1062,18 +1062,16 @@ describe('CampanhaDetalheJogador', () => {
     expect(raiz.querySelector('.detalhe__painel-iniciativa')).toBeNull();
   });
 
-  it('o item "Cenas" (m7-23, antiga "Iniciativa") da coluna leva ao hub de cenas', () => {
+  it('ui-46: "Ir para" do jogador tem Campanha (atual) e Biblioteca, sem o hub "Cenas" do mestre', () => {
     const { raiz } = montar({ usuarioId: 2, membros: membrosDois(), fichas });
-    const cenas = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find(
-      (el) => el.textContent?.trim() === 'Cenas',
-    );
+    const irPara = raiz.querySelector('app-coluna-acoes-regiao.coluna-acoes__regiao--ir-para')!;
+    const itens = Array.from(irPara.querySelectorAll('[app-coluna-acoes-item]'));
+    const campanha = itens.find((el) => el.textContent?.trim() === 'Campanha');
 
-    expect(cenas?.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/cenas`);
-    expect(
-      Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).some(
-        (el) => el.textContent?.trim() === 'Iniciativa',
-      ),
-    ).toBe(false);
+    expect(campanha?.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}`);
+    expect(campanha?.getAttribute('aria-current')).toBe('page');
+    expect(itens.some((el) => el.textContent?.trim() === 'Biblioteca')).toBe(true);
+    expect(itens.some((el) => el.textContent?.trim() === 'Cenas')).toBe(false);
   });
 
   it('o item "Biblioteca" da coluna abre o painel flutuante (m9-11) em vez de navegar', () => {

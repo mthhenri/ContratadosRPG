@@ -21,6 +21,8 @@ import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { ColunaAcoes } from "../../../../shared/ui/coluna-acoes/coluna-acoes.component";
 import { ColunaAcoesItem } from "../../../../shared/ui/coluna-acoes/coluna-acoes-item.component";
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { EditorMarkdown } from "../../../../shared/ui/editor-markdown/editor-markdown.component";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
@@ -45,7 +47,9 @@ import { BandejaDados } from "../../../../shared/bandeja-dados/bandeja-dados.com
     imports: [ReactiveFormsModule, RouterLink, Icone, Tooltip, CalculadoraFlutuante,
         HistoricoRolagensSidebar, Botao, BotaoIcone, Campo, Cartao, ColunaAcoes, ColunaAcoesItem,
         EditorMarkdown, Esqueleto, EstadoVazio, Modal, PainelFlutuante, NpcVisualizacao, Chip, BandejaDados,
-        ExportarFichaJson],
+        ExportarFichaJson,
+    ColunaAcoesRegiao, CampanhaIrPara,
+  ],
     templateUrl: "./visualizar-npc.page.html", styleUrl: "./visualizar-npc.page.scss",
 })
 export class NpcVisualizar {

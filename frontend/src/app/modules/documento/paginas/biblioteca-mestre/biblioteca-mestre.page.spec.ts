@@ -28,6 +28,7 @@ import { DocumentoCriarDialog } from '../../componentes/documento-criar-dialog/d
 import { BibliotecaLayout } from '../../componentes/biblioteca-layout/biblioteca-layout.component';
 import { DocumentoService } from '../../documento.service';
 import { BibliotecaMestre } from './biblioteca-mestre.page';
+import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
 
 /**
  * Prova a biblioteca do mestre (m9-04): lista (vazia, esqueleto, ordem e setas), o documento aberto
@@ -112,7 +113,7 @@ describe('BibliotecaMestre', () => {
       acessoRevogado$: new Subject<never>(),
     };
     TestBed.configureTestingModule({
-      providers: [
+      providers: [ { provide: CampanhaCenaAtivaService, useValue: { observar: () => of(null) } },
         provideRouter([]),
         { provide: DocumentoService, useValue: documentoService },
         {
@@ -187,14 +188,14 @@ describe('BibliotecaMestre', () => {
     return painel(raiz).querySelector('input.campo__controle') as HTMLInputElement;
   }
 
-  it('tem a coluna de ações com as Ferramentas, antes do conteúdo (ui-43)', () => {
+  it('tem a coluna de ações com Ir para e as Ferramentas, antes do conteúdo (ui-43, ui-46)', () => {
     const { raiz } = montar();
     const coluna = raiz.querySelector('.biblioteca > app-coluna-acoes');
 
     expect(coluna).not.toBeNull();
     expect(
-      Array.from(coluna!.querySelectorAll('.coluna-acoes__item')).map((item) => texto(item)),
-    ).toEqual(['Calculadora', 'Caderno']);
+      Array.from(coluna!.querySelectorAll('.coluna-acoes__item:not(.coluna-acoes__mais)')).map((item) => texto(item)),
+    ).toEqual(['Campanha', 'Cenas', 'Biblioteca', 'Calculadora', 'Caderno']);
     expect(raiz.querySelector('.biblioteca')?.classList.contains('biblioteca--sem-coluna')).toBe(
       false,
     );

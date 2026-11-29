@@ -22,6 +22,8 @@ import { CenaDocumentoLeituraService } from '../../cena-documento-leitura.servic
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
+import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
+import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
@@ -74,6 +76,7 @@ import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/e
     FichaCampanhaCard,
     FichaFlutuante,
     BandejaDados,
+    ColunaAcoesRegiao, CampanhaIrPara,
   ],
   templateUrl: './painel-sem-iniciativa-jogador.page.html',
   styleUrl: './painel-sem-iniciativa-jogador.page.scss',

@@ -1,60 +1,29 @@
 <section class="espectador">
     <app-coluna-acoes id="espectador" rotulo="Ações do espectador">
-        @if (ehMestrePreview()) {
-        <!-- Prévia do mestre: o aviso e a saída moram no topo da coluna (antes eram uma barra acima
-             do cabeçalho), mesmo arranjo da prévia de jogador. No mobile a coluna vira a barra
-             inferior e o item segue lá, só com o ícone. -->
-        <div class="coluna-acoes__categoria">Prévia · Espectador</div>
-        <a
-            app-coluna-acoes-item
-            icone="olho"
-            appTooltip="Visualizando como espectador — sair da prévia"
-            [routerLink]="['/campanhas', id]"
+        <app-coluna-acoes-regiao
+            tipo="ir-para"
+            [rotulo]="ehMestrePreview() ? 'Prévia · Espectador' : null"
         >
-            Sair da prévia
-        </a>
-        }
-        <div class="coluna-acoes__categoria">Espectador</div>
-        <a
-            app-coluna-acoes-item
-            icone="combate"
-            appTooltip="Cena atual"
-            [routerLink]="['/campanhas', id, 'espectador', 'iniciativa']"
-        >
-            Cena atual
-        </a>
-        <!-- Biblioteca (m9-05): na prévia fica indisponível — a rota responderia
-             com o recorte do mestre, não o do espectador. Fora dela, abre o painel flutuante (m9-12);
-             a página do espectador fica no botão do próprio painel. -->
-        @if (ehMestrePreview()) {
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca indisponível na prévia"
-            [disabled]="true"
-        >
-            Biblioteca
-        </button>
-        } @else {
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca"
-            [pressionado]="bibliotecaAberta()"
-            (click)="alternarBiblioteca()"
-        >
-            Biblioteca
-        </button>
-        }
-        <button
-            app-coluna-acoes-item
-            icone="d20"
-            appTooltip="Rolagens públicas"
-            [pressionado]="rolagensVisiveis()"
-            (click)="alternarRolagensVisiveis()"
-        >
-            Rolagens
-        </button>
+            <app-campanha-ir-para
+                papel="ESPECTADOR"
+                atual="campanha"
+                [campanhaId]="id"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                [previa]="ehMestrePreview() ? { tipo: 'espectador' } : null"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
+        <app-coluna-acoes-regiao tipo="nesta-tela">
+            <button
+                app-coluna-acoes-item
+                icone="d20"
+                appTooltip="Rolagens públicas"
+                [pressionado]="rolagensVisiveis()"
+                (click)="alternarRolagensVisiveis()"
+            >
+                Rolagens
+            </button>
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="espectador__conteudo">

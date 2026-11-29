@@ -2,80 +2,82 @@
      coluna de ações | Rolagens | palco com a grade de agentes da campanha. -->
 <div class="cena-mestre">
     <app-coluna-acoes id="cena-mestre" rotulo="Ações da cena">
+        <app-coluna-acoes-regiao tipo="ir-para">
+            <app-campanha-ir-para
+                papel="MESTRE"
+                [atual]="dados.cena()?.status === CenaStatusEnum.ATIVA ? 'cena' : 'cenas'"
+                [campanhaId]="dados.campanhaId"
+                [bibliotecaAberta]="bibliotecaAberta()"
+                (alternarBiblioteca)="alternarBiblioteca()"
+            />
+        </app-coluna-acoes-regiao>
         @if (dados.carregando()) { @for (i of [0, 1, 2]; track i) {
         <app-esqueleto class="cena-mestre__esqueleto-acao" />
         } } @else { @if (dados.cena(); as cena) { @if (cena.status !== CenaStatusEnum.ENCERRADA) {
-        <div class="coluna-acoes__categoria">Cena</div>
-        @if (cena.status === CenaStatusEnum.PLANEJADA) {
-        <button
-            app-coluna-acoes-item
-            icone="entrar"
-            appTooltip="Abrir a cena para a mesa — os jogadores passam a vê-la"
-            [disabled]="dados.emOperacao()"
-            (click)="abrirCena()"
-        >
-            Abrir cena
-        </button>
-        } @else {
-        <button
-            app-coluna-acoes-item
-            icone="parar"
-            appTooltip="Encerrar a cena — depois disso ela fica só de leitura"
-            [disabled]="dados.emOperacao()"
-            (click)="encerrarCena()"
-        >
-            Encerrar cena
-        </button>
-        }
-        <button
-            app-coluna-acoes-item
-            icone="trocar"
-            appTooltip="Trocar o tipo desta cena — os documentos anexados continuam nela"
-            [disabled]="dados.emOperacao()"
-            (click)="trocandoTipo.set(true)"
-        >
-            Trocar tipo
-        </button>
-        @if (dados.ehInvestigacao()) {
-        <button
-            app-coluna-acoes-item
-            icone="documentos"
-            appTooltip="Anexar um documento da biblioteca a esta cena"
-            [disabled]="dados.emOperacao()"
-            (click)="abrirModalAnexar()"
-        >
-            Anexar documento
-        </button>
+        <app-coluna-acoes-regiao tipo="nesta-tela">
+            @if (cena.status === CenaStatusEnum.PLANEJADA) {
+            <button
+                app-coluna-acoes-item
+                icone="entrar"
+                appTooltip="Abrir a cena para a mesa — os jogadores passam a vê-la"
+                [disabled]="dados.emOperacao()"
+                (click)="abrirCena()"
+            >
+                Abrir cena
+            </button>
+            } @else {
+            <button
+                app-coluna-acoes-item
+                icone="parar"
+                appTooltip="Encerrar a cena — depois disso ela fica só de leitura"
+                [disabled]="dados.emOperacao()"
+                (click)="encerrarCena()"
+            >
+                Encerrar cena
+            </button>
+            }
+            <button
+                app-coluna-acoes-item
+                icone="trocar"
+                appTooltip="Trocar o tipo desta cena — os documentos anexados continuam nela"
+                [disabled]="dados.emOperacao()"
+                (click)="trocandoTipo.set(true)"
+            >
+                Trocar tipo
+            </button>
+            @if (dados.ehInvestigacao()) {
+            <button
+                app-coluna-acoes-item
+                icone="documentos"
+                appTooltip="Anexar um documento da biblioteca a esta cena"
+                [disabled]="dados.emOperacao()"
+                (click)="abrirModalAnexar()"
+            >
+                Anexar documento
+            </button>
+            }
+        </app-coluna-acoes-regiao>
         } } }
-        <div class="coluna-acoes__categoria">Ferramentas</div>
-        <button
-            app-coluna-acoes-item
-            icone="calculadora"
-            appTooltip="Calculadora"
-            [pressionado]="calculadoraAberta()"
-            (click)="alternarCalculadora()"
-        >
-            Calculadora
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="caderno"
-            appTooltip="Caderno"
-            [pressionado]="cadernoAberto()"
-            (click)="alternarCaderno()"
-        >
-            Caderno
-        </button>
-        <button
-            app-coluna-acoes-item
-            icone="biblioteca"
-            appTooltip="Biblioteca"
-            [pressionado]="bibliotecaAberta()"
-            (click)="alternarBiblioteca()"
-        >
-            Biblioteca
-        </button>
-        }
+        <app-coluna-acoes-regiao tipo="ferramentas">
+            <button
+                app-coluna-acoes-item
+                icone="calculadora"
+                appTooltip="Calculadora"
+                [pressionado]="calculadoraAberta()"
+                (click)="alternarCalculadora()"
+            >
+                Calculadora
+            </button>
+            <button
+                app-coluna-acoes-item
+                icone="caderno"
+                appTooltip="Caderno"
+                [pressionado]="cadernoAberto()"
+                (click)="alternarCaderno()"
+            >
+                Caderno
+            </button>
+        </app-coluna-acoes-regiao>
     </app-coluna-acoes>
 
     <div class="cena-mestre__conteudo">
