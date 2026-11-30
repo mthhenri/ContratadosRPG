@@ -4,7 +4,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
   TipoDocumentoEnum,
-  TipoQuadroEnum,
+  QuadroAncoraTipoEnum, TipoQuadroEnum,
   TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -51,6 +51,7 @@ const FIO: QuadroFioInternoRecuperadoDto = {
   lugarDestinoId: 2,
   rotulo: 'contradiz',
   duvida: false,
+  ancoraOrigem: null,
   origemPrivadoAutorId: null,
   destinoPrivadoAutorId: 2,
   origemOculta: false,
@@ -210,6 +211,7 @@ describe('QuadroPropagacaoService — páginas', () => {
         posicaoY: 0,
       }),
       recuperarLugar: vi.fn().mockResolvedValue(lugarDePagina()),
+      alterarAncoraDoFio: vi.fn(),
     };
     gateway = { emitirQuadro: vi.fn() };
     service = new QuadroPropagacaoService(
@@ -221,6 +223,26 @@ describe('QuadroPropagacaoService — páginas', () => {
 
   const audiencias = () =>
     gateway.emitirQuadro.mock.calls.map((chamada: unknown[]) => [chamada[0], chamada[2]]);
+
+  it('antes de compartilhar, apaga só a citação que saiu da página e só nos fios que saem dela', async () => {
+    const ancora = (citacao: string) => ({
+      tipo: QuadroAncoraTipoEnum.TRECHO as const,
+      citacao,
+      indiceBloco: 1,
+    });
+    repositorio.listarFiosDoLugar.mockResolvedValue([
+      { ...FIO, id: 11, lugarOrigemId: 2, ancoraOrigem: ancora('frase apagada') },
+      { ...FIO, id: 12, lugarOrigemId: 2, ancoraOrigem: ancora('ainda aqui') },
+      { ...FIO, id: 13, lugarOrigemId: 9, lugarDestinoId: 2, ancoraOrigem: ancora('de outra') },
+      { ...FIO, id: 14, lugarOrigemId: 2 },
+    ]);
+
+    await service.limparCitacoesAusentes(200, 'texto **ainda** aqui');
+
+    expect(repositorio.alterarAncoraDoFio.mock.calls).toEqual([
+      [{ id: 11, ancoraOrigem: ancora('') }],
+    ]);
+  });
 
   it('privatizar tira dos demais só com ids e devolve ao autor e ao mestre', async () => {
     await service.privarPagina(200, 2);

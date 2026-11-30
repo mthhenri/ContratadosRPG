@@ -22,6 +22,7 @@ import type {
 import type {
   QuadroCategoriaDto,
   QuadroDto,
+  QuadroAncoraTrechoDto,
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
@@ -355,12 +356,17 @@ export class QuadroStore {
 
   // ── Fios ───────────────────────────────────────────────────────────────
 
-  criarFio(lugarOrigemId: number, lugarDestinoId: number): Observable<QuadroFioDto> {
+  criarFio(
+    lugarOrigemId: number,
+    lugarDestinoId: number,
+    ancoraOrigem: QuadroAncoraTrechoDto | null = null,
+  ): Observable<QuadroFioDto> {
     return this.escrever(
       this.quadroService.criarFio({
         campanhaId: this.campanhaId,
         lugarOrigemId,
         lugarDestinoId,
+        ...(ancoraOrigem ? { ancoraOrigem } : {}),
       }),
       ({ fio }) => this.mudarProprio((quadro) => aplicarFio(quadro, fio)),
     ).pipe(map(({ fio }) => fio));

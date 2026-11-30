@@ -38,12 +38,51 @@ export const LIMIAR_ARRASTO_TOQUE = 9;
 /** O alfinete fica no topo central do papel; o papel gira em torno dele, então ele não se move. */
 export const ALFINETE_RECUO_Y = 12;
 
+/** O pino de um trecho fica na margem direita da folha, na primeira linha do bloco. */
+export const TRECHO_RECUO_X = 18;
+export const TRECHO_RECUO_Y = 12;
+
+/** Um papel pousado no mural; `nivel` é a elevação de quem está selecionado, focado ou no ar. */
+export interface PapelPousado {
+  readonly x: number;
+  readonly y: number;
+  readonly largura: number;
+  readonly altura: number;
+  readonly nivel: number;
+}
+
+/**
+ * Há papel por cima deste ponto do papel `dono`? Está acima quem tem nível maior ou, no mesmo
+ * nível, foi pintado depois. Os poucos graus de rotação não contam.
+ */
+export function pontoCoberto(papeis: readonly PapelPousado[], dono: number, ponto: Ponto): boolean {
+  const { nivel } = papeis[dono];
+  return papeis.some(
+    (papel, ordem) =>
+      (papel.nivel > nivel || (papel.nivel === nivel && ordem > dono)) &&
+      ponto.x >= papel.x &&
+      ponto.x <= papel.x + papel.largura &&
+      ponto.y >= papel.y &&
+      ponto.y <= papel.y + papel.altura,
+  );
+}
+
 export function limitar(valor: number, minimo: number, maximo: number): number {
   return Math.max(minimo, Math.min(maximo, valor));
 }
 
 export function pontoDoAlfinete(posicaoX: number, posicaoY: number, largura: number): Ponto {
   return { x: posicaoX + largura / 2, y: posicaoY + ALFINETE_RECUO_Y };
+}
+
+/** `topo` é o do bloco dentro da folha, em unidades do quadro (o zoom não o muda). */
+export function pontoDoTrecho(
+  posicaoX: number,
+  posicaoY: number,
+  largura: number,
+  topo: number,
+): Ponto {
+  return { x: posicaoX + largura - TRECHO_RECUO_X, y: posicaoY + topo + TRECHO_RECUO_Y };
 }
 
 export function paraMundo(vista: Vista, tela: Ponto): Ponto {

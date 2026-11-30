@@ -11704,25 +11704,21 @@ export const schemasContratosPublicos = {
                 "type": "string"
             },
             "citacao": {
-                "type": "string"
-            },
-            "posicaoRelativa": {
                 "type": "string",
-                "description": "Posição relativa do Yjs, em base64, nas páginas colaborativas."
+                "description": "Texto do bloco, sem formatação. Vazio quando foi apagado ao compartilhar a página."
             },
             "indiceBloco": {
                 "type": "number",
-                "description": "Índice do bloco, nas páginas privadas."
+                "description": "Índice do bloco na hora de ligar."
             }
         },
         "required": [
             "tipo",
             "citacao",
-            "posicaoRelativa",
             "indiceBloco"
         ],
         "additionalProperties": false,
-        "description": "Ponta de fio num trecho de página — formato reservado para a `quadro-04`."
+        "description": "Ponta de fio num trecho de página. Como achá-lo: `validators/quadro.trecho.ts`."
     },
     "QuadroAncoraPontoDto": {
         "type": "object",
@@ -12515,6 +12511,10 @@ export const schemasContratosPublicos = {
             },
             "duvida": {
                 "type": "boolean"
+            },
+            "ancoraOrigem": {
+                "$ref": "#/components/schemas/QuadroAncoraTrechoDto",
+                "description": "Trecho de onde o fio sai; só quando a origem é uma página."
             }
         },
         "required": [

@@ -2,8 +2,9 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import type { QuadroDto } from '@contratados-rpg/shared/dtos/quadro';
+import type { QuadroAncoraTrechoDto, QuadroDto } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
@@ -96,7 +97,7 @@ describe('QuadroTela', () => {
     expect(raiz().textContent).toContain('Escolha o primeiro item');
     teclar(papel(1), 'Enter');
     teclar(papel(2), 'Enter');
-    expect(store['criarFio']).toHaveBeenCalledWith(1, 2);
+    expect(store['criarFio']).toHaveBeenCalledWith(1, 2, null);
     botao('Ligar')!.click();
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -177,6 +178,38 @@ describe('QuadroTela', () => {
     expect(store['prender']).toHaveBeenCalledWith(
       expect.objectContaining({ tipoItem: TipoQuadroItemEnum.DOCUMENTO, itemId: 55 }),
     );
+  });
+
+  it('de um trecho: o mesmo par se liga por trechos diferentes, não pelo mesmo', () => {
+    const [chave, camera] = ['A chave sumiu do quadro.', 'A câmera parou à meia-noite.'];
+    const ancora = (citacao: string, indiceBloco: number): QuadroAncoraTrechoDto => ({
+      tipo: QuadroAncoraTipoEnum.TRECHO,
+      citacao,
+      indiceBloco,
+    });
+    montar(
+      quadro({
+        lugares: [
+          lugarPagina(1, 500, { conteudoMarkdown: `${chave}\n\n${camera}` }),
+          lugarNota(2),
+        ],
+        fios: [fio(10, 1, 2, { ancoraOrigem: ancora(chave, 0) })],
+      }),
+    );
+    const componente = fixture.componentInstance as unknown as {
+      aoEscolherTrecho(dto: unknown): void;
+    };
+    componente.aoEscolherTrecho({ origemId: 1, ancora: ancora(chave, 0) });
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Clique no item que se liga a este trecho.');
+    teclar(papel(2), 'Enter');
+    expect(store['criarFio']).not.toHaveBeenCalled();
+    expect(notificar).toHaveBeenCalled();
+
+    componente.aoEscolherTrecho({ origemId: 1, ancora: ancora(camera, 1) });
+    fixture.detectChanges();
+    teclar(papel(2), 'Enter');
+    expect(store['criarFio']).toHaveBeenCalledWith(1, 2, ancora(camera, 1));
   });
 
   it('"+ Página" só no quadro editável', () => {

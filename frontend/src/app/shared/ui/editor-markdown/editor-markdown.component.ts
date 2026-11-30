@@ -1,9 +1,11 @@
 import {
   AfterViewInit,
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   OnDestroy,
+  TemplateRef,
   computed,
   effect,
   forwardRef,
@@ -23,6 +25,8 @@ import { Tooltip } from '../../tooltip/tooltip.directive';
 import { MenuAcoes } from '../menu-acoes/menu-acoes.component';
 import type { EditorMarkdownSelecao } from './editor-markdown-selecao';
 export type { EditorMarkdownSelecao } from './editor-markdown-selecao';
+import type { EditorMarkdownTrecho } from './editor-markdown-trechos';
+export type { EditorMarkdownTrecho } from './editor-markdown-trechos';
 
 import { Botao } from '../botao/botao.component';
 import { BotaoIcone } from '../botao-icone/botao-icone.component';
@@ -162,6 +166,7 @@ const GRUPOS_TABELA: readonly GrupoTabelaMarkdown[] = [
     '[class.editor-markdown--compacto]': 'compacto()',
     '[class.editor-markdown--focado]': 'focado()',
     '[class.editor-markdown--links-internos]': '!!prefixoLinkInterno()',
+    '[class.editor-markdown--trechos]': '!!rotuloTrecho() && !somenteLeituraEfetiva()',
     '[attr.aria-label]': 'rotuloAria()',
     '(contextmenu)': 'abrirMenuSelecao($event)',
     '(scroll)': 'alterarPosicaoRolagem()',
@@ -176,6 +181,15 @@ export class EditorMarkdown implements AfterViewInit, OnDestroy, ControlValueAcc
   readonly propagarImediatamente = input(false);
   readonly vincularSelecao = output<EditorMarkdownSelecao>();
   readonly linkInternoAtivado = output<string>();
+  /**
+   * Opcional: com um rótulo, cada bloco ganha na margem direita um botão com esse nome. Lido na
+   * criação do editor; sem rótulo, nada muda.
+   */
+  readonly rotuloTrecho = input('');
+  readonly trechoEscolhido = output<EditorMarkdownTrecho>();
+  private readonly moldeTrecho =
+    viewChild<TemplateRef<{ readonly $implicit: () => void }>>('moldeTrecho');
+  private readonly aplicacao = inject(ApplicationRef);
   protected readonly selecaoValida = signal(false);
   protected readonly itensVincular = computed(() => [{ id: 'vincular', rotulo: this.rotuloVincular() }]);
   private readonly menuSelecao = viewChild<MenuAcoes>('menuSelecao');
@@ -305,6 +319,9 @@ export class EditorMarkdown implements AfterViewInit, OnDestroy, ControlValueAcc
       propagarImediatamente: this.propagarImediatamente(),
       aoAlterarSelecao: (valida) => this.selecaoValida.set(valida),
       aoAlterar: (markdown) => this.propagarMarkdown(markdown),
+      montarAcaoDeTrecho: this.rotuloTrecho()
+        ? (hospedeiro, obterTrecho) => this.montarAcaoDeTrecho(hospedeiro, obterTrecho)
+        : undefined,
       aoAlterarEstado: (estado) => {
         if (!estado.emTabela) this.faixaEmTabela.set('TABELA');
         this.estado.set(estado);
@@ -405,6 +422,8 @@ export class EditorMarkdown implements AfterViewInit, OnDestroy, ControlValueAcc
   protected aoTeclarLink(evento: KeyboardEvent): void {
     if (evento.key !== 'Enter') return;
     const alvo = evento.target;
+    // O botão de um trecho trata o próprio Enter.
+    if (alvo instanceof Element && alvo.closest('.editor-markdown__ancora-trecho')) return;
     if (alvo instanceof Element && alvo.closest('a')) {
       this.ativarLinkInterno(evento);
       return;
@@ -529,6 +548,28 @@ export class EditorMarkdown implements AfterViewInit, OnDestroy, ControlValueAcc
     const barra = this.barra()?.nativeElement;
     if (!barra || !this.compacto() || !this.focado() || this.ancorada) return;
     barra.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /**
+   * O botão de um bloco é o primitivo da biblioteca, desenhado por este componente dentro do
+   * lugar que o ProseMirror reserva (fora do documento). Devolve como desfazer.
+   */
+  private montarAcaoDeTrecho(
+    hospedeiro: HTMLElement,
+    obterTrecho: () => EditorMarkdownTrecho | null,
+  ): () => void {
+    const molde = this.moldeTrecho();
+    if (!molde) return () => undefined;
+    const vista = molde.createEmbeddedView({
+      $implicit: () => {
+        const trecho = obterTrecho();
+        if (trecho && !this.somenteLeituraEfetiva()) this.trechoEscolhido.emit(trecho);
+      },
+    });
+    this.aplicacao.attachView(vista);
+    vista.detectChanges();
+    hospedeiro.append(...vista.rootNodes);
+    return () => vista.destroy();
   }
 
   private propagarMarkdown(markdown: string): void {

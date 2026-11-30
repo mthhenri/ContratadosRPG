@@ -1,3 +1,4 @@
+import { citacaoPresenteNoMarkdown } from '@contratados-rpg/shared/validators';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
   QuadroAudienciaInternoDto,
@@ -189,13 +190,30 @@ export class QuadroPropagacaoService {
     await this.anunciarPagina(paginaId);
   }
 
+  /**
+   * Antes de uma página privada passar ao esquadrão: a citação que já não está escrita nela sai do
+   * fio, para não levar a outros um texto que o autor apagou enquanto só ele via.
+   */
+  async limparCitacoesAusentes(paginaId: number, conteudoMarkdown: string): Promise<void> {
+    for (const lugar of await this.listarLugaresDaPagina(paginaId)) {
+      for (const fio of await this.quadroRepositorio.listarFiosDoLugar(lugar.id)) {
+        const ancora = fio.ancoraOrigem;
+        if (fio.lugarOrigemId !== lugar.id || !ancora || ancora.citacao === '') continue;
+        if (citacaoPresenteNoMarkdown(ancora.citacao, conteudoMarkdown)) continue;
+        await this.quadroRepositorio.alterarAncoraDoFio({
+          id: fio.id,
+          ancoraOrigem: { ...ancora, citacao: '' },
+        });
+      }
+    }
+  }
+
   /** A página privada passou ao esquadrão: volta a quem não a via, com os fios. */
   async compartilharPagina(paginaId: number): Promise<void> {
     await this.anunciarPagina(paginaId);
+    // No quadro do mestre também: a citação apagada precisa sumir de lá sem recarregar.
     for (const lugar of await this.listarLugaresDaPagina(paginaId)) {
-      if (lugar.quadro === TipoQuadroEnum.JOGADOR) {
-        await this.emitirFiosDoLugar(lugar.id);
-      }
+      await this.emitirFiosDoLugar(lugar.id);
     }
   }
 

@@ -637,6 +637,9 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
   Caderno. **"Só eu vejo":** qualquer jogador privatiza uma página do esquadrão e vira o autor; só o
   autor a compartilha de volta (a autoria se perde); a do mestre não se compartilha. O mestre
   escreve nas páginas do esquadrão só pelo Caderno; pelo quadro dos jogadores, lê.
+- **Fio de trecho** (quadro-04): o fio pode sair de um trecho de página e guarda o texto citado, que
+  segue a audiência do fio. O servidor recusa citação que não está na página; ao compartilhar uma
+  privada, apaga a citação que já não está escrita nela.
 - Criatura e NPC usam o **mesmo mecanismo** de ficha: dono = mestre; invisíveis aos
   jogadores por padrão; reveláveis via `usuario_ficha_acesso`. Sem caso especial.
 - **Ocultação prevalece sobre concessão** (fix-ficha-oculta-concessao-e-leitura): uma ficha de

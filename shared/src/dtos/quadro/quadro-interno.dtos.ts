@@ -6,6 +6,7 @@ import type {
   TipoQuadroZonaEnum,
 } from '../../enums';
 import type {
+  QuadroAncoraTrechoDto,
   QuadroDocumentoDto,
   QuadroNotaDto,
   QuadroPaginaDto,
@@ -105,6 +106,7 @@ export interface QuadroFioInternoRecuperadoDto {
   readonly lugarDestinoId: number;
   readonly rotulo: string | null;
   readonly duvida: boolean;
+  readonly ancoraOrigem: QuadroAncoraTrechoDto | null;
   /** Autor da ponta privada, ou `null` quando a ponta é compartilhada. */
   readonly origemPrivadoAutorId: number | null;
   readonly destinoPrivadoAutorId: number | null;
@@ -130,6 +132,13 @@ export interface QuadroFioInternoCriarDto {
   readonly lugarDestinoId: number;
   readonly rotulo: string | null;
   readonly duvida: boolean;
+  readonly ancoraOrigem: QuadroAncoraTrechoDto | null;
+}
+
+/** Entrada da troca da âncora de origem de um fio. */
+export interface QuadroFioAncoraInternoAlterarDto {
+  readonly id: number;
+  readonly ancoraOrigem: QuadroAncoraTrechoDto;
 }
 
 /** Zona como sai do banco. */

@@ -3,7 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import type { QuadroPaginaDto } from '@contratados-rpg/shared/dtos/quadro';
-import { TipoCampanhaMembroPapelEnum, TipoPaginaCadernoEnum } from '@contratados-rpg/shared/enums';
+import {
+  QuadroAncoraTipoEnum,
+  TipoCampanhaMembroPapelEnum,
+  TipoPaginaCadernoEnum,
+} from '@contratados-rpg/shared/enums';
 
 import { EDITOR_MARKDOWN_FACTORY } from '../../../../shared/ui/editor-markdown/editor-markdown.component';
 import { CadernoEsquadraoColaborativoService } from '../../../pagina-caderno/caderno-esquadrao-colaborativo.service';
@@ -102,6 +106,42 @@ describe('QuadroPaginaEditor', () => {
     expect(api['recuperarPagina']).toHaveBeenCalledWith(500);
     expect(raiz().querySelector<HTMLInputElement>('[data-foco-inicial]')?.value).toBe('Página 500');
     expect(colaboracao['abrir']).not.toHaveBeenCalled();
+  });
+
+  it('"Ligar este trecho" fecha, conta e pede a âncora sobre o texto gravado', async () => {
+    montar({ ...PRIVADA, conteudoMarkdown: 'Um.\n\n**Dois** trechos.' }, TipoCampanhaMembroPapelEnum.JOGADOR);
+    fixture.componentRef.setInput('ligavel', true);
+    fixture.componentRef.setInput('ancoras', [
+      { tipo: QuadroAncoraTipoEnum.TRECHO, citacao: 'Um.', indiceBloco: 0 },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('1 trecho ligado');
+
+    const eventos: unknown[] = [];
+    fixture.componentInstance.fechou.subscribe(() => eventos.push('fechou'));
+    fixture.componentInstance.ligarTrecho.subscribe((dto) => eventos.push(dto));
+    const componente = fixture.componentInstance as unknown as {
+      aoLigarTrecho(trecho: { texto: string; indice: number }): Promise<void>;
+    };
+    await componente.aoLigarTrecho({ texto: 'Dois trechos.', indice: 1 });
+    expect(eventos).toEqual([
+      'fechou',
+      {
+        paginaId: 500,
+        ancora: { tipo: QuadroAncoraTipoEnum.TRECHO, citacao: 'Dois trechos.', indiceBloco: 1 },
+      },
+    ]);
+  });
+
+  it('só leitura não conta os trechos ligados', () => {
+    montar(pagina(500), TipoCampanhaMembroPapelEnum.ESPECTADOR);
+    fixture.componentRef.setInput('ancoras', [
+      { tipo: QuadroAncoraTipoEnum.TRECHO, citacao: 'texto', indiceBloco: 0 },
+    ]);
+    fixture.detectChanges();
+    expect(raiz().textContent).not.toContain('trecho ligado');
   });
 
   it('o jogador na do esquadrão abre a sessão colaborativa e a conclui ao fechar', () => {

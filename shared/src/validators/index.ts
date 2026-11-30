@@ -5,3 +5,4 @@ export * from './patchnote.validators';
 export * from "./transcricao.validators";
 export * from "./transcricao-importacao.validators";
 export * from './quadro.validators';
+export * from './quadro.trecho';

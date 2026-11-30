@@ -5,6 +5,7 @@ import {
   Injector,
   type OnDestroy,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -16,12 +17,15 @@ import {
 } from '@angular/core';
 
 import type {
+  QuadroAncoraTrechoDto,
   QuadroCategoriaDto,
   QuadroDto,
   QuadroFioDto,
   QuadroLugarDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
+import { QuadroAncoraTipoEnum } from '@contratados-rpg/shared/enums';
+import { resolverTrecho } from '@contratados-rpg/shared/validators';
 
 import {
   type FormaDoItem,
@@ -42,9 +46,12 @@ import {
   enquadrar,
   paraMundo,
   passouDoLimiar,
+  pontoCoberto,
   pontoDoAlfinete,
+  pontoDoTrecho,
 } from '../../quadro-geometria';
 import { type QuadroLembrado, gravarVista, lerVista } from '../../quadro-preferencias';
+import { extrairBlocos, trechoDeOrigem } from '../../quadro-trecho';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 
 /** O que está selecionado — é o que o inspetor mostra. */
@@ -83,6 +90,20 @@ interface FioDesenhado {
   readonly rotuloAcessivel: string;
 }
 
+/** Um bloco da folha pintada; `topo` é `null` enquanto não há layout para medir. */
+interface BlocoMedido {
+  readonly texto: string;
+  readonly topo: number | null;
+}
+
+interface PinoDeTrecho {
+  readonly indice: number;
+  readonly topo: number;
+  readonly ligado: boolean;
+  readonly rotulo: string;
+  readonly ancora: QuadroAncoraTrechoDto;
+}
+
 type Movel = 'lugar' | 'zona';
 
 interface Deslocamento {
@@ -112,6 +133,9 @@ type Gesto =
   | {
       readonly tipo: 'fio';
       readonly origemId: number;
+      /** Puxado do pino de um trecho. */
+      readonly ancora: QuadroAncoraTrechoDto | null;
+      readonly ponto: Ponto | null;
       readonly inicio: Ponto;
       readonly toque: boolean;
       moveu: boolean;
@@ -138,13 +162,33 @@ const ESPERA_VISTA_MS = 300;
 const FAIXA_DA_LEGENDA = 56;
 /** Altura estimada de um papel antes de medido (enquadrar um quadro ainda não pintado). */
 const ALTURA_ESTIMADA = 160;
+/** Quanto do trecho entra no nome acessível do pino. */
+const RESUMO_DO_TRECHO = 60;
+
+/** Distância do topo do bloco ao topo do papel, em layout: o zoom não a muda. */
+function topoNoPapel(bloco: HTMLElement, papel: HTMLElement): number {
+  let topo = 0;
+  let atual: Element | null | undefined = bloco;
+  while (atual && atual !== papel) {
+    topo += (atual as HTMLElement).offsetTop;
+    atual = (atual as HTMLElement).offsetParent;
+  }
+  return topo;
+}
+
+function medidasIguais(
+  a: ReadonlyMap<number, readonly BlocoMedido[]>,
+  b: ReadonlyMap<number, readonly BlocoMedido[]>,
+): boolean {
+  return a.size === b.size && JSON.stringify([...a]) === JSON.stringify([...b]);
+}
 
 let sequenciaMural = 0;
 
 /**
  * O mural (`quadro-02`): a cortiça, os papéis, os fios e as etiquetas de zona, com os gestos —
  * arrastar o fundo move a vista, roda e pinça dão zoom no ponto, arrastar um papel o move, puxar o
- * alfinete cria um fio — e o teclado: setas movem, Enter abre, Delete tira.
+ * alfinete (do item ou de um trecho de página) cria um fio — e o teclado: setas movem, Enter abre, Delete tira.
  *
  * Só apresenta e traduz gestos: quem grava é quem escuta os eventos. Os papéis, o pino, as zonas e
  * as etiquetas são o **objeto** do quadro (exceção sancionada, `DESIGN.md`), não controles da
@@ -180,7 +224,16 @@ export class QuadroMural implements OnDestroy {
   readonly abrir = output<SelecaoDoQuadro>();
   readonly moverLugar = output<{ readonly lugar: QuadroLugarDto; readonly posicao: Ponto }>();
   readonly moverZona = output<{ readonly zona: QuadroZonaDto; readonly posicao: Ponto }>();
-  readonly ligar = output<{ readonly origemId: number; readonly destinoId: number }>();
+  readonly ligar = output<{
+    readonly origemId: number;
+    readonly destinoId: number;
+    readonly ancora: QuadroAncoraTrechoDto | null;
+  }>();
+  /** Enter, Espaço ou toque no modo Ligar sobre o pino de um trecho. */
+  readonly escolherTrecho = output<{
+    readonly origemId: number;
+    readonly ancora: QuadroAncoraTrechoDto;
+  }>();
   readonly alvoDeLigacao = output<number>();
   readonly cancelarLigacao = output<void>();
   /** Delete num papel, fio ou zona focados. */
@@ -194,7 +247,19 @@ export class QuadroMural implements OnDestroy {
   protected readonly emGesto = signal(false);
   protected readonly arrastando = signal(false);
   private readonly deslocamento = signal<Deslocamento | null>(null);
-  private readonly pontaSolta = signal<{ origemId: number; ponta: Ponto } | null>(null);
+  private readonly pontaSolta = signal<{ origem: Ponto; ponta: Ponto } | null>(null);
+  /** Blocos das folhas de página, medidos depois de pintadas. */
+  private readonly medidas = signal<ReadonlyMap<number, readonly BlocoMedido[]>>(new Map(), {
+    equal: medidasIguais,
+  });
+  private observador: ResizeObserver | null = null;
+  private destruido = false;
+  private readonly medirFolhas = (): void => this.medir();
+  /** Altura de cada papel, para saber o que ele cobre. */
+  private readonly alturas = signal<ReadonlyMap<number, number>>(new Map(), {
+    equal: (a, b) => a.size === b.size && [...a].every(([id, altura]) => b.get(id) === altura),
+  });
+  private readonly focado = signal<number | null>(null);
 
   private readonly ponteiros = new Map<number, Ponto>();
   private gesto: Gesto = { tipo: 'nenhum' };
@@ -278,6 +343,9 @@ export class QuadroMural implements OnDestroy {
         this.itens().map((item) => [
           item.lugar.id,
           {
+            x: item.x,
+            y: item.y,
+            largura: item.lugar.largura,
             ponto: pontoDoAlfinete(item.x, item.y, item.lugar.largura),
             titulo: tituloDoLugar(item.lugar),
           },
@@ -285,13 +353,111 @@ export class QuadroMural implements OnDestroy {
       ),
   );
 
+  /** Para cada fio que sai de um trecho ainda presente, o índice do bloco. */
+  private readonly blocosDosFios = computed(() => {
+    const medidas = this.medidas();
+    return new Map(
+      this.quadro().fios.flatMap((fio) => {
+        const blocos = medidas.get(fio.lugarOrigemId);
+        const ancora = trechoDeOrigem(fio);
+        if (!ancora || !blocos) return [];
+        const indice = resolverTrecho(
+          ancora,
+          blocos.map((bloco) => bloco.texto),
+        );
+        return indice === null ? [] : [[fio.id, indice] as const];
+      }),
+    );
+  });
+
+  /** Pinos na margem das folhas: todos para quem edita; só os ligados para quem lê. */
+  protected readonly pinosDeTrecho = computed(() => {
+    const blocosDosFios = this.blocosDosFios();
+    const ligados = new Set(
+      this.quadro().fios.flatMap((fio) => {
+        const indice = blocosDosFios.get(fio.id);
+        return indice === undefined ? [] : [`${fio.lugarOrigemId}:${indice}`];
+      }),
+    );
+    const editavel = this.editavel();
+    return new Map(
+      [...this.medidas()].map(([lugarId, blocos]) => [
+        lugarId,
+        blocos.flatMap((bloco, indice): PinoDeTrecho[] => {
+          const ligado = ligados.has(`${lugarId}:${indice}`);
+          if (bloco.topo === null || (!editavel && !ligado)) return [];
+          const resumo =
+            bloco.texto.length > RESUMO_DO_TRECHO
+              ? `${bloco.texto.slice(0, RESUMO_DO_TRECHO).trimEnd()}…`
+              : bloco.texto;
+          const ancora: QuadroAncoraTrechoDto = {
+            tipo: QuadroAncoraTipoEnum.TRECHO,
+            citacao: bloco.texto,
+            indiceBloco: indice,
+          };
+          const rotulo = `Puxar um fio deste trecho: ${resumo}`;
+          return [{ indice, topo: bloco.topo, ligado, rotulo, ancora }];
+        }),
+      ]),
+    );
+  });
+
+  /**
+   * Pinos escondidos por um papel de cima: eles ficam numa camada própria, acima dos fios, e sem
+   * isto atravessariam o papel que cobre o dono. Chave `lugar` (alfinete) ou `lugar:bloco`.
+   */
+  protected readonly pinosCobertos = computed(() => {
+    const itens = this.itens();
+    const alturas = this.alturas();
+    const selecao = this.selecao();
+    const selecionado = selecao?.tipo === 'lugar' ? selecao.id : null;
+    const papeis = itens.map(({ x, y, lugar }) => ({
+      x,
+      y,
+      largura: lugar.largura,
+      altura: alturas.get(lugar.id) ?? 0,
+      // Espelha os `z-index` de `.quadro-mural__item`.
+      nivel:
+        lugar.id === selecionado && this.arrastando()
+          ? 3
+          : lugar.id === this.focado()
+            ? 2
+            : lugar.id === selecionado
+              ? 1
+              : 0,
+    }));
+    const cobertos = new Set<string>();
+    itens.forEach(({ x, y, lugar }, ordem) => {
+      if (pontoCoberto(papeis, ordem, pontoDoAlfinete(x, y, lugar.largura))) {
+        cobertos.add(`${lugar.id}`);
+      }
+      this.medidas()
+        .get(lugar.id)
+        ?.forEach(({ topo }, indice) => {
+          if (topo === null) return;
+          if (pontoCoberto(papeis, ordem, pontoDoTrecho(x, y, lugar.largura, topo))) {
+            cobertos.add(`${lugar.id}:${indice}`);
+          }
+        });
+    });
+    return cobertos;
+  });
+
   protected readonly fios = computed<readonly FioDesenhado[]>(() => {
     const alfinetes = this.alfinetes();
+    const blocosDosFios = this.blocosDosFios();
+    const medidas = this.medidas();
     return this.quadro().fios.flatMap((fio) => {
       const origem = alfinetes.get(fio.lugarOrigemId);
       const destino = alfinetes.get(fio.lugarDestinoId);
       if (!origem || !destino) return [];
-      const curva = curvaDoFio(origem.ponto, destino.ponto);
+      // Trecho apagado ou ainda não medido: o fio sai do pino da página.
+      const indice = blocosDosFios.get(fio.id);
+      const topo =
+        indice === undefined ? null : (medidas.get(fio.lugarOrigemId)?.[indice]?.topo ?? null);
+      const saida =
+        topo === null ? origem.ponto : pontoDoTrecho(origem.x, origem.y, origem.largura, topo);
+      const curva = curvaDoFio(saida, destino.ponto);
       return [
         {
           fio,
@@ -311,8 +477,7 @@ export class QuadroMural implements OnDestroy {
 
   protected readonly fioPuxado = computed(() => {
     const solta = this.pontaSolta();
-    const origem = solta ? this.alfinetes().get(solta.origemId) : null;
-    return solta && origem ? curvaDoFio(origem.ponto, solta.ponta).caminho : null;
+    return solta ? curvaDoFio(solta.origem, solta.ponta).caminho : null;
   });
 
   constructor() {
@@ -331,11 +496,22 @@ export class QuadroMural implements OnDestroy {
         }
       });
     });
+    // Folha repintada (texto ou itens novos): mede de novo com o DOM já assentado.
+    afterRenderEffect(() => {
+      this.quadro();
+      untracked(() => this.observarFolhas());
+    });
+    // Fonte que chega muda a quebra das linhas.
+    void document.fonts?.ready.then(this.medirFolhas);
+    document.fonts?.addEventListener('loadingdone', this.medirFolhas);
   }
 
   /** Grava o que as setas moveram antes de os `output()` morrerem. */
   ngOnDestroy(): void {
     this.gravarTeclado();
+    this.destruido = true;
+    this.observador?.disconnect();
+    document.fonts?.removeEventListener('loadingdone', this.medirFolhas);
     if (this.esperaGesto) clearTimeout(this.esperaGesto);
     if (this.esperaVista) clearTimeout(this.esperaVista);
   }
@@ -381,7 +557,8 @@ export class QuadroMural implements OnDestroy {
 
     const alvo = evento.target as Element;
     const toque = evento.pointerType !== 'mouse';
-    const lugarId = this.idDo(alvo, 'lugar');
+    // Os pinos vivem numa camada própria, acima dos fios: levam o item em `data-ponta`.
+    const lugarId = this.idDo(alvo, 'lugar') ?? this.idDo(alvo, 'ponta');
     const zonaId = this.idDo(alvo, 'zona');
     const fioId = this.idDo(alvo, 'fio');
 
@@ -393,13 +570,28 @@ export class QuadroMural implements OnDestroy {
     }
 
     if (lugarId !== null) {
+      const trecho = this.trechoSob(alvo, lugarId);
       if (this.ligando()) {
         this.gesto = { tipo: 'nenhum' };
-        this.alvoDeLigacao.emit(lugarId);
+        if (trecho) this.escolherTrecho.emit({ origemId: lugarId, ancora: trecho.ancora });
+        else this.alvoDeLigacao.emit(lugarId);
         return;
       }
-      if (alvo.closest('[data-pino]') && this.editavel()) {
-        this.gesto = { tipo: 'fio', origemId: lugarId, inicio: posicao, toque, moveu: false };
+      if ((trecho || alvo.closest('[data-pino]')) && this.editavel()) {
+        const alfinete = this.alfinetes().get(lugarId);
+        const ponto =
+          alfinete && trecho
+            ? pontoDoTrecho(alfinete.x, alfinete.y, alfinete.largura, trecho.topo)
+            : (alfinete?.ponto ?? null);
+        this.gesto = {
+          tipo: 'fio',
+          origemId: lugarId,
+          ancora: trecho?.ancora ?? null,
+          ponto,
+          inicio: posicao,
+          toque,
+          moveu: false,
+        };
         this.capturar(evento);
         evento.preventDefault();
         return;
@@ -482,7 +674,9 @@ export class QuadroMural implements OnDestroy {
     if (gesto.tipo === 'fio') {
       if (!gesto.moveu && !passouDoLimiar(gesto.inicio, posicao, gesto.toque)) return;
       gesto.moveu = true;
-      this.pontaSolta.set({ origemId: gesto.origemId, ponta: paraMundo(this.vista(), posicao) });
+      if (gesto.ponto) {
+        this.pontaSolta.set({ origem: gesto.ponto, ponta: paraMundo(this.vista(), posicao) });
+      }
       return;
     }
     if (gesto.tipo === 'nenhum') return;
@@ -528,10 +722,10 @@ export class QuadroMural implements OnDestroy {
         this.selecionar.emit({ tipo: 'lugar', id: gesto.origemId });
         return;
       }
-      const solto = document.elementFromPoint(evento.clientX, evento.clientY);
-      const destinoId = solto ? this.idDo(solto, 'lugar') : null;
+      const solto = this.elementoSolto(evento.clientX, evento.clientY);
+      const destinoId = solto ? (this.idDo(solto, 'lugar') ?? this.idDo(solto, 'ponta')) : null;
       if (destinoId !== null && destinoId !== gesto.origemId) {
-        this.ligar.emit({ origemId: gesto.origemId, destinoId });
+        this.ligar.emit({ origemId: gesto.origemId, destinoId, ancora: gesto.ancora });
       }
       return;
     }
@@ -576,7 +770,14 @@ export class QuadroMural implements OnDestroy {
   }
 
   /** Tab até um papel fora da tela traz o papel para o meio. */
+  protected aoSairDoFoco(): void {
+    this.focado.set(null);
+    this.gravarTeclado();
+  }
+
   protected aoFocar(elemento: HTMLElement, x: number, y: number): void {
+    // Só o foco de teclado eleva o papel (`:focus-visible`).
+    if (elemento.matches(':focus-visible')) this.focado.set(Number(elemento.dataset['lugar']));
     // O foco que vem de um toque não move nada: o papel já está sob o dedo.
     if (this.ponteiros.size > 0) return;
     const area = this.area().nativeElement.getBoundingClientRect();
@@ -614,6 +815,14 @@ export class QuadroMural implements OnDestroy {
       return;
     }
     this.aoTeclarNoMovel(evento, 'zona', item.zona.id, { x: item.x, y: item.y });
+  }
+
+  /**
+   * Enter ou Espaço no pino de um trecho (clique sem contagem). O ponteiro é do gesto: arrastar
+   * cria o fio.
+   */
+  protected aoClicarNoTrecho(evento: MouseEvent, origemId: number, pino: PinoDeTrecho): void {
+    if (evento.detail === 0) this.escolherTrecho.emit({ origemId, ancora: pino.ancora });
   }
 
   /** Clique seleciona; Enter ou Espaço (sem contagem de cliques) leva o foco ao inspetor. */
@@ -686,7 +895,67 @@ export class QuadroMural implements OnDestroy {
     }
   }
 
-  private idDo(alvo: Element, tipo: SelecaoDoQuadro['tipo']): number | null {
+  private observarFolhas(): void {
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observador ??= new ResizeObserver(this.medirFolhas);
+      this.observador.disconnect();
+      for (const papel of this.papeis()) this.observador.observe(papel);
+    }
+    this.medir();
+  }
+
+  private papeis(): HTMLElement[] {
+    return Array.from(
+      this.area().nativeElement.querySelectorAll<HTMLElement>('.quadro-mural__item[data-lugar]'),
+    );
+  }
+
+  private medir(): void {
+    if (this.destruido) return;
+    this.alturas.set(
+      new Map(this.papeis().map((papel) => [Number(papel.dataset['lugar']), papel.offsetHeight])),
+    );
+    this.medidas.set(
+      new Map(
+        this.papeisDePagina().map((papel) => {
+          const folha = papel.querySelector('.quadro-papel__texto--pagina');
+          const blocos = folha ? extrairBlocos(folha) : [];
+          return [
+            Number(papel.dataset['lugar']),
+            blocos.map(({ elemento, texto }) => ({
+              texto,
+              topo: elemento.offsetHeight ? topoNoPapel(elemento, papel) : null,
+            })),
+          ];
+        }),
+      ),
+    );
+  }
+
+  private papeisDePagina(): HTMLElement[] {
+    return Array.from(
+      this.area().nativeElement.querySelectorAll<HTMLElement>(
+        '.quadro-mural__item--pagina[data-lugar]',
+      ),
+    );
+  }
+
+  private trechoSob(alvo: Element, lugarId: number): PinoDeTrecho | null {
+    const indice = alvo.closest('[data-trecho]')?.getAttribute('data-trecho');
+    if (indice == null) return null;
+    const pinos = this.pinosDeTrecho().get(lugarId);
+    return pinos?.find((pino) => pino.indice === Number(indice)) ?? null;
+  }
+
+  /** O que está sob o ponteiro ao soltar um fio, sem contar os fios, que passam por cima. */
+  private elementoSolto(x: number, y: number): Element | null {
+    const fios = '.quadro-mural__fios, .quadro-mural__etiqueta';
+    const topo = document.elementFromPoint(x, y);
+    if (!topo?.closest(fios)) return topo;
+    return document.elementsFromPoint(x, y).find((item) => !item.closest(fios)) ?? null;
+  }
+
+  private idDo(alvo: Element, tipo: SelecaoDoQuadro['tipo'] | 'ponta'): number | null {
     const elemento = alvo.closest(`[data-${tipo}]`);
     if (!elemento || !this.area().nativeElement.contains(elemento)) return null;
     return Number(elemento.getAttribute(`data-${tipo}`));

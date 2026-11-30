@@ -1,5 +1,25 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — quadro-04: o fio sai de um trecho da página
+
+Um parágrafo, item ou linha de tabela puxa um fio até outro item, pelo pino da margem ou por "Ligar
+este trecho" no editor. Decisões, gates, o conferido e os limites em
+[verificacao.md](../specs/done/quadro-04-ligacao-por-trecho/verificacao.md).
+
+**A spec pedia posição relativa do Yjs; o autor trocou por citação mais índice.** O mural não carrega
+o Yjs, e privar ou compartilhar o descarta. Um bloco corrigido ainda vale quando está perto de onde
+estava.
+
+**A citação é uma cópia do texto**, e por isso ganhou regras: o servidor recusa a que não está na
+página e apaga, ao compartilhar, a que já saiu dela. A revisão independente achou que essa limpeza
+rodava antes de validar o pedido e destruía citação num compartilhamento recusado.
+
+**Pôr os fios por cima dos papéis levou os pinos junto** para uma camada própria; a tela mostrou o
+alfinete do papel coberto atravessando o de cima, e o autor decidiu escondê-lo.
+
+**Testes:** shared 1.368, backend 1.456, frontend 319 arquivos (com o `P-144`); ao vivo em 1920 e
+360.
+
 ## 2026-11-29 — quadro-03: as páginas do Caderno viram itens do quadro
 
 A página é o mesmo objeto no quadro e no Caderno. Nasce com lugar (pelo "+ Página" ou na zona "Do

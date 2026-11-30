@@ -173,6 +173,14 @@
             }
         } @else if (fio(); as ligacao) {
             <p class="quadro-inspetor__nota">{{ pontasDoFio() }}</p>
+            @if (trechoDoFio(); as trecho) {
+                @if (trecho.apagado) {
+                    <app-chip severidade="aviso" class="quadro-inspetor__chip">Trecho apagado</app-chip>
+                }
+                @if (trecho.citacao) {
+                    <blockquote class="quadro-inspetor__trecho">“{{ trecho.citacao }}”</blockquote>
+                }
+            }
             @if (editavel()) {
                 <app-campo rotulo="Rótulo">
                     <input

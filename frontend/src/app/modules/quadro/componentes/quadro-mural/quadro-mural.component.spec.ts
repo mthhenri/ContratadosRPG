@@ -1,9 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TipoCampanhaMembroPapelEnum, TipoQuadroEnum } from '@contratados-rpg/shared/enums';
+import {
+  QuadroAncoraTipoEnum,
+  TipoCampanhaMembroPapelEnum,
+  TipoQuadroEnum,
+} from '@contratados-rpg/shared/enums';
 
-import { fio, quadro } from '../../quadro-teste.fixtures';
+import { fio, lugarNota, lugarPagina, quadro } from '../../quadro-teste.fixtures';
 import { QuadroMural, type SelecaoDoQuadro } from './quadro-mural.component';
 
 @Component({
@@ -19,6 +23,7 @@ import { QuadroMural, type SelecaoDoQuadro } from './quadro-mural.component';
       (selecionar)="selecionados.push($event)"
       (remover)="removidos.push($event)"
       (alvoDeLigacao)="alvos.push($event)"
+      (escolherTrecho)="trechos.push($event)"
       (moverLugar)="movidos.push([$event.lugar.id, $event.posicao.x, $event.posicao.y])"
     />
   }`,
@@ -34,6 +39,7 @@ class Hospedeiro {
   readonly selecionados: (SelecaoDoQuadro | null)[] = [];
   readonly removidos: SelecaoDoQuadro[] = [];
   readonly alvos: number[] = [];
+  readonly trechos: unknown[] = [];
   readonly movidos: number[][] = [];
 }
 
@@ -90,7 +96,7 @@ describe('QuadroMural — teclado e desenho', () => {
 
   it('tocar o pino sem arrastar seleciona o item, sem puxar fio', () => {
     const area = raiz().querySelector<HTMLElement>('.quadro-mural')!;
-    const pino = papel(1).querySelector<HTMLElement>('[data-pino]')!;
+    const pino = raiz().querySelector<HTMLElement>('[data-ponta="1"] [data-pino]')!;
     const ponteiro = (alvo: HTMLElement, tipo: string, x: number) => {
       const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: 10, button: 0 });
       Object.defineProperties(evento, {
@@ -146,5 +152,99 @@ describe('QuadroMural — teclado e desenho', () => {
     expect(hospedeiro.movidos).toEqual([]);
     expect(hospedeiro.removidos).toEqual([]);
     expect(hospedeiro.abertos.length).toBe(1);
+  });
+});
+
+describe('QuadroMural — fios que saem de trechos', () => {
+  let fixture: ComponentFixture<Hospedeiro>;
+  let hospedeiro: Hospedeiro;
+  const raiz = () => fixture.nativeElement as HTMLElement;
+  const pinos = () => Array.from(raiz().querySelectorAll<HTMLElement>('[data-ponta="1"] > *'));
+  const caminho = () => raiz().querySelector('path.quadro-mural__fio')!.getAttribute('d')!;
+  const comTrecho = (citacao: string) =>
+    quadro({
+      lugares: [
+        lugarPagina(1, 500, { conteudoMarkdown: 'Primeiro.\n\nSegundo trecho.' }),
+        lugarNota(2),
+      ],
+      fios: [
+        fio(10, 1, 2, {
+          ancoraOrigem: { tipo: QuadroAncoraTipoEnum.TRECHO, citacao, indiceBloco: 1 },
+        }),
+      ],
+    });
+  // O jsdom não faz layout: cada parágrafo "mede" 24px, um embaixo do outro.
+  const medida = (nome: 'offsetTop' | 'offsetHeight', valor: (alvo: HTMLElement) => number) =>
+    Object.defineProperty(HTMLElement.prototype, nome, {
+      configurable: true,
+      get() {
+        return valor(this as HTMLElement);
+      },
+    });
+  const originais = (['offsetTop', 'offsetHeight'] as const).map(
+    (nome) => [nome, Object.getOwnPropertyDescriptor(HTMLElement.prototype, nome)] as const,
+  );
+
+  async function montar(citacao: string, editavel = true): Promise<void> {
+    fixture = TestBed.createComponent(Hospedeiro);
+    hospedeiro = fixture.componentInstance;
+    hospedeiro.quadro.set(comTrecho(citacao));
+    hospedeiro.editavel.set(editavel);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    medida('offsetHeight', () => 24);
+    medida('offsetTop', (alvo) =>
+      alvo.tagName === 'P' ? 60 + 48 * Array.from(alvo.parentElement!.children).indexOf(alvo) : 0,
+    );
+  });
+
+  afterEach(() => {
+    for (const [nome, descritor] of originais) {
+      if (descritor) Object.defineProperty(HTMLElement.prototype, nome, descritor);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[nome];
+    }
+  });
+
+  it('o fio sai do bloco ligado, e cada bloco tem um pino com nome', async () => {
+    await montar('Segundo trecho.');
+    // x = 100 + 340 - 18; y = 50 + 108 + 12.
+    expect(caminho().startsWith('M422 170 ')).toBe(true);
+    const botoes = raiz().querySelectorAll('button[data-trecho]');
+    expect(botoes.length).toBe(2);
+    expect(botoes[1].getAttribute('aria-label')).toBe(
+      'Puxar um fio deste trecho: Segundo trecho.',
+    );
+    expect(botoes[0].classList).not.toContain('quadro-mural__trecho--ligado');
+    expect(botoes[1].classList).toContain('quadro-mural__trecho--ligado');
+  });
+
+  it('Enter no pino pede o trecho; o clique do ponteiro é do gesto', async () => {
+    await montar('Segundo trecho.');
+    const botao = raiz().querySelector<HTMLButtonElement>('button[data-trecho="0"]')!;
+    botao.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    botao.click();
+    expect(hospedeiro.trechos).toEqual([
+      {
+        origemId: 1,
+        ancora: { tipo: QuadroAncoraTipoEnum.TRECHO, citacao: 'Primeiro.', indiceBloco: 0 },
+      },
+    ]);
+  });
+
+  it('trecho apagado: o fio volta ao pino da página', async () => {
+    await montar('Um texto que não está mais lá.');
+    expect(caminho().startsWith('M270 62 ')).toBe(true);
+    expect(raiz().querySelector('.quadro-mural__trecho--ligado')).toBeNull();
+  });
+
+  it('quem não edita vê só o pino ligado, inerte', async () => {
+    await montar('Segundo trecho.', false);
+    expect(raiz().querySelector('button[data-trecho]')).toBeNull();
+    expect(pinos().filter((item) => item.matches('.quadro-mural__trecho--inerte')).length).toBe(1);
   });
 });

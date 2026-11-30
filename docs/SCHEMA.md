@@ -293,7 +293,9 @@ CREATE TABLE quadro_lugar (      -- a presença de um item num quadro
 CREATE TABLE quadro_fio (
   quadro_lugar_origem_id INTEGER NOT NULL, quadro_lugar_destino_id INTEGER NOT NULL,
   rotulo VARCHAR(60), duvida BOOLEAN NOT NULL,
-  ancora_origem JSONB, ancora_destino JSONB  -- reservadas (quadro-04/05); validarQuadroAncora
+  ancora_origem JSONB,   -- trecho de página: {tipo, citacao, indiceBloco} (quadro-04); citacao ''
+                         -- = apagada ao compartilhar. Achar: shared/validators/quadro.trecho.ts
+  ancora_destino JSONB   -- reservada (quadro-05); validarQuadroAncora
 );
 -- chk_quadro_fio_pontas_diferentes
 CREATE TABLE quadro_zona (

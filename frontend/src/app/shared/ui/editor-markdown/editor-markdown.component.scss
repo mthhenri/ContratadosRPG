@@ -347,6 +347,39 @@
     cursor: default;
 }
 
+// Ação por bloco (`rotuloTrecho`): o botão sai do fluxo, na margem direita. Sem `top`, ele fica na
+// altura em que o bloco começa.
+:host(.editor-markdown--trechos) ::ng-deep .milkdown .editor {
+    position: relative;
+    padding-right: 44px;
+}
+
+:host ::ng-deep .milkdown .editor .editor-markdown__ancora-trecho {
+    position: absolute;
+    right: var(--space-8);
+    line-height: 0;
+    user-select: none;
+}
+
+// O item de lista é posicionado e termina onde o texto termina: o botão sai para a margem.
+:host ::ng-deep .milkdown .editor li .editor-markdown__ancora-trecho {
+    right: -36px;
+}
+
+@include bp.mobile {
+    :host
+        ::ng-deep
+        .milkdown
+        .editor
+        .editor-markdown__ancora-trecho:not(.editor-markdown__ancora-trecho--do-cursor) {
+        display: none;
+    }
+}
+
+:host(.editor-markdown--somente-leitura) ::ng-deep .editor-markdown__ancora-trecho {
+    display: none;
+}
+
 // Contexto de campo de formulário (Efeito adicional, Descrição/Restrição) — a página inteira do
 // Caderno já tinha padding generoso e o botão "voltar ao topo" pressupondo rolagem longa; aqui o
 // conteúdo típico é uma frase ou parágrafo curto, então isso só sobra em vão.

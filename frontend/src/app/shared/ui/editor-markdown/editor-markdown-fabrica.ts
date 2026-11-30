@@ -46,6 +46,7 @@ import {
   tabelaAdmiteSoCabecalho,
 } from './editor-markdown-tabela';
 
+import { acaoPorTrecho, type MontarAcaoDeTrecho } from './editor-markdown-trechos';
 import { EditorMarkdownSelecoes, selecaoAdmiteLink, type EditorMarkdownSelecao } from './editor-markdown-selecao';
 
 export const LIMITE_MARKDOWN = 100_000;
@@ -64,6 +65,8 @@ export interface EditorMarkdownOpcoes {
   readonly aoAlterarSelecao?: (valida: boolean) => void;
   /** Sem debounce para consumidores que persistem o Markdown junto da transação Yjs. */
   readonly propagarImediatamente?: boolean;
+  /** Presente: cada bloco ganha uma ação, que este callback desenha. */
+  readonly montarAcaoDeTrecho?: MontarAcaoDeTrecho;
 }
 
 export interface EditorMarkdownInstancia {
@@ -98,6 +101,7 @@ function criarEditorMarkdown({
   aoAlterarEstado,
   aoAlterarSelecao,
   propagarImediatamente = false,
+  montarAcaoDeTrecho,
 }: EditorMarkdownOpcoes): EditorMarkdownInstancia {
   let editor: Editor | null = null;
   const selecoes = new EditorMarkdownSelecoes();
@@ -216,6 +220,7 @@ function criarEditorMarkdown({
       // Histórico local só fora do modo colaborativo: lá o `yUndoPlugin` do plugin-collab
       // já liga Mod-z/Mod-y/Mod-Shift-z, e o histórico do ProseMirror desfaria edições remotas.
       if (!colaborativo) construtor.use(history);
+      if (montarAcaoDeTrecho) construtor.use(acaoPorTrecho(montarAcaoDeTrecho));
       editor = await construtor.create();
       // `collabServiceCtx` só é registrado pelo pipeline depois que `.use(collab)` roda —
       // chamar `bindDoc`/`connect` dentro do `.config()` acima (antes do pipeline existir)

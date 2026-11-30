@@ -18,14 +18,13 @@ import type {
  * objeto viaja no `GET` e nos eventos, que são um só para a sala inteira.
  */
 
-/** Ponta de fio num trecho de página — formato reservado para a `quadro-04`. */
+/** Ponta de fio num trecho de página. Como achá-lo: `validators/quadro.trecho.ts`. */
 export interface QuadroAncoraTrechoDto {
   readonly tipo: QuadroAncoraTipoEnum.TRECHO;
+  /** Texto do bloco, sem formatação. Vazio quando foi apagado ao compartilhar a página. */
   readonly citacao: string;
-  /** Posição relativa do Yjs, em base64, nas páginas colaborativas. */
-  readonly posicaoRelativa: string | null;
-  /** Índice do bloco, nas páginas privadas. */
-  readonly indiceBloco: number | null;
+  /** Índice do bloco na hora de ligar. */
+  readonly indiceBloco: number;
 }
 
 /** Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem — reservado para a `quadro-05`. */
@@ -266,6 +265,8 @@ export interface QuadroFioCriarDto {
   readonly lugarDestinoId: number;
   readonly rotulo?: string | null;
   readonly duvida?: boolean;
+  /** Trecho de onde o fio sai; só quando a origem é uma página. */
+  readonly ancoraOrigem?: QuadroAncoraTrechoDto | null;
 }
 
 /** Saída da criação de fio. */

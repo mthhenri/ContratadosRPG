@@ -14,7 +14,7 @@ import { EditorMarkdownSelecoes } from './editor-markdown-selecao';
 import { getMarkdown } from '@milkdown/kit/utils';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { EDITOR_MARKDOWN_FACTORY } from './editor-markdown.component';
+import { EDITOR_MARKDOWN_FACTORY, EditorMarkdown } from './editor-markdown.component';
 import {
   ESTADO_EDITOR_MARKDOWN_INICIAL,
   alternarCitacao,
@@ -524,5 +524,86 @@ describe('seleção vinculada — Milkdown/ProseMirror reais', () => {
     Y.applyUpdate(documento, Y.encodeStateAsUpdate(remoto));
     expect(removida.aplicarLink('#destino')).toBe(false);
     documento.destroy(); remoto.destroy();
+  });
+});
+
+describe('ação por trecho', () => {
+  const MARKDOWN = [
+    '# Título',
+    '',
+    'Um **parágrafo**.',
+    '',
+    '- item',
+    '    - subitem',
+    '',
+    '| A | B |',
+    '| - | - |',
+    '| 1 | 2 |',
+    '',
+    '```',
+    'código',
+    '```',
+    '',
+  ].join('\n');
+
+  async function montar(rotulo: string, documentoColaborativo: Y.Doc | null = null) {
+    const fixture = TestBed.createComponent(EditorMarkdown);
+    fixture.componentRef.setInput('valor', MARKDOWN);
+    fixture.componentRef.setInput('rotuloTrecho', rotulo);
+    if (documentoColaborativo) {
+      fixture.componentRef.setInput('documentoColaborativo', documentoColaborativo);
+    }
+    const trechos: { texto: string; indice: number }[] = [];
+    fixture.componentInstance.trechoEscolhido.subscribe((trecho) => trechos.push(trecho));
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    for (let i = 0; i < 100 && !raiz.querySelector('.ProseMirror'); i++) {
+      await new Promise((resolver) => setTimeout(resolver, 10));
+    }
+    await new Promise((resolver) => setTimeout(resolver, 20));
+    const botoes = () =>
+      Array.from(raiz.querySelectorAll<HTMLButtonElement>('.ProseMirror button[aria-label]'));
+    return { fixture, raiz, trechos, botoes };
+  }
+
+  it('cada bloco ganha um botão, com o texto e o índice do bloco, fora do documento', async () => {
+    const { fixture, trechos, botoes } = await montar('Ligar este trecho');
+    const antes = fixture.componentInstance.confirmarValor();
+    expect(botoes().length).toBe(7);
+    botoes().forEach((botao) => botao.click());
+    expect(trechos.map((trecho) => [trecho.indice, trecho.texto])).toEqual([
+      [0, 'Título'],
+      [1, 'Um parágrafo.'],
+      [2, 'item'],
+      [3, 'subitem'],
+      [4, 'A B'],
+      [5, '1 2'],
+      [6, 'código'],
+    ]);
+    expect(botoes()[0].getAttribute('aria-label')).toBe('Ligar este trecho');
+    expect(antes).not.toContain('Ligar este trecho');
+    expect(antes).not.toContain('<button');
+    fixture.destroy();
+  });
+
+  it('vale no colaborativo e não entra no documento Yjs', async () => {
+    const documento = new Y.Doc();
+    const paragrafo = new Y.XmlElement('paragraph');
+    paragrafo.insert(0, [new Y.XmlText('Do esquadrão.')]);
+    documento.getXmlFragment('prosemirror').insert(0, [paragrafo]);
+    const { fixture, trechos, botoes } = await montar('Ligar este trecho', documento);
+    expect(botoes().length).toBe(1);
+    botoes()[0].click();
+    expect(trechos).toEqual([{ texto: 'Do esquadrão.', indice: 0 }]);
+    expect(documento.getXmlFragment('prosemirror').toString()).not.toContain('button');
+    fixture.destroy();
+    documento.destroy();
+  });
+
+  it('sem rótulo, o editor não muda', async () => {
+    const { fixture, raiz, botoes } = await montar('');
+    expect(botoes().length).toBe(0);
+    expect(raiz.querySelector('.editor-markdown__ancora-trecho')).toBeNull();
+    fixture.destroy();
   });
 });

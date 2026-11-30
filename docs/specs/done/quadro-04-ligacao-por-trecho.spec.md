@@ -54,3 +54,26 @@ nota que a contradiz.
 - **Página privada sem Yjs.** O índice do bloco quebra com inserções acima dele. Por isso a
   âncora guarda também o texto citado, e a resolução procura primeiro pela citação. A regra fica
   escrita e testada.
+
+## Decisões do autor (2026-11-29)
+
+1. **Corrigir o próprio trecho não solta o fio.** Sem Yjs: a âncora é o texto citado mais o índice do
+   bloco, e um bloco muito parecido no mesmo lugar ainda vale. Substitui a posição relativa do
+   entregável 1 (o mural não carrega o Yjs, e ela se perderia ao privar ou compartilhar).
+2. **Compartilhar limpa citações antigas:** a citação que já não está na página é apagada do fio, e
+   ele mostra "Trecho apagado" sem o texto.
+3. **Todos os fios passam por cima dos papéis** e por baixo dos pinos, como diz o `design.md`.
+
+## Desenho da execução
+
+- **Âncora:** `{ tipo: TRECHO, citacao, indiceBloco }`, só na **origem** do fio e só em página.
+  `citacao` vazia significa "apagada ao compartilhar".
+- **Bloco:** parágrafo, título, item de lista (sem as sublistas), linha de tabela ou bloco de código.
+  Parágrafo vazio não conta. A citação é o texto sem formatação, até 500 caracteres.
+- **Resolução** (pura, em `shared/`): texto igual em qualquer posição (a mais próxima do índice);
+  senão, o mais parecido até 3 blocos do índice, com semelhança mínima de 0,8; senão, apagado.
+- A âncora nunca é regravada. "Trecho apagado" é derivado, e o trecho volta se o texto voltar.
+- Dois fios podem ligar o mesmo par quando saem de trechos diferentes. Trecho não liga à própria
+  página.
+- "N trechos ligados" conta blocos distintos, resolvidos, no quadro aberto.
+- No editor só de leitura não há a ação nem a contagem.

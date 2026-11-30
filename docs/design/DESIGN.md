@@ -1095,9 +1095,15 @@ interface levam um filete `--border-strong`, senão o creme some no tema claro.
 mural (como o `app-step-input` é exceção ao `app-botao-icone`): o gesto deles é posição e ligação,
 não uma ação isolada. Têm nome acessível, foco visível branco sobre a cortiça e teclado.
 
-**Camadas.** Zonas, fios, papéis, etiquetas de fio. O fio passa **por baixo** do papel e sai do pino
-(topo central, `y + 12`), numa curva com caída `min(170, distância × 0,2)`; "em dúvida" é
-tracejado. O pino faz parte do papel, que gira em torno dele.
+**Camadas.** Zonas, papéis, fios, pinos, etiquetas de fio. O fio passa **por cima** dos papéis e por
+baixo dos pinos (`quadro-04`), e sai do pino (topo central, `y + 12`), numa curva com caída
+`min(170, distância × 0,2)`; "em dúvida" é tracejado. O pino gira em torno do mesmo ponto que o
+papel, mas é irmão dele, numa camada própria; **coberto por outro papel, some**.
+
+**Pino de trecho** (folha de página): 13px de desenho em 24px de alvo, na margem direita, com o
+centro em `(largura − 18, topo do bloco + 12)`. Ligado, aparece sempre; os demais, ao passar o mouse
+ou focar. No editor, cada bloco tem o botão "Ligar este trecho" na margem direita; em `$bp-mobile`
+só o do bloco onde está o cursor, porque o alvo de 44px é mais alto que a linha.
 
 **Sobre o mural.** Painel (Categorias, Sumário) no alto à esquerda; inspetor embaixo à direita;
 legenda embaixo à esquerda (o "Ver tudo" não põe papel atrás dela); sugestão de categorias e vazio no

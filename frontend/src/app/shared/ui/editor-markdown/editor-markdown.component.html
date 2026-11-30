@@ -161,3 +161,19 @@
         (fechou)="cancelarMenuSelecao()"
     />
 }
+
+<!-- Botão de cada bloco, quando o consumidor pede a ação por trecho. -->
+<ng-template #moldeTrecho let-acionar>
+    <button
+        app-botao-icone
+        class="editor-markdown__botao-trecho"
+        type="button"
+        tamanho="compacto"
+        [attr.aria-label]="rotuloTrecho()"
+        [appTooltip]="rotuloTrecho()"
+        (mousedown)="$event.preventDefault()"
+        (click)="acionar()"
+    >
+        <app-icone nome="vincular" />
+    </button>
+</ng-template>

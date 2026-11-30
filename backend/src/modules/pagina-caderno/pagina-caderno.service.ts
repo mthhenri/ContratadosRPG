@@ -39,6 +39,7 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
+import { TransacaoService } from '../../database/transacao.service';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
@@ -57,6 +58,7 @@ export class PaginaCadernoService {
     private readonly campanhaGateway: CampanhaGateway,
     @Inject(forwardRef(() => QuadroPropagacaoService))
     private readonly quadroPropagacaoService: QuadroPropagacaoService,
+    private readonly transacaoService: TransacaoService,
   ) {}
 
   /** Cria a página privada e a prende na zona "Do Caderno" do quadro onde mora. */
@@ -116,18 +118,14 @@ export class PaginaCadernoService {
       throw new BusinessException('A página do mestre já é só dele');
     }
 
-    const gravou = dto.privado
-      ? await this.paginaCadernoRepositorio.privarPagina({
-          id: pagina.id,
-          usuarioAutorId: usuarioAtivo.sub,
-        })
-      : await this.paginaCadernoRepositorio.compartilharPagina({
-          id: pagina.id,
-          updatedDate: this.validarVersao(dto.updatedDate),
-          estadoColaborativo: this.montarEstadoColaborativo(pagina, dto.estado),
-        });
-    if (!gravou) {
-      throw new ResourceConflictException('A página foi alterada em outra sessão');
+    if (dto.privado) {
+      const privou = await this.paginaCadernoRepositorio.privarPagina({
+        id: pagina.id,
+        usuarioAutorId: usuarioAtivo.sub,
+      });
+      this.exigirGravacao(privou);
+    } else {
+      await this.compartilharComEsquadrao(pagina, dto);
     }
 
     const alterada = dto.privado
@@ -144,6 +142,33 @@ export class PaginaCadernoService {
       await this.quadroPropagacaoService.compartilharPagina(pagina.id);
     }
     return { pagina: this.mapearPagina(alterada, false) };
+  }
+
+  /**
+   * Valida antes de tocar em qualquer coisa e grava numa transação só: a citação que o fio perde não
+   * volta, então um pedido recusado não pode apagá-la.
+   */
+  private async compartilharComEsquadrao(
+    pagina: PaginaCadernoInternoRecuperadaDto,
+    dto: PaginaCadernoPrivacidadeAlterarDto,
+  ): Promise<void> {
+    const updatedDate = this.validarVersao(dto.updatedDate);
+    const estadoColaborativo = this.montarEstadoColaborativo(pagina, dto.estado);
+    await this.transacaoService.executar(async () => {
+      await this.quadroPropagacaoService.limparCitacoesAusentes(pagina.id, pagina.conteudoMarkdown);
+      const gravou = await this.paginaCadernoRepositorio.compartilharPagina({
+        id: pagina.id,
+        updatedDate,
+        estadoColaborativo,
+      });
+      this.exigirGravacao(gravou);
+    });
+  }
+
+  private exigirGravacao(gravou: boolean): void {
+    if (!gravou) {
+      throw new ResourceConflictException('A página foi alterada em outra sessão');
+    }
   }
 
   private async inserirPagina(

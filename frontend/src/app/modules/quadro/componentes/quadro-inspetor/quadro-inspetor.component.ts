@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { DomSanitizer } from '@angular/platform-browser';
 
 import type {
   QuadroDto,
@@ -26,6 +27,7 @@ import {
   QUADRO_NOTA_CONTEUDO_MAXIMO,
   QUADRO_NOTA_TITULO_MAXIMO,
   QUADRO_ZONA_NOME_MAXIMO,
+  resolverTrecho,
 } from '@contratados-rpg/shared/validators';
 
 import { Icone } from '../../../../shared/icone/icone.component';
@@ -51,6 +53,7 @@ import {
   podeMarcarPrivada,
   tituloDoLugar,
 } from '../../quadro-apresentacao';
+import { blocosDoMarkdown, trechoDeOrigem } from '../../quadro-trecho';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
 
@@ -127,6 +130,7 @@ export class QuadroInspetor implements OnDestroy {
   }>();
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly sanitizer = inject(DomSanitizer);
 
   protected readonly limites = {
     titulo: QUADRO_NOTA_TITULO_MAXIMO,
@@ -221,6 +225,16 @@ export class QuadroInspetor implements OnDestroy {
       return lugar ? tituloDoLugar(lugar) : 'Item';
     };
     return `${titulo(fio.lugarOrigemId)} → ${titulo(fio.lugarDestinoId)}`;
+  });
+
+  /** O trecho de onde o fio sai; "apagado" quando já não está na página. */
+  protected readonly trechoDoFio = computed(() => {
+    const fio = this.fio();
+    const ancora = fio ? trechoDeOrigem(fio) : null;
+    if (!fio || !ancora) return null;
+    const pagina = this.quadro().lugares.find((item) => item.id === fio.lugarOrigemId)?.pagina;
+    const blocos = pagina ? blocosDoMarkdown(pagina.conteudoMarkdown, this.sanitizer) : [];
+    return { citacao: ancora.citacao, apagado: resolverTrecho(ancora, blocos) === null };
   });
 
   protected readonly opcoesCategoria = computed<readonly SeletorOpcao[]>(() => [

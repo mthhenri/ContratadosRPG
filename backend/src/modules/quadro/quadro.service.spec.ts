@@ -4,6 +4,7 @@ import type {
   QuadroNotaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
   TipoPaginaCadernoEnum,
@@ -96,6 +97,7 @@ function fio(
     lugarDestinoId: 2,
     rotulo: null,
     duvida: false,
+    ancoraOrigem: null,
     origemPrivadoAutorId: null,
     destinoPrivadoAutorId: null,
     origemOculta: false,
@@ -543,6 +545,55 @@ describe('QuadroService', () => {
         expect.anything(),
         { alvo: 'PRIVADO', usuarioAutorId: AUTOR },
       );
+    });
+
+    const trecho = {
+      tipo: QuadroAncoraTipoEnum.TRECHO,
+      citacao: '  fechou   a sala ',
+      indiceBloco: 2,
+    };
+    const folha = (id: number) =>
+      lugar(id, {
+        tipoItem: TipoQuadroItemEnum.PAGINA,
+        pagina: { conteudoMarkdown: 'Ele **fechou a sala** cedo.' } as never,
+      });
+    const ligarTrecho = (ancoraOrigem: unknown) =>
+      service.criarFio(
+        {
+          campanhaId: CAMPANHA,
+          lugarOrigemId: 1,
+          lugarDestinoId: 2,
+          ancoraOrigem: ancoraOrigem as never,
+        },
+        usuario(AUTOR),
+      );
+
+    it('o fio de um trecho de página grava só os campos do contrato, normalizados', async () => {
+      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(folha(id)));
+      await ligarTrecho({ ...trecho, sobra: 'x' });
+      expect(repositorio.criarFio).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ancoraOrigem: {
+            tipo: QuadroAncoraTipoEnum.TRECHO,
+            citacao: 'fechou a sala',
+            indiceBloco: 2,
+          },
+        }),
+      );
+    });
+
+    it('trecho fora de uma página ou mal formado é 400', async () => {
+      await expect(ligarTrecho(trecho)).rejects.toThrow(BusinessException);
+      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(folha(id)));
+      await expect(ligarTrecho({ ...trecho, citacao: 'nunca escrito' })).rejects.toThrow(
+        BusinessException,
+      );
+      await expect(ligarTrecho({ ...trecho, citacao: '   ' })).rejects.toThrow(BusinessException);
+      await expect(ligarTrecho({ ...trecho, indiceBloco: -1 })).rejects.toThrow(BusinessException);
+      await expect(ligarTrecho({ tipo: QuadroAncoraTipoEnum.PONTO, x: 0, y: 0 })).rejects.toThrow(
+        BusinessException,
+      );
+      expect(repositorio.criarFio).not.toHaveBeenCalled();
     });
 
     it('categoria de outro quadro é 400', async () => {

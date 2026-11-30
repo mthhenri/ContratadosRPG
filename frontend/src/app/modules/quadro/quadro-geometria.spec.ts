@@ -9,12 +9,18 @@ import {
   paraMundo,
   paraTela,
   passouDoLimiar,
+  pontoCoberto,
   pontoDoAlfinete,
+  pontoDoTrecho,
 } from './quadro-geometria';
 
 describe('quadro-geometria', () => {
   it('põe o alfinete no topo central do papel', () => {
     expect(pontoDoAlfinete(100, 40, 250)).toEqual({ x: 225, y: 52 });
+  });
+
+  it('a ponta de um trecho fica na margem direita, na primeira linha do bloco', () => {
+    expect(pontoDoTrecho(100, 40, 340, 60)).toEqual({ x: 422, y: 112 });
   });
 
   it('converte tela e mundo como inversos', () => {
@@ -68,5 +74,22 @@ describe('quadro-geometria', () => {
     expect(passouDoLimiar(inicio, { x: 6, y: 0 }, true)).toBe(false);
     expect(passouDoLimiar(inicio, { x: 10, y: 0 }, true)).toBe(true);
     expect(passouDoLimiar(inicio, { x: 4, y: 0 }, false)).toBe(false);
+  });
+});
+
+describe('pontoCoberto', () => {
+  const papel = { x: 0, y: 0, largura: 100, altura: 100, nivel: 0 };
+  const outro = { ...papel, x: 50 };
+
+  it('quem é pintado depois cobre, e quem foi pintado antes não', () => {
+    expect(pontoCoberto([papel, outro], 0, { x: 60, y: 12 })).toBe(true);
+    expect(pontoCoberto([papel, outro], 0, { x: 40, y: 12 })).toBe(false);
+    expect(pontoCoberto([papel, outro], 1, { x: 60, y: 12 })).toBe(false);
+  });
+
+  it('o papel elevado passa à frente da ordem de pintura', () => {
+    const elevado = { ...papel, nivel: 1 };
+    expect(pontoCoberto([elevado, outro], 0, { x: 60, y: 12 })).toBe(false);
+    expect(pontoCoberto([elevado, outro], 1, { x: 60, y: 12 })).toBe(true);
   });
 });

@@ -110,6 +110,7 @@ describe('PaginaCadernoService', () => {
       anunciarPagina: vi.fn(),
       privarPagina: vi.fn(),
       compartilharPagina: vi.fn(),
+      limparCitacoesAusentes: vi.fn(),
     };
     campanhaRepositorio = { recuperarMembro: vi.fn() };
     campanhaGateway = {
@@ -126,6 +127,7 @@ describe('PaginaCadernoService', () => {
       campanhaServico as never,
       campanhaGateway as never,
       quadro as never,
+      { executar: (operacao: () => Promise<unknown>) => operacao() } as never,
     );
   });
 
@@ -551,6 +553,7 @@ describe('PaginaCadernoService', () => {
       expect(gravado.getText('titulo').toJSON()).toBe('Relatório');
       expect(gravado.getXmlFragment('prosemirror').length).toBe(1);
       expect(campanhaGateway.emitirPaginaEsquadraoCriada).toHaveBeenCalled();
+      expect(quadro['limparCitacoesAusentes']).toHaveBeenCalledWith(9, expect.any(String));
       expect(quadro['compartilharPagina']).toHaveBeenCalledWith(9);
     });
 

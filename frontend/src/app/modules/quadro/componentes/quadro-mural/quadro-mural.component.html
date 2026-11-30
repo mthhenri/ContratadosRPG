@@ -44,7 +44,7 @@
             </button>
         }
 
-        <!-- Os fios passam por baixo dos papéis (protótipo aprovado). -->
+        <!-- Os fios passam por cima dos papéis e por baixo dos pinos (`z-index` no SCSS). -->
         <svg class="quadro-mural__fios" width="1" height="1" aria-hidden="true">
             @for (desenhado of fios(); track desenhado.fio.id) {
                 <g [attr.data-fio]="desenhado.fio.id">
@@ -91,9 +91,8 @@
                 [style.background-color]="item.papel"
                 (keydown)="aoTeclarNoLugar($event, item)"
                 (focus)="aoFocar(papel, item.x, item.y)"
-                (blur)="gravarTeclado()"
+                (blur)="aoSairDoFoco()"
             >
-                <span class="quadro-mural__pino" data-pino aria-hidden="true"></span>
                 <app-quadro-papel
                     [lugar]="item.lugar"
                     [categoria]="item.categoria"
@@ -101,6 +100,44 @@
                     [seloPrivado]="item.seloPrivado"
                     [dosJogadores]="item.dosJogadores"
                 />
+            </div>
+            <!-- Pinos do item, irmãos do papel: acima dos fios, sem controle dentro de controle. -->
+            <div
+                class="quadro-mural__pinos"
+                [class.quadro-mural__pinos--apagado]="item.apagado"
+                [attr.data-ponta]="item.lugar.id"
+                [style.left.px]="item.x"
+                [style.top.px]="item.y"
+                [style.width.px]="item.lugar.largura"
+                [style.transform]="'rotate(' + (item.forma === 'pagina' ? 0 : item.lugar.rotacao) + 'deg)'"
+            >
+                <span
+                    class="quadro-mural__pino"
+                    [class.quadro-mural__pino--coberto]="pinosCobertos().has('' + item.lugar.id)"
+                    data-pino
+                    aria-hidden="true"
+                ></span>
+                @for (pino of pinosDeTrecho().get(item.lugar.id); track pino.indice) {
+                    @if (editavel()) {
+                        <button
+                            type="button"
+                            class="quadro-mural__trecho"
+                            [class.quadro-mural__trecho--ligado]="pino.ligado"
+                            [class.quadro-mural__trecho--coberto]="pinosCobertos().has(item.lugar.id + ':' + pino.indice)"
+                            [attr.data-trecho]="pino.indice"
+                            [attr.aria-label]="pino.rotulo"
+                            [style.top.px]="pino.topo"
+                            (click)="aoClicarNoTrecho($event, item.lugar.id, pino)"
+                        ></button>
+                    } @else {
+                        <span
+                            class="quadro-mural__trecho quadro-mural__trecho--ligado quadro-mural__trecho--inerte"
+                            [class.quadro-mural__trecho--coberto]="pinosCobertos().has(item.lugar.id + ':' + pino.indice)"
+                            aria-hidden="true"
+                            [style.top.px]="pino.topo"
+                        ></span>
+                    }
+                }
             </div>
         }
 

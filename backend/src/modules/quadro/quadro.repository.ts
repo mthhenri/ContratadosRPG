@@ -5,6 +5,7 @@ import type {
   QuadroCategoriaInternoCriarDto,
   QuadroCategoriaInternoRecuperadaDto,
   QuadroFioAlterarDto,
+  QuadroFioAncoraInternoAlterarDto,
   QuadroFioInternoCriarDto,
   QuadroFioInternoRecuperadoDto,
   QuadroInternoListarDto,
@@ -501,6 +502,7 @@ export class QuadroRepository extends BaseRepository {
               quadro_fio.quadro_lugar_destino_id AS "lugarDestinoId",
               quadro_fio.rotulo,
               quadro_fio.duvida,
+              quadro_fio.ancora_origem AS "ancoraOrigem",
               ${autor('origem')} AS "origemPrivadoAutorId",
               ${autor('destino')} AS "destinoPrivadoAutorId",
               (tipo_quadro.codigo = 'JOGADOR' AND documento_origem.revelado IS FALSE)
@@ -550,7 +552,7 @@ export class QuadroRepository extends BaseRepository {
           duvida, ancora_origem, ancora_destino, created_date, updated_date, is_deleted)
        SELECT :campanhaId,
               ${this.idTipo('tipo_quadro', 'quadro')},
-              :lugarOrigemId, :lugarDestinoId, :rotulo, :duvida, NULL, NULL,
+              :lugarOrigemId, :lugarDestinoId, :rotulo, :duvida, CAST(:ancoraOrigem AS JSONB), NULL,
               NOW(), NOW(), false
        RETURNING id`,
       {
@@ -560,6 +562,7 @@ export class QuadroRepository extends BaseRepository {
         lugarDestinoId: dto.lugarDestinoId,
         rotulo: dto.rotulo,
         duvida: dto.duvida,
+        ancoraOrigem: dto.ancoraOrigem ? JSON.stringify(dto.ancoraOrigem) : null,
       },
     );
     return fio.id;
@@ -570,6 +573,14 @@ export class QuadroRepository extends BaseRepository {
       `UPDATE quadro_fio SET rotulo = :rotulo, duvida = :duvida, updated_date = NOW()
        WHERE id = :id AND is_deleted = false`,
       { id: dto.id, rotulo: dto.rotulo, duvida: dto.duvida },
+    );
+  }
+
+  async alterarAncoraDoFio(dto: QuadroFioAncoraInternoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE quadro_fio SET ancora_origem = CAST(:ancoraOrigem AS JSONB), updated_date = NOW()
+       WHERE id = :id AND is_deleted = false`,
+      { id: dto.id, ancoraOrigem: JSON.stringify(dto.ancoraOrigem) },
     );
   }
 

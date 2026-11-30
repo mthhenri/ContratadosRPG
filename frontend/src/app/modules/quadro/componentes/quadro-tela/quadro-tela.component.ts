@@ -15,10 +15,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { type Observable, firstValueFrom } from 'rxjs';
 
 import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
 import type {
+  QuadroAncoraTrechoDto,
   QuadroCategoriaDto,
   QuadroDto,
   QuadroFioDto,
@@ -57,6 +59,7 @@ import {
   lerLegendaRecolhida,
   lerSugestaoDispensada,
 } from '../../quadro-preferencias';
+import { blocosDoMarkdown, ligacaoRepetida, trechoDeOrigem } from '../../quadro-trecho';
 import { QuadroStore } from '../../quadro.store';
 import { QuadroCategorias } from '../quadro-categorias/quadro-categorias.component';
 import {
@@ -73,6 +76,12 @@ import { QuadroPaginaEditor } from '../quadro-pagina-editor/quadro-pagina-editor
 import { QuadroSumario } from '../quadro-sumario/quadro-sumario.component';
 
 type Painel = 'categorias' | 'sumario';
+
+/** Primeira ponta escolhida no modo Ligar; só ela pode ser um trecho. */
+interface OrigemDaLigacao {
+  readonly lugarId: number;
+  readonly ancora: QuadroAncoraTrechoDto | null;
+}
 
 const NOTA_NOVA = 'Nova nota';
 const PAGINA_NOVA = 'Nova página';
@@ -128,6 +137,7 @@ export class QuadroTela implements OnDestroy {
   private readonly documento = inject(DOCUMENT);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly sanitizer = inject(DomSanitizer);
 
   /** Documento pedido pela Biblioteca ("Prender no quadro"). */
   readonly prenderDocumentoId = input<number | null>(null);
@@ -157,7 +167,7 @@ export class QuadroTela implements OnDestroy {
 
   protected readonly painel = signal<Painel | null>(null);
   protected readonly ligando = signal(false);
-  protected readonly origemLigacao = signal<number | null>(null);
+  protected readonly origemLigacao = signal<OrigemDaLigacao | null>(null);
   protected readonly emTelaCheia = signal(false);
   private readonly selecaoPedida = signal<SelecaoDoQuadro | null>(null);
 
@@ -181,6 +191,24 @@ export class QuadroTela implements OnDestroy {
     const id = this.paginaAbertaId();
     const quadro = this.quadro();
     return id === null || !quadro ? null : paginaDoQuadro(quadro, id);
+  });
+  /** O lugar da página aberta no quadro na tela; `null` quando ela está fora dele. */
+  private readonly lugarDaPaginaAberta = computed(() => {
+    const id = this.paginaAbertaId();
+    if (id === null) return null;
+    return this.quadro()?.lugares.find((lugar) => lugar.pagina?.id === id) ?? null;
+  });
+  /** "Ligar este trecho" no editor: só com o quadro editável e a página presa nele. */
+  protected readonly podeLigarTrecho = computed(
+    () => this.editavel() && this.lugarDaPaginaAberta() !== null,
+  );
+  /** Trechos da página aberta de que saem fios, no quadro na tela. */
+  protected readonly ancorasDaPaginaAberta = computed<readonly QuadroAncoraTrechoDto[]>(() => {
+    const lugarId = this.lugarDaPaginaAberta()?.id;
+    return (this.quadro()?.fios ?? []).flatMap((fio) => {
+      const ancora = fio.lugarOrigemId === lugarId ? trechoDeOrigem(fio) : null;
+      return ancora ? [ancora] : [];
+    });
   });
   /** O editor nasce na primeira abertura e fica: a gravação ao fechar precisa dele vivo. */
   protected readonly editorMontado = signal(false);
@@ -254,11 +282,13 @@ export class QuadroTela implements OnDestroy {
     return `Quadro dos jogadores · ${quantidade} ${quantidade === 1 ? 'nova' : 'novas'}`;
   });
 
-  protected readonly avisoLigacao = computed(() =>
-    this.origemLigacao() === null
-      ? 'Escolha o primeiro item da ligação.'
-      : 'Agora escolha o item de destino.',
-  );
+  protected readonly avisoLigacao = computed(() => {
+    const origem = this.origemLigacao();
+    if (!origem) return 'Escolha o primeiro item da ligação.';
+    return origem.ancora
+      ? 'Clique no item que se liga a este trecho.'
+      : 'Agora escolha o item de destino.';
+  });
 
   constructor() {
     // "Prender no quadro" vindo da Biblioteca: espera o quadro próprio carregar.
@@ -446,22 +476,42 @@ export class QuadroTela implements OnDestroy {
   protected aoEscolherNaLigacao(lugarId: number): void {
     const origem = this.origemLigacao();
     if (origem === null) {
-      this.origemLigacao.set(lugarId);
-    } else if (origem === lugarId) {
+      this.origemLigacao.set({ lugarId, ancora: null });
+    } else if (origem.lugarId === lugarId) {
       this.origemLigacao.set(null);
     } else {
       this.sairDoModoLigar();
-      this.criarFio(origem, lugarId);
+      this.criarFio(origem.lugarId, lugarId, origem.ancora);
     }
   }
 
-  protected criarFio(origemId: number, destinoId: number): void {
-    const ligados = this.quadro()?.fios.some(
-      (fio) =>
-        (fio.lugarOrigemId === origemId && fio.lugarDestinoId === destinoId) ||
-        (fio.lugarOrigemId === destinoId && fio.lugarDestinoId === origemId),
-    );
-    if (ligados) {
+  /** Pino de trecho: é a origem; já havendo uma, vale como a página inteira de destino. */
+  protected aoEscolherTrecho(dto: { origemId: number; ancora: QuadroAncoraTrechoDto }): void {
+    if (this.ligando() && this.origemLigacao()) this.aoEscolherNaLigacao(dto.origemId);
+    else this.entrarNoModoLigar({ lugarId: dto.origemId, ancora: dto.ancora });
+  }
+
+  /** "Ligar este trecho", no editor, que já se fechou gravando. */
+  protected ligarTrechoDaPagina(dto: {
+    readonly paginaId: number;
+    readonly ancora: QuadroAncoraTrechoDto;
+  }): void {
+    const lugar = this.quadro()?.lugares.find((item) => item.pagina?.id === dto.paginaId);
+    if (!lugar || !this.editavel()) return;
+    this.entrarNoModoLigar({ lugarId: lugar.id, ancora: dto.ancora });
+    afterNextRender(() => this.mural()?.focar('lugar', lugar.id), { injector: this.injector });
+  }
+
+  protected criarFio(
+    origemId: number,
+    destinoId: number,
+    ancora: QuadroAncoraTrechoDto | null = null,
+  ): void {
+    const quadro = this.quadro();
+    const pagina = quadro?.lugares.find((lugar) => lugar.id === origemId)?.pagina;
+    const blocos =
+      ancora && pagina ? blocosDoMarkdown(pagina.conteudoMarkdown, this.sanitizer) : [];
+    if (quadro && ligacaoRepetida(quadro.fios, { origemId, destinoId, ancora }, blocos)) {
       this.notificacao.notificar({
         severidade: 'informacao',
         resumo: 'Esses dois já estão ligados.',
@@ -469,7 +519,7 @@ export class QuadroTela implements OnDestroy {
       return;
     }
     this.store
-      .criarFio(origemId, destinoId)
+      .criarFio(origemId, destinoId, ancora)
       .subscribe((fio) => this.selecionarEFocar({ tipo: 'fio', id: fio.id }));
   }
 
@@ -520,10 +570,7 @@ export class QuadroTela implements OnDestroy {
   }
 
   protected ligarDeste(lugarId: number): void {
-    this.gravarPendencias();
-    this.selecaoPedida.set(null);
-    this.ligando.set(true);
-    this.origemLigacao.set(lugarId);
+    this.entrarNoModoLigar({ lugarId, ancora: null });
     this.mural()?.focar('lugar', lugarId);
   }
 
@@ -711,6 +758,13 @@ export class QuadroTela implements OnDestroy {
   }
 
   // ── Interno ────────────────────────────────────────────────────────────
+
+  private entrarNoModoLigar(origem: OrigemDaLigacao): void {
+    this.gravarPendencias();
+    this.selecaoPedida.set(null);
+    this.ligando.set(true);
+    this.origemLigacao.set(origem);
+  }
 
   private gravarPendencias(): void {
     this.inspetor()?.gravarPendente(true);

@@ -1,5 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
+  QuadroAncoraTrechoDto,
   QuadroCategoriaAlteradaDto,
   QuadroCategoriaAlterarDto,
   QuadroCategoriaCriadaDto,
@@ -41,6 +42,7 @@ import type {
   QuadroZonaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
   TipoPaginaCadernoEnum,
@@ -64,6 +66,9 @@ import {
   QUADRO_ZONA_LARGURA_MINIMA,
   QUADRO_ZONA_NOME_MAXIMO,
   QUADRO_ZONAS_MAXIMO,
+  citacaoPresenteNoMarkdown,
+  normalizarTrecho,
+  validarQuadroAncora,
 } from '@contratados-rpg/shared/validators';
 import {
   BusinessException,
@@ -440,6 +445,7 @@ export class QuadroService {
     }
     this.exigirEscritaNoQuadro(contexto, origem.quadro);
     const rotulo = this.validarRotulo(dto.rotulo);
+    const ancoraOrigem = this.validarAncoraOrigem(dto.ancoraOrigem, origem);
     await this.validarLimite('quadro_fio', contexto.campanhaId, origem.quadro);
 
     const fioId = await this.quadroRepositorio.criarFio({
@@ -449,10 +455,34 @@ export class QuadroService {
       lugarDestinoId: destino.id,
       rotulo,
       duvida: dto.duvida === true,
+      ancoraOrigem,
     });
     const fio = await this.recuperarFioPersistido(fioId);
     this.quadroPropagacaoService.emitirFio(fio);
     return { fio: projetarFio(fio) };
+  }
+
+  /** O trecho de onde o fio sai: só numa página, e só com os campos do contrato. */
+  private validarAncoraOrigem(
+    ancora: QuadroAncoraTrechoDto | null | undefined,
+    origem: QuadroLugarInternoRecuperadoDto,
+  ): QuadroAncoraTrechoDto | null {
+    if (ancora === null || ancora === undefined) return null;
+    if (origem.tipoItem !== TipoQuadroItemEnum.PAGINA) {
+      throw new BusinessException('Só o fio que sai de uma página parte de um trecho');
+    }
+    if (ancora.tipo !== QuadroAncoraTipoEnum.TRECHO || !validarQuadroAncora(ancora)) {
+      throw new BusinessException('Trecho inválido');
+    }
+    // Também barra a aba antiga, que citaria um texto já apagado.
+    if (!citacaoPresenteNoMarkdown(ancora.citacao, origem.pagina?.conteudoMarkdown ?? '')) {
+      throw new BusinessException('Esse trecho não está mais na página');
+    }
+    return {
+      tipo: QuadroAncoraTipoEnum.TRECHO,
+      citacao: normalizarTrecho(ancora.citacao),
+      indiceBloco: ancora.indiceBloco,
+    };
   }
 
   async alterarFio(

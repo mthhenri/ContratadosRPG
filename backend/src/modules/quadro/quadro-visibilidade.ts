@@ -156,8 +156,8 @@ export function projetarFio(fio: QuadroFioInternoRecuperadoDto): QuadroFioDto {
     lugarDestinoId: fio.lugarDestinoId,
     rotulo: fio.rotulo,
     duvida: fio.duvida,
-    // As âncoras são preenchidas pelas tarefas 04 e 05.
-    ancoraOrigem: null,
+    ancoraOrigem: fio.ancoraOrigem,
+    // O ponto na foto, no destino, chega na `quadro-05`.
     ancoraDestino: null,
   };
 }

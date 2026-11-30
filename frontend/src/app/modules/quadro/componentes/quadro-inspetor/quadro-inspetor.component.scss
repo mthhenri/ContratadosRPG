@@ -46,6 +46,19 @@
         overflow-wrap: anywhere;
     }
 
+    // Citação do trecho de onde o fio sai.
+    &__trecho {
+        margin: 0;
+        max-height: 96px;
+        overflow-y: auto;
+        padding-left: var(--space-8);
+        border-left: 2px solid var(--border-strong);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
     &__zona {
         margin: 0;
         font-family: var(--font-mono);

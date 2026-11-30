@@ -53,10 +53,15 @@
                         (linkInternoAtivado)="abrirVinculoBiblioteca($event)"
                         [valor]="store.rascunho().conteudoMarkdown"
                         (valorChange)="escreverPrivada($event)"
+                        [rotuloTrecho]="ligavel() ? 'Ligar este trecho' : ''"
+                        (trechoEscolhido)="aoLigarTrecho($event)"
                     />
                 </div>
                 <div class="pagina-quadro__rodape">
                     <span class="pagina-quadro__apoio">Salvamento automático após uma pausa.</span>
+                    @if (contagemDeTrechos(); as ligados) {
+                        <span class="pagina-quadro__apoio">{{ ligados }}</span>
+                    }
                     <app-caderno-salvamento />
                 </div>
             } @else if (modo() === "ESQUADRAO" && colaboracao.documento(); as documento) {
@@ -82,7 +87,9 @@
                         [documentoColaborativo]="documento"
                         [propagarImediatamente]="true"
                         [awareness]="colaboracao.awareness()"
-                        (valorChange)="colaboracao.definirConteudoMarkdown($event)"
+                        (valorChange)="escreverDoEsquadrao($event)"
+                        [rotuloTrecho]="ligavel() ? 'Ligar este trecho' : ''"
+                        (trechoEscolhido)="aoLigarTrecho($event)"
                     />
                 </div>
                 <div class="pagina-quadro__rodape">
@@ -95,6 +102,9 @@
                                   : "Alterações sincronizadas com o esquadrão."
                         }}
                     </span>
+                    @if (contagemDeTrechos(); as ligados) {
+                        <span class="pagina-quadro__apoio">{{ ligados }}</span>
+                    }
                 </div>
             } @else if (store.estado().carregando || colaboracao.estado() === "SINCRONIZANDO") {
                 <div role="status" aria-label="Carregando página"><app-esqueleto /></div>

@@ -1,4 +1,4 @@
-import { TipoQuadroEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
+import { QuadroAncoraTipoEnum, TipoQuadroEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
 import knex, { type Knex } from 'knex';
 import { describe, expect, it } from 'vitest';
 import configuracao from '../../../knexfile';
@@ -119,8 +119,14 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
               lugarDestinoId: outroLugarId,
               rotulo: null,
               duvida: true,
+              ancoraOrigem: {
+                tipo: QuadroAncoraTipoEnum.TRECHO,
+                citacao: "disse: 'saí' :cedo",
+                indiceBloco: 3,
+              },
             });
             await expect(repositorio.recuperarFio(fioId)).resolves.toMatchObject({
+              ancoraOrigem: { citacao: "disse: 'saí' :cedo", indiceBloco: 3 },
               origemPrivadoAutorId: usuarioId,
               destinoPrivadoAutorId: null,
               origemOculta: false,

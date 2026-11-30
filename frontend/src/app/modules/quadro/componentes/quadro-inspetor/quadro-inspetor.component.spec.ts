@@ -1,7 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TipoCampanhaMembroPapelEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
+import {
+  QuadroAncoraTipoEnum,
+  TipoCampanhaMembroPapelEnum,
+  TipoQuadroItemEnum,
+} from '@contratados-rpg/shared/enums';
 
 import { fio, lugarNota, lugarPagina, quadro } from '../../quadro-teste.fixtures';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
@@ -164,5 +168,34 @@ describe('QuadroInspetor', () => {
     expect(botao('Abrir página')).toBeDefined();
     expect(botao('Abrir e escrever')).toBeUndefined();
     expect(botao('Só eu vejo')).toBeUndefined();
+  });
+
+  it('o fio mostra a citação do trecho; sem o texto na página, "Trecho apagado"', () => {
+    const comTrecho = (conteudoMarkdown: string, citacao: string) =>
+      quadro({
+        lugares: [lugarPagina(1, 500, { conteudoMarkdown }), lugarNota(2)],
+        fios: [
+          fio(10, 1, 2, {
+            ancoraOrigem: { tipo: QuadroAncoraTipoEnum.TRECHO, citacao, indiceBloco: 0 },
+          }),
+        ],
+      });
+    const trecho = () => raiz().querySelector('.quadro-inspetor__trecho');
+    hospedeiro.selecao.set({ tipo: 'fio', id: 10 });
+    hospedeiro.quadro.set(comTrecho('Fechou a **sala** à meia-noite.', 'Fechou a sala à meia-noite.'));
+    fixture.detectChanges();
+    expect(trecho()?.textContent).toContain('Fechou a sala à meia-noite.');
+    expect(raiz().textContent).not.toContain('Trecho apagado');
+
+    hospedeiro.editavel.set(false);
+    hospedeiro.quadro.set(comTrecho('Outra coisa.', 'Fechou a sala à meia-noite.'));
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Trecho apagado');
+    expect(trecho()?.textContent).toContain('Fechou a sala à meia-noite.');
+
+    hospedeiro.quadro.set(comTrecho('Outra coisa.', ''));
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Trecho apagado');
+    expect(trecho()).toBeNull();
   });
 });

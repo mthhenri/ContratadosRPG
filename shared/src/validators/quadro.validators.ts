@@ -34,7 +34,7 @@ export const QUADRO_ZONA_LARGURA_MINIMA = 200;
 export const QUADRO_ZONA_LARGURA_MAXIMA = 10_000;
 
 export const QUADRO_ANCORA_CITACAO_MAXIMA = 500;
-export const QUADRO_ANCORA_POSICAO_RELATIVA_MAXIMA = 1_000;
+export const QUADRO_ANCORA_INDICE_MAXIMO = 10_000;
 export const QUADRO_ANCORA_ROTULO_MAXIMO = 40;
 
 function ehTexto(valor: unknown, maximo: number): boolean {
@@ -47,8 +47,8 @@ function ehFracao(valor: unknown): boolean {
 
 /**
  * Forma da âncora de um fio (colunas `ancora_origem` e `ancora_destino`). `TRECHO` aponta para um
- * pedaço de página (a citação, mais a posição relativa do Yjs ou o índice do bloco); `PONTO`, para
- * um ponto normalizado sobre a imagem de uma foto. Quem preenche são as tarefas 04 e 05.
+ * pedaço de página (a citação mais o índice do bloco, ver `quadro.trecho.ts`); `PONTO`, para um
+ * ponto normalizado sobre a imagem de uma foto, preenchido pela `quadro-05`.
  */
 export function validarQuadroAncora(valor: unknown): boolean {
   if (typeof valor !== 'object' || valor === null) {
@@ -56,14 +56,15 @@ export function validarQuadroAncora(valor: unknown): boolean {
   }
   const ancora = valor as Record<string, unknown>;
   if (ancora['tipo'] === QuadroAncoraTipoEnum.TRECHO) {
-    const posicaoRelativa = ancora['posicaoRelativa'];
     const indiceBloco = ancora['indiceBloco'];
     return (
       ehTexto(ancora['citacao'], QUADRO_ANCORA_CITACAO_MAXIMA) &&
-      (ancora['citacao'] as string).length > 0 &&
-      (posicaoRelativa === null ||
-        ehTexto(posicaoRelativa, QUADRO_ANCORA_POSICAO_RELATIVA_MAXIMA)) &&
-      (indiceBloco === null || (Number.isInteger(indiceBloco) && (indiceBloco as number) >= 0))
+      // Meio emoji faz o PostgreSQL recusar o JSONB.
+      !/\p{Surrogate}/u.test(ancora['citacao'] as string) &&
+      (ancora['citacao'] as string).trim().length > 0 &&
+      Number.isInteger(indiceBloco) &&
+      (indiceBloco as number) >= 0 &&
+      (indiceBloco as number) <= QUADRO_ANCORA_INDICE_MAXIMO
     );
   }
   if (ancora['tipo'] === QuadroAncoraTipoEnum.PONTO) {

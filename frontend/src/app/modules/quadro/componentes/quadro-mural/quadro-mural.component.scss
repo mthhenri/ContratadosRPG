@@ -77,7 +77,8 @@ $alvo-fio-no-quadro: 48px;
         }
 
         &--pagina {
-            padding: 22px 22px 14px;
+            // A margem direita é a dos pinos de trecho (protótipo aprovado).
+            padding: 22px 30px 14px 22px;
             border-left: 3px double var(--quadro-margem);
         }
 
@@ -121,6 +122,72 @@ $alvo-fio-no-quadro: 48px;
         box-shadow: var(--quadro-sombra-alta);
     }
 
+    // Camada dos pinos de um item, sobre o papel e acima dos fios.
+    &__pinos {
+        position: absolute;
+        z-index: 5;
+        height: 0;
+        transform-origin: 50% 0;
+        pointer-events: none;
+
+        &--apagado {
+            opacity: 0.28;
+        }
+    }
+
+    // Coberto por outro papel: some e deixa de receber o toque. Depois das regras que o mostram.
+    &__pinos &__pino--coberto,
+    &__pinos &__trecho--coberto {
+        visibility: hidden;
+    }
+
+    // Pino de trecho: 13px de desenho em 24px de alvo; o centro em (largura − 18, topo + 12).
+    &__trecho {
+        position: absolute;
+        right: 6px;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        cursor: crosshair;
+        pointer-events: auto;
+        opacity: 0;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 5.5px;
+            border-radius: 50%;
+            background: var(--quadro-pino);
+            box-shadow: var(--quadro-pino-sombra);
+        }
+
+        &--ligado {
+            opacity: 1;
+        }
+
+        &--inerte {
+            pointer-events: none;
+        }
+
+        &:focus-visible {
+            opacity: 1;
+            outline: 3px solid var(--quadro-realce);
+            outline-offset: 0;
+        }
+    }
+
+    // Os soltos aparecem com a folha sob o mouse, focada ou selecionada.
+    &__item--pagina:hover + &__pinos &__trecho,
+    &__item--pagina:focus + &__pinos &__trecho,
+    &__item--selecionado + &__pinos &__trecho,
+    &__pinos:hover &__trecho,
+    &__pinos:focus-within &__trecho {
+        opacity: 1;
+    }
+
     // Pino no topo central: o centro fica em (largura/2, 12), de onde sai o fio.
     &__pino {
         position: absolute;
@@ -133,7 +200,7 @@ $alvo-fio-no-quadro: 48px;
         background: var(--quadro-pino);
         box-shadow: var(--quadro-pino-sombra);
         cursor: crosshair;
-        z-index: 1;
+        pointer-events: auto;
 
         // Alvo maior que o desenho; no toque, 44px de tela até o zoom de 0,5. Mais afastado que
         // isso o alvo cobriria o papel inteiro, e tocar a nota puxaria um fio.
@@ -168,6 +235,8 @@ $alvo-fio-no-quadro: 48px;
         max-width: none;
         overflow: visible;
         pointer-events: none;
+        // Acima de todo papel (o mais alto, em arrasto, é 3) e abaixo dos pinos.
+        z-index: 4;
     }
 
     &__fio,
@@ -207,9 +276,14 @@ $alvo-fio-no-quadro: 48px;
         cursor: pointer;
     }
 
+    // Escolhendo as pontas, o fio que cruza um papel não rouba o toque dele.
+    &--ligando &__fio-alvo {
+        pointer-events: none;
+    }
+
     &__etiqueta {
         position: absolute;
-        z-index: 1;
+        z-index: 6;
         transform: translate(-50%, -50%) rotate(-2deg);
         max-width: 260px;
         overflow: hidden;
@@ -250,7 +324,7 @@ $alvo-fio-no-quadro: 48px;
         }
 
         &:focus-visible {
-            z-index: 2;
+            z-index: 7;
             outline: 3px solid var(--quadro-realce);
             outline-offset: 2px;
         }
