@@ -8,8 +8,10 @@
         cenaEsquerda
         [documentos]="documentos()"
         [carregando]="carregando()"
+        [falha]="falhaLista()"
         [ehMestre]="false"
         [podePrender]="false"
+        (tentarNovamente)="recarregar()"
     />
     <app-quadro-tela cenaCentro class="cena-leitura__quadro" [membros]="membros()" />
     <app-cena-palco

@@ -32,6 +32,18 @@ describe('CenaRepository (cena-trocar-tipo)', () => {
     expect(parametros).toEqual({ id: 900, tipo: CenaTipoEnum.COMBATE });
   });
 
+  it('limparMarcasDocumentos zera palco e foco da cena, respeitando soft delete', async () => {
+    const raw = vi.fn().mockResolvedValue({ rows: [], rowCount: 1 });
+    const repositorio = new CenaRepository({ raw } as unknown as Knex);
+
+    await repositorio.limparMarcasDocumentos({ cenaId: 900 });
+
+    const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
+    expect(sql).toContain('SET no_palco = false, em_foco = false');
+    expect(sql).toContain('cena_id = :cenaId AND is_deleted = false');
+    expect(parametros).toEqual({ cenaId: 900 });
+  });
+
   it('trava a linha da cena com FOR UPDATE, filtrando excluídas', async () => {
     const raw = vi.fn().mockResolvedValue({ rows: [] });
     const repositorio = new CenaRepository({ raw } as unknown as Knex);

@@ -25,6 +25,8 @@ import { MenuAcoes, type MenuAcoesItem } from '../../../../shared/ui/menu-acoes/
 export class CenaDocumentosColuna {
   readonly documentos = input.required<readonly CenaDocumentoResumoDto[]>();
   readonly carregando = input(false);
+  /** A lista não carregou: mostra o aviso com "Tentar novamente". */
+  readonly falha = input(false);
   /** O mestre apresenta, tira do palco, anexa, remove e reordena; quem só lê, não. */
   readonly ehMestre = input(false);
   /** Cena encerrada (ou prévia): nada muda. */
@@ -38,6 +40,7 @@ export class CenaDocumentosColuna {
   readonly tirar = output<void>();
   readonly prender = output<CenaDocumentoResumoDto>();
   readonly anexar = output<void>();
+  readonly tentarNovamente = output<void>();
   readonly remover = output<CenaDocumentoResumoDto>();
   readonly mover = output<{ readonly documento: CenaDocumentoResumoDto; readonly deslocamento: -1 | 1 }>();
 

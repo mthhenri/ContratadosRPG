@@ -20,6 +20,8 @@ import {
 import { PainelEncontroEspectador } from './painel-espectador.page';
 import { CampanhaProjecaoService } from '../../../campanha/campanha-projecao.service';
 import { RolagemService } from '../../../ficha/rolagem.service';
+import { QuadroService } from '../../../quadro/quadro.service';
+import { quadro as quadroDeTeste, tempoRealDoQuadroFalso } from '../../../quadro/quadro-teste.fixtures';
 import { TempoRealService } from '../../../../core/services/tempo-real.service';
 import { HistoricoRolagensJanelaService } from '../../../../shared/historico-rolagens-sidebar/historico-rolagens-janela.service';
 
@@ -154,6 +156,7 @@ describe('PainelEncontroEspectador', () => {
     const reconexao$ = new Subject<void>();
     const campanhaAcessoAlterado$ = new Subject<{ campanhaId: number }>();
     const tempoRealService = {
+      ...tempoRealDoQuadroFalso(),
       conectar: vi.fn(),
       entrarSalaCampanha: vi.fn(),
       sairSalaCampanha: vi.fn(),
@@ -184,6 +187,10 @@ describe('PainelEncontroEspectador', () => {
         { provide: CampanhaProjecaoService, useValue: campanhaProjecaoService },
         { provide: RolagemService, useValue: rolagemService },
         { provide: TempoRealService, useValue: tempoRealService },
+        {
+          provide: QuadroService,
+          useValue: { recuperarQuadroJogadores: vi.fn(() => of(quadroDeTeste({ editavel: false }))) },
+        },
       ],
     });
 
@@ -209,7 +216,8 @@ describe('PainelEncontroEspectador', () => {
     const { raiz } = montar({ painelRetorno: investigacao });
     expect(raiz.textContent).toContain("Arquivo selado");
     expect(raiz.querySelector("app-trilha-turnos")).toBeNull();
-    expect(raiz.querySelector("app-documentos-cena-espectador")).not.toBeNull();
+    expect(raiz.querySelector("app-cena-investigacao-leitura")).not.toBeNull();
+    expect(raiz.querySelector("app-documentos-cena-espectador")).toBeNull();
   });
 
   it("cena:alterada refaz só a própria campanha e rejeita respostas antigas", () => {

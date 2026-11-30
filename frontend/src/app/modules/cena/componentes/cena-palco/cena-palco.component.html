@@ -27,7 +27,11 @@
 
         @if (!ocupado()) {
             <p class="cena-palco__dica">
-                Apresente algo da Biblioteca da cena para mostrar aos jogadores.
+                @if (podeTirar()) {
+                    Apresente algo da Biblioteca da cena para mostrar aos jogadores.
+                } @else {
+                    Quando o mestre apresentar algo, aparece aqui.
+                }
             </p>
         } @else if (erro()) {
             <p class="cena-palco__dica" role="alert">

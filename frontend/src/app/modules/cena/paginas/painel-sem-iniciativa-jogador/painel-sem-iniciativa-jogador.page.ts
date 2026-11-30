@@ -142,13 +142,21 @@ export class PainelCenaSemIniciativaJogador {
 
   constructor() {
     this.leitura.iniciar(this.dados.campanhaId, false);
-    this.quadroStore.iniciar({
-      campanhaId: this.dados.campanhaId,
-      leitor: {
-        usuarioId: this.sessaoService.usuario()?.id ?? 0,
-        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
-      },
-      rotaEspectador: false,
+    // O quadro só existe na Investigação; a cena chega depois do construtor, então espera o tipo.
+    let quadroIniciado = false;
+    effect(() => {
+      if (!this.dados.ehInvestigacao() || quadroIniciado) return;
+      quadroIniciado = true;
+      untracked(() => {
+        this.quadroStore.iniciar({
+          campanhaId: this.dados.campanhaId,
+          leitor: {
+            usuarioId: this.sessaoService.usuario()?.id ?? 0,
+            papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+          },
+          rotaEspectador: false,
+        });
+      });
     });
     // O palco mostra sozinho o que o mestre apresentou (`quadro-07`); tirar do palco o fecha.
     effect(() => {
@@ -157,7 +165,8 @@ export class PainelCenaSemIniciativaJogador {
         if (idNoPalco === null) this.leitura.fechar();
         else if (this.leitura.documentoId() !== idNoPalco) this.leitura.abrir(idNoPalco);
       });
-    });    let cenaAnterior: number | undefined;
+    });
+    let cenaAnterior: number | undefined;
     effect(() => {
       const cenaId = this.dados.cena()?.id;
       const documentos = this.dados.documentosCena();

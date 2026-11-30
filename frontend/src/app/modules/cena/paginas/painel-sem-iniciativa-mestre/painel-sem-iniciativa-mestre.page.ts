@@ -168,13 +168,21 @@ export class PainelCenaSemIniciativaMestre {
 
   constructor() {
     this.leitura.iniciar(this.dados.campanhaId, true);
-    this.quadroStore.iniciar({
-      campanhaId: this.dados.campanhaId,
-      leitor: {
-        usuarioId: this.sessaoService.usuario()?.id ?? 0,
-        papel: TipoCampanhaMembroPapelEnum.MESTRE,
-      },
-      rotaEspectador: false,
+    // O quadro só existe na Investigação; a cena chega depois do construtor, então espera o tipo.
+    let quadroIniciado = false;
+    effect(() => {
+      if (!this.dados.ehInvestigacao() || quadroIniciado) return;
+      quadroIniciado = true;
+      untracked(() => {
+        this.quadroStore.iniciar({
+          campanhaId: this.dados.campanhaId,
+          leitor: {
+            usuarioId: this.sessaoService.usuario()?.id ?? 0,
+            papel: TipoCampanhaMembroPapelEnum.MESTRE,
+          },
+          rotaEspectador: false,
+        });
+      });
     });
     // Busca o documento completo (conteúdo/imagem) sempre que o palco muda — a coluna só carrega o
     // resumo (`CenaDocumentoResumoDto`); o cartão do palco precisa do corpo inteiro.

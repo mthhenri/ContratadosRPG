@@ -1,3 +1,5 @@
+import { Subject } from 'rxjs';
+import { vi } from 'vitest';
 /** Montagem de quadros para os specs do módulo (`quadro-02`). Só os testes importam. */
 import type {
   QuadroDto,
@@ -144,5 +146,28 @@ export function quadro(dados: Partial<QuadroDto> = {}): QuadroDto {
     paginasSoltas: [],
     itensNoQuadroMestre: [],
     ...dados,
+  };
+}
+
+/**
+ * Tempo real do quadro para as telas que montam o `QuadroStore`/`QuadroTela` (Investigação):
+ * os fluxos que a store e a presença escutam e as chamadas de presença, todos inertes. Use com
+ * spread no dublê do `TempoRealService` da tela, antes dos fluxos que o teste dirige.
+ */
+export function tempoRealDoQuadroFalso() {
+  return {
+    conectado: () => true,
+    quadroLugarAlterado$: new Subject<unknown>(),
+    quadroItemAlterado$: new Subject<unknown>(),
+    quadroFioAlterado$: new Subject<unknown>(),
+    quadroZonaAlterada$: new Subject<unknown>(),
+    quadroCategoriaAlterada$: new Subject<unknown>(),
+    quadroRemovido$: new Subject<unknown>(),
+    campanhaAcessoAlterado$: new Subject<unknown>(),
+    presencaQuadro$: new Subject<unknown>(),
+    presencaQuadroPedida$: new Subject<unknown>(),
+    campanhaIngressada$: new Subject<number>(),
+    enviarPresencaQuadro: vi.fn(),
+    pedirPresencaQuadro: vi.fn(),
   };
 }

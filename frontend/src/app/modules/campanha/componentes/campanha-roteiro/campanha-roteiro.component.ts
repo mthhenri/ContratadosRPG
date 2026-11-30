@@ -59,7 +59,7 @@ export class CampanhaRoteiro {
   protected readonly ativaEhInvestigacao = computed(
     () => this.ativa()?.tipo === CenaTipoEnum.INVESTIGACAO,
   );
-  protected readonly documentoEmFoco = computed(
-    () => this.documentosAtiva().find((documento) => documento.emFoco) ?? null,
+  protected readonly documentoNoPalco = computed(
+    () => this.documentosAtiva().find((documento) => documento.noPalco) ?? null,
   );
 }

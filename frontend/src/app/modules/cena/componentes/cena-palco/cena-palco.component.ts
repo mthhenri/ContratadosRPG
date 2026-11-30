@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 
 import type { DocumentoLeitura } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
 import { LeitorDocumento } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
@@ -34,7 +34,10 @@ export class CenaPalco {
   readonly tirar = output<void>();
   readonly tentarNovamente = output<void>();
 
-  /** O mestre vê o palco mesmo livre; quem só olha, só quando há algo. */
-  protected readonly visivel = computed(() => this.ocupado() || this.podeTirar());
+  /** No celular o palco é uma aba: livre, ele diz que está livre em vez de ficar em branco. */
+  protected readonly celular = signal(globalThis.matchMedia?.('(max-width: 560px)').matches ?? false);
+
+  /** O mestre vê o palco mesmo livre; quem só olha, só quando há algo (ou na aba do celular). */
+  protected readonly visivel = computed(() => this.ocupado() || this.podeTirar() || this.celular());
   protected readonly titulo = computed(() => this.documento()?.titulo ?? null);
 }

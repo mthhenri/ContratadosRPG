@@ -210,6 +210,20 @@ export class DocumentoRepository extends BaseRepository {
     return this.recuperarPorId({ id: dto.id }) as Promise<DocumentoRecuperadoDto>;
   }
 
+  /**
+   * Zera `no_palco` de todas as linhas `cena_documento` do documento. Chamado ao ocultá-lo: sem isso
+   * a marca sobreviveria e revelar de novo o reapresentaria sozinho no palco. SQL aqui, e não via
+   * `CenaDocumentoRepository`, porque `DocumentoModule` não pode importar o módulo da cena
+   * (a cena já depende do documento — dependência circular).
+   */
+  async limparPalcoDocumento(dto: { id: number }): Promise<void> {
+    await this.executarComando(
+      `UPDATE cena_documento SET no_palco = false
+       WHERE documento_id = :id AND is_deleted = false AND no_palco = true`,
+      { id: dto.id },
+    );
+  }
+
   /** Aponta o documento para a imagem já gravada no armazenamento. */
   async alterarImagem(dto: DocumentoImagemInternoAlterarDto): Promise<DocumentoRecuperadoDto> {
     await this.executarComando(

@@ -54,7 +54,6 @@ export class PreviaInvestigacaoJogador {
   protected readonly cena = signal<CenaRecuperadaDto | null>(null);
   protected readonly carregandoCena = signal(true);
   protected readonly falhaCena = signal(false);
-  protected readonly fichaPropria = signal<FichaRecuperadaDto | null>(null);
   protected readonly fichaModal = signal<FichaRecuperadaDto | null>(null);
   protected readonly fichaModalId = signal<number | null>(null);
   protected readonly falhaFichaModal = signal(false);
@@ -92,11 +91,9 @@ export class PreviaInvestigacaoJogador {
   private readonly rolagensExcluidas = new Set<number>();
   private geracaoPrevia = 0;
   private geracaoCena = 0;
-  private geracaoFichaPropria = 0;
   private geracaoFichaModal = 0;
   private cargaPrevia?: Subscription;
   private cargaCena?: Subscription;
-  private cargaFichaPropria?: Subscription;
   private cargaFichaModal?: Subscription;
   private readonly salasFicha = new Set<number>();
 
@@ -149,9 +146,6 @@ export class PreviaInvestigacaoJogador {
     this.previa.set({ ...previa, rolagens: previa.rolagens.filter(rolagem => !this.rolagensExcluidas.has(rolagem.id)) });
     this.topbar.definir(previa.campanha.nome);
     this.sincronizarSalasFicha(previa.fichas.map((ficha) => ficha.id));
-    const fichaId = previa.fichas.find((ficha) =>
-      ficha.usuarioId === this.usuarioAlvoId && ficha.tipo === TipoFichaEnum.JOGADOR)?.id;
-    this.carregarFichaPropria(fichaId ?? null);
     const abertaId = this.fichaModalId();
     if (abertaId !== null) {
       if (this.podeAbrirFicha(abertaId, previa)) this.carregarFichaModal(abertaId);
@@ -202,23 +196,11 @@ export class PreviaInvestigacaoJogador {
     }
   }
 
-  private carregarFichaPropria(fichaId: number | null): void {
-    const geracao = ++this.geracaoFichaPropria;
-    this.cargaFichaPropria?.unsubscribe();
-    this.fichaPropria.set(null);
-    if (fichaId === null) return;
-    this.cargaFichaPropria = this.projecao.recuperarFichaPreviaJogador(
-      this.campanhaId, this.usuarioAlvoId, fichaId,
-    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (ficha) => {
-        if (geracao === this.geracaoFichaPropria && this.fichaPropriaId() === fichaId) {
-          this.fichaPropria.set(ficha);
-        }
-      },
-    });
-  }
-
   private podeAbrirFicha(fichaId: number, previa: CampanhaPreviaJogadorDto): boolean {
+    // A ficha do próprio alvo abre pelo cartão no topo da coluna; as dos colegas, pelo esquadrão.
+    if (fichaId === this.fichaPropriaId() && previa.fichas.some((ficha) => ficha.id === fichaId)) {
+      return true;
+    }
     return previa.membros.some((membro) =>
       membro.usuarioId !== this.usuarioAlvoId &&
       membro.fichas.some((ficha) => ficha.id === fichaId && ficha.acessoCompleto),

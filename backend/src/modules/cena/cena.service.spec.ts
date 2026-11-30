@@ -43,6 +43,7 @@ interface CenaRepositorioDublado {
   alterarOrdem: Mock<CenaRepository['alterarOrdem']>;
   alterarTipo: Mock<CenaRepository['alterarTipo']>;
   travarPorId: Mock<CenaRepository['travarPorId']>;
+  limparMarcasDocumentos: Mock<CenaRepository['limparMarcasDocumentos']>;
 }
 
 interface EncontroServiceDublado {
@@ -101,6 +102,7 @@ describe('CenaService', () => {
         Promise.resolve(criarCenaLinha({ id: dto.id, tipo: dto.tipo })),
       ),
       travarPorId: vi.fn<CenaRepository['travarPorId']>().mockResolvedValue(undefined),
+      limparMarcasDocumentos: vi.fn<CenaRepository['limparMarcasDocumentos']>().mockResolvedValue(undefined),
     };
     encontroRepositorio = {
       criarEncontro: vi.fn<EncontroRepository['criarEncontro']>(),
@@ -616,6 +618,27 @@ describe('CenaService', () => {
       ]);
       expect(cena.encontro?.id).toBe(77);
       expect(encontroService.emitirEncontroAlterado.mock.calls).toEqual([[{ id: 50 }], [{ id: 77 }]]);
+    });
+
+    it('sair da Investigação zera palco e foco dos documentos da cena, dentro da transação', async () => {
+      prepararCena({ tipo: CenaTipoEnum.INVESTIGACAO, encontroId: null });
+      cenaRepositorio.limparMarcasDocumentos.mockImplementation(() => {
+        ordem.push(`limpar:${dentroDaTransacao}`);
+        return Promise.resolve();
+      });
+
+      await service.alterarTipo({ id: 900, tipo: CenaTipoEnum.RESISTENCIA }, mestre);
+
+      expect(cenaRepositorio.limparMarcasDocumentos).toHaveBeenCalledWith({ cenaId: 900 });
+      expect(ordem).toEqual(['travar:true', 'alterarTipo:true', 'limpar:true']);
+    });
+
+    it('trocar para Investigação não precisa limpar (as marcas já foram zeradas na saída)', async () => {
+      prepararCena({ tipo: CenaTipoEnum.RESISTENCIA, encontroId: null });
+
+      await service.alterarTipo({ id: 900, tipo: CenaTipoEnum.INVESTIGACAO }, mestre);
+
+      expect(cenaRepositorio.limparMarcasDocumentos).not.toHaveBeenCalled();
     });
 
     it('Investigação → Resistência só troca o tipo', async () => {

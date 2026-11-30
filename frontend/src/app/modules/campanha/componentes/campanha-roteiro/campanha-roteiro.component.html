@@ -40,7 +40,7 @@
                             <span class="roteiro__destaque-apoio">
                                 {{ documentosAtiva().length }}
                                 {{ documentosAtiva().length === 1 ? "documento" : "documentos" }}
-                                @if (documentoEmFoco(); as foco) {
+                                @if (documentoNoPalco(); as foco) {
                                     ·
                                     <span class="roteiro__destaque-foco">“{{ foco.titulo }}”</span>
                                     em foco no palco

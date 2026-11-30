@@ -48,6 +48,7 @@ export class CenaInvestigacaoLeitura {
 
   protected readonly documentos = signal<readonly CenaDocumentoResumoDto[]>([]);
   protected readonly carregando = signal(true);
+  protected readonly falhaLista = signal(false);
   protected readonly documentoPalco = signal<DocumentoRecuperadoDto | null>(null);
   protected readonly carregandoPalco = signal(false);
   protected readonly erroPalco = signal(false);
@@ -91,12 +92,17 @@ export class CenaInvestigacaoLeitura {
       this.tempoReal.reconexao$,
     )
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.recarregar());
+      .subscribe(() => {
+        this.recarregar();
+        // O conteúdo do documento no palco pode ter mudado (EDITADO) ou a conexão pode ter caído.
+        this.carregarPalco(this.noPalco()?.documentoId ?? null, true);
+      });
   }
 
   protected recarregar(): void {
     const geracao = ++this.geracaoLista;
     this.cargaLista?.unsubscribe();
+    this.falhaLista.set(false);
     this.cargaLista = this.projecao
       .listarDocumentosCenaEspectador(this.campanhaId(), this.cenaId())
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -105,11 +111,14 @@ export class CenaInvestigacaoLeitura {
           if (geracao !== this.geracaoLista) return;
           this.documentos.set(documentos);
           this.carregando.set(false);
+          // Depois de um 403/404 no palco, o mesmo id pode voltar: relê por aqui.
+          this.carregarPalco(this.noPalco()?.documentoId ?? null);
         },
         error: () => {
           if (geracao !== this.geracaoLista) return;
           this.documentos.set([]);
           this.carregando.set(false);
+          this.falhaLista.set(true);
         },
       });
   }
@@ -143,8 +152,12 @@ export class CenaInvestigacaoLeitura {
           if (geracao !== this.geracaoPalco) return;
           this.carregandoPalco.set(false);
           // 403/404: o documento deixou de estar revelado; a lista refeita tira o palco.
-          if (erro.status === 403 || erro.status === 404) this.recarregar();
-          else this.erroPalco.set(true);
+          if (erro.status === 403 || erro.status === 404) {
+            this.documentoPalcoId = undefined;
+            this.recarregar();
+          } else {
+            this.erroPalco.set(true);
+          }
         },
       });
   }

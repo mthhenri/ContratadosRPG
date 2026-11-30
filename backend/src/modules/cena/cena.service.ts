@@ -213,7 +213,8 @@ export class CenaService {
    * encontro corrente (se houver), altera o tipo e, se o tipo novo tem iniciativa, abre um encontro
    * novo em `MONTAGEM` — toda troca que passa por iniciativa começa um combate do zero (decisões 1 e
    * 2 da spec). Em cena `PLANEJADA` a montagem descartada é excluída (soft delete), não encerrada:
-   * a mesa nunca a viu (decisão 4). Os documentos da Investigação (`cena_documento`) não são tocados.
+   * a mesa nunca a viu (decisão 4). Os vínculos da Investigação (`cena_documento`) são mantidos, mas
+   * ao sair da Investigação o palco e o foco são zerados.
    */
   async alterarTipo(dto: CenaTipoAlterarDto, usuarioAtivo: JwtPayload): Promise<CenaRecuperadaDto> {
     const cenaEncontrada = await this.recuperarCenaObrigatoria(dto.id);
@@ -250,6 +251,11 @@ export class CenaService {
         }
       }
       const cenaComTipoNovo = await this.cenaRepositorio.alterarTipo({ id: cenaEncontrada.id, tipo: dto.tipo });
+      if (dto.tipo !== CenaTipoEnum.INVESTIGACAO) {
+        // O palco e o foco são da Investigação; não sobrevivem à saída do tipo (senão a volta
+        // reapresentaria o documento sozinho).
+        await this.cenaRepositorio.limparMarcasDocumentos({ cenaId: cenaEncontrada.id });
+      }
       if (cenaTemIniciativa(dto.tipo)) {
         await this.criarEncontroDaCena(cenaComTipoNovo);
       }

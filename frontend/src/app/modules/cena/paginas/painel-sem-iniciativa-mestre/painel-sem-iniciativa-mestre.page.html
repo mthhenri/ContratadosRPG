@@ -170,7 +170,7 @@
 
 <!-- Agentes da campanha (os cartões do Esquadrão) — a grade do palco nas cenas comuns e a coluna
      "Mesa" da Investigação. -->
-<ng-template #agentesMestre>
+<ng-template #agentesMestre let-compacto="compacto">
     <section class="cena-mestre__todos" aria-label="Agentes">
         <header class="cena-mestre__secao">
             <h2 class="cena-mestre__secao-titulo">Agentes</h2>
@@ -195,8 +195,8 @@
                 <app-espectador-ficha-card
                     [mostrarPreviewAvatar]="dados.cena()?.tipo === CenaTipoEnum.INVESTIGACAO"
                     [ficha]="agente"
-                    [compacto]="true"
-                    [mostrarUltimaRolagem]="false"
+                    [compacto]="compacto === true"
+                    [mostrarUltimaRolagem]="compacto !== true"
                     [ultimaRolagem]="ultimaRolagemFicha(agente.id)"
                     [mostrarAcoes]="true"
                     [mostrarMenu]="false"
@@ -213,7 +213,7 @@
 
 <!-- Coluna "Mesa" da Investigação: agentes e, sempre à vista, o rolador e as rolagens. -->
 <ng-template #mesaMestre>
-    <ng-container *ngTemplateOutlet="agentesMestre" />
+    <ng-container *ngTemplateOutlet="agentesMestre; context: { compacto: true }" />
     <section class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador" aria-label="Rolagens">
         <app-rolagem-mestre
             [campanhaId]="dados.campanhaId"

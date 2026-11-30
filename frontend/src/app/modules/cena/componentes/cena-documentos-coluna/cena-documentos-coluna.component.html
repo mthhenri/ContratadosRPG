@@ -17,7 +17,21 @@
         }
     </header>
 
-    @if (carregando()) {
+    @if (falha()) {
+        <app-estado-vazio tamanho="compacto" icone="alerta" titulo="Não foi possível carregar os documentos.">
+            <button
+                estadoVazioAcao
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                (click)="tentarNovamente.emit()"
+            >
+                Tentar novamente
+            </button>
+        </app-estado-vazio>
+    } @else if (carregando()) {
         <div role="status" aria-label="Carregando documentos" class="cena-documentos__lista">
             @for (i of [0, 1]; track i) {
                 <app-esqueleto class="cena-documentos__esqueleto" />
@@ -72,6 +86,7 @@
                                     estilo="contorno"
                                     tamanho="pequeno"
                                     class="cena-documentos__principal"
+                                    [attr.aria-label]="'Tirar ' + documento.titulo + ' do palco'"
                                     [disabled]="ocupado()"
                                     (click)="tirar.emit()"
                                 >
@@ -85,6 +100,9 @@
                                     [estilo]="documento.revelado ? 'preenchido' : 'contorno'"
                                     tamanho="pequeno"
                                     class="cena-documentos__principal"
+                                    [attr.aria-label]="
+                                        (documento.revelado ? 'Apresentar ' : 'Revelar e apresentar ') + documento.titulo
+                                    "
                                     [disabled]="ocupado()"
                                     (click)="apresentar.emit(documento)"
                                 >
