@@ -72,6 +72,15 @@
         min-height: 0;
     }
 
+    // Escondido sem `display:none`: o mural mede o próprio tamanho ao montar e enquadra os itens;
+    // com tamanho zero ele abriria vazio ao voltar para a aba Quadro.
+    &__quadro--escondido {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
     // O palco flutua sobre o canto do quadro; não rouba o gesto de quem arrasta o mural.
     &__palco {
         position: absolute;

@@ -59,9 +59,9 @@ export class CampanhaMesaMestre {
       ? this.documentosCena().map((documento) => ({
           id: documento.documentoId,
           titulo: documento.titulo,
-          estado: documento.emFoco ? 'Em foco' : documento.revelado ? 'Revelado' : 'Oculto',
-          severidade: documento.emFoco ? 'primario' : documento.revelado ? 'sucesso' : undefined,
-          emFoco: documento.emFoco,
+          estado: documento.noPalco ? 'No palco' : documento.revelado ? 'Revelado' : 'Oculto',
+          severidade: documento.noPalco ? 'primario' : documento.revelado ? 'sucesso' : undefined,
+          emFoco: documento.noPalco,
         }))
       : this.revelados().map((documento) => ({
           id: documento.id,

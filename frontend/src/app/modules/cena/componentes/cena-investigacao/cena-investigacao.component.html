@@ -54,7 +54,10 @@
         }
 
         <div class="cena-investigacao__centro" [hidden]="modo() === 'celular' && painel() !== 'quadro' && painel() !== 'palco'">
-            <div class="cena-investigacao__quadro" [hidden]="modo() === 'celular' && painel() === 'palco'">
+            <div
+                class="cena-investigacao__quadro"
+                [class.cena-investigacao__quadro--escondido]="modo() === 'celular' && painel() === 'palco'"
+            >
                 <ng-container [ngTemplateOutlet]="centro" />
             </div>
             <div

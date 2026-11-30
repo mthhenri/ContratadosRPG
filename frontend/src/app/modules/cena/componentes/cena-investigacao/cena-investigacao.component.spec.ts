@@ -116,7 +116,10 @@ describe('CenaInvestigacao', () => {
       documentos: !elemento.querySelectorAll<HTMLElement>('.cena-investigacao__lateral')[0].hidden,
       mesa: !elemento.querySelectorAll<HTMLElement>('.cena-investigacao__lateral')[1].hidden,
       centro: !elemento.querySelector<HTMLElement>('.cena-investigacao__centro')!.hidden,
-      quadro: !elemento.querySelector<HTMLElement>('.cena-investigacao__quadro')!.hidden,
+      // escondido por classe (visibility), não por `hidden`: o mural precisa medir o próprio tamanho
+      quadro: !elemento
+        .querySelector<HTMLElement>('.cena-investigacao__quadro')!
+        .classList.contains('cena-investigacao__quadro--escondido'),
     });
 
     it('vira abas Palco · Quadro · Documentos · Mesa, começando no quadro', () => {

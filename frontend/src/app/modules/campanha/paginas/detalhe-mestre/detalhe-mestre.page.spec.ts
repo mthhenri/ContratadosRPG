@@ -1308,7 +1308,7 @@ describe('CampanhaDetalheMestre', () => {
           texto(linha.querySelector('app-chip')),
         ]),
       ).toEqual([
-        ['Relatório Sigma', 'Em foco'],
+        ['Relatório Sigma', 'No palco'],
         ['Foto do vagão', 'Revelado'],
         ['Manifesto', 'Oculto'],
       ]);
