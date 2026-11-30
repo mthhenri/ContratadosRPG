@@ -58,7 +58,7 @@ describe('CenaInvestigacao', () => {
     const casca = () => elemento.querySelector<HTMLElement>('.cena-investigacao')!;
     const botao = (rotulo: string) =>
       Array.from(elemento.querySelectorAll<HTMLButtonElement>('button')).find(
-        (item) => texto(item) === rotulo,
+        (item) => texto(item) === rotulo || item.getAttribute('aria-label') === rotulo,
       );
     return { fixture, elemento, casca, botao };
   };
@@ -160,6 +160,18 @@ describe('CenaInvestigacao', () => {
       fixture.detectChanges();
       expect(painelVisivel(elemento)).toMatchObject({ mesa: false, centro: true, quadro: false });
       expect(botao('Palco')!.getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('a faixa do aviso tem "Ver", que leva à aba Palco', () => {
+      const { fixture, elemento, botao } = montar(360);
+      fixture.componentInstance.palco.set(40);
+      fixture.detectChanges();
+      botao('Quadro')!.click();
+      fixture.detectChanges();
+      botao('Ver')!.click();
+      fixture.detectChanges();
+      expect(botao('Palco')!.getAttribute('aria-selected')).toBe('true');
+      expect(painelVisivel(elemento)).toMatchObject({ quadro: false });
     });
 
     it('fora da aba Palco, o palco vira aviso e "Fechar aviso" o dispensa até o próximo', () => {

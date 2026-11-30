@@ -15,9 +15,11 @@
                 type="button"
                 class="quadro-tela__qual-item"
                 [ativo]="store.ativo() === quadros.JOGADOR"
+                [attr.aria-label]="rotuloJogadores()"
                 (click)="trocarQuadro(quadros.JOGADOR)"
             >
-                {{ rotuloJogadores() }}
+                <!-- No celular o prefixo some, para a barra caber numa linha só. -->
+                <span class="quadro-tela__so-largo">Quadro dos </span>{{ rotuloJogadores().replace('Quadro dos ', '') }}
             </button>
         </app-segmentado>
     } @else {

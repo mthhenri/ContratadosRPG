@@ -115,6 +115,22 @@ Investigação; roteiro usava `emFoco`; nomes acessíveis dos botões da coluna;
 morto. **Aceito:** as abas do celular não têm `aria-controls`/`tabpanel` (o painel central é compartilhado com
 o desktop).
 
+## Ajustes de usabilidade no celular (depois do fecho, a pedido do autor)
+
+Medidas em 360×800, aba Quadro, no stack real (mestre, jogador, prévia).
+
+| Mudança | Efeito |
+|---|---|
+| Aviso do palco vira uma faixa de uma linha acima do quadro ("● No palco · título · Ver ✕"), no fluxo | antes o cartão cobria cerca de 60% do quadro; agora custa 58 px e não cobre nada |
+| Seletor de quadro e ações numa linha só que rola; tela cheia presa à direita; "Quadro dos jogadores" vira "Jogadores" | quadro sem o aviso: mestre 395 → 445 px, jogador 430 → 445 px, prévia 387 → 411 px |
+| Cartão do palco desce para dentro da cortiça em 1366/960 | não cobre mais "Ver tudo" e a tela cheia quando a barra quebra em duas linhas (já acontecia) |
+| Atalho do espectador para `/espectador/quadro` e "Quadro" no menu ⋯ do jogador | acessos que faltavam |
+
+Impacto: `QuadroTela` é compartilhado, então a barra de uma linha vale também nas telas do quadro (mestre,
+jogador e espectador); no desktop nada mudou (regras só em `bp.mobile`). Alvos de toque conferidos: nenhum
+abaixo de 44 px na faixa e na barra. **Não feito:** juntar o aviso da prévia ao cabeçalho, e compactar o
+cabeçalho da página (título ainda corta). Ganho medido é menor que o estimado de início (540 px).
+
 ## Pendências para o autor
 
 1. O quadro continua **editável** em cena encerrada (é da campanha, não da cena). A spec pede "somente leitura"

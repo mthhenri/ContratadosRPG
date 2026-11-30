@@ -70,16 +70,24 @@
             >
                 @if (modo() === 'celular' && painel() !== 'palco') {
                     <div class="cena-investigacao__barra-aviso">
-                        <span class="cena-investigacao__rotulo-aviso">Palco</span>
                         <button
                             app-botao
                             type="button"
                             variante="secundario"
-                            estilo="texto"
+                            estilo="contorno"
                             tamanho="pequeno"
+                            (click)="escolherPainel('palco')"
+                        >
+                            Ver
+                        </button>
+                        <button
+                            app-botao-icone
+                            tamanho="padrao"
+                            type="button"
+                            aria-label="Fechar aviso"
                             (click)="palcoDispensado.set(true)"
                         >
-                            Fechar aviso
+                            <app-icone nome="fechar-painel" />
                         </button>
                     </div>
                 }

@@ -97,41 +97,82 @@
         }
 
         &--dispensado {
-            display: none;
+            display: none !important; // vence o `display:flex` da faixa (`--aviso`)
         }
     }
 
-    // No celular, fora da aba Palco, o que foi apresentado aparece por cima até ser dispensado.
+    // Com gavetas (1366 e 960) a barra do quadro pode quebrar em duas linhas e o cartão do palco
+    // cobriria "Ver tudo" e a tela cheia; ele desce para dentro da cortiça.
+    &[data-modo="medio"] &__palco {
+        top: 122px;
+    }
+
+    // No celular, fora da aba Palco, o que foi apresentado vira uma faixa de uma linha acima do
+    // quadro ("● No palco · título · Ver ✕"), no fluxo — não cobre o mural, só custa a altura dela.
     &__palco--aviso {
-        top: 8px;
-        right: 8px;
-        left: 8px;
-        width: auto;
-        padding: var(--space-8);
+        position: static;
+        order: -1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        width: 100%;
+        margin-bottom: var(--space-8);
+        padding: 2px 4px 2px var(--space-8);
         background: var(--surface);
         border: 1px solid var(--accent-border);
         border-radius: var(--radius-card);
-        box-shadow: 0 10px 28px -10px rgb(0 0 0 / 70%);
         pointer-events: auto;
-        max-height: 55%;
-        overflow-y: auto;
+
+        // O cartão do palco, por dentro, vira chip + título; o corpo fica para a aba Palco.
+        // Único lugar que desmonta o cartão por fora, porque ele não sabe em que aba está.
+        ::ng-deep app-cena-palco {
+            flex: 1;
+            min-width: 0;
+        }
+
+        ::ng-deep .cena-palco {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            width: auto;
+            max-height: none;
+            padding: 0;
+            background: none;
+            border: 0;
+            box-shadow: none;
+        }
+
+        ::ng-deep .cena-palco__corpo,
+        ::ng-deep .cena-palco__regua,
+        ::ng-deep .cena-palco__cabecalho button,
+        ::ng-deep .cena-palco__quem,
+        ::ng-deep .cena-palco__dica {
+            display: none;
+        }
+
+        ::ng-deep .cena-palco__cabecalho {
+            flex: none;
+        }
+
+        ::ng-deep .cena-palco__titulo {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
 
     &__barra-aviso {
         display: flex;
+        flex: none;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--space-8);
-        margin-bottom: var(--space-4);
-    }
+        gap: var(--space-4);
+        order: 3;
 
-    &__rotulo-aviso {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--text-dim);
+        button[app-botao] {
+            min-height: bp.$alvo-toque;
+        }
     }
 
     @include bp.mobile {

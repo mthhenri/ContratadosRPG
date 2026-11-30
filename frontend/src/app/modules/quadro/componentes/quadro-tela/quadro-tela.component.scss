@@ -38,12 +38,11 @@
         font-size: 11px;
 
         @include bp.mobile {
-            flex: 1;
-            min-width: 0;
+            flex: none;
             min-height: bp.$alvo-toque;
-            padding: 2px 6px;
+            padding: 2px 12px;
             line-height: 1.25;
-            white-space: normal;
+            white-space: nowrap;
         }
     }
 
@@ -51,20 +50,17 @@
         max-width: 100%;
 
         @include bp.mobile {
-            width: 100%;
+            width: auto;
+            flex: none;
         }
     }
 
-    // No celular a barra é uma linha que rola para o lado (`design.md`): a cortiça fica com a
-    // altura. O respiro evita cortar o anel de foco.
+    // No celular a barra inteira — seletor de quadro e ações — é uma linha só que rola para o lado
+    // (`design.md`, `quadro-07`): a cortiça fica com a altura. O respiro evita cortar o anel de
+    // foco, e a tela cheia fica presa à direita para nunca sair da vista.
     @include bp.mobile {
-        &__espaco {
-            display: none;
-        }
-
-        &__acoes {
+        &__barra {
             flex-wrap: nowrap;
-            width: calc(100% + 8px);
             margin: -4px;
             padding: 4px;
             overflow-x: auto;
@@ -74,6 +70,27 @@
             > * {
                 flex: none;
             }
+        }
+
+        &__espaco {
+            display: none;
+        }
+
+        &__so-largo {
+            display: none;
+        }
+
+        // As ações viram filhas diretas da barra, para o `sticky` da tela cheia valer nela.
+        &__acoes {
+            display: contents;
+        }
+
+        &__cheia {
+            position: sticky;
+            right: 0;
+            z-index: 1;
+            background: var(--bg);
+            box-shadow: -10px 0 8px var(--bg);
         }
     }
 

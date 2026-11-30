@@ -11,7 +11,9 @@ import {
 
 import { Aba } from '../../../../shared/ui/abas/aba.component';
 import { Abas } from '../../../../shared/ui/abas/abas.component';
+import { Icone } from '../../../../shared/icone/icone.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Gaveta } from '../../../../shared/ui/gaveta/gaveta.component';
 
 /** `largo`: três colunas; `medio`: colunas laterais em gavetas; `celular`: abas. */
@@ -32,7 +34,7 @@ const CONSULTA_LARGO = '(min-width: 1500px)';
  */
 @Component({
   selector: 'app-cena-investigacao',
-  imports: [NgTemplateOutlet, Abas, Aba, Botao, Gaveta],
+  imports: [NgTemplateOutlet, Abas, Aba, Botao, BotaoIcone, Gaveta, Icone],
   templateUrl: './cena-investigacao.component.html',
   styleUrl: './cena-investigacao.component.scss',
 })
