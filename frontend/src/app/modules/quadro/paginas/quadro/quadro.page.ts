@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { type Observable, of } from 'rxjs';
 
 import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
 import { TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
@@ -30,7 +31,8 @@ import { QuadroStore } from '../../quadro.store';
  * Resolve o papel pela lista de campanhas (serve aos três: o espectador é levado à rota dele sem
  * bater num 403), monta a coluna de ações da campanha e entrega o quadro à `QuadroTela`.
  *
- * `?prender=<documentoId>` é o "Prender no quadro" da Biblioteca.
+ * `?prender=<documentoId>` é o "Prender no quadro" da Biblioteca; `?pagina=<id>`, o "Ver no quadro"
+ * do Caderno.
  */
 @Component({
   selector: 'app-quadro-pagina',
@@ -69,6 +71,7 @@ export class QuadroPagina {
   protected readonly papel = signal<TipoCampanhaMembroPapelEnum | null>(null);
   protected readonly membros = signal<readonly CampanhaMembroResumoDto[]>([]);
   protected readonly prenderDocumentoId = signal<number | null>(null);
+  protected readonly focarPaginaId = signal<number | null>(null);
   protected readonly usuarioAtivoId = computed(() => this.sessaoService.usuario()?.id ?? null);
   protected readonly ehMestre = computed(
     () => this.papel() === TipoCampanhaMembroPapelEnum.MESTRE,
@@ -89,17 +92,18 @@ export class QuadroPagina {
     this.destroyRef.onDestroy(() => this.topbarContexto.limpar());
 
     this.rotaAtiva.queryParamMap.pipe(takeUntilDestroyed()).subscribe((parametros) => {
-      const id = Number(parametros.get('prender'));
-      const pedido = Number.isInteger(id) && id > 0 ? id : null;
+      const lerId = (nome: string): number | null => {
+        const id = Number(parametros.get(nome));
+        return Number.isInteger(id) && id > 0 ? id : null;
+      };
+      const pedido = lerId('prender');
+      const pagina = lerId('pagina');
       this.prenderDocumentoId.set(pedido);
-      // No celular o painel da Biblioteca é uma folha sobre tudo: fecha para o item aparecer.
-      if (
-        pedido !== null &&
-        this.bibliotecaAberta() &&
-        globalThis.matchMedia?.('(max-width: 560px)').matches
-      ) {
-        this.alternarBiblioteca();
-      }
+      this.focarPaginaId.set(pagina);
+      // No celular os painéis são folhas sobre tudo: fecham para o item aparecer.
+      if (!globalThis.matchMedia?.('(max-width: 560px)').matches) return;
+      if (pedido !== null && this.bibliotecaAberta()) this.alternarBiblioteca();
+      if (pagina !== null && this.cadernoAberto()) this.alternarCaderno();
     });
 
     // Saindo antes da resposta, a página não inicia o quadro nem entra na sala.
@@ -125,9 +129,19 @@ export class QuadroPagina {
   /** O pedido de prender já foi atendido: sai da URL, para não repetir ao recarregar. */
   protected limparPedido(): void {
     this.prenderDocumentoId.set(null);
+    this.tirarDaUrl('prender');
+  }
+
+  /** "Ver no quadro" atendido. */
+  protected limparPaginaPedida(): void {
+    this.focarPaginaId.set(null);
+    this.tirarDaUrl('pagina');
+  }
+
+  private tirarDaUrl(parametro: 'prender' | 'pagina'): void {
     void this.roteador.navigate([], {
       relativeTo: this.rotaAtiva,
-      queryParams: { prender: null },
+      queryParams: { [parametro]: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -144,6 +158,9 @@ export class QuadroPagina {
   protected alternarCaderno(): void {
     this.cadernoRef()?.alternar();
   }
+
+  protected readonly descarregarNoCaderno = (paginaId: number): Observable<boolean> =>
+    this.cadernoRef()?.descarregarPagina(paginaId) ?? of(true);
 
   protected abrirFichaDoCaderno(fichaId: number): void {
     this.fichaService.listarFichas(this.campanhaId).subscribe({

@@ -6,6 +6,8 @@ import type {
   QuadroLugarInternoRecuperadoDto,
   QuadroNotaDto,
   QuadroNotaInternoRecuperadaDto,
+  QuadroPaginaDto,
+  QuadroPaginaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import { TipoCampanhaMembroPapelEnum, TipoQuadroEnum } from '@contratados-rpg/shared/enums';
 
@@ -50,6 +52,45 @@ export function podeVerNota(leitor: LeitorQuadro, nota: QuadroNotaInternoRecuper
     return ehMestre(leitor);
   }
   return !nota.privado || podeVerPrivado(leitor, nota.usuarioAutorId);
+}
+
+/** Página solta: só quem a veria presa. A do mestre nunca chega aos outros. */
+export function podeVerPagina(
+  leitor: LeitorQuadro,
+  pagina: QuadroPaginaInternoRecuperadaDto,
+): boolean {
+  if (pagina.quadroOrigem === TipoQuadroEnum.MESTRE) {
+    return ehMestre(leitor);
+  }
+  return (
+    !pagina.privado ||
+    (pagina.usuarioAutorId !== null && podeVerPrivado(leitor, pagina.usuarioAutorId))
+  );
+}
+
+export function audienciaDaPagina(
+  pagina: QuadroPaginaInternoRecuperadaDto,
+): QuadroAudienciaInternoDto {
+  if (pagina.quadroOrigem === TipoQuadroEnum.MESTRE) {
+    return { alvo: 'MESTRE' };
+  }
+  return pagina.privado && pagina.usuarioAutorId !== null
+    ? { alvo: 'PRIVADO', usuarioAutorId: pagina.usuarioAutorId }
+    : { alvo: 'JOGADORES' };
+}
+
+export function projetarPagina(pagina: QuadroPaginaInternoRecuperadaDto): QuadroPaginaDto {
+  return {
+    id: pagina.id,
+    tipo: pagina.tipo,
+    titulo: pagina.titulo,
+    conteudoMarkdown: pagina.conteudoMarkdown,
+    usuarioAutorId: pagina.usuarioAutorId,
+    autorNome: pagina.autorNome,
+    privado: pagina.privado,
+    createdDate: pagina.createdDate,
+    updatedDate: pagina.updatedDate,
+  };
 }
 
 export function audienciaDoLugar(

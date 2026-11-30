@@ -245,4 +245,32 @@ describe('CadernoFlutuanteStore', () => {
 
     expect(store.estado().tamanho.largura).toBe(440);
   });
+
+  it('descarregar grava o pendente e só confirma depois da resposta', () => {
+    const resposta = new Subject<PaginaCadernoDto>();
+    api.alterarPagina.mockReturnValue(resposta);
+    store.abrir(3);
+    store.selecionarPagina(pagina);
+    store.alterarRascunho({ titulo: 'Novo', conteudoMarkdown: 'texto' });
+    const gravou = vi.fn();
+    store.descarregar(11).subscribe(gravou);
+    TestBed.tick();
+    expect(api.alterarPagina).toHaveBeenCalledTimes(1);
+    expect(gravou).not.toHaveBeenCalled();
+    resposta.next({ ...pagina, titulo: 'Novo' });
+    resposta.complete();
+    TestBed.tick();
+    expect(gravou).toHaveBeenCalledWith(true);
+  });
+
+  it('descarregar responde não quando a gravação conflita', () => {
+    api.alterarPagina.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    store.abrir(3);
+    store.selecionarPagina(pagina);
+    store.alterarRascunho({ titulo: 'Novo', conteudoMarkdown: 'texto' });
+    const gravou = vi.fn();
+    store.descarregar(11).subscribe(gravou);
+    TestBed.tick();
+    expect(gravou).toHaveBeenCalledWith(false);
+  });
 });

@@ -4,9 +4,11 @@ import type {
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroPaginaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
   TipoDocumentoEnum,
+  TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
@@ -50,6 +52,35 @@ export function lugarNota(
     documento: null,
     pagina: null,
     ...dados,
+  };
+}
+
+export function pagina(id: number, dados: Partial<QuadroPaginaDto> = {}): QuadroPaginaDto {
+  return {
+    id,
+    tipo: TipoPaginaCadernoEnum.ESQUADRAO,
+    titulo: `Página ${id}`,
+    conteudoMarkdown: 'texto',
+    usuarioAutorId: null,
+    autorNome: null,
+    privado: false,
+    createdDate: DATA,
+    updatedDate: DATA,
+    ...dados,
+  };
+}
+
+export function lugarPagina(
+  id: number,
+  paginaId: number,
+  conteudo: Partial<QuadroPaginaDto> = {},
+): QuadroLugarDto {
+  return {
+    ...lugarNota(id),
+    tipoItem: TipoQuadroItemEnum.PAGINA,
+    largura: 340,
+    nota: null,
+    pagina: pagina(paginaId, conteudo),
   };
 }
 
@@ -110,6 +141,7 @@ export function quadro(dados: Partial<QuadroDto> = {}): QuadroDto {
     ],
     categorias: [{ id: 20, nome: 'Pista', cor: TipoQuadroCategoriaCorEnum.AMARELO, ordem: 1 }],
     notasSoltas: [],
+    paginasSoltas: [],
     itensNoQuadroMestre: [],
     ...dados,
   };

@@ -17,6 +17,8 @@ import type {
   QuadroNotaInternoAlterarDto,
   QuadroNotaInternoCriarDto,
   QuadroNotaInternoRecuperadaDto,
+  QuadroPaginaInternoRecuperadaDto,
+  QuadroPaginaInternoRecuperarDto,
   QuadroZonaAlterarDto,
   QuadroZonaInternoCriarDto,
   QuadroZonaInternoRecuperadaDto,
@@ -398,6 +400,75 @@ export class QuadroRepository extends BaseRepository {
     );
   }
 
+  // ── Páginas ────────────────────────────────────────────────────────────────
+
+  /**
+   * Páginas ativas com o quadro onde moram: privada de quem é mestre, no do mestre; as demais, no
+   * dos jogadores. A privada de quem saiu da campanha não sai, como já não sai no Caderno.
+   */
+  private selecionarPaginas(filtro: string): string {
+    return `SELECT * FROM (
+       SELECT pagina_caderno.id,
+              pagina_caderno.campanha_id AS "campanhaId",
+              CASE WHEN tipo_campanha_membro_papel.codigo = 'MESTRE' THEN 'MESTRE'
+                   ELSE 'JOGADOR' END AS "quadroOrigem",
+              tipo_pagina_caderno.codigo AS tipo,
+              pagina_caderno.titulo,
+              pagina_caderno.conteudo_markdown AS "conteudoMarkdown",
+              pagina_caderno.usuario_autor_id AS "usuarioAutorId",
+              usuario.nome AS "autorNome",
+              tipo_pagina_caderno.codigo = 'PRIVADA' AS privado,
+              ${this.dataComoTexto('pagina_caderno.created_date')} AS "createdDate",
+              ${this.dataComoTexto('pagina_caderno.updated_date')} AS "updatedDate"
+       FROM pagina_caderno
+       INNER JOIN campanha
+         ON campanha.id = pagina_caderno.campanha_id AND campanha.is_deleted = false
+       INNER JOIN tipo_pagina_caderno
+         ON tipo_pagina_caderno.id = pagina_caderno.tipo_pagina_caderno_id
+        AND tipo_pagina_caderno.is_deleted = false
+       LEFT JOIN usuario
+         ON usuario.id = pagina_caderno.usuario_autor_id AND usuario.is_deleted = false
+       LEFT JOIN campanha_membro
+         ON campanha_membro.campanha_id = pagina_caderno.campanha_id
+        AND campanha_membro.usuario_id = pagina_caderno.usuario_autor_id
+        AND campanha_membro.is_deleted = false
+       LEFT JOIN tipo_campanha_membro_papel
+         ON tipo_campanha_membro_papel.id = campanha_membro.tipo_campanha_membro_papel_id
+        AND tipo_campanha_membro_papel.is_deleted = false
+       WHERE pagina_caderno.is_deleted = false
+         AND (pagina_caderno.usuario_autor_id IS NULL OR campanha_membro.id IS NOT NULL)
+     ) AS pagina
+     WHERE ${filtro}`;
+  }
+
+  async recuperarPagina(
+    dto: QuadroPaginaInternoRecuperarDto,
+  ): Promise<QuadroPaginaInternoRecuperadaDto | null> {
+    const [pagina] = await this.executarConsulta<QuadroPaginaInternoRecuperadaDto>(
+      this.selecionarPaginas('pagina.id = :id'),
+      { id: dto.id },
+    );
+    return pagina ?? null;
+  }
+
+  /** Páginas que moram no quadro e não têm lugar ativo nele. */
+  async listarPaginasSoltas(
+    dto: QuadroInternoListarDto,
+  ): Promise<QuadroPaginaInternoRecuperadaDto[]> {
+    return this.executarConsulta<QuadroPaginaInternoRecuperadaDto>(
+      `${this.selecionarPaginas(
+        `pagina."campanhaId" = :campanhaId
+         AND pagina."quadroOrigem" = :quadro
+         AND NOT EXISTS (
+           SELECT 1 FROM quadro_lugar
+           WHERE quadro_lugar.pagina_caderno_id = pagina.id
+             AND quadro_lugar.tipo_quadro_id = ${this.idTipo('tipo_quadro', 'quadro')}
+             AND quadro_lugar.is_deleted = false)`,
+      )} ORDER BY pagina."updatedDate" DESC, pagina.id DESC`,
+      { campanhaId: dto.campanhaId, quadro: dto.quadro },
+    );
+  }
+
   // ── Fios ───────────────────────────────────────────────────────────────────
 
   /** Fios ativos com as duas pontas ativas, e o autor de cada ponta privada. */
@@ -690,6 +761,14 @@ export class QuadroRepository extends BaseRepository {
   }
 
   // ── Limites ────────────────────────────────────────────────────────────────
+
+  /** Trava o quadro até o fim da transação, para a colocação automática não correr em paralelo. */
+  async travarQuadro(dto: QuadroInternoListarDto): Promise<void> {
+    await this.executarConsulta(
+      `SELECT pg_advisory_xact_lock(:campanhaId, ${this.idTipo('tipo_quadro', 'quadro')})`,
+      { campanhaId: dto.campanhaId, quadro: dto.quadro },
+    );
+  }
 
   /** Quantos registros ativos de um recurso o quadro tem. */
   async contar(recurso: QuadroRecursoContado, dto: QuadroInternoListarDto): Promise<number> {

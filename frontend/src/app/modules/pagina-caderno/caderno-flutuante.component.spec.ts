@@ -331,7 +331,7 @@ describe('CadernoFlutuante', () => {
     );
     api.recuperarEstadoPaginaEsquadrao.mockReturnValue(new Subject());
     clicar('[aria-label="Abrir caderno"]');
-    clicar('[aria-label="Selecionar caderno do esquadrão"]');
+    clicar('[aria-label="Do esquadrão"]');
     clicar('[data-pagina-id="21"]');
     fixture.componentInstance['store'].refletirPaginaColaborativa(paginaEsquadrao);
     expect(api.recuperarEstadoPaginaEsquadrao).toHaveBeenCalledTimes(1);
@@ -701,7 +701,7 @@ describe('CadernoFlutuante', () => {
     definirViewport(360, 800);
     window.dispatchEvent(new Event('resize'));
     clicar('[aria-label="Abrir caderno"]');
-    clicar('[aria-label="Selecionar caderno do esquadrão"]');
+    clicar('[aria-label="Do esquadrão"]');
 
     clicar('[data-pagina-id="21"]');
 
@@ -714,7 +714,7 @@ describe('CadernoFlutuante', () => {
     definirViewport(360, 800);
     window.dispatchEvent(new Event('resize'));
     clicar('[aria-label="Abrir caderno"]');
-    clicar('[aria-label="Selecionar caderno do esquadrão"]');
+    clicar('[aria-label="Do esquadrão"]');
 
     clicar('[aria-label="Criar página"]');
 
@@ -740,7 +740,7 @@ describe('CadernoFlutuante', () => {
     definirViewport(360, 800);
     window.dispatchEvent(new Event('resize'));
     clicar('[aria-label="Abrir caderno"]');
-    clicar('[aria-label="Selecionar caderno do esquadrão"]');
+    clicar('[aria-label="Do esquadrão"]');
     clicar('[data-pagina-id="21"]');
     clicar('[aria-label="Voltar para páginas"]');
 

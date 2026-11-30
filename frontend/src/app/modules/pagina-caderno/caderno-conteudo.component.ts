@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
 import type { BuscaCampanhaResultadoDto } from '@contratados-rpg/shared/dtos/pagina-caderno';
 import { PAGINA_CADERNO_CONTEUDO_MAXIMO } from '@contratados-rpg/shared/validators';
@@ -25,6 +26,7 @@ import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap,
 
 import { Icone } from '../../shared/icone/icone.component';
 import { Tooltip } from '../../shared/tooltip/tooltip.directive';
+import { CadernoParticipantes } from './caderno-participantes.component';
 import { Botao } from '../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../shared/ui/botao-icone/botao-icone.component';
 import { EstadoVazio } from '../../shared/ui/estado-vazio/estado-vazio.component';
@@ -64,6 +66,7 @@ interface TrocaPaginaPendente {
   imports: [
     Botao,
     BotaoIcone,
+    CadernoParticipantes,
     DatePipe,
     EditorMarkdown,
     EstadoVazio,
@@ -90,7 +93,11 @@ export class CadernoConteudo {
    * alterado.
    */
   readonly recolhido = input(false);
+  /** Na janela externa, "Ver no quadro" abre outra aba: a janela é só do Caderno. */
+  readonly janelaExterna = input(false);
   readonly abrirFicha = output<number>();
+  /** Vai ao quadro: o painel sai da frente da página que se quer ver. */
+  readonly foiAoQuadro = output<void>();
 
   protected readonly store = inject(CadernoFlutuanteStore);
   private readonly api = inject(PaginaCadernoService);
@@ -98,6 +105,9 @@ export class CadernoConteudo {
   protected readonly colaboracaoEsquadrao = inject(CadernoEsquadraoColaborativoService);
   private readonly documento = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly roteador = inject(Router);
+  /** "Ver no quadro" à espera de o autosave terminar: sair da tela cancelaria a gravação. */
+  private readonly paginaParaVerNoQuadro = signal<number | null>(null);
   protected readonly estado = this.store.estado;
   protected readonly modoCaderno = signal<ModoCaderno>('MEU');
   protected readonly jogadorSelecionadoId = signal<number | null>(null);
@@ -188,6 +198,20 @@ export class CadernoConteudo {
   }>();
 
   constructor() {
+    effect(() => {
+      const paginaId = this.paginaParaVerNoQuadro();
+      const salvamento = this.store.estadoSalvamento();
+      if (paginaId === null || salvamento === 'SALVANDO') return;
+      untracked(() => {
+        this.paginaParaVerNoQuadro.set(null);
+        // Falha ou conflito: fica no Caderno, onde o aviso e o rascunho estão.
+        if (salvamento === 'FALHA' || salvamento === 'CONFLITO') return;
+        this.foiAoQuadro.emit();
+        void this.roteador.navigate(['/campanhas', this.campanhaId(), 'quadro'], {
+          queryParams: { pagina: paginaId },
+        });
+      });
+    });
     effect(() => {
       // Trocar página/escopo/campanha ou recolher invalida a seleção anterior.
       this.contextoBiblioteca();
@@ -286,8 +310,16 @@ export class CadernoConteudo {
     this.tempoReal.paginaEsquadraoCriada$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((pagina) => {
-        if (this.modoCaderno() === 'ESQUADRAO' && pagina.campanhaId === this.campanhaId()) {
+        if (pagina.campanhaId !== this.campanhaId()) return;
+        if (this.modoCaderno() === 'ESQUADRAO') {
           this.store.refletirResumoColaborativo(pagina);
+        } else if (
+          this.modoCaderno() === 'MEU' &&
+          this.store.paginas().some((minha) => minha.id === pagina.id)
+        ) {
+          // A minha privada passou ao esquadrão: sai da minha lista e não aceita mais o autosave.
+          if (this.store.paginaAtiva()?.id === pagina.id) this.store.desselecionarPagina();
+          this.store.recarregarPaginas();
         }
       });
     this.tempoReal.paginaEsquadraoAlterada$
@@ -300,10 +332,29 @@ export class CadernoConteudo {
     this.tempoReal.paginaEsquadraoExcluida$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((evento) => {
-        if (this.modoCaderno() === 'ESQUADRAO' && evento.campanhaId === this.campanhaId()) {
+        if (evento.campanhaId !== this.campanhaId()) return;
+        if (this.modoCaderno() === 'ESQUADRAO') {
           this.store.removerPaginaColaborativa(evento.paginaId);
+        } else if (this.modoCaderno() === 'MEU' && this.store.campanhaId() !== null) {
+          // Pode ter virado "Só eu vejo" minha: a lista própria é relida.
+          this.store.recarregarPaginas();
         }
       });
+  }
+
+  /** Leva à página no quadro; na janela externa, em outra aba. */
+  protected verNoQuadro(paginaId: number): void {
+    if (this.modoCaderno() !== 'ESQUADRAO') this.store.salvarAgora();
+    if (this.janelaExterna()) {
+      // Síncrono no clique, senão o navegador bloqueia a aba.
+      window.open(
+        `/campanhas/${this.campanhaId()}/quadro?pagina=${paginaId}`,
+        '_blank',
+        'noopener',
+      );
+      return;
+    }
+    this.paginaParaVerNoQuadro.set(paginaId);
   }
 
   protected selecionarModo(modo: ModoCaderno): void {
@@ -423,11 +474,6 @@ export class CadernoConteudo {
       return;
     }
     this.formulario.controls.conteudoMarkdown.setValue(conteudoMarkdown);
-  }
-
-  /** Inicial exibida no indicador de presença (P-039) — nome completo vai só na tooltip. */
-  protected iniciaisDoParticipante(nome: string): string {
-    return nome.trim().charAt(0).toUpperCase() || '?';
   }
 
   protected salvar(): void {

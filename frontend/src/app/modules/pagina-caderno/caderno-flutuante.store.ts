@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Injector, inject, signal } from '@angular/core';
 import type {
   BuscaCampanhaResultadoDto,
   PaginaCadernoDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
 import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { type Observable, filter, finalize, map, of, take } from 'rxjs';
 
 import {
   CADERNO_ALTURA_MINIMA,
@@ -34,6 +34,7 @@ const TAMANHO_INICIAL: CadernoTamanho = {
 export class CadernoFlutuanteStore {
   private readonly api = inject(PaginaCadernoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly estadoInterno = signal<CadernoFlutuanteEstado>(
     criarEstadoInicial(carregarTamanho()),
   );
@@ -240,6 +241,26 @@ export class CadernoFlutuanteStore {
           );
         },
       });
+  }
+
+  /**
+   * Grava agora o que falta da página e espera. `false` quando ficou algo sem gravar (falha,
+   * conflito, sem título); `true` também quando a página não é a que está aberta aqui.
+   */
+  descarregar(paginaId: number): Observable<boolean> {
+    if (this.paginaAtivaInterna()?.id !== paginaId) return of(true);
+    this.salvarAgora();
+    // Criado depois de `salvarAgora`: a primeira leitura já vê "SALVANDO", se há gravação.
+    return toObservable(this.estadoSalvamentoInterno, { injector: this.injector }).pipe(
+      filter((estado) => estado !== 'SALVANDO'),
+      take(1),
+      map(
+        (estado) =>
+          estado !== 'FALHA' &&
+          estado !== 'CONFLITO' &&
+          this.revisaoRascunho === this.revisaoEmSalvamento,
+      ),
+    );
   }
 
   descartarCampanha(): void {

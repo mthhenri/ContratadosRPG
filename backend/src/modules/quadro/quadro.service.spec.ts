@@ -124,7 +124,7 @@ describe('QuadroService', () => {
   let repositorio: Record<string, Mock>;
   let gateway: { emitirQuadro: Mock };
   let documentoService: { recuperarDocumento: Mock };
-  let paginaCadernoService: { recuperarPaginaDoQuadro: Mock };
+  let paginaCadernoService: { recuperarPaginaDoQuadro: Mock; criarPaginaSemLugar: Mock };
   let service: QuadroService;
 
   beforeEach(() => {
@@ -163,11 +163,16 @@ describe('QuadroService', () => {
       recuperarCategoria: vi.fn(),
       criarCategoria: vi.fn(),
       excluirCategoria: vi.fn(),
+      listarPaginasSoltas: vi.fn().mockResolvedValue([]),
+      recuperarPagina: vi.fn().mockResolvedValue(null),
       contar: vi.fn().mockResolvedValue(0),
     };
     gateway = { emitirQuadro: vi.fn() };
     documentoService = { recuperarDocumento: vi.fn() };
-    paginaCadernoService = { recuperarPaginaDoQuadro: vi.fn() };
+    paginaCadernoService = {
+      recuperarPaginaDoQuadro: vi.fn(),
+      criarPaginaSemLugar: vi.fn().mockResolvedValue({ id: 200 }),
+    };
     const transacao = { executar: vi.fn((operacao: () => Promise<unknown>) => operacao()) };
     const campanhaRepositorio = {
       recuperarMembro: vi.fn(({ usuarioId }: { usuarioId: number }) =>
@@ -560,5 +565,88 @@ describe('QuadroService', () => {
       expect((evento as { quadro: TipoQuadroEnum }).quadro).toBe(TipoQuadroEnum.MESTRE);
       expect(audiencia).toEqual({ alvo: 'MESTRE' });
     }
+  });
+
+  describe('páginas', () => {
+    const paginaSolta = (id: number, parcial: object = {}) => ({
+      id,
+      campanhaId: CAMPANHA,
+      quadroOrigem: TipoQuadroEnum.JOGADOR,
+      tipo: TipoPaginaCadernoEnum.ESQUADRAO,
+      titulo: 'Interrogatório',
+      conteudoMarkdown: '',
+      usuarioAutorId: null,
+      autorNome: null,
+      privado: false,
+      createdDate: '2026-11-29T00:00:00.000000Z',
+      updatedDate: '2026-11-29T00:00:00.000000Z',
+      ...parcial,
+    });
+
+    it('a página solta privada chega ao autor e ao mestre, não aos outros', async () => {
+      repositorio['listarPaginasSoltas'].mockResolvedValue([
+        paginaSolta(200),
+        paginaSolta(201, {
+          tipo: TipoPaginaCadernoEnum.PRIVADA,
+          privado: true,
+          usuarioAutorId: AUTOR,
+        }),
+      ]);
+      const ids = async (sub: number) =>
+        (
+          await service.recuperarQuadroJogadores({ campanhaId: CAMPANHA }, usuario(sub))
+        ).paginasSoltas.map((pagina) => pagina.id);
+
+      await expect(ids(AUTOR)).resolves.toEqual([200, 201]);
+      await expect(ids(MESTRE)).resolves.toEqual([200, 201]);
+      await expect(ids(OUTRO)).resolves.toEqual([200]);
+      await expect(ids(ESPECTADOR)).resolves.toEqual([200]);
+    });
+
+    it('"+ Página" nasce compartilhada nos jogadores, privada no mestre e sem rotação', async () => {
+      const entrada = { campanhaId: CAMPANHA, titulo: 'Nova página', posicaoX: 5, posicaoY: 6 };
+      await service.criarPagina(entrada, usuario(AUTOR));
+      await service.criarPagina(entrada, usuario(MESTRE)).catch(() => undefined);
+
+      expect(paginaCadernoService.criarPaginaSemLugar.mock.calls.map(([dto]) => dto as unknown)).toEqual([
+        { campanhaId: CAMPANHA, titulo: 'Nova página', compartilhada: true },
+        { campanhaId: CAMPANHA, titulo: 'Nova página', compartilhada: false },
+      ]);
+      expect(repositorio['criarLugar']).toHaveBeenCalledWith(
+        expect.objectContaining({ tipoItem: TipoQuadroItemEnum.PAGINA, rotacao: 0, itemId: 200 }),
+      );
+    });
+
+    it('o espectador não cria página', async () => {
+      await expect(
+        service.criarPagina(
+          { campanhaId: CAMPANHA, titulo: 'x', posicaoX: 0, posicaoY: 0 },
+          usuario(ESPECTADOR),
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      expect(paginaCadernoService.criarPaginaSemLugar).not.toHaveBeenCalled();
+    });
+
+    it('tirar a página do quadro onde mora a anuncia como solta, com a audiência dela', async () => {
+      repositorio['recuperarLugar'].mockResolvedValue(
+        lugar(6, {
+          tipoItem: TipoQuadroItemEnum.PAGINA,
+          itemId: 200,
+          pagina: paginaSolta(200),
+        }),
+      );
+      repositorio['recuperarPagina'].mockResolvedValue(paginaSolta(200));
+
+      await service.removerLugar({ id: 6 }, usuario(AUTOR));
+
+      expect(gateway.emitirQuadro).toHaveBeenCalledWith(
+        'quadro:item-alterado',
+        expect.objectContaining({
+          nota: null,
+          pagina: expect.objectContaining({ id: 200 }) as unknown,
+        }),
+        { alvo: 'JOGADORES' },
+      );
+    });
   });
 });

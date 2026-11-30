@@ -1,5 +1,26 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-29 — quadro-03: as páginas do Caderno viram itens do quadro
+
+A página é o mesmo objeto no quadro e no Caderno. Nasce com lugar (pelo "+ Página" ou na zona "Do
+Caderno"), pode ser tirada e fica solta, e ganha "Só eu vejo". A migration `0044` colocou as
+existentes. Decisões, ensaio da migration, impacto e limites em
+[verificacao.md](../specs/done/quadro-03-paginas-no-quadro/verificacao.md).
+
+**Três decisões do autor** ao abrir a execução: página pode ser tirada (vira solta); qualquer
+jogador privatiza uma do esquadrão e vira o autor; o mestre escreve nas do esquadrão só pelo
+Caderno.
+
+**O texto do esquadrão vive num fragmento Yjs, não no markdown.** Compartilhar uma privada exige
+que o navegador monte esse estado; sem isso a página chegaria vazia ao editor.
+
+**A revisão independente achou o que os testes verdes não viam:** uma página privada criando a zona
+à vista de todos, e o compartilhar gravando um texto atrás do que o cliente usou. A tela achou o
+`Esc` preso no editor e "Ver no quadro" escondido atrás do próprio Caderno.
+
+**Testes:** shared 1.359, backend 1.453, frontend 318 arquivos (com o `P-144`); lint sem erros;
+trava no PostgreSQL real; ao vivo com dois jogadores, mestre e espectador em 1920 e 360.
+
 ## 2026-11-29 — P-145: documento e foto no quadro dizem quem prendeu
 
 A migration `0043` põe `usuario_autor_id` em `quadro_lugar`, e o `QuadroLugarDto` ganhou

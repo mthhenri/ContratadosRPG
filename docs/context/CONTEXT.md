@@ -26,8 +26,9 @@
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha ([guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md)). A
 > [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) e a
-> [quadro-02](../specs/done/quadro-02-mural.spec.md) (a tela) estão prontas; depois dela, as tarefas
-> 03, 05, 06, 07 e 09 são independentes entre si.
+> [quadro-02](../specs/done/quadro-02-mural.spec.md) (a tela) e a
+> [quadro-03](../specs/done/quadro-03-paginas-no-quadro.spec.md) (páginas do Caderno como itens)
+> estão prontas. Restam 04, 05, 06, 07, 08 e 09; só a 08 espera a 07.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)
@@ -3395,8 +3396,14 @@ vez; **lugar** é a presença dele num quadro; há ainda fios, zonas e categoria
 `GET campanha/:id/quadro` e `quadro-jogadores`, e `quadro-{nota,lugar,fio,zona,categoria}`. "Só eu
 vejo" é do autor e do mestre, em REST e em evento. Nota tirada do quadro vira **nota solta**,
 recuperável; documento ocultado some do quadro dos jogadores sem perder o lugar. O espectador lê as
-páginas compartilhadas do esquadrão por aqui. Edição de página feita pelo Caderno **ainda não** emite
-evento do quadro (chega na `quadro-03`).
+páginas compartilhadas do esquadrão por aqui.
+
+**Páginas (quadro-03):** a de mestre privada mora no quadro do mestre; as demais, no dos jogadores.
+Nascem com lugar (as do Caderno, na zona "Do Caderno"), podem ser tiradas (ficam soltas, no Sumário)
+e toda mutação pelo Caderno emite os eventos do quadro. "Só eu vejo": qualquer jogador privatiza uma
+do esquadrão e vira o autor; só o autor compartilha. O mestre escreve nas do esquadrão só pelo
+Caderno. O editor sobre o quadro reusa o store e o serviço Yjs do Caderno
+(`componentes/quadro-pagina-editor`).
 
 A tela é `/campanhas/:id/quadro` (mestre e jogador) e `/campanhas/:id/espectador/quadro`, as três
 com "Quadro" no "Ir para". O

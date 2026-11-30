@@ -1,6 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import type { QuadroDto, QuadroNotaDto } from '@contratados-rpg/shared/dtos/quadro';
+import type {
+  QuadroDto,
+  QuadroNotaDto,
+  QuadroPaginaDto,
+} from '@contratados-rpg/shared/dtos/quadro';
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
@@ -17,8 +21,8 @@ import {
 
 /**
  * Painel "Sumário" (`quadro-02`): os itens do quadro agrupados por categoria, com "ir até o item",
- * e as **notas fora do quadro** — tirar uma nota nunca a apaga; no quadro de origem ela pode ser
- * presa de novo (em só leitura, a lista não tem ação).
+ * e as **notas e páginas fora do quadro** — tirar um item nunca o apaga; no quadro de origem ele pode
+ * ser preso de novo (em só leitura, a lista não tem ação).
  */
 @Component({
   selector: 'app-quadro-sumario',
@@ -33,6 +37,7 @@ export class QuadroSumario {
   readonly fechar = output<void>();
   readonly ir = output<number>();
   readonly prenderDeNovo = output<QuadroNotaDto>();
+  readonly prenderPaginaDeNovo = output<QuadroPaginaDto>();
 
   protected readonly titulo = computed(() => {
     const quantidade = this.quadro().lugares.length;

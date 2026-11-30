@@ -11358,6 +11358,42 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da alteração com a versão otimista que o cliente editou."
     },
+    "PaginaCadernoPrivacidadeAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "privado": {
+                "type": "boolean"
+            },
+            "estado": {
+                "type": "string"
+            },
+            "updatedDate": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id",
+            "privado"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"Só eu vejo\" numa página: `privado` a tira do esquadrão para quem pede; o contrário a\ncompartilha. Ao compartilhar, `updatedDate` diz de que versão salva o cliente partiu e, se a página\ntem texto, `estado` leva o documento Yjs dela em base64."
+    },
+    "PaginaCadernoPrivacidadeAlteradaDto": {
+        "type": "object",
+        "properties": {
+            "pagina": {
+                "$ref": "#/components/schemas/PaginaCadernoDto"
+            }
+        },
+        "required": [
+            "pagina"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"Só eu vejo\"."
+    },
     "PaginaCadernoRecuperarDto": {
         "type": "object",
         "properties": {
@@ -12123,6 +12159,13 @@ export const schemasContratosPublicos = {
                 },
                 "description": "Notas nascidas neste quadro que não estão presas nele — recuperáveis."
             },
+            "paginasSoltas": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/QuadroPaginaDto"
+                },
+                "description": "Páginas deste quadro que não estão presas nele — continuam no Caderno."
+            },
             "itensNoQuadroMestre": {
                 "type": "array",
                 "items": {
@@ -12140,6 +12183,7 @@ export const schemasContratosPublicos = {
             "zonas",
             "categorias",
             "notasSoltas",
+            "paginasSoltas",
             "itensNoQuadroMestre"
         ],
         "additionalProperties": false,
@@ -12248,6 +12292,47 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da exclusão lógica de uma nota, com os lugares e fios dela."
+    },
+    "QuadroPaginaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            },
+            "categoriaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "titulo",
+            "posicaoX",
+            "posicaoY"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"+ Página\": ela nasce presa no ponto informado. No quadro dos jogadores é compartilhada\n(do esquadrão); no do mestre, privada dele."
+    },
+    "QuadroPaginaCriadaDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"+ Página\" — o lugar em que ela nasceu."
     },
     "QuadroLugarCriarDto": {
         "type": "object",
@@ -12744,15 +12829,19 @@ export const schemasContratosPublicos = {
             },
             "nota": {
                 "$ref": "#/components/schemas/QuadroNotaDto"
+            },
+            "pagina": {
+                "$ref": "#/components/schemas/QuadroPaginaDto"
             }
         },
         "required": [
             "campanhaId",
             "quadro",
-            "nota"
+            "nota",
+            "pagina"
         ],
         "additionalProperties": false,
-        "description": "Evento `quadro:item-alterado` — o conteúdo mudou; vale para o lugar e para as notas soltas."
+        "description": "Evento `quadro:item-alterado` — o conteúdo mudou; vale para o lugar e para os itens soltos. Só um\nentre `nota` e `pagina` vem preenchido."
     },
     "QuadroFioEventoDto": {
         "type": "object",
@@ -12872,6 +12961,13 @@ export const schemasContratosPublicos = {
                     "type": "number"
                 },
                 "description": "Notas que deixaram de existir (ou de ser visíveis a quem recebe)."
+            },
+            "paginaIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                },
+                "description": "Páginas que deixaram de existir (ou de ser visíveis a quem recebe)."
             }
         },
         "required": [
@@ -12881,7 +12977,8 @@ export const schemasContratosPublicos = {
             "fioIds",
             "zonaIds",
             "categoriaIds",
-            "notaIds"
+            "notaIds",
+            "paginaIds"
         ],
         "additionalProperties": false,
         "description": "Evento `quadro:removido` — só ids, nunca título nem conteúdo."
@@ -16313,6 +16410,15 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "responseSchema": "null"
     },
+    "PaginaCadernoController_alterarPrivacidade": {
+        "controller": "PaginaCadernoController",
+        "metodo": "put",
+        "caminho": "/pagina-caderno/:id/privacidade",
+        "tag": "Caderno",
+        "publica": false,
+        "requestSchema": "PaginaCadernoPrivacidadeAlterarDto",
+        "responseSchema": "PaginaCadernoPrivacidadeAlteradaDto"
+    },
     "PaginaCadernoController_alterar": {
         "controller": "PaginaCadernoController",
         "metodo": "put",
@@ -16377,6 +16483,15 @@ export const operacoesContratosPublicos = {
         "tag": "Quadro",
         "publica": false,
         "responseSchema": "QuadroDto"
+    },
+    "QuadroController_criarPagina": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/campanha/:campanhaId/quadro-pagina",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroPaginaCriarDto",
+        "responseSchema": "QuadroPaginaCriadaDto"
     },
     "QuadroController_criarNota": {
         "controller": "QuadroController",

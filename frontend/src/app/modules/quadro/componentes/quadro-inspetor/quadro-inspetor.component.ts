@@ -18,6 +18,7 @@ import type {
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroPaginaDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
@@ -44,6 +45,8 @@ import {
   autorDoLugar,
   ehMestre,
   formaDoLugar,
+  modoDaPagina,
+  podeAlterarPrivacidadeDaPagina,
   podeEditarNota,
   podeMarcarPrivada,
   tituloDoLugar,
@@ -116,6 +119,12 @@ export class QuadroInspetor implements OnDestroy {
   readonly cortarFio = output<QuadroFioDto>();
   readonly renomearZona = output<{ readonly zona: QuadroZonaDto; readonly nome: string }>();
   readonly excluirZona = output<QuadroZonaDto>();
+  readonly abrirPagina = output<number>();
+  /** "Só eu vejo" da página: quem confirma e grava é a tela. */
+  readonly privacidadePagina = output<{
+    readonly pagina: QuadroPaginaDto;
+    readonly privado: boolean;
+  }>();
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -172,6 +181,18 @@ export class QuadroInspetor implements OnDestroy {
   protected readonly podeMarcarPrivada = computed(() => {
     const nota = this.notaEditavel();
     return nota !== null && podeMarcarPrivada(this.leitor(), nota);
+  });
+
+  protected readonly pagina = computed(() => this.lugar()?.pagina ?? null);
+  protected readonly rotuloAbrirPagina = computed(() => {
+    const pagina = this.pagina();
+    return pagina && modoDaPagina(this.leitor(), pagina) !== 'LEITURA'
+      ? 'Abrir e escrever'
+      : 'Abrir página';
+  });
+  protected readonly podeAlterarPrivacidadeDaPagina = computed(() => {
+    const pagina = this.pagina();
+    return pagina !== null && podeAlterarPrivacidadeDaPagina(this.leitor(), pagina);
   });
 
   /** No quadro do mestre, um item que nasceu entre os jogadores. */
@@ -291,6 +312,11 @@ export class QuadroInspetor implements OnDestroy {
     if (!fio) return;
     this.rotulo.set((evento.target as HTMLInputElement).value);
     this.agendar({ tipo: 'fio', id: fio.id, rotulo: this.rotulo() });
+  }
+
+  protected escolherPrivacidadeDaPagina(privado: boolean): void {
+    const pagina = this.pagina();
+    if (pagina && pagina.privado !== privado) this.privacidadePagina.emit({ pagina, privado });
   }
 
   protected escolherDuvida(duvida: boolean): void {

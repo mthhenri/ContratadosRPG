@@ -140,6 +140,53 @@
         }
     }
 
+    // Folha pautada: linhas de 24px e blocos em múltiplos delas, para o texto assentar na pauta.
+    // Sem teto: a página aparece inteira.
+    &__texto.quadro-papel__texto--pagina {
+        max-height: none;
+        mask-image: none;
+        line-height: 24px;
+        background-image: repeating-linear-gradient(
+            180deg,
+            transparent 0 23px,
+            var(--quadro-pauta) 23px 24px
+        );
+
+        ::ng-deep {
+            p,
+            ul,
+            ol,
+            h1,
+            h2,
+            h3,
+            h4,
+            blockquote,
+            pre {
+                margin: 0 0 24px;
+                line-height: 24px;
+            }
+
+            li > p {
+                margin: 0;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
+
+            table {
+                max-width: 100%;
+                border-collapse: collapse;
+
+                th,
+                td {
+                    padding: 0 6px;
+                    border: 1px solid var(--quadro-pauta);
+                }
+            }
+        }
+    }
+
     &__imagem {
         display: block;
         width: 100%;

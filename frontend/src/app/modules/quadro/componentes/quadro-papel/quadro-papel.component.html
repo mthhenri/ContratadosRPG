@@ -41,7 +41,11 @@
         </span>
         <span class="quadro-papel__titulo">{{ titulo() }}</span>
         @if (corpo()) {
-            <div class="quadro-papel__texto" [innerHTML]="corpo()"></div>
+            <!-- A folha mostra o texto inteiro, na pauta. -->
+            <div
+                class="quadro-papel__texto quadro-papel__texto--pagina"
+                [innerHTML]="corpo()"
+            ></div>
         }
     }
     @default {

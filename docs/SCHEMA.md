@@ -230,6 +230,11 @@ páginas ativas por `(campanha_id, usuario_autor_id)`. O tipo (`tipo_pagina_cade
 ser membro ativo da campanha para a página aparecer; remover o membro preserva os dados, mas os
 exclui de listagens e buscas. A `ESQUADRAO` não tem autor e guarda o estado Yjs.
 
+Desde a `quadro-03`, cada página é também um item do quadro (`quadro_lugar.pagina_caderno_id`).
+A migration `0044` prendeu as existentes numa zona "Do Caderno". "Só eu vejo" troca o tipo: ao
+privar, `usuario_autor_id` passa a ser quem pediu e o estado Yjs sai; ao compartilhar, o autor sai e
+o estado é montado a partir do que o cliente envia.
+
 ```sql
 CREATE TABLE pagina_caderno (
   -- BaseEntity...

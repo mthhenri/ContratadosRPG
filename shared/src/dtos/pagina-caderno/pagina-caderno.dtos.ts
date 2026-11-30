@@ -58,6 +58,23 @@ export interface PaginaCadernoAlterarDto {
   readonly updatedDate: string;
 }
 
+/**
+ * Entrada de "Só eu vejo" numa página: `privado` a tira do esquadrão para quem pede; o contrário a
+ * compartilha. Ao compartilhar, `updatedDate` diz de que versão salva o cliente partiu e, se a página
+ * tem texto, `estado` leva o documento Yjs dela em base64.
+ */
+export interface PaginaCadernoPrivacidadeAlterarDto {
+  readonly id: number;
+  readonly privado: boolean;
+  readonly estado?: string | null;
+  readonly updatedDate?: string | null;
+}
+
+/** Saída de "Só eu vejo". */
+export interface PaginaCadernoPrivacidadeAlteradaDto {
+  readonly pagina: PaginaCadernoDto;
+}
+
 /** Entrada da recuperação individual de uma página. */
 export interface PaginaCadernoRecuperarDto {
   readonly id: number;

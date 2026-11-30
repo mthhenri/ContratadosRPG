@@ -34,6 +34,23 @@
                         (blur)="gravarPendente()"
                     ></textarea>
                 </app-campo>
+            } @else if (pagina(); as folha) {
+                <!-- A página já está inteira no mural; aqui se abre. -->
+                <p class="quadro-inspetor__zona quadro-inspetor__titulo-pagina">
+                    {{ folha.titulo }}
+                </p>
+                <button
+                    app-botao
+                    type="button"
+                    variante="primario"
+                    tamanho="pequeno"
+                    class="quadro-inspetor__acao"
+                    data-foco-inicial
+                    [fluido]="true"
+                    (click)="abrirPagina.emit(folha.id)"
+                >
+                    {{ rotuloAbrirPagina() }}
+                </button>
             } @else {
                 <!-- Só leitura: o mesmo papel do mural, inteiro. -->
                 <div
@@ -82,6 +99,29 @@
                         [ativo]="privado()"
                         [desabilitado]="!titulo().trim()"
                         (click)="escolherPrivado(true)"
+                    >
+                        Só eu vejo
+                    </button>
+                </app-segmentado>
+            }
+
+            @if (podeAlterarPrivacidadeDaPagina()) {
+                <app-segmentado rotulo="Quem vê esta página" [fluido]="true">
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="!pagina()!.privado"
+                        (click)="escolherPrivacidadeDaPagina(false)"
+                    >
+                        Todos veem
+                    </button>
+                    <button
+                        app-segmentado-item
+                        type="button"
+                        class="quadro-inspetor__opcao"
+                        [ativo]="pagina()!.privado"
+                        (click)="escolherPrivacidadeDaPagina(true)"
                     >
                         Só eu vejo
                     </button>

@@ -16,7 +16,7 @@ import {
 } from './quadro-estado';
 import { fio, lugarDocumento, lugarNota, nota, quadro } from './quadro-teste.fixtures';
 
-const NADA = { lugarIds: [], fioIds: [], zonaIds: [], categoriaIds: [], notaIds: [] };
+const NADA = { lugarIds: [], fioIds: [], zonaIds: [], categoriaIds: [], notaIds: [], paginaIds: [] };
 
 describe('quadro-estado', () => {
   it('um lugar é upsert por id: aplicar duas vezes não duplica', () => {

@@ -3,6 +3,7 @@ import knex, { type Knex } from 'knex';
 import { describe, expect, it } from 'vitest';
 import configuracao from '../../../knexfile';
 import { contextoTransacao } from '../../database/transacao.service';
+import { PaginaCadernoRepository } from '../pagina-caderno/pagina-caderno.repository';
 import { QuadroRepository } from './quadro.repository';
 
 /**
@@ -150,6 +151,56 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
             await expect(
               violar('UPDATE quadro_lugar SET rotacao = 4 WHERE id = :lugarId'),
             ).rejects.toThrow(/chk_quadro_lugar_rotacao/);
+
+            // Páginas: onde moram, soltas, e as duas trocas de privacidade, no SQL real.
+            const paginas = new PaginaCadernoRepository(conexao);
+            const pagina = await paginas.criarPagina({
+              campanhaId,
+              usuarioAutorId: usuarioId,
+              titulo: 'Folha',
+              conteudoMarkdown: 'texto',
+            });
+            const lida = await repositorio.recuperarPagina({ id: pagina.id });
+            expect(lida).toMatchObject({ campanhaId, privado: true, usuarioAutorId: usuarioId });
+            const consulta = { campanhaId, quadro: lida!.quadroOrigem };
+            const soltas = async () =>
+              (await repositorio.listarPaginasSoltas(consulta)).map((item) => item.id);
+            await expect(soltas()).resolves.toContain(pagina.id);
+            await repositorio.criarLugar({
+              ...novoLugar,
+              quadro: lida!.quadroOrigem,
+              tipoItem: TipoQuadroItemEnum.PAGINA,
+              itemId: pagina.id,
+              rotacao: 0,
+            });
+            await expect(soltas()).resolves.not.toContain(pagina.id);
+
+            await expect(
+              paginas.compartilharPagina({
+                id: pagina.id,
+                estadoColaborativo: Buffer.from([0, 0]),
+                updatedDate: '2000-01-01T00:00:00.000000Z',
+              }),
+            ).resolves.toBe(false);
+            await expect(
+              paginas.compartilharPagina({
+                id: pagina.id,
+                estadoColaborativo: Buffer.from([0, 0]),
+                updatedDate: pagina.updatedDate,
+              }),
+            ).resolves.toBe(true);
+            await repositorio.travarQuadro({ campanhaId, quadro });
+            await expect(repositorio.recuperarPagina({ id: pagina.id })).resolves.toMatchObject({
+              privado: false,
+              usuarioAutorId: null,
+              quadroOrigem: TipoQuadroEnum.JOGADOR,
+            });
+            await expect(
+              paginas.privarPagina({ id: pagina.id, usuarioAutorId: usuarioId }),
+            ).resolves.toBe(true);
+            await expect(
+              paginas.privarPagina({ id: pagina.id, usuarioAutorId: usuarioId }),
+            ).resolves.toBe(false);
 
             // Tirado do quadro, o item pode ser preso de novo.
             await repositorio.removerLugar(lugarId);

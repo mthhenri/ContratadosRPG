@@ -1,0 +1,133 @@
+@if (pagina(); as atual) {
+    <!-- Sem fechar pelo fundo: o toque que abriu a página cairia nele, e aqui se escreve. O editor
+         consome o Escape do diálogo; sem o `keydown`, quem está no texto não sai pelo teclado. -->
+    <app-modal
+        (keydown.escape)="aoFechar()"
+        [aberto]="modalAberto()"
+        [titulo]="cabecalho()"
+        largura="760px"
+        posicao="inferior"
+        [fechavelPeloFundo]="false"
+        (fechou)="aoFechar()"
+    >
+        <div class="pagina-quadro">
+            @if (selo() || modo() === "LEITURA") {
+                <div class="pagina-quadro__selos">
+                    @if (selo(); as texto) {
+                        <app-chip variante="sutil">{{ texto }}</app-chip>
+                    }
+                    @if (modo() === "LEITURA") {
+                        <app-chip severidade="secundario">Somente leitura</app-chip>
+                    }
+                </div>
+            }
+
+            @if (modo() === "LEITURA") {
+                <h3 class="pagina-quadro__titulo">{{ atual.titulo }}</h3>
+                <div class="pagina-quadro__folha">
+                    <app-editor-markdown
+                        [prefixoLinkInterno]="prefixoDocumento"
+                        (linkInternoAtivado)="abrirVinculoBiblioteca($event)"
+                        [valor]="atual.conteudoMarkdown"
+                        [somenteLeitura]="true"
+                    />
+                </div>
+            } @else if (modo() === "PRIVADA" && privadaPronta()) {
+                <app-campo
+                    rotulo="Título"
+                    [erro]="store.rascunho().titulo.trim() ? '' : 'Informe o título.'"
+                >
+                    <input
+                        class="campo__controle"
+                        data-foco-inicial
+                        [value]="store.rascunho().titulo"
+                        [attr.maxlength]="tituloMaximo"
+                        (input)="digitarTituloPrivado($event)"
+                    />
+                </app-campo>
+                <div class="pagina-quadro__folha">
+                    <app-editor-markdown
+                        rotuloVincular="Vincular à Biblioteca…"
+                        [prefixoLinkInterno]="prefixoDocumento"
+                        (vincularSelecao)="vincularBiblioteca($event)"
+                        (linkInternoAtivado)="abrirVinculoBiblioteca($event)"
+                        [valor]="store.rascunho().conteudoMarkdown"
+                        (valorChange)="escreverPrivada($event)"
+                    />
+                </div>
+                <div class="pagina-quadro__rodape">
+                    <span class="pagina-quadro__apoio">Salvamento automático após uma pausa.</span>
+                    <app-caderno-salvamento />
+                </div>
+            } @else if (modo() === "ESQUADRAO" && colaboracao.documento(); as documento) {
+                <div class="pagina-quadro__cabecalho">
+                    <app-campo rotulo="Título" class="pagina-quadro__campo">
+                        <input
+                            class="campo__controle"
+                            data-foco-inicial
+                            [value]="colaboracao.titulo()"
+                            [attr.maxlength]="tituloMaximo"
+                            (input)="digitarTituloDoEsquadrao($event)"
+                        />
+                    </app-campo>
+                    <app-caderno-participantes [participantes]="colaboracao.participantes()" />
+                </div>
+                <div class="pagina-quadro__folha">
+                    <app-editor-markdown
+                        rotuloVincular="Vincular à Biblioteca…"
+                        [prefixoLinkInterno]="prefixoDocumento"
+                        (vincularSelecao)="vincularBiblioteca($event)"
+                        (linkInternoAtivado)="abrirVinculoBiblioteca($event)"
+                        [valor]="atual.conteudoMarkdown"
+                        [documentoColaborativo]="documento"
+                        [propagarImediatamente]="true"
+                        [awareness]="colaboracao.awareness()"
+                        (valorChange)="colaboracao.definirConteudoMarkdown($event)"
+                    />
+                </div>
+                <div class="pagina-quadro__rodape">
+                    <span class="pagina-quadro__apoio" role="status">
+                        {{
+                            colaboracao.estado() === "SINCRONIZANDO"
+                                ? "Sincronizando com o esquadrão…"
+                                : colaboracao.estado() === "FALHA"
+                                  ? "Falha ao sincronizar. A próxima edição tentará novamente."
+                                  : "Alterações sincronizadas com o esquadrão."
+                        }}
+                    </span>
+                </div>
+            } @else if (store.estado().carregando || colaboracao.estado() === "SINCRONIZANDO") {
+                <div role="status" aria-label="Carregando página"><app-esqueleto /></div>
+            } @else {
+                <app-estado-vazio
+                    tamanho="compacto"
+                    icone="alerta"
+                    titulo="Não foi possível abrir a página."
+                    linhaApoio="Confira a conexão e tente de novo."
+                >
+                    <button
+                        estadoVazioAcao
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        tamanho="pequeno"
+                        class="pagina-quadro__acao"
+                        (click)="tentarDeNovo()"
+                    >
+                        Tentar novamente
+                    </button>
+                </app-estado-vazio>
+            }
+        </div>
+    </app-modal>
+}
+
+@if (selecaoBiblioteca() || documentoBibliotecaId() !== null) {
+    <app-caderno-vinculo-biblioteca
+        [campanhaId]="campanhaId()"
+        [ehMestre]="ehMestre()"
+        [selecao]="selecaoBiblioteca()"
+        [documentoId]="documentoBibliotecaId()"
+        (fechou)="fecharBiblioteca()"
+    />
+}

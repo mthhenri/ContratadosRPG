@@ -164,3 +164,111 @@ describe('QuadroPropagacaoService — ganchos da Biblioteca', () => {
     );
   });
 });
+
+describe('QuadroPropagacaoService — páginas', () => {
+  const pagina = (parcial: object = {}) => ({
+    id: 200,
+    campanhaId: 5,
+    quadroOrigem: TipoQuadroEnum.JOGADOR,
+    tipo: 'PRIVADA',
+    titulo: 'Suspeitas',
+    conteudoMarkdown: 'segredo',
+    usuarioAutorId: 2,
+    autorNome: 'Ana',
+    privado: true,
+    createdDate: '2026-11-29T00:00:00.000000Z',
+    updatedDate: '2026-11-29T00:00:00.000000Z',
+    ...parcial,
+  });
+  const lugarDePagina = (): QuadroLugarInternoRecuperadoDto => ({
+    ...lugarDeDocumento(2, TipoQuadroEnum.JOGADOR, true),
+    tipoItem: TipoQuadroItemEnum.PAGINA,
+    itemId: 200,
+    documento: null,
+    privadoAutorId: 2,
+  });
+  let repositorio: Record<string, Mock>;
+  let gateway: { emitirQuadro: Mock };
+  let service: QuadroPropagacaoService;
+
+  beforeEach(() => {
+    repositorio = {
+      recuperarPagina: vi.fn().mockResolvedValue(pagina()),
+      listarLugaresDoItem: vi.fn().mockResolvedValue([lugarDePagina()]),
+      listarFiosDoLugar: vi.fn().mockResolvedValue([]),
+      listarLugares: vi.fn().mockResolvedValue([]),
+      listarZonas: vi.fn().mockResolvedValue([]),
+      travarQuadro: vi.fn(),
+      criarZona: vi.fn().mockResolvedValue(30),
+      criarLugar: vi.fn().mockResolvedValue(2),
+      recuperarZona: vi.fn().mockResolvedValue({
+        id: 30,
+        campanhaId: 5,
+        quadro: TipoQuadroEnum.JOGADOR,
+        nome: 'Do Caderno',
+        posicaoX: 0,
+        posicaoY: 0,
+      }),
+      recuperarLugar: vi.fn().mockResolvedValue(lugarDePagina()),
+    };
+    gateway = { emitirQuadro: vi.fn() };
+    service = new QuadroPropagacaoService(
+      repositorio as never,
+      { executar: (operacao: () => Promise<unknown>) => operacao() } as never,
+      gateway as never,
+    );
+  });
+
+  const audiencias = () =>
+    gateway.emitirQuadro.mock.calls.map((chamada: unknown[]) => [chamada[0], chamada[2]]);
+
+  it('privatizar tira dos demais só com ids e devolve ao autor e ao mestre', async () => {
+    await service.privarPagina(200, 2);
+
+    expect(audiencias()).toEqual([
+      ['quadro:removido', { alvo: 'JOGADORES_EXCETO_AUTOR', usuarioAutorId: 2 }],
+      ['quadro:lugar-alterado', { alvo: 'PRIVADO', usuarioAutorId: 2 }],
+    ]);
+    expect(gateway.emitirQuadro.mock.calls[0][1]).toMatchObject({
+      lugarIds: [2],
+      paginaIds: [200],
+    });
+    expect(JSON.stringify(gateway.emitirQuadro.mock.calls[0])).not.toMatch(/Suspeitas|segredo/);
+  });
+
+  it('página privada solta só é anunciada ao autor e ao mestre', async () => {
+    repositorio.listarLugaresDoItem.mockResolvedValue([]);
+
+    await service.anunciarPagina(200);
+
+    expect(audiencias()).toEqual([
+      ['quadro:item-alterado', { alvo: 'PRIVADO', usuarioAutorId: 2 }],
+    ]);
+  });
+
+  it('a página privada nova não cria a zona à vista de todos', async () => {
+    await service.prenderPaginaNova(200, 2);
+
+    expect(repositorio.criarZona).not.toHaveBeenCalled();
+    expect(repositorio.travarQuadro).toHaveBeenCalled();
+    expect(audiencias()).toEqual([
+      ['quadro:lugar-alterado', { alvo: 'PRIVADO', usuarioAutorId: 2 }],
+    ]);
+  });
+
+  it('a página compartilhada nova cria a zona "Do Caderno" e prende nela', async () => {
+    repositorio.recuperarPagina.mockResolvedValue(
+      pagina({ tipo: 'ESQUADRAO', privado: false, usuarioAutorId: null }),
+    );
+
+    await service.prenderPaginaNova(200, 2);
+
+    expect(repositorio.criarZona).toHaveBeenCalledWith(
+      expect.objectContaining({ nome: 'Do Caderno' }),
+    );
+    expect(repositorio.criarLugar).toHaveBeenCalledWith(
+      expect.objectContaining({ posicaoX: 0, posicaoY: 90, rotacao: 0 }),
+    );
+    expect(audiencias()[0]).toEqual(['quadro:zona-alterada', { alvo: 'JOGADORES' }]);
+  });
+});

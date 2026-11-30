@@ -29,6 +29,16 @@
 
 ## Ativos
 
+### P-147 — Fechar uma página do esquadrão solta `MilkdownError` no console · `ABERTO` · caderno/editor
+
+- **Sintoma:** com outra pessoa na campanha (na mesma página ou só no quadro), fechar a página
+  registra `Context "editorState" not found`. Nada visível quebra.
+- **Causa:** provável — o `Y.Doc` e a presença são destruídos com o editor ainda montado, e o plugin
+  de cursor despacha depois. Não confirmada.
+- **Contorno:** nenhum necessário para o uso.
+- **Correção:** destruir o editor antes da sessão colaborativa.
+- **Desde:** anterior à `quadro-03` (2026-11-29), reproduzido no frontend sem ela.
+
 ### P-146 — No celular, o inspetor da foto do quadro abre rolado, sem o cabeçalho · `ABERTO` · quadro
 
 - **Sintoma:** em `360×800`, abrir o inspetor de uma foto mostra a folha já no fim: o cabeçalho e o

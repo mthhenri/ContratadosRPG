@@ -7,12 +7,18 @@ import {
   catchError,
   filter,
   forkJoin,
+  from,
   map,
   merge,
+  of,
   switchMap,
   tap,
 } from 'rxjs';
 
+import type {
+  PaginaCadernoDto,
+  PaginaCadernoPrivacidadeAlteradaDto,
+} from '@contratados-rpg/shared/dtos/pagina-caderno';
 import type {
   QuadroCategoriaDto,
   QuadroDto,
@@ -23,6 +29,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
   TipoCampanhaMembroPapelEnum,
+  TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
@@ -30,6 +37,8 @@ import {
 } from '@contratados-rpg/shared/enums';
 
 import { TempoRealService } from '../../core/services/tempo-real.service';
+import { criarEstadoColaborativoDoMarkdown } from '../../shared/ui/editor-markdown/editor-markdown-estado';
+import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';
 import { type LeitorDoQuadro, lugaresNovos, quadroProprio } from './quadro-apresentacao';
 import {
   aplicarCategoria,
@@ -37,8 +46,10 @@ import {
   aplicarItensDoMestre,
   aplicarLugar,
   aplicarNota,
+  aplicarPagina,
   aplicarRemocao,
   aplicarZona,
+  paginaDoQuadro,
   semPrivados,
 } from './quadro-estado';
 import type { Ponto } from './quadro-geometria';
@@ -60,6 +71,7 @@ const SEM_REMOCAO = {
   zonaIds: [],
   categoriaIds: [],
   notaIds: [],
+  paginaIds: [],
 } as const;
 
 /**
@@ -82,6 +94,7 @@ const SEM_REMOCAO = {
 @Injectable()
 export class QuadroStore {
   private readonly quadroService = inject(QuadroService);
+  private readonly paginaCadernoService = inject(PaginaCadernoService);
   private readonly tempoReal = inject(TempoRealService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -217,6 +230,51 @@ export class QuadroStore {
     ).pipe(map(({ nota }) => nota));
   }
 
+  /** "+ Página": quem decide se ela nasce compartilhada ou privada é o backend, pelo quadro. */
+  criarPagina(dto: {
+    readonly titulo: string;
+    readonly posicao: Ponto;
+  }): Observable<QuadroLugarDto> {
+    return this.escrever(
+      this.quadroService.criarPagina({
+        campanhaId: this.campanhaId,
+        titulo: dto.titulo,
+        posicaoX: Math.round(dto.posicao.x),
+        posicaoY: Math.round(dto.posicao.y),
+      }),
+      ({ lugar }) => this.mudarProprio((quadro) => aplicarLugar(quadro, lugar)),
+    ).pipe(map(({ lugar }) => lugar));
+  }
+
+  /**
+   * "Só eu vejo" da página. Compartilhar leva o documento Yjs montado do texto **gravado** (relido
+   * agora, porque o do quadro pode estar atrás do último autosave) e a versão dele: se a página
+   * mudar no meio, o servidor recusa (409). Quem chama grava antes o que estiver pendente.
+   */
+  alterarPrivacidadeDaPagina(id: number, privado: boolean): Observable<PaginaCadernoDto> {
+    const pedido$: Observable<PaginaCadernoPrivacidadeAlteradaDto> = privado
+      ? this.paginaCadernoService.alterarPrivacidade(id, { privado })
+      : this.paginaCadernoService.recuperarPagina(id).pipe(
+          switchMap(({ conteudoMarkdown, updatedDate }) => {
+            const estado$: Observable<string | null> = conteudoMarkdown.trim()
+              ? from(criarEstadoColaborativoDoMarkdown(conteudoMarkdown))
+              : of(null);
+            return estado$.pipe(
+              switchMap((estado) =>
+                this.paginaCadernoService.alterarPrivacidade(id, {
+                  privado,
+                  updatedDate,
+                  ...(estado ? { estado } : {}),
+                }),
+              ),
+            );
+          }),
+        );
+    return this.escrever(pedido$, ({ pagina }) => this.refletirPagina(pagina)).pipe(
+      map(({ pagina }) => pagina),
+    );
+  }
+
   /** "Prender no quadro" um item que já existe. Se já está preso, devolve o lugar. */
   prender(dto: {
     readonly tipoItem: TipoQuadroItemEnum;
@@ -287,8 +345,10 @@ export class QuadroStore {
     const tipo = this.ativo();
     this.mudar(tipo, (quadro) => {
       const semLugar = aplicarRemocao(quadro, { ...SEM_REMOCAO, lugarIds: [lugar.id] });
-      // A nota que saiu do quadro em que nasceu passa a ser uma nota solta.
-      return lugar.nota ? aplicarNota(semLugar, lugar.nota) : semLugar;
+      // O que saiu do quadro em que mora passa a ser um item solto.
+      if (lugar.nota) return aplicarNota(semLugar, lugar.nota);
+      const moraAqui = tipo === TipoQuadroEnum.JOGADOR || !lugar.dosJogadores;
+      return lugar.pagina && moraAqui ? aplicarPagina(semLugar, lugar.pagina) : semLugar;
     });
     this.escrever(this.quadroService.removerLugar(lugar.id), () => undefined).subscribe();
   }
@@ -491,7 +551,10 @@ export class QuadroStore {
 
     merge(
       aplicar(this.tempoReal.quadroLugarAlterado$, (quadro, e) => aplicarLugar(quadro, e.lugar)),
-      aplicar(this.tempoReal.quadroItemAlterado$, (quadro, e) => aplicarNota(quadro, e.nota)),
+      aplicar(this.tempoReal.quadroItemAlterado$, (quadro, e) => {
+        if (e.nota) return aplicarNota(quadro, e.nota);
+        return e.pagina ? aplicarPagina(quadro, e.pagina) : quadro;
+      }),
       aplicar(this.tempoReal.quadroFioAlterado$, (quadro, e) => aplicarFio(quadro, e.fio)),
       aplicar(this.tempoReal.quadroZonaAlterada$, (quadro, e) => aplicarZona(quadro, e.zona)),
       aplicar(this.tempoReal.quadroCategoriaAlterada$, (quadro, e) =>
@@ -537,6 +600,25 @@ export class QuadroStore {
         quadro.lugares.find((lugar) => lugar.nota?.id === notaId)?.nota ??
         quadro.notasSoltas.find((nota) => nota.id === notaId);
       return atual ? aplicarNota(quadro, mudanca(atual)) : quadro;
+    });
+  }
+
+  /** A resposta do Caderno aplicada onde a página já aparece; o evento do quadro confirma. */
+  private refletirPagina(alterada: PaginaCadernoDto): void {
+    this.mudarTodos((quadro) => {
+      const atual = paginaDoQuadro(quadro, alterada.id);
+      return atual
+        ? aplicarPagina(quadro, {
+            ...atual,
+            tipo: alterada.tipo,
+            privado: alterada.tipo === TipoPaginaCadernoEnum.PRIVADA,
+            usuarioAutorId: alterada.usuarioAutorId,
+            autorNome: alterada.autorNome,
+            titulo: alterada.titulo,
+            conteudoMarkdown: alterada.conteudoMarkdown,
+            updatedDate: alterada.updatedDate,
+          })
+        : quadro;
     });
   }
 

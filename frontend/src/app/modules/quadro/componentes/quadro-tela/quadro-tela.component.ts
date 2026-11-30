@@ -15,13 +15,16 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { type Observable, firstValueFrom } from 'rxjs';
 
+import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
 import type {
   QuadroCategoriaDto,
   QuadroDto,
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroPaginaDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
@@ -45,6 +48,7 @@ import { NotificacaoService } from '../../../../shared/ui/notificacao/notificaca
 import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
 import { categoriasSugeridas, tituloDoLugar } from '../../quadro-apresentacao';
+import { paginaDoQuadro } from '../../quadro-estado';
 import type { Ponto } from '../../quadro-geometria';
 import {
   type QuadroLembrado,
@@ -65,11 +69,13 @@ import {
   QuadroMural,
   type SelecaoDoQuadro,
 } from '../quadro-mural/quadro-mural.component';
+import { QuadroPaginaEditor } from '../quadro-pagina-editor/quadro-pagina-editor.component';
 import { QuadroSumario } from '../quadro-sumario/quadro-sumario.component';
 
 type Painel = 'categorias' | 'sumario';
 
 const NOTA_NOVA = 'Nova nota';
+const PAGINA_NOVA = 'Nova página';
 const ZONA_NOVA = 'Nova zona';
 /** Onde o item novo cai em relação ao meio da tela, com um sorteio para não empilhar. */
 const DESVIO = 30;
@@ -102,6 +108,7 @@ function rotacaoNova(): number {
     QuadroInspetor,
     QuadroLegenda,
     QuadroMural,
+    QuadroPaginaEditor,
     QuadroSumario,
     Segmentado,
     SegmentadoItem,
@@ -125,11 +132,18 @@ export class QuadroTela implements OnDestroy {
   /** Documento pedido pela Biblioteca ("Prender no quadro"). */
   readonly prenderDocumentoId = input<number | null>(null);
   readonly documentoPreso = output<void>();
+  /** Página pedida por "Ver no quadro", no Caderno. */
+  readonly focarPaginaId = input<number | null>(null);
+  readonly paginaFocada = output<void>();
+  readonly membros = input<readonly CampanhaMembroResumoDto[]>([]);
+  /** Grava o que o Caderno flutuante da tela tem pendente da página. */
+  readonly descarregarNoCaderno = input<((paginaId: number) => Observable<boolean>) | null>(null);
 
   /** A resposta de um pedido pode chegar depois de a tela sair. */
   private destruida = false;
   private readonly mural = viewChild(QuadroMural);
   private readonly inspetor = viewChild(QuadroInspetor);
+  private readonly editorPagina = viewChild(QuadroPaginaEditor);
 
   protected readonly quadros = TipoQuadroEnum;
   protected readonly semNovas: ReadonlySet<number> = new Set();
@@ -160,6 +174,17 @@ export class QuadroTela implements OnDestroy {
           : quadro.zonas;
     return lista.some((item) => item.id === pedida.id) ? pedida : null;
   });
+
+  private readonly paginaAbertaId = signal<number | null>(null);
+  /** A página aberta, como o quadro na tela a conhece agora. */
+  protected readonly paginaAberta = computed<QuadroPaginaDto | null>(() => {
+    const id = this.paginaAbertaId();
+    const quadro = this.quadro();
+    return id === null || !quadro ? null : paginaDoQuadro(quadro, id);
+  });
+  /** O editor nasce na primeira abertura e fica: a gravação ao fechar precisa dele vivo. */
+  protected readonly editorMontado = signal(false);
+  protected readonly focarTituloDaPagina = signal(false);
 
   private readonly lembrado = computed<QuadroLembrado | null>(
     () => {
@@ -243,6 +268,25 @@ export class QuadroTela implements OnDestroy {
       if (documentoId === null || carregando) return;
       untracked(() => this.prenderDocumento(documentoId));
     });
+    effect(() => {
+      const paginaId = this.focarPaginaId();
+      const carregando = this.store.carregando();
+      if (paginaId === null || carregando) return;
+      untracked(() => this.focarPagina(paginaId));
+    });
+    // A página aberta deixou de existir para quem lê (excluída, ou privada de outro).
+    effect(() => {
+      const id = this.paginaAbertaId();
+      const quadro = this.quadro();
+      if (id === null || !quadro || this.paginaAberta()) return;
+      untracked(() => {
+        this.paginaAbertaId.set(null);
+        this.notificacao.notificar({
+          severidade: 'informacao',
+          resumo: 'A página deixou de estar disponível.',
+        });
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -268,6 +312,20 @@ export class QuadroTela implements OnDestroy {
         rotacao: rotacaoNova(),
       })
       .subscribe((lugar) => this.selecionarEFocar({ tipo: 'lugar', id: lugar.id }));
+  }
+
+  protected novaPagina(): void {
+    const centro = this.centro();
+    this.store
+      .criarPagina({
+        titulo: PAGINA_NOVA,
+        posicao: { x: centro.x - 170 + sortear(DESVIO), y: centro.y - 120 + sortear(DESVIO) },
+      })
+      .subscribe((lugar) => {
+        if (this.destruida || !lugar.pagina) return;
+        this.selecaoPedida.set({ tipo: 'lugar', id: lugar.id });
+        this.abrirPagina(lugar.pagina.id, true);
+      });
   }
 
   protected novaZona(): void {
@@ -324,9 +382,65 @@ export class QuadroTela implements OnDestroy {
     this.selecaoPedida.set(selecao);
   }
 
-  /** Enter ou toque duplo: o foco vai para dentro do inspetor. */
+  /** Enter ou toque duplo: a página abre; o resto leva o foco para dentro do inspetor. */
   protected abrir(selecao: SelecaoDoQuadro): void {
+    const pagina =
+      selecao.tipo === 'lugar'
+        ? this.quadro()?.lugares.find((lugar) => lugar.id === selecao.id)?.pagina
+        : null;
+    if (pagina) {
+      this.selecaoPedida.set(selecao);
+      this.abrirPagina(pagina.id);
+      return;
+    }
     this.selecionarEFocar(selecao);
+  }
+
+  protected abrirPagina(paginaId: number, focarTitulo = false): void {
+    this.gravarPendencias();
+    this.focarTituloDaPagina.set(focarTitulo);
+    this.editorMontado.set(true);
+    this.paginaAbertaId.set(paginaId);
+  }
+
+  protected fecharPagina(): void {
+    this.paginaAbertaId.set(null);
+    this.focarTituloDaPagina.set(false);
+  }
+
+  /** Tornar privada tira a página dos outros jogadores: pede confirmação. */
+  protected async alterarPrivacidadeDaPagina(dto: {
+    readonly pagina: QuadroPaginaDto;
+    readonly privado: boolean;
+  }): Promise<void> {
+    if (dto.privado) {
+      const confirmado = await this.confirmacao.confirmar({
+        titulo: 'Só eu vejo',
+        mensagem:
+          'A página sai do caderno do esquadrão e os outros jogadores deixam de vê-la. ' +
+          'Você passa a ser o autor; o mestre continua lendo.',
+        entidade: dto.pagina.titulo,
+        rotuloConfirmar: 'Tornar privada',
+      });
+      if (!confirmado) return;
+    } else if (!(await this.gravarPaginaPendente(dto.pagina.id))) {
+      this.notificacao.notificar({
+        severidade: 'aviso',
+        resumo: 'A página não foi gravada e continua "Só eu vejo".',
+      });
+      return;
+    }
+    this.store.alterarPrivacidadeDaPagina(dto.pagina.id, dto.privado).subscribe();
+  }
+
+  /** O autosave pendente da página, no editor do quadro e no Caderno, antes de compartilhá-la. */
+  private async gravarPaginaPendente(paginaId: number): Promise<boolean> {
+    const gravacoes = await Promise.all(
+      [this.editorPagina()?.descarregar(paginaId), this.descarregarNoCaderno()?.(paginaId)].map(
+        (gravacao) => (gravacao ? firstValueFrom(gravacao) : true),
+      ),
+    );
+    return gravacoes.every(Boolean);
   }
 
   protected aoEscolherNaLigacao(lugarId: number): void {
@@ -437,6 +551,11 @@ export class QuadroTela implements OnDestroy {
         severidade: 'informacao',
         resumo: 'A nota saiu do quadro. Ela fica em "Fora do quadro", no Sumário.',
       });
+    } else if (lugar.pagina) {
+      this.notificacao.notificar({
+        severidade: 'informacao',
+        resumo: 'A página saiu do quadro. Ela continua no Caderno.',
+      });
     }
   }
 
@@ -527,6 +646,18 @@ export class QuadroTela implements OnDestroy {
         itemId: nota.id,
         posicao: { x: centro.x - 125 + sortear(DESVIO), y: centro.y - 70 + sortear(DESVIO) },
         rotacao: rotacaoNova(),
+      })
+      .subscribe((lugar) => this.selecaoPedida.set({ tipo: 'lugar', id: lugar.id }));
+  }
+
+  protected prenderPaginaDeNovo(pagina: QuadroPaginaDto): void {
+    const centro = this.centro();
+    this.store
+      .prender({
+        tipoItem: TipoQuadroItemEnum.PAGINA,
+        itemId: pagina.id,
+        posicao: { x: centro.x - 170 + sortear(DESVIO), y: centro.y - 120 + sortear(DESVIO) },
+        rotacao: 0,
       })
       .subscribe((lugar) => this.selecaoPedida.set({ tipo: 'lugar', id: lugar.id }));
   }
@@ -632,6 +763,41 @@ export class QuadroTela implements OnDestroy {
       },
       { injector: this.injector },
     );
+  }
+
+  /**
+   * "Ver no quadro": o quadro dos jogadores tem prioridade (a página de jogador e a do esquadrão se
+   * leem lá); a privada do mestre está no dele.
+   */
+  private focarPagina(paginaId: number): void {
+    this.paginaFocada.emit();
+    const carregados = [TipoQuadroEnum.JOGADOR, TipoQuadroEnum.MESTRE].flatMap((tipo) => {
+      const quadro = this.store.quadroCarregado(tipo);
+      return quadro ? [quadro] : [];
+    });
+    for (const quadro of carregados) {
+      const lugar = quadro.lugares.find((item) => item.pagina?.id === paginaId);
+      if (!lugar) continue;
+      this.trocarQuadro(quadro.tipo);
+      // Depois da vista que o mural restaura ao desenhar este quadro.
+      afterNextRender(() => setTimeout(() => this.mostrarQuandoPintado(lugar.id)), {
+        injector: this.injector,
+      });
+      return;
+    }
+    const solta = carregados.find((quadro) =>
+      quadro.paginasSoltas.some((pagina) => pagina.id === paginaId),
+    );
+    if (solta) {
+      this.trocarQuadro(solta.tipo);
+      this.painel.set('sumario');
+    }
+    this.notificacao.notificar({
+      severidade: 'informacao',
+      resumo: solta
+        ? 'Essa página está fora do quadro. Ela aparece no Sumário.'
+        : 'Essa página não está no quadro.',
+    });
   }
 
   private mostrarQuandoPintado(lugarId: number): void {

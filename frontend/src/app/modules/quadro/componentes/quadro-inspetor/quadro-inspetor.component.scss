@@ -52,6 +52,10 @@
         font-weight: 700;
     }
 
+    &__titulo-pagina {
+        overflow-wrap: anywhere;
+    }
+
     &__opcao {
         flex: 1;
         min-height: 30px;

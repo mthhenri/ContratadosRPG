@@ -144,6 +144,8 @@ export interface QuadroDto {
   readonly categorias: readonly QuadroCategoriaDto[];
   /** Notas nascidas neste quadro que não estão presas nele — recuperáveis. */
   readonly notasSoltas: readonly QuadroNotaDto[];
+  /** Páginas deste quadro que não estão presas nele — continuam no Caderno. */
+  readonly paginasSoltas: readonly QuadroPaginaDto[];
   /** Para o mestre lendo o quadro dos jogadores; vazio para os demais. */
   readonly itensNoQuadroMestre: readonly QuadroItemDto[];
 }
@@ -182,6 +184,23 @@ export interface QuadroNotaAlteradaDto {
 /** Entrada da exclusão lógica de uma nota, com os lugares e fios dela. */
 export interface QuadroNotaExcluirDto {
   readonly id: number;
+}
+
+/**
+ * Entrada de "+ Página": ela nasce presa no ponto informado. No quadro dos jogadores é compartilhada
+ * (do esquadrão); no do mestre, privada dele.
+ */
+export interface QuadroPaginaCriarDto {
+  readonly campanhaId: number;
+  readonly titulo: string;
+  readonly posicaoX: number;
+  readonly posicaoY: number;
+  readonly categoriaId?: number | null;
+}
+
+/** Saída de "+ Página" — o lugar em que ela nasceu. */
+export interface QuadroPaginaCriadaDto {
+  readonly lugar: QuadroLugarDto;
 }
 
 /** Entrada de "prender no quadro" um item que já existe. Idempotente. */
@@ -341,11 +360,15 @@ export interface QuadroLugarEventoDto {
   readonly lugar: QuadroLugarDto;
 }
 
-/** Evento `quadro:item-alterado` — o conteúdo mudou; vale para o lugar e para as notas soltas. */
+/**
+ * Evento `quadro:item-alterado` — o conteúdo mudou; vale para o lugar e para os itens soltos. Só um
+ * entre `nota` e `pagina` vem preenchido.
+ */
 export interface QuadroItemEventoDto {
   readonly campanhaId: number;
   readonly quadro: TipoQuadroEnum;
-  readonly nota: QuadroNotaDto;
+  readonly nota: QuadroNotaDto | null;
+  readonly pagina: QuadroPaginaDto | null;
 }
 
 /** Evento `quadro:fio-alterado`. */
@@ -379,4 +402,6 @@ export interface QuadroRemocaoEventoDto {
   readonly categoriaIds: readonly number[];
   /** Notas que deixaram de existir (ou de ser visíveis a quem recebe). */
   readonly notaIds: readonly number[];
+  /** Páginas que deixaram de existir (ou de ser visíveis a quem recebe). */
+  readonly paginaIds: readonly number[];
 }

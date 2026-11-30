@@ -57,6 +57,10 @@
                 class="quadro-pagina__tela"
                 [prenderDocumentoId]="prenderDocumentoId()"
                 (documentoPreso)="limparPedido()"
+                [focarPaginaId]="focarPaginaId()"
+                (paginaFocada)="limparPaginaPedida()"
+                [membros]="membros()"
+                [descarregarNoCaderno]="descarregarNoCaderno"
             />
         } @else {
             <app-esqueleto class="quadro-pagina__esqueleto" />

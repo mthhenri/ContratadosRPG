@@ -6,6 +6,8 @@ import type {
   PaginaCadernoEsquadraoInternoAlterarDto,
   PaginaCadernoEsquadraoInternoCriarDto,
   PaginaCadernoInternoAlterarDto,
+  PaginaCadernoInternoCompartilharDto,
+  PaginaCadernoInternoPrivarDto,
   PaginaCadernoInternoCriarDto,
   PaginaCadernoInternoListarDto,
   PaginaCadernoInternoRecuperadaDto,
@@ -287,6 +289,47 @@ export class PaginaCadernoRepository extends BaseRepository {
       },
     );
     return paginaAlterada ?? null;
+  }
+
+  /**
+   * Página do esquadrão vira privada de quem converte; o estado colaborativo sai e o texto fica.
+   * Devolve `false` quando ela já não era do esquadrão.
+   */
+  async privarPagina(dto: PaginaCadernoInternoPrivarDto): Promise<boolean> {
+    const alteradas = await this.executarComando(
+      `UPDATE pagina_caderno
+       SET tipo_pagina_caderno_id = (
+             SELECT id FROM tipo_pagina_caderno WHERE codigo = 'PRIVADA' AND is_deleted = false),
+           usuario_autor_id = :usuarioAutorId,
+           estado_colaborativo = NULL,
+           updated_date = NOW()
+       WHERE id = :id AND is_deleted = false AND estado_colaborativo IS NOT NULL`,
+      { id: dto.id, usuarioAutorId: dto.usuarioAutorId },
+    );
+    return alteradas > 0;
+  }
+
+  /**
+   * Página privada passa ao esquadrão, sem autor. `false` quando ela já não era privada ou mudou
+   * desde a versão de que o estado foi montado.
+   */
+  async compartilharPagina(dto: PaginaCadernoInternoCompartilharDto): Promise<boolean> {
+    const alteradas = await this.executarComando(
+      `UPDATE pagina_caderno
+       SET tipo_pagina_caderno_id = (
+             SELECT id FROM tipo_pagina_caderno WHERE codigo = 'ESQUADRAO' AND is_deleted = false),
+           usuario_autor_id = NULL,
+           estado_colaborativo = :estadoColaborativo,
+           updated_date = NOW()
+       WHERE id = :id AND is_deleted = false AND estado_colaborativo IS NULL
+         AND updated_date = :updatedDate::timestamptz`,
+      {
+        id: dto.id,
+        estadoColaborativo: dto.estadoColaborativo,
+        updatedDate: dto.updatedDate,
+      },
+    );
+    return alteradas > 0;
   }
 
   async excluirPaginaEsquadrao(dto: PaginaCadernoExcluirDto): Promise<void> {

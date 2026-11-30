@@ -87,7 +87,7 @@
                 [style.left.px]="item.x"
                 [style.top.px]="item.y"
                 [style.width.px]="item.lugar.largura"
-                [style.transform]="'rotate(' + item.lugar.rotacao + 'deg)'"
+                [style.transform]="'rotate(' + (item.forma === 'pagina' ? 0 : item.lugar.rotacao) + 'deg)'"
                 [style.background-color]="item.papel"
                 (keydown)="aoTeclarNoLugar($event, item)"
                 (focus)="aoFocar(papel, item.x, item.y)"

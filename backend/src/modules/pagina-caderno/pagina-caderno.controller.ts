@@ -19,6 +19,8 @@ import type {
   PaginaCadernoEsquadraoAlterarDto,
   PaginaCadernoEsquadraoCriarDto,
   PaginaCadernoEsquadraoEstadoDto,
+  PaginaCadernoPrivacidadeAlteradaDto,
+  PaginaCadernoPrivacidadeAlterarDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
 import { BuscaCampanhaFonteEnum } from '@contratados-rpg/shared/enums';
@@ -110,6 +112,15 @@ export class PaginaCadernoController {
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<void> {
     return this.service.excluirPaginaEsquadrao({ id }, usuarioAtivo);
+  }
+
+  @Put('pagina-caderno/:id/privacidade')
+  alterarPrivacidade(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: PaginaCadernoPrivacidadeAlterarDto,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoPrivacidadeAlteradaDto> {
+    return this.service.alterarPrivacidade({ ...dto, id }, usuarioAtivo);
   }
 
   @Put('pagina-caderno/:id')

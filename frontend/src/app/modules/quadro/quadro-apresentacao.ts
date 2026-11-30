@@ -3,10 +3,12 @@ import type {
   QuadroDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroPaginaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
+  TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
@@ -59,8 +61,12 @@ export function assinaturaDoLugar(lugar: QuadroLugarDto): string | null {
   return `${lugar.tipoItem === TipoQuadroItemEnum.DOCUMENTO ? 'preso por' : 'por'} ${autor}`;
 }
 
+/**
+ * "Só eu vejo" é coisa de item dos jogadores: a página do mestre é `PRIVADA` no banco, mas, como a
+ * nota dele, não leva selo.
+ */
 export function ehPrivado(lugar: QuadroLugarDto): boolean {
-  return Boolean(lugar.nota?.privado || lugar.pagina?.privado);
+  return Boolean(lugar.nota?.privado || (lugar.pagina?.privado && lugar.dosJogadores));
 }
 
 export function ehMestre(leitor: LeitorDoQuadro): boolean {
@@ -89,6 +95,43 @@ export function podeMarcarPrivada(leitor: LeitorDoQuadro, nota: QuadroNotaDto): 
     nota.quadroOrigem === TipoQuadroEnum.JOGADOR &&
     nota.usuarioAutorId === leitor.usuarioId
   );
+}
+
+/** Como a página abre: o editor privado, o colaborativo ou só a leitura. */
+export type ModoDaPagina = 'PRIVADA' | 'ESQUADRAO' | 'LEITURA';
+
+/**
+ * Quem escreve: na do esquadrão, os jogadores (o mestre escreve nela só pelo Caderno); na privada,
+ * só o autor. O espectador nunca.
+ */
+export function modoDaPagina(leitor: LeitorDoQuadro, pagina: QuadroPaginaDto): ModoDaPagina {
+  if (leitor.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR) return 'LEITURA';
+  if (pagina.tipo === TipoPaginaCadernoEnum.ESQUADRAO) {
+    return leitor.papel === TipoCampanhaMembroPapelEnum.JOGADOR ? 'ESQUADRAO' : 'LEITURA';
+  }
+  return pagina.usuarioAutorId === leitor.usuarioId ? 'PRIVADA' : 'LEITURA';
+}
+
+/** "Só eu vejo" na página: qualquer jogador na do esquadrão; na privada, o jogador autor. */
+export function podeAlterarPrivacidadeDaPagina(
+  leitor: LeitorDoQuadro,
+  pagina: QuadroPaginaDto,
+): boolean {
+  return (
+    leitor.papel === TipoCampanhaMembroPapelEnum.JOGADOR &&
+    (pagina.tipo === TipoPaginaCadernoEnum.ESQUADRAO || pagina.usuarioAutorId === leitor.usuarioId)
+  );
+}
+
+export function seloPrivadoDaPagina(
+  leitor: LeitorDoQuadro,
+  pagina: QuadroPaginaDto,
+): string | null {
+  if (!pagina.privado) return null;
+  const propria = pagina.usuarioAutorId === leitor.usuarioId;
+  // A do próprio mestre não é um "Só eu vejo": o quadro inteiro já é dele.
+  if (propria && ehMestre(leitor)) return null;
+  return propria ? 'Só você vê' : 'Privado';
 }
 
 /** O mestre lê a nota privada de um jogador; para ele o selo não pode dizer "Só você vê". */

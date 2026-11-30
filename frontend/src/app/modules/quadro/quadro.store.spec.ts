@@ -9,7 +9,8 @@ import {
 } from '@contratados-rpg/shared/enums';
 
 import { TempoRealService } from '../../core/services/tempo-real.service';
-import { fio, lugarNota, nota, quadro } from './quadro-teste.fixtures';
+import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';
+import { fio, lugarNota, lugarPagina, nota, pagina, quadro } from './quadro-teste.fixtures';
 import { QuadroService } from './quadro.service';
 import { QuadroStore } from './quadro.store';
 
@@ -36,6 +37,7 @@ function tempoRealFalso() {
 describe('QuadroStore', () => {
   let tempoReal: ReturnType<typeof tempoRealFalso>;
   let api: Record<string, ReturnType<typeof vi.fn>>;
+  let caderno: Record<string, ReturnType<typeof vi.fn>>;
   let store: QuadroStore;
 
   function montar(papel: TipoCampanhaMembroPapelEnum, rotaEspectador = false): void {
@@ -44,6 +46,7 @@ describe('QuadroStore', () => {
         QuadroStore,
         { provide: TempoRealService, useValue: tempoReal },
         { provide: QuadroService, useValue: api },
+        { provide: PaginaCadernoService, useValue: caderno },
       ],
     });
     store = TestBed.inject(QuadroStore);
@@ -53,6 +56,10 @@ describe('QuadroStore', () => {
   beforeEach(() => {
     localStorage.clear();
     tempoReal = tempoRealFalso();
+    caderno = {
+      recuperarPagina: vi.fn(() => of({ conteudoMarkdown: '', updatedDate: 'versao-gravada' })),
+      alterarPrivacidade: vi.fn(() => new Subject()),
+    };
     api = {
       recuperarQuadro: vi.fn(() => of(quadro())),
       recuperarQuadroJogadores: vi.fn(() => of(quadro({ editavel: false }))),
@@ -106,6 +113,7 @@ describe('QuadroStore', () => {
       campanhaId: 7,
       quadro: TipoQuadroEnum.JOGADOR,
       nota: nota(1001, { titulo: 'Novo' }),
+      pagina: null,
     });
     expect(store.quadro()?.lugares[0].nota?.titulo).toBe('Novo');
     tempoReal.quadroRemovido$.next({
@@ -116,6 +124,7 @@ describe('QuadroStore', () => {
       zonaIds: [],
       categoriaIds: [],
       notaIds: [],
+      paginaIds: [],
     });
     expect(store.quadro()?.lugares.length).toBe(2);
   });
@@ -235,5 +244,64 @@ describe('QuadroStore', () => {
     store.recarregar();
     expect(store.erro()).toBe(false);
     expect(store.quadro()).not.toBeNull();
+  });
+
+  it('página: o evento a põe entre as soltas, o lugar a prende e a remoção a apaga', () => {
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    const base = { campanhaId: 7, quadro: TipoQuadroEnum.JOGADOR };
+    tempoReal.quadroItemAlterado$.next({ ...base, nota: null, pagina: pagina(500) });
+    expect(store.quadro()?.paginasSoltas.map((item) => item.id)).toEqual([500]);
+    tempoReal.quadroLugarAlterado$.next({ ...base, lugar: lugarPagina(3, 500) });
+    expect(store.quadro()?.paginasSoltas).toEqual([]);
+    tempoReal.quadroItemAlterado$.next({
+      ...base,
+      nota: null,
+      pagina: pagina(500, { titulo: 'Outro' }),
+    });
+    expect(store.quadro()?.lugares.at(-1)?.pagina?.titulo).toBe('Outro');
+    tempoReal.quadroItemAlterado$.next({ ...base, nota: null, pagina: pagina(501) });
+    tempoReal.quadroRemovido$.next({
+      ...base,
+      lugarIds: [3],
+      fioIds: [],
+      zonaIds: [],
+      categoriaIds: [],
+      notaIds: [],
+      paginaIds: [501],
+    });
+    expect(store.quadro()?.lugares.length).toBe(2);
+    expect(store.quadro()?.paginasSoltas).toEqual([]);
+  });
+
+  it('tirar uma página a põe entre as soltas', () => {
+    api['recuperarQuadro'] = vi.fn(() => of(quadro({ lugares: [lugarPagina(1, 500)], fios: [] })));
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    store.tirar(store.quadro()!.lugares[0]);
+    expect(store.quadro()?.paginasSoltas.map((item) => item.id)).toEqual([500]);
+  });
+
+  it('"+ Página" cria no ponto e aplica o lugar', () => {
+    api['criarPagina'] = vi.fn(() => of({ lugar: lugarPagina(9, 500) }));
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    store.criarPagina({ titulo: 'Nova página', posicao: { x: 10.6, y: 2 } }).subscribe();
+    expect(api['criarPagina']).toHaveBeenCalledWith({
+      campanhaId: 7,
+      titulo: 'Nova página',
+      posicaoX: 11,
+      posicaoY: 2,
+    });
+    expect(store.quadro()?.lugares.length).toBe(3);
+  });
+
+  it('privatizar não relê a página; compartilhar envia a versão gravada', () => {
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    store.alterarPrivacidadeDaPagina(500, true).subscribe();
+    expect(caderno['recuperarPagina']).not.toHaveBeenCalled();
+    expect(caderno['alterarPrivacidade']).toHaveBeenLastCalledWith(500, { privado: true });
+    store.alterarPrivacidadeDaPagina(500, false).subscribe();
+    expect(caderno['alterarPrivacidade']).toHaveBeenLastCalledWith(500, {
+      privado: false,
+      updatedDate: 'versao-gravada',
+    });
   });
 });

@@ -21,6 +21,8 @@ import type {
   QuadroNotaAlterarDto,
   QuadroNotaCriadaDto,
   QuadroNotaCriarDto,
+  QuadroPaginaCriadaDto,
+  QuadroPaginaCriarDto,
   QuadroZonaAlteradaDto,
   QuadroZonaAlterarDto,
   QuadroZonaCriadaDto,
@@ -54,6 +56,15 @@ export class QuadroController {
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<QuadroDto> {
     return this.quadroService.recuperarQuadroJogadores({ campanhaId }, usuarioAtivo);
+  }
+
+  @Post('campanha/:campanhaId/quadro-pagina')
+  criarPagina(
+    @Param('campanhaId', ParseIntPipe) campanhaId: number,
+    @Body() dto: QuadroPaginaCriarDto,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<QuadroPaginaCriadaDto> {
+    return this.quadroService.criarPagina({ ...dto, campanhaId }, usuarioAtivo);
   }
 
   @Post('campanha/:campanhaId/quadro-nota')

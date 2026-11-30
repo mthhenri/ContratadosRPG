@@ -1,4 +1,5 @@
 import type {
+  TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
@@ -193,3 +194,24 @@ export type QuadroEventoNomeInternoDto =
   | 'quadro:zona-alterada'
   | 'quadro:categoria-alterada'
   | 'quadro:removido';
+
+/** Página como o quadro a lê, com a campanha e o quadro onde ela mora. */
+export interface QuadroPaginaInternoRecuperadaDto {
+  readonly id: number;
+  readonly campanhaId: number;
+  /** Privada de quem é mestre mora no quadro do mestre; as demais, no dos jogadores. */
+  readonly quadroOrigem: TipoQuadroEnum;
+  readonly tipo: TipoPaginaCadernoEnum;
+  readonly titulo: string;
+  readonly conteudoMarkdown: string;
+  readonly usuarioAutorId: number | null;
+  readonly autorNome: string | null;
+  readonly privado: boolean;
+  readonly createdDate: string;
+  readonly updatedDate: string;
+}
+
+/** Entrada interna da leitura de uma página pelo quadro. */
+export interface QuadroPaginaInternoRecuperarDto {
+  readonly id: number;
+}

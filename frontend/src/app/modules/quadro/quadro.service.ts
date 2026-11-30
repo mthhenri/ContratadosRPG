@@ -24,6 +24,8 @@ import type {
   QuadroNotaAlterarDto,
   QuadroNotaCriadaDto,
   QuadroNotaCriarDto,
+  QuadroPaginaCriadaDto,
+  QuadroPaginaCriarDto,
   QuadroZonaAlteradaDto,
   QuadroZonaAlterarDto,
   QuadroZonaCriadaDto,
@@ -65,6 +67,11 @@ export class QuadroService {
 
   alterarNota(dto: QuadroNotaAlterarDto): Observable<QuadroNotaAlteradaDto> {
     return this.alterar(this.rota('nota', dto.id), dto);
+  }
+
+  /** "+ Página": compartilhada no quadro dos jogadores, privada no do mestre. */
+  criarPagina(dto: QuadroPaginaCriarDto): Observable<QuadroPaginaCriadaDto> {
+    return this.criar(`${this.baseCampanha(dto.campanhaId)}/quadro-pagina`, dto);
   }
 
   criarLugar(dto: QuadroLugarCriarDto): Observable<QuadroLugarCriadoDto> {

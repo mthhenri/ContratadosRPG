@@ -44,6 +44,20 @@ export interface PaginaCadernoInternoAlterarDto {
   readonly updatedDate: string;
 }
 
+/** Entrada interna de privar uma página do esquadrão: quem converte vira o autor. */
+export interface PaginaCadernoInternoPrivarDto {
+  readonly id: number;
+  readonly usuarioAutorId: number;
+}
+
+/** Entrada interna de compartilhar uma página privada com o esquadrão. */
+export interface PaginaCadernoInternoCompartilharDto {
+  readonly id: number;
+  readonly estadoColaborativo: Uint8Array;
+  /** Versão de que o estado foi montado. */
+  readonly updatedDate: string;
+}
+
 /** Forma persistida da página; `somenteLeitura` é acrescentado pela service. */
 export interface PaginaCadernoInternoRecuperadaDto {
   readonly id: number;

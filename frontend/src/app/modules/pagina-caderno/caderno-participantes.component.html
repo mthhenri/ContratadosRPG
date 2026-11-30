@@ -1,0 +1,13 @@
+@if (participantes().length > 0) {
+    <div class="caderno__presenca" aria-label="Colaboradores editando esta página agora">
+        @for (participante of participantes(); track participante.clienteId) {
+            <span
+                class="caderno__presenca-item"
+                [style.--cor-participante]="participante.cor"
+                [appTooltip]="participante.nome"
+            >
+                {{ inicial(participante.nome) }}
+            </span>
+        }
+    </div>
+}

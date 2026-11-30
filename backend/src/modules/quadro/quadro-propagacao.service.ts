@@ -6,20 +6,33 @@ import type {
   QuadroItemInternoListarDto,
   QuadroLugarInternoRecuperadoDto,
   QuadroNotaInternoRecuperadaDto,
+  QuadroPaginaInternoRecuperadaDto,
   QuadroRemocaoEventoDto,
   QuadroZonaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
-import { TipoQuadroEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
+import {
+  TipoQuadroEnum,
+  TipoQuadroItemEnum,
+  TipoQuadroZonaEnum,
+} from '@contratados-rpg/shared/enums';
+import { QUADRO_LUGAR_LARGURAS } from '@contratados-rpg/shared/validators';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import { TransacaoService } from '../../database/transacao.service';
 import {
   audienciaDaNota,
+  audienciaDaPagina,
   audienciaDoFio,
   audienciaDoLugar,
   projetarFio,
   projetarLugar,
   projetarNota,
+  projetarPagina,
 } from './quadro-visibilidade';
+import {
+  escolherCasaDaGrade,
+  posicionarZonaDoCaderno,
+  QUADRO_ZONA_DO_CADERNO,
+} from './quadro-pagina-grade';
 import { QuadroRepository } from './quadro.repository';
 
 /** O que saiu de um quadro, antes de ser agrupado por quem recebe. */
@@ -29,7 +42,10 @@ interface Removidos {
 }
 
 type IdsRemovidos = Partial<
-  Pick<QuadroRemocaoEventoDto, 'lugarIds' | 'fioIds' | 'zonaIds' | 'categoriaIds' | 'notaIds'>
+  Pick<
+    QuadroRemocaoEventoDto,
+    'lugarIds' | 'fioIds' | 'zonaIds' | 'categoriaIds' | 'notaIds' | 'paginaIds'
+  >
 >;
 
 /**
@@ -74,12 +90,152 @@ export class QuadroPropagacaoService {
    */
   async prepararRemocaoItem(dto: QuadroItemInternoListarDto): Promise<() => Promise<void>> {
     const removidos = await this.recolher(await this.quadroRepositorio.listarLugaresDoItem(dto));
+    // A página pode estar solta: o quadro onde mora precisa saber que ela deixou de existir.
+    const pagina =
+      dto.tipoItem === TipoQuadroItemEnum.PAGINA
+        ? await this.quadroRepositorio.recuperarPagina({ id: dto.itemId })
+        : null;
     return async () => {
       await this.transacaoService.executar(() =>
         this.quadroRepositorio.excluirLugaresDoItem(dto),
       );
       this.emitirRemovidos(removidos);
+      if (pagina) {
+        this.emitirRemocao(
+          pagina.campanhaId,
+          pagina.quadroOrigem,
+          { paginaIds: [pagina.id] },
+          audienciaDaPagina(pagina),
+        );
+      }
     };
+  }
+
+  /**
+   * Página criada fora do quadro (pelo Caderno): ganha lugar na zona "Do Caderno" do quadro onde
+   * mora. O limite de lugares não vale aqui — a página já existe. A zona só nasce por uma página que
+   * o quadro inteiro vê: criada por uma "Só eu vejo", denunciaria a existência dela.
+   */
+  async prenderPaginaNova(paginaId: number, usuarioId: number): Promise<void> {
+    const pagina = await this.quadroRepositorio.recuperarPagina({ id: paginaId });
+    if (!pagina) return;
+    const consulta = { campanhaId: pagina.campanhaId, quadro: pagina.quadroOrigem };
+    const podeCriarZona = pagina.quadroOrigem === TipoQuadroEnum.MESTRE || !pagina.privado;
+
+    const { zonaId, lugarId } = await this.transacaoService.executar(async () => {
+      await this.quadroRepositorio.travarQuadro(consulta);
+      const lugares = await this.quadroRepositorio.listarLugares(consulta);
+      const zonas = await this.quadroRepositorio.listarZonas(consulta);
+      const existente = zonas.find((zona) => zona.nome === QUADRO_ZONA_DO_CADERNO);
+      const posicaoZona = existente ?? posicionarZonaDoCaderno([...lugares, ...zonas]);
+      const zonaCriadaId =
+        existente || !podeCriarZona
+          ? null
+          : await this.quadroRepositorio.criarZona({
+              ...consulta,
+              tipo: TipoQuadroZonaEnum.REGIAO,
+              nome: QUADRO_ZONA_DO_CADERNO,
+              posicaoX: posicaoZona.posicaoX,
+              posicaoY: posicaoZona.posicaoY,
+              largura: null,
+            });
+      return {
+        zonaId: zonaCriadaId,
+        lugarId: await this.quadroRepositorio.criarLugar({
+          ...consulta,
+          tipoItem: TipoQuadroItemEnum.PAGINA,
+          itemId: pagina.id,
+          ...escolherCasaDaGrade(posicaoZona, lugares),
+          largura: QUADRO_LUGAR_LARGURAS.PAGINA,
+          rotacao: 0,
+          categoriaId: null,
+          usuarioAutorId: usuarioId,
+        }),
+      };
+    });
+
+    if (zonaId !== null) {
+      const zona = await this.quadroRepositorio.recuperarZona(zonaId);
+      if (zona) this.emitirZona(zona);
+    }
+    if (lugarId === null) return;
+    const lugar = await this.quadroRepositorio.recuperarLugar(lugarId);
+    if (lugar) this.emitirLugar(lugar);
+  }
+
+  /** O conteúdo (ou quem a vê) mudou: vai a cada lugar dela, e ao quadro onde mora se está solta. */
+  async anunciarPagina(paginaId: number): Promise<void> {
+    const pagina = await this.quadroRepositorio.recuperarPagina({ id: paginaId });
+    if (!pagina) return;
+    const lugares = await this.listarLugaresDaPagina(paginaId);
+    for (const lugar of lugares) {
+      this.emitirLugar(lugar);
+    }
+    if (!lugares.some((lugar) => lugar.quadro === pagina.quadroOrigem)) {
+      this.emitirPagina(pagina);
+    }
+  }
+
+  /** A página do esquadrão acabou de virar "Só eu vejo" de `autorId`. */
+  async privarPagina(paginaId: number, autorId: number): Promise<void> {
+    const pagina = await this.quadroRepositorio.recuperarPagina({ id: paginaId });
+    if (!pagina) return;
+    const dosJogadores = (await this.listarLugaresDaPagina(paginaId)).filter(
+      (lugar) => lugar.quadro === TipoQuadroEnum.JOGADOR,
+    );
+    await this.avisarItemPrivado(pagina.campanhaId, autorId, dosJogadores, {
+      paginaIds: [paginaId],
+    });
+    await this.anunciarPagina(paginaId);
+  }
+
+  /** A página privada passou ao esquadrão: volta a quem não a via, com os fios. */
+  async compartilharPagina(paginaId: number): Promise<void> {
+    await this.anunciarPagina(paginaId);
+    for (const lugar of await this.listarLugaresDaPagina(paginaId)) {
+      if (lugar.quadro === TipoQuadroEnum.JOGADOR) {
+        await this.emitirFiosDoLugar(lugar.id);
+      }
+    }
+  }
+
+  /**
+   * Um item acabou de virar "Só eu vejo": os demais perdem o lugar. Cada fio vai só a quem o via — o
+   * que já tocava o item privado de outro jogador era só dele (e do mestre, que continua vendo).
+   */
+  async avisarItemPrivado(
+    campanhaId: number,
+    autorId: number,
+    lugares: readonly QuadroLugarInternoRecuperadoDto[],
+    ids: Pick<IdsRemovidos, 'notaIds' | 'paginaIds'>,
+  ): Promise<void> {
+    const { fios } = await this.recolher(lugares);
+    const visiveis = fios.filter((fio) => !fio.origemOculta && !fio.destinoOculta);
+    const outroAutor = (fio: QuadroFioInternoRecuperadoDto): number | null =>
+      [fio.origemPrivadoAutorId, fio.destinoPrivadoAutorId].find(
+        (autor) => autor !== null && autor !== autorId,
+      ) ?? null;
+
+    this.emitirRemocao(
+      campanhaId,
+      TipoQuadroEnum.JOGADOR,
+      {
+        lugarIds: lugares.map((lugar) => lugar.id),
+        fioIds: visiveis.filter((fio) => outroAutor(fio) === null).map((fio) => fio.id),
+        ...ids,
+      },
+      { alvo: 'JOGADORES_EXCETO_AUTOR', usuarioAutorId: autorId },
+    );
+    for (const fio of visiveis) {
+      const usuarioId = outroAutor(fio);
+      if (usuarioId === null) continue;
+      this.emitirRemocao(
+        campanhaId,
+        TipoQuadroEnum.JOGADOR,
+        { fioIds: [fio.id] },
+        { alvo: 'USUARIO', usuarioId },
+      );
+    }
   }
 
   // ── Emissões ───────────────────────────────────────────────────────────────
@@ -115,8 +271,22 @@ export class QuadroPropagacaoService {
   emitirNota(nota: QuadroNotaInternoRecuperadaDto, quadro: TipoQuadroEnum): void {
     this.campanhaGateway.emitirQuadro(
       'quadro:item-alterado',
-      { campanhaId: nota.campanhaId, quadro, nota: projetarNota(nota) },
+      { campanhaId: nota.campanhaId, quadro, nota: projetarNota(nota), pagina: null },
       audienciaDaNota(nota, quadro),
+    );
+  }
+
+  /** Página no quadro onde mora. */
+  emitirPagina(pagina: QuadroPaginaInternoRecuperadaDto): void {
+    this.campanhaGateway.emitirQuadro(
+      'quadro:item-alterado',
+      {
+        campanhaId: pagina.campanhaId,
+        quadro: pagina.quadroOrigem,
+        nota: null,
+        pagina: projetarPagina(pagina),
+      },
+      audienciaDaPagina(pagina),
     );
   }
 
@@ -155,6 +325,7 @@ export class QuadroPropagacaoService {
         zonaIds: ids.zonaIds ?? [],
         categoriaIds: ids.categoriaIds ?? [],
         notaIds: ids.notaIds ?? [],
+        paginaIds: ids.paginaIds ?? [],
       },
       audiencia,
     );
@@ -224,6 +395,13 @@ export class QuadroPropagacaoService {
 
   private audienciaDoQuadro(quadro: TipoQuadroEnum): QuadroAudienciaInternoDto {
     return quadro === TipoQuadroEnum.MESTRE ? { alvo: 'MESTRE' } : { alvo: 'JOGADORES' };
+  }
+
+  private listarLugaresDaPagina(paginaId: number): Promise<QuadroLugarInternoRecuperadoDto[]> {
+    return this.quadroRepositorio.listarLugaresDoItem({
+      tipoItem: TipoQuadroItemEnum.PAGINA,
+      itemId: paginaId,
+    });
   }
 
   private async listarLugaresDosJogadores(

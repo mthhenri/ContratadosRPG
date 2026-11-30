@@ -44,6 +44,16 @@
             <button
                 app-botao
                 type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                (click)="novaPagina()"
+            >
+                + Página
+            </button>
+            <button
+                app-botao
+                type="button"
                 [variante]="ligando() ? 'primario' : 'secundario'"
                 estilo="contorno"
                 tamanho="pequeno"
@@ -264,6 +274,7 @@
                 (fechar)="painel.set(null)"
                 (ir)="irAte($event)"
                 (prenderDeNovo)="prenderDeNovo($event)"
+                (prenderPaginaDeNovo)="prenderPaginaDeNovo($event)"
             />
         }
 
@@ -286,6 +297,8 @@
                 (cortarFio)="cortarFio($event)"
                 (renomearZona)="renomearZona($event)"
                 (excluirZona)="excluirZona($event)"
+                (abrirPagina)="abrirPagina($event)"
+                (privacidadePagina)="alterarPrivacidadeDaPagina($event)"
             />
         }
 
@@ -302,3 +315,15 @@
         <app-esqueleto class="quadro-tela__esqueleto" />
     }
 </div>
+
+<!-- Dentro da tela, que é o elemento da tela cheia. -->
+@if (editorMontado()) {
+    <app-quadro-pagina-editor
+        [pagina]="paginaAberta()"
+        [campanhaId]="store.campanhaId"
+        [leitor]="leitor()"
+        [membros]="membros()"
+        [focarTitulo]="focarTituloDaPagina()"
+        (fechou)="fecharPagina()"
+    />
+}

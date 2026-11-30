@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
+import type { Observable } from 'rxjs';
 
 import { Icone } from '../../shared/icone/icone.component';
 import { Tooltip } from '../../shared/tooltip/tooltip.directive';
@@ -165,6 +166,11 @@ export class CadernoFlutuante implements OnDestroy {
   abrirNovaPagina(): void {
     if (!this.mostrarJanelaPronta()) return;
     this.conteudoRef()?.comecarPaginaNoMeuCaderno();
+  }
+
+  /** Grava o pendente da página, se ela está aberta no painel — antes de compartilhá-la. */
+  descarregarPagina(id: number): Observable<boolean> {
+    return this.store.descarregar(id);
   }
 
   /** Garante a janela aberta e à vista; `false` quando o Caderno vive na janela externa. */

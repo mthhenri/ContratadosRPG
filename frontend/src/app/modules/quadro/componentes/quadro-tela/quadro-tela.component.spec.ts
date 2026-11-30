@@ -11,7 +11,7 @@ import {
 
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
-import { fio, lugarDocumento, lugarNota, quadro } from '../../quadro-teste.fixtures';
+import { fio, lugarDocumento, lugarNota, lugarPagina, pagina, quadro } from '../../quadro-teste.fixtures';
 import { QuadroStore } from '../../quadro.store';
 import { QuadroTela } from './quadro-tela.component';
 
@@ -52,6 +52,8 @@ describe('QuadroTela', () => {
       cortarFio: vi.fn(),
       prender: vi.fn(() => of(lugarDocumento(5, 55))),
       criarCategoria: vi.fn(() => of({ id: 1 })),
+      criarPagina: vi.fn(() => of(lugarNota(9))),
+      alterarPrivacidadeDaPagina: vi.fn(() => of(null)),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -175,5 +177,34 @@ describe('QuadroTela', () => {
     expect(store['prender']).toHaveBeenCalledWith(
       expect.objectContaining({ tipoItem: TipoQuadroItemEnum.DOCUMENTO, itemId: 55 }),
     );
+  });
+
+  it('"+ Página" só no quadro editável', () => {
+    montar(quadro());
+    botao('+ Página')!.click();
+    expect(store['criarPagina']).toHaveBeenCalledWith(
+      expect.objectContaining({ titulo: 'Nova página' }),
+    );
+    TestBed.resetTestingModule();
+    montar(quadro({ editavel: false }));
+    expect(botao('+ Página')).toBeUndefined();
+  });
+
+  it('tornar a página privada pergunta antes; compartilhar só segue com o pendente gravado', async () => {
+    montar(quadro({ lugares: [lugarPagina(1, 500)], fios: [] }));
+    const componente = fixture.componentInstance as unknown as {
+      alterarPrivacidadeDaPagina(dto: unknown): Promise<void>;
+    };
+    await componente.alterarPrivacidadeDaPagina({ pagina: pagina(500), privado: true });
+    expect(confirmar).toHaveBeenCalled();
+    expect(store['alterarPrivacidadeDaPagina']).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('descarregarNoCaderno', () => of(false));
+    await componente.alterarPrivacidadeDaPagina({ pagina: pagina(500), privado: false });
+    expect(store['alterarPrivacidadeDaPagina']).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('descarregarNoCaderno', () => of(true));
+    await componente.alterarPrivacidadeDaPagina({ pagina: pagina(500), privado: false });
+    expect(store['alterarPrivacidadeDaPagina']).toHaveBeenCalledWith(500, false);
   });
 });

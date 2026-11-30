@@ -6,6 +6,7 @@ import {
 } from '@contratados-rpg/shared/enums';
 import { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
 
 import {
   BusinessException,
@@ -30,6 +31,8 @@ interface PaginaRepositorioDublado {
   recuperarPaginaEsquadrao: ReturnType<typeof vi.fn>;
   alterarPaginaEsquadrao: ReturnType<typeof vi.fn>;
   excluirPaginaEsquadrao: ReturnType<typeof vi.fn>;
+  privarPagina: ReturnType<typeof vi.fn>;
+  compartilharPagina: ReturnType<typeof vi.fn>;
 }
 
 interface CampanhaGatewayDublado {
@@ -83,6 +86,7 @@ describe('PaginaCadernoService', () => {
   let service: PaginaCadernoService;
   let campanhaGateway: CampanhaGatewayDublado;
   let campanhaServico: CampanhaServicoDublado;
+  let quadro: Record<string, ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     paginaRepositorio = {
@@ -97,6 +101,15 @@ describe('PaginaCadernoService', () => {
       recuperarPaginaEsquadrao: vi.fn(),
       alterarPaginaEsquadrao: vi.fn(),
       excluirPaginaEsquadrao: vi.fn(),
+      privarPagina: vi.fn().mockResolvedValue(true),
+      compartilharPagina: vi.fn().mockResolvedValue(true),
+    };
+    quadro = {
+      prepararRemocaoItem: vi.fn().mockResolvedValue(vi.fn()),
+      prenderPaginaNova: vi.fn(),
+      anunciarPagina: vi.fn(),
+      privarPagina: vi.fn(),
+      compartilharPagina: vi.fn(),
     };
     campanhaRepositorio = { recuperarMembro: vi.fn() };
     campanhaGateway = {
@@ -112,7 +125,7 @@ describe('PaginaCadernoService', () => {
       campanhaRepositorio as unknown as CampanhaRepository,
       campanhaServico as never,
       campanhaGateway as never,
-      { prepararRemocaoItem: vi.fn().mockResolvedValue(vi.fn()) } as never,
+      quadro as never,
     );
   });
 
@@ -441,5 +454,128 @@ describe('PaginaCadernoService', () => {
       totalPaginas: 0,
     });
     expect(paginaRepositorio.buscarCampanha).not.toHaveBeenCalled();
+  });
+
+  describe('"Só eu vejo"', () => {
+    const doEsquadrao = {
+      ...paginaPersistida,
+      usuarioAutorId: null,
+      autorNome: null,
+      tipo: 'ESQUADRAO' as never,
+      estadoColaborativo: new Uint8Array([1]),
+    };
+    const comoPapel = (papel: TipoCampanhaMembroPapelEnum) =>
+      campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel });
+
+    it('um jogador privatiza a do esquadrão, vira o autor e ela sai da lista dos outros', async () => {
+      comoPapel(TipoCampanhaMembroPapelEnum.JOGADOR);
+      paginaRepositorio.recuperarPaginaEsquadrao.mockResolvedValue(doEsquadrao);
+      paginaRepositorio.recuperarPagina.mockResolvedValue({
+        ...paginaPersistida,
+        usuarioAutorId: 22,
+      });
+
+      const { pagina } = await service.alterarPrivacidade({ id: 9, privado: true }, outroJogador);
+
+      expect(paginaRepositorio.privarPagina).toHaveBeenCalledWith({ id: 9, usuarioAutorId: 22 });
+      expect(pagina.usuarioAutorId).toBe(22);
+      expect(campanhaGateway.emitirPaginaEsquadraoExcluida).toHaveBeenCalledWith({
+        campanhaId: 3,
+        paginaId: 9,
+      });
+      expect(quadro['privarPagina']).toHaveBeenCalledWith(9, 22);
+    });
+
+    it('o mestre não privatiza página do esquadrão', async () => {
+      comoPapel(TipoCampanhaMembroPapelEnum.MESTRE);
+      paginaRepositorio.recuperarPaginaEsquadrao.mockResolvedValue(doEsquadrao);
+
+      await expect(
+        service.alterarPrivacidade({ id: 9, privado: true }, usuarioMestre),
+      ).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      expect(paginaRepositorio.privarPagina).not.toHaveBeenCalled();
+    });
+
+    it('a privada de outro: 404 para jogador, 403 para o mestre', async () => {
+      paginaRepositorio.recuperarPagina.mockResolvedValue(paginaPersistida);
+      comoPapel(TipoCampanhaMembroPapelEnum.JOGADOR);
+      await expect(
+        service.alterarPrivacidade({ id: 9, privado: false }, outroJogador),
+      ).rejects.toBeInstanceOf(ResourceNotFoundException);
+      comoPapel(TipoCampanhaMembroPapelEnum.MESTRE);
+      await expect(
+        service.alterarPrivacidade({ id: 9, privado: false }, usuarioMestre),
+      ).rejects.toBeInstanceOf(UnauthorizedAccessException);
+    });
+
+    it('compartilhar uma página com texto exige o estado dele', async () => {
+      comoPapel(TipoCampanhaMembroPapelEnum.JOGADOR);
+      paginaRepositorio.recuperarPagina.mockResolvedValue(paginaPersistida);
+
+      await expect(
+        service.alterarPrivacidade(
+          { id: 9, privado: false, updatedDate: paginaPersistida.updatedDate },
+          usuarioAutor,
+        ),
+      ).rejects.toBeInstanceOf(BusinessException);
+      expect(paginaRepositorio.compartilharPagina).not.toHaveBeenCalled();
+    });
+
+    it('compartilha com o texto e o título no documento Yjs', async () => {
+      comoPapel(TipoCampanhaMembroPapelEnum.JOGADOR);
+      paginaRepositorio.recuperarPagina.mockResolvedValue(paginaPersistida);
+      paginaRepositorio.recuperarPaginaEsquadrao
+        .mockResolvedValueOnce(null)
+        .mockResolvedValue(doEsquadrao);
+      const documento = new Y.Doc();
+      documento.getXmlFragment('prosemirror').insert(0, [new Y.XmlElement('paragraph')]);
+      const estado = Buffer.from(Y.encodeStateAsUpdate(documento)).toString('base64');
+
+      await service.alterarPrivacidade(
+        { id: 9, privado: false, estado, updatedDate: paginaPersistida.updatedDate },
+        usuarioAutor,
+      );
+      expect(paginaRepositorio.compartilharPagina).toHaveBeenCalledWith(
+        expect.objectContaining({ updatedDate: paginaPersistida.updatedDate }),
+      );
+
+      const gravado = new Y.Doc();
+      Y.applyUpdate(
+        gravado,
+        (
+          paginaRepositorio.compartilharPagina.mock.calls[0][0] as {
+            estadoColaborativo: Uint8Array;
+          }
+        ).estadoColaborativo,
+      );
+      expect(gravado.getText('titulo').toJSON()).toBe('Relatório');
+      expect(gravado.getXmlFragment('prosemirror').length).toBe(1);
+      expect(campanhaGateway.emitirPaginaEsquadraoCriada).toHaveBeenCalled();
+      expect(quadro['compartilharPagina']).toHaveBeenCalledWith(9);
+    });
+
+    it('pedir o que a página já é não grava nem emite', async () => {
+      comoPapel(TipoCampanhaMembroPapelEnum.JOGADOR);
+      paginaRepositorio.recuperarPaginaEsquadrao.mockResolvedValue(doEsquadrao);
+
+      await service.alterarPrivacidade({ id: 9, privado: false }, outroJogador);
+
+      expect(paginaRepositorio.privarPagina).not.toHaveBeenCalled();
+      expect(campanhaGateway.emitirPaginaEsquadraoExcluida).not.toHaveBeenCalled();
+    });
+  });
+
+  it('página criada pelo Caderno ganha lugar no quadro', async () => {
+    campanhaRepositorio.recuperarMembro.mockResolvedValue({
+      papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+    });
+    paginaRepositorio.criarPagina.mockResolvedValue(paginaPersistida);
+
+    await service.criarPagina(
+      { campanhaId: 3, titulo: 'Relatório', conteudoMarkdown: '' },
+      usuarioAutor,
+    );
+
+    expect(quadro['prenderPaginaNova']).toHaveBeenCalledWith(9, 7);
   });
 });

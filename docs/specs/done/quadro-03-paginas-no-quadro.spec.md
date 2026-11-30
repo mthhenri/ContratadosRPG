@@ -91,3 +91,30 @@ migram para os quadros. O Caderno flutuante passa a ser só uma lista das mesmas
   depois no relatório.
 - **Privada ⇄ esquadrão.** A página do esquadrão guarda estado Yjs, e a privada não. A conversão
   decide o que fazer com o estado colaborativo e tem teste nos dois sentidos.
+
+## Decisões do autor (2026-11-29, na abertura da execução)
+
+1. **Página pode ser tirada do quadro onde mora**, como a nota: vira **página solta**, continua no
+   Caderno e aparece no sumário do quadro de origem para ser presa de novo. Isto substitui o "Não
+   existe página sem lugar" do entregável 5: página **nasce** com lugar, e o critério 1 vale logo
+   depois da migração.
+2. **Qualquer jogador** pode tornar "Só eu vejo" uma página do esquadrão, com confirmação; quem
+   converte passa a ser o autor. Ao voltar a compartilhar, a autoria se perde (o banco não muda).
+3. **O mestre escreve nas páginas do esquadrão só pelo Caderno.** Aberta pelo quadro dos jogadores,
+   a página é só leitura para ele.
+
+## Desenho da execução
+
+- **Quadro de origem:** página privada de quem é mestre → quadro do mestre; todo o resto → quadro
+  dos jogadores.
+- **Atualização ao vivo:** toda mutação de página emite os eventos do quadro que já existem
+  (`quadro:lugar-alterado`; `quadro:item-alterado`, que passa a aceitar página; `quadro:removido`).
+- **"+ Página":** no quadro dos jogadores nasce compartilhada; no do mestre, privada dele. Ambas no
+  ponto da vista, não na zona "Do Caderno" (que é para a migração e para o Caderno flutuante).
+- **Abrir:** quem pode escrever recebe o editor de hoje (autosave na privada, Yjs na do esquadrão);
+  quem não pode (mestre em página de jogador, espectador) recebe a leitura do texto que o quadro já
+  traz, sem rota do Caderno.
+- **Compartilhar uma privada:** o cliente gera o estado Yjs a partir do markdown e o envia; a
+  service decide e grava.
+- **Migração:** só alcança página que **nunca** teve lugar, então rodar de novo não prende outra vez
+  o que alguém tirou. O limite de 500 lugares não vale para a colocação automática.

@@ -78,7 +78,7 @@ $alvo-fio-no-quadro: 48px;
 
         &--pagina {
             padding: 22px 22px 14px;
-            border-left: 3px double rgba(180, 40, 40, 0.35);
+            border-left: 3px double var(--quadro-margem);
         }
 
         &--privado {

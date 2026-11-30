@@ -45,8 +45,8 @@
             <p class="quadro-sumario__apoio">Nada preso neste quadro.</p>
         }
 
-        @if (quadro().notasSoltas.length > 0) {
-            <section class="quadro-sumario__grupo quadro-sumario__soltas" aria-label="Notas fora do quadro">
+        @if (quadro().notasSoltas.length > 0 || quadro().paginasSoltas.length > 0) {
+            <section class="quadro-sumario__grupo quadro-sumario__soltas" aria-label="Itens fora do quadro">
                 <span class="quadro-sumario__categoria">Fora do quadro</span>
                 @for (nota of quadro().notasSoltas; track nota.id) {
                     <div class="quadro-sumario__solta">
@@ -64,6 +64,31 @@
                                 class="quadro-sumario__prender"
                                 [attr.aria-label]="'Prender de novo: ' + nota.titulo"
                                 (click)="prenderDeNovo.emit(nota)"
+                            >
+                                Prender de novo
+                            </button>
+                        }
+                    </div>
+                }
+                @for (pagina of quadro().paginasSoltas; track pagina.id) {
+                    <div class="quadro-sumario__solta">
+                        <span class="quadro-sumario__titulo">
+                            <span class="quadro-sumario__marca">Página ·</span>
+                            {{ pagina.titulo }}
+                        </span>
+                        @if (pagina.privado) {
+                            <app-icone nome="olho-fechado" />
+                            <span class="quadro-sumario__so-leitor">privada</span>
+                        }
+                        @if (editavel()) {
+                            <button
+                                app-botao
+                                type="button"
+                                variante="secundario"
+                                tamanho="pequeno"
+                                class="quadro-sumario__prender"
+                                [attr.aria-label]="'Prender de novo: ' + pagina.titulo"
+                                (click)="prenderPaginaDeNovo.emit(pagina)"
                             >
                                 Prender de novo
                             </button>

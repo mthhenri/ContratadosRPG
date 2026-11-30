@@ -378,7 +378,9 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
 - **Quadro de investigação (quadro-01):** eventos `quadro:lugar-alterado`, `quadro:item-alterado`,
   `quadro:fio-alterado`, `quadro:zona-alterada`, `quadro:categoria-alterada` e `quadro:removido`
   (só ids), todos com `campanhaId` e o cargo do quadro. O quadro do mestre vai só para
-  `campanha:<id>:mestre`; o dos jogadores, para `campanha:<id>` e `campanha:<id>:espectador`. Item
+  `campanha:<id>:mestre`; o dos jogadores, para `campanha:<id>` e `campanha:<id>:espectador`.
+  `quadro:item-alterado` leva nota ou página, e `quadro:removido` inclui `paginaIds`; criar, alterar,
+  excluir e mudar a privacidade de uma página pelo Caderno também os emite (quadro-03). Item
   "Só eu vejo", e fio que o toca, vão só para `campanha:<id>:mestre` e para
   `campanha:<id>:usuario:<usuarioId>` — sala por usuário em que entram mestre e jogador, nunca o
   espectador, recalibrada junto com as de papel. Quem perde um item que virou privado recebe
@@ -630,6 +632,11 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
   esconde sem apagar o lugar, excluir apaga lugares e fios. **O espectador lê as páginas
   compartilhadas do esquadrão por este quadro** (decisão do autor, 2026-11-29); as rotas do Caderno
   continuam negando-o.
+- **Página como item** (quadro-03): privada de quem é mestre mora no quadro do mestre; as demais,
+  no dos jogadores. Nasce com lugar; tirada do quadro onde mora, fica **solta** e continua no
+  Caderno. **"Só eu vejo":** qualquer jogador privatiza uma página do esquadrão e vira o autor; só o
+  autor a compartilha de volta (a autoria se perde); a do mestre não se compartilha. O mestre
+  escreve nas páginas do esquadrão só pelo Caderno; pelo quadro dos jogadores, lê.
 - Criatura e NPC usam o **mesmo mecanismo** de ficha: dono = mestre; invisíveis aos
   jogadores por padrão; reveláveis via `usuario_ficha_acesso`. Sem caso especial.
 - **Ocultação prevalece sobre concessão** (fix-ficha-oculta-concessao-e-leitura): uma ficha de

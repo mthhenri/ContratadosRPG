@@ -180,6 +180,14 @@ export class CadernoEsquadraoColaborativoService {
     this.conteudoMarkdownAtual = conteudoMarkdown;
   }
 
+  /** Fecha a sessão enviando antes o que ainda esperava a pausa de sincronização. */
+  concluir(): void {
+    if (this.temporizador !== null) clearTimeout(this.temporizador);
+    this.temporizador = null;
+    this.sincronizar();
+    this.fechar();
+  }
+
   fechar(): void {
     for (const fichaId of this.salasFichaIdentidade) this.tempoReal.sairSalaFicha(fichaId);
     this.salasFichaIdentidade.clear();

@@ -13,6 +13,8 @@ import type {
   PaginaCadernoInternoRecuperadaDto,
   PaginaCadernoListarDto,
   PaginaCadernoMembroListarDto,
+  PaginaCadernoPrivacidadeAlteradaDto,
+  PaginaCadernoPrivacidadeAlterarDto,
   PaginaCadernoRecuperarDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
@@ -57,7 +59,97 @@ export class PaginaCadernoService {
     private readonly quadroPropagacaoService: QuadroPropagacaoService,
   ) {}
 
+  /** Cria a página privada e a prende na zona "Do Caderno" do quadro onde mora. */
   async criarPagina(dto: PaginaCadernoCriarDto, usuarioAtivo: JwtPayload): Promise<PaginaCadernoDto> {
+    const pagina = await this.inserirPagina(dto, usuarioAtivo);
+    await this.quadroPropagacaoService.prenderPaginaNova(pagina.id, usuarioAtivo.sub);
+    return pagina;
+  }
+
+  /**
+   * Para o "+ Página" do quadro, que escolhe o ponto: cria sem lugar. `compartilhada` decide entre
+   * página do esquadrão e privada.
+   */
+  async criarPaginaSemLugar(
+    dto: { readonly campanhaId: number; readonly titulo: string; readonly compartilhada: boolean },
+    usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoDto> {
+    const entrada = { campanhaId: dto.campanhaId, titulo: dto.titulo };
+    return dto.compartilhada
+      ? (await this.inserirPaginaEsquadrao(entrada, usuarioAtivo)).pagina
+      : this.inserirPagina({ ...entrada, conteudoMarkdown: '' }, usuarioAtivo);
+  }
+
+  /**
+   * "Só eu vejo". Qualquer jogador privatiza uma página do esquadrão e passa a ser o autor; só o
+   * autor compartilha a privada, e a do mestre não se compartilha. Pedir o que já é não grava nada.
+   */
+  async alterarPrivacidade(
+    dto: PaginaCadernoPrivacidadeAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoPrivacidadeAlteradaDto> {
+    const pagina =
+      (await this.paginaCadernoRepositorio.recuperarPaginaEsquadrao(dto.id)) ??
+      (await this.recuperarPaginaPersistida({ id: dto.id }));
+    const papel = await this.recuperarPapelMembro({
+      campanhaId: pagina.campanhaId,
+      usuarioId: usuarioAtivo.sub,
+    });
+    const ehDoEsquadrao = pagina.tipo === TipoPaginaCadernoEnum.ESQUADRAO;
+    if (!ehDoEsquadrao && pagina.usuarioAutorId !== usuarioAtivo.sub) {
+      // O mestre lê a privada de um jogador, mas não decide quem a vê.
+      if (papel === TipoCampanhaMembroPapelEnum.MESTRE) {
+        throw new UnauthorizedAccessException();
+      }
+      throw new ResourceNotFoundException('Página do caderno');
+    }
+    if (typeof dto.privado !== 'boolean') {
+      throw new BusinessException('Informe se a página é "Só eu vejo"');
+    }
+    if (dto.privado !== ehDoEsquadrao) {
+      return { pagina: this.mapearPagina(pagina, false) };
+    }
+    if (papel !== TipoCampanhaMembroPapelEnum.JOGADOR) {
+      if (ehDoEsquadrao) {
+        throw new UnauthorizedAccessException();
+      }
+      throw new BusinessException('A página do mestre já é só dele');
+    }
+
+    const gravou = dto.privado
+      ? await this.paginaCadernoRepositorio.privarPagina({
+          id: pagina.id,
+          usuarioAutorId: usuarioAtivo.sub,
+        })
+      : await this.paginaCadernoRepositorio.compartilharPagina({
+          id: pagina.id,
+          updatedDate: this.validarVersao(dto.updatedDate),
+          estadoColaborativo: this.montarEstadoColaborativo(pagina, dto.estado),
+        });
+    if (!gravou) {
+      throw new ResourceConflictException('A página foi alterada em outra sessão');
+    }
+
+    const alterada = dto.privado
+      ? await this.recuperarPaginaPersistida({ id: pagina.id })
+      : await this.recuperarPaginaEsquadraoPersistida({ id: pagina.id });
+    if (dto.privado) {
+      this.campanhaGateway.emitirPaginaEsquadraoExcluida({
+        campanhaId: pagina.campanhaId,
+        paginaId: pagina.id,
+      });
+      await this.quadroPropagacaoService.privarPagina(pagina.id, usuarioAtivo.sub);
+    } else {
+      this.campanhaGateway.emitirPaginaEsquadraoCriada(this.mapearResumo(alterada));
+      await this.quadroPropagacaoService.compartilharPagina(pagina.id);
+    }
+    return { pagina: this.mapearPagina(alterada, false) };
+  }
+
+  private async inserirPagina(
+    dto: PaginaCadernoCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoDto> {
     const conteudoValidado = this.validarConteudo(dto.titulo, dto.conteudoMarkdown);
     await this.recuperarPapelMembro({ campanhaId: dto.campanhaId, usuarioId: usuarioAtivo.sub });
     const paginaCriada = await this.paginaCadernoRepositorio.criarPagina({
@@ -158,18 +250,17 @@ export class PaginaCadernoService {
     });
     this.validarAutoria(pagina, usuarioAtivo.sub);
     const conteudoValidado = this.validarConteudo(dto.titulo, dto.conteudoMarkdown);
-    if (!dto.updatedDate || Number.isNaN(Date.parse(dto.updatedDate))) {
-      throw new BusinessException('Versão da página inválida');
-    }
+    const updatedDate = this.validarVersao(dto.updatedDate);
 
     const paginaAlterada = await this.paginaCadernoRepositorio.alterarPagina({
       id: dto.id,
       ...conteudoValidado,
-      updatedDate: dto.updatedDate,
+      updatedDate,
     });
     if (!paginaAlterada) {
       throw new ResourceConflictException('A página foi alterada em outra sessão');
     }
+    await this.quadroPropagacaoService.anunciarPagina(paginaAlterada.id);
     return this.mapearPagina(paginaAlterada, false);
   }
 
@@ -185,7 +276,17 @@ export class PaginaCadernoService {
     await removerDosQuadros();
   }
 
+  /** Cria a página do esquadrão e a prende na zona "Do Caderno" do quadro dos jogadores. */
   async criarPaginaEsquadrao(
+    dto: PaginaCadernoEsquadraoCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<PaginaCadernoEsquadraoEstadoDto> {
+    const criada = await this.inserirPaginaEsquadrao(dto, usuarioAtivo);
+    await this.quadroPropagacaoService.prenderPaginaNova(criada.pagina.id, usuarioAtivo.sub);
+    return criada;
+  }
+
+  private async inserirPaginaEsquadrao(
     dto: PaginaCadernoEsquadraoCriarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<PaginaCadernoEsquadraoEstadoDto> {
@@ -260,6 +361,7 @@ export class PaginaCadernoService {
       pagina: this.mapearResumo(paginaAlterada),
     };
     this.campanhaGateway.emitirPaginaEsquadraoAlterada(evento);
+    await this.quadroPropagacaoService.anunciarPagina(paginaAlterada.id);
     return evento;
   }
 
@@ -363,6 +465,13 @@ export class PaginaCadernoService {
     return { titulo: tituloNormalizado, conteudoMarkdown };
   }
 
+  private validarVersao(updatedDate: string | null | undefined): string {
+    if (!updatedDate || Number.isNaN(Date.parse(updatedDate))) {
+      throw new BusinessException('Versão da página inválida');
+    }
+    return updatedDate;
+  }
+
   private fontesPermitidas(
     papel: TipoCampanhaMembroPapelEnum,
   ): readonly BuscaCampanhaFonteEnum[] {
@@ -416,6 +525,32 @@ export class PaginaCadernoService {
       throw new ResourceNotFoundException('Página do caderno do Esquadrão');
     }
     return pagina;
+  }
+
+  /**
+   * Documento Yjs de uma privada que vai ao esquadrão. O texto vive no fragmento que só o editor
+   * sabe montar, então o cliente o envia; sem ele, uma página com texto chegaria vazia.
+   */
+  private montarEstadoColaborativo(
+    pagina: PaginaCadernoInternoRecuperadaDto,
+    estado: string | null | undefined,
+  ): Uint8Array {
+    const documento = new Y.Doc();
+    if (estado) {
+      const atualizacao = this.decodificarAtualizacao(estado);
+      try {
+        Y.applyUpdate(documento, atualizacao);
+      } catch {
+        throw new BusinessException('Atualização colaborativa inválida');
+      }
+    }
+    if (pagina.conteudoMarkdown.trim() && documento.getXmlFragment('prosemirror').length === 0) {
+      throw new BusinessException('Falta o texto da página para compartilhá-la');
+    }
+    const titulo = documento.getText('titulo');
+    titulo.delete(0, titulo.length);
+    titulo.insert(0, pagina.titulo);
+    return Y.encodeStateAsUpdate(documento);
   }
 
   private decodificarAtualizacao(valor: string): Uint8Array {

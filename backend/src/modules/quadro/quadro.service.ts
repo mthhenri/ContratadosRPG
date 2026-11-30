@@ -30,6 +30,8 @@ import type {
   QuadroNotaCriarDto,
   QuadroNotaExcluirDto,
   QuadroNotaInternoRecuperadaDto,
+  QuadroPaginaCriadaDto,
+  QuadroPaginaCriarDto,
   QuadroRecuperarDto,
   QuadroZonaAlteradaDto,
   QuadroZonaAlterarDto,
@@ -78,9 +80,11 @@ import {
   type LeitorQuadro,
   podeVerLugar,
   podeVerNota,
+  podeVerPagina,
   projetarFio,
   projetarLugar,
   projetarNota,
+  projetarPagina,
 } from './quadro-visibilidade';
 import { QuadroRepository, type QuadroRecursoContado } from './quadro.repository';
 
@@ -232,6 +236,47 @@ export class QuadroService {
     );
   }
 
+  // ── Páginas ────────────────────────────────────────────────────────────────
+
+  /**
+   * "+ Página": no quadro dos jogadores nasce do esquadrão; no do mestre, privada dele. A página é
+   * da `PaginaCadernoService`; aqui ela só ganha o lugar, no ponto pedido.
+   */
+  async criarPagina(
+    dto: QuadroPaginaCriarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroPaginaCriadaDto> {
+    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
+    const quadro = contexto.quadroProprio;
+    const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
+    const categoriaId = await this.validarCategoriaDoQuadro(dto.categoriaId, contexto, quadro);
+    await this.validarLimite('quadro_lugar', contexto.campanhaId, quadro);
+
+    const pagina = await this.paginaCadernoService.criarPaginaSemLugar(
+      {
+        campanhaId: contexto.campanhaId,
+        titulo: dto.titulo,
+        compartilhada: quadro === TipoQuadroEnum.JOGADOR,
+      },
+      usuarioAtivo,
+    );
+    const lugarId = await this.quadroRepositorio.criarLugar({
+      campanhaId: contexto.campanhaId,
+      quadro,
+      tipoItem: TipoQuadroItemEnum.PAGINA,
+      itemId: pagina.id,
+      ...posicao,
+      largura: QUADRO_LUGAR_LARGURAS.PAGINA,
+      rotacao: 0,
+      categoriaId,
+      usuarioAutorId: contexto.usuarioId,
+    });
+    const lugar = await this.recuperarLugarPersistido(lugarId as number);
+    this.quadroPropagacaoService.emitirLugar(lugar);
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
   // ── Lugares ────────────────────────────────────────────────────────────────
 
   /** "Prender no quadro" um item que já existe. Se já está preso, devolve o lugar. */
@@ -254,7 +299,9 @@ export class QuadroService {
       return { lugar: this.responderLugar(contexto, lugarExistente) };
     }
     const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
-    const rotacao = this.validarRotacao(dto.rotacao);
+    // A folha da página não gira.
+    const rotacao =
+      dto.tipoItem === TipoQuadroItemEnum.PAGINA ? 0 : this.validarRotacao(dto.rotacao);
     const categoriaId = await this.validarCategoriaDoQuadro(dto.categoriaId, contexto, quadro);
     await this.validarLimite('quadro_lugar', contexto.campanhaId, quadro);
 
@@ -365,6 +412,13 @@ export class QuadroService {
       const nota = await this.quadroRepositorio.recuperarNota(lugar.nota.id);
       if (nota) {
         this.quadroPropagacaoService.emitirNota(nota, lugar.quadro);
+      }
+    }
+    // O mesmo vale para a página tirada do quadro onde mora.
+    if (lugar.pagina) {
+      const pagina = await this.quadroRepositorio.recuperarPagina({ id: lugar.pagina.id });
+      if (pagina && pagina.quadroOrigem === lugar.quadro) {
+        this.quadroPropagacaoService.emitirPagina(pagina);
       }
     }
   }
@@ -552,12 +606,13 @@ export class QuadroService {
     quadro: TipoQuadroEnum,
   ): Promise<QuadroDto> {
     const consulta = { campanhaId: contexto.campanhaId, quadro };
-    const [lugares, fios, zonas, categorias, notasSoltas] = await Promise.all([
+    const [lugares, fios, zonas, categorias, notasSoltas, paginasSoltas] = await Promise.all([
       this.quadroRepositorio.listarLugares(consulta),
       this.quadroRepositorio.listarFios(consulta),
       this.quadroRepositorio.listarZonas(consulta),
       this.quadroRepositorio.listarCategorias(consulta),
       this.quadroRepositorio.listarNotasSoltas(consulta),
+      this.quadroRepositorio.listarPaginasSoltas(consulta),
     ]);
     const lugaresVisiveis = lugares.filter((lugar) => podeVerLugar(contexto, lugar));
     const idsVisiveis = new Set(lugaresVisiveis.map((lugar) => lugar.id));
@@ -582,6 +637,9 @@ export class QuadroService {
       zonas: zonas.map((zona) => this.projetarZona(zona)),
       categorias: categorias.map((categoria) => this.projetarCategoria(categoria)),
       notasSoltas: notasSoltas.filter((nota) => podeVerNota(contexto, nota)).map(projetarNota),
+      paginasSoltas: paginasSoltas
+        .filter((pagina) => podeVerPagina(contexto, pagina))
+        .map(projetarPagina),
       itensNoQuadroMestre: lugaresDoMestre.map((lugar) => ({
         tipoItem: lugar.tipoItem,
         itemId: lugar.itemId,
@@ -746,7 +804,12 @@ export class QuadroService {
     const dosJogadores = lugares.filter((lugar) => lugar.quadro === TipoQuadroEnum.JOGADOR);
 
     if (!anterior.privado && atual.privado) {
-      await this.avisarNotaPrivada(atual, dosJogadores);
+      await this.quadroPropagacaoService.avisarItemPrivado(
+        atual.campanhaId,
+        atual.usuarioAutorId,
+        dosJogadores,
+        { notaIds: [atual.id] },
+      );
     }
     if (anterior.privado && !atual.privado) {
       for (const lugar of dosJogadores) {
@@ -758,44 +821,6 @@ export class QuadroService {
     const quadros = new Set([atual.quadroOrigem, ...lugares.map((lugar) => lugar.quadro)]);
     for (const quadro of quadros) {
       this.quadroPropagacaoService.emitirNota(atual, quadro);
-    }
-  }
-
-  /**
-   * A nota acabou de virar "Só eu vejo": os demais perdem o lugar. Cada fio vai só a quem o via — o
-   * que já tocava o item privado de outro jogador era só dele (e do mestre, que continua vendo).
-   */
-  private async avisarNotaPrivada(
-    nota: QuadroNotaInternoRecuperadaDto,
-    lugares: readonly QuadroLugarInternoRecuperadoDto[],
-  ): Promise<void> {
-    const autorId = nota.usuarioAutorId;
-    const { fios } = await this.quadroPropagacaoService.recolher(lugares);
-    const visiveis = fios.filter((fio) => !fio.origemOculta && !fio.destinoOculta);
-    const outroAutor = (fio: QuadroFioInternoRecuperadoDto): number | null =>
-      [fio.origemPrivadoAutorId, fio.destinoPrivadoAutorId].find(
-        (autor) => autor !== null && autor !== autorId,
-      ) ?? null;
-
-    this.quadroPropagacaoService.emitirRemocao(
-      nota.campanhaId,
-      TipoQuadroEnum.JOGADOR,
-      {
-        lugarIds: lugares.map((lugar) => lugar.id),
-        fioIds: visiveis.filter((fio) => outroAutor(fio) === null).map((fio) => fio.id),
-        notaIds: [nota.id],
-      },
-      { alvo: 'JOGADORES_EXCETO_AUTOR', usuarioAutorId: autorId },
-    );
-    for (const fio of visiveis) {
-      const usuarioId = outroAutor(fio);
-      if (usuarioId === null) continue;
-      this.quadroPropagacaoService.emitirRemocao(
-        nota.campanhaId,
-        TipoQuadroEnum.JOGADOR,
-        { fioIds: [fio.id] },
-        { alvo: 'USUARIO', usuarioId },
-      );
     }
   }
 

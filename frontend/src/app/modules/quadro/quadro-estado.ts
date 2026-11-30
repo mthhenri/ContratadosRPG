@@ -4,6 +4,7 @@ import type {
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroPaginaDto,
   QuadroRemocaoEventoDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
@@ -36,15 +37,42 @@ export function idDoItem(lugar: QuadroLugarDto): number | null {
 }
 
 export function aplicarLugar(quadro: QuadroDto, lugar: QuadroLugarDto): QuadroDto {
-  const nota = lugar.nota;
+  const { nota, pagina } = lugar;
   return {
     ...quadro,
     lugares: inserirOuTrocar(quadro.lugares, lugar),
-    // Presa de novo, a nota deixa de ser solta.
+    // Presa de novo, a nota ou a página deixa de ser solta.
     notasSoltas: nota
       ? quadro.notasSoltas.filter((solta) => solta.id !== nota.id)
       : quadro.notasSoltas,
+    paginasSoltas: pagina
+      ? quadro.paginasSoltas.filter((solta) => solta.id !== pagina.id)
+      : quadro.paginasSoltas,
   };
+}
+
+/** A página como este quadro a conhece: presa num lugar ou solta. */
+export function paginaDoQuadro(quadro: QuadroDto, paginaId: number): QuadroPaginaDto | null {
+  return (
+    quadro.lugares.find((lugar) => lugar.pagina?.id === paginaId)?.pagina ??
+    quadro.paginasSoltas.find((pagina) => pagina.id === paginaId) ??
+    null
+  );
+}
+
+/**
+ * O conteúdo de uma página mudou. Sem lugar aqui, é uma página solta: o evento só chega ao quadro
+ * onde ela mora.
+ */
+export function aplicarPagina(quadro: QuadroDto, pagina: QuadroPaginaDto): QuadroDto {
+  let presa = false;
+  const lugares = quadro.lugares.map((lugar) => {
+    if (lugar.pagina?.id !== pagina.id) return lugar;
+    presa = true;
+    return { ...lugar, pagina };
+  });
+  if (presa) return { ...quadro, lugares };
+  return { ...quadro, paginasSoltas: inserirOuTrocar(quadro.paginasSoltas, pagina) };
 }
 
 /**
@@ -82,7 +110,7 @@ export function aplicarRemocao(
   quadro: QuadroDto,
   ids: Pick<
     QuadroRemocaoEventoDto,
-    'lugarIds' | 'fioIds' | 'zonaIds' | 'categoriaIds' | 'notaIds'
+    'lugarIds' | 'fioIds' | 'zonaIds' | 'categoriaIds' | 'notaIds' | 'paginaIds'
   >,
 ): QuadroDto {
   const lugarIds = new Set(ids.lugarIds);
@@ -109,6 +137,7 @@ export function aplicarRemocao(
     zonas: semIds(quadro.zonas, new Set(ids.zonaIds)),
     categorias: semIds(quadro.categorias, categoriaIds),
     notasSoltas: semIds(quadro.notasSoltas, notaIds),
+    paginasSoltas: semIds(quadro.paginasSoltas, new Set(ids.paginaIds)),
   };
 }
 
@@ -148,6 +177,7 @@ export function semPrivados(quadro: QuadroDto): QuadroDto {
       (fio) => !privados.has(fio.lugarOrigemId) && !privados.has(fio.lugarDestinoId),
     ),
     notasSoltas: quadro.notasSoltas.filter((nota) => !nota.privado),
+    paginasSoltas: quadro.paginasSoltas.filter((pagina) => !pagina.privado),
     itensNoQuadroMestre: [],
   };
 }

@@ -4,19 +4,19 @@
             app-segmentado-item
             type="button"
             [ativo]="modoCaderno() === 'MEU'"
-            aria-label="Selecionar meu caderno"
+            aria-label="Minhas páginas"
             (click)="selecionarModo('MEU')"
         >
-            Meu caderno
+            Minhas
         </button>
         <button
             app-segmentado-item
             type="button"
             [ativo]="modoCaderno() === 'ESQUADRAO'"
-            aria-label="Selecionar caderno do esquadrão"
+            aria-label="Do esquadrão"
             (click)="selecionarModo('ESQUADRAO')"
         >
-            Esquadrão
+            Do esquadrão
         </button>
         @if (ehMestre()) {
             <button
@@ -315,27 +315,24 @@
                     @if (somenteLeitura()) {
                         <span class="caderno__somente-leitura">Somente leitura</span>
                     }
-                    @if (
-                        modoCaderno() === "ESQUADRAO" &&
-                        colaboracaoEsquadrao.participantes().length > 0
-                    ) {
-                        <div
-                            class="caderno__presenca"
-                            aria-label="Colaboradores editando esta página agora"
+                    @if (modoCaderno() === "ESQUADRAO") {
+                        <app-caderno-participantes
+                            [participantes]="colaboracaoEsquadrao.participantes()"
+                        />
+                    }
+                    @if (store.paginaAtiva(); as aberta) {
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            tamanho="pequeno"
+                            posicaoIcone="esquerda"
+                            class="caderno__ver-quadro"
+                            data-acao="ver-no-quadro"
+                            (click)="verNoQuadro(aberta.id)"
                         >
-                            @for (
-                                participante of colaboracaoEsquadrao.participantes();
-                                track participante.clienteId
-                            ) {
-                                <span
-                                    class="caderno__presenca-item"
-                                    [style.--cor-participante]="participante.cor"
-                                    [appTooltip]="participante.nome"
-                                >
-                                    {{ iniciaisDoParticipante(participante.nome) }}
-                                </span>
-                            }
-                        </div>
+                            <app-icone nome="quadro" /> Ver no quadro
+                        </button>
                     }
                 </div>
 

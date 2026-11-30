@@ -10,6 +10,8 @@ import type {
   PaginaCadernoEsquadraoAlterarDto,
   PaginaCadernoEsquadraoCriarDto,
   PaginaCadernoEsquadraoEstadoDto,
+  PaginaCadernoPrivacidadeAlteradaDto,
+  PaginaCadernoPrivacidadeAlterarDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
 import type { PaginatedResult, StandardResponse } from '@contratados-rpg/shared/interfaces';
@@ -113,6 +115,19 @@ export class PaginaCadernoService {
     return this.httpClient
       .put<StandardResponse<PaginaCadernoDto>>(`${this.base}/pagina-caderno/${id}`, dto)
       .pipe(map((resposta) => resposta.dados as PaginaCadernoDto));
+  }
+
+  /** "Só eu vejo": privada ⇄ esquadrão. */
+  alterarPrivacidade(
+    id: number,
+    dto: Omit<PaginaCadernoPrivacidadeAlterarDto, 'id'>,
+  ): Observable<PaginaCadernoPrivacidadeAlteradaDto> {
+    return this.httpClient
+      .put<StandardResponse<PaginaCadernoPrivacidadeAlteradaDto>>(
+        `${this.base}/pagina-caderno/${id}/privacidade`,
+        dto,
+      )
+      .pipe(map((resposta) => resposta.dados as PaginaCadernoPrivacidadeAlteradaDto));
   }
 
   excluirPagina(id: number): Observable<void> {

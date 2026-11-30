@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TipoCampanhaMembroPapelEnum, TipoQuadroItemEnum } from '@contratados-rpg/shared/enums';
 
-import { fio, lugarNota, quadro } from '../../quadro-teste.fixtures';
+import { fio, lugarNota, lugarPagina, quadro } from '../../quadro-teste.fixtures';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
 import { type NotaEditada, QuadroInspetor } from './quadro-inspetor.component';
 
@@ -17,6 +17,8 @@ import { type NotaEditada, QuadroInspetor } from './quadro-inspetor.component';
       [editavel]="editavel()"
       (alterarNota)="notas.push($event)"
       (alterarFio)="fios.push($event)"
+      (abrirPagina)="abertas.push($event)"
+      (privacidadePagina)="privacidades.push($event.privado)"
     />
   }`,
 })
@@ -28,6 +30,8 @@ class Hospedeiro {
   readonly editavel = signal(true);
   readonly notas: NotaEditada[] = [];
   readonly fios: unknown[] = [];
+  readonly abertas: number[] = [];
+  readonly privacidades: boolean[] = [];
 }
 
 describe('QuadroInspetor', () => {
@@ -141,5 +145,24 @@ describe('QuadroInspetor', () => {
     fixture.detectChanges();
     expect(botao('Já está no seu quadro')?.disabled).toBe(true);
     expect(botao('Tirar do quadro')).toBeUndefined();
+  });
+
+  it('página do esquadrão: o jogador abre para escrever e pode pedir "Só eu vejo"', () => {
+    hospedeiro.quadro.set(quadro({ lugares: [lugarPagina(1, 500)], fios: [] }));
+    fixture.detectChanges();
+    botao('Abrir e escrever')!.click();
+    botao('Só eu vejo')!.click();
+    expect(hospedeiro.abertas).toEqual([500]);
+    expect(hospedeiro.privacidades).toEqual([true]);
+  });
+
+  it('página do esquadrão: o mestre só abre para ler, sem "Só eu vejo"', () => {
+    hospedeiro.quadro.set(quadro({ lugares: [lugarPagina(1, 500)], fios: [] }));
+    hospedeiro.leitor.set({ usuarioId: 1, papel: TipoCampanhaMembroPapelEnum.MESTRE });
+    hospedeiro.editavel.set(false);
+    fixture.detectChanges();
+    expect(botao('Abrir página')).toBeDefined();
+    expect(botao('Abrir e escrever')).toBeUndefined();
+    expect(botao('Só eu vejo')).toBeUndefined();
   });
 });

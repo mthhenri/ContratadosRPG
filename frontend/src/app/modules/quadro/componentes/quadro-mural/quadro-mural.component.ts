@@ -406,6 +406,9 @@ export class QuadroMural implements OnDestroy {
       }
       if (this.tocouDuasVezes(`lugar:${lugarId}`)) {
         this.gesto = { tipo: 'nenhum' };
+        // O que se abre pode cobrir o mural antes de o dedo subir: sem o `pointerup` aqui, o
+        // ponteiro ficaria preso e o toque seguinte viraria pinça.
+        this.ponteiros.delete(evento.pointerId);
         this.abrir.emit({ tipo: 'lugar', id: lugarId });
         return;
       }
