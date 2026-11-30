@@ -45,6 +45,8 @@ function criarLinhaDocumento(overrides: Partial<CenaDocumentoLinhaDto> = {}): Ce
     documentoId: 40,
     ordem: 1,
     emFoco: false,
+    noPalco: false,
+    imagemUrl: null,
     titulo: 'Relatório do informante',
     tipo: TipoDocumentoEnum.TEXTO,
     revelado: false,
@@ -77,6 +79,8 @@ describe('CenaDocumentoService', () => {
     recuperarMaiorOrdem: Mock<CenaDocumentoRepository['recuperarMaiorOrdem']>;
     alterarOrdem: Mock<CenaDocumentoRepository['alterarOrdem']>;
     definirFoco: Mock<CenaDocumentoRepository['definirFoco']>;
+    definirPalco: Mock<CenaDocumentoRepository['definirPalco']>;
+    recuperarPalcoMarcado: Mock<CenaDocumentoRepository['recuperarPalcoMarcado']>;
     remover: Mock<CenaDocumentoRepository['remover']>;
   };
   let cenaRepositorio: { recuperarPorId: Mock<CenaRepository['recuperarPorId']> };
@@ -106,6 +110,10 @@ describe('CenaDocumentoService', () => {
       recuperarMaiorOrdem: vi.fn<CenaDocumentoRepository['recuperarMaiorOrdem']>().mockResolvedValue(0),
       alterarOrdem: vi.fn<CenaDocumentoRepository['alterarOrdem']>().mockResolvedValue(undefined),
       definirFoco: vi.fn<CenaDocumentoRepository['definirFoco']>().mockResolvedValue(undefined),
+      definirPalco: vi.fn<CenaDocumentoRepository['definirPalco']>().mockResolvedValue(undefined),
+      recuperarPalcoMarcado: vi
+        .fn<CenaDocumentoRepository['recuperarPalcoMarcado']>()
+        .mockResolvedValue(null),
       remover: vi.fn<CenaDocumentoRepository['remover']>().mockResolvedValue(undefined),
     };
     cenaRepositorio = {
@@ -193,6 +201,50 @@ describe('CenaDocumentoService', () => {
     });
   });
 
+  describe('recortes por papel', () => {
+    const linhas = [
+      criarLinhaDocumento({ id: 1, documentoId: 1, revelado: true, emFoco: true, noPalco: true }),
+      criarLinhaDocumento({ id: 2, documentoId: 2, revelado: false, emFoco: true, noPalco: false }),
+    ];
+
+    it('jogador nunca recebe emFoco true; noPalco só de revelado', async () => {
+      campanhaRepositorio.recuperarMembro.mockResolvedValue(membroComPapel(TipoCampanhaMembroPapelEnum.JOGADOR));
+      cenaDocumentoRepositorio.listarPorCena.mockResolvedValue([linhas[0]]);
+      const resultado = await service.listar({ cenaId: 900 }, jogador);
+      expect(resultado).toHaveLength(1);
+      expect(resultado[0].emFoco).toBe(false);
+      expect(resultado[0].noPalco).toBe(true);
+    });
+
+    it('espectador: oculto não aparece e noPalco de oculto nunca vaza', async () => {
+      cenaDocumentoRepositorio.listarPorCena.mockResolvedValue([
+        linhas[0], criarLinhaDocumento({ documentoId: 3, revelado: false, noPalco: true }),
+      ]);
+      const resultado = await service.listarDocumentosParaEspectador({ campanhaId: 5, cenaId: 900 });
+      expect(resultado.map((item) => item.documentoId)).toEqual([1]);
+      expect(resultado.every((item) => !item.emFoco)).toBe(true);
+    });
+
+    it('imagemUrl: mestre vê a de oculto; espectador só a de revelado', async () => {
+      const imagens = [
+        criarLinhaDocumento({ documentoId: 1, revelado: true, imagemUrl: '/a.png' }),
+        criarLinhaDocumento({ documentoId: 2, revelado: false, imagemUrl: '/b.png' }),
+      ];
+      cenaDocumentoRepositorio.listarPorCena.mockResolvedValue(imagens);
+      const mestreVe = await service.listar({ cenaId: 900 }, mestre);
+      expect(mestreVe.map((item) => item.imagemUrl)).toEqual(['/a.png', '/b.png']);
+      const espectadorVe = await service.listarDocumentosParaEspectador({ campanhaId: 5, cenaId: 900 });
+      expect(espectadorVe.map((item) => item.imagemUrl)).toEqual(['/a.png']);
+    });
+
+    it('mestre vê emFoco e noPalco', async () => {
+      cenaDocumentoRepositorio.listarPorCena.mockResolvedValue(linhas);
+      const resultado = await service.listar({ cenaId: 900 }, mestre);
+      expect(resultado[0]).toMatchObject({ emFoco: true, noPalco: true });
+      expect(resultado[1].emFoco).toBe(true);
+    });
+  });
+
   describe('anexar', () => {
     it('anexa um documento novo no fim da fila e emite o evento da cena', async () => {
       cenaDocumentoRepositorio.recuperarPorCenaEDocumento.mockResolvedValueOnce(null);
@@ -277,6 +329,7 @@ describe('CenaDocumentoService', () => {
       await service.focar({ cenaId: 900, documentoId: 40 }, mestre);
       expect(cenaDocumentoRepositorio.definirFoco).toHaveBeenCalledWith({ cenaId: 900, id: 700 });
       expect(transacaoService.executar).toHaveBeenCalledOnce();
+      expect(cenaDocumentoRepositorio.definirPalco).not.toHaveBeenCalled();
       expect(campanhaGateway.emitirCenaDocumentoAlterado).not.toHaveBeenCalled();
     });
   });
@@ -287,6 +340,7 @@ describe('CenaDocumentoService', () => {
       expect(transacaoService.executar).toHaveBeenCalledOnce();
       expect(documentoService.revelarDocumento).toHaveBeenCalledWith({ id: 40 }, mestre);
       expect(cenaDocumentoRepositorio.definirFoco).toHaveBeenCalledWith({ cenaId: 900, id: 700 });
+      expect(cenaDocumentoRepositorio.definirPalco).toHaveBeenCalledWith({ cenaId: 900, id: 700 });
       expect(campanhaGateway.emitirCenaDocumentoAlterado).toHaveBeenCalledWith({
         campanhaId: 5,
         cenaId: 900,
@@ -295,9 +349,18 @@ describe('CenaDocumentoService', () => {
   });
 
   describe("limparFoco", () => {
-    it("persiste foco vazio, devolve o estado e não revela nem emite", async () => {
+    it("havia documento no palco: limpa foco e palco e emite", async () => {
+      cenaDocumentoRepositorio.recuperarPalcoMarcado.mockResolvedValue({ id: 700 });
+      await service.limparFoco({ cenaId: 900 }, mestre);
+      expect(cenaDocumentoRepositorio.definirFoco).toHaveBeenCalledWith({ cenaId: 900, id: null });
+      expect(cenaDocumentoRepositorio.definirPalco).toHaveBeenCalledWith({ cenaId: 900, id: null });
+      expect(campanhaGateway.emitirCenaDocumentoAlterado).toHaveBeenCalledWith({ campanhaId: 5, cenaId: 900 });
+    });
+
+    it("persiste foco vazio, devolve o estado e não revela nem emite (sem palco)", async () => {
       const resultado = await service.limparFoco({ cenaId: 900 }, mestre);
       expect(cenaDocumentoRepositorio.definirFoco).toHaveBeenCalledWith({ cenaId: 900, id: null });
+      expect(cenaDocumentoRepositorio.definirPalco).toHaveBeenCalledWith({ cenaId: 900, id: null });
       expect(transacaoService.executar).toHaveBeenCalledOnce();
       expect(resultado[0].emFoco).toBe(false);
       expect(documentoService.revelarDocumento).not.toHaveBeenCalled();

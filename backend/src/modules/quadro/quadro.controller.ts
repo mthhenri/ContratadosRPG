@@ -58,6 +58,18 @@ export class QuadroController {
     return this.quadroService.recuperarQuadroJogadores({ campanhaId }, usuarioAtivo);
   }
 
+  @Get('campanha/:campanhaId/quadro-jogadores/previa/:usuarioAlvoId')
+  recuperarJogadoresPrevia(
+    @Param('campanhaId', ParseIntPipe) campanhaId: number,
+    @Param('usuarioAlvoId', ParseIntPipe) usuarioAlvoId: number,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<QuadroDto> {
+    return this.quadroService.recuperarQuadroJogadoresPrevia(
+      { campanhaId, usuarioAlvoId },
+      usuarioAtivo,
+    );
+  }
+
   @Post('campanha/:campanhaId/quadro-pagina')
   criarPagina(
     @Param('campanhaId', ParseIntPipe) campanhaId: number,

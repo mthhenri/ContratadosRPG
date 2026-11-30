@@ -55,6 +55,8 @@ function criarContexto() {
     revelado: true,
     ordem: 1,
     emFoco: true,
+    noPalco: true,
+    imagemUrl: null,
   };
   const vinculoRepositorio = {
     listarPorCena: vi.fn().mockResolvedValue([vinculo]),

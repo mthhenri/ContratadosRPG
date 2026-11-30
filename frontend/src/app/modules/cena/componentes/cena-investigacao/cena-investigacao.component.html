@@ -1,0 +1,118 @@
+<!-- Os quatro encaixes são projetados uma vez e desenhados no lugar que o modo pede. -->
+<ng-template #esquerda><ng-content select="[cenaEsquerda]" /></ng-template>
+<ng-template #centro><ng-content select="[cenaCentro]" /></ng-template>
+<ng-template #palco><ng-content select="[cenaPalco]" /></ng-template>
+<ng-template #direita><ng-content select="[cenaDireita]" /></ng-template>
+
+<div class="cena-investigacao" [attr.data-modo]="modo()">
+    @if (modo() === 'medio') {
+        <div class="cena-investigacao__atalhos">
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                [attr.aria-expanded]="gavetaEsquerda()"
+                (click)="gavetaEsquerda.set(true)"
+            >
+                {{ rotuloEsquerda() }}
+            </button>
+            <span class="cena-investigacao__espaco"></span>
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                [attr.aria-expanded]="gavetaDireita()"
+                (click)="gavetaDireita.set(true)"
+            >
+                {{ rotuloDireita() }}
+            </button>
+        </div>
+    }
+    @if (modo() === 'celular') {
+        <app-abas class="cena-investigacao__abas" rotulo="Partes da cena" (navegou)="escolherPainel($event)">
+            <button app-aba type="button" valor="palco" [ativa]="painel() === 'palco'" (click)="escolherPainel('palco')">Palco</button>
+            <button app-aba type="button" valor="quadro" [ativa]="painel() === 'quadro'" (click)="escolherPainel('quadro')">Quadro</button>
+            <button app-aba type="button" valor="documentos" [ativa]="painel() === 'documentos'" (click)="escolherPainel('documentos')">Documentos</button>
+            <button app-aba type="button" valor="mesa" [ativa]="painel() === 'mesa'" (click)="escolherPainel('mesa')">Mesa</button>
+        </app-abas>
+    }
+
+    <div class="cena-investigacao__corpo">
+        @if (modo() === 'largo') {
+            <div class="cena-investigacao__lateral cena-investigacao__lateral--esquerda">
+                <ng-container [ngTemplateOutlet]="esquerda" />
+            </div>
+        }
+        @if (modo() === 'celular') {
+            <div class="cena-investigacao__lateral" [hidden]="painel() !== 'documentos'">
+                <ng-container [ngTemplateOutlet]="esquerda" />
+            </div>
+        }
+
+        <div class="cena-investigacao__centro" [hidden]="modo() === 'celular' && painel() !== 'quadro' && painel() !== 'palco'">
+            <div
+                class="cena-investigacao__quadro"
+                [class.cena-investigacao__quadro--escondido]="modo() === 'celular' && painel() === 'palco'"
+            >
+                <ng-container [ngTemplateOutlet]="centro" />
+            </div>
+            <div
+                class="cena-investigacao__palco"
+                [class.cena-investigacao__palco--painel]="modo() === 'celular' && painel() === 'palco'"
+                [class.cena-investigacao__palco--aviso]="modo() === 'celular' && painel() !== 'palco'"
+                [class.cena-investigacao__palco--dispensado]="
+                    modo() === 'celular' && painel() !== 'palco' && (palcoDispensado() || palcoDocumentoId() === null)
+                "
+            >
+                @if (modo() === 'celular' && painel() !== 'palco') {
+                    <div class="cena-investigacao__barra-aviso">
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            (click)="escolherPainel('palco')"
+                        >
+                            Ver
+                        </button>
+                        <button
+                            app-botao-icone
+                            tamanho="padrao"
+                            type="button"
+                            aria-label="Fechar aviso"
+                            (click)="palcoDispensado.set(true)"
+                        >
+                            <app-icone nome="fechar-painel" />
+                        </button>
+                    </div>
+                }
+                <ng-container [ngTemplateOutlet]="palco" />
+            </div>
+        </div>
+
+        @if (modo() === 'largo') {
+            <div class="cena-investigacao__lateral cena-investigacao__lateral--direita">
+                <ng-container [ngTemplateOutlet]="direita" />
+            </div>
+        }
+        @if (modo() === 'celular') {
+            <div class="cena-investigacao__lateral" [hidden]="painel() !== 'mesa'">
+                <ng-container [ngTemplateOutlet]="direita" />
+            </div>
+        }
+
+        @if (modo() === 'medio') {
+            <app-gaveta [(aberta)]="gavetaEsquerda" lado="inicio" [rotulo]="rotuloEsquerda()">
+                <ng-container [ngTemplateOutlet]="esquerda" />
+            </app-gaveta>
+            <app-gaveta [(aberta)]="gavetaDireita" lado="fim" [rotulo]="rotuloDireita()">
+                <ng-container [ngTemplateOutlet]="direita" />
+            </app-gaveta>
+        }
+    </div>
+</div>

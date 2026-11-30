@@ -3,6 +3,7 @@ import type { Knex } from 'knex';
 import type {
   CenaDocumentoInternoCriarDto,
   CenaDocumentoFocoInternoDefinirDto,
+  CenaDocumentoPalcoInternoDefinirDto,
   CenaDocumentoLinhaDto,
   CenaDocumentoOrdemInternoAlterarDto,
 } from '@contratados-rpg/shared/dtos/cena';
@@ -25,7 +26,8 @@ export class CenaDocumentoRepository extends BaseRepository {
     return `cena_documento.id, cena_documento.cena_id AS "cenaId",
             cena_documento.documento_id AS "documentoId", cena_documento.ordem,
             cena_documento.em_foco AS "emFoco",
-            documento.titulo, tipo_documento.codigo AS tipo, documento.revelado`;
+            (cena_documento.no_palco AND documento.revelado) AS "noPalco",
+            documento.titulo, documento.imagem_url AS "imagemUrl", tipo_documento.codigo AS tipo, documento.revelado`;
   }
 
   private juncoes(): string {
@@ -41,8 +43,8 @@ export class CenaDocumentoRepository extends BaseRepository {
   async anexar(dto: CenaDocumentoInternoCriarDto): Promise<CenaDocumentoLinhaDto> {
     const [inserido] = await this.executarConsulta<{ id: number }>(
       `INSERT INTO cena_documento
-         (cena_id, documento_id, ordem, em_foco, created_date, updated_date, is_deleted)
-       SELECT :cenaId, :documentoId, :ordem, false, NOW(), NOW(), false
+         (cena_id, documento_id, ordem, em_foco, no_palco, created_date, updated_date, is_deleted)
+       SELECT :cenaId, :documentoId, :ordem, false, false, NOW(), NOW(), false
        RETURNING id`,
       { cenaId: dto.cenaId, documentoId: dto.documentoId, ordem: dto.ordem },
     );
@@ -134,6 +136,35 @@ export class CenaDocumentoRepository extends BaseRepository {
     await this.executarComando(
       `UPDATE cena_documento
        SET em_foco = COALESCE(cena_documento.id = :id, false)
+       WHERE cena_id = :cenaId AND is_deleted = false`,
+      { cenaId: dto.cenaId, id: dto.id },
+    );
+  }
+
+  /** Documento atualmente no palco (marca crua, sem considerar revelação) — ou `null`. */
+  async recuperarPalcoMarcado(dto: { cenaId: number }): Promise<{ id: number } | null> {
+    const [linha] = await this.executarConsulta<{ id: number }>(
+      `SELECT id FROM cena_documento
+       WHERE cena_id = :cenaId AND is_deleted = false AND no_palco = true`,
+      { cenaId: dto.cenaId },
+    );
+    return linha ?? null;
+  }
+
+  /** Mesmo padrão de `definirFoco`, para `no_palco`; dentro da transação da service. */
+  async definirPalco(dto: CenaDocumentoPalcoInternoDefinirDto): Promise<void> {
+    await this.executarConsulta<{ id: number }>(
+      `SELECT id FROM cena WHERE id = :cenaId AND is_deleted = false FOR UPDATE`,
+      { cenaId: dto.cenaId },
+    );
+    await this.executarComando(
+      `UPDATE cena_documento SET no_palco = false
+       WHERE cena_id = :cenaId AND is_deleted = false AND no_palco = true`,
+      { cenaId: dto.cenaId },
+    );
+    await this.executarComando(
+      `UPDATE cena_documento
+       SET no_palco = COALESCE(cena_documento.id = :id, false)
        WHERE cena_id = :cenaId AND is_deleted = false`,
       { cenaId: dto.cenaId, id: dto.id },
     );

@@ -198,6 +198,19 @@ export class CenaRepository extends BaseRepository {
     return this.recuperarPorId({ id: dto.id }) as Promise<CenaLinhaDto>;
   }
 
+  /**
+   * Zera `no_palco` e `em_foco` das linhas `cena_documento` da cena. Chamado ao sair do tipo
+   * Investigação: sem isso, voltar ao tipo reapresentaria sozinho o documento que estava no palco.
+   * Fica aqui (e não em `CenaDocumentoRepository`) porque a `CenaService` já depende só deste repositório.
+   */
+  async limparMarcasDocumentos(dto: { cenaId: number }): Promise<void> {
+    await this.executarComando(
+      `UPDATE cena_documento SET no_palco = false, em_foco = false
+       WHERE cena_id = :cenaId AND is_deleted = false AND (no_palco = true OR em_foco = true)`,
+      { cenaId: dto.cenaId },
+    );
+  }
+
   /** Grava a posição de uma cena na fila de planejadas. */
   async alterarOrdem(dto: CenaOrdemInternoAlterarDto): Promise<void> {
     await this.executarComando(

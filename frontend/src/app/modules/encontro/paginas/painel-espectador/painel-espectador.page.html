@@ -2,7 +2,7 @@
      Rolagens, palco), sem coluna de ações (espectador não gerencia combate nem tem Calculadora/
      Caderno aqui) e sem nenhum controle de condução. Corrige o P-073: nunca chama os endpoints
      que o backend recusa para ESPECTADOR. -->
-<div class="iniciativa-espectador">
+<div class="iniciativa-espectador" [class.iniciativa-espectador--investigacao]="ehInvestigacao() && !temIniciativa()">
     <div class="iniciativa-espectador__conteudo">
         <header class="iniciativa-espectador__cabecalho">
             <a
@@ -29,6 +29,17 @@
             <span class="iniciativa-espectador__regua"></span>
             @if (cena() && !temIniciativa()) {
             <app-chip variante="sutil">{{ rotuloStatusCena(cena()!.status) }}</app-chip>
+            } @if (ehInvestigacao() && !temIniciativa()) {
+            <!-- quadro-07: o quadro em tela própria, com a altura toda (no celular a aba da cena divide a tela). -->
+            <a
+                app-botao-icone
+                tamanho="padrao"
+                [routerLink]="['/campanhas', campanhaId, 'espectador', 'quadro']"
+                aria-label="Abrir o quadro em tela própria"
+                [appTooltip]="'Abrir o quadro em tela própria'"
+            >
+                <app-icone nome="quadro" />
+            </a>
             }
         </header>
 
@@ -73,15 +84,43 @@
         >
             Tentar novamente
         </button>
+        } @else if (ehInvestigacao() && cena(); as cenaAtual) {
+        <!-- Investigação (quadro-07): o palco e o quadro dos jogadores, só leitura. -->
+        <app-cena-investigacao-leitura
+            class="iniciativa-espectador__investigacao"
+            [campanhaId]="campanhaId"
+            [cenaId]="cenaAtual.id"
+            [membros]="painel()?.membros ?? []"
+        >
+            <div cenaDireita class="iniciativa-espectador__mesa">
+                <div class="iniciativa-espectador__agentes-mesa">
+                    @for (agente of agentes(); track agente.id) {
+                    <app-espectador-ficha-card
+                        [ficha]="agente"
+                        [compacto]="true"
+                        [mostrarUltimaRolagem]="false"
+                    />
+                    } @empty {
+                    <app-estado-vazio tamanho="compacto" titulo="Nenhum agente disponível." />
+                    }
+                </div>
+                @if (!janelaHistorico.estaAbertaCampanha(campanhaId)) {
+                <div class="iniciativa-espectador__historico-mesa">
+                    <app-historico-rolagens-sidebar
+                        [fixo]="true"
+                        titulo="Rolagens"
+                        [itens]="rolagens()"
+                        [carregando]="carregandoRolagens()"
+                        [campanhaIdJanela]="campanhaId"
+                        origemJanela="espectador"
+                    />
+                </div>
+                }
+            </div>
+        </app-cena-investigacao-leitura>
         } @else if (!temIniciativa() && cena(); as cenaAtual) {
         <div class="iniciativa-espectador__linha iniciativa-espectador__linha--sem-iniciativa">
-            @if (ehInvestigacao()) { @for (cenaDocumento of [cenaAtual]; track cenaDocumento.id) {
-            <app-documentos-cena-espectador
-                class="iniciativa-espectador__documentos"
-                [campanhaId]="campanhaId"
-                [cenaId]="cenaDocumento.id"
-            />
-            } } @if (!janelaHistorico.estaAbertaCampanha(campanhaId)) {
+            @if (!janelaHistorico.estaAbertaCampanha(campanhaId)) {
             <div class="iniciativa-espectador__rolagens">
                 <app-historico-rolagens-sidebar
                     [fixo]="true"

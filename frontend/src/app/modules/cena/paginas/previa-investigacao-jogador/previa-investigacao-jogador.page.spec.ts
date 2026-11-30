@@ -77,9 +77,11 @@ describe('PreviaInvestigacaoJogador', () => {
     return { fixture, estado, projecao, eventos };
   };
 
-  it('usa apenas projeções seguras para a cena e a própria ficha do alvo', () => {
-    const { projecao } = montar();
+  it('usa a projeção segura da cena e não embute a ficha do alvo: só a abre sob demanda', () => {
+    const { projecao, estado } = montar();
     expect(projecao.recuperarCenaAtivaPainelEspectador).toHaveBeenCalledWith(9);
+    expect(projecao.recuperarFichaPreviaJogador).not.toHaveBeenCalled();
+    estado.abrirFicha(20);
     expect(projecao.recuperarFichaPreviaJogador).toHaveBeenCalledWith(9, 7, 20);
   });
 

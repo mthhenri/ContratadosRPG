@@ -16,6 +16,7 @@ import type {
   QuadroFioCriarDto,
   QuadroFioExcluirDto,
   QuadroFioInternoRecuperadoDto,
+  QuadroJogadoresPreviaRecuperarDto,
   QuadroLugarCategoriaAlteradaDto,
   QuadroLugarCategoriaAlterarDto,
   QuadroLugarCriadoDto,
@@ -150,6 +151,36 @@ export class QuadroService {
   ): Promise<QuadroDto> {
     const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
     return this.montarQuadro(contexto, TipoQuadroEnum.JOGADOR);
+  }
+
+  /**
+   * Prévia do mestre: o quadro dos jogadores exatamente como o jogador-alvo o vê, com os itens "Só
+   * eu vejo" dele. Só o mestre pede (403 senão); o alvo precisa ser jogador ativo da campanha (404
+   * senão). Sempre só leitura, e sem a informação do quadro do mestre.
+   */
+  async recuperarQuadroJogadoresPrevia(
+    dto: QuadroJogadoresPreviaRecuperarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroDto> {
+    const contextoMestre = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
+    if (contextoMestre.papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
+      throw new UnauthorizedAccessException();
+    }
+    const alvo = await this.campanhaRepositorio.recuperarMembro({
+      campanhaId: dto.campanhaId,
+      usuarioId: dto.usuarioAlvoId,
+    });
+    if (!alvo || alvo.papel !== TipoCampanhaMembroPapelEnum.JOGADOR) {
+      throw new ResourceNotFoundException('Jogador');
+    }
+    const contextoAlvo: ContextoQuadro = {
+      campanhaId: dto.campanhaId,
+      usuarioId: dto.usuarioAlvoId,
+      papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+      quadroProprio: TipoQuadroEnum.JOGADOR,
+      escreve: false,
+    };
+    return this.montarQuadro(contextoAlvo, TipoQuadroEnum.JOGADOR);
   }
 
   // ── Notas ──────────────────────────────────────────────────────────────────

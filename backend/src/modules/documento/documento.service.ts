@@ -296,6 +296,8 @@ export class DocumentoService {
       id: dto.id,
       revelado: false,
     });
+    // Antes do evento: o GET que ele dispara já lê o palco zerado.
+    await this.documentoRepositorio.limparPalcoDocumento({ id: documentoOcultado.id });
     this.emitir(
       documentoOcultado.campanhaId,
       documentoOcultado.id,

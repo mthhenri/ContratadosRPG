@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   EMPTY,
+  auditTime,
   Observable,
   Subject,
   catchError,
@@ -78,6 +79,11 @@ export interface QuadroStoreInicio {
   readonly leitor: LeitorDoQuadro;
   /** A rota do espectador: só o quadro dos jogadores, sem nenhum privado, mesmo em prévia. */
   readonly rotaEspectador: boolean;
+  /**
+   * Prévia do mestre (`quadro-07`): o quadro dos jogadores como esse jogador o vê, com os privados
+   * dele. Só leitura e sem aplicar eventos — qualquer mudança refaz o `GET`, que é quem recorta.
+   */
+  readonly previaUsuarioAlvoId?: number;
 }
 
 const SEM_REMOCAO = {
@@ -156,7 +162,9 @@ export class QuadroStore {
     this.inicio = inicio;
     this.leitor.set(inicio.leitor);
     this.ativo.set(
-      inicio.rotaEspectador ? TipoQuadroEnum.JOGADOR : quadroProprio(inicio.leitor),
+      inicio.rotaEspectador || inicio.previaUsuarioAlvoId !== undefined
+        ? TipoQuadroEnum.JOGADOR
+        : quadroProprio(inicio.leitor),
     );
     this.lidasAte.set(
       lerLidasAte({
@@ -536,7 +544,11 @@ export class QuadroStore {
     if (!inicio) return EMPTY;
     const { campanhaId } = inicio;
     let leitura: Observable<Quadros>;
-    if (inicio.rotaEspectador) {
+    if (inicio.previaUsuarioAlvoId !== undefined) {
+      leitura = this.quadroService
+        .recuperarQuadroJogadoresPrevia(campanhaId, inicio.previaUsuarioAlvoId)
+        .pipe(map((quadro) => ({ [TipoQuadroEnum.JOGADOR]: quadro })));
+    } else if (inicio.rotaEspectador) {
       leitura = this.quadroService
         .recuperarQuadroJogadores(campanhaId)
         .pipe(map((quadro) => ({ [TipoQuadroEnum.JOGADOR]: quadro })));
@@ -581,6 +593,24 @@ export class QuadroStore {
           if (this.emVoo) this.recarregar();
         }),
       );
+
+    if (this.inicio?.previaUsuarioAlvoId !== undefined) {
+      // Prévia: o recorte do jogador-alvo é do servidor; evento de qualquer quadro só refaz o `GET`.
+      merge(
+        daCampanha(this.tempoReal.quadroLugarAlterado$),
+        daCampanha(this.tempoReal.quadroItemAlterado$),
+        daCampanha(this.tempoReal.quadroFioAlterado$),
+        daCampanha(this.tempoReal.quadroZonaAlterada$),
+        daCampanha(this.tempoReal.quadroCategoriaAlterada$),
+        daCampanha(this.tempoReal.quadroRemovido$),
+        this.tempoReal.reconexao$,
+        daCampanha(this.tempoReal.documentoAlterado$),
+        daCampanha(this.tempoReal.campanhaAcessoAlterado$),
+      )
+        .pipe(auditTime(300), takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.recarregar());
+      return;
+    }
 
     merge(
       aplicar(

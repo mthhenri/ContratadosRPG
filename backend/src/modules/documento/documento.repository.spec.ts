@@ -4,6 +4,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { DocumentoRepository } from './documento.repository';
 
 describe('DocumentoRepository', () => {
+  it('limparPalcoDocumento zera no_palco de todas as linhas do documento, sem apagar nada', async () => {
+    const raw = vi.fn().mockResolvedValue({ rows: [], rowCount: 2 });
+    const repositorio = new DocumentoRepository({ raw } as unknown as Knex);
+
+    await repositorio.limparPalcoDocumento({ id: 70 });
+
+    const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
+    expect(sql).toContain('UPDATE cena_documento SET no_palco = false');
+    expect(sql).toContain('documento_id = :id');
+    expect(sql).toContain('is_deleted = false');
+    expect(sql).not.toContain('DELETE');
+    expect(parametros).toEqual({ id: 70 });
+  });
+
   it('cria com INSERT ... SELECT, oculto e no fim da biblioteca, sem informar a busca', async () => {
     const raw = vi
       .fn()

@@ -1,6 +1,10 @@
 <!-- Cena sem iniciativa — visão do jogador (m7-24): a casca da `ui-39` sem a trilha — coluna de ações
      (Ferramentas) | Rolagens | palco com a própria ficha. -->
-<div class="cena-jogador" [class.cena-jogador--com-ficha]="comFicha()">
+<div
+    class="cena-jogador"
+    [class.cena-jogador--com-ficha]="comFicha() && !dados.ehInvestigacao()"
+    [class.cena-jogador--investigacao]="dados.ehInvestigacao()"
+>
     <app-coluna-acoes id="cena-jogador" rotulo="Ações da cena">
         <app-coluna-acoes-regiao tipo="ir-para">
             <app-campanha-ir-para
@@ -94,65 +98,74 @@
             <span class="cena-jogador__regua"></span>
         </header>
 
-        @if (dados.ehInvestigacao() && dados.documentosCena().length) {
-        <section class="cena-jogador__documentos" aria-label="Documentos apresentados">
-            <header class="cena-jogador__secao">
-                <h2 class="cena-jogador__secao-titulo">Documentos apresentados</h2>
-                <span class="cena-jogador__secao-regua"></span>
-            </header>
-            <ul class="cena-jogador__lista-documentos">
-                @for (documento of dados.documentosCena(); track documento.documentoId) {
-                <li>
-                    <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
-                    <button
-                        app-documento-cartao
-                        [titulo]="documento.titulo"
-                        [tipo]="documento.tipo"
-                        (click)="abrirDocumento(documento)"
-                    ></button>
-                </li>
+        @if (dados.ehInvestigacao()) {
+        <!-- Investigação (quadro-07): o quadro é o palco. Revelado | quadro dos jogadores + palco | mesa. -->
+        <app-cena-investigacao
+            class="cena-jogador__investigacao"
+            rotuloEsquerda="Revelado pelo mestre"
+            rotuloDireita="Agentes e rolagens"
+            [palcoDocumentoId]="dados.documentoNoPalco()?.documentoId ?? null"
+        >
+            <app-cena-documentos-coluna
+                cenaEsquerda
+                [documentos]="dados.documentosCena()"
+                [carregando]="dados.carregandoDocumentos()"
+                [ehMestre]="false"
+                (prender)="prenderNoQuadro($event)"
+            />
+            <app-quadro-tela
+                cenaCentro
+                class="cena-jogador__quadro"
+                [prenderDocumentoId]="prenderDocumentoId()"
+                (documentoPreso)="prenderDocumentoId.set(null)"
+                [membros]="dados.membrosDaCampanha()"
+            />
+            <app-cena-palco
+                cenaPalco
+                [ocupado]="!!dados.documentoNoPalco()"
+                [documento]="documentoPalco()"
+                [carregando]="leitura.carregando()"
+                [erro]="leitura.erro()"
+                (tentarNovamente)="leitura.tentarNovamente()"
+            />
+            <div cenaDireita class="cena-jogador__mesa">
+                @if (minhaFicha(); as ficha) {
+                <app-espectador-ficha-card
+                    [ficha]="ficha"
+                    [compacto]="true"
+                    [mostrarUltimaRolagem]="false"
+                    [mostrarAcoes]="true"
+                    [mostrarMenu]="false"
+                    (abrirFicha)="abrirMinhaFicha()"
+                />
                 }
-            </ul>
-        </section>
-        }
-
-        <div class="cena-jogador__linha">
-            <div class="cena-jogador__rolagens">
-                @if (dados.ehInvestigacao()) {
-                <app-segmentado
-                    rotulo="Painel lateral da Investigação"
-                    [fluido]="true"
-                    class="cena-jogador__seletor"
-                >
-                    <button
-                        app-segmentado-item
-                        type="button"
-                        [ativo]="painelLateral() === 'esquadrao'"
-                        (click)="painelLateral.set('esquadrao')"
-                    >
-                        Esquadrão
-                    </button>
-                    <button
-                        app-segmentado-item
-                        type="button"
-                        [ativo]="painelLateral() === 'rolagens'"
-                        (click)="painelLateral.set('rolagens')"
-                    >
-                        Rolagens
-                    </button>
-                </app-segmentado>
-                <div class="cena-jogador__esquadrao" [hidden]="painelLateral() !== 'esquadrao'">
+                <div class="cena-jogador__esquadrao">
                     <app-esquadrao-cena-jogador
-                        [membros]="dados.membrosDaCampanha()"
-                        [fichas]="dados.fichasCampanha()"
+                        [membros]="colegas().membros"
+                        [fichas]="colegas().fichas"
                         [usuarioObservadorId]="dados.usuarioAtivoId()"
                         (abrirFicha)="abrirFichaDoEsquadrao($event)"
                     />
                 </div>
+                @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
+                <div class="cena-jogador__historico cena-jogador__historico--mesa">
+                    <app-historico-rolagens-sidebar
+                        [fixo]="true"
+                        titulo="Rolagens"
+                        [itens]="dados.rolagensFeed()"
+                        [carregando]="dados.carregandoRolagens()"
+                        [campanhaIdJanela]="dados.campanhaId"
+                    />
+                </div>
                 }
+            </div>
+        </app-cena-investigacao>
+        } @else {
+        <div class="cena-jogador__linha">
+            <div class="cena-jogador__rolagens">
                 <div
                     class="cena-jogador__historico"
-                    [hidden]="(dados.ehInvestigacao() && painelLateral() !== 'rolagens') || janelaHistorico.estaAbertaCampanha(dados.campanhaId)"
+                    [hidden]="janelaHistorico.estaAbertaCampanha(dados.campanhaId)"
                 >
                     <app-historico-rolagens-sidebar
                         [fixo]="true"
@@ -219,6 +232,7 @@
                 }
             </section>
         </div>
+        }
     </div>
 </div>
 
@@ -249,35 +263,3 @@
 
 <!-- As rolagens da própria ficha usam a mesma carta central das fichas. -->
 <app-bandeja-dados />
-
-@if (dados.ehInvestigacao()) {
-<app-modal
-    [aberto]="leitura.documentoId() !== null"
-    [titulo]="documentoAbertoModal()?.titulo ?? (leitura.erro() ? 'Documento' : 'Carregando…')"
-    (fechou)="fecharDocumento()"
->
-    @if (leitura.erro()) {
-    <app-estado-vazio
-        tamanho="compacto"
-        icone="alerta"
-        titulo="Não foi possível abrir o documento."
-    >
-        <button
-            estadoVazioAcao
-            app-botao
-            variante="secundario"
-            estilo="contorno"
-            tamanho="pequeno"
-            class="cena-jogador__tentar-leitura"
-            (click)="leitura.tentarNovamente()"
-        >
-            Tentar novamente
-        </button>
-    </app-estado-vazio>
-    } @else if (documentoAbertoModal(); as documento) {
-    <app-leitor-documento [documento]="documento" />
-    } @else {
-    <app-esqueleto class="cena-jogador__esqueleto-documento-modal" />
-    }
-</app-modal>
-}

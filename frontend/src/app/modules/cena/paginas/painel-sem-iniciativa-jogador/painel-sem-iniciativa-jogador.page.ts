@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import type { CenaDocumentoResumoDto } from '@contratados-rpg/shared/dtos/cena';
 import type { FichaRecuperadaDto } from '@contratados-rpg/shared/dtos/ficha';
-import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
+import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 
 import { SessaoService } from '../../../../core/services/sessao.service';
 import { BandejaDados } from '../../../../shared/bandeja-dados/bandeja-dados.component';
@@ -15,9 +15,6 @@ import { HistoricoRolagensJanelaService } from '../../../../shared/historico-rol
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
-import { Botao } from '../../../../shared/ui/botao/botao.component';
-import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
-import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { CenaDocumentoLeituraService } from '../../cena-documento-leitura.service';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
@@ -26,9 +23,6 @@ import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-aco
 import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
-import { Modal } from '../../../../shared/ui/modal/modal.component';
-import { DocumentoCartao } from '../../../documento/componentes/documento-cartao/documento-cartao.component';
-import { LeitorDocumento } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
 import { resolverFichaParaAbrir } from '../../../encontro/encontro-leitura.util';
 import { EncontroPainelDadosService } from '../../../encontro/paginas/painel/encontro-painel-dados.service';
 import { FichaCampanhaCard } from '../../../ficha/componentes/ficha-campanha-card/ficha-campanha-card.component';
@@ -38,6 +32,13 @@ import { FichaRolagemRegistroService } from '../../../ficha/ficha-rolagem-regist
 import { FichaService } from '../../../ficha/ficha.service';
 import { CadernoFlutuante } from '../../../pagina-caderno/caderno-flutuante.component';
 import { BibliotecaFlutuante } from '../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component';
+import { agruparFichasPorMembro } from '../../../campanha/campanha-equipe.util';
+import { CenaDocumentosColuna } from '../../componentes/cena-documentos-coluna/cena-documentos-coluna.component';
+import { CenaInvestigacao } from '../../componentes/cena-investigacao/cena-investigacao.component';
+import { CenaPalco } from '../../componentes/cena-palco/cena-palco.component';
+import { QuadroTela } from '../../../quadro/componentes/quadro-tela/quadro-tela.component';
+import { QuadroStore } from '../../../quadro/quadro.store';
+import { EspectadorFichaCard, type EspectadorFichaCardDados } from '../../../campanha/componentes/espectador-ficha-card/espectador-ficha-card.component';
 import { rotuloStatusCena, rotuloTipoCena } from '../../rotulos-cena';
 import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/esquadrao-cena-jogador.component';
 
@@ -57,18 +58,17 @@ import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/e
     Icone,
     Tooltip,
     BotaoIcone,
-    Botao,
-    Segmentado,
-    SegmentadoItem,
     EsquadraoCenaJogador,
     Chip,
     ColunaAcoes,
     ColunaAcoesItem,
     Esqueleto,
     EstadoVazio,
-    Modal,
-    DocumentoCartao,
-    LeitorDocumento,
+    CenaDocumentosColuna,
+    CenaInvestigacao,
+    CenaPalco,
+    QuadroTela,
+    EspectadorFichaCard,
     CalculadoraFlutuante,
     CadernoFlutuante,
     BibliotecaFlutuante,
@@ -82,7 +82,7 @@ import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/e
   styleUrl: './painel-sem-iniciativa-jogador.page.scss',
   // A própria ficha fica aberta no palco e as rolagens dela entram no feed (m3-27): as instâncias
   // são da página, presas a uma ficha só — mesmo padrão do `PainelEncontroJogador`.
-  providers: [FichaRolagemRegistroService, FichaEdicaoService, CenaDocumentoLeituraService],
+  providers: [FichaRolagemRegistroService, FichaEdicaoService, CenaDocumentoLeituraService, QuadroStore],
 })
 export class PainelCenaSemIniciativaJogador {
   protected readonly iconeTipoCena = iconeTipoCena;
@@ -92,6 +92,7 @@ export class PainelCenaSemIniciativaJogador {
   private readonly fichaService = inject(FichaService);
   private readonly sessaoService = inject(SessaoService);
   private readonly rolagemRegistro = inject(FichaRolagemRegistroService);
+  private readonly quadroStore = inject(QuadroStore);
   protected readonly fichaEdicao = inject(FichaEdicaoService);
 
   private readonly fichaFlutuanteRef = viewChild<FichaFlutuante>('fichaFlutuante');
@@ -107,7 +108,6 @@ export class PainelCenaSemIniciativaJogador {
 
   protected readonly rotuloTipoCena = rotuloTipoCena;
   protected readonly rotuloStatusCena = rotuloStatusCena;
-  protected readonly painelLateral = signal<'esquadrao' | 'rolagens'>('esquadrao');
   private readonly fichaAlheiaAbertaId = signal<number | null>(null);
 
   /** Id da ficha de jogador deste usuário na campanha — `null` para quem não tem ficha. */
@@ -137,17 +137,28 @@ export class PainelCenaSemIniciativaJogador {
 
   constructor() {
     this.leitura.iniciar(this.dados.campanhaId, false);
-    let cenaAnterior: number | undefined;
+    // O quadro só existe na Investigação; a cena chega depois do construtor, então espera o tipo.
+    let quadroIniciado = false;
     effect(() => {
-      const cenaId = this.dados.cena()?.id;
-      const documentos = this.dados.documentosCena();
+      if (!this.dados.ehInvestigacao() || quadroIniciado) return;
+      quadroIniciado = true;
       untracked(() => {
-        const documentoId = this.leitura.documentoId();
-        if (cenaId !== cenaAnterior
-          || (documentoId !== null && !documentos.some(item => item.documentoId === documentoId))) {
-          this.leitura.fechar();
-        }
-        cenaAnterior = cenaId;
+        this.quadroStore.iniciar({
+          campanhaId: this.dados.campanhaId,
+          leitor: {
+            usuarioId: this.sessaoService.usuario()?.id ?? 0,
+            papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+          },
+          rotaEspectador: false,
+        });
+      });
+    });
+    // O palco mostra sozinho o que o mestre apresentou (`quadro-07`); tirar do palco o fecha.
+    effect(() => {
+      const idNoPalco = this.dados.documentoNoPalco()?.documentoId ?? null;
+      untracked(() => {
+        if (idNoPalco === null) this.leitura.fechar();
+        else if (this.leitura.documentoId() !== idNoPalco) this.leitura.abrir(idNoPalco);
       });
     });
     this.fichaEdicao.inicializar(this.meuFichaDados, () => this.meuFichaId()!);
@@ -230,16 +241,40 @@ export class PainelCenaSemIniciativaJogador {
     this.bibliotecaRef()?.alternar();
   }
 
-  // ── Documentos apresentados — Investigação (m7-25) ─────────────────────────
+  // ── Cena de Investigação (quadro-07) ───────────────────────────────────────
 
-  protected readonly documentoAbertoModal = this.leitura.documento;
+  protected readonly documentoPalco = this.leitura.documento;
+  /** "Quadro" numa linha da coluna: o `QuadroTela` prende o documento no quadro dos jogadores. */
+  protected readonly prenderDocumentoId = signal<number | null>(null);
 
-  /** Abre o documento já apresentado num modal de leitura — nada disso abre sozinho (§spec). */
-  protected abrirDocumento(documento: CenaDocumentoResumoDto): void {
-    this.leitura.abrir(documento.documentoId);
+  /** O cartão da própria ficha, no topo de Agentes — abre a ficha completa na janela flutuante. */
+  protected readonly minhaFicha = computed<EspectadorFichaCardDados | null>(() => {
+    const usuarioId = this.dados.usuarioAtivoId();
+    const nome = this.dados.membrosDaCampanha().find((m) => m.usuarioId === usuarioId)?.nome ?? '';
+    const porMembro = agruparFichasPorMembro(
+      this.dados.fichasCampanha().filter((ficha) => ficha.tipo === TipoFichaEnum.JOGADOR),
+    );
+    const ficha = usuarioId === null ? undefined : porMembro.get(usuarioId)?.[0];
+    return ficha ? { ...ficha, donoNome: nome } : null;
+  });
+
+  /** O esquadrão sem a própria ficha, que já abre pelo cartão no topo da coluna. */
+  protected readonly colegas = computed(() => {
+    const usuarioId = this.dados.usuarioAtivoId();
+    return {
+      membros: this.dados.membrosDaCampanha().filter((membro) => membro.usuarioId !== usuarioId),
+      fichas: this.dados.fichasCampanha().filter((ficha) => ficha.usuarioId !== usuarioId),
+    };
+  });
+
+  protected abrirMinhaFicha(): void {
+    const fichaId = this.meuFichaId();
+    const usuarioId = this.dados.usuarioAtivoId();
+    if (fichaId === null || usuarioId === null) return;
+    this.fichaFlutuanteRef()?.abrir({ fichaId, tipo: TipoFichaEnum.JOGADOR, usuarioIdDono: usuarioId });
   }
 
-  protected fecharDocumento(): void {
-    this.leitura.fechar();
+  protected prenderNoQuadro(documento: CenaDocumentoResumoDto): void {
+    this.prenderDocumentoId.set(documento.documentoId);
   }
 }

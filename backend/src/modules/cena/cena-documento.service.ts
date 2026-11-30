@@ -2,6 +2,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
   CenaDocumentoAnexarDto,
   CenaDocumentoFocoLimparDto,
+  CenaDocumentoLinhaDto,
   CenaDocumentoReordenarDto,
   CenaDocumentoResumoDto,
   CenaEspectadorDocumentosListarDto,
@@ -30,7 +31,7 @@ import { CenaRepository } from './cena.repository';
  * **Mestre-only.** Toda mutação exige ser o mestre da campanha; uma cena `ENCERRADA` é somente
  * leitura, como o resto do módulo `cena` (decisão #4 do milestone).
  *
- * **Foco não emite.** "Focar" é navegação do palco do mestre — não muda o que jogador/espectador
+ * **Foco não emite.** "Focar" é navegação do mestre (nunca visível à mesa; o palco compartilhado é `no_palco`) — não muda o que jogador/espectador
  * veem, então não dispara `cena:documento-alterado`; a própria resposta HTTP já atualiza quem
  * chamou. As demais mutações emitem depois de persistir (§9), dataless como
  * `campanha:inventario-alterado`: quem recebe refaz o `GET`, já no próprio recorte.
@@ -63,7 +64,7 @@ export class CenaDocumentoService {
       cenaId: dto.cenaId,
       apenasRevelados: !ehMestre,
     });
-    return linhas.map(this.paraResumo);
+    return linhas.map((linha) => (ehMestre ? this.paraResumo(linha) : this.paraResumoPublico(linha)));
   }
 
   /** Documentos revelados da Investigação ativa; quem chama já autorizou espectador ou prévia. */
@@ -75,7 +76,7 @@ export class CenaDocumentoService {
       cenaId: dto.cenaId, apenasRevelados: true,
     });
     return linhas.filter((linha) => linha.revelado)
-      .map((linha) => ({ ...this.paraResumo(linha), emFoco: false }));
+      .map(this.paraResumoPublico);
   }
 
   /** Leitura direta exige vínculo ativo e documento ainda revelado, inclusive na prévia do mestre. */
@@ -202,21 +203,32 @@ export class CenaDocumentoService {
     const cena = await this.validarMestreENaoEncerrada(dto.cenaId, usuarioAtivo);
     const existente = await this.recuperarVinculoObrigatorio(dto.cenaId, dto.documentoId);
     await this.documentoService.revelarDocumento({ id: dto.documentoId }, usuarioAtivo);
-    await this.transacaoService.executar(() =>
-      this.cenaDocumentoRepositorio.definirFoco({ cenaId: cena.id, id: existente.id }),
-    );
+    await this.transacaoService.executar(async () => {
+      await this.cenaDocumentoRepositorio.definirFoco({ cenaId: cena.id, id: existente.id });
+      await this.cenaDocumentoRepositorio.definirPalco({ cenaId: cena.id, id: existente.id });
+    });
     return this.listarEEmitir(cena);
   }
 
-  /** Desseleciona o documento no palco — não revela, não remove e não emite. */
+  /**
+   * Desseleciona o foco do mestre e retira o documento apresentado do palco — não revela nem
+   * remove. Emite só se havia documento no palco (a mesa precisa saber); sem palco é navegação pura.
+   */
   async limparFoco(
     dto: CenaDocumentoFocoLimparDto,
     usuarioAtivo: JwtPayload,
   ): Promise<CenaDocumentoResumoDto[]> {
     const cena = await this.validarMestreENaoEncerrada(dto.cenaId, usuarioAtivo);
-    await this.transacaoService.executar(() =>
-      this.cenaDocumentoRepositorio.definirFoco({ cenaId: cena.id, id: null }),
-    );
+    const haviaPalco = await this.cenaDocumentoRepositorio.recuperarPalcoMarcado({
+      cenaId: cena.id,
+    });
+    await this.transacaoService.executar(async () => {
+      await this.cenaDocumentoRepositorio.definirFoco({ cenaId: cena.id, id: null });
+      await this.cenaDocumentoRepositorio.definirPalco({ cenaId: cena.id, id: null });
+    });
+    if (haviaPalco) {
+      return this.listarEEmitir(cena);
+    }
     const linhas = await this.cenaDocumentoRepositorio.listarPorCena({
       cenaId: cena.id,
       apenasRevelados: false,
@@ -285,6 +297,8 @@ export class CenaDocumentoService {
     revelado: boolean;
     ordem: number;
     emFoco: boolean;
+    noPalco: boolean;
+    imagemUrl: string | null;
   }): CenaDocumentoResumoDto => ({
     documentoId: linha.documentoId,
     titulo: linha.titulo,
@@ -292,6 +306,16 @@ export class CenaDocumentoService {
     revelado: linha.revelado,
     ordem: linha.ordem,
     emFoco: linha.emFoco,
+    noPalco: linha.noPalco,
+    imagemUrl: linha.imagemUrl,
+  });
+
+  /** Recorte de jogador/espectador: o foco do mestre nunca vaza; o palco só vale se revelado. */
+  private paraResumoPublico = (linha: CenaDocumentoLinhaDto): CenaDocumentoResumoDto => ({
+    ...this.paraResumo(linha),
+    emFoco: false,
+    noPalco: linha.revelado && linha.noPalco,
+    imagemUrl: linha.revelado ? linha.imagemUrl : null,
   });
 
   /** Lista a coluna completa (sem recorte — chamado só depois de mutação mestre-only) e emite. */

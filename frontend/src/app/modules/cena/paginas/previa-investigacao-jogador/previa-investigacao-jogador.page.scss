@@ -125,3 +125,63 @@
         }
     }
 }
+
+// quadro-07: a prévia usa a mesma casca da cena — presa à altura da janela, o quadro dá zoom por
+// dentro e a coluna da direita rola sozinha.
+.previa-investigacao {
+    height: calc(100dvh - var(--altura-topbar) - 48px);
+    min-height: 520px;
+
+    @include bp.mobile {
+        height: calc(100dvh - var(--altura-topbar) - 24px);
+    }
+
+    &__investigacao {
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__mesa {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        height: 100%;
+        min-height: 0;
+    }
+
+    &__esquadrao {
+        flex: 0 1 36%;
+        min-height: 140px;
+        overflow-y: auto;
+    }
+
+    &__rolagens {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-height: 220px;
+        overflow-y: auto;
+    }
+
+    &__secao-titulo {
+        margin: 0;
+        font: 600 11px var(--font-mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+    }
+}
+
+@include bp.mobile {
+    .previa-investigacao {
+        &__mesa {
+            height: auto;
+        }
+
+        &__esquadrao {
+            flex: none;
+            overflow: visible;
+        }
+    }
+}

@@ -29,14 +29,6 @@
 
 ## Ativos
 
-### P-149 — `lint` do frontend falha em `error-handler.interceptor.ts` · `ABERTO` · lint
-
-- **Sintoma:** `npm run lint --workspace=frontend` termina com 1 erro (`no-explicit-any`, linha 56).
-- **Causa:** `any` no arquivo; anterior à série do quadro (o arquivo não muda desde 26/09).
-- **Contorno:** nenhum necessário; os demais arquivos não têm erro.
-- **Correção:** tipar o valor.
-- **Desde:** visto em 2026-11-30, na `quadro-06`.
-
 ### P-147 — Fechar uma página do esquadrão solta `MilkdownError` no console · `ABERTO` · caderno/editor
 
 - **Sintoma:** com outra pessoa na campanha (na mesma página ou só no quadro), fechar a página

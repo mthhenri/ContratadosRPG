@@ -72,6 +72,7 @@ interface DocumentoRepositorioDublado {
   listarIdsPorCampanha: Mock<DocumentoRepository['listarIdsPorCampanha']>;
   alterarDocumento: Mock<DocumentoRepository['alterarDocumento']>;
   alterarRevelado: Mock<DocumentoRepository['alterarRevelado']>;
+  limparPalcoDocumento: Mock<DocumentoRepository['limparPalcoDocumento']>;
   alterarImagem: Mock<DocumentoRepository['alterarImagem']>;
   alterarOrdem: Mock<DocumentoRepository['alterarOrdem']>;
   removerDocumento: Mock<DocumentoRepository['removerDocumento']>;
@@ -140,6 +141,7 @@ describe('DocumentoService', () => {
       alterarDocumento: vi.fn<DocumentoRepository['alterarDocumento']>((dto) =>
         Promise.resolve(criarDocumento({ ...dto, updatedDate: '2026-09-26T12:05:00.000000Z' })),
       ),
+      limparPalcoDocumento: vi.fn<DocumentoRepository['limparPalcoDocumento']>().mockResolvedValue(undefined),
       alterarRevelado: vi.fn<DocumentoRepository['alterarRevelado']>((dto) =>
         Promise.resolve(criarDocumento({ ...dto, updatedDate: '2026-09-26T12:06:00.000000Z' })),
       ),
@@ -591,9 +593,33 @@ describe('DocumentoService', () => {
       ]);
     });
 
+    it('ocultar zera a marca de palco do documento antes de emitir', async () => {
+      documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento({ revelado: true }));
+      let palcoLimpoAntesDoEvento = false;
+      campanhaGateway.emitirDocumentoAlterado.mockImplementation(() => {
+        palcoLimpoAntesDoEvento = documentoRepositorio.limparPalcoDocumento.mock.calls.length === 1;
+      });
+
+      await service.ocultarDocumento({ id: 70 }, usuario(MESTRE));
+
+      expect(documentoRepositorio.limparPalcoDocumento).toHaveBeenCalledWith({ id: 70 });
+      expect(palcoLimpoAntesDoEvento).toBe(true);
+    });
+
+    it('revelar depois de ocultar NÃO devolve o documento ao palco', async () => {
+      documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento({ revelado: false }));
+
+      await service.revelarDocumento({ id: 70 }, usuario(MESTRE));
+
+      // Só a Biblioteca revela; a marca de palco já foi zerada ao ocultar e revelar não a regrava.
+      expect(documentoRepositorio.limparPalcoDocumento).not.toHaveBeenCalled();
+      expect(Object.keys(documentoRepositorio)).not.toContain('definirPalco');
+    });
+
     it('ocultar um já oculto não grava nem emite', async () => {
       await service.ocultarDocumento({ id: 70 }, usuario(MESTRE));
 
+      expect(documentoRepositorio.limparPalcoDocumento).not.toHaveBeenCalled();
       expect(documentoRepositorio.alterarRevelado).not.toHaveBeenCalled();
       expect(campanhaGateway.emitirDocumentoAlterado).not.toHaveBeenCalled();
     });

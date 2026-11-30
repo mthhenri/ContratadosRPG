@@ -46,6 +46,8 @@ import { DocumentoService } from '../../../documento/documento.service';
 import { FichaService } from '../../../ficha/ficha.service';
 import { RolagemService } from '../../../ficha/rolagem.service';
 import { CenaService } from '../../../cena/cena.service';
+import { quadro as quadroDeTeste, tempoRealDoQuadroFalso } from '../../../quadro/quadro-teste.fixtures';
+import { QuadroService } from '../../../quadro/quadro.service';
 import { EncontroService } from '../../encontro.service';
 import { EncontroPainelDadosService } from './encontro-painel-dados.service';
 import { CampanhaCenaAtivaService } from '../../../campanha/componentes/campanha-ir-para/campanha-cena-ativa.service';
@@ -316,6 +318,7 @@ export function configurarPainel(opcoes: OpcoesDoPainel = {}) {
   const rolagemRecortesAlterados$ = new Subject<{ campanhaId: number }>();
   const reconexao$ = new Subject<void>();
   const tempoReal = {
+    ...tempoRealDoQuadroFalso(),
     conectar: vi.fn(),
     entrarSalaCampanha: vi.fn(),
     sairSalaCampanha: vi.fn(),
@@ -381,6 +384,12 @@ export function configurarPainel(opcoes: OpcoesDoPainel = {}) {
     focarDocumento: vi.fn((): Observable<CenaDocumentoResumoDto[]> => of([])),
     limparFocoDocumento: vi.fn((): Observable<CenaDocumentoResumoDto[]> => of([])),
     apresentarDocumento: vi.fn((): Observable<CenaDocumentoResumoDto[]> => of([])),
+  };
+  // Quadro (`quadro-07`): o `QuadroStore` que as páginas de Investigação instanciam lê por aqui.
+  const quadroService = {
+    recuperarQuadro: vi.fn(() => of(quadroDeTeste())),
+    recuperarQuadroJogadores: vi.fn(() => of(quadroDeTeste({ editavel: false }))),
+    recuperarQuadroJogadoresPrevia: vi.fn(() => of(quadroDeTeste({ editavel: false }))),
   };
   const encontroService = {
     listarPorCampanha: vi.fn(() =>
@@ -470,6 +479,7 @@ export function configurarPainel(opcoes: OpcoesDoPainel = {}) {
       ...(semServicoDeDados ? [] : [EncontroPainelDadosService]),
       { provide: EncontroService, useValue: encontroService },
       { provide: CenaService, useValue: cenaService },
+      { provide: QuadroService, useValue: quadroService },
       { provide: RolagemService, useValue: rolagemService },
       { provide: FichaService, useValue: fichaService },
       { provide: DocumentoService, useValue: documentoService },
@@ -499,6 +509,7 @@ export function configurarPainel(opcoes: OpcoesDoPainel = {}) {
   return {
     encontroService,
     cenaService,
+    quadroService,
     documentoService,
     cenaAlterada$,
     cenaDocumentoAlterado$,

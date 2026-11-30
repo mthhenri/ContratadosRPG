@@ -61,6 +61,11 @@ export class QuadroService {
     return this.obter(`${this.baseCampanha(campanhaId)}/quadro-jogadores`);
   }
 
+  /** O quadro dos jogadores como um jogador o vê, com os privados dele — só para o mestre. */
+  recuperarQuadroJogadoresPrevia(campanhaId: number, usuarioAlvoId: number): Observable<QuadroDto> {
+    return this.obter(`${this.baseCampanha(campanhaId)}/quadro-jogadores/previa/${usuarioAlvoId}`);
+  }
+
   criarNota(dto: QuadroNotaCriarDto): Observable<QuadroNotaCriadaDto> {
     return this.criar(`${this.baseCampanha(dto.campanhaId)}/quadro-nota`, dto);
   }

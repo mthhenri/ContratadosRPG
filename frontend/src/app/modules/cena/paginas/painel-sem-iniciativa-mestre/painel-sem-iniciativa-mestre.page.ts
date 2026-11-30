@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { iconeTipoCena } from "../../../../shared/icone/icones-dominio";
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -5,7 +6,12 @@ import { RouterLink } from '@angular/router';
 import type { CenaDocumentoResumoDto } from '@contratados-rpg/shared/dtos/cena';
 import type { DocumentoResumoDto } from '@contratados-rpg/shared/dtos/documento';
 import type { FichaResumoDto } from '@contratados-rpg/shared/dtos/ficha';
-import { CenaStatusEnum, CenaTipoEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
+import {
+  CenaStatusEnum,
+  CenaTipoEnum,
+  TipoCampanhaMembroPapelEnum,
+  TipoFichaEnum,
+} from '@contratados-rpg/shared/enums';
 
 import { CalculadoraFlutuante } from '../../../../shared/calculadora-flutuante/calculadora-flutuante.component';
 import { HistoricoRolagensSidebar } from '../../../../shared/historico-rolagens-sidebar/historico-rolagens-sidebar.component';
@@ -13,7 +19,6 @@ import { HistoricoRolagensJanelaService } from '../../../../shared/historico-rol
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
-import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
 import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes-item.component';
@@ -29,7 +34,6 @@ import {
   type EspectadorFichaCardDados,
 } from '../../../campanha/componentes/espectador-ficha-card/espectador-ficha-card.component';
 import { DocumentoCartao } from '../../../documento/componentes/documento-cartao/documento-cartao.component';
-import { LeitorDocumento } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
 import { DocumentoService } from '../../../documento/documento.service';
 import { resolverFichaParaAbrir } from '../../../encontro/encontro-leitura.util';
 import { EncontroPainelDadosService } from '../../../encontro/paginas/painel/encontro-painel-dados.service';
@@ -40,6 +44,12 @@ import { CenaService } from '../../cena.service';
 import { RolagemMestre } from '../../componentes/rolagem-mestre/rolagem-mestre.component';
 import { CenaDocumentoLeituraService } from "../../cena-documento-leitura.service";
 import { rotuloStatusCena, rotuloTipoCena } from '../../rotulos-cena';
+import { SessaoService } from '../../../../core/services/sessao.service';
+import { CenaDocumentosColuna } from '../../componentes/cena-documentos-coluna/cena-documentos-coluna.component';
+import { CenaInvestigacao } from '../../componentes/cena-investigacao/cena-investigacao.component';
+import { CenaPalco } from '../../componentes/cena-palco/cena-palco.component';
+import { QuadroTela } from '../../../quadro/componentes/quadro-tela/quadro-tela.component';
+import { QuadroStore } from '../../../quadro/quadro.store';
 import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/cena-trocar-tipo-dialog.component';
 
 /**
@@ -58,10 +68,10 @@ import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/
   selector: 'app-painel-cena-sem-iniciativa-mestre',
   imports: [
     RouterLink,
+    NgTemplateOutlet,
     Icone,
     Tooltip,
     BotaoIcone,
-    Botao,
     Chip,
     ColunaAcoes,
     ColunaAcoesItem,
@@ -69,7 +79,10 @@ import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/
     EstadoVazio,
     Modal,
     DocumentoCartao,
-    LeitorDocumento,
+    CenaDocumentosColuna,
+    CenaInvestigacao,
+    CenaPalco,
+    QuadroTela,
     CalculadoraFlutuante,
     CadernoFlutuante,
     BibliotecaFlutuante,
@@ -82,7 +95,7 @@ import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/
   ],
   templateUrl: './painel-sem-iniciativa-mestre.page.html',
   styleUrl: './painel-sem-iniciativa-mestre.page.scss',
-  providers: [CenaDocumentoLeituraService],
+  providers: [CenaDocumentoLeituraService, QuadroStore],
 })
 export class PainelCenaSemIniciativaMestre {
   protected readonly iconeTipoCena = iconeTipoCena;
@@ -92,6 +105,8 @@ export class PainelCenaSemIniciativaMestre {
   private readonly cenaService = inject(CenaService);
   private readonly confirmacaoService = inject(ConfirmacaoService);
   private readonly documentoService = inject(DocumentoService);
+  private readonly sessaoService = inject(SessaoService);
+  private readonly quadroStore = inject(QuadroStore);
 
   private readonly fichaFlutuanteRef = viewChild<FichaFlutuante>('fichaFlutuante');
   private readonly calculadoraRef = viewChild<CalculadoraFlutuante>('calculadora');
@@ -134,9 +149,11 @@ export class PainelCenaSemIniciativaMestre {
 
   // ── Coluna Documentos — Investigação (m7-25) ───────────────────────────────
 
-  /** O documento completo do foco atual, para o `app-leitor-documento` do palco. */
-  protected readonly documentoFoco = this.leitura.documento;
-  protected readonly carregandoDocumentoFoco = this.leitura.carregando;
+  /** O documento completo do palco (`quadro-07`), para o cartão que flutua sobre o quadro. */
+  protected readonly documentoPalco = this.leitura.documento;
+  protected readonly carregandoDocumentoPalco = this.leitura.carregando;
+  /** "Quadro" numa linha da coluna: o `QuadroTela` prende o documento no quadro do mestre. */
+  protected readonly prenderDocumentoId = signal<number | null>(null);
   protected readonly modalAnexarAberto = signal(false);
   /** Dialog "Trocar tipo" aberto (`cena-trocar-tipo`). */
   protected readonly trocandoTipo = signal(false);
@@ -151,13 +168,29 @@ export class PainelCenaSemIniciativaMestre {
 
   constructor() {
     this.leitura.iniciar(this.dados.campanhaId, true);
-    // Busca o documento completo (conteúdo/imagem) sempre que o foco do palco muda — a coluna só
-    // carrega o resumo (`CenaDocumentoResumoDto`); o leitor precisa do corpo inteiro.
+    // O quadro só existe na Investigação; a cena chega depois do construtor, então espera o tipo.
+    let quadroIniciado = false;
     effect(() => {
-      const foco = this.dados.documentoEmFoco();
+      if (!this.dados.ehInvestigacao() || quadroIniciado) return;
+      quadroIniciado = true;
+      untracked(() => {
+        this.quadroStore.iniciar({
+          campanhaId: this.dados.campanhaId,
+          leitor: {
+            usuarioId: this.sessaoService.usuario()?.id ?? 0,
+            papel: TipoCampanhaMembroPapelEnum.MESTRE,
+          },
+          rotaEspectador: false,
+        });
+      });
+    });
+    // Busca o documento completo (conteúdo/imagem) sempre que o palco muda — a coluna só carrega o
+    // resumo (`CenaDocumentoResumoDto`); o cartão do palco precisa do corpo inteiro.
+    effect(() => {
+      const noPalco = this.dados.documentoNoPalco();
       const cenaId = this.dados.cena()?.id;
       untracked(() => this.carregarDocumentoFoco(
-        cenaId === undefined ? null : foco?.documentoId ?? null));
+        cenaId === undefined ? null : noPalco?.documentoId ?? null));
     });
   }
 
@@ -169,24 +202,24 @@ export class PainelCenaSemIniciativaMestre {
     this.leitura.abrir(documentoId);
   }
 
-  /** Clicar o cartão na coluna abre o documento no palco — não revela nada. */
-  protected focarDocumento(documento: CenaDocumentoResumoDto): void {
-    if (this.dados.emOperacao()) {
-      return;
-    }
-    if (documento.emFoco) {
-      this.dados.limparFocoDocumento();
-    } else {
-      this.dados.focarDocumento(documento.documentoId);
-    }
-  }
-
-  /** "Apresentar" — revela o documento à mesa (M9) e o mantém em foco no palco. */
+  /** "Apresentar" — revela o documento à mesa (M9) e o põe no palco de todos. */
   protected apresentarDocumento(documento: CenaDocumentoResumoDto): void {
     if (this.dados.emOperacao()) {
       return;
     }
     this.dados.apresentarDocumento(documento.documentoId);
+  }
+
+  /** "Tirar" — limpa o palco para a mesa; não oculta nem remove o documento. */
+  protected tirarDoPalco(): void {
+    if (this.dados.emOperacao()) {
+      return;
+    }
+    this.dados.limparFocoDocumento();
+  }
+
+  protected prenderNoQuadro(documento: CenaDocumentoResumoDto): void {
+    this.prenderDocumentoId.set(documento.documentoId);
   }
 
   /** Remove o vínculo com a cena — o documento continua na biblioteca. */
@@ -198,7 +231,11 @@ export class PainelCenaSemIniciativaMestre {
   }
 
   /** Sobe (`-1`) ou desce (`+1`) um documento — a lista inteira vai reordenada (mesmo padrão do hub). */
-  protected moverDocumento(documento: CenaDocumentoResumoDto, deslocamento: -1 | 1): void {
+  protected moverDocumento(pedido: {
+    readonly documento: CenaDocumentoResumoDto;
+    readonly deslocamento: -1 | 1;
+  }): void {
+    const { documento, deslocamento } = pedido;
     const ordem = [...this.dados.documentosCena()]
       .sort((a, b) => a.ordem - b.ordem)
       .map((item) => item.documentoId);

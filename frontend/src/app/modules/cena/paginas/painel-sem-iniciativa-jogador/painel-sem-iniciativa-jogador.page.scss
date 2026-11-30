@@ -84,32 +84,6 @@
         }
     }
 
-    // Documentos apresentados (m7-25) — cartões da biblioteca, mesma receita do `documento-cartao`
-    // usada na Biblioteca e no painel do mestre.
-    &__documentos {
-        margin-bottom: var(--space-16);
-    }
-
-    &__lista-documentos {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: var(--space-8);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    &__esqueleto-documento-modal {
-        display: block;
-        height: 220px;
-    }
-
-    &__tentar-leitura {
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
-    }
-
     // Acima do tablet as Rolagens são uma coluna ao lado da ficha, que pode ser bem mais alta que a
     // janela: a coluna acompanha a rolagem da página (`sticky`) com a altura da janela.
     @media (min-width: #{bp.$bp-tablet + 1px}) {
@@ -118,6 +92,70 @@
             top: var(--space-16);
             align-self: flex-start;
             height: calc(100dvh - 2 * var(--space-16));
+        }
+    }
+}
+
+// Investigação (quadro-07): a página fica presa à altura da janela — o quadro dá zoom por dentro.
+.cena-jogador--investigacao {
+    height: calc(100dvh - var(--altura-topbar));
+    min-height: 520px;
+
+    @include bp.mobile {
+        height: calc(100dvh - var(--altura-topbar) - 16px);
+        margin-top: -8px;
+        margin-bottom: -16px;
+    }
+
+    .cena-jogador__conteudo {
+        min-height: 0;
+        gap: var(--space-12);
+    }
+
+    .cena-jogador__investigacao,
+    .cena-jogador__quadro {
+        flex: 1;
+        min-height: 0;
+    }
+
+    // A coluna "Mesa": a própria ficha, o esquadrão (rola sozinho) e as rolagens sempre à vista.
+    .cena-jogador__mesa {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        height: 100%;
+        min-height: 0;
+    }
+
+    .cena-jogador__esquadrao {
+        flex: 0 1 40%;
+        min-height: 140px;
+        overflow-y: auto;
+    }
+
+    .cena-jogador__historico--mesa {
+        flex: 1 1 auto;
+        min-height: 220px;
+    }
+}
+
+@include bp.mobile {
+    .cena-jogador--investigacao {
+        .cena-jogador__mesa {
+            height: auto;
+        }
+
+        .cena-jogador__esquadrao {
+            flex: none;
+            overflow: visible;
+        }
+
+        .cena-jogador__cabecalho {
+            flex-wrap: nowrap;
+        }
+
+        .cena-jogador__campanha {
+            display: none;
         }
     }
 }

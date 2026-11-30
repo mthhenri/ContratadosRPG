@@ -1074,6 +1074,18 @@ describe('CampanhaDetalheJogador', () => {
     expect(itens.some((el) => el.textContent?.trim() === 'Cenas')).toBe(false);
   });
 
+  it('quadro-07: o menu ⋯ (celular) leva ao Quadro da campanha, entre Cenas e Biblioteca', () => {
+    const { raiz, fixture } = montar({ usuarioId: 2, membros: membrosDois(), fichas });
+    abrirMenu(raiz, fixture);
+    const itens = Array.from(raiz.querySelectorAll<HTMLElement>('.detalhe__cabecalho-menu-item'));
+    const textos = itens.map((el) => el.textContent?.trim());
+    const quadro = itens.find((el) => el.textContent?.trim() === 'Quadro');
+
+    expect(quadro?.getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/quadro`);
+    expect(textos.indexOf('Quadro')).toBe(textos.indexOf('Cenas') + 1);
+    expect(textos.indexOf('Biblioteca')).toBe(textos.indexOf('Quadro') + 1);
+  });
+
   it('o item "Biblioteca" da coluna abre o painel flutuante (m9-11) em vez de navegar', () => {
     const { raiz, fixture } = montar({ usuarioId: 2, membros: membrosDois(), fichas });
     const naColuna = Array.from(raiz.querySelectorAll<HTMLElement>('[app-coluna-acoes-item]')).find(

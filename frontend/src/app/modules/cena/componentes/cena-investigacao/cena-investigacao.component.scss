@@ -1,0 +1,183 @@
+@use "tema/breakpoints" as bp;
+
+// Três colunas (`prototipo-cena.html`, `.corpo`): 280 | quadro | 320. Em largura menor a esquerda
+// e a direita recolhem em gavetas; no celular viram abas.
+:host {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cena-investigacao {
+    // `hidden` das abas do celular: os painéis são flex e venceriam o atributo.
+    [hidden] {
+        display: none !important;
+    }
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 0;
+
+    &__atalhos {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__espaco {
+        flex: 1;
+    }
+
+    &__corpo {
+        position: relative; // a gaveta se contém aqui
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-16);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &[data-modo="largo"] &__corpo {
+        grid-template-columns: 280px minmax(0, 1fr) 320px;
+    }
+
+    &__lateral {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+
+    &__centro {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &__quadro {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    // Escondido sem `display:none`: o mural mede o próprio tamanho ao montar e enquadra os itens;
+    // com tamanho zero ele abriria vazio ao voltar para a aba Quadro.
+    &__quadro--escondido {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    // O palco flutua sobre o canto do quadro; não rouba o gesto de quem arrasta o mural.
+    &__palco {
+        position: absolute;
+        top: 52px;
+        right: 12px;
+        z-index: 3;
+        width: min(320px, calc(100% - 24px));
+        pointer-events: none;
+
+        &--painel {
+            position: static;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        &--dispensado {
+            display: none !important; // vence o `display:flex` da faixa (`--aviso`)
+        }
+    }
+
+    // Com gavetas (1366 e 960) a barra do quadro pode quebrar em duas linhas e o cartão do palco
+    // cobriria "Ver tudo" e a tela cheia; ele desce para dentro da cortiça.
+    &[data-modo="medio"] &__palco {
+        top: 122px;
+    }
+
+    // No celular, fora da aba Palco, o que foi apresentado vira uma faixa de uma linha acima do
+    // quadro ("● No palco · título · Ver ✕"), no fluxo — não cobre o mural, só custa a altura dela.
+    &__palco--aviso {
+        position: static;
+        order: -1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        width: 100%;
+        margin-bottom: var(--space-8);
+        padding: 2px 4px 2px var(--space-8);
+        background: var(--surface);
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-card);
+        pointer-events: auto;
+
+        // O cartão do palco, por dentro, vira chip + título; o corpo fica para a aba Palco.
+        // Único lugar que desmonta o cartão por fora, porque ele não sabe em que aba está.
+        ::ng-deep app-cena-palco {
+            flex: 1;
+            min-width: 0;
+        }
+
+        ::ng-deep .cena-palco {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            width: auto;
+            max-height: none;
+            padding: 0;
+            background: none;
+            border: 0;
+            box-shadow: none;
+        }
+
+        ::ng-deep .cena-palco__corpo,
+        ::ng-deep .cena-palco__regua,
+        ::ng-deep .cena-palco__cabecalho button,
+        ::ng-deep .cena-palco__quem,
+        ::ng-deep .cena-palco__dica {
+            display: none;
+        }
+
+        ::ng-deep .cena-palco__cabecalho {
+            flex: none;
+        }
+
+        ::ng-deep .cena-palco__titulo {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &__barra-aviso {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-4);
+        order: 3;
+
+        button[app-botao] {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    @include bp.mobile {
+        &__lateral {
+            flex: 1;
+        }
+    }
+}

@@ -88,7 +88,7 @@ describe('EncontroPainelDadosService', () => {
     it("trocar de cena limpa o foco anterior enquanto a nova lista está pendente", () => {
       const { dados, cenaService } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
       const item = { documentoId: 40, titulo: "A", tipo: TipoDocumentoEnum.TEXTO,
-        revelado: true, ordem: 1, emFoco: true };
+        revelado: true, ordem: 1, emFoco: true, noPalco: false, imagemUrl: null };
       cenaService.focarDocumento.mockReturnValueOnce(of([item]));
       dados.focarDocumento(40);
       expect(dados.documentoEmFoco()?.documentoId).toBe(40);
@@ -103,7 +103,7 @@ describe('EncontroPainelDadosService', () => {
       const { dados, cenaService, cenaDocumentoAlterado$ } = montar({
         cenaTipo: CenaTipoEnum.INVESTIGACAO });
       const item = { documentoId: 40, titulo: "A", tipo: TipoDocumentoEnum.TEXTO,
-        revelado: true, ordem: 1, emFoco: true };
+        revelado: true, ordem: 1, emFoco: true, noPalco: false, imagemUrl: null };
       const pendente = new Subject<typeof item[]>();
       cenaService.focarDocumento.mockReturnValueOnce(pendente);
       dados.focarDocumento(40);
@@ -833,7 +833,7 @@ describe('EncontroPainelDadosService', () => {
     it('anexar/remover/reordenar/focar/apresentar trocam a coluna pela resposta do backend', () => {
       const { dados, cenaService } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
       const listaNova = [
-        { documentoId: 40, titulo: 'Relatório', tipo: TipoDocumentoEnum.TEXTO, revelado: true, ordem: 1, emFoco: true },
+        { documentoId: 40, titulo: 'Relatório', tipo: TipoDocumentoEnum.TEXTO, revelado: true, ordem: 1, emFoco: true, noPalco: false, imagemUrl: null },
       ];
       cenaService.anexarDocumento.mockReturnValueOnce(of(listaNova));
 

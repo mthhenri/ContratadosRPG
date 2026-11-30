@@ -1264,9 +1264,9 @@ describe('CampanhaDetalheMestre', () => {
 
     const investigacao = cena(11, 'Estação 03:17', CenaStatusEnum.ATIVA, CenaTipoEnum.INVESTIGACAO);
     const documentosCena: CenaDocumentoResumoDto[] = [
-      { documentoId: 1, titulo: 'Relatório Sigma', tipo: TipoDocumentoEnum.TEXTO, revelado: true, ordem: 0, emFoco: true },
-      { documentoId: 2, titulo: 'Foto do vagão', tipo: TipoDocumentoEnum.IMAGEM, revelado: true, ordem: 1, emFoco: false },
-      { documentoId: 3, titulo: 'Manifesto', tipo: TipoDocumentoEnum.TEXTO, revelado: false, ordem: 2, emFoco: false },
+      { documentoId: 1, titulo: 'Relatório Sigma', tipo: TipoDocumentoEnum.TEXTO, revelado: true, ordem: 0, emFoco: true, noPalco: true, imagemUrl: null },
+      { documentoId: 2, titulo: 'Foto do vagão', tipo: TipoDocumentoEnum.IMAGEM, revelado: true, ordem: 1, emFoco: false, noPalco: false, imagemUrl: null },
+      { documentoId: 3, titulo: 'Manifesto', tipo: TipoDocumentoEnum.TEXTO, revelado: false, ordem: 2, emFoco: false, noPalco: false, imagemUrl: null },
     ];
     const documento = (id: number, titulo: string, revelado: boolean, updatedDate: string): DocumentoResumoDto => ({
       id, campanhaId: CAMPANHA_ID, titulo, tipo: TipoDocumentoEnum.TEXTO, imagemUrl: null, revelado, ordem: id, updatedDate,
@@ -1308,10 +1308,21 @@ describe('CampanhaDetalheMestre', () => {
           texto(linha.querySelector('app-chip')),
         ]),
       ).toEqual([
-        ['Relatório Sigma', 'Em foco'],
+        ['Relatório Sigma', 'No palco'],
         ['Foto do vagão', 'Revelado'],
         ['Manifesto', 'Oculto'],
       ]);
+    });
+
+    it('o foco de navegação do mestre não aparece como "no palco" no roteiro (só noPalco)', () => {
+      const { fixture, raiz } = montar({
+        cenas: [investigacao],
+        documentosCena: documentosCena.map((item) => ({ ...item, noPalco: false })),
+      });
+      estabilizar(fixture);
+      const destaque = raiz.querySelector('.roteiro__destaque--ativa');
+      expect(texto(destaque)).toContain('3 documentos');
+      expect(texto(destaque)).not.toContain('no palco');
     });
 
     it('sem cena aberta: a primeira planejada vira "Próxima" e Abrir cena abre e entra nela', () => {

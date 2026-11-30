@@ -1,5 +1,32 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — quadro-07: a cena de Investigação com o quadro no centro e um palco compartilhado
+
+A Investigação ganhou casca própria (`app-cena-investigacao`): documentos à esquerda, quadro no centro com o
+palco "● No palco" flutuando, agentes e rolagens à direita, em gavetas no `1366`/`960` e em abas no `360`.
+Serve mestre, jogador, espectador e prévia. Decisões, gates, impacto e limites em
+[verificacao.md](../specs/done/quadro-07-cena-investigacao/verificacao.md).
+
+**O palco ficou separado do foco.** `cena_documento.no_palco` (migration `0045`) é o que o mestre apresentou e
+a mesa vê; `em_foco` continua sendo só navegação do mestre e nunca chega a jogador nem espectador (antes o
+`listar` do jogador vazava a flag). `apresentar` e "Tirar" emitem; `focar` não.
+
+**Foram três decisões do autor no meio da tarefa:** só a Investigação (as outras telas viraram uma proposta,
+[cenas-redesign-outras-telas](../specs/backlog/cenas-redesign-outras-telas.spec.md)); a ficha do jogador virou o
+primeiro cartão de Agentes; a prévia mostra os privados do alvo, o que pediu um endpoint novo.
+
+**A revisão independente achou o que os testes não achariam:** ocultar e revelar de novo trazia o documento de
+volta ao palco sozinho. Ao vivo, no 360 do jogador, uma corrida entre dois efeitos deixava o palco preso no
+esqueleto de vez em quando; passou nos testes e só apareceu rodando.
+
+**Depois do fecho:** o `P-149` (único erro de lint do frontend, um `any` em `quadro-presenca.store.spec.ts`) foi
+corrigido para o PR sair com o CI verde; o jogador ganhou "Quadro" no menu ⋯ do celular, o espectador um atalho
+para o quadro, e no celular o aviso do palco virou uma faixa e a barra do quadro uma linha só (medidas no
+[relatório](../specs/done/quadro-07-cena-investigacao/verificacao.md)).
+
+**Limites:** a suíte do frontend não roda inteira neste ambiente (memória), por isso foi por pasta; o quadro
+segue editável em cena encerrada; sem teste para a ordem de chegada da corrida do jogador.
+
 ## 2026-11-30 — Versão 1.14.0
 
 O quadro de investigação (`quadro-01` a `06`) e o que veio desde a 1.13.1 (`ui-43` a `ui-47` e

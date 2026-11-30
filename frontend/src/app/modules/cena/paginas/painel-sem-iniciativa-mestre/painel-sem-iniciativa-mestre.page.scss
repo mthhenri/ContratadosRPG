@@ -67,22 +67,7 @@
         height: 196px;
     }
 
-    // Coluna Documentos (m7-25) — mesma largura/posição da `__trilha` da Iniciativa, só para a
-    // Investigação.
-    &__documentos {
-        flex: none;
-        width: 262px;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
 
-        @include bp.tablet {
-            width: auto;
-            order: 1;
-        }
-    }
-
-    &__lista-documentos,
     &__lista-biblioteca {
         display: flex;
         flex-direction: column;
@@ -93,42 +78,91 @@
         overflow-y: auto;
     }
 
-    &__item-documento {
-        display: flex;
-        align-items: stretch;
-        gap: var(--space-4);
-    }
 
-    &__item-documento-acoes {
-        display: flex;
-        flex-direction: column;
-        flex: none;
-        gap: 2px;
-    }
 
-    // `chevron` é a seta para baixo; girada, "subir" (mesmo recurso do hub de cenas).
-    &__seta-cima {
-        transform: rotate(180deg);
-    }
 
     &__esqueleto-documento {
         height: 68px;
     }
 
-    &__foco {
-        flex: none;
-        max-height: 45vh;
+
+
+}
+
+// Investigação (quadro-07): a página fica presa à altura da janela — o quadro rola e dá zoom por
+// dentro (mesma receita de `_casca-quadro.scss`); as colunas laterais rolam sozinhas.
+.cena-mestre--investigacao {
+    height: calc(100dvh - var(--altura-topbar));
+    min-height: 520px;
+
+    @include bp.mobile {
+        height: calc(100dvh - var(--altura-topbar) - 16px);
+        margin-top: -8px;
+        margin-bottom: -16px;
+    }
+
+    .cena-mestre__conteudo {
+        min-height: 0;
+        gap: var(--space-12);
+    }
+
+    .cena-mestre__investigacao {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .cena-mestre__quadro {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .cena-mestre__agentes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    // A coluna "Mesa": os agentes rolam no próprio recorte e as rolagens ficam sempre à vista.
+    .cena-mestre__mesa {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        height: 100%;
+        min-height: 0;
+    }
+
+    .cena-mestre__todos {
+        flex: 0 1 48%;
+        min-height: 160px;
         overflow-y: auto;
     }
 
-    &__esqueleto-foco {
-        display: block;
-        height: 220px;
+    .cena-mestre__rolagens--com-rolador {
+        flex: 1 1 auto;
+        width: auto; // a casca dá 450px à coluna Rolagens da Iniciativa
+        height: auto;
+        min-height: 280px;
     }
+}
 
-    &__tentar-leitura {
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
+// Celular: a coluna "Mesa" rola inteira (os recortes por altura são do desktop) e o cabeçalho
+// cabe numa linha, para o quadro ficar com a altura.
+@include bp.mobile {
+    .cena-mestre--investigacao {
+        .cena-mestre__mesa {
+            height: auto;
+        }
+
+        .cena-mestre__todos {
+            flex: none;
+            overflow: visible;
+        }
+
+        .cena-mestre__cabecalho {
+            flex-wrap: nowrap;
+        }
+
+        .cena-mestre__campanha,
+        .cena-mestre__regua {
+            display: none;
         }
     }
 }

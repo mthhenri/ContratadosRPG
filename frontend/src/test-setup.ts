@@ -19,3 +19,13 @@ if (typeof HTMLDialogElement.prototype.close !== 'function') {
     this.dispatchEvent(new Event('close'));
   };
 }
+
+// O jsdom não tem `ResizeObserver` (nenhum layout real). A casca da Investigação (`overflow-fade`
+// nas colunas) o observa; sem layout o observador nunca dispara, então um stub inerte basta.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe(): void { /* Sem layout real no jsdom. */ }
+    unobserve(): void { /* Sem layout real no jsdom. */ }
+    disconnect(): void { /* Sem layout real no jsdom. */ }
+  } as unknown as typeof ResizeObserver;
+}

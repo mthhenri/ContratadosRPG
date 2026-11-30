@@ -133,6 +133,13 @@ export interface QuadroRecuperarDto {
   readonly campanhaId: number;
 }
 
+/** Entrada da prévia do quadro dos jogadores — `campanhaId` e `usuarioAlvoId` vêm da rota. */
+export interface QuadroJogadoresPreviaRecuperarDto {
+  readonly campanhaId: number;
+  /** O jogador cujo recorte o mestre quer ver. */
+  readonly usuarioAlvoId: number;
+}
+
 /** O quadro inteiro, já recortado para quem pede. */
 export interface QuadroDto {
   readonly campanhaId: number;

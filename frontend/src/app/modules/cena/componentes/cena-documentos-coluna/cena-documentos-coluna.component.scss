@@ -1,0 +1,107 @@
+// Coluna "Biblioteca da cena" (`prototipo-cena.html`, `.doc`): um cartão por documento, com o
+// estado em selo e a ação principal ao pé.
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.cena-documentos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__titulo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        min-width: var(--space-8);
+        background: var(--border);
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__esqueleto {
+        height: 72px;
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        padding: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+
+        &--palco {
+            border-color: var(--accent-border);
+        }
+    }
+
+    &__topo {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-8);
+    }
+
+    &__miniatura {
+        flex: none;
+        width: 44px;
+        height: 32px;
+        object-fit: cover;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-compact);
+    }
+
+    &__nome {
+        flex: 1;
+        min-width: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    &__acoes {
+        display: flex;
+        gap: 6px;
+    }
+
+    &__principal {
+        flex: 1;
+    }
+
+    &__rodape {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-mute);
+    }
+}
+
+.cena-documentos__estado {
+    align-self: flex-start;
+}

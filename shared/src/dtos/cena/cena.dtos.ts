@@ -135,7 +135,12 @@ export interface CenaDocumentoResumoDto {
   readonly tipo: TipoDocumentoEnum;
   readonly revelado: boolean;
   readonly ordem: number;
+  /** Navegação do mestre; sempre `false` para jogador/espectador. */
   readonly emFoco: boolean;
+  /** Apresentado à mesa (palco compartilhado): só é `true` para documento revelado. */
+  readonly noPalco: boolean;
+  /** URL da imagem do documento (miniatura); para jogador/espectador só de documento revelado. */
+  readonly imagemUrl: string | null;
 }
 
 /** Entrada da reordenação — `ordem` lista os `documentoId` de todos os itens da cena, na nova ordem. */
