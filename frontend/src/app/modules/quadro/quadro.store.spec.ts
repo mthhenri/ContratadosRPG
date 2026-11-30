@@ -69,6 +69,22 @@ describe('QuadroStore', () => {
     };
   });
 
+  it('guarda a última ação do quadro dos jogadores para a linha "No quadro"', () => {
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    tempoReal.quadroRemovido$.next({
+      campanhaId: 7,
+      quadro: TipoQuadroEnum.JOGADOR,
+      lugarIds: [1],
+      fioIds: [],
+      zonaIds: [],
+      categoriaIds: [],
+      notaIds: [],
+      paginaIds: [],
+      acao: { usuarioId: 3, tipo: 'TIROU' },
+    });
+    expect(store.ultimaAcao()).toEqual({ usuarioId: 3, texto: 'tirou “Nota 1001” do quadro' });
+  });
+
   it('o jogador lê o quadro dele e entra na sala da campanha', () => {
     montar(TipoCampanhaMembroPapelEnum.JOGADOR);
     expect(tempoReal.entrarSalaCampanha).toHaveBeenCalledWith(7);

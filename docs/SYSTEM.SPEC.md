@@ -368,6 +368,13 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   `documento:leitores` vai **só** para `campanha:<id>:mestre`, nunca para a sala cheia nem para a
   do espectador. A presença é limpa na desconexão, em `campanha:sair`, na troca de papel ou
   revogação, e ao ocultar ou remover o documento.
+- **Presença do quadro de investigação (quadro-06):** o cliente envia `quadro:presenca` (mão, item
+  segurado, fio puxado, no quadro dos jogadores) e o gateway só retransmite, sem decodificar nem
+  persistir, com `usuarioId` e papel do próprio servidor, no máximo 20 por segundo por conexão. Vai a
+  `campanha:<id>` e `campanha:<id>:espectador`; com a mão num item "Só eu vejo", o conteúdo vai só a
+  `campanha:<id>:mestre`, e aos demais um sinal sem mão (`presenca: null`, `privada`). Espectador não emite (só pede, `quadro:presenca-pedir`, que quem está
+  presente responde). O quadro do mestre não tem presença. Queda, saída da campanha e troca de acesso
+  anunciam a saída. É a mesma exceção efêmera à proibição #25 que a do Caderno.
 - **Pastas da Biblioteca (`biblioteca-pastas`):** `documento:organizacao-alterada`
   (`{ campanhaId, organizacao }`) é dataless — avisa que a organização de um cargo mudou, e quem a
   recebe refaz o `GET campanha/:id/documento-organizacao`. A organização `MESTRE` vai só para

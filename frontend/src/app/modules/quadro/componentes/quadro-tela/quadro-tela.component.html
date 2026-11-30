@@ -139,6 +139,16 @@
     </div>
 </div>
 
+@if (quadro()) {
+    <app-quadro-linha
+        class="quadro-tela__linha"
+        [doMestre]="store.ativo() === quadros.MESTRE"
+        [conectado]="presenca.conectado()"
+        [pessoas]="presenca.pessoas()"
+        [acao]="ultimaAcao()"
+    />
+}
+
 <div class="quadro-tela__palco">
     @if (store.erro()) {
         <app-estado-vazio
@@ -170,6 +180,12 @@
             [origemLigacao]="origemLigacao()?.lugarId ?? null"
             [destaque]="destaque()"
             [lembrar]="lembrar()!"
+            [maos]="presenca.maos()"
+            [segurados]="presenca.segurados()"
+            [posicoesRemotas]="presenca.posicoes()"
+            [fiosRemotos]="presenca.fios()"
+            (anunciar)="presenca.anunciar($event)"
+            (bloqueado)="avisarSegurado($event)"
             (selecionar)="selecionar($event)"
             (abrir)="abrir($event)"
             (moverLugar)="moverLugar($event)"
@@ -180,6 +196,12 @@
             (cancelarLigacao)="sairDoModoLigar()"
             (remover)="remover($event)"
         />
+
+        @if (seguradoPor(); as nome) {
+            <div class="quadro-tela__dica" role="status">
+                <span>{{ nome }} está segurando este item.</span>
+            </div>
+        }
 
         @if (ligando()) {
             <div class="quadro-tela__dica" role="status">

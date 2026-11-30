@@ -32,6 +32,9 @@ import type {
   QuadroFioEventoDto,
   QuadroItemEventoDto,
   QuadroLugarEventoDto,
+  QuadroPresencaEnviarDto,
+  QuadroPresencaPedirDto,
+  QuadroPresencaRecebidaDto,
   QuadroRemocaoEventoDto,
   QuadroZonaEventoDto,
 } from '@contratados-rpg/shared/dtos/quadro';
@@ -66,7 +69,8 @@ export const SOCKET_FACTORY = new InjectionToken<typeof io>('SOCKET_FACTORY', {
  * continua por REST — a service do backend é o árbitro (§14) e emite o broadcast após persistir.
  * Única exceção: `enviarPresencaEsquadrao` — presença Yjs (cursor, seleção) do Caderno do
  * Esquadrão (P-039) é efêmera, nunca persistida nem indexada, então não é a mutação que a
- * proibição veda; o gateway só retransmite o payload à sala, sem decodificá-lo.
+ * proibição veda; o gateway só retransmite o payload à sala, sem decodificá-lo. A presença do quadro
+ * de investigação (`enviarPresencaQuadro`, quadro-06) segue a mesma regra.
  *
  * **Ressincronização (§9):** o Render free tier dorme e derruba conexões. A cada **reconexão** o
  * serviço reingressa nas salas conhecidas (o servidor perde as salas ao cair o socket) e sinaliza
@@ -256,6 +260,13 @@ export class TempoRealService {
   /** Presença Yjs (cursor/seleção/identidade) de quem mais edita a mesma página do Esquadrão. */
   readonly presencaEsquadraoCaderno$ = this.presencaEsquadraoSubject.asObservable();
 
+  private readonly presencaQuadroSubject = new Subject<QuadroPresencaRecebidaDto>();
+  /** Mãos no quadro de investigação (quadro-06): de outras conexões, nunca a própria. */
+  readonly presencaQuadro$ = this.presencaQuadroSubject.asObservable();
+  private readonly presencaQuadroPedidaSubject = new Subject<QuadroPresencaPedirDto>();
+  /** Alguém chegou ao quadro e pede que os presentes se anunciem. */
+  readonly presencaQuadroPedida$ = this.presencaQuadroPedidaSubject.asObservable();
+
   constructor() {
     effect(() => {
       if (!this.sessaoService.autenticado()) {
@@ -332,6 +343,12 @@ export class TempoRealService {
     );
     this.socket.on('caderno-esquadrao:presenca', (evento: PaginaCadernoEsquadraoPresencaDto) =>
       this.presencaEsquadraoSubject.next(evento),
+    );
+    this.socket.on('quadro:presenca', (evento: QuadroPresencaRecebidaDto) =>
+      this.presencaQuadroSubject.next(evento),
+    );
+    this.socket.on('quadro:presenca-pedida', (evento: QuadroPresencaPedirDto) =>
+      this.presencaQuadroPedidaSubject.next(evento),
     );
     this.socket.on('membro:entrou', (evento: CampanhaMembroEntradaDto) =>
       this.membroEntrouSubject.next(evento),
@@ -430,6 +447,19 @@ export class TempoRealService {
   enviarPresencaEsquadrao(evento: PaginaCadernoEsquadraoPresencaDto): void {
     if (this.conectado()) {
       this.socket?.emit('caderno-esquadrao:presenca', evento);
+    }
+  }
+
+  /** Efêmera como a do Caderno: sem conexão, é descartada. */
+  enviarPresencaQuadro(evento: QuadroPresencaEnviarDto): void {
+    if (this.conectado()) {
+      this.socket?.emit('quadro:presenca', evento);
+    }
+  }
+
+  pedirPresencaQuadro(evento: QuadroPresencaPedirDto): void {
+    if (this.conectado()) {
+      this.socket?.emit('quadro:presenca-pedir', evento);
     }
   }
 

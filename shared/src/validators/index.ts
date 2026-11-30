@@ -7,3 +7,4 @@ export * from "./transcricao-importacao.validators";
 export * from './quadro.validators';
 export * from './quadro.trecho';
 export * from './quadro.ponto';
+export * from './quadro.presenca';

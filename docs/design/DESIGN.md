@@ -1108,6 +1108,13 @@ imagem ser a imagem desenhada. A imagem ausente continua 3:2.
 rótulo ao passar o mouse ou focar e seleciona o fio. Marca-se numa janela (`app-modal`) com a imagem
 grande: clique, ou mira pelo teclado (setas 1%, com Shift 5%; Enter confirma).
 
+**Presença** (`quadro-06`): mão aberta, ou fechada quando segura, na cor da pessoa (a do Caderno),
+com contorno em `--quadro-tinta` e o nome ao lado; do mesmo tamanho em qualquer zoom e por cima de
+tudo. O item na mão de outra pessoa ganha contorno de 3px na cor dela e o nome no alto. Os anúncios
+são ligados por 90ms de transição (nenhuma com `prefers-reduced-motion`). Acima do mural, a linha
+"No quadro": estado da conexão, os quadrados de presença do Caderno com "você" contornado e a última
+ação; no quadro do mestre, "Só você vê este quadro".
+
 **Pino de trecho** (folha de página): 13px de desenho em 24px de alvo, na margem direita, com o
 centro em `(largura − 18, topo do bloco + 12)`. Ligado, aparece sempre; os demais, ao passar o mouse
 ou focar. No editor, cada bloco tem o botão "Ligar este trecho" na margem direita; em `$bp-mobile`

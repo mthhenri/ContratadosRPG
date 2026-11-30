@@ -366,6 +366,29 @@ describe('Tooltip', () => {
     }
   });
 
+  it('em tela cheia, anexa o balão no elemento ampliado que contém o host', () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.configureTestingModule({ imports: [Hospedeiro] });
+      const fixture = TestBed.createComponent(Hospedeiro);
+      fixture.detectChanges();
+      const ampliado = fixture.nativeElement as HTMLElement;
+      const botao = ampliado.querySelector<HTMLElement>('[data-teste="hover"]')!;
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: ampliado });
+
+      botao.dispatchEvent(new Event('pointerenter'));
+      vi.advanceTimersByTime(300);
+
+      expect(ampliado.querySelector('[role="tooltip"]')).not.toBeNull();
+      expect(document.body.querySelector(':scope > [role="tooltip"]')).toBeNull();
+      botao.dispatchEvent(new Event('pointerleave'));
+      expect(ampliado.querySelector('[role="tooltip"]')).toBeNull();
+    } finally {
+      Reflect.deleteProperty(document, 'fullscreenElement');
+      vi.useRealTimers();
+    }
+  });
+
   it('dentro de um popover, anexa o balão no próprio popover (P-139)', () => {
     vi.useFakeTimers();
     try {

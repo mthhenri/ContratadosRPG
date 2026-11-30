@@ -26,6 +26,9 @@ import { QuadroMural, type SelecaoDoQuadro } from './quadro-mural.component';
       [editavel]="editavel()"
       [ligando]="ligando()"
       [lembrar]="lembrar"
+      [segurados]="segurados()"
+      (anunciar)="anuncios.push($event)"
+      (bloqueado)="bloqueios.push($event)"
       (abrir)="abertos.push($event)"
       (selecionar)="selecionados.push($event)"
       (remover)="removidos.push($event)"
@@ -48,6 +51,9 @@ class Hospedeiro {
   readonly alvos: number[] = [];
   readonly trechos: unknown[] = [];
   readonly movidos: number[][] = [];
+  readonly segurados = signal(new Map<`lugar:${number}`, { nome: string; cor: string }>());
+  readonly anuncios: { privado: boolean; segura: unknown; mao: unknown }[] = [];
+  readonly bloqueios: string[] = [];
 }
 
 describe('QuadroMural — teclado e desenho', () => {
@@ -159,6 +165,56 @@ describe('QuadroMural — teclado e desenho', () => {
     expect(hospedeiro.movidos).toEqual([]);
     expect(hospedeiro.removidos).toEqual([]);
     expect(hospedeiro.abertos.length).toBe(1);
+  });
+
+  describe('presença (quadro-06)', () => {
+    const ponteiro = (alvo: HTMLElement, tipo: string, x: number) => {
+      const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: 10, button: 0 });
+      Object.defineProperties(evento, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } });
+      alvo.dispatchEvent(evento);
+      fixture.detectChanges();
+    };
+    const area = () => raiz().querySelector<HTMLElement>('.quadro-mural')!;
+
+    it('o item na mão de outra pessoa mostra o nome e não se arrasta nem move por seta', () => {
+      hospedeiro.segurados.set(new Map([['lugar:1', { nome: 'Bruno', cor: '#22c55e' }]]));
+      fixture.detectChanges();
+      expect(papel(1).getAttribute('aria-label')).toContain('na mão de Bruno');
+      expect(raiz().querySelector('.quadro-mural__segurando')?.textContent?.trim()).toBe('Bruno');
+
+      ponteiro(papel(1), 'pointerdown', 10);
+      expect(hospedeiro.bloqueios).toEqual([]);
+      ponteiro(area(), 'pointermove', 80);
+      ponteiro(area(), 'pointerup', 80);
+      teclar(papel(1), 'ArrowRight');
+      vi.advanceTimersByTime(500);
+
+      expect(hospedeiro.bloqueios).toEqual(['Bruno', 'Bruno']);
+      expect(hospedeiro.movidos).toEqual([]);
+      expect(papel(1).style.left).toBe('100px');
+    });
+
+    it('anuncia o item arrastado e marca como privado o "Só eu vejo" desde o toque', () => {
+      ponteiro(papel(1), 'pointerdown', 10);
+      ponteiro(area(), 'pointermove', 80);
+      expect(hospedeiro.anuncios.at(-1)).toMatchObject({
+        privado: false,
+        segura: { tipo: 'lugar', id: 1 },
+      });
+      ponteiro(area(), 'pointerup', 80);
+      expect(hospedeiro.anuncios.at(-1)).toMatchObject({ segura: null });
+
+      hospedeiro.quadro.set(
+        quadro({ lugares: [lugarNota(1, {}, { privado: true }), lugarNota(2)] }),
+      );
+      fixture.detectChanges();
+      hospedeiro.anuncios.length = 0;
+      // Sem a pausa, o segundo toque no mesmo item seria um toque duplo.
+      vi.advanceTimersByTime(500);
+      ponteiro(papel(1), 'pointerdown', 10);
+      ponteiro(area(), 'pointermove', 80);
+      expect(hospedeiro.anuncios.map((anuncio) => anuncio.privado)).toEqual([true, true]);
+    });
   });
 });
 
@@ -341,4 +397,5 @@ describe('QuadroMural — fios que saem de um ponto da foto', () => {
     circulo()!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     expect(hospedeiro.selecionados).toEqual([{ tipo: 'fio', id: 10 }]);
   });
+
 });

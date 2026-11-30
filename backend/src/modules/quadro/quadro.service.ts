@@ -1,5 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
+  QuadroAcaoDto,
   QuadroAncoraPontoDto,
   QuadroAncoraTrechoDto,
   QuadroCategoriaAlteradaDto,
@@ -43,6 +44,7 @@ import type {
   QuadroZonaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAcaoEnum,
   QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
@@ -101,6 +103,11 @@ interface ContextoQuadro extends LeitorQuadro {
   readonly quadroProprio: TipoQuadroEnum;
   /** `false` para o espectador. */
   readonly escreve: boolean;
+}
+
+/** Quem fez, para o evento de gravação (linha "No quadro"). */
+function acaoDe(usuarioAtivo: JwtPayload, tipo: QuadroAcaoEnum): QuadroAcaoDto {
+  return { usuarioId: usuarioAtivo.sub, tipo };
 }
 
 /**
@@ -186,7 +193,7 @@ export class QuadroService {
     });
 
     const lugar = await this.recuperarLugarPersistido(lugarId as number);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.CRIOU));
     return { lugar: this.responderLugar(contexto, lugar) };
   }
 
@@ -217,7 +224,7 @@ export class QuadroService {
     if (!notaAlterada) {
       throw new ResourceNotFoundException('Nota');
     }
-    await this.propagarNota(nota, notaAlterada);
+    await this.propagarNota(nota, notaAlterada, acaoDe(usuarioAtivo, QuadroAcaoEnum.ALTEROU));
     // O autor pode ter marcado "Só eu vejo" entre a gravação e esta releitura.
     if (!podeVerNota(contexto, notaAlterada)) {
       throw new ResourceNotFoundException('Nota');
@@ -233,7 +240,7 @@ export class QuadroService {
       itemId: nota.id,
     });
     await this.quadroRepositorio.excluirNota(nota.id);
-    await removerDosQuadros();
+    await removerDosQuadros(acaoDe(usuarioAtivo, QuadroAcaoEnum.TIROU));
     this.quadroPropagacaoService.emitirRemocao(
       nota.campanhaId,
       nota.quadroOrigem,
@@ -279,7 +286,7 @@ export class QuadroService {
       usuarioAutorId: contexto.usuarioId,
     });
     const lugar = await this.recuperarLugarPersistido(lugarId as number);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.CRIOU));
     return { lugar: this.responderLugar(contexto, lugar) };
   }
 
@@ -330,7 +337,7 @@ export class QuadroService {
       };
     }
     const lugar = await this.recuperarLugarPersistido(lugarId);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.PRENDEU));
     return { lugar: this.responderLugar(contexto, lugar) };
   }
 
@@ -372,7 +379,7 @@ export class QuadroService {
       return { lugar: projetarLugar(lugarConcorrente as QuadroLugarInternoRecuperadoDto) };
     }
     const lugar = await this.recuperarLugarPersistido(lugarId);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.PRENDEU));
     return { lugar: projetarLugar(lugar) };
   }
 
@@ -384,7 +391,7 @@ export class QuadroService {
     const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
     await this.quadroRepositorio.alterarPosicaoLugar({ id: dto.id, ...posicao });
     const lugar = await this.recuperarLugarPersistido(dto.id);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.MOVEU));
     return { lugar: this.responderLugar(contexto, lugar) };
   }
 
@@ -400,7 +407,7 @@ export class QuadroService {
     );
     await this.quadroRepositorio.alterarCategoriaLugar({ id: dto.id, categoriaId });
     const lugar = await this.recuperarLugarPersistido(dto.id);
-    this.quadroPropagacaoService.emitirLugar(lugar);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.ALTEROU));
     return { lugar: this.responderLugar(contexto, lugar) };
   }
 
@@ -412,7 +419,7 @@ export class QuadroService {
       await this.quadroRepositorio.excluirFiosDoLugar(lugar.id);
       await this.quadroRepositorio.removerLugar(lugar.id);
     });
-    this.quadroPropagacaoService.emitirRemovidos(removidos);
+    this.quadroPropagacaoService.emitirRemovidos(removidos, new Set(), acaoDe(usuarioAtivo, QuadroAcaoEnum.TIROU));
     // A nota que saiu do quadro de origem passa a ser uma nota solta.
     if (lugar.nota && lugar.nota.quadroOrigem === lugar.quadro) {
       const nota = await this.quadroRepositorio.recuperarNota(lugar.nota.id);
@@ -459,7 +466,7 @@ export class QuadroService {
       ancoraOrigem,
     });
     const fio = await this.recuperarFioPersistido(fioId);
-    this.quadroPropagacaoService.emitirFio(fio);
+    this.quadroPropagacaoService.emitirFio(fio, acaoDe(usuarioAtivo, QuadroAcaoEnum.LIGOU));
     return { fio: projetarFio(fio) };
   }
 
@@ -518,7 +525,7 @@ export class QuadroService {
       ancoraOrigem: ponto,
     });
     const fio = await this.recuperarFioPersistido(dto.id);
-    this.quadroPropagacaoService.emitirFio(fio);
+    this.quadroPropagacaoService.emitirFio(fio, acaoDe(usuarioAtivo, QuadroAcaoEnum.ALTEROU));
     return { fio: projetarFio(fio) };
   }
 
@@ -539,7 +546,7 @@ export class QuadroService {
   async excluirFio(dto: QuadroFioExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
     const fio = await this.recuperarFioParaEdicao(dto.id, usuarioAtivo);
     await this.quadroRepositorio.excluirFio(fio.id);
-    this.quadroPropagacaoService.emitirRemovidos({ lugares: [], fios: [fio] });
+    this.quadroPropagacaoService.emitirRemovidos({ lugares: [], fios: [fio] }, new Set(), acaoDe(usuarioAtivo, QuadroAcaoEnum.CORTOU));
   }
 
   // ── Zonas ──────────────────────────────────────────────────────────────────
@@ -568,7 +575,7 @@ export class QuadroService {
       largura,
     });
     const zona = await this.recuperarZonaPersistida(zonaId);
-    this.quadroPropagacaoService.emitirZona(zona);
+    this.quadroPropagacaoService.emitirZona(zona, acaoDe(usuarioAtivo, QuadroAcaoEnum.CRIOU));
     return { zona: this.projetarZona(zona) };
   }
 
@@ -576,22 +583,30 @@ export class QuadroService {
     dto: QuadroZonaAlterarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<QuadroZonaAlteradaDto> {
-    await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
+    const anterior = await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
     const nome = this.validarTexto(dto.nome, QUADRO_ZONA_NOME_MAXIMO, 'nome da zona');
     const posicao = this.validarPosicao(dto.posicaoX, dto.posicaoY);
     const largura = this.validarLarguraZona(dto.largura);
     await this.quadroRepositorio.alterarZona({ id: dto.id, nome, ...posicao, largura });
     const zona = await this.recuperarZonaPersistida(dto.id);
-    this.quadroPropagacaoService.emitirZona(zona);
+    const moveu = anterior.posicaoX !== zona.posicaoX || anterior.posicaoY !== zona.posicaoY;
+    this.quadroPropagacaoService.emitirZona(zona, {
+      usuarioId: usuarioAtivo.sub,
+      tipo: moveu ? QuadroAcaoEnum.MOVEU : QuadroAcaoEnum.ALTEROU,
+    });
     return { zona: this.projetarZona(zona) };
   }
 
   async excluirZona(dto: QuadroZonaExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
     const zona = await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
     await this.quadroRepositorio.excluirZona(zona.id);
-    this.quadroPropagacaoService.emitirRemocao(zona.campanhaId, zona.quadro, {
-      zonaIds: [zona.id],
-    });
+    this.quadroPropagacaoService.emitirRemocao(
+      zona.campanhaId,
+      zona.quadro,
+      { zonaIds: [zona.id] },
+      undefined,
+      acaoDe(usuarioAtivo, QuadroAcaoEnum.TIROU),
+    );
   }
 
   // ── Categorias ─────────────────────────────────────────────────────────────
@@ -865,6 +880,7 @@ export class QuadroService {
   private async propagarNota(
     anterior: QuadroNotaInternoRecuperadaDto,
     atual: QuadroNotaInternoRecuperadaDto,
+    acao: QuadroAcaoDto,
   ): Promise<void> {
     const lugares = await this.quadroRepositorio.listarLugaresDoItem({
       tipoItem: TipoQuadroItemEnum.NOTA,
@@ -889,7 +905,7 @@ export class QuadroService {
 
     const quadros = new Set([atual.quadroOrigem, ...lugares.map((lugar) => lugar.quadro)]);
     for (const quadro of quadros) {
-      this.quadroPropagacaoService.emitirNota(atual, quadro);
+      this.quadroPropagacaoService.emitirNota(atual, quadro, acao);
     }
   }
 

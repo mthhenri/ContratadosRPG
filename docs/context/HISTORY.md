@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — quadro-06: presença ao vivo no quadro
+
+Mãos de quem está no quadro, o item arrastado, o fio sendo puxado e a linha "No quadro", por um canal
+efêmero que o gateway só retransmite. Decisões, gates e limites em
+[verificacao.md](../specs/done/quadro-06-presenca-ao-vivo/verificacao.md).
+
+**Os eventos de gravação passaram a dizer quem fez** (`acao`): era o que faltava para a última ação.
+
+**A revisão independente achou um furo na prévia de espectador do mestre:** o socket dela é de
+mestre, então recebia e animava o que era "Só eu vejo". Vale para qualquer canal novo que a rota de
+prévia passe a ouvir.
+
+**Antes dela, as conferências pendentes das `quadro-03` a `05`** (tema claro, tamanhos intermediários,
+tela cheia, toque): corrigidos os botões "Ligar este trecho" sobrepostos e a dica que não aparecia em
+tela cheia (`P-148`).
+
 ## 2026-11-30 — quadro-05: o fio sai de um ponto marcado na foto
 
 Marca-se o ponto numa janela com a imagem grande e o fio sai dele. Decisões, gates e limites em

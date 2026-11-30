@@ -76,3 +76,9 @@ quadro", **que sai da tela atual** (inclusive de um painel de combate).
 - Os filtros da busca do Caderno continuam "Meu caderno"/"Caderno do esquadrão".
 - `MilkdownError: Context "editorState" not found` ao fechar página do esquadrão: anterior a esta
   tarefa, reproduzido no frontend antigo (`P-147`).
+
+## Conferência posterior (2026-11-30)
+
+Tema claro (`1920×1080` e `360×800`), `960×1080` e `1366×768`: quadro, inspetores, editor e janela do ponto, sem overflow. Capturas em `.artifacts/quadro-pendencias-visuais/` (fora do Git).
+
+Janela externa do Caderno: a página abre com "Ver no quadro". Tela cheia: a dica não aparecia; corrigido junto com a `quadro-06`.

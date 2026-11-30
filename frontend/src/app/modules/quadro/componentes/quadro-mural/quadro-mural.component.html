@@ -12,6 +12,7 @@
     (pointermove)="aoMover($event)"
     (pointerup)="aoSoltar($event)"
     (pointercancel)="aoCancelar($event)"
+    (pointerleave)="aoSairDoMural($event)"
     (wheel)="aoRolar($event)"
     (scroll)="anularRolagem()"
 >
@@ -33,8 +34,10 @@
                 type="button"
                 class="quadro-mural__zona"
                 [class.quadro-mural__zona--selecionada]="selecao()?.tipo === 'zona' && selecao()?.id === item.zona.id"
+                [class.quadro-mural__zona--segurada]="item.seguro"
+                [style.--cor-pessoa]="item.seguro?.cor"
                 [attr.data-zona]="item.zona.id"
-                [attr.aria-label]="'Zona ' + item.zona.nome"
+                [attr.aria-label]="'Zona ' + item.zona.nome + (item.seguro ? ', na mão de ' + item.seguro.nome : '')"
                 [style.left.px]="item.x"
                 [style.top.px]="item.y"
                 (keydown)="aoTeclarNaZona($event, item)"
@@ -63,6 +66,9 @@
                     <path class="quadro-mural__fio-alvo" [attr.d]="desenhado.caminho" />
                 </g>
             }
+            @for (outro of fiosDeOutros(); track outro.conexaoId) {
+                <path class="quadro-mural__fio quadro-mural__fio--puxado" [attr.d]="outro.caminho" />
+            }
             @if (fioPuxado(); as caminho) {
                 <path class="quadro-mural__fio quadro-mural__fio--puxado" [attr.d]="caminho" />
             }
@@ -79,6 +85,8 @@
                 [class.quadro-mural__item--selecionado]="selecao()?.tipo === 'lugar' && selecao()?.id === item.lugar.id"
                 [class.quadro-mural__item--origem]="origemLigacao() === item.lugar.id"
                 [class.quadro-mural__item--apagado]="item.apagado"
+                [class.quadro-mural__item--segurado]="item.seguro"
+                [style.--cor-pessoa]="item.seguro?.cor"
                 role="button"
                 tabindex="0"
                 [attr.data-lugar]="item.lugar.id"
@@ -106,6 +114,8 @@
             <div
                 class="quadro-mural__pinos"
                 [class.quadro-mural__pinos--apagado]="item.apagado"
+                [class.quadro-mural__pinos--segurado]="item.seguro"
+                [style.--cor-pessoa]="item.seguro?.cor"
                 [attr.data-ponta]="item.lugar.id"
                 [style.left.px]="item.x"
                 [style.top.px]="item.y"
@@ -118,6 +128,9 @@
                     data-pino
                     aria-hidden="true"
                 ></span>
+                @if (item.seguro; as seguro) {
+                    <span class="quadro-mural__segurando" aria-hidden="true">{{ seguro.nome }}</span>
+                }
                 @for (pino of pinosDeTrecho().get(item.lugar.id); track pino.indice) {
                     @if (editavel()) {
                         <button
@@ -172,6 +185,18 @@
             >
                 {{ desenhado.fio.rotulo }}
             </button>
+        }
+
+        @for (mao of maos(); track mao.conexaoId) {
+            <div
+                class="quadro-mural__mao"
+                aria-hidden="true"
+                [style.--cor-pessoa]="mao.cor"
+                [style.translate]="mao.x + 'px ' + mao.y + 'px'"
+            >
+                <app-icone class="quadro-mural__mao-icone" [nome]="mao.segurando ? 'mao-fechada' : 'mao-aberta'" />
+                <span class="quadro-mural__mao-nome">{{ mao.nome }}</span>
+            </div>
         }
     </div>
 </div>

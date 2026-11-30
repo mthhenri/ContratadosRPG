@@ -54,6 +54,11 @@ export class QuadroEspectador {
     (this.rotaAtiva.snapshot.data?.['painelEspectador'] as CampanhaPainelEspectadorDto | undefined)
       ?.campanha.nome ?? '';
 
+  /** Para os nomes de quem está no quadro. */
+  protected readonly membros =
+    (this.rotaAtiva.snapshot.data?.['painelEspectador'] as CampanhaPainelEspectadorDto | undefined)
+      ?.membros ?? [];
+
   /** Mestre vendo como espectador; `null` até saber. */
   protected readonly ehMestrePreview = signal<boolean | null>(null);
 

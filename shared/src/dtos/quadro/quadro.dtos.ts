@@ -1,6 +1,8 @@
 import type {
+  QuadroAcaoEnum,
   QuadroAncoraTipoEnum,
   TipoDocumentoEnum,
+  TipoCampanhaMembroPapelEnum,
   TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
@@ -361,6 +363,8 @@ export interface QuadroLugarEventoDto {
   readonly campanhaId: number;
   readonly quadro: TipoQuadroEnum;
   readonly lugar: QuadroLugarDto;
+  /** Quem fez, quando o evento vem de uma ação de alguém no quadro. */
+  readonly acao?: QuadroAcaoDto;
 }
 
 /**
@@ -372,6 +376,8 @@ export interface QuadroItemEventoDto {
   readonly quadro: TipoQuadroEnum;
   readonly nota: QuadroNotaDto | null;
   readonly pagina: QuadroPaginaDto | null;
+  /** Quem fez, quando o evento vem de uma ação de alguém no quadro. */
+  readonly acao?: QuadroAcaoDto;
 }
 
 /** Evento `quadro:fio-alterado`. */
@@ -379,6 +385,8 @@ export interface QuadroFioEventoDto {
   readonly campanhaId: number;
   readonly quadro: TipoQuadroEnum;
   readonly fio: QuadroFioDto;
+  /** Quem fez, quando o evento vem de uma ação de alguém no quadro. */
+  readonly acao?: QuadroAcaoDto;
 }
 
 /** Evento `quadro:zona-alterada`. */
@@ -386,6 +394,8 @@ export interface QuadroZonaEventoDto {
   readonly campanhaId: number;
   readonly quadro: TipoQuadroEnum;
   readonly zona: QuadroZonaDto;
+  /** Quem fez, quando o evento vem de uma ação de alguém no quadro. */
+  readonly acao?: QuadroAcaoDto;
 }
 
 /** Evento `quadro:categoria-alterada`. */
@@ -407,4 +417,72 @@ export interface QuadroRemocaoEventoDto {
   readonly notaIds: readonly number[];
   /** Páginas que deixaram de existir (ou de ser visíveis a quem recebe). */
   readonly paginaIds: readonly number[];
+  /** Quem fez, quando o evento vem de uma ação de alguém no quadro. */
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Quem fez o quê, junto do evento de gravação. */
+export interface QuadroAcaoDto {
+  readonly usuarioId: number;
+  readonly tipo: QuadroAcaoEnum;
+}
+
+/** Posição em coordenadas do quadro. */
+export interface QuadroPresencaPontoDto {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** O que a mão segura e onde ele está durante o arrasto. */
+export interface QuadroPresencaSeguraDto {
+  readonly tipo: 'lugar' | 'zona';
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Fio sendo puxado: de que lugar e, numa página, de que bloco. A ponta é a mão. */
+export interface QuadroPresencaFioDto {
+  readonly origemId: number;
+  readonly bloco: number | null;
+}
+
+/**
+ * Presença ao vivo no quadro (`quadro-06`): efêmera, nunca gravada. O servidor só a retransmite;
+ * quem recebe confere o formato (`validators/quadro.presenca.ts`).
+ */
+export interface QuadroPresencaDto {
+  readonly quadro: TipoQuadroEnum;
+  /** Cor da pessoa, a mesma da presença do Caderno. */
+  readonly cor: string;
+  readonly mao: QuadroPresencaPontoDto | null;
+  readonly segura: QuadroPresencaSeguraDto | null;
+  readonly fio: QuadroPresencaFioDto | null;
+}
+
+/** Entrada do canal de presença; `presenca: null` é a saída do quadro. */
+export interface QuadroPresencaEnviarDto {
+  readonly campanhaId: number;
+  /** Mão num item "Só eu vejo": só o mestre recebe. */
+  readonly apenasMestre?: boolean;
+  readonly presenca: QuadroPresencaDto | null;
+}
+
+/** Presença retransmitida, com a identidade que o servidor conhece. */
+export interface QuadroPresencaRecebidaDto {
+  readonly campanhaId: number;
+  readonly conexaoId: string;
+  readonly usuarioId: number;
+  readonly papel: TipoCampanhaMembroPapelEnum;
+  /**
+   * `null` é a saída. Com `privada`, a mão está num item "Só eu vejo": só o mestre recebe o
+   * conteúdo, e os demais, `null` — a pessoa continua ali, sem mão.
+   */
+  readonly presenca: QuadroPresencaDto | null;
+  readonly privada?: boolean;
+}
+
+/** Quem chega pede que os presentes se anunciem. */
+export interface QuadroPresencaPedirDto {
+  readonly campanhaId: number;
 }

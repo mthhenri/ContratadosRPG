@@ -27,3 +27,8 @@
     text-transform: uppercase;
     cursor: default;
 }
+
+.caderno__presenca-item--voce {
+    outline: 2px solid var(--cor-participante);
+    outline-offset: 1px;
+}

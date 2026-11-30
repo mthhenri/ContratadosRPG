@@ -43,3 +43,13 @@ celular com o cabeçalho à vista; sem overflow.
 - Antes de a imagem carregar, a polaroide não reserva a altura: há um salto, e o "Ver tudo" da
   primeira visita pode calcular com fotos baixas.
 - No celular, "Marcar ponto" fica logo abaixo da dobra da folha do inspetor.
+
+## Conferência posterior (2026-11-30)
+
+Tema claro (`1920×1080` e `360×800`), `960×1080` e `1366×768`: quadro, inspetores, editor e janela do ponto, sem overflow. Capturas em `.artifacts/quadro-pendencias-visuais/` (fora do Git).
+
+- Mover a foto e dar zoom: o fio continua no círculo (0,0 a 0,1px).
+- Toque emulado em `360×800`: o círculo abre a ligação e tocar a imagem marca o ponto. Afastado pelo
+  "Ver tudo", o círculo fica com poucos pixels, como todo o mural.
+- Tela cheia: a janela do ponto abre por cima; a dica não aparecia e foi corrigida com a `quadro-06`.
+- Continua sem verificação: aparelho físico.

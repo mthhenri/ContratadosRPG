@@ -54,3 +54,19 @@ coberto aparecendo por cima.
 - A faixa clicável do fio agora passa sobre os papéis: um toque nela pega o fio.
 - Cada bloco de cada página é uma parada de Tab para quem edita.
 - Erro de console `editorState` ao fechar o editor: `P-147`, anterior.
+
+## Conferência posterior (2026-11-30)
+
+Tema claro (`1920×1080` e `360×800`), `960×1080` e `1366×768`: quadro, inspetores, editor e janela do ponto, sem overflow. Capturas em `.artifacts/quadro-pendencias-visuais/` (fora do Git).
+
+- **Corrigido:** no desktop, os botões "Ligar este trecho" de blocos vizinhos de uma linha se
+  sobrepunham (26px de botão, 24px de linha). Os blocos passaram a ter 28px no mínimo quando a ação
+  existe.
+- Parágrafos acima apagados: o pino segue o trecho citado.
+- Duas pessoas na mesma página do esquadrão, usando a ação juntas: cada uma recebe o próprio trecho.
+  O erro de console ao fechar é o `P-147`.
+- Página do esquadrão ao vivo (antes da 1.14.0): escrever acima do trecho citado move o pino na tela de
+  outra pessoa.
+- Medido: cada pausa na escrita reenvia a folha inteira (18,6 KB numa página de 18 mil caracteres; o
+  teto da página é 100 mil).
+

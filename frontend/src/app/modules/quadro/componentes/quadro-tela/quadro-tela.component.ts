@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   type OnDestroy,
@@ -67,6 +68,7 @@ import {
   pontoDeOrigem,
   trechoDeOrigem,
 } from '../../quadro-trecho';
+import { QuadroPresencaStore } from '../../quadro-presenca.store';
 import { QuadroStore } from '../../quadro.store';
 import { QuadroCategorias } from '../quadro-categorias/quadro-categorias.component';
 import {
@@ -74,6 +76,7 @@ import {
   QuadroInspetor,
 } from '../quadro-inspetor/quadro-inspetor.component';
 import { QuadroLegenda } from '../quadro-legenda/quadro-legenda.component';
+import { QuadroLinha } from '../quadro-linha/quadro-linha.component';
 import {
   type DestaqueDoQuadro,
   QuadroMural,
@@ -129,6 +132,7 @@ function rotacaoNova(): number {
     QuadroCategorias,
     QuadroInspetor,
     QuadroLegenda,
+    QuadroLinha,
     QuadroMural,
     QuadroPaginaEditor,
     QuadroPontoJanela,
@@ -137,6 +141,7 @@ function rotacaoNova(): number {
     SegmentadoItem,
     Tooltip,
   ],
+  providers: [QuadroPresencaStore],
   templateUrl: './quadro-tela.component.html',
   styleUrl: './quadro-tela.component.scss',
   host: {
@@ -168,6 +173,17 @@ export class QuadroTela implements OnDestroy {
   private readonly mural = viewChild(QuadroMural);
   private readonly inspetor = viewChild(QuadroInspetor);
   private readonly editorPagina = viewChild(QuadroPaginaEditor);
+
+  protected readonly presenca = inject(QuadroPresencaStore);
+  /** Quem segura o item que se tentou arrastar. */
+  protected readonly seguradoPor = signal<string | null>(null);
+  private esperaDoAviso: ReturnType<typeof setTimeout> | null = null;
+
+  /** A última ação, já com o nome de quem fez. */
+  protected readonly ultimaAcao = computed(() => {
+    const acao = this.store.ultimaAcao();
+    return acao ? { nome: this.presenca.nome(acao.usuarioId), texto: acao.texto } : null;
+  });
 
   protected readonly quadros = TipoQuadroEnum;
   protected readonly semNovas: ReadonlySet<number> = new Set();
@@ -321,6 +337,13 @@ export class QuadroTela implements OnDestroy {
   });
 
   constructor() {
+    effect(() => this.presenca.definirMembros(this.membros()));
+    effect(() => {
+      if (this.quadro()) untracked(() => this.presenca.iniciar());
+    });
+    inject(DestroyRef).onDestroy(() => {
+      if (this.esperaDoAviso) clearTimeout(this.esperaDoAviso);
+    });
     // "Prender no quadro" vindo da Biblioteca: espera o quadro próprio carregar.
     effect(() => {
       const documentoId = this.prenderDocumentoId();
@@ -403,6 +426,12 @@ export class QuadroTela implements OnDestroy {
       this.selecaoPedida.set(null);
       this.ligando.set(true);
     }
+  }
+
+  protected avisarSegurado(nome: string): void {
+    this.seguradoPor.set(nome);
+    if (this.esperaDoAviso) clearTimeout(this.esperaDoAviso);
+    this.esperaDoAviso = setTimeout(() => this.seguradoPor.set(null), 3000);
   }
 
   protected alternarPainel(painel: Painel): void {

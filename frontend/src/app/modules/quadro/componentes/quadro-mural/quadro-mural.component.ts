@@ -31,6 +31,7 @@ import {
   resolverTrecho,
 } from '@contratados-rpg/shared/validators';
 
+import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 
 import {
@@ -58,6 +59,13 @@ import {
   pontoNoPapelGirado,
 } from '../../quadro-geometria';
 import { type QuadroLembrado, gravarVista, lerVista } from '../../quadro-preferencias';
+import type {
+  ChaveDeMovel,
+  FioPuxadoPorOutro,
+  MaoNoQuadro,
+  SeguradoPorOutro,
+} from '../../quadro-presenca';
+import type { MaoLocal } from '../../quadro-presenca.store';
 import { extrairBlocos, pontoDeOrigem, trechoDeOrigem } from '../../quadro-trecho';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 
@@ -82,12 +90,15 @@ interface ItemDesenhado {
   readonly dosJogadores: boolean;
   readonly rotuloAcessivel: string;
   readonly apagado: boolean;
+  /** Na mão de outra pessoa (`quadro-06`). */
+  readonly seguro: SeguradoPorOutro | null;
 }
 
 interface ZonaDesenhada {
   readonly zona: QuadroZonaDto;
   readonly x: number;
   readonly y: number;
+  readonly seguro: SeguradoPorOutro | null;
 }
 
 interface FioDesenhado {
@@ -165,6 +176,14 @@ type Gesto =
       readonly centro: Ponto;
       readonly vistaInicial: Vista;
     }
+  /** Item na mão de outra pessoa: arrastar só avisa quem o segura. */
+  | {
+      readonly tipo: 'bloqueado';
+      readonly nome: string;
+      readonly inicio: Ponto;
+      readonly toque: boolean;
+      moveu: boolean;
+    }
   /** Resto de uma pinça: o dedo que sobrou não arrasta nada. */
   | { readonly tipo: 'nenhum' };
 
@@ -219,7 +238,7 @@ let sequenciaMural = 0;
  */
 @Component({
   selector: 'app-quadro-mural',
-  imports: [QuadroPapel, Tooltip],
+  imports: [Icone, QuadroPapel, Tooltip],
   templateUrl: './quadro-mural.component.html',
   styleUrl: './quadro-mural.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -236,6 +255,16 @@ export class QuadroMural implements OnDestroy {
   readonly destaque = input<DestaqueDoQuadro>(null);
   /** Qual quadro, para lembrar a vista neste navegador. */
   readonly lembrar = input.required<QuadroLembrado>();
+  // Presença ao vivo (`quadro-06`): o que as outras pessoas estão fazendo.
+  readonly maos = input<readonly MaoNoQuadro[]>([]);
+  readonly segurados = input<ReadonlyMap<ChaveDeMovel, SeguradoPorOutro>>(new Map());
+  readonly posicoesRemotas = input<ReadonlyMap<ChaveDeMovel, Ponto>>(new Map());
+  readonly fiosRemotos = input<readonly FioPuxadoPorOutro[]>([]);
+
+  /** A própria mão mudou. */
+  readonly anunciar = output<MaoLocal>();
+  /** Tentativa de arrastar o que outra pessoa segura. */
+  readonly bloqueado = output<string>();
 
   readonly selecionar = output<SelecaoDoQuadro | null>();
   /** Enter ou toque duplo: abrir o inspetor com o foco dentro dele. */
@@ -304,6 +333,8 @@ export class QuadroMural implements OnDestroy {
     const categorias = new Map(quadro.categorias.map((categoria) => [categoria.id, categoria]));
     const movido = this.deslocamento();
     const destaque = this.destaque();
+    const remotas = this.posicoesRemotas();
+    const segurados = this.segurados();
     return quadro.lugares.map((lugar) => {
       const forma = formaDoLugar(lugar);
       const categoria =
@@ -311,7 +342,8 @@ export class QuadroMural implements OnDestroy {
       const posicao =
         movido?.tipo === 'lugar' && movido.id === lugar.id
           ? movido.posicao
-          : { x: lugar.posicaoX, y: lugar.posicaoY };
+          : (remotas.get(`lugar:${lugar.id}`) ?? { x: lugar.posicaoX, y: lugar.posicaoY });
+      const seguro = segurados.get(`lugar:${lugar.id}`) ?? null;
       const privado = ehPrivado(lugar);
       const selo = seloPrivado(leitor, lugar);
       const dosJogadores = quadro.tipo === 'MESTRE' && lugar.dosJogadores;
@@ -336,6 +368,7 @@ export class QuadroMural implements OnDestroy {
           selo?.toLowerCase(),
           dosJogadores ? 'dos jogadores' : null,
           this.novas().has(lugar.id) ? 'nova' : null,
+          seguro ? `na mão de ${seguro.nome}` : null,
         ]
           .filter(Boolean)
           .join(', '),
@@ -344,18 +377,22 @@ export class QuadroMural implements OnDestroy {
           (destaque === 'biblioteca'
             ? forma !== 'documento' && forma !== 'foto'
             : lugar.categoriaId !== destaque),
+        seguro,
       };
     });
   });
 
   protected readonly zonas = computed<readonly ZonaDesenhada[]>(() => {
     const movido = this.deslocamento();
+    const remotas = this.posicoesRemotas();
+    const segurados = this.segurados();
     return this.quadro().zonas.map((zona) => {
       const posicao =
         movido?.tipo === 'zona' && movido.id === zona.id
           ? movido.posicao
-          : { x: zona.posicaoX, y: zona.posicaoY };
-      return { zona, x: posicao.x, y: posicao.y };
+          : (remotas.get(`zona:${zona.id}`) ?? { x: zona.posicaoX, y: zona.posicaoY });
+      const seguro = segurados.get(`zona:${zona.id}`) ?? null;
+      return { zona, x: posicao.x, y: posicao.y, seguro };
     });
   });
 
@@ -538,6 +575,20 @@ export class QuadroMural implements OnDestroy {
     });
   });
 
+  /** Fios que outras pessoas estão puxando: do pino (ou do trecho) até a mão delas. */
+  protected readonly fiosDeOutros = computed(() => {
+    const alfinetes = this.alfinetes();
+    const medidas = this.medidas();
+    return this.fiosRemotos().flatMap((fio) => {
+      const origem = alfinetes.get(fio.origemId);
+      if (!origem) return [];
+      const topo = fio.bloco === null ? null : (medidas.get(fio.origemId)?.[fio.bloco]?.topo ?? null);
+      const saida =
+        topo === null ? origem.ponto : pontoDoTrecho(origem.x, origem.y, origem.largura, topo);
+      return [{ conexaoId: fio.conexaoId, caminho: curvaDoFio(saida, fio.ponta).caminho }];
+    });
+  });
+
   protected readonly fioPuxado = computed(() => {
     const solta = this.pontaSolta();
     return solta ? curvaDoFio(solta.origem, solta.ponta).caminho : null;
@@ -610,6 +661,11 @@ export class QuadroMural implements OnDestroy {
 
   protected aoPressionar(evento: PointerEvent): void {
     if (evento.pointerType === 'mouse' && evento.button !== 0) return;
+    this.pressionar(evento);
+    this.anunciarMao(this.posicaoNaArea(evento));
+  }
+
+  private pressionar(evento: PointerEvent): void {
     const posicao = this.posicaoNaArea(evento);
     this.ponteiros.set(evento.pointerId, posicao);
     if (this.ponteiros.size === 2) {
@@ -669,6 +725,7 @@ export class QuadroMural implements OnDestroy {
       }
       this.selecionar.emit({ tipo: 'lugar', id: lugarId });
       const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
+      if (this.recusarArrasto(`lugar:${lugarId}`, posicao, toque, evento)) return;
       if (lugar && this.editavel()) {
         this.gravarTeclado();
         this.gesto = {
@@ -685,6 +742,7 @@ export class QuadroMural implements OnDestroy {
     } else if (zonaId !== null) {
       this.selecionar.emit({ tipo: 'zona', id: zonaId });
       const zona = this.quadro().zonas.find((candidata) => candidata.id === zonaId);
+      if (this.recusarArrasto(`zona:${zonaId}`, posicao, toque, evento)) return;
       if (zona && this.editavel()) {
         this.gravarTeclado();
         this.gesto = {
@@ -713,10 +771,31 @@ export class QuadroMural implements OnDestroy {
   }
 
   protected aoMover(evento: PointerEvent): void {
-    if (!this.ponteiros.has(evento.pointerId)) return;
     const posicao = this.posicaoNaArea(evento);
+    if (!this.ponteiros.has(evento.pointerId)) {
+      // O mouse passeando também é a mão.
+      if (evento.pointerType === 'mouse') this.anunciarMao(posicao);
+      return;
+    }
     this.ponteiros.set(evento.pointerId, posicao);
+    this.arrastar(posicao);
+    this.anunciarMao(posicao);
+  }
+
+  /** O mouse saiu do mural sem nada na mão. */
+  protected aoSairDoMural(evento: PointerEvent): void {
+    if (evento.pointerType === 'mouse' && this.ponteiros.size === 0) this.anunciarMao(null);
+  }
+
+  private arrastar(posicao: Ponto): void {
     const gesto = this.gesto;
+    if (gesto.tipo === 'bloqueado') {
+      if (!gesto.moveu && passouDoLimiar(gesto.inicio, posicao, gesto.toque)) {
+        gesto.moveu = true;
+        this.bloqueado.emit(gesto.nome);
+      }
+      return;
+    }
 
     if (gesto.tipo === 'pinca') {
       const medida = this.medirPinca();
@@ -769,6 +848,11 @@ export class QuadroMural implements OnDestroy {
 
   protected aoSoltar(evento: PointerEvent): void {
     if (!this.ponteiros.delete(evento.pointerId)) return;
+    this.soltar(evento);
+    this.anunciarMao(this.posicaoNaArea(evento));
+  }
+
+  private soltar(evento: PointerEvent): void {
     const gesto = this.gesto;
     if (gesto.tipo === 'pinca') {
       this.gesto = { tipo: 'nenhum' };
@@ -801,7 +885,7 @@ export class QuadroMural implements OnDestroy {
       }
       return;
     }
-    if (gesto.tipo === 'nenhum') return;
+    if (gesto.tipo === 'nenhum' || gesto.tipo === 'bloqueado') return;
 
     const movido = this.deslocamento();
     // Primeiro quem grava (que passa a segurar a posição nova), depois some o ajuste local.
@@ -815,6 +899,7 @@ export class QuadroMural implements OnDestroy {
     this.arrastando.set(false);
     this.deslocamento.set(null);
     this.pontaSolta.set(null);
+    this.anunciarMao(null);
   }
 
   protected aoRolar(evento: WheelEvent): void {
@@ -935,6 +1020,11 @@ export class QuadroMural implements OnDestroy {
     const delta = direcao[evento.key];
     if (!delta) return;
     evento.preventDefault();
+    const dono = this.segurados().get(`${tipo}:${id}`);
+    if (dono) {
+      this.bloqueado.emit(dono.nome);
+      return;
+    }
     const anterior = this.deslocamento();
     const mesmo = anterior?.tipo === tipo && anterior.id === id;
     if (anterior && !mesmo) this.gravarTeclado();
@@ -946,6 +1036,51 @@ export class QuadroMural implements OnDestroy {
   }
 
   // ── Interno ────────────────────────────────────────────────────────────
+
+  /** Item na mão de outra pessoa: seleciona, mas o arrasto só avisa. */
+  private recusarArrasto(
+    chave: ChaveDeMovel,
+    inicio: Ponto,
+    toque: boolean,
+    evento: PointerEvent,
+  ): boolean {
+    const dono = this.editavel() ? this.segurados().get(chave) : undefined;
+    if (!dono) return false;
+    this.gesto = { tipo: 'bloqueado', nome: dono.nome, inicio, toque, moveu: false };
+    this.capturar(evento);
+    return true;
+  }
+
+  /** O que os outros veem desta mão; `privado` quando ela está num item "Só eu vejo". */
+  private anunciarMao(posicao: Ponto | null): void {
+    const gesto = this.gesto;
+    const noMundo = posicao ? paraMundo(this.vista(), posicao) : null;
+    let segura: MaoLocal['segura'] = null;
+    let fio: MaoLocal['fio'] = null;
+    let privado = false;
+    if (gesto.tipo === 'lugar' || gesto.tipo === 'zona') {
+      privado = gesto.tipo === 'lugar' && this.ehLugarPrivado(gesto.id);
+      const movido = gesto.moveu ? this.deslocamento() : null;
+      if (movido) {
+        const { x, y } = movido.posicao;
+        segura = { tipo: movido.tipo, id: movido.id, x: Math.round(x), y: Math.round(y) };
+      }
+    } else if (gesto.tipo === 'fio') {
+      privado = this.ehLugarPrivado(gesto.origemId);
+      if (gesto.moveu) fio = { origemId: gesto.origemId, bloco: gesto.ancora?.indiceBloco ?? null };
+    }
+    this.anunciar.emit({
+      mao: noMundo ? { x: Math.round(noMundo.x), y: Math.round(noMundo.y) } : null,
+      segura,
+      fio,
+      privado,
+    });
+  }
+
+  private ehLugarPrivado(lugarId: number): boolean {
+    const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
+    return !!lugar && ehPrivado(lugar);
+  }
 
   private emitirMovimento(movido: Deslocamento): void {
     const posicao = { x: Math.round(movido.posicao.x), y: Math.round(movido.posicao.y) };

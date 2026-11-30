@@ -58,9 +58,13 @@ import type {
   PaginaCadernoEsquadraoPresencaDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
+import { QUADRO_PRESENCA_TAMANHO_MAXIMO } from '@contratados-rpg/shared/validators';
 import type {
   QuadroAudienciaInternoDto,
   QuadroCategoriaEventoDto,
+  QuadroPresencaEnviarDto,
+  QuadroPresencaPedirDto,
+  QuadroPresencaRecebidaDto,
   QuadroEventoNomeInternoDto,
   QuadroFioEventoDto,
   QuadroItemEventoDto,
@@ -77,6 +81,11 @@ import { EncontroService } from '../../modules/encontro/encontro.service';
 import { omitirCamposPrivados } from '../../modules/ficha/ficha-campos-privados.util';
 import { FichaService } from '../../modules/ficha/ficha.service';
 import { RolagemService } from '../../modules/rolagem/rolagem.service';
+import {
+  consumirEnvio,
+  criarQuadroPresencaConexao,
+  type QuadroPresencaConexao,
+} from './quadro-presenca-conexao';
 
 /** Resposta (ack) de um pedido de entrada em sala — o cliente sabe se a permissão foi concedida. */
 interface EntradaSalaResultado {
@@ -105,6 +114,9 @@ interface EntradaSalaResultado {
  *    persistência, mas **não** retransmitida: o gateway só delega à `DocumentoService` (permissão)
  *    e à `DocumentoLeituraService` (estado em memória e retrato), que devolve o retrato só à sala
  *    do mestre. Ver `informarLeituraDocumento`.
+ *
+ * 6. **Presença do quadro de investigação** (`quadro:presenca`, quadro-06) — efêmera, retransmitida
+ *    sem decodificar o conteúdo, com a identidade acrescentada pelo servidor.
  *
  * A origem do Socket.IO é travada em `APP_FRONTEND_ORIGEM` pelo `WsIoAdapter` (§10.6).
  */
@@ -149,6 +161,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * do cliente avisar (m9-09) — senão ficaria "lendo" para sempre.
    */
   handleDisconnect(cliente: Socket): void {
+    this.anunciarSaidaDoQuadro(cliente);
     this.documentoLeituraService.removerLeituraConexao({ conexaoId: cliente.id, campanhaId: null });
   }
 
@@ -244,6 +257,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     @MessageBody() dto: CampanhaSalaSairDto,
   ): Promise<void> {
     const usuario = this.obterUsuario(cliente);
+    this.anunciarSaidaDoQuadro(cliente, dto.id);
     await Promise.all([
       ...(usuario ? [cliente.leave(this.salaCampanhaUsuario(dto.id, usuario.sub))] : []),
       cliente.leave(this.salaCampanha(dto.id)),
@@ -322,6 +336,106 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       await cliente.join(sala);
     }
     cliente.to(sala).emit('caderno-esquadrao:presenca', evento);
+  }
+
+  /**
+   * Presença no quadro dos jogadores (quadro-06): mão, item segurado e fio puxado. Nada é gravado
+   * nem decodificado — `presenca` segue como veio, e quem recebe confere o formato. A **identidade**
+   * é a do servidor: o usuário do token e o papel das salas em que o socket está (ingressadas por
+   * `campanha:entrar`). Espectador não emite. Com `apenasMestre`, a mão está num item "Só eu vejo":
+   * o conteúdo vai ao mestre, e aos demais só o sinal de que a pessoa continua ali.
+   */
+  @SubscribeMessage('quadro:presenca')
+  retransmitirPresencaQuadro(
+    @ConnectedSocket() cliente: Socket,
+    @MessageBody() dto: QuadroPresencaEnviarDto,
+  ): void {
+    const usuario = this.obterUsuario(cliente);
+    const campanhaId = dto?.campanhaId;
+    if (!usuario || !cliente.rooms.has(this.salaCampanha(campanhaId))) {
+      return;
+    }
+    const presenca = dto.presenca ?? null;
+    const conexao = this.obterPresencaDaConexao(cliente);
+    if (presenca) {
+      if (!consumirEnvio(conexao, Date.now())) return;
+      if (JSON.stringify(presenca).length > QUADRO_PRESENCA_TAMANHO_MAXIMO) return;
+      conexao.campanhas.add(campanhaId);
+    } else if (!conexao.campanhas.delete(campanhaId)) {
+      // A saída não conta no limite (perdê-la deixaria a mão na tela), mas só vale uma por anúncio.
+      return;
+    }
+    const evento: QuadroPresencaRecebidaDto = {
+      campanhaId,
+      conexaoId: cliente.id,
+      usuarioId: usuario.sub,
+      papel: cliente.rooms.has(this.salaCampanhaMestre(campanhaId))
+        ? TipoCampanhaMembroPapelEnum.MESTRE
+        : TipoCampanhaMembroPapelEnum.JOGADOR,
+      presenca,
+    };
+    const mesa = [this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)];
+    if (!presenca || dto.apenasMestre !== true) {
+      cliente.to(mesa).emit('quadro:presenca', evento);
+      return;
+    }
+    const mestre = this.salaCampanhaMestre(campanhaId);
+    cliente.to(mestre).emit('quadro:presenca', { ...evento, privada: true });
+    cliente
+      .to(mesa)
+      .except(mestre)
+      .emit('quadro:presenca', { ...evento, presenca: null, privada: true });
+  }
+
+  /** Quem chega ao quadro (inclusive o espectador) pede que os presentes se anunciem. */
+  @SubscribeMessage('quadro:presenca-pedir')
+  pedirPresencaQuadro(
+    @ConnectedSocket() cliente: Socket,
+    @MessageBody() dto: QuadroPresencaPedirDto,
+  ): void {
+    const campanhaId = dto?.campanhaId;
+    const naSala =
+      cliente.rooms.has(this.salaCampanha(campanhaId)) ||
+      cliente.rooms.has(this.salaCampanhaEspectador(campanhaId));
+    if (!this.obterUsuario(cliente) || !naSala) {
+      return;
+    }
+    if (!consumirEnvio(this.obterPresencaDaConexao(cliente), Date.now())) {
+      return;
+    }
+    cliente.to(this.salaCampanha(campanhaId)).emit('quadro:presenca-pedida', { campanhaId });
+  }
+
+  /** A conexão caiu, saiu da campanha ou perdeu o acesso: a mão dela sai da tela dos outros. */
+  private anunciarSaidaDoQuadro(
+    cliente: { readonly id: string; readonly data: unknown },
+    apenasCampanhaId?: number,
+  ): void {
+    const dados = cliente.data as { usuario?: JwtPayload; quadroPresenca?: QuadroPresencaConexao };
+    const conexao = dados.quadroPresenca;
+    if (!conexao || !dados.usuario) {
+      return;
+    }
+    for (const campanhaId of [...conexao.campanhas]) {
+      if (apenasCampanhaId !== undefined && campanhaId !== apenasCampanhaId) continue;
+      conexao.campanhas.delete(campanhaId);
+      const evento: QuadroPresencaRecebidaDto = {
+        campanhaId,
+        conexaoId: cliente.id,
+        usuarioId: dados.usuario.sub,
+        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+        presenca: null,
+      };
+      this.servidor
+        .to([this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)])
+        .emit('quadro:presenca', evento);
+    }
+  }
+
+  private obterPresencaDaConexao(cliente: Socket): QuadroPresencaConexao {
+    const dados = cliente.data as { quadroPresenca?: QuadroPresencaConexao };
+    dados.quadroPresenca ??= criarQuadroPresencaConexao(Date.now());
+    return dados.quadroPresenca;
   }
 
   /**
@@ -496,6 +610,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     const sockets = await this.servidor.in(salas).fetchSockets();
     for (const socket of sockets) {
       if ((socket.data as { usuario?: JwtPayload }).usuario?.sub !== dto.usuarioId) continue;
+      this.anunciarSaidaDoQuadro(socket, dto.campanhaId);
       salas.forEach((sala) => socket.leave(sala));
       if (dto.papel !== null) {
         socket.join(

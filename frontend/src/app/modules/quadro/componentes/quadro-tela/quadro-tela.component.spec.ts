@@ -48,6 +48,7 @@ describe('QuadroTela', () => {
       ativo: signal(inicial.tipo),
       carregando: signal(false),
       erro: signal(false),
+      ultimaAcao: signal(null),
       trocar: vi.fn(),
       criarFio: vi.fn(() => of(fio(99, 1, 2))),
       tirar: vi.fn(),

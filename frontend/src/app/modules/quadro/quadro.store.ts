@@ -41,7 +41,12 @@ import {
 import { TempoRealService } from '../../core/services/tempo-real.service';
 import { criarEstadoColaborativoDoMarkdown } from '../../shared/ui/editor-markdown/editor-markdown-estado';
 import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';
-import { type LeitorDoQuadro, lugaresNovos, quadroProprio } from './quadro-apresentacao';
+import {
+  type LeitorDoQuadro,
+  lugaresNovos,
+  quadroProprio,
+  tituloDoLugar,
+} from './quadro-apresentacao';
 import {
   aplicarCategoria,
   aplicarFio,
@@ -54,6 +59,14 @@ import {
   paginaDoQuadro,
   semPrivados,
 } from './quadro-estado';
+import {
+  type EventoComAcao,
+  type TitulosDoQuadro,
+  type UltimaAcaoNoQuadro,
+  descreverAcao,
+  ehAcaoPrivada,
+  registrarTitulos,
+} from './quadro-acao';
 import type { Ponto } from './quadro-geometria';
 import { gravarLidasAte, lerLidasAte } from './quadro-preferencias';
 import { QuadroService } from './quadro.service';
@@ -106,6 +119,9 @@ export class QuadroStore {
   private readonly sequencias = new Map<string, number>();
   private readonly recarga$ = new Subject<void>();
   private emVoo = false;
+  private readonly titulos: TitulosDoQuadro = new Map();
+  /** O que alguém fez por último no quadro dos jogadores, desde que a tela abriu. */
+  readonly ultimaAcao = signal<UltimaAcaoNoQuadro | null>(null);
   private inicio: QuadroStoreInicio | null = null;
 
   readonly ativo = signal<TipoQuadroEnum>(TipoQuadroEnum.JOGADOR);
@@ -157,6 +173,7 @@ export class QuadroStore {
       .subscribe((quadros) => {
         this.emVoo = false;
         this.quadros.set(quadros);
+        for (const quadro of Object.values(quadros)) registrarTitulos(this.titulos, quadro);
         this.carregando.set(false);
         this.erro.set(false);
       });
@@ -555,26 +572,36 @@ export class QuadroStore {
     const aplicar = <T extends { campanhaId: number; quadro: TipoQuadroEnum }>(
       eventos: Observable<T>,
       mudanca: (quadro: QuadroDto, evento: T) => QuadroDto,
+      tipo?: EventoComAcao['tipo'],
     ): Observable<unknown> =>
       daCampanha(eventos).pipe(
         tap((evento) => {
+          if (tipo) this.registrarAcao({ tipo, evento } as unknown as EventoComAcao);
           this.mudar(evento.quadro, (quadro) => mudanca(quadro, evento));
           if (this.emVoo) this.recarregar();
         }),
       );
 
     merge(
-      aplicar(this.tempoReal.quadroLugarAlterado$, (quadro, e) => aplicarLugar(quadro, e.lugar)),
-      aplicar(this.tempoReal.quadroItemAlterado$, (quadro, e) => {
-        if (e.nota) return aplicarNota(quadro, e.nota);
-        return e.pagina ? aplicarPagina(quadro, e.pagina) : quadro;
-      }),
-      aplicar(this.tempoReal.quadroFioAlterado$, (quadro, e) => aplicarFio(quadro, e.fio)),
-      aplicar(this.tempoReal.quadroZonaAlterada$, (quadro, e) => aplicarZona(quadro, e.zona)),
+      aplicar(
+        this.tempoReal.quadroLugarAlterado$,
+        (quadro, e) => aplicarLugar(quadro, e.lugar),
+        'lugar',
+      ),
+      aplicar(
+        this.tempoReal.quadroItemAlterado$,
+        (quadro, e) => {
+          if (e.nota) return aplicarNota(quadro, e.nota);
+          return e.pagina ? aplicarPagina(quadro, e.pagina) : quadro;
+        },
+        'item',
+      ),
+      aplicar(this.tempoReal.quadroFioAlterado$, (quadro, e) => aplicarFio(quadro, e.fio), 'fio'),
+      aplicar(this.tempoReal.quadroZonaAlterada$, (quadro, e) => aplicarZona(quadro, e.zona), 'zona'),
       aplicar(this.tempoReal.quadroCategoriaAlterada$, (quadro, e) =>
         aplicarCategoria(quadro, e.categoria),
       ),
-      aplicar(this.tempoReal.quadroRemovido$, (quadro, e) => aplicarRemocao(quadro, e)),
+      aplicar(this.tempoReal.quadroRemovido$, (quadro, e) => aplicarRemocao(quadro, e), 'removido'),
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe();
@@ -586,6 +613,20 @@ export class QuadroStore {
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.recarregar());
+  }
+
+  private registrarAcao(entrada: EventoComAcao): void {
+    if (entrada.evento.quadro !== TipoQuadroEnum.JOGADOR) return;
+    const quadro = this.quadros()[TipoQuadroEnum.JOGADOR];
+    // Na rota do espectador (a prévia do mestre recebe os privados) nada "Só eu vejo" é narrado.
+    const rotaEspectador = this.inicio?.rotaEspectador === true;
+    if (rotaEspectador && ehAcaoPrivada(entrada, quadro)) return;
+    if (quadro) registrarTitulos(this.titulos, rotaEspectador ? semPrivados(quadro) : quadro);
+    const acao = descreverAcao(entrada, this.titulos);
+    if (entrada.tipo === 'lugar') {
+      this.titulos.set(`lugar:${entrada.evento.lugar.id}`, tituloDoLugar(entrada.evento.lugar));
+    }
+    if (acao) this.ultimaAcao.set(acao);
   }
 
   private mudar(tipo: TipoQuadroEnum, mudanca: (quadro: QuadroDto) => QuadroDto): void {

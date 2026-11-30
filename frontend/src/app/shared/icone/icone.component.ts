@@ -73,11 +73,15 @@ import { Component, computed, input } from "@angular/core";
  * escolhido em 20/10/2026), sem assets externos; uso sob a licença do projeto.
  * `valor-desafio` (Patamares de nível) e `tenacidade` (Coração reforçado): desenhos originais Codex (OpenAI),
  * rodada 2 da `icones-criatura-vd-tenacidade`, votados pelo autor em 18/10/2026; sem assets externos.
+ * `mao-aberta` e `mao-fechada` (quadro-06): geometria "hand" e "hand-grab" da Lucide (ISC), a do
+ * protótipo aprovado da cena; criação decidida pelo autor em 30/11/2026.
  */
 // Ações: desenhos originais Codex (OpenAI), votos de 20/10/2026, prancha-acoes aprovada.
 export type IconeNome =
   | 'menu-acoes'
   | 'quadro'
+  | 'mao-aberta'
+  | 'mao-fechada'
   | 'tela-cheia'
   | 'alca-arrastar'
   | 'apagar-termo'

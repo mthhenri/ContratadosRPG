@@ -1,6 +1,7 @@
 import { citacaoPresenteNoMarkdown } from '@contratados-rpg/shared/validators';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
+  QuadroAcaoDto,
   QuadroAudienciaInternoDto,
   QuadroCategoriaInternoRecuperadaDto,
   QuadroFioInternoRecuperadoDto,
@@ -55,7 +56,8 @@ type IdsRemovidos = Partial<
  * para a `DocumentoService` e a `PaginaCadernoService` o chamarem sem dependência circular: este
  * serviço não conhece nenhuma das duas.
  *
- * Todo evento sai **depois** da gravação, para a audiência que a privacidade permite. A remoção de um
+ * Todo evento sai **depois** da gravação, para a audiência que a privacidade permite. A `acao`, quando
+ * vem, diz quem fez o quê (linha "No quadro"); o que muda por privacidade ou por fora sai sem ela. A remoção de um
  * item é em duas fases (`prepararRemocaoItem`): lê antes, enquanto a privacidade do item ainda se
  * sabe, e apaga e emite depois que o dono do item o excluiu.
  */
@@ -90,18 +92,20 @@ export class QuadroPropagacaoService {
    * Chame **antes** de excluir o item e execute o retorno **depois**: apaga os lugares e os fios
    * nos dois quadros e avisa quem os via.
    */
-  async prepararRemocaoItem(dto: QuadroItemInternoListarDto): Promise<() => Promise<void>> {
+  async prepararRemocaoItem(
+    dto: QuadroItemInternoListarDto,
+  ): Promise<(acao?: QuadroAcaoDto) => Promise<void>> {
     const removidos = await this.recolher(await this.quadroRepositorio.listarLugaresDoItem(dto));
     // A página pode estar solta: o quadro onde mora precisa saber que ela deixou de existir.
     const pagina =
       dto.tipoItem === TipoQuadroItemEnum.PAGINA
         ? await this.quadroRepositorio.recuperarPagina({ id: dto.itemId })
         : null;
-    return async () => {
+    return async (acao) => {
       await this.transacaoService.executar(() =>
         this.quadroRepositorio.excluirLugaresDoItem(dto),
       );
-      this.emitirRemovidos(removidos);
+      this.emitirRemovidos(removidos, new Set(), acao);
       if (pagina) {
         this.emitirRemocao(
           pagina.campanhaId,
@@ -260,22 +264,22 @@ export class QuadroPropagacaoService {
 
   // ── Emissões ───────────────────────────────────────────────────────────────
 
-  emitirLugar(lugar: QuadroLugarInternoRecuperadoDto): void {
+  emitirLugar(lugar: QuadroLugarInternoRecuperadoDto, acao?: QuadroAcaoDto): void {
     // Documento oculto não é anunciado no quadro dos jogadores.
     if (lugar.quadro === TipoQuadroEnum.JOGADOR && lugar.documento?.revelado === false) {
       return;
     }
     this.campanhaGateway.emitirQuadro(
       'quadro:lugar-alterado',
-      { campanhaId: lugar.campanhaId, quadro: lugar.quadro, lugar: projetarLugar(lugar) },
+      { campanhaId: lugar.campanhaId, quadro: lugar.quadro, lugar: projetarLugar(lugar), acao },
       audienciaDoLugar(lugar),
     );
   }
 
-  emitirFio(fio: QuadroFioInternoRecuperadoDto): void {
+  emitirFio(fio: QuadroFioInternoRecuperadoDto, acao?: QuadroAcaoDto): void {
     this.campanhaGateway.emitirQuadro(
       'quadro:fio-alterado',
-      { campanhaId: fio.campanhaId, quadro: fio.quadro, fio: projetarFio(fio) },
+      { campanhaId: fio.campanhaId, quadro: fio.quadro, fio: projetarFio(fio), acao },
       audienciaDoFio(fio),
     );
   }
@@ -288,10 +292,14 @@ export class QuadroPropagacaoService {
     }
   }
 
-  emitirNota(nota: QuadroNotaInternoRecuperadaDto, quadro: TipoQuadroEnum): void {
+  emitirNota(
+    nota: QuadroNotaInternoRecuperadaDto,
+    quadro: TipoQuadroEnum,
+    acao?: QuadroAcaoDto,
+  ): void {
     this.campanhaGateway.emitirQuadro(
       'quadro:item-alterado',
-      { campanhaId: nota.campanhaId, quadro, nota: projetarNota(nota), pagina: null },
+      { campanhaId: nota.campanhaId, quadro, nota: projetarNota(nota), pagina: null, acao },
       audienciaDaNota(nota, quadro),
     );
   }
@@ -310,11 +318,11 @@ export class QuadroPropagacaoService {
     );
   }
 
-  emitirZona(zona: QuadroZonaInternoRecuperadaDto): void {
+  emitirZona(zona: QuadroZonaInternoRecuperadaDto, acao?: QuadroAcaoDto): void {
     const { campanhaId, quadro, ...resto } = zona;
     this.campanhaGateway.emitirQuadro(
       'quadro:zona-alterada',
-      { campanhaId, quadro, zona: resto },
+      { campanhaId, quadro, zona: resto, acao },
       this.audienciaDoQuadro(quadro),
     );
   }
@@ -334,6 +342,7 @@ export class QuadroPropagacaoService {
     quadro: TipoQuadroEnum,
     ids: IdsRemovidos,
     audiencia: QuadroAudienciaInternoDto = this.audienciaDoQuadro(quadro),
+    acao?: QuadroAcaoDto,
   ): void {
     this.campanhaGateway.emitirQuadro(
       'quadro:removido',
@@ -346,6 +355,7 @@ export class QuadroPropagacaoService {
         categoriaIds: ids.categoriaIds ?? [],
         notaIds: ids.notaIds ?? [],
         paginaIds: ids.paginaIds ?? [],
+        acao,
       },
       audiencia,
     );
@@ -366,7 +376,11 @@ export class QuadroPropagacaoService {
    * Um `quadro:removido` por campanha, quadro e audiência — ninguém recebe id que não via. O que já
    * estava escondido por documento oculto não é anunciado, salvo os `recemOcultados`.
    */
-  emitirRemovidos(removidos: Removidos, recemOcultados: ReadonlySet<number> = new Set()): void {
+  emitirRemovidos(
+    removidos: Removidos,
+    recemOcultados: ReadonlySet<number> = new Set(),
+    acao?: QuadroAcaoDto,
+  ): void {
     const escondido = (lugarId: number, oculto: boolean): boolean =>
       oculto && !recemOcultados.has(lugarId);
     const grupos = new Map<
@@ -409,7 +423,7 @@ export class QuadroPropagacaoService {
       grupo(fio.campanhaId, fio.quadro, audienciaDoFio(fio)).fioIds.push(fio.id);
     }
     for (const { campanhaId, quadro, audiencia, lugarIds, fioIds } of grupos.values()) {
-      this.emitirRemocao(campanhaId, quadro, { lugarIds, fioIds }, audiencia);
+      this.emitirRemocao(campanhaId, quadro, { lugarIds, fioIds }, audiencia, acao);
     }
   }
 

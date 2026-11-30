@@ -481,6 +481,169 @@ describe('CampanhaGateway', () => {
     });
   });
 
+  describe('presença do quadro (quadro-06)', () => {
+    const presenca = { quadro: 'JOGADOR', cor: '#22c55e', mao: { x: 1, y: 2 } };
+    const evento = { campanhaId: 3, presenca } as never;
+    const mesa = ['campanha:3', 'campanha:3:espectador'];
+
+    function servidorDublado() {
+      const emit = vi.fn();
+      const to = vi.fn(() => ({ emit }));
+      (gateway as unknown as { servidor: unknown }).servidor = { to };
+      return { to, emit };
+    }
+
+    it('retransmite sem decodificar, com a identidade do servidor e não a do payload', () => {
+      const { cliente, toSala, emitirParaSala } = criarSocket({ usuario, salas: ['campanha:3'] });
+
+      gateway.retransmitirPresencaQuadro(cliente, {
+        campanhaId: 3,
+        presenca,
+        usuarioId: 999,
+        papel: 'MESTRE',
+      } as never);
+
+      expect(toSala).toHaveBeenCalledWith(mesa);
+      expect(emitirParaSala).toHaveBeenCalledWith('quadro:presenca', {
+        campanhaId: 3,
+        conexaoId: 'socket-1',
+        usuarioId: 42,
+        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
+        presenca,
+      });
+      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
+    });
+
+    it('marca o mestre pela sala dele', () => {
+      const { cliente, emitirParaSala } = criarSocket({
+        usuario,
+        salas: ['campanha:3', 'campanha:3:mestre'],
+      });
+
+      gateway.retransmitirPresencaQuadro(cliente, evento);
+
+      expect(emitirParaSala).toHaveBeenCalledWith(
+        'quadro:presenca',
+        expect.objectContaining({ papel: TipoCampanhaMembroPapelEnum.MESTRE }),
+      );
+    });
+
+    it('com a mão num item privado, o conteúdo vai ao mestre e os demais só sabem que ela está ali', () => {
+      const { cliente } = criarSocket({ usuario, salas: ['campanha:3'] });
+      const emitir = vi.fn();
+      const except = vi.fn(() => ({ emit: emitir }));
+      const to = vi.fn(() => ({ emit: emitir, except }));
+      (cliente as unknown as { to: unknown }).to = to;
+
+      gateway.retransmitirPresencaQuadro(cliente, {
+        campanhaId: 3,
+        apenasMestre: true,
+        presenca,
+      } as never);
+
+      expect(to.mock.calls).toEqual([['campanha:3:mestre'], [mesa]]);
+      expect(except).toHaveBeenCalledWith('campanha:3:mestre');
+      expect(emitir.mock.calls.map(([, evento]) => evento as object)).toEqual([
+        expect.objectContaining({ presenca, privada: true }),
+        expect.objectContaining({ presenca: null, privada: true }),
+      ]);
+    });
+
+    it('não retransmite saída de quem não se anunciou, nem a repetida', () => {
+      const { cliente, emitirParaSala } = criarSocket({ usuario, salas: ['campanha:3'] });
+      const sair = () => gateway.retransmitirPresencaQuadro(cliente, { campanhaId: 3, presenca: null });
+
+      sair();
+      expect(emitirParaSala).not.toHaveBeenCalled();
+      gateway.retransmitirPresencaQuadro(cliente, evento);
+      sair();
+      sair();
+
+      expect(emitirParaSala).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['o espectador', { usuario, salas: ['campanha:3:espectador'] }],
+      ['quem não está na sala', { usuario, salas: ['campanha:4'] }],
+      ['conexão sem usuário', { salas: ['campanha:3'] }],
+    ])('não retransmite o que vem de: %s', (_, opcoes) => {
+      const { cliente, toSala } = criarSocket(opcoes);
+
+      gateway.retransmitirPresencaQuadro(cliente, evento);
+
+      expect(toSala).not.toHaveBeenCalled();
+    });
+
+    it('recusa presença grande demais', () => {
+      const { cliente, toSala } = criarSocket({ usuario, salas: ['campanha:3'] });
+
+      gateway.retransmitirPresencaQuadro(cliente, {
+        campanhaId: 3,
+        presenca: { ...presenca, lixo: 'x'.repeat(700) },
+      } as never);
+
+      expect(toSala).not.toHaveBeenCalled();
+    });
+
+    it('limita a 20 envios por segundo por conexão, repondo com o tempo, sem segurar a saída', () => {
+      vi.useFakeTimers();
+      try {
+        const { cliente, emitirParaSala } = criarSocket({ usuario, salas: ['campanha:3'] });
+
+        for (let i = 0; i < 30; i += 1) gateway.retransmitirPresencaQuadro(cliente, evento);
+        expect(emitirParaSala).toHaveBeenCalledTimes(20);
+
+        gateway.retransmitirPresencaQuadro(cliente, { campanhaId: 3, presenca: null });
+        expect(emitirParaSala).toHaveBeenCalledTimes(21);
+
+        vi.advanceTimersByTime(500);
+        for (let i = 0; i < 30; i += 1) gateway.retransmitirPresencaQuadro(cliente, evento);
+        expect(emitirParaSala).toHaveBeenCalledTimes(31);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('o pedido de quem chega vai a quem emite presença, inclusive vindo do espectador', () => {
+      const { cliente, toSala, emitirParaSala } = criarSocket({
+        usuario,
+        salas: ['campanha:3:espectador'],
+      });
+
+      gateway.pedirPresencaQuadro(cliente, { campanhaId: 3 });
+
+      expect(toSala).toHaveBeenCalledWith('campanha:3');
+      expect(emitirParaSala).toHaveBeenCalledWith('quadro:presenca-pedida', { campanhaId: 3 });
+    });
+
+    it.each([
+      ['a queda', (cliente: Socket) => Promise.resolve(gateway.handleDisconnect(cliente))],
+      ['a saída da campanha', (cliente: Socket) => gateway.sairSalaCampanha(cliente, { id: 3 })],
+    ])('avisa a saída da mão com %s, uma vez só', async (_, sair) => {
+      const { to, emit } = servidorDublado();
+      const { cliente } = criarSocket({ usuario, salas: ['campanha:3'] });
+      gateway.retransmitirPresencaQuadro(cliente, evento);
+
+      await sair(cliente);
+      await sair(cliente);
+
+      expect(to).toHaveBeenCalledExactlyOnceWith(mesa);
+      expect(emit).toHaveBeenCalledWith(
+        'quadro:presenca',
+        expect.objectContaining({ conexaoId: 'socket-1', usuarioId: 42, presenca: null }),
+      );
+    });
+
+    it('não avisa saída de quem nunca se anunciou', () => {
+      const { to } = servidorDublado();
+      const { cliente } = criarSocket({ usuario, salas: ['campanha:3'] });
+
+      gateway.handleDisconnect(cliente);
+
+      expect(to).not.toHaveBeenCalled();
+    });
+  });
+
   describe('emissão de eventos (broadcast-only)', () => {
     let emitir: ReturnType<typeof vi.fn>;
     let paraSala: ReturnType<typeof vi.fn>;

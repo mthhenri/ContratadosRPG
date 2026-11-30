@@ -368,6 +368,77 @@ $alvo-fio-no-quadro: 48px;
         }
     }
 
+    // ── Presença (quadro-06) ───────────────────────────────────────────────
+
+    // Na mão de outra pessoa: contorno na cor dela e o nome acima do papel. A posição vem em
+    // anúncios; a transição liga um ao outro.
+    &__item--segurado {
+        z-index: 3;
+        outline: 3px solid var(--cor-pessoa);
+        outline-offset: 3px;
+        box-shadow: var(--quadro-sombra-alta);
+    }
+
+    &__item--segurado,
+    &__pinos--segurado,
+    &__zona--segurada {
+        transition:
+            left 90ms linear,
+            top 90ms linear;
+    }
+
+    &__segurando,
+    &__mao-nome {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--quadro-tinta);
+        white-space: nowrap;
+        background: var(--cor-pessoa);
+        border-radius: 3px;
+        padding: 1px 6px;
+    }
+
+    &__segurando {
+        position: absolute;
+        left: 4px;
+        top: -12px;
+    }
+
+    // A mão tem o mesmo tamanho na tela em qualquer zoom; o canto dela é o ponto.
+    &__mao {
+        position: absolute;
+        z-index: 8;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        scale: calc(1 / var(--quadro-escala, 1));
+        transform-origin: 0 0;
+        pointer-events: none;
+        transition: translate 90ms linear;
+    }
+
+    &__mao-icone {
+        position: absolute;
+        left: -8px;
+        top: -6px;
+        display: block;
+        width: 30px;
+        height: 30px;
+        font-size: 30px;
+        color: var(--cor-pessoa);
+        filter: drop-shadow(1px 0 0 var(--quadro-tinta)) drop-shadow(-1px 0 0 var(--quadro-tinta))
+            drop-shadow(0 1px 0 var(--quadro-tinta)) drop-shadow(0 -1px 0 var(--quadro-tinta));
+    }
+
+    &__mao-nome {
+        position: absolute;
+        left: 18px;
+        top: 16px;
+    }
+
     // ── Zonas ──────────────────────────────────────────────────────────────
 
     &__zona {
@@ -386,6 +457,11 @@ $alvo-fio-no-quadro: 48px;
 
         &--selecionada {
             outline: 2px solid var(--quadro-realce);
+            outline-offset: 3px;
+        }
+
+        &--segurada {
+            outline: 3px solid var(--cor-pessoa);
             outline-offset: 3px;
         }
 

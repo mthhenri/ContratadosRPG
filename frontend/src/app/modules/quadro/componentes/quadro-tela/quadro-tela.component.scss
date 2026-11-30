@@ -86,6 +86,10 @@
         color: var(--text);
     }
 
+    &__linha {
+        flex: none;
+    }
+
     &__espaco {
         flex: 1;
     }

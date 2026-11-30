@@ -666,6 +666,20 @@ describe('QuadroService', () => {
     }
   });
 
+  describe('quem fez o quê (quadro-06)', () => {
+    const acoes = () =>
+      gateway.emitirQuadro.mock.calls.map(([, evento]) => (evento as { acao?: object }).acao);
+
+    it('mover e tirar levam o autor da ação, tirado do token', async () => {
+      await service.alterarPosicaoLugar({ id: 1, posicaoX: 1, posicaoY: 1 }, usuario(AUTOR));
+      expect(acoes()).toContainEqual({ usuarioId: AUTOR, tipo: 'MOVEU' });
+
+      gateway.emitirQuadro.mockClear();
+      await service.removerLugar({ id: 1 }, usuario(AUTOR));
+      expect(acoes()).toContainEqual({ usuarioId: AUTOR, tipo: 'TIROU' });
+    });
+  });
+
   describe('páginas', () => {
     const paginaSolta = (id: number, parcial: object = {}) => ({
       id,

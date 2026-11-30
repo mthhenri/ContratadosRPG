@@ -26,6 +26,8 @@ export interface ParticipanteCaderno {
   readonly clienteId: number;
   readonly nome: string;
   readonly cor: string;
+  /** Marca quem está olhando (linha "No quadro"). */
+  readonly voce?: boolean;
 }
 
 const ORIGEM_INICIAL = Symbol('estado-inicial');

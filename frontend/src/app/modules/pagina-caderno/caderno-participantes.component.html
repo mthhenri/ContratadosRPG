@@ -1,10 +1,13 @@
 @if (participantes().length > 0) {
-    <div class="caderno__presenca" aria-label="Colaboradores editando esta página agora">
+    <div class="caderno__presenca" [attr.aria-label]="rotulo()">
         @for (participante of participantes(); track participante.clienteId) {
             <span
                 class="caderno__presenca-item"
+                [class.caderno__presenca-item--voce]="participante.voce"
                 [style.--cor-participante]="participante.cor"
-                [appTooltip]="participante.nome"
+                [appTooltip]="participante.voce ? participante.nome + ' (você)' : participante.nome"
+                [attr.aria-label]="participante.voce ? participante.nome + ' (você)' : participante.nome"
+                role="img"
             >
                 {{ inicial(participante.nome) }}
             </span>
