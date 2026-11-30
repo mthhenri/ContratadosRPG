@@ -1100,6 +1100,14 @@ baixo dos pinos (`quadro-04`), e sai do pino (topo central, `y + 12`), numa curv
 `min(170, distância × 0,2)`; "em dúvida" é tracejado. O pino gira em torno do mesmo ponto que o
 papel, mas é irmão dele, numa camada própria; **coberto por outro papel, some**.
 
+**Foto inteira** (`quadro-05`): a polaroide tem a proporção real da imagem, na largura do papel;
+a muito alta estreita ao chegar a 480px de altura. Sem recorte nem faixa vazia, para a caixa da
+imagem ser a imagem desenhada. A imagem ausente continua 3:2.
+
+**Ponto na foto:** círculo vermelho na camada dos pinos, em 24px de alvo; gira com a foto, mostra o
+rótulo ao passar o mouse ou focar e seleciona o fio. Marca-se numa janela (`app-modal`) com a imagem
+grande: clique, ou mira pelo teclado (setas 1%, com Shift 5%; Enter confirma).
+
 **Pino de trecho** (folha de página): 13px de desenho em 24px de alvo, na margem direita, com o
 centro em `(largura − 18, topo do bloco + 12)`. Ligado, aparece sempre; os demais, ao passar o mouse
 ou focar. No editor, cada bloco tem o botão "Ligar este trecho" na margem direita; em `$bp-mobile`

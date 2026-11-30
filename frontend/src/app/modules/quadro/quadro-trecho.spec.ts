@@ -85,3 +85,28 @@ describe('quadro-trecho', () => {
     expect(ligacaoRepetida(trecho, nova(ancora(PAGINA[0]), 2, 1), PAGINA)).toBe(false);
   });
 });
+
+describe('ligacaoRepetida — ponto na foto', () => {
+  const ponto = (x: number, y: number, rotulo: string | null = null) => ({
+    tipo: QuadroAncoraTipoEnum.PONTO as const,
+    x,
+    y,
+    rotulo,
+  });
+  const fios = [fio(10, 1, 2, { ancoraOrigem: ponto(0.5, 0.5, 'porta') })];
+  const repetida = (nova: Parameters<typeof ligacaoRepetida>[1]) =>
+    ligacaoRepetida(fios, nova, []);
+
+  it('o mesmo par se liga por pontos diferentes, não pelo mesmo', () => {
+    expect(repetida({ origemId: 1, destinoId: 2, ancora: ponto(0.5, 0.5) })).toBe(true);
+    expect(repetida({ origemId: 1, destinoId: 2, ancora: ponto(0.5, 0.6) })).toBe(false);
+    expect(repetida({ origemId: 2, destinoId: 1, ancora: ponto(0.5, 0.5) })).toBe(false);
+  });
+
+  it('o fio de um ponto não impede o fio do item inteiro, nem o contrário', () => {
+    expect(repetida({ origemId: 1, destinoId: 2, ancora: null })).toBe(false);
+    expect(
+      ligacaoRepetida([fio(10, 1, 2)], { origemId: 1, destinoId: 2, ancora: ponto(0, 0) }, []),
+    ).toBe(false);
+  });
+});

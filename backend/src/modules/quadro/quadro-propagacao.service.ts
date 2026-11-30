@@ -12,6 +12,7 @@ import type {
   QuadroZonaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
   TipoQuadroZonaEnum,
@@ -198,7 +199,8 @@ export class QuadroPropagacaoService {
     for (const lugar of await this.listarLugaresDaPagina(paginaId)) {
       for (const fio of await this.quadroRepositorio.listarFiosDoLugar(lugar.id)) {
         const ancora = fio.ancoraOrigem;
-        if (fio.lugarOrigemId !== lugar.id || !ancora || ancora.citacao === '') continue;
+        if (fio.lugarOrigemId !== lugar.id || ancora?.tipo !== QuadroAncoraTipoEnum.TRECHO) continue;
+        if (ancora.citacao === '') continue;
         if (citacaoPresenteNoMarkdown(ancora.citacao, conteudoMarkdown)) continue;
         await this.quadroRepositorio.alterarAncoraDoFio({
           id: fio.id,

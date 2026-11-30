@@ -15,6 +15,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import type {
+  QuadroAncoraPontoDto,
   QuadroDto,
   QuadroFioDto,
   QuadroLugarDto,
@@ -23,6 +24,7 @@ import type {
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QUADRO_ANCORA_ROTULO_MAXIMO,
   QUADRO_FIO_ROTULO_MAXIMO,
   QUADRO_NOTA_CONTEUDO_MAXIMO,
   QUADRO_NOTA_TITULO_MAXIMO,
@@ -53,7 +55,7 @@ import {
   podeMarcarPrivada,
   tituloDoLugar,
 } from '../../quadro-apresentacao';
-import { blocosDoMarkdown, trechoDeOrigem } from '../../quadro-trecho';
+import { blocosDoMarkdown, pontoDeOrigem, trechoDeOrigem } from '../../quadro-trecho';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
 
@@ -70,11 +72,12 @@ const ESPERA_DIGITACAO_MS = 600;
 type Rascunho =
   | { readonly tipo: 'nota'; readonly valor: NotaEditada }
   | { readonly tipo: 'fio'; readonly id: number; readonly rotulo: string }
+  | { readonly tipo: 'ponto'; readonly id: number; readonly rotulo: string }
   | { readonly tipo: 'zona'; readonly id: number; readonly nome: string };
 
 /**
  * Inspetor do que está selecionado (`quadro-02`): a nota (título, texto, categoria, "Só eu vejo"),
- * o documento ou a foto, o fio (rótulo, "em dúvida", cortar) e a zona (nome, excluir). Em só
+ * o documento ou a foto (marcar ponto), o fio (rótulo, "em dúvida", ponto na foto, cortar) e a zona (nome, excluir). Em só
  * leitura mostra o conteúdo e, para o mestre no quadro dos jogadores, "Levar para o meu quadro".
  *
  * O que se digita fica em rascunho e é emitido depois de uma pausa, ao trocar de seleção e ao
@@ -118,7 +121,12 @@ export class QuadroInspetor implements OnDestroy {
     readonly id: number;
     readonly rotulo: string | null;
     readonly duvida: boolean;
+    /** Só quando o ponto muda; ausente, o atual fica. */
+    readonly ancoraOrigem?: QuadroAncoraPontoDto;
   }>();
+  /** "Marcar ponto" na foto e "Remarcar ponto" no fio: a janela é da tela. */
+  readonly marcarPonto = output<QuadroLugarDto>();
+  readonly remarcarPonto = output<QuadroFioDto>();
   readonly cortarFio = output<QuadroFioDto>();
   readonly renomearZona = output<{ readonly zona: QuadroZonaDto; readonly nome: string }>();
   readonly excluirZona = output<QuadroZonaDto>();
@@ -136,6 +144,7 @@ export class QuadroInspetor implements OnDestroy {
     titulo: QUADRO_NOTA_TITULO_MAXIMO,
     texto: QUADRO_NOTA_CONTEUDO_MAXIMO,
     rotulo: QUADRO_FIO_ROTULO_MAXIMO,
+    ponto: QUADRO_ANCORA_ROTULO_MAXIMO,
     zona: QUADRO_ZONA_NOME_MAXIMO,
   };
 
@@ -162,6 +171,11 @@ export class QuadroInspetor implements OnDestroy {
     const lugar = this.lugar();
     return lugar ? formaDoLugar(lugar) : null;
   });
+  /** A foto de um quadro editável, com a imagem no lugar, aceita um ponto. */
+  protected readonly podeMarcarPonto = computed(
+    () =>
+      this.editavel() && this.forma() === 'foto' && Boolean(this.lugar()?.documento?.imagemUrl),
+  );
   protected readonly categoria = computed(() => {
     const lugar = this.lugar();
     return this.quadro().categorias.find((item) => item.id === lugar?.categoriaId) ?? null;
@@ -237,6 +251,15 @@ export class QuadroInspetor implements OnDestroy {
     return { citacao: ancora.citacao, apagado: resolverTrecho(ancora, blocos) === null };
   });
 
+  /** O ponto da foto de onde o fio sai. */
+  protected readonly pontoDoFio = computed(() => {
+    const fio = this.fio();
+    const ancora = fio ? pontoDeOrigem(fio) : null;
+    if (!fio || !ancora) return null;
+    const foto = this.quadro().lugares.find((item) => item.id === fio.lugarOrigemId)?.documento;
+    return { rotulo: ancora.rotulo, remarcavel: Boolean(foto?.imagemUrl) };
+  });
+
   protected readonly opcoesCategoria = computed<readonly SeletorOpcao[]>(() => [
     { valor: '', rotulo: 'Sem categoria' },
     ...this.quadro().categorias.map((categoria) => ({
@@ -251,6 +274,7 @@ export class QuadroInspetor implements OnDestroy {
   protected readonly texto = signal('');
   protected readonly privado = signal(false);
   protected readonly rotulo = signal('');
+  protected readonly rotuloPonto = signal('');
   protected readonly nomeZona = signal('');
 
   private pendente: Rascunho | null = null;
@@ -275,6 +299,7 @@ export class QuadroInspetor implements OnDestroy {
           this.texto.set(lugar?.nota?.conteudoMarkdown ?? '');
           this.privado.set(lugar?.nota?.privado ?? false);
           this.rotulo.set(fio?.rotulo ?? '');
+          this.rotuloPonto.set((fio && pontoDeOrigem(fio)?.rotulo) ?? '');
           this.nomeZona.set(zona?.nome ?? '');
         }
         this.controleCategoria.setValue(
@@ -295,6 +320,11 @@ export class QuadroInspetor implements OnDestroy {
   /** `ngOnDestroy`, e não `DestroyRef`: ali os `output()` já morreram e o rascunho se perderia. */
   ngOnDestroy(): void {
     this.gravarPendente(true);
+  }
+
+  /** Depois de remarcar, o foco volta para onde o pedido saiu. */
+  focarRemarcar(): void {
+    this.elemento.nativeElement.querySelector<HTMLButtonElement>('[data-remarcar]')?.focus();
   }
 
   /** Enter ou toque duplo no mural: o foco vem para o primeiro controle do inspetor. */
@@ -328,6 +358,13 @@ export class QuadroInspetor implements OnDestroy {
     this.agendar({ tipo: 'fio', id: fio.id, rotulo: this.rotulo() });
   }
 
+  protected digitarRotuloPonto(evento: Event): void {
+    const fio = this.fio();
+    if (!fio) return;
+    this.rotuloPonto.set((evento.target as HTMLInputElement).value);
+    this.agendar({ tipo: 'ponto', id: fio.id, rotulo: this.rotuloPonto() });
+  }
+
   protected escolherPrivacidadeDaPagina(privado: boolean): void {
     const pagina = this.pagina();
     if (pagina && pagina.privado !== privado) this.privacidadePagina.emit({ pagina, privado });
@@ -336,6 +373,8 @@ export class QuadroInspetor implements OnDestroy {
   protected escolherDuvida(duvida: boolean): void {
     const fio = this.fio();
     if (!fio || duvida === fio.duvida) return;
+    // O rótulo do ponto não vai neste pedido: o pendente dele é gravado antes.
+    if (this.pendente?.tipo === 'ponto') this.gravarPendente();
     this.cancelarPendente();
     this.alterarFio.emit({ id: fio.id, rotulo: this.rotulo().trim() || null, duvida });
   }
@@ -377,6 +416,20 @@ export class QuadroInspetor implements OnDestroy {
       const rotulo = pendente.rotulo.trim() || null;
       if (fio && rotulo !== fio.rotulo) {
         this.alterarFio.emit({ id: fio.id, rotulo, duvida: fio.duvida });
+      }
+      return;
+    }
+    if (pendente.tipo === 'ponto') {
+      const fio = this.quadro().fios.find((item) => item.id === pendente.id);
+      const ancora = fio ? pontoDeOrigem(fio) : null;
+      const rotulo = pendente.rotulo.trim() || null;
+      if (fio && ancora && rotulo !== ancora.rotulo) {
+        this.alterarFio.emit({
+          id: fio.id,
+          rotulo: fio.rotulo,
+          duvida: fio.duvida,
+          ancoraOrigem: { ...ancora, rotulo },
+        });
       }
       return;
     }

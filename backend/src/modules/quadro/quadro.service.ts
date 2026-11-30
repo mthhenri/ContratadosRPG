@@ -1,5 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type {
+  QuadroAncoraPontoDto,
   QuadroAncoraTrechoDto,
   QuadroCategoriaAlteradaDto,
   QuadroCategoriaAlterarDto,
@@ -462,12 +463,18 @@ export class QuadroService {
     return { fio: projetarFio(fio) };
   }
 
-  /** O trecho de onde o fio sai: só numa página, e só com os campos do contrato. */
+  /** De onde o fio sai: trecho numa página, ponto numa foto, sempre só com os campos do contrato. */
   private validarAncoraOrigem(
-    ancora: QuadroAncoraTrechoDto | null | undefined,
+    ancora: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null | undefined,
     origem: QuadroLugarInternoRecuperadoDto,
-  ): QuadroAncoraTrechoDto | null {
+  ): QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null {
     if (ancora === null || ancora === undefined) return null;
+    if (ancora.tipo === QuadroAncoraTipoEnum.PONTO) {
+      if (origem.documento?.tipo !== TipoDocumentoEnum.IMAGEM) {
+        throw new BusinessException('Só o fio que sai de uma foto parte de um ponto');
+      }
+      return this.validarPonto(ancora);
+    }
     if (origem.tipoItem !== TipoQuadroItemEnum.PAGINA) {
       throw new BusinessException('Só o fio que sai de uma página parte de um trecho');
     }
@@ -485,16 +492,48 @@ export class QuadroService {
     };
   }
 
+  private validarPonto(ancora: QuadroAncoraPontoDto): QuadroAncoraPontoDto {
+    if (!validarQuadroAncora(ancora)) {
+      throw new BusinessException('Ponto inválido');
+    }
+    return {
+      tipo: QuadroAncoraTipoEnum.PONTO,
+      x: ancora.x,
+      y: ancora.y,
+      rotulo: ancora.rotulo?.trim() || null,
+    };
+  }
+
   async alterarFio(
     dto: QuadroFioAlterarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<QuadroFioAlteradoDto> {
-    await this.recuperarFioParaEdicao(dto.id, usuarioAtivo);
+    const atual = await this.recuperarFioParaEdicao(dto.id, usuarioAtivo);
     const rotulo = this.validarRotulo(dto.rotulo);
-    await this.quadroRepositorio.alterarFio({ id: dto.id, rotulo, duvida: dto.duvida === true });
+    const ponto = dto.ancoraOrigem ? this.validarPontoNovo(dto.ancoraOrigem, atual) : null;
+    await this.quadroRepositorio.alterarFio({
+      id: dto.id,
+      rotulo,
+      duvida: dto.duvida === true,
+      ancoraOrigem: ponto,
+    });
     const fio = await this.recuperarFioPersistido(dto.id);
     this.quadroPropagacaoService.emitirFio(fio);
     return { fio: projetarFio(fio) };
+  }
+
+  /** Remarcar e renomear o ponto: só num fio que já sai de um, para não trocar o tipo da âncora. */
+  private validarPontoNovo(
+    ancora: QuadroAncoraPontoDto,
+    fio: QuadroFioInternoRecuperadoDto,
+  ): QuadroAncoraPontoDto {
+    if (
+      fio.ancoraOrigem?.tipo !== QuadroAncoraTipoEnum.PONTO ||
+      ancora.tipo !== QuadroAncoraTipoEnum.PONTO
+    ) {
+      throw new BusinessException('Esse fio não sai de um ponto');
+    }
+    return this.validarPonto(ancora);
   }
 
   async excluirFio(dto: QuadroFioExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {

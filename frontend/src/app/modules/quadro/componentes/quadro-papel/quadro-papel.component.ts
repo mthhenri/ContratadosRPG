@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import type { QuadroCategoriaDto, QuadroLugarDto } from '@contratados-rpg/shared/dtos/quadro';
@@ -6,6 +6,9 @@ import type { QuadroCategoriaDto, QuadroLugarDto } from '@contratados-rpg/shared
 import { Icone } from '../../../../shared/icone/icone.component';
 import { renderizarMarkdownSeguro } from '../../../../shared/markdown/markdown-seguro';
 import { assinaturaDoLugar, formaDoLugar, tituloDoLugar } from '../../quadro-apresentacao';
+
+/** Altura, em unidades do quadro, além da qual a foto estreita em vez de crescer. */
+const ALTURA_MAXIMA_DA_FOTO = 480;
 
 /**
  * O que está escrito num papel preso (`quadro-02`): nota na cor da categoria, documento claro,
@@ -29,6 +32,19 @@ export class QuadroPapel {
   readonly seloPrivado = input<string | null>(null);
   /** No quadro do mestre, item que nasceu entre os jogadores. */
   readonly dosJogadores = input(false);
+  /** A foto chegou (ou falhou): quem mede a imagem mede de novo. */
+  readonly imagemCarregada = output<void>();
+
+  /** Largura em que a foto atinge a altura máxima; `null` até ela chegar. */
+  protected readonly larguraMaximaDaImagem = signal<number | null>(null);
+
+  protected aoCarregarImagem(evento: Event): void {
+    const { naturalWidth, naturalHeight } = evento.target as HTMLImageElement;
+    this.larguraMaximaDaImagem.set(
+      naturalHeight > 0 ? Math.round((ALTURA_MAXIMA_DA_FOTO * naturalWidth) / naturalHeight) : null,
+    );
+    this.imagemCarregada.emit();
+  }
 
   protected readonly forma = computed(() => formaDoLugar(this.lugar()));
   protected readonly titulo = computed(() => tituloDoLugar(this.lugar()));

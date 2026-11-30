@@ -72,7 +72,8 @@ export function validarQuadroAncora(valor: unknown): boolean {
     return (
       ehFracao(ancora['x']) &&
       ehFracao(ancora['y']) &&
-      (rotulo === null || ehTexto(rotulo, QUADRO_ANCORA_ROTULO_MAXIMO))
+      (rotulo === null ||
+        (ehTexto(rotulo, QUADRO_ANCORA_ROTULO_MAXIMO) && !/\p{Surrogate}/u.test(rotulo as string)))
     );
   }
   return false;

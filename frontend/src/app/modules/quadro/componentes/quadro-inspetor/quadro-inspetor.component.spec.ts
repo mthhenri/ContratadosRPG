@@ -4,10 +4,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoDocumentoEnum,
   TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
 
-import { fio, lugarNota, lugarPagina, quadro } from '../../quadro-teste.fixtures';
+import {
+  fio,
+  lugarDocumento,
+  lugarNota,
+  lugarPagina,
+  quadro,
+} from '../../quadro-teste.fixtures';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
 import { type NotaEditada, QuadroInspetor } from './quadro-inspetor.component';
 
@@ -21,6 +28,8 @@ import { type NotaEditada, QuadroInspetor } from './quadro-inspetor.component';
       [editavel]="editavel()"
       (alterarNota)="notas.push($event)"
       (alterarFio)="fios.push($event)"
+      (marcarPonto)="marcados.push($event.id)"
+      (remarcarPonto)="remarcados.push($event.id)"
       (abrirPagina)="abertas.push($event)"
       (privacidadePagina)="privacidades.push($event.privado)"
     />
@@ -36,6 +45,8 @@ class Hospedeiro {
   readonly fios: unknown[] = [];
   readonly abertas: number[] = [];
   readonly privacidades: boolean[] = [];
+  readonly marcados: number[] = [];
+  readonly remarcados: number[] = [];
 }
 
 describe('QuadroInspetor', () => {
@@ -197,5 +208,56 @@ describe('QuadroInspetor', () => {
     fixture.detectChanges();
     expect(raiz().textContent).toContain('Trecho apagado');
     expect(trecho()).toBeNull();
+  });
+
+  const ponto = { tipo: QuadroAncoraTipoEnum.PONTO as const, x: 0.2, y: 0.4, rotulo: 'porta' };
+  const comPonto = () =>
+    quadro({
+      lugares: [lugarDocumento(1, 55, TipoDocumentoEnum.IMAGEM), lugarNota(2)],
+      fios: [fio(10, 1, 2, { rotulo: 'foi aqui', ancoraOrigem: ponto })],
+    });
+
+  it('a foto oferece "Marcar ponto" só no quadro editável', () => {
+    hospedeiro.quadro.set(comPonto());
+    fixture.detectChanges();
+    botao('Marcar ponto')!.click();
+    expect(hospedeiro.marcados).toEqual([1]);
+    hospedeiro.editavel.set(false);
+    fixture.detectChanges();
+    expect(botao('Marcar ponto')).toBeUndefined();
+  });
+
+  it('fio de ponto: o rótulo do ponto grava sem mexer no do fio, e remarcar pede a janela', () => {
+    hospedeiro.quadro.set(comPonto());
+    hospedeiro.selecao.set({ tipo: 'fio', id: 10 });
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Ponto na foto');
+    const campo = raiz().querySelector<HTMLInputElement>('.quadro-inspetor__rotulo-ponto')!;
+    expect(campo.value).toBe('porta');
+    expect(campo.getAttribute('maxlength')).toBe('40');
+    digitar(campo, ' porta do porão ');
+    botao('Em dúvida')!.click();
+    expect(hospedeiro.fios).toEqual([
+      {
+        id: 10,
+        rotulo: 'foi aqui',
+        duvida: false,
+        ancoraOrigem: { ...ponto, rotulo: 'porta do porão' },
+      },
+      { id: 10, rotulo: 'foi aqui', duvida: true },
+    ]);
+    botao('Remarcar ponto')!.click();
+    expect(hospedeiro.remarcados).toEqual([10]);
+  });
+
+  it('fio de ponto em só leitura: mostra o rótulo, sem campo nem remarcar', () => {
+    hospedeiro.quadro.set(comPonto());
+    hospedeiro.selecao.set({ tipo: 'fio', id: 10 });
+    hospedeiro.editavel.set(false);
+    fixture.detectChanges();
+    expect(raiz().textContent).toContain('Ponto na foto');
+    expect(raiz().querySelector('.quadro-inspetor__ponto')?.textContent?.trim()).toBe('porta');
+    expect(raiz().querySelector('input')).toBeNull();
+    expect(botao('Remarcar ponto')).toBeUndefined();
   });
 });

@@ -4,8 +4,8 @@ import type {
   QuadroCategoriaAlterarDto,
   QuadroCategoriaInternoCriarDto,
   QuadroCategoriaInternoRecuperadaDto,
-  QuadroFioAlterarDto,
   QuadroFioAncoraInternoAlterarDto,
+  QuadroFioInternoAlterarDto,
   QuadroFioInternoCriarDto,
   QuadroFioInternoRecuperadoDto,
   QuadroInternoListarDto,
@@ -568,11 +568,19 @@ export class QuadroRepository extends BaseRepository {
     return fio.id;
   }
 
-  async alterarFio(dto: QuadroFioAlterarDto): Promise<void> {
+  async alterarFio(dto: QuadroFioInternoAlterarDto): Promise<void> {
     await this.executarComando(
-      `UPDATE quadro_fio SET rotulo = :rotulo, duvida = :duvida, updated_date = NOW()
+      `UPDATE quadro_fio
+       SET rotulo = :rotulo, duvida = :duvida,
+           ancora_origem = COALESCE(CAST(:ancoraOrigem AS JSONB), ancora_origem),
+           updated_date = NOW()
        WHERE id = :id AND is_deleted = false`,
-      { id: dto.id, rotulo: dto.rotulo, duvida: dto.duvida },
+      {
+        id: dto.id,
+        rotulo: dto.rotulo,
+        duvida: dto.duvida,
+        ancoraOrigem: dto.ancoraOrigem ? JSON.stringify(dto.ancoraOrigem) : null,
+      },
     );
   }
 

@@ -20,6 +20,7 @@ describe('validarQuadroAncora', () => {
     expect(validarQuadroAncora({ ...ponto, x: 1.01 })).toBe(false);
     expect(validarQuadroAncora({ ...ponto, y: -0.1 })).toBe(false);
     expect(validarQuadroAncora({ ...ponto, rotulo: 'x'.repeat(41) })).toBe(false);
+    expect(validarQuadroAncora({ ...ponto, rotulo: '\ud83d' })).toBe(false);
     expect(validarQuadroAncora({ ...trecho, citacao: '' })).toBe(false);
     expect(validarQuadroAncora({ ...trecho, indiceBloco: -1 })).toBe(false);
     expect(validarQuadroAncora({ ...trecho, indiceBloco: null })).toBe(false);

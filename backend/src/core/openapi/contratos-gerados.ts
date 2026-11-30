@@ -11743,7 +11743,7 @@ export const schemasContratosPublicos = {
             "rotulo"
         ],
         "additionalProperties": false,
-        "description": "Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem — reservado para a `quadro-05`."
+        "description": "Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem (`validators/quadro.ponto.ts`)."
     },
     "QuadroNotaDto": {
         "type": "object",
@@ -12513,8 +12513,15 @@ export const schemasContratosPublicos = {
                 "type": "boolean"
             },
             "ancoraOrigem": {
-                "$ref": "#/components/schemas/QuadroAncoraTrechoDto",
-                "description": "Trecho de onde o fio sai; só quando a origem é uma página."
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraTrechoDto"
+                    },
+                    {
+                        "$ref": "#/components/schemas/QuadroAncoraPontoDto"
+                    }
+                ],
+                "description": "De onde o fio sai: um trecho, se a origem é uma página; um ponto, se é uma foto."
             }
         },
         "required": [
@@ -12549,6 +12556,10 @@ export const schemasContratosPublicos = {
             },
             "duvida": {
                 "type": "boolean"
+            },
+            "ancoraOrigem": {
+                "$ref": "#/components/schemas/QuadroAncoraPontoDto",
+                "description": "Ponto novo de um fio que já sai de um ponto; ausente, o atual fica."
             }
         },
         "required": [
@@ -12557,7 +12568,7 @@ export const schemasContratosPublicos = {
             "duvida"
         ],
         "additionalProperties": false,
-        "description": "Entrada da alteração do rótulo e da marca \"em dúvida\"."
+        "description": "Entrada da alteração do rótulo, da marca \"em dúvida\" e do ponto na foto."
     },
     "QuadroFioAlteradoDto": {
         "type": "object",

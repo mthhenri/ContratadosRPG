@@ -4,10 +4,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoDocumentoEnum,
   TipoQuadroEnum,
 } from '@contratados-rpg/shared/enums';
 
-import { fio, lugarNota, lugarPagina, quadro } from '../../quadro-teste.fixtures';
+import {
+  fio,
+  lugarDocumento,
+  lugarNota,
+  lugarPagina,
+  quadro,
+} from '../../quadro-teste.fixtures';
 import { QuadroMural, type SelecaoDoQuadro } from './quadro-mural.component';
 
 @Component({
@@ -246,5 +253,92 @@ describe('QuadroMural — fios que saem de trechos', () => {
     await montar('Segundo trecho.', false);
     expect(raiz().querySelector('button[data-trecho]')).toBeNull();
     expect(pinos().filter((item) => item.matches('.quadro-mural__trecho--inerte')).length).toBe(1);
+  });
+});
+
+describe('QuadroMural — fios que saem de um ponto da foto', () => {
+  let fixture: ComponentFixture<Hospedeiro>;
+  let hospedeiro: Hospedeiro;
+  let carregada: boolean;
+  const raiz = () => fixture.nativeElement as HTMLElement;
+  const caminho = () => raiz().querySelector('path.quadro-mural__fio')!.getAttribute('d')!;
+  const circulo = () => raiz().querySelector<HTMLButtonElement>('.quadro-mural__ponto');
+  // O jsdom não faz layout: a imagem "mede" 200×100 a (10, 20) do papel, depois de carregada.
+  const medidas = { offsetLeft: 10, offsetTop: 20, offsetWidth: 200, offsetHeight: 100 };
+  const nomes = Object.keys(medidas) as (keyof typeof medidas)[];
+  const originais = nomes.map(
+    (nome) => [nome, Object.getOwnPropertyDescriptor(HTMLElement.prototype, nome)] as const,
+  );
+
+  async function montar(editavel = true, rotulo: string | null = 'porta'): Promise<void> {
+    fixture = TestBed.createComponent(Hospedeiro);
+    hospedeiro = fixture.componentInstance;
+    hospedeiro.quadro.set(
+      quadro({
+        lugares: [
+          { ...lugarDocumento(1, 55, TipoDocumentoEnum.IMAGEM), largura: 220, rotacao: 0 },
+          lugarNota(2),
+        ],
+        fios: [
+          fio(10, 1, 2, {
+            ancoraOrigem: { tipo: QuadroAncoraTipoEnum.PONTO, x: 0.5, y: 0.5, rotulo },
+          }),
+        ],
+      }),
+    );
+    hospedeiro.editavel.set(editavel);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  function carregar(): void {
+    carregada = true;
+    raiz().querySelector('img')!.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    carregada = false;
+    for (const nome of nomes) {
+      Object.defineProperty(HTMLElement.prototype, nome, {
+        configurable: true,
+        get() {
+          return (this as HTMLElement).tagName === 'IMG' && carregada ? medidas[nome] : 0;
+        },
+      });
+    }
+  });
+
+  afterEach(() => {
+    for (const [nome, descritor] of originais) {
+      if (descritor) Object.defineProperty(HTMLElement.prototype, nome, descritor);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[nome];
+    }
+  });
+
+  it('antes de a imagem ser medida sai do alfinete; depois, do ponto', async () => {
+    await montar();
+    expect(circulo()).toBeNull();
+    // x = 100 + 220 / 2; y = 50 + 12.
+    expect(caminho().startsWith('M210 62 ')).toBe(true);
+    carregar();
+    // x = 100 + 10 + 100; y = 50 + 20 + 50.
+    expect(caminho().startsWith('M210 120 ')).toBe(true);
+    expect(circulo()!.style.left).toBe('110px');
+    expect(circulo()!.style.top).toBe('70px');
+    expect(circulo()!.closest('[role="button"]')).toBeNull();
+    expect(circulo()!.getAttribute('aria-label')).toBe(
+      'Ponto na foto: porta, fio de Documento 55 a Nota 1002',
+    );
+  });
+
+  it('clicar no círculo seleciona o fio, também para quem só lê', async () => {
+    await montar(false, null);
+    carregar();
+    expect(circulo()!.getAttribute('aria-label')).toContain('Ponto na foto, fio de');
+    circulo()!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(hospedeiro.selecionados).toEqual([{ tipo: 'fio', id: 10 }]);
   });
 });

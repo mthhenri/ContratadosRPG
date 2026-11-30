@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — quadro-05: o fio sai de um ponto marcado na foto
+
+Marca-se o ponto numa janela com a imagem grande e o fio sai dele. Decisões, gates e limites em
+[verificacao.md](../specs/done/quadro-05-ponto-na-foto/verificacao.md).
+
+**A foto deixou de ser cortada em 3:2** (decisão do autor): sem isso, parte de uma planta não podia
+ser marcada.
+
+**`P-146` corrigido junto.** A primeira correção limitava a altura e achatava a prévia; os testes não
+viam, a revisão independente viu na captura. A prévia usa `object-fit: contain`.
+
+**Testes:** shared 1.372, backend 1.459, frontend 320 arquivos (com o `P-144`); ao vivo em 1920 e
+360.
+
 ## 2026-11-29 — quadro-04: o fio sai de um trecho da página
 
 Um parágrafo, item ou linha de tabela puxa um fio até outro item, pelo pino da margem ou por "Ligar

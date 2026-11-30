@@ -3,6 +3,7 @@ import { Subject, of, throwError } from 'rxjs';
 
 import type { QuadroDto } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
@@ -210,6 +211,28 @@ describe('QuadroStore', () => {
     segunda.next({ fio: fio(10, 1, 2, { rotulo: 'dois', duvida: true }) });
     primeira.next({ fio: fio(10, 1, 2, { rotulo: 'um' }) });
     expect(store.quadro()?.fios[0]).toMatchObject({ rotulo: 'dois', duvida: true });
+  });
+
+  it('alterar o fio só manda o ponto quando ele muda, e o mostra na hora', () => {
+    api['alterarFio'] = vi.fn(() => new Subject());
+    montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+    const ancoraOrigem = {
+      tipo: QuadroAncoraTipoEnum.PONTO as const,
+      x: 0.3,
+      y: 0.6,
+      rotulo: 'porta',
+    };
+    store.alterarFio(10, null, false, ancoraOrigem);
+    expect(store.quadro()?.fios[0].ancoraOrigem).toEqual(ancoraOrigem);
+    expect(api['alterarFio']).toHaveBeenLastCalledWith({
+      id: 10,
+      rotulo: null,
+      duvida: false,
+      ancoraOrigem,
+    });
+    store.alterarFio(10, 'novo', true);
+    expect(store.quadro()?.fios[0].ancoraOrigem).toEqual(ancoraOrigem);
+    expect(api['alterarFio']).toHaveBeenLastCalledWith({ id: 10, rotulo: 'novo', duvida: true });
   });
 
   it('alterar uma nota aparece na hora, só onde ela está', () => {

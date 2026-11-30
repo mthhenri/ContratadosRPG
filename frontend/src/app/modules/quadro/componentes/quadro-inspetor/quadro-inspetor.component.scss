@@ -32,6 +32,17 @@
             max-height: none;
             mask-image: none;
         }
+
+        // A foto na prévia é baixa: no celular, a folha abre com o cabeçalho à vista (`P-146`).
+        ::ng-deep .quadro-papel__imagem {
+            max-height: 240px;
+            // A prévia limita a altura sem achatar; o ponto não é desenhado aqui.
+            object-fit: contain;
+
+            @include bp.mobile {
+                max-height: min(140px, 18dvh);
+            }
+        }
     }
 
     &__chip {

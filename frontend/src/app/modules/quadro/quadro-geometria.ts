@@ -85,6 +85,36 @@ export function pontoDoTrecho(
   return { x: posicaoX + largura - TRECHO_RECUO_X, y: posicaoY + topo + TRECHO_RECUO_Y };
 }
 
+/** Gira um ponto em torno de um pivô, em graus e no sentido do `rotate()` do CSS (horário). */
+export function girar(ponto: Ponto, pivo: Ponto, graus: number): Ponto {
+  const angulo = (graus * Math.PI) / 180;
+  const cosseno = Math.cos(angulo);
+  const seno = Math.sin(angulo);
+  const x = ponto.x - pivo.x;
+  const y = ponto.y - pivo.y;
+  return { x: pivo.x + x * cosseno - y * seno, y: pivo.y + x * seno + y * cosseno };
+}
+
+/**
+ * Onde um ponto de dentro de um papel cai no mundo. `noPapel` é a posição dele no papel sem
+ * rotação; o papel gira em torno do topo central (`transform-origin: 50% 0`).
+ */
+export function pontoNoPapelGirado(
+  papel: {
+    readonly x: number;
+    readonly y: number;
+    readonly largura: number;
+    readonly rotacao: number;
+  },
+  noPapel: Ponto,
+): Ponto {
+  return girar(
+    { x: papel.x + noPapel.x, y: papel.y + noPapel.y },
+    { x: papel.x + papel.largura / 2, y: papel.y },
+    papel.rotacao,
+  );
+}
+
 export function paraMundo(vista: Vista, tela: Ponto): Ponto {
   return { x: (tela.x - vista.x) / vista.escala, y: (tela.y - vista.y) / vista.escala };
 }

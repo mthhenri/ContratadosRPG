@@ -68,6 +68,19 @@
                 @if (forma() === "documento" || forma() === "foto") {
                     <app-chip variante="sutil" class="quadro-inspetor__chip">Da Biblioteca</app-chip>
                 }
+                @if (podeMarcarPonto()) {
+                    <button
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        tamanho="pequeno"
+                        class="quadro-inspetor__acao"
+                        [fluido]="true"
+                        (click)="marcarPonto.emit(item)"
+                    >
+                        Marcar ponto
+                    </button>
+                }
             }
 
             @if (editavel()) {
@@ -179,6 +192,38 @@
                 }
                 @if (trecho.citacao) {
                     <blockquote class="quadro-inspetor__trecho">“{{ trecho.citacao }}”</blockquote>
+                }
+            }
+            @if (pontoDoFio(); as ponto) {
+                <app-chip variante="sutil" class="quadro-inspetor__chip">Ponto na foto</app-chip>
+                @if (editavel()) {
+                    <app-campo rotulo="Rótulo do ponto">
+                        <input
+                            class="campo__controle quadro-inspetor__rotulo-ponto"
+                            placeholder="Ex.: porta do porão"
+                            [value]="rotuloPonto()"
+                            [attr.maxlength]="limites.ponto"
+                            (input)="digitarRotuloPonto($event)"
+                            (blur)="gravarPendente()"
+                            (keydown.enter)="gravarPendente()"
+                        />
+                    </app-campo>
+                    @if (ponto.remarcavel) {
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            tamanho="pequeno"
+                            class="quadro-inspetor__acao"
+                            data-remarcar
+                            [fluido]="true"
+                            (click)="remarcarPonto.emit(ligacao)"
+                        >
+                            Remarcar ponto
+                        </button>
+                    }
+                } @else if (ponto.rotulo) {
+                    <p class="quadro-inspetor__nota quadro-inspetor__ponto">{{ ponto.rotulo }}</p>
                 }
             }
             @if (editavel()) {

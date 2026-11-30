@@ -640,6 +640,8 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
 - **Fio de trecho** (quadro-04): o fio pode sair de um trecho de página e guarda o texto citado, que
   segue a audiência do fio. O servidor recusa citação que não está na página; ao compartilhar uma
   privada, apaga a citação que já não está escrita nela.
+- **Fio de ponto** (quadro-05): numa foto, o fio pode sair de um ponto marcado na imagem. O ponto é
+  do fio, não da foto, e segue a audiência dele: o do quadro do mestre não chega aos jogadores.
 - Criatura e NPC usam o **mesmo mecanismo** de ficha: dono = mestre; invisíveis aos
   jogadores por padrão; reveláveis via `usuario_ficha_acesso`. Sem caso especial.
 - **Ocultação prevalece sobre concessão** (fix-ficha-oculta-concessao-e-leitura): uma ficha de

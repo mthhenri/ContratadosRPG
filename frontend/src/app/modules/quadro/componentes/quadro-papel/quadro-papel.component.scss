@@ -187,16 +187,22 @@
         }
     }
 
+    // A foto inteira, na proporção real (`quadro-05`). Sem sobra dentro do elemento: a caixa dele é
+    // a imagem desenhada, e é sobre ela que o ponto é posicionado.
     &__imagem {
         display: block;
+        // Preenche a largura; a muito alta estreita (`max-width` vem do componente, pela proporção)
+        // sem faixa vazia, para a caixa do `<img>` ser a imagem desenhada.
         width: 100%;
-        aspect-ratio: 3 / 2;
-        object-fit: cover;
+        height: auto;
+        margin: 0 auto;
         pointer-events: none;
 
         &--vazia {
             display: grid;
             place-items: center;
+            width: 100%;
+            aspect-ratio: 3 / 2;
             background: var(--quadro-papel-sem);
 
             app-icone {

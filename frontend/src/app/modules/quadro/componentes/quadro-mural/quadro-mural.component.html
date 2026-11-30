@@ -99,6 +99,7 @@
                     [nova]="novas().has(item.lugar.id)"
                     [seloPrivado]="item.seloPrivado"
                     [dosJogadores]="item.dosJogadores"
+                    (imagemCarregada)="medirFolhas()"
                 />
             </div>
             <!-- Pinos do item, irmãos do papel: acima dos fios, sem controle dentro de controle. -->
@@ -137,6 +138,21 @@
                             [style.top.px]="pino.topo"
                         ></span>
                     }
+                }
+                @for (ponto of pontosDeFoto().get(item.lugar.id); track ponto.fioId) {
+                    <button
+                        type="button"
+                        class="quadro-mural__ponto"
+                        [class.quadro-mural__ponto--coberto]="pinosCobertos().has('ponto:' + ponto.fioId)"
+                        [class.quadro-mural__ponto--selecionado]="selecao()?.tipo === 'fio' && selecao()?.id === ponto.fioId"
+                        [attr.data-fio]="ponto.fioId"
+                        [attr.aria-label]="ponto.rotuloAcessivel"
+                        [appTooltip]="ponto.dica"
+                        [style.left.px]="ponto.noPapel.x"
+                        [style.top.px]="ponto.noPapel.y"
+                        (click)="aoClicarNaEtiqueta($event, ponto.fioId)"
+                        (keydown)="aoTeclarNoFio($event, ponto.fioId)"
+                    ></button>
                 }
             </div>
         }

@@ -43,3 +43,22 @@ a partir dele.
 ## Dependências
 
 `quadro-02-mural` em `done/`.
+
+## Decisões do autor (2026-11-29)
+
+1. **A foto aparece inteira** na polaroide, na proporção real, com limite de altura para imagens
+   muito compridas (hoje era cortada em 3:2).
+2. **O ponto é marcado numa janela** com a imagem grande, não sobre a foto do mural.
+3. **O `P-146` é corrigido junto** (o inspetor da foto no celular abre sem o cabeçalho).
+
+## Desenho da execução
+
+- **Âncora:** `{ tipo: PONTO, x, y, rotulo }`, só na **origem** do fio e só em foto. `rotulo` vazio
+  vira `null`.
+- **Rótulo e remarcar** ficam no inspetor do fio; alterar o fio aceita a âncora de ponto nova, só
+  num fio que já sai de um ponto.
+- Dois fios podem ligar o mesmo par quando saem de pontos diferentes.
+- **Janela:** clique marca; pelo teclado, setas movem a mira (1%, com Shift 5%) e Enter confirma.
+  Marcar fecha a janela e entra no modo Ligar; `Esc` desiste.
+- **No mural:** o círculo fica na camada dos pinos (coberto por outro papel, some), gira com a foto,
+  mostra o rótulo ao passar o mouse ou focar e, clicado, seleciona o fio.

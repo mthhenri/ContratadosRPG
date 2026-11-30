@@ -125,6 +125,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
                 indiceBloco: 3,
               },
             });
+            await repositorio.alterarFio({ id: fioId, rotulo: null, duvida: true, ancoraOrigem: null });
             await expect(repositorio.recuperarFio(fioId)).resolves.toMatchObject({
               ancoraOrigem: { citacao: "disse: 'saí' :cedo", indiceBloco: 3 },
               origemPrivadoAutorId: usuarioId,

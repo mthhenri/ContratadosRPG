@@ -12,6 +12,7 @@ import {
   pontoCoberto,
   pontoDoAlfinete,
   pontoDoTrecho,
+  pontoNoPapelGirado,
 } from './quadro-geometria';
 
 describe('quadro-geometria', () => {
@@ -91,5 +92,23 @@ describe('pontoCoberto', () => {
     const elevado = { ...papel, nivel: 1 };
     expect(pontoCoberto([elevado, outro], 0, { x: 60, y: 12 })).toBe(false);
     expect(pontoCoberto([elevado, outro], 1, { x: 60, y: 12 })).toBe(true);
+  });
+});
+
+describe('ponto na foto girada', () => {
+  const papel = { x: 100, y: 50, largura: 200, rotacao: 0 };
+
+  it('sem rotação, é a posição do papel mais a de dentro dele', () => {
+    expect(pontoNoPapelGirado(papel, { x: 30, y: 40 })).toEqual({ x: 130, y: 90 });
+  });
+
+  it('gira em torno do topo central, no sentido do rotate() do CSS', () => {
+    // O pivô é (200, 50): 100 abaixo dele, num giro de 90 graus, vai para 100 à esquerda.
+    const girado = pontoNoPapelGirado({ ...papel, rotacao: 90 }, { x: 100, y: 100 });
+    expect(girado.x).toBeCloseTo(100);
+    expect(girado.y).toBeCloseTo(50);
+    const leve = pontoNoPapelGirado({ ...papel, rotacao: 3 }, { x: 100, y: 200 });
+    expect(leve.x).toBeCloseTo(200 - 200 * Math.sin(Math.PI / 60));
+    expect(leve.y).toBeCloseTo(50 + 200 * Math.cos(Math.PI / 60));
   });
 });

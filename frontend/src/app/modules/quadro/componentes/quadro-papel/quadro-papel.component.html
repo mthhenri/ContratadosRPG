@@ -20,7 +20,15 @@
 @switch (forma()) {
     @case ("foto") {
         @if (lugar().documento?.imagemUrl; as url) {
-            <img class="quadro-papel__imagem" [src]="url" alt="" draggable="false" />
+            <img
+                class="quadro-papel__imagem"
+                [src]="url"
+                alt=""
+                draggable="false"
+                [style.max-width.px]="larguraMaximaDaImagem()"
+                (load)="aoCarregarImagem($event)"
+                (error)="imagemCarregada.emit()"
+            />
         } @else {
             <span class="quadro-papel__imagem quadro-papel__imagem--vazia">
                 <app-icone nome="imagem" />

@@ -295,6 +295,8 @@
                 (tirar)="tirar($event)"
                 (levar)="levar($event)"
                 (alterarFio)="alterarFio($event)"
+                (marcarPonto)="marcarPontoNaFoto($event)"
+                (remarcarPonto)="remarcarPontoDoFio($event)"
                 (cortarFio)="cortarFio($event)"
                 (renomearZona)="renomearZona($event)"
                 (excluirZona)="excluirZona($event)"
@@ -316,6 +318,16 @@
         <app-esqueleto class="quadro-tela__esqueleto" />
     }
 </div>
+
+@if (janelaDePonto(); as janela) {
+    <app-quadro-ponto-janela
+        [imagemUrl]="janela.imagemUrl"
+        [titulo]="janela.titulo"
+        [atual]="janela.atual"
+        (marcar)="aoMarcarPonto($event)"
+        (fechou)="fecharJanelaDePonto()"
+    />
+}
 
 <!-- Dentro da tela, que é o elemento da tela cheia. -->
 @if (editorMontado()) {

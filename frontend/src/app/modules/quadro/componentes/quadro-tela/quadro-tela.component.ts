@@ -20,6 +20,7 @@ import { type Observable, firstValueFrom } from 'rxjs';
 
 import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
 import type {
+  QuadroAncoraPontoDto,
   QuadroAncoraTrechoDto,
   QuadroCategoriaDto,
   QuadroDto,
@@ -30,12 +31,13 @@ import type {
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
-import { QUADRO_ROTACAO_MAXIMA } from '@contratados-rpg/shared/validators';
+import { type QuadroPosicao, QUADRO_ROTACAO_MAXIMA } from '@contratados-rpg/shared/validators';
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
@@ -59,7 +61,12 @@ import {
   lerLegendaRecolhida,
   lerSugestaoDispensada,
 } from '../../quadro-preferencias';
-import { blocosDoMarkdown, ligacaoRepetida, trechoDeOrigem } from '../../quadro-trecho';
+import {
+  blocosDoMarkdown,
+  ligacaoRepetida,
+  pontoDeOrigem,
+  trechoDeOrigem,
+} from '../../quadro-trecho';
 import { QuadroStore } from '../../quadro.store';
 import { QuadroCategorias } from '../quadro-categorias/quadro-categorias.component';
 import {
@@ -73,15 +80,21 @@ import {
   type SelecaoDoQuadro,
 } from '../quadro-mural/quadro-mural.component';
 import { QuadroPaginaEditor } from '../quadro-pagina-editor/quadro-pagina-editor.component';
+import { QuadroPontoJanela } from '../quadro-ponto-janela/quadro-ponto-janela.component';
 import { QuadroSumario } from '../quadro-sumario/quadro-sumario.component';
 
 type Painel = 'categorias' | 'sumario';
 
-/** Primeira ponta escolhida no modo Ligar; só ela pode ser um trecho. */
+/** Primeira ponta escolhida no modo Ligar; só ela pode ser um trecho ou um ponto. */
 interface OrigemDaLigacao {
   readonly lugarId: number;
-  readonly ancora: QuadroAncoraTrechoDto | null;
+  readonly ancora: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null;
 }
+
+/** Para que a janela de marcar foi aberta: um ponto novo numa foto, ou o de um fio. */
+type PedidoDePonto =
+  | { readonly tipo: 'marcar'; readonly lugarId: number }
+  | { readonly tipo: 'remarcar'; readonly fioId: number };
 
 const NOTA_NOVA = 'Nova nota';
 const PAGINA_NOVA = 'Nova página';
@@ -118,6 +131,7 @@ function rotacaoNova(): number {
     QuadroLegenda,
     QuadroMural,
     QuadroPaginaEditor,
+    QuadroPontoJanela,
     QuadroSumario,
     Segmentado,
     SegmentadoItem,
@@ -183,6 +197,21 @@ export class QuadroTela implements OnDestroy {
           ? quadro.fios
           : quadro.zonas;
     return lista.some((item) => item.id === pedida.id) ? pedida : null;
+  });
+
+  private readonly pedidoDePonto = signal<PedidoDePonto | null>(null);
+  /** A foto da janela de marcar; some se o item ou o fio deixarem de existir. */
+  protected readonly janelaDePonto = computed(() => {
+    const pedido = this.pedidoDePonto();
+    const quadro = this.quadro();
+    if (!pedido || !quadro || !this.editavel()) return null;
+    const fio =
+      pedido.tipo === 'remarcar' ? quadro.fios.find((item) => item.id === pedido.fioId) : null;
+    const atual = fio ? pontoDeOrigem(fio) : null;
+    if (pedido.tipo === 'remarcar' && !atual) return null;
+    const lugarId = pedido.tipo === 'marcar' ? pedido.lugarId : fio?.lugarOrigemId;
+    const foto = quadro.lugares.find((lugar) => lugar.id === lugarId)?.documento;
+    return foto?.imagemUrl ? { imagemUrl: foto.imagemUrl, titulo: foto.titulo, atual } : null;
   });
 
   private readonly paginaAbertaId = signal<number | null>(null);
@@ -285,9 +314,10 @@ export class QuadroTela implements OnDestroy {
   protected readonly avisoLigacao = computed(() => {
     const origem = this.origemLigacao();
     if (!origem) return 'Escolha o primeiro item da ligação.';
-    return origem.ancora
-      ? 'Clique no item que se liga a este trecho.'
-      : 'Agora escolha o item de destino.';
+    if (!origem.ancora) return 'Agora escolha o item de destino.';
+    return origem.ancora.tipo === QuadroAncoraTipoEnum.PONTO
+      ? 'Clique no item que se liga a este ponto.'
+      : 'Clique no item que se liga a este trecho.';
   });
 
   constructor() {
@@ -330,6 +360,7 @@ export class QuadroTela implements OnDestroy {
     this.gravarPendencias();
     this.selecaoPedida.set(null);
     this.sairDoModoLigar();
+    this.fecharJanelaDePonto();
     this.store.trocar(tipo);
   }
 
@@ -505,12 +536,14 @@ export class QuadroTela implements OnDestroy {
   protected criarFio(
     origemId: number,
     destinoId: number,
-    ancora: QuadroAncoraTrechoDto | null = null,
+    ancora: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null = null,
   ): void {
     const quadro = this.quadro();
     const pagina = quadro?.lugares.find((lugar) => lugar.id === origemId)?.pagina;
     const blocos =
-      ancora && pagina ? blocosDoMarkdown(pagina.conteudoMarkdown, this.sanitizer) : [];
+      ancora?.tipo === QuadroAncoraTipoEnum.TRECHO && pagina
+        ? blocosDoMarkdown(pagina.conteudoMarkdown, this.sanitizer)
+        : [];
     if (quadro && ligacaoRepetida(quadro.fios, { origemId, destinoId, ancora }, blocos)) {
       this.notificacao.notificar({
         severidade: 'informacao',
@@ -618,8 +651,53 @@ export class QuadroTela implements OnDestroy {
       });
   }
 
-  protected alterarFio(dto: { id: number; rotulo: string | null; duvida: boolean }): void {
-    this.store.alterarFio(dto.id, dto.rotulo, dto.duvida);
+  protected alterarFio(dto: {
+    id: number;
+    rotulo: string | null;
+    duvida: boolean;
+    ancoraOrigem?: QuadroAncoraPontoDto;
+  }): void {
+    this.store.alterarFio(dto.id, dto.rotulo, dto.duvida, dto.ancoraOrigem);
+  }
+
+  // ── Ponto na foto ──────────────────────────────────────────────────────
+
+  protected marcarPontoNaFoto(lugar: QuadroLugarDto): void {
+    this.gravarPendencias();
+    this.pedidoDePonto.set({ tipo: 'marcar', lugarId: lugar.id });
+  }
+
+  protected remarcarPontoDoFio(fio: QuadroFioDto): void {
+    // O rótulo digitado é gravado antes: remarcar manda o fio como ele está.
+    this.gravarPendencias();
+    this.pedidoDePonto.set({ tipo: 'remarcar', fioId: fio.id });
+  }
+
+  /** Ponto novo entra no modo Ligar com a origem nele; remarcado, altera o fio. */
+  protected aoMarcarPonto(posicao: QuadroPosicao): void {
+    const pedido = this.pedidoDePonto();
+    const janela = this.janelaDePonto();
+    this.fecharJanelaDePonto();
+    if (!pedido || !janela) return;
+    const { x, y } = posicao;
+    if (pedido.tipo === 'marcar') {
+      this.entrarNoModoLigar({
+        lugarId: pedido.lugarId,
+        ancora: { tipo: QuadroAncoraTipoEnum.PONTO, x, y, rotulo: null },
+      });
+      afterNextRender(() => this.mural()?.focar('lugar', pedido.lugarId), {
+        injector: this.injector,
+      });
+      return;
+    }
+    const fio = this.quadro()?.fios.find((item) => item.id === pedido.fioId);
+    if (!fio || !janela.atual) return;
+    this.store.alterarFio(fio.id, fio.rotulo, fio.duvida, { ...janela.atual, x, y });
+    afterNextRender(() => this.inspetor()?.focarRemarcar(), { injector: this.injector });
+  }
+
+  protected fecharJanelaDePonto(): void {
+    this.pedidoDePonto.set(null);
   }
 
   protected async cortarFio(fio: QuadroFioDto): Promise<void> {

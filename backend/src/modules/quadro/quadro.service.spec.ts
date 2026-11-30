@@ -157,6 +157,7 @@ describe('QuadroService', () => {
       recuperarFio: vi.fn().mockResolvedValue(fio(10)),
       criarFio: vi.fn().mockResolvedValue(10),
       alterarFio: vi.fn(),
+      alterarAncoraDoFio: vi.fn(),
       excluirFio: vi.fn(),
       excluirFiosDoLugar: vi.fn(),
       listarZonas: vi.fn().mockResolvedValue([]),
@@ -594,6 +595,53 @@ describe('QuadroService', () => {
         BusinessException,
       );
       expect(repositorio.criarFio).not.toHaveBeenCalled();
+    });
+
+    const ponto = { tipo: QuadroAncoraTipoEnum.PONTO as const, x: 0.2, y: 0.8, rotulo: '  porta  ' };
+    const foto = (id: number) =>
+      lugar(id, {
+        tipoItem: TipoQuadroItemEnum.DOCUMENTO,
+        documento: { id: 70, tipo: TipoDocumentoEnum.IMAGEM, revelado: true } as never,
+      });
+
+    it('o fio de um ponto sai de uma foto, com o rótulo aparado', async () => {
+      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(foto(id)));
+      await ligarTrecho({ ...ponto, sobra: 1 });
+      expect(repositorio.criarFio).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ancoraOrigem: { tipo: QuadroAncoraTipoEnum.PONTO, x: 0.2, y: 0.8, rotulo: 'porta' },
+        }),
+      );
+    });
+
+    it('ponto fora de uma foto ou fora da imagem é 400', async () => {
+      await expect(ligarTrecho(ponto)).rejects.toThrow(BusinessException);
+      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(foto(id)));
+      await expect(ligarTrecho({ ...ponto, x: 1.2 })).rejects.toThrow(BusinessException);
+      await expect(ligarTrecho({ ...ponto, rotulo: 'x'.repeat(41) })).rejects.toThrow(
+        BusinessException,
+      );
+      expect(repositorio.criarFio).not.toHaveBeenCalled();
+    });
+
+    it('remarca o ponto só de um fio que já sai de um', async () => {
+      const alterar = () =>
+        service.alterarFio(
+          { id: 10, rotulo: null, duvida: false, ancoraOrigem: { ...ponto, rotulo: ' ' } },
+          usuario(AUTOR),
+        );
+      repositorio.recuperarFio.mockResolvedValue(fio(10));
+      await expect(alterar()).rejects.toThrow(BusinessException);
+      expect(repositorio.alterarFio).not.toHaveBeenCalled();
+
+      repositorio.recuperarFio.mockResolvedValue(fio(10, { ancoraOrigem: ponto as never }));
+      await alterar();
+      expect(repositorio.alterarFio).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 10,
+          ancoraOrigem: { tipo: QuadroAncoraTipoEnum.PONTO, x: 0.2, y: 0.8, rotulo: null },
+        }),
+      );
     });
 
     it('categoria de outro quadro é 400', async () => {

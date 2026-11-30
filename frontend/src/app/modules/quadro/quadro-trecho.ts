@@ -6,7 +6,11 @@
  */
 import type { DomSanitizer } from '@angular/platform-browser';
 
-import type { QuadroAncoraTrechoDto, QuadroFioDto } from '@contratados-rpg/shared/dtos/quadro';
+import type {
+  QuadroAncoraPontoDto,
+  QuadroAncoraTrechoDto,
+  QuadroFioDto,
+} from '@contratados-rpg/shared/dtos/quadro';
 import { QuadroAncoraTipoEnum } from '@contratados-rpg/shared/enums';
 import { normalizarTrecho, resolverTrecho } from '@contratados-rpg/shared/validators';
 
@@ -51,6 +55,12 @@ export function trechoDeOrigem(fio: QuadroFioDto): QuadroAncoraTrechoDto | null 
   return ancora?.tipo === QuadroAncoraTipoEnum.TRECHO ? ancora : null;
 }
 
+/** O ponto da foto de onde o fio sai (`quadro-05`); `null` quando não sai de um ponto. */
+export function pontoDeOrigem(fio: QuadroFioDto): QuadroAncoraPontoDto | null {
+  const ancora = fio.ancoraOrigem;
+  return ancora?.tipo === QuadroAncoraTipoEnum.PONTO ? ancora : null;
+}
+
 /** Os textos dos blocos de uma página, a partir do Markdown dela. */
 export function blocosDoMarkdown(markdown: string, sanitizer: DomSanitizer): readonly string[] {
   if (!markdown.trim()) return [];
@@ -73,12 +83,13 @@ export function contarTrechosLigados(
 export interface LigacaoNova {
   readonly origemId: number;
   readonly destinoId: number;
-  readonly ancora: QuadroAncoraTrechoDto | null;
+  readonly ancora: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null;
 }
 
 /**
- * Já há este fio? Entre páginas inteiras, basta o par, em qualquer sentido. Saindo de trechos, o
- * par se repete à vontade, desde que não do mesmo trecho da mesma página.
+ * Já há este fio? Entre itens inteiros, basta o par, em qualquer sentido. Saindo de trechos ou de
+ * pontos, o par se repete à vontade, desde que não do mesmo trecho da mesma página nem do mesmo
+ * ponto da mesma foto.
  */
 export function ligacaoRepetida(
   fios: readonly QuadroFioDto[],
@@ -91,9 +102,17 @@ export function ligacaoRepetida(
       (fio.lugarOrigemId === origemId && fio.lugarDestinoId === destinoId) ||
       (fio.lugarOrigemId === destinoId && fio.lugarDestinoId === origemId);
     if (!mesmoPar) return false;
-    const existente = trechoDeOrigem(fio);
+    const existente = fio.ancoraOrigem;
     if (!existente || !ancora) return !existente && !ancora;
     if (fio.lugarOrigemId !== origemId) return false;
+    if (existente.tipo === QuadroAncoraTipoEnum.PONTO) {
+      return (
+        ancora.tipo === QuadroAncoraTipoEnum.PONTO &&
+        existente.x === ancora.x &&
+        existente.y === ancora.y
+      );
+    }
+    if (ancora.tipo === QuadroAncoraTipoEnum.PONTO) return false;
     const antes = resolverTrecho(existente, blocosDaOrigem);
     const agora = resolverTrecho(ancora, blocosDaOrigem);
     if (antes !== null || agora !== null) return antes === agora;

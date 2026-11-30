@@ -6,6 +6,7 @@ import type { QuadroAncoraTrechoDto, QuadroDto } from '@contratados-rpg/shared/d
 import {
   QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoDocumentoEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
 } from '@contratados-rpg/shared/enums';
@@ -210,6 +211,47 @@ describe('QuadroTela', () => {
     fixture.detectChanges();
     teclar(papel(2), 'Enter');
     expect(store['criarFio']).toHaveBeenCalledWith(1, 2, ancora(camera, 1));
+  });
+
+  it('ponto na foto: marcar entra no modo Ligar; remarcar altera o fio sem entrar nele', () => {
+    const ponto = { tipo: QuadroAncoraTipoEnum.PONTO as const, x: 0.2, y: 0.4, rotulo: 'porta' };
+    montar(
+      quadro({
+        lugares: [lugarDocumento(1, 55, TipoDocumentoEnum.IMAGEM), lugarNota(2)],
+        fios: [fio(10, 1, 2, { rotulo: 'foi aqui', ancoraOrigem: ponto })],
+      }),
+    );
+    store['alterarFio'] = vi.fn();
+    const componente = fixture.componentInstance as unknown as {
+      marcarPontoNaFoto(lugar: { id: number }): void;
+      remarcarPontoDoFio(fio: { id: number }): void;
+      aoMarcarPonto(posicao: { x: number; y: number }): void;
+    };
+    componente.marcarPontoNaFoto({ id: 1 });
+    fixture.detectChanges();
+    expect(raiz().querySelector('app-quadro-ponto-janela')).not.toBeNull();
+    componente.aoMarcarPonto({ x: 0.7, y: 0.1 });
+    fixture.detectChanges();
+    expect(raiz().querySelector('app-quadro-ponto-janela')).toBeNull();
+    expect(raiz().textContent).toContain('Clique no item que se liga a este ponto.');
+    teclar(papel(2), 'Enter');
+    expect(store['criarFio']).toHaveBeenCalledWith(1, 2, {
+      ...ponto,
+      x: 0.7,
+      y: 0.1,
+      rotulo: null,
+    });
+
+    componente.remarcarPontoDoFio({ id: 10 });
+    fixture.detectChanges();
+    componente.aoMarcarPonto({ x: 0.9, y: 0.8 });
+    fixture.detectChanges();
+    expect(store['alterarFio']).toHaveBeenCalledWith(10, 'foi aqui', false, {
+      ...ponto,
+      x: 0.9,
+      y: 0.8,
+    });
+    expect(raiz().querySelector('.quadro-tela__dica')).toBeNull();
   });
 
   it('"+ Página" só no quadro editável', () => {

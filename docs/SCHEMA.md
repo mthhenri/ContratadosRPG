@@ -295,7 +295,8 @@ CREATE TABLE quadro_fio (
   rotulo VARCHAR(60), duvida BOOLEAN NOT NULL,
   ancora_origem JSONB,   -- trecho de página: {tipo, citacao, indiceBloco} (quadro-04); citacao ''
                          -- = apagada ao compartilhar. Achar: shared/validators/quadro.trecho.ts
-  ancora_destino JSONB   -- reservada (quadro-05); validarQuadroAncora
+                         -- ou ponto na foto: {tipo, x, y (0 a 1), rotulo} (quadro-05)
+  ancora_destino JSONB   -- sem uso: âncora só na origem
 );
 -- chk_quadro_fio_pontas_diferentes
 CREATE TABLE quadro_zona (

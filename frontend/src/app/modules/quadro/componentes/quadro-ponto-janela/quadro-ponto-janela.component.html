@@ -1,0 +1,45 @@
+<app-modal
+    [aberto]="true"
+    titulo="Marcar ponto"
+    largura="760px"
+    posicao="inferior"
+    (fechou)="fechou.emit()"
+>
+    <div class="ponto-janela">
+        <p class="ponto-janela__ajuda" [id]="idBase + '-ajuda'">
+            Clique ou toque na imagem. Pelo teclado, setas movem a mira (com Shift, mais) e Enter
+            confirma.
+        </p>
+        <!-- `application`: as setas chegam à mira, e não à leitura do leitor de tela. -->
+        <div
+            #area
+            class="ponto-janela__area"
+            role="application"
+            tabindex="0"
+            [attr.aria-label]="'Marcar ponto em ' + titulo()"
+            [attr.aria-describedby]="idBase + '-ajuda ' + idBase + '-mira'"
+            (click)="aoClicar($event)"
+            (keydown)="aoTeclar($event)"
+        >
+            <img
+                #imagem
+                class="ponto-janela__imagem"
+                [src]="imagemUrl()"
+                alt=""
+                draggable="false"
+                (load)="aoCarregar()"
+            />
+            @if (miraNaArea(); as posicao) {
+                <span
+                    class="ponto-janela__mira"
+                    aria-hidden="true"
+                    [style.left.px]="posicao.x"
+                    [style.top.px]="posicao.y"
+                ></span>
+            }
+        </div>
+        <span class="ponto-janela__so-leitor" role="status" [id]="idBase + '-mira'">
+            {{ anuncio() }}
+        </span>
+    </div>
+</app-modal>

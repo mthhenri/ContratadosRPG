@@ -27,7 +27,7 @@ export interface QuadroAncoraTrechoDto {
   readonly indiceBloco: number;
 }
 
-/** Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem — reservado para a `quadro-05`. */
+/** Ponta de fio num ponto da foto, de 0 a 1 sobre a imagem (`validators/quadro.ponto.ts`). */
 export interface QuadroAncoraPontoDto {
   readonly tipo: QuadroAncoraTipoEnum.PONTO;
   readonly x: number;
@@ -265,8 +265,8 @@ export interface QuadroFioCriarDto {
   readonly lugarDestinoId: number;
   readonly rotulo?: string | null;
   readonly duvida?: boolean;
-  /** Trecho de onde o fio sai; só quando a origem é uma página. */
-  readonly ancoraOrigem?: QuadroAncoraTrechoDto | null;
+  /** De onde o fio sai: um trecho, se a origem é uma página; um ponto, se é uma foto. */
+  readonly ancoraOrigem?: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null;
 }
 
 /** Saída da criação de fio. */
@@ -274,11 +274,13 @@ export interface QuadroFioCriadoDto {
   readonly fio: QuadroFioDto;
 }
 
-/** Entrada da alteração do rótulo e da marca "em dúvida". */
+/** Entrada da alteração do rótulo, da marca "em dúvida" e do ponto na foto. */
 export interface QuadroFioAlterarDto {
   readonly id: number;
   readonly rotulo: string | null;
   readonly duvida: boolean;
+  /** Ponto novo de um fio que já sai de um ponto; ausente, o atual fica. */
+  readonly ancoraOrigem?: QuadroAncoraPontoDto;
 }
 
 /** Saída da alteração de fio. */

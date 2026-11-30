@@ -39,16 +39,6 @@
 - **Correção:** destruir o editor antes da sessão colaborativa.
 - **Desde:** anterior à `quadro-03` (2026-11-29), reproduzido no frontend sem ela.
 
-### P-146 — No celular, o inspetor da foto do quadro abre rolado, sem o cabeçalho · `ABERTO` · quadro
-
-- **Sintoma:** em `360×800`, abrir o inspetor de uma foto mostra a folha já no fim: o cabeçalho e o
-  botão de fechar ficam acima da vista. É preciso rolar a folha para fechá-la por ali.
-- **Causa:** a prévia da foto é mais alta que a folha, e o foco inicial vai para "Categoria", o que
-  rola o conteúdo. Medido: 142 px de sobra sem a linha "preso por"; 194 px com ela e um nome longo.
-- **Contorno:** rolar a folha para cima, ou `Esc`.
-- **Correção:** limitar a altura da prévia no inspetor, ou focar sem rolar; precisa de desenho.
-- **Desde:** `quadro-02`; observado no `P-145` (2026-11-29).
-
 ### P-144 — `detalhe-shell.page.spec` derruba a suíte do frontend com exceção não tratada · `ABERTO` · testes/frontend
 
 - **Sintoma:** os 3.837 testes passam, mas o comando sai com erro: duas `Uncaught Exception: Cannot read

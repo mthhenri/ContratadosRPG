@@ -22,6 +22,7 @@ import type {
 import type {
   QuadroCategoriaDto,
   QuadroDto,
+  QuadroAncoraPontoDto,
   QuadroAncoraTrechoDto,
   QuadroFioDto,
   QuadroLugarDto,
@@ -359,7 +360,7 @@ export class QuadroStore {
   criarFio(
     lugarOrigemId: number,
     lugarDestinoId: number,
-    ancoraOrigem: QuadroAncoraTrechoDto | null = null,
+    ancoraOrigem: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null = null,
   ): Observable<QuadroFioDto> {
     return this.escrever(
       this.quadroService.criarFio({
@@ -372,14 +373,21 @@ export class QuadroStore {
     ).pipe(map(({ fio }) => fio));
   }
 
-  alterarFio(id: number, rotulo: string | null, duvida: boolean): void {
+  /** Sem `ancoraOrigem`, o ponto de onde o fio sai fica como está. */
+  alterarFio(
+    id: number,
+    rotulo: string | null,
+    duvida: boolean,
+    ancoraOrigem?: QuadroAncoraPontoDto,
+  ): void {
     const tipo = this.ativo();
+    const ponto = ancoraOrigem ? { ancoraOrigem } : {};
     this.mudar(tipo, (quadro) => ({
       ...quadro,
-      fios: quadro.fios.map((fio) => (fio.id === id ? { ...fio, rotulo, duvida } : fio)),
+      fios: quadro.fios.map((fio) => (fio.id === id ? { ...fio, rotulo, duvida, ...ponto } : fio)),
     }));
     this.escrever(
-      this.maisNovo(`fio:${id}`, this.quadroService.alterarFio({ id, rotulo, duvida })),
+      this.maisNovo(`fio:${id}`, this.quadroService.alterarFio({ id, rotulo, duvida, ...ponto })),
       ({ fio }) => this.mudar(tipo, (quadro) => aplicarFio(quadro, fio)),
     ).subscribe();
   }

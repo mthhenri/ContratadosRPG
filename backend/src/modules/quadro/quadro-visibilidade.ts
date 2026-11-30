@@ -157,7 +157,7 @@ export function projetarFio(fio: QuadroFioInternoRecuperadoDto): QuadroFioDto {
     rotulo: fio.rotulo,
     duvida: fio.duvida,
     ancoraOrigem: fio.ancoraOrigem,
-    // O ponto na foto, no destino, chega na `quadro-05`.
+    // Trecho e ponto saem só da origem.
     ancoraDestino: null,
   };
 }
