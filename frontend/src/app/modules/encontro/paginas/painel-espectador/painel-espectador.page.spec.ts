@@ -218,6 +218,10 @@ describe('PainelEncontroEspectador', () => {
     expect(raiz.querySelector("app-trilha-turnos")).toBeNull();
     expect(raiz.querySelector("app-cena-investigacao-leitura")).not.toBeNull();
     expect(raiz.querySelector("app-documentos-cena-espectador")).toBeNull();
+    // quadro-07: atalho para o quadro em tela própria, só na Investigação
+    expect(
+      raiz.querySelector(`a[href="/campanhas/${CAMPANHA_ID}/espectador/quadro"]`),
+    ).not.toBeNull();
   });
 
   it("cena:alterada refaz só a própria campanha e rejeita respostas antigas", () => {

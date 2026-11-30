@@ -29,6 +29,17 @@
             <span class="iniciativa-espectador__regua"></span>
             @if (cena() && !temIniciativa()) {
             <app-chip variante="sutil">{{ rotuloStatusCena(cena()!.status) }}</app-chip>
+            } @if (ehInvestigacao() && !temIniciativa()) {
+            <!-- quadro-07: o quadro em tela própria, com a altura toda (no celular a aba da cena divide a tela). -->
+            <a
+                app-botao-icone
+                tamanho="padrao"
+                [routerLink]="['/campanhas', campanhaId, 'espectador', 'quadro']"
+                aria-label="Abrir o quadro em tela própria"
+                [appTooltip]="'Abrir o quadro em tela própria'"
+            >
+                <app-icone nome="quadro" />
+            </a>
             }
         </header>
 
