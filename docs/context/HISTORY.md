@@ -1,5 +1,13 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — Versão 1.14.0
+
+O quadro de investigação (`quadro-01` a `06`) e o que veio desde a 1.13.1 (`ui-43` a `ui-47` e
+correções). Nota em `docs/patchnotes/1.14.0.md`, aprovada pelo autor.
+
+**Antes de subir o número**, a pedido do autor, o que faltava verificar na `quadro-06` foi conferido ao
+vivo (queda e volta da conexão, toque emulado, página do esquadrão), sem defeito novo.
+
 ## 2026-11-30 — quadro-06: presença ao vivo no quadro
 
 Mãos de quem está no quadro, o item arrastado, o fio sendo puxado e a linha "No quadro", por um canal
