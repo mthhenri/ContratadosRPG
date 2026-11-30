@@ -1159,6 +1159,13 @@ export const schemasContratosPublicos = {
             "emFoco": {
                 "type": "boolean"
             },
+            "noPalco": {
+                "type": "boolean",
+                "description": "Já combinado com `documento.revelado` pelo repositório."
+            },
+            "imagemUrl": {
+                "type": "string"
+            },
             "titulo": {
                 "type": "string"
             },
@@ -1179,6 +1186,8 @@ export const schemasContratosPublicos = {
             "documentoId",
             "ordem",
             "emFoco",
+            "noPalco",
+            "imagemUrl",
             "titulo",
             "tipo",
             "revelado"
@@ -1528,7 +1537,16 @@ export const schemasContratosPublicos = {
                 "type": "number"
             },
             "emFoco": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Navegação do mestre; sempre `false` para jogador/espectador."
+            },
+            "noPalco": {
+                "type": "boolean",
+                "description": "Apresentado à mesa (palco compartilhado): só é `true` para documento revelado."
+            },
+            "imagemUrl": {
+                "type": "string",
+                "description": "URL da imagem do documento (miniatura); para jogador/espectador só de documento revelado."
             }
         },
         "required": [
@@ -1537,7 +1555,9 @@ export const schemasContratosPublicos = {
             "tipo",
             "revelado",
             "ordem",
-            "emFoco"
+            "emFoco",
+            "noPalco",
+            "imagemUrl"
         ],
         "additionalProperties": false,
         "description": "Item da coluna Documentos. Campos do documento embutidos direto (sem herança de DTO de negócio,\n§CONVENTIONS) — a coluna não busca o documento à parte para montar a lista."
@@ -12107,6 +12127,24 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da leitura de um quadro — o `campanhaId` vem da rota."
     },
+    "QuadroJogadoresPreviaRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAlvoId": {
+                "type": "number",
+                "description": "O jogador cujo recorte o mestre quer ver."
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioAlvoId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da prévia do quadro dos jogadores — `campanhaId` e `usuarioAlvoId` vêm da rota."
+    },
     "QuadroDto": {
         "type": "object",
         "properties": {
@@ -12815,6 +12853,10 @@ export const schemasContratosPublicos = {
             },
             "lugar": {
                 "$ref": "#/components/schemas/QuadroLugarDto"
+            },
+            "acao": {
+                "$ref": "#/components/schemas/QuadroAcaoDto",
+                "description": "Quem fez, quando o evento vem de uma ação de alguém no quadro."
             }
         },
         "required": [
@@ -12843,6 +12885,10 @@ export const schemasContratosPublicos = {
             },
             "pagina": {
                 "$ref": "#/components/schemas/QuadroPaginaDto"
+            },
+            "acao": {
+                "$ref": "#/components/schemas/QuadroAcaoDto",
+                "description": "Quem fez, quando o evento vem de uma ação de alguém no quadro."
             }
         },
         "required": [
@@ -12869,6 +12915,10 @@ export const schemasContratosPublicos = {
             },
             "fio": {
                 "$ref": "#/components/schemas/QuadroFioDto"
+            },
+            "acao": {
+                "$ref": "#/components/schemas/QuadroAcaoDto",
+                "description": "Quem fez, quando o evento vem de uma ação de alguém no quadro."
             }
         },
         "required": [
@@ -12894,6 +12944,10 @@ export const schemasContratosPublicos = {
             },
             "zona": {
                 "$ref": "#/components/schemas/QuadroZonaDto"
+            },
+            "acao": {
+                "$ref": "#/components/schemas/QuadroAcaoDto",
+                "description": "Quem fez, quando o evento vem de uma ação de alguém no quadro."
             }
         },
         "required": [
@@ -12979,6 +13033,10 @@ export const schemasContratosPublicos = {
                     "type": "number"
                 },
                 "description": "Páginas que deixaram de existir (ou de ser visíveis a quem recebe)."
+            },
+            "acao": {
+                "$ref": "#/components/schemas/QuadroAcaoDto",
+                "description": "Quem fez, quando o evento vem de uma ação de alguém no quadro."
             }
         },
         "required": [
@@ -12993,6 +13051,201 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Evento `quadro:removido` — só ids, nunca título nem conteúdo."
+    },
+    "QuadroAcaoDto": {
+        "type": "object",
+        "properties": {
+            "usuarioId": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "CRIOU",
+                    "PRENDEU",
+                    "ALTEROU",
+                    "MOVEU",
+                    "TIROU",
+                    "LIGOU",
+                    "CORTOU"
+                ]
+            }
+        },
+        "required": [
+            "usuarioId",
+            "tipo"
+        ],
+        "additionalProperties": false,
+        "description": "Quem fez o quê, junto do evento de gravação."
+    },
+    "QuadroPresencaPontoDto": {
+        "type": "object",
+        "properties": {
+            "x": {
+                "type": "number"
+            },
+            "y": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "x",
+            "y"
+        ],
+        "additionalProperties": false,
+        "description": "Posição em coordenadas do quadro."
+    },
+    "QuadroPresencaSeguraDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "lugar",
+                    "zona"
+                ]
+            },
+            "id": {
+                "type": "number"
+            },
+            "x": {
+                "type": "number"
+            },
+            "y": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "tipo",
+            "id",
+            "x",
+            "y"
+        ],
+        "additionalProperties": false,
+        "description": "O que a mão segura e onde ele está durante o arrasto."
+    },
+    "QuadroPresencaFioDto": {
+        "type": "object",
+        "properties": {
+            "origemId": {
+                "type": "number"
+            },
+            "bloco": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "origemId",
+            "bloco"
+        ],
+        "additionalProperties": false,
+        "description": "Fio sendo puxado: de que lugar e, numa página, de que bloco. A ponta é a mão."
+    },
+    "QuadroPresencaDto": {
+        "type": "object",
+        "properties": {
+            "quadro": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "cor": {
+                "type": "string",
+                "description": "Cor da pessoa, a mesma da presença do Caderno."
+            },
+            "mao": {
+                "$ref": "#/components/schemas/QuadroPresencaPontoDto"
+            },
+            "segura": {
+                "$ref": "#/components/schemas/QuadroPresencaSeguraDto"
+            },
+            "fio": {
+                "$ref": "#/components/schemas/QuadroPresencaFioDto"
+            }
+        },
+        "required": [
+            "quadro",
+            "cor",
+            "mao",
+            "segura",
+            "fio"
+        ],
+        "additionalProperties": false,
+        "description": "Presença ao vivo no quadro (`quadro-06`): efêmera, nunca gravada. O servidor só a retransmite;\nquem recebe confere o formato (`validators/quadro.presenca.ts`)."
+    },
+    "QuadroPresencaEnviarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "apenasMestre": {
+                "type": "boolean",
+                "description": "Mão num item \"Só eu vejo\": só o mestre recebe."
+            },
+            "presenca": {
+                "$ref": "#/components/schemas/QuadroPresencaDto"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "presenca"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada do canal de presença; `presenca: null` é a saída do quadro."
+    },
+    "QuadroPresencaRecebidaDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "conexaoId": {
+                "type": "string"
+            },
+            "usuarioId": {
+                "type": "number"
+            },
+            "papel": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR",
+                    "ESPECTADOR"
+                ]
+            },
+            "presenca": {
+                "$ref": "#/components/schemas/QuadroPresencaDto",
+                "description": "`null` é a saída. Com `privada`, a mão está num item \"Só eu vejo\": só o mestre recebe o\nconteúdo, e os demais, `null` — a pessoa continua ali, sem mão."
+            },
+            "privada": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "conexaoId",
+            "usuarioId",
+            "papel",
+            "presenca"
+        ],
+        "additionalProperties": false,
+        "description": "Presença retransmitida, com a identidade que o servidor conhece."
+    },
+    "QuadroPresencaPedirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem chega pede que os presentes se anunciem."
     },
     "RolagemRegistrarDto": {
         "type": "object",
@@ -16491,6 +16744,14 @@ export const operacoesContratosPublicos = {
         "controller": "QuadroController",
         "metodo": "get",
         "caminho": "/campanha/:campanhaId/quadro-jogadores",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "QuadroDto"
+    },
+    "QuadroController_recuperarJogadoresPrevia": {
+        "controller": "QuadroController",
+        "metodo": "get",
+        "caminho": "/campanha/:campanhaId/quadro-jogadores/previa/:usuarioAlvoId",
         "tag": "Quadro",
         "publica": false,
         "responseSchema": "QuadroDto"

@@ -1,0 +1,133 @@
+@use "tema/breakpoints" as bp;
+
+// Três colunas (`prototipo-cena.html`, `.corpo`): 280 | quadro | 320. Em largura menor a esquerda
+// e a direita recolhem em gavetas; no celular viram abas.
+:host {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cena-investigacao {
+    // `hidden` das abas do celular: os painéis são flex e venceriam o atributo.
+    [hidden] {
+        display: none !important;
+    }
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 0;
+
+    &__atalhos {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__espaco {
+        flex: 1;
+    }
+
+    &__corpo {
+        position: relative; // a gaveta se contém aqui
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-16);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &[data-modo="largo"] &__corpo {
+        grid-template-columns: 280px minmax(0, 1fr) 320px;
+    }
+
+    &__lateral {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+
+    &__centro {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &__quadro {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    // O palco flutua sobre o canto do quadro; não rouba o gesto de quem arrasta o mural.
+    &__palco {
+        position: absolute;
+        top: 52px;
+        right: 12px;
+        z-index: 3;
+        width: min(320px, calc(100% - 24px));
+        pointer-events: none;
+
+        &--painel {
+            position: static;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        &--dispensado {
+            display: none;
+        }
+    }
+
+    // No celular, fora da aba Palco, o que foi apresentado aparece por cima até ser dispensado.
+    &__palco--aviso {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        padding: var(--space-8);
+        background: var(--surface);
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-card);
+        box-shadow: 0 10px 28px -10px rgb(0 0 0 / 70%);
+        pointer-events: auto;
+        max-height: 55%;
+        overflow-y: auto;
+    }
+
+    &__barra-aviso {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        margin-bottom: var(--space-4);
+    }
+
+    &__rotulo-aviso {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+    }
+
+    @include bp.mobile {
+        &__lateral {
+            flex: 1;
+        }
+    }
+}

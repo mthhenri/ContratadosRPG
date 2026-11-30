@@ -34,7 +34,7 @@ import type { CenaRecuperadaDto } from "@contratados-rpg/shared/dtos/cena";
 import { CenaTipoEnum } from "@contratados-rpg/shared/enums";
 import { cenaTemIniciativa } from "@contratados-rpg/shared/regras/cena";
 import { rotuloStatusCena, rotuloTipoCena } from "../../../cena/rotulos-cena";
-import { DocumentosCenaEspectador } from "../../../cena/componentes/documentos-cena-espectador/documentos-cena-espectador.component";
+import { CenaInvestigacaoLeitura } from "../../../cena/componentes/cena-investigacao-leitura/cena-investigacao-leitura.component";
 import { EspectadorFichaCard } from "../../../campanha/componentes/espectador-ficha-card/espectador-ficha-card.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { agruparFichasPorMembro, ordenarMembros } from "../../../campanha/campanha-equipe.util";
@@ -58,7 +58,7 @@ import { agruparFichasPorMembro, ordenarMembros } from "../../../campanha/campan
     TrilhaTurnos,
     CartaoCombatente,
     HistoricoRolagensSidebar,
-    DocumentosCenaEspectador,
+    CenaInvestigacaoLeitura,
     EspectadorFichaCard,
     Botao,
   ],

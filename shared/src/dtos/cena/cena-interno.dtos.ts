@@ -50,6 +50,9 @@ export interface CenaDocumentoLinhaDto {
   readonly documentoId: number;
   readonly ordem: number;
   readonly emFoco: boolean;
+  /** Já combinado com `documento.revelado` pelo repositório. */
+  readonly noPalco: boolean;
+  readonly imagemUrl: string | null;
   readonly titulo: string;
   readonly tipo: TipoDocumentoEnum;
   readonly revelado: boolean;
@@ -66,6 +69,12 @@ export interface CenaDocumentoInternoCriarDto {
 export interface CenaDocumentoOrdemInternoAlterarDto {
   readonly id: number;
   readonly ordem: number;
+}
+
+/** Troca o vínculo no palco compartilhado; `id: null` só limpa o palco da cena. */
+export interface CenaDocumentoPalcoInternoDefinirDto {
+    readonly cenaId: number;
+    readonly id: number | null;
 }
 
 /** Troca o vínculo em foco; `null` limpa explicitamente a seleção da cena. */

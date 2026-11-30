@@ -206,6 +206,14 @@ export class EncontroPainelDadosService {
   );
 
   /**
+   * O documento que o mestre apresentou (`quadro-07`) — o palco compartilhado da mesa. É distinto
+   * do foco acima, que é só navegação do mestre e nunca chega aos outros.
+   */
+  readonly documentoNoPalco = computed(
+    () => this.documentosCena().find((documento) => documento.noPalco) ?? null,
+  );
+
+  /**
    * Pedidos de carga da cena, por id. `switchMap`: trocar de cena (ou reconectar) no meio de uma
    * carga descarta a resposta antiga — ela nunca pinta a tela da cena seguinte.
    */

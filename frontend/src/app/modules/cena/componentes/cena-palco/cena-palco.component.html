@@ -1,0 +1,55 @@
+@if (visivel()) {
+    <aside class="cena-palco" aria-label="No palco" [class.cena-palco--livre]="!ocupado()">
+        <header class="cena-palco__cabecalho">
+            @if (ocupado()) {
+                <app-chip severidade="primario">● No palco</app-chip>
+            } @else {
+                <app-chip severidade="secundario">○ Palco livre</app-chip>
+            }
+            <span class="cena-palco__regua"></span>
+            @if (ocupado()) {
+                @if (podeTirar() && !somenteLeitura()) {
+                    <button
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        (click)="tirar.emit()"
+                    >
+                        Tirar
+                    </button>
+                } @else if (!podeTirar()) {
+                    <span class="cena-palco__quem">Mestre apresentou</span>
+                }
+            }
+        </header>
+
+        @if (!ocupado()) {
+            <p class="cena-palco__dica">
+                Apresente algo da Biblioteca da cena para mostrar aos jogadores.
+            </p>
+        } @else if (erro()) {
+            <p class="cena-palco__dica" role="alert">
+                Não foi possível abrir o documento.
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    estilo="link"
+                    tamanho="pequeno"
+                    (click)="tentarNovamente.emit()"
+                >
+                    Tentar novamente
+                </button>
+            </p>
+        } @else if (carregando() || !documento()) {
+            <app-esqueleto class="cena-palco__esqueleto" role="status" aria-label="Carregando o palco" />
+        } @else if (documento(); as doc) {
+            <h2 class="cena-palco__titulo">{{ doc.titulo }}</h2>
+            <div class="cena-palco__corpo">
+                <app-leitor-documento [documento]="doc" />
+            </div>
+        }
+    </aside>
+}

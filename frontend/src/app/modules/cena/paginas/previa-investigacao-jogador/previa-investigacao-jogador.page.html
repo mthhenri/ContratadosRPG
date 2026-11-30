@@ -61,45 +61,37 @@
         >
     </app-estado-vazio>
     } @else if (cena(); as cenaAtual) {
-    <app-documentos-cena-espectador
-        class="previa-investigacao__documentos"
+    <!-- quadro-07: o palco e o quadro como aquele jogador os vê (com os privados dele). -->
+    <app-cena-investigacao-leitura
+        class="previa-investigacao__investigacao"
         [campanhaId]="campanhaId"
         [cenaId]="cenaAtual.id"
-    />
-    <div class="previa-investigacao__linha">
-        <aside class="previa-investigacao__lateral" aria-label="Painel da Investigação">
-            <app-segmentado rotulo="Painel lateral da Investigação" [fluido]="true">
-                <button
-                    app-segmentado-item
-                    type="button"
-                    [ativo]="painelLateral() === 'esquadrao'"
-                    (click)="painelLateral.set('esquadrao')"
-                >
-                    Esquadrão
-                </button>
-                <button
-                    app-segmentado-item
-                    type="button"
-                    [ativo]="painelLateral() === 'rolagens'"
-                    (click)="painelLateral.set('rolagens')"
-                >
-                    Rolagens
-                </button>
-            </app-segmentado>
-            <div [hidden]="painelLateral() !== 'esquadrao'">
-                @if (previa(); as dados) {
+        [membros]="previa()?.membros ?? []"
+        [usuarioAlvoId]="usuarioAlvoId"
+    >
+        <div cenaDireita class="previa-investigacao__mesa">
+            @if (previa(); as dados) {
+            @if (fichaDoAlvo(); as ficha) {
+            <app-espectador-ficha-card
+                [ficha]="ficha"
+                [compacto]="true"
+                [mostrarUltimaRolagem]="false"
+                [mostrarAcoes]="true"
+                [mostrarMenu]="false"
+                (abrirFicha)="abrirFicha(ficha.id)"
+            />
+            }
+            <div class="previa-investigacao__esquadrao">
                 <app-esquadrao-cena-jogador
-                    [membros]="dados.membros"
-                    [fichas]="dados.fichas"
+                    [membros]="colegasDoAlvo().membros"
+                    [fichas]="colegasDoAlvo().fichas"
                     [usuarioObservadorId]="usuarioAlvoId"
                     (abrirFicha)="abrirFicha($event)"
                 />
-                } @else {
-                <app-esqueleto class="previa-investigacao__esqueleto" />
-                }
             </div>
-            <div class="previa-investigacao__rolagens" [hidden]="painelLateral() !== 'rolagens'">
-                @if (previa(); as dados) { @if (dados.rolagens.length) {
+            <section class="previa-investigacao__rolagens" aria-label="Rolagens">
+                <h2 class="previa-investigacao__secao-titulo">Rolagens</h2>
+                @if (dados.rolagens.length) {
                 <ul class="previa-investigacao__lista-rolagens">
                     @for (rolagem of dados.rolagens; track rolagem.id) {
                     <li
@@ -117,38 +109,13 @@
                     linhaApoio="As rolagens visíveis para este jogador aparecem aqui."
                     tamanho="compacto"
                 />
-                } }
-            </div>
-        </aside>
-
-        <section class="previa-investigacao__palco" aria-label="Ficha do jogador">
-            @if (fichaPropriaId() === null) {
-            <app-estado-vazio
-                icone="ficha"
-                titulo="Este jogador não tem ficha nesta campanha."
-                linhaApoio="O esquadrão e os documentos continuam disponíveis."
-            />
-            } @else if (fichaPropria(); as ficha) {
-            <app-ficha-campanha-card
-                [fichaId]="ficha.id"
-                [nome]="ficha.nome"
-                [cor]="ficha.cor"
-                [imagemUrl]="ficha.imagemUrl"
-                [dados]="ficha.dados"
-                [ajustavel]="false"
-                [podeRolar]="false"
-                [ehMestre]="false"
-                [mostrarTopo]="false"
-            />
+                }
+            </section>
             } @else {
-            <app-esqueleto
-                class="previa-investigacao__esqueleto"
-                role="status"
-                aria-label="Carregando ficha"
-            />
+            <app-esqueleto class="previa-investigacao__esqueleto" />
             }
-        </section>
-    </div>
+        </div>
+    </app-cena-investigacao-leitura>
     }
 </div>
 

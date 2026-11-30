@@ -1,0 +1,78 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+
+import { Aba } from '../../../../shared/ui/abas/aba.component';
+import { Abas } from '../../../../shared/ui/abas/abas.component';
+import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { Gaveta } from '../../../../shared/ui/gaveta/gaveta.component';
+
+/** `largo`: três colunas; `medio`: colunas laterais em gavetas; `celular`: abas. */
+export type ModoCenaInvestigacao = 'largo' | 'medio' | 'celular';
+type PainelCelular = 'palco' | 'quadro' | 'documentos' | 'mesa';
+
+const CONSULTA_CELULAR = '(max-width: 560px)';
+const CONSULTA_LARGO = '(min-width: 1500px)';
+
+/**
+ * A casca da cena de Investigação (`quadro-07`, direção "1 · O quadro é o palco"): documentos à
+ * esquerda, o quadro no centro com o palco flutuando no canto, agentes e rolagens à direita. É a
+ * mesma para mestre, jogador, espectador e prévia — quem muda é o conteúdo que cada papel projeta
+ * nos quatro encaixes (`cenaEsquerda`, `cenaCentro`, `cenaPalco`, `cenaDireita`).
+ *
+ * Em largura menor a esquerda e a direita recolhem em gavetas (`medio`); no celular viram as abas
+ * Palco · Quadro · Documentos · Mesa, e o palco aparece por cima quando algo é apresentado.
+ */
+@Component({
+  selector: 'app-cena-investigacao',
+  imports: [NgTemplateOutlet, Abas, Aba, Botao, Gaveta],
+  templateUrl: './cena-investigacao.component.html',
+  styleUrl: './cena-investigacao.component.scss',
+})
+export class CenaInvestigacao {
+  /** Id do documento no palco (ou `null`): um palco novo reabre o aviso no celular. */
+  readonly palcoDocumentoId = input<number | null>(null);
+  /** Rótulo da esquerda (a coluna do mestre é a Biblioteca; a dos demais, o revelado). */
+  readonly rotuloEsquerda = input('Documentos');
+  readonly rotuloDireita = input('Mesa');
+
+  protected readonly modo = signal<ModoCenaInvestigacao>('largo');
+  protected readonly painel = signal<PainelCelular>('quadro');
+  protected readonly gavetaEsquerda = signal(false);
+  protected readonly gavetaDireita = signal(false);
+  /** No celular, o palco por cima das outras abas pode ser dispensado até o próximo. */
+  protected readonly palcoDispensado = signal(false);
+
+  constructor() {
+    const celular = globalThis.matchMedia?.(CONSULTA_CELULAR);
+    const largo = globalThis.matchMedia?.(CONSULTA_LARGO);
+    const atualizar = (): void =>
+      this.modo.set(celular?.matches ? 'celular' : largo?.matches === false ? 'medio' : 'largo');
+    atualizar();
+    celular?.addEventListener('change', atualizar);
+    largo?.addEventListener('change', atualizar);
+    inject(DestroyRef).onDestroy(() => {
+      celular?.removeEventListener('change', atualizar);
+      largo?.removeEventListener('change', atualizar);
+    });
+
+    effect(() => {
+      const id = this.palcoDocumentoId();
+      untracked(() => {
+        this.palcoDispensado.set(false);
+        if (id !== null && this.modo() === 'celular') this.painel.set('palco');
+      });
+    });
+  }
+
+  protected escolherPainel(painel: string): void {
+    this.painel.set(painel as PainelCelular);
+  }
+}

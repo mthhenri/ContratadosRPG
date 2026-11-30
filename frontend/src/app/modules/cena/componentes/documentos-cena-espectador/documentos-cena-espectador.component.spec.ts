@@ -9,7 +9,7 @@ import { DocumentosCenaEspectador } from "./documentos-cena-espectador.component
 describe("DocumentosCenaEspectador", () => {
     const itens = [1, 2].map((documentoId) => ({
         documentoId, titulo: `Documento ${documentoId}`, tipo: TipoDocumentoEnum.TEXTO,
-        revelado: true, ordem: documentoId, emFoco: false,
+        revelado: true, ordem: documentoId, emFoco: false, noPalco: false, imagemUrl: null,
     }));
     function montar() {
         const eventoCena = new Subject<{ campanhaId: number; cenaId: number }>();

@@ -121,3 +121,67 @@
         }
     }
 }
+
+// Investigação (quadro-07): a página fica presa à altura da janela — o quadro dá zoom por dentro.
+.cena-jogador--investigacao {
+    height: calc(100dvh - var(--altura-topbar));
+    min-height: 520px;
+
+    @include bp.mobile {
+        height: calc(100dvh - var(--altura-topbar) - 16px);
+        margin-top: -8px;
+        margin-bottom: -16px;
+    }
+
+    .cena-jogador__conteudo {
+        min-height: 0;
+        gap: var(--space-12);
+    }
+
+    .cena-jogador__investigacao,
+    .cena-jogador__quadro {
+        flex: 1;
+        min-height: 0;
+    }
+
+    // A coluna "Mesa": a própria ficha, o esquadrão (rola sozinho) e as rolagens sempre à vista.
+    .cena-jogador__mesa {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        height: 100%;
+        min-height: 0;
+    }
+
+    .cena-jogador__esquadrao {
+        flex: 0 1 40%;
+        min-height: 140px;
+        overflow-y: auto;
+    }
+
+    .cena-jogador__historico--mesa {
+        flex: 1 1 auto;
+        min-height: 220px;
+    }
+}
+
+@include bp.mobile {
+    .cena-jogador--investigacao {
+        .cena-jogador__mesa {
+            height: auto;
+        }
+
+        .cena-jogador__esquadrao {
+            flex: none;
+            overflow: visible;
+        }
+
+        .cena-jogador__cabecalho {
+            flex-wrap: nowrap;
+        }
+
+        .cena-jogador__campanha {
+            display: none;
+        }
+    }
+}

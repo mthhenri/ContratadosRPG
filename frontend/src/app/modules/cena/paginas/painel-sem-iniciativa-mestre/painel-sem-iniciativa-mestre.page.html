@@ -1,6 +1,6 @@
 <!-- Cena sem iniciativa — visão do mestre (m7-24): a casca da `ui-37` sem a trilha de turnos —
      coluna de ações | Rolagens | palco com a grade de agentes da campanha. -->
-<div class="cena-mestre">
+<div class="cena-mestre" [class.cena-mestre--investigacao]="dados.ehInvestigacao()">
     <app-coluna-acoes id="cena-mestre" rotulo="Ações da cena">
         <app-coluna-acoes-regiao tipo="ir-para">
             <app-campanha-ir-para
@@ -45,17 +45,6 @@
             >
                 Trocar tipo
             </button>
-            @if (dados.ehInvestigacao()) {
-            <button
-                app-coluna-acoes-item
-                icone="documentos"
-                appTooltip="Anexar um documento da biblioteca a esta cena"
-                [disabled]="dados.emOperacao()"
-                (click)="abrirModalAnexar()"
-            >
-                Anexar documento
-            </button>
-            }
         </app-coluna-acoes-regiao>
         } } }
         <app-coluna-acoes-regiao tipo="ferramentas">
@@ -107,106 +96,58 @@
             <span class="cena-mestre__regua"></span>
         </header>
 
-        @if (!dados.ehInvestigacao()) {
+        @if (dados.ehInvestigacao()) {
+        <!-- Investigação (quadro-07): o quadro é o palco. Documentos | quadro + palco | mesa. -->
+        <app-cena-investigacao
+            class="cena-mestre__investigacao"
+            rotuloEsquerda="Biblioteca da cena"
+            rotuloDireita="Agentes e rolagens"
+            [palcoDocumentoId]="dados.documentoNoPalco()?.documentoId ?? null"
+        >
+            <app-cena-documentos-coluna
+                cenaEsquerda
+                [documentos]="dados.documentosCena()"
+                [carregando]="dados.carregandoDocumentos()"
+                [ehMestre]="true"
+                [somenteLeitura]="dados.cena()?.status === CenaStatusEnum.ENCERRADA"
+                [ocupado]="dados.emOperacao()"
+                (apresentar)="apresentarDocumento($event)"
+                (tirar)="tirarDoPalco()"
+                (prender)="prenderNoQuadro($event)"
+                (anexar)="abrirModalAnexar()"
+                (remover)="removerDocumentoDaCena($event)"
+                (mover)="moverDocumento($event)"
+            />
+            <app-quadro-tela
+                cenaCentro
+                class="cena-mestre__quadro"
+                [prenderDocumentoId]="prenderDocumentoId()"
+                (documentoPreso)="prenderDocumentoId.set(null)"
+                [membros]="dados.membrosDaCampanha()"
+            />
+            <app-cena-palco
+                cenaPalco
+                [ocupado]="!!dados.documentoNoPalco()"
+                [documento]="documentoPalco()"
+                [carregando]="carregandoDocumentoPalco()"
+                [erro]="leitura.erro()"
+                [podeTirar]="true"
+                [somenteLeitura]="dados.cena()?.status === CenaStatusEnum.ENCERRADA"
+                (tirar)="tirarDoPalco()"
+                (tentarNovamente)="leitura.tentarNovamente()"
+            />
+            <div cenaDireita class="cena-mestre__mesa">
+                <ng-container *ngTemplateOutlet="mesaMestre" />
+            </div>
+        </app-cena-investigacao>
+        } @else {
         <app-rolagem-mestre
             [campanhaId]="dados.campanhaId"
             (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"
         />
-        }
         <div class="cena-mestre__linha">
-            @if (dados.ehInvestigacao()) {
-            <section class="cena-mestre__documentos" aria-label="Documentos">
-                <header class="cena-mestre__secao">
-                    <h2 class="cena-mestre__secao-titulo">Documentos</h2>
-                    <span class="cena-mestre__secao-regua"></span>
-                </header>
-
-                @if (dados.carregandoDocumentos()) {
-                <div role="status" aria-label="Carregando documentos">
-                    @for (i of [0, 1]; track i) {
-                    <app-esqueleto class="cena-mestre__esqueleto-documento" />
-                    }
-                </div>
-                } @else if (dados.documentosCena().length) {
-                <ul class="cena-mestre__lista-documentos">
-                    @for (documento of dados.documentosCena(); track documento.documentoId) {
-                    <li class="cena-mestre__item-documento">
-                        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
-                        <button
-                            app-documento-cartao
-                            [titulo]="documento.titulo"
-                            [tipo]="documento.tipo"
-                            [revelado]="documento.revelado"
-                            [aberto]="documento.emFoco"
-                            (click)="focarDocumento(documento)"
-                        ></button>
-                        <div class="cena-mestre__item-documento-acoes">
-                            <button
-                                app-botao-icone
-                                tamanho="compacto"
-                                type="button"
-                                [attr.aria-label]="'Subir ' + documento.titulo"
-                                appTooltip="Subir na ordem"
-                                [disabled]="dados.emOperacao()"
-                                (click)="moverDocumento(documento, -1)"
-                            >
-                                <app-icone nome="chevron" class="cena-mestre__seta-cima" />
-                            </button>
-                            <button
-                                app-botao-icone
-                                tamanho="compacto"
-                                type="button"
-                                [attr.aria-label]="'Descer ' + documento.titulo"
-                                appTooltip="Descer na ordem"
-                                [disabled]="dados.emOperacao()"
-                                (click)="moverDocumento(documento, 1)"
-                            >
-                                <app-icone nome="chevron" />
-                            </button>
-                            @if (!documento.revelado) {
-                            <button
-                                app-botao-icone
-                                tamanho="compacto"
-                                appTooltip="Apresentar à mesa"
-                                [disabled]="dados.emOperacao()"
-                                (click)="apresentarDocumento(documento)"
-                            >
-                                <app-icone nome="olho" />
-                            </button>
-                            }
-                            <button
-                                app-botao-icone
-                                tamanho="compacto"
-                                appTooltip="Remover da cena"
-                                [disabled]="dados.emOperacao()"
-                                (click)="removerDocumentoDaCena(documento)"
-                            >
-                                <app-icone nome="excluir" />
-                            </button>
-                        </div>
-                    </li>
-                    }
-                </ul>
-                } @else {
-                <app-estado-vazio
-                    tamanho="compacto"
-                    titulo="Nenhum documento anexado ainda."
-                    linhaApoio="Use “Anexar documento” na coluna de ações."
-                />
-                }
-            </section>
-            } @if (dados.ehInvestigacao() || !janelaHistorico.estaAbertaCampanha(dados.campanhaId))
-            {
-            <div
-                class="cena-mestre__rolagens"
-                [class.cena-mestre__rolagens--com-rolador]="dados.ehInvestigacao()"
-            >
-                @if (dados.ehInvestigacao()) {
-                <app-rolagem-mestre
-                    [campanhaId]="dados.campanhaId"
-                    (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"
-                />
-                } @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
+            @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
+            <div class="cena-mestre__rolagens">
                 <div class="cena-mestre__historico">
                     <app-historico-rolagens-sidebar
                         [fixo]="true"
@@ -216,88 +157,81 @@
                         [campanhaIdJanela]="dados.campanhaId"
                     />
                 </div>
-                }
             </div>
             }
 
             <div class="cena-mestre__palco">
-                @if (dados.ehInvestigacao() && dados.documentoEmFoco()) {
-                <section class="cena-mestre__foco" aria-label="Documento em foco">
-                    @if (leitura.erro()) {
-                    <app-estado-vazio
-                        tamanho="compacto"
-                        icone="alerta"
-                        titulo="Não foi possível abrir o documento."
-                    >
-                        <button
-                            estadoVazioAcao
-                            app-botao
-                            variante="secundario"
-                            estilo="contorno"
-                            tamanho="pequeno"
-                            class="cena-mestre__tentar-leitura"
-                            (click)="leitura.tentarNovamente()"
-                        >
-                            Tentar novamente
-                        </button>
-                    </app-estado-vazio>
-                    } @else if (carregandoDocumentoFoco()) {
-                    <app-esqueleto class="cena-mestre__esqueleto-foco" />
-                    } @else if (documentoFoco(); as documento) {
-                    <!-- ui-44: o título do documento em foco, no cabeçalho de seção da tela (o de
-                         "Agentes") — antes o palco só mostrava o texto. -->
-                    <header class="cena-mestre__secao">
-                        <h2 class="cena-mestre__secao-titulo">{{ documento.titulo }}</h2>
-                        <span class="cena-mestre__secao-regua"></span>
-                    </header>
-                    <app-leitor-documento [documento]="documento" />
-                    }
-                </section>
-                }
-                <section class="cena-mestre__todos" aria-label="Agentes">
-                    <header class="cena-mestre__secao">
-                        <h2 class="cena-mestre__secao-titulo">Agentes</h2>
-                        <span class="cena-mestre__secao-regua"></span>
-                        @if (!dados.carregando()) {
-                        <span class="cena-mestre__secao-meta">
-                            {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes'
-                            }}
-                        </span>
-                        }
-                    </header>
-
-                    @if (dados.carregando()) {
-                    <div class="cena-mestre__agentes" role="status" aria-label="Carregando a cena">
-                        @for (i of [0, 1, 2]; track i) {
-                        <app-esqueleto class="cena-mestre__esqueleto-agente" />
-                        }
-                    </div>
-                    } @else if (agentes().length) {
-                    <ul class="cena-mestre__agentes">
-                        @for (agente of agentes(); track agente.id) {
-                        <li>
-                            <app-espectador-ficha-card
-                                [mostrarPreviewAvatar]="dados.cena()?.tipo === CenaTipoEnum.INVESTIGACAO"
-                                [ficha]="agente"
-                                [ultimaRolagem]="ultimaRolagemFicha(agente.id)"
-                                [mostrarAcoes]="true"
-                                [mostrarMenu]="false"
-                                (abrirFicha)="abrirFichaFlutuante(agente)"
-                            />
-                        </li>
-                        }
-                    </ul>
-                    } @else {
-                    <app-estado-vazio
-                        tamanho="compacto"
-                        titulo="Nenhum agente na campanha ainda."
-                    />
-                    }
-                </section>
+                <ng-container *ngTemplateOutlet="agentesMestre" />
             </div>
         </div>
+        }
     </div>
 </div>
+
+<!-- Agentes da campanha (os cartões do Esquadrão) — a grade do palco nas cenas comuns e a coluna
+     "Mesa" da Investigação. -->
+<ng-template #agentesMestre>
+    <section class="cena-mestre__todos" aria-label="Agentes">
+        <header class="cena-mestre__secao">
+            <h2 class="cena-mestre__secao-titulo">Agentes</h2>
+            <span class="cena-mestre__secao-regua"></span>
+            @if (!dados.carregando()) {
+            <span class="cena-mestre__secao-meta">
+                {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes' }}
+            </span>
+            }
+        </header>
+
+        @if (dados.carregando()) {
+        <div class="cena-mestre__agentes" role="status" aria-label="Carregando a cena">
+            @for (i of [0, 1, 2]; track i) {
+            <app-esqueleto class="cena-mestre__esqueleto-agente" />
+            }
+        </div>
+        } @else if (agentes().length) {
+        <ul class="cena-mestre__agentes">
+            @for (agente of agentes(); track agente.id) {
+            <li>
+                <app-espectador-ficha-card
+                    [mostrarPreviewAvatar]="dados.cena()?.tipo === CenaTipoEnum.INVESTIGACAO"
+                    [ficha]="agente"
+                    [compacto]="true"
+                    [mostrarUltimaRolagem]="false"
+                    [ultimaRolagem]="ultimaRolagemFicha(agente.id)"
+                    [mostrarAcoes]="true"
+                    [mostrarMenu]="false"
+                    (abrirFicha)="abrirFichaFlutuante(agente)"
+                />
+            </li>
+            }
+        </ul>
+        } @else {
+        <app-estado-vazio tamanho="compacto" titulo="Nenhum agente na campanha ainda." />
+        }
+    </section>
+</ng-template>
+
+<!-- Coluna "Mesa" da Investigação: agentes e, sempre à vista, o rolador e as rolagens. -->
+<ng-template #mesaMestre>
+    <ng-container *ngTemplateOutlet="agentesMestre" />
+    <section class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador" aria-label="Rolagens">
+        <app-rolagem-mestre
+            [campanhaId]="dados.campanhaId"
+            (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"
+        />
+        @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
+        <div class="cena-mestre__historico">
+            <app-historico-rolagens-sidebar
+                [fixo]="true"
+                titulo="Rolagens"
+                [itens]="dados.rolagensFeed()"
+                [carregando]="dados.carregandoRolagens()"
+                [campanhaIdJanela]="dados.campanhaId"
+            />
+        </div>
+        }
+    </section>
+</ng-template>
 
 @if (dados.ehInvestigacao()) {
 <app-modal [aberto]="modalAnexarAberto()" titulo="Anexar documento" (fechou)="fecharModalAnexar()">

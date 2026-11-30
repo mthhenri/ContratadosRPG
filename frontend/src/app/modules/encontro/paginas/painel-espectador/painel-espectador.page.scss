@@ -53,3 +53,68 @@
         height: 140px;
     }
 }
+
+// Investigação (quadro-07): preso à altura da janela, como o quadro — o mural dá zoom por dentro.
+.iniciativa-espectador--investigacao {
+    height: calc(100dvh - var(--altura-topbar));
+    min-height: 520px;
+
+    @include bp.mobile {
+        height: calc(100dvh - var(--altura-topbar) - 16px);
+    }
+
+    .iniciativa-espectador__conteudo {
+        min-height: 0;
+        gap: var(--space-12);
+    }
+
+    .iniciativa-espectador__investigacao {
+        flex: 1;
+        min-height: 0;
+    }
+
+    // A coluna "Mesa": agentes (rolam no próprio recorte) e as rolagens sempre à vista.
+    .iniciativa-espectador__mesa {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        height: 100%;
+        min-height: 0;
+    }
+
+    .iniciativa-espectador__agentes-mesa {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 48%;
+        gap: var(--space-8);
+        min-height: 160px;
+        overflow-y: auto;
+    }
+
+    .iniciativa-espectador__historico-mesa {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 240px;
+    }
+}
+
+@include bp.mobile {
+    .iniciativa-espectador--investigacao {
+        .iniciativa-espectador__mesa {
+            height: auto;
+        }
+
+        .iniciativa-espectador__agentes-mesa {
+            flex: none;
+            overflow: visible;
+        }
+
+        .iniciativa-espectador__cabecalho {
+            flex-wrap: nowrap;
+        }
+
+        .iniciativa-espectador__campanha {
+            display: none;
+        }
+    }
+}

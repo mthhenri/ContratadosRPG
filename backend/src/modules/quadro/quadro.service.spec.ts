@@ -238,6 +238,47 @@ describe('QuadroService', () => {
     });
   });
 
+  describe('prévia do mestre do quadro dos jogadores', () => {
+    const previa = (sub: number, alvo: number) =>
+      service.recuperarQuadroJogadoresPrevia(
+        { campanhaId: CAMPANHA, usuarioAlvoId: alvo },
+        usuario(sub),
+      );
+
+    it('o mestre recebe o recorte do alvo: o privado dele, em só leitura e sem o quadro do mestre', async () => {
+      const doAutor = await previa(MESTRE, AUTOR);
+      expect(doAutor.lugares.map((item) => item.id)).toEqual([1, 2]);
+      expect(doAutor.fios.map((item) => item.id)).toEqual([10]);
+      expect(doAutor.notasSoltas.map((item) => item.id)).toEqual([101, 102]);
+      expect(doAutor.editavel).toBe(false);
+      expect(doAutor.itensNoQuadroMestre).toEqual([]);
+      expect(repositorio.listarLugares).not.toHaveBeenCalledWith(
+        expect.objectContaining({ quadro: TipoQuadroEnum.MESTRE }),
+      );
+    });
+
+    it('o privado de outro jogador, o documento oculto e o do mestre não aparecem', async () => {
+      const doOutro = await previa(MESTRE, OUTRO);
+      expect(doOutro.lugares.map((item) => item.id)).toEqual([1]);
+      expect(doOutro.fios).toEqual([]);
+      expect(doOutro.notasSoltas.map((item) => item.id)).toEqual([101]);
+      expect(doOutro.editavel).toBe(false);
+      expect(doOutro.itensNoQuadroMestre).toEqual([]);
+    });
+
+    it('jogador, espectador e quem não é membro são negados', async () => {
+      for (const sub of [AUTOR, ESPECTADOR, FORASTEIRO]) {
+        await expect(previa(sub, OUTRO)).rejects.toThrow(UnauthorizedAccessException);
+      }
+    });
+
+    it('alvo que não é jogador da campanha é 404', async () => {
+      for (const alvo of [MESTRE, ESPECTADOR, FORASTEIRO]) {
+        await expect(previa(MESTRE, alvo)).rejects.toThrow(ResourceNotFoundException);
+      }
+    });
+  });
+
   describe('o que não se vê é 404; o que se vê e não se altera é 403', () => {
     const mover = (id: number, sub: number) =>
       service.alterarPosicaoLugar({ id, posicaoX: 10, posicaoY: 20 }, usuario(sub));

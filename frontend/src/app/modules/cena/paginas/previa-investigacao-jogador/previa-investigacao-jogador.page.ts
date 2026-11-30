@@ -18,14 +18,14 @@ import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
-import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
-import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { CartaoRolagem } from '../../../../shared/cartao-rolagem/cartao-rolagem.component';
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { FichaCampanhaCard } from '../../../ficha/componentes/ficha-campanha-card/ficha-campanha-card.component';
 import { FichaRolagemRegistroService } from '../../../ficha/ficha-rolagem-registro.service';
-import { DocumentosCenaEspectador } from '../../componentes/documentos-cena-espectador/documentos-cena-espectador.component';
+import { CenaInvestigacaoLeitura } from '../../componentes/cena-investigacao-leitura/cena-investigacao-leitura.component';
+import { EspectadorFichaCard, type EspectadorFichaCardDados } from '../../../campanha/componentes/espectador-ficha-card/espectador-ficha-card.component';
+import { agruparFichasPorMembro } from '../../../campanha/campanha-equipe.util';
 import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/esquadrao-cena-jogador.component';
 import { montarAutoriaRolagem } from '../../../../shared/cartao-rolagem/autoria-rolagem.util';
 import { rotuloStatusCena, rotuloTipoCena } from '../../rotulos-cena';
@@ -34,8 +34,8 @@ import { rotuloStatusCena, rotuloTipoCena } from '../../rotulos-cena';
 @Component({
   selector: 'app-previa-investigacao-jogador',
   imports: [RouterLink, Botao, BotaoIcone, Chip, Esqueleto, EstadoVazio, Modal,
-    Segmentado, SegmentadoItem, CartaoRolagem, Icone, Tooltip, FichaCampanhaCard,
-    DocumentosCenaEspectador, EsquadraoCenaJogador],
+    CartaoRolagem, Icone, Tooltip, FichaCampanhaCard,
+    CenaInvestigacaoLeitura, EspectadorFichaCard, EsquadraoCenaJogador],
   templateUrl: './previa-investigacao-jogador.page.html',
   styleUrl: './previa-investigacao-jogador.page.scss',
   providers: [FichaRolagemRegistroService],
@@ -58,7 +58,6 @@ export class PreviaInvestigacaoJogador {
   protected readonly fichaModal = signal<FichaRecuperadaDto | null>(null);
   protected readonly fichaModalId = signal<number | null>(null);
   protected readonly falhaFichaModal = signal(false);
-  protected readonly painelLateral = signal<'esquadrao' | 'rolagens'>('esquadrao');
   protected readonly rotuloTipoCena = rotuloTipoCena;
   protected readonly rotuloStatusCena = rotuloStatusCena;
   protected readonly ehInvestigacao = computed(() => this.cena()?.tipo === CenaTipoEnum.INVESTIGACAO);
@@ -70,6 +69,25 @@ export class PreviaInvestigacaoJogador {
       ficha.usuarioId === this.usuarioAlvoId && ficha.tipo === TipoFichaEnum.JOGADOR,
     )?.id ?? null,
   );
+
+  /** O cartão do jogador-alvo, no topo da coluna — abre a ficha dele no modal da prévia. */
+  protected readonly fichaDoAlvo = computed<EspectadorFichaCardDados | null>(() => {
+    const dados = this.previa();
+    if (!dados) return null;
+    const porMembro = agruparFichasPorMembro(
+      dados.fichas.filter((ficha) => ficha.tipo === TipoFichaEnum.JOGADOR),
+    );
+    const ficha = porMembro.get(this.usuarioAlvoId)?.[0];
+    return ficha ? { ...ficha, donoNome: this.nomeAlvo() } : null;
+  });
+  /** O esquadrão sem o alvo, que já abre pelo cartão acima. */
+  protected readonly colegasDoAlvo = computed(() => {
+    const dados = this.previa();
+    return {
+      membros: (dados?.membros ?? []).filter((membro) => membro.usuarioId !== this.usuarioAlvoId),
+      fichas: (dados?.fichas ?? []).filter((ficha) => ficha.usuarioId !== this.usuarioAlvoId),
+    };
+  });
 
   private readonly rolagensExcluidas = new Set<number>();
   private geracaoPrevia = 0;

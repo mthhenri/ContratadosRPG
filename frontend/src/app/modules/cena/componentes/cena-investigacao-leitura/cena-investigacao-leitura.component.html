@@ -1,0 +1,24 @@
+<app-cena-investigacao
+    class="cena-leitura"
+    rotuloEsquerda="Revelado pelo mestre"
+    [rotuloDireita]="rotuloDireita()"
+    [palcoDocumentoId]="noPalco()?.documentoId ?? null"
+>
+    <app-cena-documentos-coluna
+        cenaEsquerda
+        [documentos]="documentos()"
+        [carregando]="carregando()"
+        [ehMestre]="false"
+        [podePrender]="false"
+    />
+    <app-quadro-tela cenaCentro class="cena-leitura__quadro" [membros]="membros()" />
+    <app-cena-palco
+        cenaPalco
+        [ocupado]="!!noPalco()"
+        [documento]="documentoPalco()"
+        [carregando]="carregandoPalco()"
+        [erro]="erroPalco()"
+        (tentarNovamente)="tentarPalcoDeNovo()"
+    />
+    <ng-content select="[cenaDireita]" ngProjectAs="[cenaDireita]" />
+</app-cena-investigacao>

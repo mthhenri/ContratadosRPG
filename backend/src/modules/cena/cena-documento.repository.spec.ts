@@ -31,6 +31,31 @@ describe("CenaDocumentoRepository — foco", () => {
     });
 });
 
+describe("CenaDocumentoRepository — palco", () => {
+    it.each([700, null])("serializa a cena, zera o palco antigo e define o palco %s", async (id) => {
+        const raw = vi.fn().mockResolvedValue({ rows: [], rowCount: 1 });
+        const repositorio = new CenaDocumentoRepository({ raw } as unknown as Knex);
+
+        await repositorio.definirPalco({ cenaId: 900, id });
+
+        expect(raw).toHaveBeenCalledTimes(3);
+        expect((raw.mock.calls[0] as [string])[0]).toContain("FOR UPDATE");
+        expect((raw.mock.calls[1] as [string])[0]).toContain("SET no_palco = false");
+        const [sqlPalco, parametros] = raw.mock.calls[2] as [string, Record<string, unknown>];
+        expect(sqlPalco).toContain("no_palco = COALESCE(cena_documento.id = :id, false)");
+        expect(parametros).toEqual({ cenaId: 900, id });
+    });
+
+    it("noPalco só vale com o documento revelado", async () => {
+        const raw = vi.fn().mockResolvedValue({ rows: [], rowCount: 0 });
+        const repositorio = new CenaDocumentoRepository({ raw } as unknown as Knex);
+        await repositorio.listarPorCena({ cenaId: 900, apenasRevelados: false });
+        expect((raw.mock.calls[0] as [string])[0]).toContain(
+            '(cena_documento.no_palco AND documento.revelado) AS "noPalco"',
+        );
+    });
+});
+
 describe.runIf(process.env.TESTAR_POSTGRES_FOCO === "1")("foco no PostgreSQL local", () => {
     it("troca B→A→B, limpa e mantém o índice único parcial", async () => {
         const parametros = configuracao.connection as Knex.PgConnectionConfig;

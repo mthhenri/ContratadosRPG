@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 
+import type { CenaDocumentoResumoDto } from '@contratados-rpg/shared/dtos/cena';
 import type { FichaAlteradaDto, FichaResumoDto } from '@contratados-rpg/shared/dtos/ficha';
 import type { RolagemResumoDto } from '@contratados-rpg/shared/dtos/rolagem';
 import { CenaStatusEnum, CenaTipoEnum, TipoDocumentoEnum } from '@contratados-rpg/shared/enums';
@@ -288,14 +289,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
     /** Reconfigura o retorno de `listarDocumentos` e força um refetch, como o backend faria. */
     const comDocumentos = (
       montado: ReturnType<typeof montarInvestigacao>,
-      documentos: readonly {
-        documentoId: number;
-        titulo: string;
-        tipo: typeof TipoDocumentoEnum.TEXTO;
-        revelado: boolean;
-        ordem: number;
-        emFoco: boolean;
-      }[],
+      documentos: readonly CenaDocumentoResumoDto[],
     ) => {
       montado.cenaService.listarDocumentos.mockReturnValue(of([...documentos]));
       montado.cenaDocumentoAlterado$.next({ campanhaId: CAMPANHA_ID, cenaId: CENA_ID });
@@ -312,7 +306,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
           tipo: TipoDocumentoEnum.TEXTO,
           revelado: false,
           ordem: 1,
-          emFoco: false,
+          emFoco: false, noPalco: false, imagemUrl: null,
         },
       ]);
       cenaService.focarDocumento.mockReturnValue(
@@ -323,7 +317,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
             tipo: TipoDocumentoEnum.TEXTO,
             revelado: false,
             ordem: 1,
-            emFoco: true,
+            emFoco: true, noPalco: false, imagemUrl: null,
           },
         ]),
       );
@@ -348,7 +342,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
           tipo: TipoDocumentoEnum.TEXTO,
           revelado: true,
           ordem: 1,
-          emFoco: true,
+          emFoco: true, noPalco: false, imagemUrl: null,
         },
       ]);
       await fixture.whenStable();
@@ -371,7 +365,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
           tipo: TipoDocumentoEnum.TEXTO,
           revelado: false,
           ordem: 1,
-          emFoco: false,
+          emFoco: false, noPalco: false, imagemUrl: null,
         },
       ]);
       const elemento = fixture.nativeElement as HTMLElement;
@@ -390,7 +384,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
     it("segundo clique no focado limpa o foco sem remover agentes", () => {
       const montado = montarInvestigacao();
       comDocumentos(montado, [{ documentoId: 40, titulo: "A", tipo: TipoDocumentoEnum.TEXTO,
-        revelado: false, ordem: 1, emFoco: true }]);
+        revelado: false, ordem: 1, emFoco: true, noPalco: false, imagemUrl: null }]);
       const elemento = montado.fixture.nativeElement as HTMLElement;
       elemento.querySelector<HTMLButtonElement>("[app-documento-cartao]")!.click();
       montado.fixture.detectChanges();
@@ -409,7 +403,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
           tipo: TipoDocumentoEnum.TEXTO,
           revelado: true,
           ordem: 1,
-          emFoco: false,
+          emFoco: false, noPalco: false, imagemUrl: null,
         },
       ]);
       const elemento = fixture.nativeElement as HTMLElement;

@@ -98,7 +98,7 @@ describe('PainelCenaSemIniciativaJogador', () => {
       const montado = montar();
       montado.cenaService.listarDocumentos.mockReturnValue(of([40, 41].map((documentoId, indice) => ({
         documentoId, titulo: `Imagem ${documentoId}`, tipo: TipoDocumentoEnum.IMAGEM,
-        revelado: true, ordem: indice + 1, emFoco: false,
+        revelado: true, ordem: indice + 1, emFoco: false, noPalco: false, imagemUrl: null,
       }))));
       montado.cenaDocumentoAlterado$.next({ campanhaId: CAMPANHA_ID, cenaId: CENA_ID });
       montado.fixture.detectChanges();
@@ -211,7 +211,7 @@ describe('PainelCenaSemIniciativaJogador', () => {
             tipo: TipoDocumentoEnum.TEXTO,
             revelado: true,
             ordem: 1,
-            emFoco: false,
+            emFoco: false, noPalco: false, imagemUrl: null,
           },
         ]),
       );
