@@ -269,6 +269,17 @@
                             type="button"
                             role="menuitem"
                             [disabled]="true"
+                            appTooltip="Quadro indisponível na prévia"
+                        >
+                            <app-icone nome="quadro" />
+                            <span>Quadro</span>
+                        </button>
+                        <button
+                            app-botao
+                            class="detalhe__cabecalho-menu-item"
+                            type="button"
+                            role="menuitem"
+                            [disabled]="true"
                         >
                             <app-icone nome="biblioteca" />
                             <span>Biblioteca</span>
@@ -284,6 +295,16 @@
                         >
                             <app-icone [nome]="iconeTipoCena(dados.cenaAtiva()?.tipo)" />
                             <span>Cenas</span>
+                        </a>
+                        <a
+                            app-botao
+                            class="detalhe__cabecalho-menu-item"
+                            role="menuitem"
+                            [routerLink]="['/campanhas', campanhaAtual.id, 'quadro']"
+                            (click)="fecharMenu()"
+                        >
+                            <app-icone nome="quadro" />
+                            <span>Quadro</span>
                         </a>
                         <button
                             app-botao
