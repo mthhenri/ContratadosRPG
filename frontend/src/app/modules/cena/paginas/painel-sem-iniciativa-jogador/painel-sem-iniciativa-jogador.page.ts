@@ -15,8 +15,6 @@ import { HistoricoRolagensJanelaService } from '../../../../shared/historico-rol
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
-import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
-import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { CenaDocumentoLeituraService } from '../../cena-documento-leitura.service';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { ColunaAcoes } from '../../../../shared/ui/coluna-acoes/coluna-acoes.component';
@@ -60,8 +58,6 @@ import { EsquadraoCenaJogador } from '../../componentes/esquadrao-cena-jogador/e
     Icone,
     Tooltip,
     BotaoIcone,
-    Segmentado,
-    SegmentadoItem,
     EsquadraoCenaJogador,
     Chip,
     ColunaAcoes,
@@ -112,7 +108,6 @@ export class PainelCenaSemIniciativaJogador {
 
   protected readonly rotuloTipoCena = rotuloTipoCena;
   protected readonly rotuloStatusCena = rotuloStatusCena;
-  protected readonly painelLateral = signal<'esquadrao' | 'rolagens'>('esquadrao');
   private readonly fichaAlheiaAbertaId = signal<number | null>(null);
 
   /** Id da ficha de jogador deste usuário na campanha — `null` para quem não tem ficha. */
@@ -164,19 +159,6 @@ export class PainelCenaSemIniciativaJogador {
       untracked(() => {
         if (idNoPalco === null) this.leitura.fechar();
         else if (this.leitura.documentoId() !== idNoPalco) this.leitura.abrir(idNoPalco);
-      });
-    });
-    let cenaAnterior: number | undefined;
-    effect(() => {
-      const cenaId = this.dados.cena()?.id;
-      const documentos = this.dados.documentosCena();
-      untracked(() => {
-        const documentoId = this.leitura.documentoId();
-        if (cenaId !== cenaAnterior
-          || (documentoId !== null && !documentos.some(item => item.documentoId === documentoId))) {
-          this.leitura.fechar();
-        }
-        cenaAnterior = cenaId;
       });
     });
     this.fichaEdicao.inicializar(this.meuFichaDados, () => this.meuFichaId()!);

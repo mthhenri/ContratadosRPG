@@ -343,4 +343,90 @@ describe('QuadroStore', () => {
       updatedDate: 'versao-gravada',
     });
   });
+
+  describe('prévia do mestre (quadro-07)', () => {
+    const ALVO = 5;
+    const dosPrivadosDoAlvo = () =>
+      quadro({
+        editavel: false,
+        lugares: [lugarNota(1, {}, { privado: true }), lugarNota(2)],
+      });
+
+    function montarPrevia(): void {
+      api['recuperarQuadroJogadoresPrevia'] = vi.fn(() => of(dosPrivadosDoAlvo()));
+      TestBed.configureTestingModule({
+        providers: [
+          QuadroStore,
+          { provide: TempoRealService, useValue: tempoReal },
+          { provide: QuadroService, useValue: api },
+          { provide: PaginaCadernoService, useValue: caderno },
+        ],
+      });
+      store = TestBed.inject(QuadroStore);
+      store.iniciar({
+        campanhaId: 7,
+        leitor: { usuarioId: 1, papel: TipoCampanhaMembroPapelEnum.ESPECTADOR },
+        rotaEspectador: false,
+        previaUsuarioAlvoId: ALVO,
+      });
+    }
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('lê só o endpoint de prévia do alvo, abre no quadro dos jogadores e é só leitura', () => {
+      montarPrevia();
+      expect(api['recuperarQuadroJogadoresPrevia']).toHaveBeenCalledWith(7, ALVO);
+      expect(api['recuperarQuadroJogadores']).not.toHaveBeenCalled();
+      expect(api['recuperarQuadro']).not.toHaveBeenCalled();
+      expect(store.ativo()).toBe(TipoQuadroEnum.JOGADOR);
+      expect(store.editavel()).toBe(false);
+      // O recorte (inclusive os privados do alvo) é do servidor: a prévia não reaplica filtro.
+      expect(store.quadro()?.lugares.map((lugar) => lugar.id)).toEqual([1, 2]);
+    });
+
+    it('evento de quadro não é aplicado: só refaz o GET, uma vez (auditTime 300)', () => {
+      montarPrevia();
+      expect(api['recuperarQuadroJogadoresPrevia']).toHaveBeenCalledTimes(1);
+      tempoReal.quadroLugarAlterado$.next({
+        campanhaId: 7,
+        quadro: TipoQuadroEnum.JOGADOR,
+        lugar: lugarNota(3, {}, { privado: true }),
+      });
+      tempoReal.quadroFioAlterado$.next({ campanhaId: 7, quadro: TipoQuadroEnum.JOGADOR, fio: { id: 1 } });
+      // Sem aplicar o evento: o lugar do evento não entra antes da releitura.
+      expect(store.quadro()?.lugares.map((lugar) => lugar.id)).toEqual([1, 2]);
+      expect(api['recuperarQuadroJogadoresPrevia']).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(300);
+      expect(api['recuperarQuadroJogadoresPrevia']).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(1000);
+      expect(api['recuperarQuadroJogadoresPrevia']).toHaveBeenCalledTimes(2);
+    });
+
+    it('cada fonte de mudança da campanha refaz o GET; as de outra campanha não', () => {
+      montarPrevia();
+      const refeitos = () => api['recuperarQuadroJogadoresPrevia'].mock.calls.length;
+      const fontes: Subject<unknown>[] = [
+        tempoReal.quadroItemAlterado$,
+        tempoReal.quadroZonaAlterada$,
+        tempoReal.quadroCategoriaAlterada$,
+        tempoReal.quadroRemovido$,
+        tempoReal.documentoAlterado$,
+        tempoReal.campanhaAcessoAlterado$,
+      ];
+      for (const fonte of fontes) {
+        const antes = refeitos();
+        fonte.next({ campanhaId: 99 });
+        vi.advanceTimersByTime(400);
+        expect(refeitos()).toBe(antes);
+        fonte.next({ campanhaId: 7 });
+        vi.advanceTimersByTime(400);
+        expect(refeitos()).toBe(antes + 1);
+      }
+      const antes = refeitos();
+      tempoReal.reconexao$.next();
+      vi.advanceTimersByTime(400);
+      expect(refeitos()).toBe(antes + 1);
+    });
+  });
 });

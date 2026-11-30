@@ -21,6 +21,8 @@ import {
   type OpcoesDoPainel,
 } from '../../../encontro/paginas/painel/painel-encontro.testing';
 import { FichaFlutuante } from '../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component';
+import { CenaDocumentosColuna } from '../../componentes/cena-documentos-coluna/cena-documentos-coluna.component';
+import { QuadroTela } from '../../../quadro/componentes/quadro-tela/quadro-tela.component';
 import { PainelCenaSemIniciativaMestre } from './painel-sem-iniciativa-mestre.page';
 import { RolagemMestre } from '../../componentes/rolagem-mestre/rolagem-mestre.component';
 import {
@@ -273,17 +275,19 @@ describe('PainelCenaSemIniciativaMestre', () => {
         .not.toBeNull();
     });
 
-    it('mostra "Anexar documento" e a coluna Documentos só para Investigação', () => {
-      const elemento = montarInvestigacao().fixture.nativeElement as HTMLElement;
-      expect(itemDaColuna(elemento, 'Anexar documento')).toBeDefined();
-      expect(elemento.querySelector('.cena-mestre__documentos')).not.toBeNull();
-    });
-
-    it('não mostra a coluna Documentos nem "Anexar documento" na Resistência', () => {
-      const elemento = montar({ cenaTipo: CenaTipoEnum.RESISTENCIA }).fixture
-        .nativeElement as HTMLElement;
-      expect(itemDaColuna(elemento, 'Anexar documento')).toBeUndefined();
-      expect(elemento.querySelector('.cena-mestre__documentos')).toBeNull();
+    const resumo = (
+      documentoId: number,
+      extras: Partial<CenaDocumentoResumoDto> = {},
+    ): CenaDocumentoResumoDto => ({
+      documentoId,
+      titulo: `Documento ${documentoId}`,
+      tipo: TipoDocumentoEnum.TEXTO,
+      revelado: true,
+      ordem: documentoId,
+      emFoco: false,
+      noPalco: false,
+      imagemUrl: null,
+      ...extras,
     });
 
     /** Reconfigura o retorno de `listarDocumentos` e força um refetch, como o backend faria. */
@@ -294,127 +298,157 @@ describe('PainelCenaSemIniciativaMestre', () => {
       montado.cenaService.listarDocumentos.mockReturnValue(of([...documentos]));
       montado.cenaDocumentoAlterado$.next({ campanhaId: CAMPANHA_ID, cenaId: CENA_ID });
       montado.fixture.detectChanges();
+      montado.fixture.detectChanges();
     };
 
-    it('lista os documentos da cena e focar um abre o leitor no palco', () => {
+    const botaoDaColuna = (raiz: HTMLElement, rotulo: string) =>
+      Array.from(
+        raiz.querySelectorAll<HTMLButtonElement>('app-cena-documentos-coluna button'),
+      ).find((botao) => texto(botao) === rotulo);
+
+    it('monta a casca da Investigação com a coluna Documentos e o palco; "Anexar" saiu da coluna de ações', () => {
+      const elemento = montarInvestigacao().fixture.nativeElement as HTMLElement;
+      expect(elemento.querySelector('app-cena-investigacao app-cena-documentos-coluna')).not.toBeNull();
+      expect(elemento.querySelector('app-cena-palco')).not.toBeNull();
+      expect(elemento.querySelector('app-quadro-tela')).not.toBeNull();
+      expect(itemDaColuna(elemento, 'Anexar documento')).toBeUndefined();
+      expect(botaoDaColuna(elemento, '+ Anexar')).toBeDefined();
+    });
+
+    it('não mostra a coluna Documentos nem a casca na Resistência', () => {
+      const elemento = montar({ cenaTipo: CenaTipoEnum.RESISTENCIA }).fixture
+        .nativeElement as HTMLElement;
+      expect(elemento.querySelector('app-cena-documentos-coluna')).toBeNull();
+      expect(elemento.querySelector('app-cena-investigacao')).toBeNull();
+      expect(elemento.querySelector('app-quadro-tela')).toBeNull();
+    });
+
+    it('"+ Anexar" abre o modal e lista só o que a cena ainda não tem', () => {
       const montado = montarInvestigacao();
-      const { fixture, cenaService } = montado;
-      comDocumentos(montado, [
-        {
-          documentoId: 40,
-          titulo: 'Relatório do informante',
-          tipo: TipoDocumentoEnum.TEXTO,
-          revelado: false,
-          ordem: 1,
-          emFoco: false, noPalco: false, imagemUrl: null,
-        },
-      ]);
-      cenaService.focarDocumento.mockReturnValue(
-        of([
-          {
-            documentoId: 40,
-            titulo: 'Relatório do informante',
-            tipo: TipoDocumentoEnum.TEXTO,
-            revelado: false,
-            ordem: 1,
-            emFoco: true, noPalco: false, imagemUrl: null,
-          },
-        ]),
-      );
+      comDocumentos(montado, [resumo(40)]);
+      const { fixture, documentoService } = montado;
+      documentoService.listar.mockReturnValue(of([
+        { id: 40, titulo: 'Já anexado', tipo: TipoDocumentoEnum.TEXTO, revelado: true, ordem: 1 },
+        { id: 41, titulo: 'Da biblioteca', tipo: TipoDocumentoEnum.TEXTO, revelado: false, ordem: 2 },
+      ]) as never);
       const elemento = fixture.nativeElement as HTMLElement;
-      expect(texto(elemento.querySelector('.cena-mestre__lista-documentos'))).toContain(
-        'Relatório do informante',
-      );
-
-      elemento.querySelector<HTMLButtonElement>('[app-documento-cartao]')!.click();
+      botaoDaColuna(elemento, '+ Anexar')!.click();
       fixture.detectChanges();
-
-      expect(cenaService.focarDocumento).toHaveBeenCalledWith(CENA_ID, 40);
+      const modal = Array.from(elemento.querySelectorAll('app-modal')).find((item) =>
+        texto(item).includes('Anexar documento'))!;
+      expect(texto(modal)).toContain('Da biblioteca');
+      expect(texto(modal)).not.toContain('Já anexado');
     });
 
-    it('o palco mostra o título do documento em foco acima do texto (ui-44)', async () => {
+    it('a lista mostra o estado de cada documento: Oculto, Revelado e No palco', () => {
       const montado = montarInvestigacao();
-      const { fixture } = montado;
       comDocumentos(montado, [
-        {
-          documentoId: 40,
-          titulo: 'Relatório do informante',
-          tipo: TipoDocumentoEnum.TEXTO,
-          revelado: true,
-          ordem: 1,
-          emFoco: true, noPalco: false, imagemUrl: null,
-        },
+        resumo(1, { revelado: false }),
+        resumo(2),
+        resumo(3, { noPalco: true }),
       ]);
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      const foco = (fixture.nativeElement as HTMLElement).querySelector('.cena-mestre__foco');
-      expect(texto(foco?.querySelector('.cena-mestre__secao-titulo'))).toBe(
-        'Relatório do informante',
+      const itens = Array.from(
+        (montado.fixture.nativeElement as HTMLElement).querySelectorAll('.cena-documentos__item'),
       );
-      expect(foco?.querySelector('app-leitor-documento')).not.toBeNull();
+      expect(itens.map((item) => texto(item.querySelector('app-chip')))).toEqual([
+        'Oculto', 'Revelado', 'No palco',
+      ]);
     });
 
-    it('"Apresentar à mesa" revela o documento em foco', () => {
+    it('o documento no palco é carregado inteiro e aparece no cartão do palco, com "Tirar"', () => {
       const montado = montarInvestigacao();
-      const { fixture, cenaService } = montado;
-      comDocumentos(montado, [
-        {
-          documentoId: 40,
-          titulo: 'Relatório do informante',
-          tipo: TipoDocumentoEnum.TEXTO,
-          revelado: false,
-          ordem: 1,
-          emFoco: false, noPalco: false, imagemUrl: null,
-        },
-      ]);
-      const elemento = fixture.nativeElement as HTMLElement;
-      // Documento ainda oculto: 4 botões de ação (subir/descer/apresentar/remover) — o terceiro é
-      // "Apresentar à mesa".
-      const botoesAcao = elemento.querySelectorAll<HTMLButtonElement>(
-        '.cena-mestre__item-documento-acoes button',
-      );
-      expect(botoesAcao.length).toBe(4);
-      botoesAcao[2].click();
-      fixture.detectChanges();
-
-      expect(cenaService.apresentarDocumento).toHaveBeenCalledWith(CENA_ID, 40);
-    });
-
-    it("segundo clique no focado limpa o foco sem remover agentes", () => {
-      const montado = montarInvestigacao();
-      comDocumentos(montado, [{ documentoId: 40, titulo: "A", tipo: TipoDocumentoEnum.TEXTO,
-        revelado: false, ordem: 1, emFoco: true, noPalco: false, imagemUrl: null }]);
+      comDocumentos(montado, [resumo(40, { noPalco: true })]);
       const elemento = montado.fixture.nativeElement as HTMLElement;
-      elemento.querySelector<HTMLButtonElement>("[app-documento-cartao]")!.click();
-      montado.fixture.detectChanges();
-      expect(montado.cenaService.limparFocoDocumento).toHaveBeenCalledWith(CENA_ID);
-      expect(elemento.querySelector("app-leitor-documento")).toBeNull();
-      expect(elemento.querySelector("app-espectador-ficha-card")).not.toBeNull();
+      expect(montado.documentoService.recuperar).toHaveBeenCalledWith(40);
+      const palco = elemento.querySelector('app-cena-palco')!;
+      expect(texto(palco)).toContain('No palco');
+      expect(texto(palco.querySelector('.cena-palco__titulo'))).toBe('Relatório do informante');
+      expect(palco.querySelector('app-leitor-documento')).not.toBeNull();
     });
 
-    it('remover tira o documento da coluna sem afetar a biblioteca', () => {
+    it('o foco de navegação do mestre nunca vira palco', () => {
       const montado = montarInvestigacao();
-      const { fixture, cenaService } = montado;
-      comDocumentos(montado, [
-        {
-          documentoId: 40,
-          titulo: 'Relatório do informante',
-          tipo: TipoDocumentoEnum.TEXTO,
-          revelado: true,
-          ordem: 1,
-          emFoco: false, noPalco: false, imagemUrl: null,
-        },
-      ]);
-      const elemento = fixture.nativeElement as HTMLElement;
-      const botoesAcao = elemento.querySelectorAll<HTMLButtonElement>(
-        '.cena-mestre__item-documento-acoes button',
-      );
-      // Revelado: só sobem 3 botões (subir/descer/remover) — o último é "Remover da cena".
-      expect(botoesAcao.length).toBe(3);
-      botoesAcao[2].click();
+      comDocumentos(montado, [resumo(40, { emFoco: true, noPalco: false })]);
+      const elemento = montado.fixture.nativeElement as HTMLElement;
+      expect(montado.documentoService.recuperar).not.toHaveBeenCalled();
+      expect(elemento.querySelector('app-cena-palco app-leitor-documento')).toBeNull();
+      expect(texto(elemento.querySelector('app-cena-palco'))).toContain('Palco livre');
+    });
 
-      expect(cenaService.removerDocumento).toHaveBeenCalledWith(CENA_ID, 40);
+    it('"Revelar e apresentar" (oculto) apresenta pelo endpoint da cena', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40, { revelado: false })]);
+      const elemento = montado.fixture.nativeElement as HTMLElement;
+      botaoDaColuna(elemento, 'Revelar e apresentar')!.click();
+      montado.fixture.detectChanges();
+      expect(montado.cenaService.apresentarDocumento).toHaveBeenCalledWith(CENA_ID, 40);
+    });
+
+    it('"Apresentar" (revelado) usa o mesmo endpoint', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40)]);
+      botaoDaColuna(montado.fixture.nativeElement as HTMLElement, 'Apresentar')!.click();
+      expect(montado.cenaService.apresentarDocumento).toHaveBeenCalledWith(CENA_ID, 40);
+    });
+
+    it('"Tirar do palco" limpa o palco sem remover nem ocultar o documento', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40, { noPalco: true })]);
+      botaoDaColuna(montado.fixture.nativeElement as HTMLElement, 'Tirar do palco')!.click();
+      expect(montado.cenaService.limparFocoDocumento).toHaveBeenCalledWith(CENA_ID);
+      expect(montado.cenaService.removerDocumento).not.toHaveBeenCalled();
+    });
+
+    it('"Tirar" do cartão do palco também limpa o palco', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40, { noPalco: true })]);
+      const tirar = Array.from(
+        (montado.fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+          'app-cena-palco button',
+        ),
+      ).find((botao) => texto(botao) === 'Tirar')!;
+      tirar.click();
+      expect(montado.cenaService.limparFocoDocumento).toHaveBeenCalledWith(CENA_ID);
+    });
+
+    it('tirar o documento do palco fecha o leitor do palco', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40, { noPalco: true })]);
+      const elemento = montado.fixture.nativeElement as HTMLElement;
+      expect(elemento.querySelector('app-cena-palco app-leitor-documento')).not.toBeNull();
+      comDocumentos(montado, [resumo(40)]);
+      expect(elemento.querySelector('app-cena-palco app-leitor-documento')).toBeNull();
+    });
+
+    it('"Quadro" prende o documento no quadro do mestre', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40)]);
+      const prender = vi
+        .spyOn(QuadroTela.prototype as unknown as { prenderDocumento: (id: number) => void }, 'prenderDocumento')
+        .mockImplementation(() => undefined);
+      botaoDaColuna(montado.fixture.nativeElement as HTMLElement, 'Quadro')!.click();
+      montado.fixture.detectChanges();
+      expect(prender).toHaveBeenCalledWith(40);
+      prender.mockRestore();
+    });
+
+    it('remover (menu ⋯) tira o vínculo da cena sem afetar a biblioteca', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40)]);
+      const coluna = montado.fixture.debugElement.query(By.directive(CenaDocumentosColuna))
+        .componentInstance as CenaDocumentosColuna;
+      coluna.remover.emit(resumo(40));
+      expect(montado.cenaService.removerDocumento).toHaveBeenCalledWith(CENA_ID, 40);
+      expect(montado.documentoService.listar).not.toHaveBeenCalled();
+    });
+
+    it('descer na ordem reenvia a lista inteira reordenada', () => {
+      const montado = montarInvestigacao();
+      comDocumentos(montado, [resumo(40), resumo(41), resumo(42)]);
+      const coluna = montado.fixture.debugElement.query(By.directive(CenaDocumentosColuna))
+        .componentInstance as CenaDocumentosColuna;
+      coluna.mover.emit({ documento: resumo(40), deslocamento: 1 });
+      expect(montado.cenaService.reordenarDocumentos).toHaveBeenCalledWith(CENA_ID, [41, 40, 42]);
     });
   });
 });

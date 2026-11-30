@@ -46,6 +46,8 @@ describe('CampanhaDetalheShell', () => {
     const tempoRealService = {
       campanhaIngressada$: new Subject<number>().asObservable(),
       cenaAlterada$: new Subject().asObservable(),
+      cenaDocumentoAlterado$: new Subject().asObservable(),
+      documentoAlterado$: new Subject().asObservable(),
       conectar: vi.fn(),
       entrarSalaCampanha: vi.fn(),
       sairSalaCampanha: vi.fn(),

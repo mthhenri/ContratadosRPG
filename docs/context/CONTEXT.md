@@ -22,7 +22,12 @@
 > A Biblioteca virou **uma peça só** ([ui-47](../specs/done/ui-47-biblioteca-uma-peca.spec.md)): página e
 > painel têm as mesmas ações (Remover e a ordem no ⋯), a lista tem uma linha por documento, sem setas, e a
 > Biblioteca abre no último documento lido quando lista e documento cabem lado a lado.
-> **Próximo, em conversa com o autor:** os mockups que restam: as outras telas de cena e o mobile. O **quadro de investigação** foi
+> **Cena de Investigação refeita (`quadro-07`, 2026-11-30):** o quadro é o centro da cena, com um palco
+> compartilhado (`no_palco`, separado do foco do mestre), documentos à esquerda e agentes e rolagens à
+> direita; vale para mestre, jogador, espectador e prévia (esta lê o quadro como o jogador-alvo, endpoint novo).
+> [Verificação](../specs/done/quadro-07-cena-investigacao/verificacao.md).
+> **Próximo, em conversa com o autor:** escolher entre as propostas para as outras telas de cena
+> ([cenas-redesign-outras-telas](../specs/backlog/cenas-redesign-outras-telas.spec.md)) e o mobile. O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha ([guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md)). A
 > [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) e a
@@ -30,8 +35,8 @@
 > [quadro-03](../specs/done/quadro-03-paginas-no-quadro.spec.md) (páginas do Caderno como itens) e a
 > [quadro-04](../specs/done/quadro-04-ligacao-por-trecho.spec.md) (fio que sai de um trecho), a
 > [quadro-05](../specs/done/quadro-05-ponto-na-foto.spec.md) (ponto na foto) e a
-> [quadro-06](../specs/done/quadro-06-presenca-ao-vivo.spec.md) (presença ao vivo) estão prontas.
-> Restam 07, 08 e 09; só a 08 espera a 07.
+> [quadro-06](../specs/done/quadro-06-presenca-ao-vivo.spec.md) (presença ao vivo) estão prontas, e a [quadro-07](../specs/done/quadro-07-cena-investigacao.spec.md) (cena de Investigação) também.
+> Restam 08 e 09; a 08 já pode começar.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)
