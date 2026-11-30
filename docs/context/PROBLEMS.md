@@ -29,17 +29,6 @@
 
 ## Ativos
 
-### P-149 — `lint` do frontend falha por um `any` em `quadro-presenca.store.spec.ts` · `ABERTO` · lint
-
-- **Sintoma:** `npm run lint --workspace=frontend` termina com 1 erro (`no-explicit-any`, linha 56 de
-  `modules/quadro/quadro-presenca.store.spec.ts`). Conferido de novo na `quadro-07`: é o único erro; o
-  arquivo citado antes (`error-handler.interceptor.ts`) não acusa nada.
-- **Causa:** `Record<string, any>` no helper `enviados`, vindo da `quadro-06`; trocar por `unknown` quebra o
-  acesso a propriedades na linha 96.
-- **Contorno:** nenhum necessário; os demais arquivos não têm erro.
-- **Correção:** tipar o retorno de `enviados` com a forma do DTO de presença.
-- **Desde:** visto em 2026-11-30, na `quadro-06`.
-
 ### P-147 — Fechar uma página do esquadrão solta `MilkdownError` no console · `ABERTO` · caderno/editor
 
 - **Sintoma:** com outra pessoa na campanha (na mesma página ou só no quadro), fechar a página

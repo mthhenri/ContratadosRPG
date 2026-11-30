@@ -19,6 +19,11 @@ primeiro cartão de Agentes; a prévia mostra os privados do alvo, o que pediu u
 volta ao palco sozinho. Ao vivo, no 360 do jogador, uma corrida entre dois efeitos deixava o palco preso no
 esqueleto de vez em quando; passou nos testes e só apareceu rodando.
 
+**Depois do fecho:** o `P-149` (único erro de lint do frontend, um `any` em `quadro-presenca.store.spec.ts`) foi
+corrigido para o PR sair com o CI verde; o jogador ganhou "Quadro" no menu ⋯ do celular, o espectador um atalho
+para o quadro, e no celular o aviso do palco virou uma faixa e a barra do quadro uma linha só (medidas no
+[relatório](../specs/done/quadro-07-cena-investigacao/verificacao.md)).
+
 **Limites:** a suíte do frontend não roda inteira neste ambiente (memória), por isso foi por pasta; o quadro
 segue editável em cena encerrada; sem teste para a ordem de chegada da corrida do jogador.
 

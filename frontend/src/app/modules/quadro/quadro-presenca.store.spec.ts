@@ -1,3 +1,4 @@
+import type { QuadroPresencaEnviarDto } from '@contratados-rpg/shared/dtos/quadro';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
@@ -53,7 +54,7 @@ describe('QuadroPresencaStore', () => {
   }
 
   const enviados = () =>
-    tempoReal.enviarPresencaQuadro.mock.calls.map(([dto]) => dto as Record<string, any>);
+    tempoReal.enviarPresencaQuadro.mock.calls.map(([dto]) => dto as QuadroPresencaEnviarDto);
   const mao = (x: number, privado = false) => ({
     mao: { x, y: 0 },
     segura: null,
@@ -93,7 +94,7 @@ describe('QuadroPresencaStore', () => {
     expect(enviados()).toHaveLength(1);
     vi.advanceTimersByTime(60);
     expect(enviados()).toHaveLength(2);
-    expect(enviados()[1]['presenca'].mao).toEqual({ x: 5, y: 0 });
+    expect(enviados()[1].presenca!.mao).toEqual({ x: 5, y: 0 });
   });
 
   it('a mão num item privado vai marcada para só o mestre receber', () => {

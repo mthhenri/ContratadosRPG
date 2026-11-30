@@ -62,7 +62,7 @@ cartões de agente, `QuadroTela`, `LeitorDocumento`, `CenaDocumentoLeituraServic
 | `backend` build e lint | build ok; lint 0 erros |
 | `frontend` build de produção | ok; aviso de orçamento do bundle inicial é a `P-004` (a cena é lazy) |
 | `frontend` testes | a suíte inteira estoura a memória deste ambiente (timeouts aleatórios de 5 s), então rodou **por pasta**, cobrindo todo o `src/app`: `cena` 180, `quadro` 137, `encontro` 289, `campanha` 314, `ficha` 1.307, `regras`+`simulacao` 478, demais módulos 476, `shared` 740, `core` 99, raiz 14, mais 89 das regras (`test:regras`); todos passam. `ficha` deu 60/61 em duas rodadas com o stack no ar e 61/61 com ele parado (instabilidade de memória, não de código) |
-| `frontend` lint | 1 erro, preexistente (`P-149`); o resto são warnings de aspas |
+| `frontend` lint | 0 erros (o `P-149` foi corrigido); o resto são warnings de aspas |
 | Migration | aplicada num Postgres 16 real (`45 migrations`) |
 
 **Não rodado:** a suíte inteira do frontend num só processo (limite de memória); a migration 0045 em banco com
@@ -137,4 +137,3 @@ cabeçalho da página (título ainda corta). Ganho medido é menor que o estimad
    para a cena; os documentos estão assim, o quadro não. Quer o quadro travado também?
 2. `campanha-mesa-mestre` ainda diz "Em foco" por `emFoco`, que agora é só navegação e é definido também por
    `apresentar`. Trocar para `noPalco`?
-3. `P-149` (lint) segue aberto.
