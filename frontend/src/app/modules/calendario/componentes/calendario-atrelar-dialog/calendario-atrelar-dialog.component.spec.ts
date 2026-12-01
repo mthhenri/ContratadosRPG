@@ -30,7 +30,11 @@ const pagina = (id: number, titulo: string, tipo: TipoPaginaCadernoEnum) => ({
 });
 
 describe('CalendarioAtrelarDialog', () => {
-  function montar(alvo: CalendarioAtrelarDialog['alvo'] extends () => infer A ? A : never, ja: number[] = []) {
+  function montar(
+    alvo: CalendarioAtrelarDialog['alvo'] extends () => infer A ? A : never,
+    ja: number[] = [],
+    organizacao: unknown = { organizacao: 'MESTRE', editavel: true, pastas: [], vinculos: [] },
+  ) {
     const criarAnexo = vi.fn(() => of({ id: 1, campanhaId: 2 }));
     TestBed.configureTestingModule({
       providers: [
@@ -39,7 +43,7 @@ describe('CalendarioAtrelarDialog', () => {
           provide: DocumentoService,
           useValue: {
             listar: () => of([documento(1, 'Mapa da base'), documento(2, 'Segredo', false)]),
-            recuperarOrganizacao: () => of({ organizacao: 'MESTRE', editavel: true, pastas: [], vinculos: [] }),
+            recuperarOrganizacao: () => of(organizacao),
           },
         },
         {
@@ -109,6 +113,48 @@ describe('CalendarioAtrelarDialog', () => {
     expect(cartoes[0].textContent).toContain('Já atrelado');
     expect(cartoes[1].disabled).toBe(false);
     expect(cartoes[1].textContent).toContain('Oculto');
+  });
+
+  it('"selecionar todos desta pasta" marca os documentos da pasta e das subpastas, menos os já atrelados', () => {
+    const organizacao = {
+      campanhaId: 2,
+      organizacao: 'MESTRE',
+      editavel: true,
+      pastas: [
+        { id: 1, nome: 'Pasta', pastaMaeId: null, ordem: 1 },
+        { id: 2, nome: 'Sub', pastaMaeId: 1, ordem: 1 },
+      ],
+      vinculos: [
+        { documentoId: 1, pastaId: 1, ordem: 1 },
+        { documentoId: 2, pastaId: 2, ordem: 1 },
+      ],
+    };
+    const { fixture, criarAnexo } = montar({ tipo: 'DIA', data: '2026-03-12', rotulo: 'dia' }, [], organizacao);
+    const dialogo = fixture.componentInstance as unknown as {
+      linhasDocumentos(): { tipo: string; no?: unknown }[];
+      alternarPastaInteira(no: unknown): void;
+      pastaInteiraSelecionada(no: unknown): boolean;
+      confirmar(): void;
+    };
+    const pasta = dialogo.linhasDocumentos().find((linha) => linha.tipo === 'pasta');
+    dialogo.alternarPastaInteira(pasta?.no);
+    expect(dialogo.pastaInteiraSelecionada(pasta?.no)).toBe(true);
+    dialogo.confirmar();
+    expect(criarAnexo).toHaveBeenCalledTimes(2);
+    dialogo.alternarPastaInteira(pasta?.no);
+    expect(dialogo.pastaInteiraSelecionada(pasta?.no)).toBe(false);
+  });
+
+  it('lembra neste aparelho qual caderno foi usado por último', () => {
+    localStorage.removeItem('calendario-atrelar-escopo');
+    const { fixture } = montar({ tipo: 'DIA', data: '2026-03-12', rotulo: 'dia' });
+    expect((fixture.componentInstance as unknown as { escopo(): string }).escopo()).toBe('ESQUADRAO');
+    (fixture.componentInstance as unknown as { escolherEscopo(e: string): void }).escolherEscopo('MEU');
+    expect(localStorage.getItem('calendario-atrelar-escopo')).toBe('MEU');
+    TestBed.resetTestingModule();
+    const outro = montar({ tipo: 'DIA', data: '2026-03-12', rotulo: 'dia' });
+    expect((outro.fixture.componentInstance as unknown as { escopo(): string }).escopo()).toBe('MEU');
+    localStorage.removeItem('calendario-atrelar-escopo');
   });
 
   it('sem seleção não atrela nada', () => {

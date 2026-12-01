@@ -56,6 +56,12 @@ app-calendario-anexos {
         border-style: dashed;
     }
 
+    // O motivo do bloqueio pode ser longo: quebra em vez de cortar.
+    &__item--bloqueado &__texto {
+        white-space: normal;
+        padding: var(--space-4) 0;
+    }
+
     &__texto {
         min-width: 0;
         overflow: hidden;

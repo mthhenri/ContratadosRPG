@@ -8,7 +8,9 @@ import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { AutoFocus } from '../../../../shared/auto-focus/auto-focus.directive';
+import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Campo } from '../../../../shared/ui/campo/campo.component';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
@@ -18,7 +20,7 @@ import { PastaLinha } from '../../../../shared/ui/pasta-linha/pasta-linha.compon
 import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
 import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
 import { DocumentoCartao } from '../../../documento/componentes/documento-cartao/documento-cartao.component';
-import { linhasVisiveis, montarArvore, type LinhaArvore } from '../../../documento/documento-arvore';
+import { linhasVisiveis, montarArvore, type LinhaArvore, type NoPasta } from '../../../documento/documento-arvore';
 import { DocumentoService } from '../../../documento/documento.service';
 import { PaginaCadernoService } from '../../../pagina-caderno/pagina-caderno.service';
 import { CalendarioService } from '../../calendario.service';
@@ -31,6 +33,30 @@ export type CalendarioAtrelarAlvo =
 type Aba = 'DOCUMENTO' | 'PAGINA';
 type Escopo = 'ESQUADRAO' | 'MEU';
 
+const CHAVE_ESCOPO = 'calendario-atrelar-escopo';
+
+/** Lembra, neste aparelho, qual caderno foi usado por último. Falha de armazenamento não importa. */
+function lerEscopoLembrado(): Escopo {
+  try {
+    return localStorage.getItem(CHAVE_ESCOPO) === 'MEU' ? 'MEU' : 'ESQUADRAO';
+  } catch {
+    return 'ESQUADRAO';
+  }
+}
+
+function lembrarEscopo(escopo: Escopo): void {
+  try {
+    localStorage.setItem(CHAVE_ESCOPO, escopo);
+  } catch {
+    // Sem armazenamento: só não lembra.
+  }
+}
+
+/** Todos os documentos de uma pasta e das subpastas dela. */
+export function documentosDaPasta(no: NoPasta): readonly DocumentoResumoDto[] {
+  return [...no.documentos, ...no.pastas.flatMap((filha) => documentosDaPasta(filha))];
+}
+
 /**
  * Modal "Atrelar": duas abas — Biblioteca (árvore de pastas, busca, "já atrelado" e o selo
  * Oculto/Revelado para o mestre) e Caderno ("Caderno do esquadrão" e "Meu caderno", com busca) — e
@@ -42,6 +68,7 @@ type Escopo = 'ESQUADRAO' | 'MEU';
   imports: [
     AutoFocus,
     Botao,
+    BotaoIcone,
     Campo,
     Chip,
     DocumentoCartao,
@@ -52,6 +79,7 @@ type Escopo = 'ESQUADRAO' | 'MEU';
     PastaLinha,
     Segmentado,
     SegmentadoItem,
+    Tooltip,
   ],
   templateUrl: './calendario-atrelar-dialog.component.html',
   styleUrl: './calendario-atrelar-dialog.component.scss',
@@ -74,7 +102,7 @@ export class CalendarioAtrelarDialog implements OnInit {
   readonly fechou = output<void>();
 
   protected readonly aba = signal<Aba>('DOCUMENTO');
-  protected readonly escopo = signal<Escopo>('ESQUADRAO');
+  protected readonly escopo = signal<Escopo>(lerEscopoLembrado());
   protected readonly busca = signal('');
 
   protected readonly carregandoDocumentos = signal(true);
@@ -178,6 +206,38 @@ export class CalendarioAtrelarDialog implements OnInit {
 
   protected pastaAberta(id: number): boolean {
     return !this.pastasRecolhidas().has(id);
+  }
+
+  protected escolherEscopo(escopo: Escopo): void {
+    this.escopo.set(escopo);
+    lembrarEscopo(escopo);
+  }
+
+  /** Documentos da pasta que ainda podem ser escolhidos (o que já está atrelado fica de fora). */
+  private selecionaveisDaPasta(no: NoPasta): number[] {
+    return documentosDaPasta(no)
+      .map((documento) => documento.id)
+      .filter((id) => !this.jaAtrelado('DOCUMENTO', id));
+  }
+
+  protected pastaInteiraSelecionada(no: NoPasta): boolean {
+    const ids = this.selecionaveisDaPasta(no);
+    return ids.length > 0 && ids.every((id) => this.selecionadosDocumentos().has(id));
+  }
+
+  protected pastaSemSelecionaveis(no: NoPasta): boolean {
+    return this.selecionaveisDaPasta(no).length === 0;
+  }
+
+  /** Marca todos os documentos da pasta (e subpastas); se já estão todos marcados, desmarca. */
+  protected alternarPastaInteira(no: NoPasta): void {
+    const ids = this.selecionaveisDaPasta(no);
+    const todos = this.pastaInteiraSelecionada(no);
+    this.selecionadosDocumentos.update((atual) => {
+      const proximo = new Set(atual);
+      ids.forEach((id) => (todos ? proximo.delete(id) : proximo.add(id)));
+      return proximo;
+    });
   }
 
   protected jaAtrelado(tipo: Aba, id: number): boolean {

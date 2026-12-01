@@ -1,18 +1,30 @@
 import { Component, input, output } from '@angular/core';
 
 import type { CalendarioAnexoDto } from '@contratados-rpg/shared/dtos/calendario';
-import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
+import { TipoCalendarioAnexoEnum, TipoPaginaCadernoEnum } from '@contratados-rpg/shared/enums';
 
 import { Icone, type IconeNome } from '../../../../shared/icone/icone.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 
-/** Rótulo do anexo: o título quando se pode abrir; senão nunca o título (anexo bloqueado). */
+/**
+ * Rótulo do anexo: o título quando se pode abrir; senão nunca o título (anexo bloqueado), só o
+ * motivo pelo tipo — o que já vem no DTO e não revela nada do conteúdo.
+ */
 export function rotuloAnexo(anexo: CalendarioAnexoDto): string {
   if (!anexo.bloqueado) {
     return anexo.titulo ?? 'Sem título';
   }
-  return anexo.autorNome ? `Página pessoal de ${anexo.autorNome}` : 'Conteúdo bloqueado';
+  if (anexo.tipo === TipoCalendarioAnexoEnum.DOCUMENTO) {
+    return 'Documento não revelado';
+  }
+  if (anexo.paginaTipo === TipoPaginaCadernoEnum.PRIVADA) {
+    return anexo.autorNome ? `Página pessoal de ${anexo.autorNome}` : 'Página pessoal';
+  }
+  if (anexo.paginaTipo === TipoPaginaCadernoEnum.ESQUADRAO) {
+    return 'Página só dos membros';
+  }
+  return 'Conteúdo bloqueado';
 }
 
 /**

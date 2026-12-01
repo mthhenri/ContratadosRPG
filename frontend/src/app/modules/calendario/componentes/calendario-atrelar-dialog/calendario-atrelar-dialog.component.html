@@ -11,10 +11,10 @@
 
         @if (aba() === "PAGINA") {
             <app-segmentado rotulo="Qual caderno">
-                <button app-segmentado-item type="button" [ativo]="escopo() === 'ESQUADRAO'" (click)="escopo.set('ESQUADRAO')">
+                <button app-segmentado-item type="button" [ativo]="escopo() === 'ESQUADRAO'" (click)="escolherEscopo('ESQUADRAO')">
                     Caderno do esquadrão
                 </button>
-                <button app-segmentado-item type="button" [ativo]="escopo() === 'MEU'" (click)="escopo.set('MEU')">
+                <button app-segmentado-item type="button" [ativo]="escopo() === 'MEU'" (click)="escolherEscopo('MEU')">
                     Meu caderno
                 </button>
             </app-segmentado>
@@ -57,7 +57,22 @@
                                     [aberta]="pastaAberta(linha.no.pasta.id)"
                                     [nivel]="linha.nivel"
                                     (alternar)="alternarPasta(linha.no.pasta.id)"
-                                ></div>
+                                >
+                                    <button
+                                        pastaAcoes
+                                        app-botao-icone
+                                        type="button"
+                                        tamanho="padrao"
+                                        [preenchido]="pastaInteiraSelecionada(linha.no)"
+                                        [disabled]="pastaSemSelecionaveis(linha.no)"
+                                        [attr.aria-pressed]="pastaInteiraSelecionada(linha.no)"
+                                        [attr.aria-label]="'Selecionar todos de ' + linha.no.pasta.nome"
+                                        appTooltip="Selecionar todos desta pasta"
+                                        (click)="alternarPastaInteira(linha.no)"
+                                    >
+                                        <app-icone nome="check" />
+                                    </button>
+                                </div>
                             } @else {
                                 <button
                                     app-documento-cartao

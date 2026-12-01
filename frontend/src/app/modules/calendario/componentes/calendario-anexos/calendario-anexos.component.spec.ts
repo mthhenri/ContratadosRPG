@@ -34,8 +34,18 @@ describe('CalendarioAnexos', () => {
 
   it('o rótulo do bloqueado nunca traz o título', () => {
     expect(rotuloAnexo(anexo({ bloqueado: true, titulo: null, documentoId: null }))).toBe(
-      'Conteúdo bloqueado',
+      'Documento não revelado',
     );
+    expect(
+      rotuloAnexo(
+        anexo({
+          bloqueado: true,
+          titulo: null,
+          tipo: TipoCalendarioAnexoEnum.PAGINA_CADERNO,
+          paginaTipo: TipoPaginaCadernoEnum.ESQUADRAO,
+        }),
+      ),
+    ).toBe('Página só dos membros');
     expect(
       rotuloAnexo(
         anexo({
@@ -59,7 +69,7 @@ describe('CalendarioAnexos', () => {
     botoes[0].click();
     expect(abriu).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
     const bloqueado = (fixture.nativeElement as HTMLElement).querySelector('.anexos__item--bloqueado');
-    expect(bloqueado?.textContent).toContain('Conteúdo bloqueado');
+    expect(bloqueado?.textContent).toContain('Documento não revelado');
   });
 
   it('só oferece remover quando o anexo é removível', () => {

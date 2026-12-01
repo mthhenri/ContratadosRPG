@@ -135,3 +135,14 @@ Biblioteca e do Caderno na página, como o hub de cenas (Biblioteca para todos; 
 - Perde-se o calendário nativo de escolher o dia; digita-se só números no teclado numérico. "Mudar hoje" também
   perdeu o foco automático no campo (o `appAutoFocus` vai no `<input>`, que agora é interno ao primitivo).
 - Testes: `campo-data` (6), form do acontecimento adaptado.
+
+# Atrelar: selecionar pasta e motivo do bloqueio
+
+- "Selecionar todos desta pasta" (botão ✓ na linha da pasta, no modal Atrelar): marca ou desmarca os documentos da
+  pasta e das subpastas, sem os que já estão atrelados. O caderno usado por último (esquadrão ou meu) é lembrado neste
+  aparelho (`localStorage`, com tolerância a falha); a aba Documento/Página segue sendo a do item de menu escolhido.
+- Anexo bloqueado diz o motivo pelo tipo, que já vem no DTO e não vaza conteúdo: "Documento não revelado", "Página
+  pessoal de <nome>" e "Página só dos membros" (esquadrão visto pelo espectador); o texto quebra em vez de cortar.
+- Ao vivo (360×800): pasta "Vagão de arquivo" marca 2 documentos ("Atrelar (2)"); o jogador vê os dois anexos
+  como "Documento não revelado" sem o título. Capturas `mobile-v2/17-*` e `18-*`.
+- Testes: pasta inteira, escopo lembrado e rótulos de bloqueio (specs do modal e dos anexos).
