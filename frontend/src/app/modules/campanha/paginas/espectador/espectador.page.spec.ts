@@ -202,7 +202,7 @@ describe('CampanhaEspectador', () => {
       ],
     });
     expect(raiz.querySelector('.espectador__preview-barra')).toBeNull();
-    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Campanha', 'Cena atual', 'Quadro', 'Biblioteca', 'Rolagens']);
+    expect(itensColuna(raiz).map((item) => item.textContent?.trim())).toEqual(['Campanha', 'Cena atual', 'Quadro', 'Biblioteca', 'Calendário', 'Rolagens']);
     // m9-12: "Biblioteca" abre o painel flutuante (forma leitura), cuja página é a do espectador.
     expect(itensColuna(raiz)[2].getAttribute('href')).toBe(`/campanhas/${CAMPANHA_ID}/espectador/quadro`);
     const biblioteca = itensColuna(raiz)[3];

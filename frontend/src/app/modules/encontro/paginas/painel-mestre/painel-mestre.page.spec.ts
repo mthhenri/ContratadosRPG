@@ -885,6 +885,7 @@ describe('PainelEncontroMestre', () => {
         'Cenas',
         'Quadro',
         'Biblioteca',
+        'Calendário',
         'Selecionar combatentes',
         'Adicionar avulso',
         'Editar combatentes',

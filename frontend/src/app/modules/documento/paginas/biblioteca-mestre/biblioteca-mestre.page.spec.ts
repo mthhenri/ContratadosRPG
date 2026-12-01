@@ -223,7 +223,7 @@ describe('BibliotecaMestre', () => {
     expect(coluna).not.toBeNull();
     expect(
       Array.from(coluna!.querySelectorAll('.coluna-acoes__item:not(.coluna-acoes__mais)')).map((item) => texto(item)),
-    ).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Calculadora', 'Caderno']);
+    ).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Calendário', 'Calculadora', 'Caderno']);
     expect(raiz.querySelector('.biblioteca')?.classList.contains('biblioteca--sem-coluna')).toBe(
       false,
     );
