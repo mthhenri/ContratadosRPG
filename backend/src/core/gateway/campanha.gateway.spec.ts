@@ -1025,6 +1025,24 @@ describe('CampanhaGateway', () => {
       });
     });
 
+    describe('emitirCalendarioAlterado (calendário, trava anti-vazamento)', () => {
+      it('mudança em acontecimento oculto vai só para a sala do mestre, sem dados', () => {
+        gateway.emitirCalendarioAlterado({ campanhaId: 3 }, false);
+
+        expect(paraSala).toHaveBeenCalledTimes(1);
+        expect(paraSala).toHaveBeenCalledWith(['campanha:3:mestre']);
+        expect(emitir).toHaveBeenCalledWith('calendario:alterado', { campanhaId: 3 });
+      });
+
+      it('mudança visível à mesa vai para a sala cheia e para a do espectador', () => {
+        gateway.emitirCalendarioAlterado({ campanhaId: 3 }, true);
+
+        expect(paraSala).toHaveBeenCalledTimes(1);
+        expect(paraSala).toHaveBeenCalledWith(['campanha:3', 'campanha:3:espectador']);
+        expect(emitir).toHaveBeenCalledWith('calendario:alterado', { campanhaId: 3 });
+      });
+    });
+
     describe('emitirDocumentoOrganizacaoAlterada (pastas da Biblioteca, uma organização por cargo)', () => {
       it('a organização do MESTRE vai só para campanha:<id>:mestre', () => {
         const evento = { campanhaId: 3, organizacao: 'MESTRE' };

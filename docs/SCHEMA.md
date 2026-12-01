@@ -106,10 +106,17 @@ CREATE TABLE tipo_documento (
   descricao VARCHAR NOT NULL
 );
 -- uix_tipo_documento_codigo_ativo: UNIQUE (codigo) WHERE is_deleted = false
+
+CREATE TABLE tipo_calendario_anexo (
+  -- BaseEntity...
+  codigo    VARCHAR(20) NOT NULL,   -- DOCUMENTO | PAGINA_CADERNO (migration 0047)
+  descricao VARCHAR(80) NOT NULL
+);
+-- uix_tipo_calendario_anexo_codigo_ativo: UNIQUE (codigo, is_deleted)
 ```
 
 Enums TS espelhos: `TipoCampanhaMembroPapelEnum`, `TipoUsuarioEnum`, `TipoFichaEnum`, `RolagemVisibilidadeEnum`,
-`EncontroStatusEnum`, `CenaTipoEnum`, `CenaStatusEnum`, `TipoDocumentoEnum`
+`EncontroStatusEnum`, `CenaTipoEnum`, `CenaStatusEnum`, `TipoDocumentoEnum`, `TipoCalendarioAnexoEnum`
 (em `shared/src/enums/`). `RolagemVisibilidadeEnum` é coluna relacional de `rolagem` (não vive no
 JSONB) — a exceção do §10.3 abaixo não se aplica a ela, segue a regra geral §10.2.12.
 
@@ -311,6 +318,44 @@ Permissão, privacidade, "mesmo quadro" e os limites por quadro (500 lugares, 1 
 categorias) são arbitrados pela `QuadroService`. Uma **nota solta** é a que não tem lugar ativo no
 quadro em que nasceu. Ocultar um documento não altera `quadro_lugar` (a leitura o filtra); excluir
 documento, página ou nota faz soft delete dos lugares e fios.
+
+## Calendário do mundo do jogo (calendario-campanha-mundo — migration 0047)
+
+```sql
+ALTER TABLE campanha ADD COLUMN calendario_hoje_data DATE;  -- o "hoje" do jogo; nulo até o mestre definir
+
+CREATE TABLE calendario_evento (
+  -- BaseEntity...
+  campanha_id      INTEGER       NOT NULL,  -- fk_calendario_evento_campanha
+  usuario_autor_id INTEGER       NOT NULL,  -- fk_calendario_evento_usuario_autor
+  titulo           VARCHAR(120)  NOT NULL,  -- chk_calendario_evento_titulo: 1..120 sem as pontas
+  descricao        VARCHAR(2000),           -- texto simples
+  inicio_data      DATE          NOT NULL,
+  fim_data         DATE,                    -- nulo = vale só o dia de início; chk_..._fim e _duracao (<= 1 000 dias)
+  cor              VARCHAR(7)    NOT NULL,  -- chk_calendario_evento_cor: ^#[0-9a-f]{6}$
+  oculto           BOOLEAN       NOT NULL   -- só o mestre altera
+);
+-- ix_calendario_evento_campanha_inicio: (campanha_id, inicio_data) WHERE is_deleted = false
+
+CREATE TABLE calendario_anexo (
+  -- BaseEntity...
+  campanha_id              INTEGER NOT NULL,
+  usuario_autor_id         INTEGER NOT NULL,
+  tipo_calendario_anexo_id INTEGER NOT NULL,  -- fk_calendario_anexo_tipo
+  calendario_evento_id     INTEGER,           -- preso a um acontecimento…
+  anexo_data               DATE,              -- …ou preso a um dia: chk_calendario_anexo_lugar (exatamente um)
+  documento_id             INTEGER,           -- aponta para um documento…
+  pagina_caderno_id        INTEGER            -- …ou para uma página: chk_calendario_anexo_alvo (exatamente um)
+);
+-- uix_calendario_anexo_lugar_alvo_ativo: um anexo ativo por (lugar, alvo), com COALESCE nas quatro colunas
+```
+
+Datas são de calendário **puras**: `DATE`, sufixo `_data`, texto `AAAA-MM-DD` na API; o repositório lê
+com `to_char` e a aritmética vive em `shared/src/validators/calendario.data.ts` (nunca `Date`). O
+coerente-com-o-tipo do anexo (`DOCUMENTO` ⇒ `documento_id`) e o teto de 20 anexos por lugar são
+arbitrados pela `CalendarioService`, que também decide, por quem pede, se o alvo abre (anexo
+bloqueado sai sem título nem id do alvo). Excluir um acontecimento faz soft delete dos anexos presos
+a ele; alvo apagado faz o anexo sumir da leitura.
 
 ## rolagem (M3 — m3-27)
 

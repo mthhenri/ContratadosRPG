@@ -19,6 +19,7 @@ import type {
   CampanhaRecuperarDto,
   CampanhaSalaSairDto,
 } from '@contratados-rpg/shared/dtos/campanha';
+import type { CalendarioAlteradoDto } from '@contratados-rpg/shared/dtos/calendario';
 import type { CenaAlteradaDto, CenaDocumentoAlteradoDto } from '@contratados-rpg/shared/dtos/cena';
 import type {
   DocumentoBibliotecaAlteradaDto,
@@ -838,6 +839,20 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
         ? [this.salaCampanhaMestre(evento.campanhaId)]
         : [this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)];
     this.servidor.to(salas).emit('cena:alterada', evento);
+  }
+
+  /**
+   * Emite `calendario:alterado` depois de uma mutação do calendário já persistida. Invalidador SEM
+   * dados: só avisa e cada cliente refaz o GET no próprio recorte. O que nunca foi visível à mesa —
+   * criar, alterar ou remover um acontecimento **oculto**, ou um anexo preso a ele — vai só para
+   * `campanha:<id>:mestre`; ocultar e revelar vão à sala cheia, pois jogadores precisam largar ou
+   * passar a ver o acontecimento. Quem decide `visivelParaMesa` é a `CalendarioService`.
+   */
+  emitirCalendarioAlterado(evento: CalendarioAlteradoDto, visivelParaMesa: boolean): void {
+    const salas = visivelParaMesa
+      ? [this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)]
+      : [this.salaCampanhaMestre(evento.campanhaId)];
+    this.servidor.to(salas).emit('calendario:alterado', evento);
   }
 
   /**
