@@ -1,0 +1,242 @@
+// Grade do mês. A semana é uma grade de 7 colunas: o botão de cada dia ocupa a altura toda (é o
+// fundo clicável), as faixas ficam por cima, uma por linha, e o "+N" fecha a última linha. Só tokens
+// do tema; a cor de uma faixa chega pelas propriedades `--cor-faixa` e `--cor-texto-faixa`.
+@use 'tema/breakpoints' as bp;
+
+app-grade-calendario {
+    display: block;
+    min-width: 0;
+}
+
+.grade-calendario {
+    --grade-altura-numero: 28px;
+    --grade-altura-linha: 22px;
+
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+
+    @include bp.mobile {
+        --grade-altura-numero: 26px;
+        --grade-altura-linha: 18px;
+    }
+
+    &__cabecalho {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+    }
+
+    &__titulo-dia {
+        padding: var(--space-8) var(--space-4);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__semana {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows:
+            var(--grade-altura-numero)
+            repeat(var(--grade-linhas), var(--grade-altura-linha))
+            var(--grade-altura-linha);
+        padding-bottom: 2px;
+
+        & + & {
+            border-top: 1px solid var(--border);
+        }
+    }
+
+    &__dia {
+        grid-row: 1 / -1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+        min-width: 0;
+        padding: 6px var(--space-8);
+        font: inherit;
+        color: var(--text);
+        text-align: left;
+        background: transparent;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+        cursor: pointer;
+        transition: background 0.15s ease;
+
+        &:first-child {
+            border-left: 0;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background: var(--surface-2);
+            }
+        }
+
+        &:focus-visible {
+            position: relative;
+            z-index: 3;
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        &--fora .grade-calendario__numero {
+            color: var(--text-mute);
+            opacity: 0.55;
+        }
+
+        // Os dias depois do "hoje" existem e aceitam registros, só ficam esmaecidos.
+        &--futuro {
+            background: repeating-linear-gradient(
+                135deg,
+                transparent 0 6px,
+                var(--grid-line) 6px 7px
+            );
+
+            .grade-calendario__numero {
+                color: var(--text-dim);
+            }
+        }
+
+        &--hoje {
+            background: var(--accent-dim);
+            box-shadow: inset 0 0 0 1px var(--accent-border);
+
+            .grade-calendario__numero {
+                color: var(--accent);
+                font-weight: 700;
+            }
+        }
+
+        &--selecionado {
+            background: var(--surface-2);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+    }
+
+    &__numero {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--text);
+    }
+
+    &__marcador {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        line-height: 16px;
+        color: var(--text-mute);
+
+        app-icone {
+            width: 11px;
+            height: 11px;
+        }
+    }
+
+    &__faixa {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        margin: 1px 3px;
+        padding: 0 var(--space-8);
+        font: 600 11px/1 var(--font-sans);
+        color: var(--cor-texto-faixa);
+        text-align: left;
+        background: var(--cor-faixa);
+        border: 1px solid transparent;
+        border-radius: var(--radius-compact);
+        cursor: pointer;
+
+        &:focus-visible {
+            z-index: 3;
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        &--continua-antes {
+            margin-left: 0;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        &--continua-depois {
+            margin-right: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        // Acontecimento de um dia: marca com título, sem preenchimento.
+        &--ponto {
+            padding-left: var(--space-12);
+            color: var(--text);
+            background: transparent;
+
+            &::before {
+                position: absolute;
+                top: 50%;
+                left: 3px;
+                width: 6px;
+                height: 6px;
+                content: '';
+                background: var(--cor-faixa);
+                border-radius: 50%;
+                transform: translateY(-50%);
+            }
+        }
+
+        &--planejada {
+            background: transparent;
+            color: var(--text);
+            border: 1px dashed var(--cor-faixa);
+        }
+
+        &--planejada.grade-calendario__faixa--ponto {
+            border-color: transparent;
+        }
+
+        &-texto {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+
+            @include bp.mobile {
+                font-size: 10px;
+            }
+        }
+    }
+
+    &__mais {
+        position: relative;
+        z-index: 1;
+        align-self: center;
+        justify-self: start;
+        margin: 0 var(--space-8);
+        padding: 0 var(--space-4);
+        font: 600 10px/16px var(--font-mono);
+        color: var(--accent);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+
+        &:focus-visible {
+            z-index: 3;
+            outline: 2px solid var(--accent);
+        }
+    }
+}

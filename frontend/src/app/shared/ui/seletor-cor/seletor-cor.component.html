@@ -1,0 +1,18 @@
+<!-- O <input type="color"> nativo é filho direto do <label>: o clique no rótulo ou no valor o abre. -->
+<label class="seletor-cor" [class.seletor-cor--desabilitado]="indisponivel()">
+    <span class="seletor-cor__rotulo">{{ rotulo() }}</span>
+    <span class="seletor-cor__controle">
+        <input
+            class="seletor-cor__entrada"
+            type="color"
+            [value]="corExibida()"
+            [disabled]="indisponivel()"
+            (input)="aoEscolher($event)"
+            (blur)="aoSair()"
+        />
+        <span class="seletor-cor__valor">{{ cor() ?? 'sem cor' }}</span>
+    </span>
+    @if (dica()) {
+        <span class="seletor-cor__dica">{{ dica() }}</span>
+    }
+</label>
