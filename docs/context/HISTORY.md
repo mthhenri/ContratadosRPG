@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-01 — investigacao-mestre-menos-poluida: colunas e palco recolhíveis, agentes em retrato
+
+O autor achou a Investigação do mestre poluída. Biblioteca da cena e "Agentes e rolagens" recolhem numa faixa
+(modo largo), o palco minimiza num selo e reabre quando algo é apresentado, e os agentes viraram grade de
+retratos com Vida e Energia compactas e Def/Esq/Blo sob um botão. Preferências no navegador. Escolhido sobre
+desenho navegável (grade contra lista). A variação é um input do cartão do espectador; os outros usos não mudam.
+Gates e limites em [verificacao.md](../specs/done/investigacao-mestre-menos-poluida/verificacao.md).
+
+**Só apareceu nas capturas:** o cabeçalho da Biblioteca quebrando com o terceiro botão e os 48% fixos dos
+agentes cortando a segunda fileira de retratos.
+
 ## 2026-11-30 — campanha-exportar-fichas-zip: o mestre baixa todas as fichas da campanha num ZIP
 
 "Exportar campanha", na coluna de ações do mestre, gera `campanha-<nome>-<data>.zip` com um JSON por ficha em

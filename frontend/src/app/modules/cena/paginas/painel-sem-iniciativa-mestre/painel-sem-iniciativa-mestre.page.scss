@@ -116,8 +116,14 @@
         min-height: 0;
     }
 
-    .cena-mestre__agentes {
-        grid-template-columns: minmax(0, 1fr);
+    // Retratos: dois por linha na coluna "Mesa", na gaveta e na aba do celular.
+    .cena-mestre__agentes--retratos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // O ícone de recolher aponta para a esquerda; esta coluna fica à direita.
+    .cena-mestre__recolher-mesa {
+        transform: scaleX(-1);
     }
 
     // A coluna "Mesa": os agentes rolam no próprio recorte e as rolagens ficam sempre à vista.
@@ -130,16 +136,42 @@
     }
 
     .cena-mestre__todos {
-        flex: 0 1 48%;
-        min-height: 160px;
+        // Altura dos próprios retratos (as rolagens ficam com o resto); nunca menos que uma fileira.
+        flex: 0 1 auto;
+        min-height: 230px;
         overflow-y: auto;
+        // Sem barra própria: quando os retratos não cabem, a borda cortada esmaece (`appOverflowFade`).
+        scrollbar-width: none;
+
+        --fade-topo: 0px;
+        --fade-base: 0px;
+
+        &.overflow-fade--topo {
+            --fade-topo: var(--space-20);
+        }
+
+        &.overflow-fade--base {
+            --fade-base: var(--space-20);
+        }
+
+        &.overflow-fade--topo,
+        &.overflow-fade--base {
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-topo),
+                #000 calc(100% - var(--fade-base)),
+                transparent 100%
+            );
+        }
     }
 
     .cena-mestre__rolagens--com-rolador {
         flex: 1 1 auto;
         width: auto; // a casca dá 450px à coluna Rolagens da Iniciativa
         height: auto;
-        min-height: 280px;
+        // Nunca menor que o conteúdo (rolador + histórico): senão vaza e a coluna inteira rola.
+        min-height: min-content;
     }
 }
 

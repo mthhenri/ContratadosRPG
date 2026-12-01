@@ -16,6 +16,20 @@
         gap: var(--space-8);
     }
 
+    // Com o botão de recolher, os três cabem numa linha dos 280px: sem a régua, o título a ocupa.
+    &__cabecalho--recolhivel {
+        gap: var(--space-4);
+        white-space: nowrap;
+
+        .cena-documentos__titulo {
+            flex: 1;
+        }
+
+        .cena-documentos__regua {
+            display: none;
+        }
+    }
+
     &__titulo {
         margin: 0;
         font-family: var(--font-mono);

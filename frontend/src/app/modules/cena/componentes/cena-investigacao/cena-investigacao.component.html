@@ -41,10 +41,32 @@
         </app-abas>
     }
 
-    <div class="cena-investigacao__corpo">
+    <div
+        class="cena-investigacao__corpo"
+        [class.cena-investigacao__corpo--sem-esquerda]="esquerdaRecolhida()"
+        [class.cena-investigacao__corpo--sem-direita]="direitaRecolhida()"
+    >
         @if (modo() === 'largo') {
-            <div class="cena-investigacao__lateral cena-investigacao__lateral--esquerda">
-                <ng-container [ngTemplateOutlet]="esquerda" />
+            <div
+                class="cena-investigacao__lateral cena-investigacao__lateral--esquerda"
+                [class.cena-investigacao__lateral--recolhida]="esquerdaRecolhida()"
+            >
+                @if (esquerdaRecolhida()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        type="button"
+                        [attr.aria-label]="'Abrir ' + rotuloEsquerda()"
+                        [appTooltip]="'Abrir ' + rotuloEsquerda()"
+                        (click)="alterarPreferencias({ esquerda: false })"
+                    >
+                        <app-icone nome="barra-lateral-expandir" />
+                    </button>
+                    <span class="cena-investigacao__rotulo-vertical">{{ rotuloEsquerda() }}</span>
+                }
+                <div class="cena-investigacao__conteudo-lateral" [hidden]="esquerdaRecolhida()">
+                    <ng-container [ngTemplateOutlet]="esquerda" />
+                </div>
             </div>
         }
         @if (modo() === 'celular') {
@@ -91,13 +113,50 @@
                         </button>
                     </div>
                 }
-                <ng-container [ngTemplateOutlet]="palco" />
+                @if (palcoMinimizado()) {
+                    <div class="cena-investigacao__selo">
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            class="cena-investigacao__selo-botao"
+                            [class.cena-investigacao__selo-botao--ocupado]="palcoDocumentoId() !== null"
+                            (click)="alterarPreferencias({ palco: false })"
+                        >
+                            {{ palcoDocumentoId() === null ? '○ Palco' : '● No palco' }}
+                        </button>
+                    </div>
+                }
+                <div class="cena-investigacao__palco-conteudo" [hidden]="palcoMinimizado()">
+                    <ng-container [ngTemplateOutlet]="palco" />
+                </div>
             </div>
         </div>
 
         @if (modo() === 'largo') {
-            <div class="cena-investigacao__lateral cena-investigacao__lateral--direita">
-                <ng-container [ngTemplateOutlet]="direita" />
+            <div
+                class="cena-investigacao__lateral cena-investigacao__lateral--direita"
+                [class.cena-investigacao__lateral--recolhida]="direitaRecolhida()"
+            >
+                @if (direitaRecolhida()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        type="button"
+                        class="cena-investigacao__espelhado"
+                        [attr.aria-label]="'Abrir ' + rotuloDireita()"
+                        [appTooltip]="'Abrir ' + rotuloDireita()"
+                        (click)="alterarPreferencias({ direita: false })"
+                    >
+                        <app-icone nome="barra-lateral-expandir" />
+                    </button>
+                    <span class="cena-investigacao__rotulo-vertical">{{ rotuloDireita() }}</span>
+                }
+                <div class="cena-investigacao__conteudo-lateral" [hidden]="direitaRecolhida()">
+                    <ng-container [ngTemplateOutlet]="direita" />
+                </div>
             </div>
         }
         @if (modo() === 'celular') {

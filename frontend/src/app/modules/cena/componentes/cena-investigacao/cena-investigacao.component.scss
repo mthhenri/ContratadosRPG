@@ -46,6 +46,24 @@
         grid-template-columns: 280px minmax(0, 1fr) 320px;
     }
 
+    &[data-modo="largo"] &__corpo--sem-esquerda {
+        grid-template-columns: 44px minmax(0, 1fr) 320px;
+    }
+
+    &[data-modo="largo"] &__corpo--sem-direita {
+        grid-template-columns: 280px minmax(0, 1fr) 44px;
+    }
+
+    &[data-modo="largo"] &__corpo--sem-esquerda#{&}__corpo--sem-direita {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+
+    // Caixas só de `hidden`: não entram no layout.
+    &__conteudo-lateral,
+    &__palco-conteudo {
+        display: contents;
+    }
+
     &__lateral {
         display: flex;
         flex-direction: column;
@@ -54,6 +72,45 @@
         min-height: 0;
         overflow-y: auto;
         padding-right: 2px;
+    }
+
+    // Faixa de uma coluna recolhida: o botão de reabrir e o nome do que está ali, de pé.
+    &__lateral--recolhida {
+        align-items: center;
+        padding: var(--space-8) 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+    }
+
+    &__rotulo-vertical {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-mute);
+        writing-mode: vertical-rl;
+    }
+
+    // O ícone de recolher aponta para a esquerda; na coluna da direita ele é espelhado.
+    &__espelhado {
+        transform: scaleX(-1);
+    }
+
+    &__selo {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    // O selo fica sobre a cortiça: precisa de fundo próprio para ser lido.
+    &__selo-botao {
+        background: var(--surface);
+        pointer-events: auto;
+
+        &--ocupado {
+            border-color: var(--accent-border);
+        }
     }
 
     &__centro {

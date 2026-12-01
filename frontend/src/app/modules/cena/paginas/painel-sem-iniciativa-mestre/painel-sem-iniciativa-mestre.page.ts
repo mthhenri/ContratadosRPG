@@ -17,6 +17,7 @@ import {
 import { CalculadoraFlutuante } from '../../../../shared/calculadora-flutuante/calculadora-flutuante.component';
 import { HistoricoRolagensSidebar } from '../../../../shared/historico-rolagens-sidebar/historico-rolagens-sidebar.component';
 import { HistoricoRolagensJanelaService } from '../../../../shared/historico-rolagens-sidebar/historico-rolagens-janela.service';
+import { OverflowFade } from '../../../../shared/overflow-fade/overflow-fade.directive';
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
@@ -54,6 +55,9 @@ import { QuadroTela } from '../../../quadro/componentes/quadro-tela/quadro-tela.
 import { QuadroStore } from '../../../quadro/quadro.store';
 import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/cena-trocar-tipo-dialog.component';
 
+/** Defesas nos retratos dos agentes: lembrado no navegador do mestre. */
+const CHAVE_DEFESAS = 'contratados-rpg:investigacao-defesas';
+
 /**
  * Painel de uma cena **sem iniciativa** — visão do mestre (m7-24). Resistência e Investigação não
  * têm ordem de ação, então a composição da `ui-37` perde a trilha: **coluna de ações | Rolagens |
@@ -70,6 +74,7 @@ import { CenaTrocarTipoDialog } from '../../componentes/cena-trocar-tipo-dialog/
   selector: 'app-painel-cena-sem-iniciativa-mestre',
   imports: [
     RouterLink,
+    OverflowFade,
     NgTemplateOutlet,
     Icone,
     Tooltip,
@@ -121,6 +126,8 @@ export class PainelCenaSemIniciativaMestre {
   protected readonly bibliotecaAberta = computed(() => this.bibliotecaRef()?.aberto() ?? false);
   /** Janela da calculadora aberta — marca o item "Calculadora" da coluna de ações. */
   protected readonly calculadoraAberta = signal(false);
+
+  protected readonly mostrarDefesas = signal(lerDefesas());
 
   protected readonly CenaStatusEnum = CenaStatusEnum;
   protected readonly CenaTipoEnum = CenaTipoEnum;
@@ -311,6 +318,16 @@ export class PainelCenaSemIniciativaMestre {
     }
   }
 
+  protected alternarDefesas(): void {
+    const proximo = !this.mostrarDefesas();
+    this.mostrarDefesas.set(proximo);
+    try {
+      globalThis.localStorage?.setItem(CHAVE_DEFESAS, String(proximo));
+    } catch {
+      // Sem armazenamento, a escolha vale só até sair da tela.
+    }
+  }
+
   /** Mesmo racional do `PainelEncontroMestre`: só o `alternar()` do componente restaura a minimizada. */
   protected alternarCalculadora(): void {
     this.calculadoraRef()?.alternar();
@@ -379,5 +396,13 @@ export class PainelCenaSemIniciativaMestre {
           );
         }
       });
+  }
+}
+
+function lerDefesas(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(CHAVE_DEFESAS) === 'true';
+  } catch {
+    return false;
   }
 }

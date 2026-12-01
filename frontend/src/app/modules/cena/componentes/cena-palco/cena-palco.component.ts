@@ -3,6 +3,8 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import type { DocumentoLeitura } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
 import { LeitorDocumento } from '../../../documento/componentes/leitor-documento/leitor-documento.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
+import { Icone } from '../../../../shared/icone/icone.component';
+import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 
@@ -14,7 +16,7 @@ import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
  */
 @Component({
   selector: 'app-cena-palco',
-  imports: [Botao, Chip, Esqueleto, LeitorDocumento],
+  imports: [Botao, BotaoIcone, Chip, Esqueleto, Icone, LeitorDocumento],
   templateUrl: './cena-palco.component.html',
   styleUrl: './cena-palco.component.scss',
   host: { '[class.cena-palco--vazio]': '!ocupado()' },
@@ -30,8 +32,11 @@ export class CenaPalco {
   readonly podeTirar = input(false);
   /** Cena encerrada: o mestre só lê. */
   readonly somenteLeitura = input(false);
+  /** Mostra o botão de minimizar o cartão (tela do mestre). */
+  readonly minimizavel = input(false);
 
   readonly tirar = output<void>();
+  readonly minimizar = output<void>();
   readonly tentarNovamente = output<void>();
 
   /** No celular o palco é uma aba: livre, ele diz que está livre em vez de ficar em branco. */

@@ -42,6 +42,32 @@ $cartao-estreito: 440px;
         height: 72px;
     }
 
+    // Retrato em destaque: a foto toma a largura do cartão e os números ficam ao pé, miúdos.
+    &--retrato &__avatar {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        border-width: 0 0 2px;
+        border-radius: 0;
+    }
+
+    &--retrato &__corpo {
+        flex: none;
+        padding: var(--space-8);
+    }
+
+    &--retrato &__nome {
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &--retrato &__recursos {
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
     &__cabecalho {
         display: flex;
         align-items: flex-start;

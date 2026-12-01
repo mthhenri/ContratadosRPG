@@ -106,6 +106,26 @@ describe('PainelCenaSemIniciativaMestre', () => {
     );
   });
 
+  it('na Investigação os agentes viram retratos, com as defesas sob demanda e lembradas', () => {
+    localStorage.clear();
+    const { fixture } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
+    const elemento = fixture.nativeElement as HTMLElement;
+    const botao = () =>
+      elemento.querySelector<HTMLButtonElement>('button[aria-label="Mostrar defesas"]')!;
+
+    expect(elemento.querySelector('.espectador-ficha--retrato')).not.toBeNull();
+    const cartao = () =>
+      fixture.debugElement.query(By.directive(EspectadorFichaCard)).componentInstance as EspectadorFichaCard;
+    expect(cartao().mostrarDefesas()).toBe(false);
+    expect(botao().getAttribute('aria-pressed')).toBe('false');
+    botao().click();
+    fixture.detectChanges();
+    expect(cartao().mostrarDefesas()).toBe(true);
+    expect(botao().getAttribute('aria-pressed')).toBe('true');
+    expect(localStorage.getItem('contratados-rpg:investigacao-defesas')).toBe('true');
+    localStorage.clear();
+  });
+
   it('sem agentes, o palco mostra um estado vazio compacto', () => {
     const elemento = montar({ incluirFichaDoJogador: false }).fixture
       .nativeElement as HTMLElement;

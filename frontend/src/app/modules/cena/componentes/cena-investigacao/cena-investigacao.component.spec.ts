@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { CenaInvestigacao } from './cena-investigacao.component';
 
@@ -10,6 +11,7 @@ import { CenaInvestigacao } from './cena-investigacao.component';
       rotuloEsquerda="Biblioteca da cena"
       rotuloDireita="Agentes e rolagens"
       [palcoDocumentoId]="palco()"
+      [recolhivel]="recolhivel()"
     >
       <p cenaEsquerda id="esquerda">documentos</p>
       <p cenaCentro id="centro">quadro</p>
@@ -20,6 +22,7 @@ import { CenaInvestigacao } from './cena-investigacao.component';
 })
 class Hospedeiro {
   readonly palco = signal<number | null>(null);
+  readonly recolhivel = signal(false);
 }
 
 const texto = (elemento: Element | null | undefined): string =>
@@ -63,7 +66,73 @@ describe('CenaInvestigacao', () => {
     return { fixture, elemento, casca, botao };
   };
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  describe('recolher (tela do mestre)', () => {
+    const montarRecolhivel = (largura = 1920) => {
+      const montado = montar(largura);
+      montado.fixture.componentInstance.recolhivel.set(true);
+      montado.fixture.detectChanges();
+      const casca = montado.fixture.debugElement.query(By.directive(CenaInvestigacao))
+        .componentInstance as CenaInvestigacao;
+      const agir = (acao: () => void) => {
+        acao();
+        montado.fixture.detectChanges();
+      };
+      return { ...montado, cena: casca, agir };
+    };
+    const escondido = (elemento: HTMLElement, id: string) =>
+      elemento.querySelector(`#${id}`)!.closest('[hidden]') !== null;
+
+    it('recolhe cada coluna numa faixa que a reabre, sem desmontar o conteúdo', () => {
+      const { elemento, botao, cena, agir } = montarRecolhivel();
+      agir(() => cena.recolherEsquerda());
+      expect(escondido(elemento, 'esquerda')).toBe(true);
+      expect(escondido(elemento, 'direita')).toBe(false);
+      agir(() => cena.recolherDireita());
+      expect(escondido(elemento, 'direita')).toBe(true);
+      agir(() => botao('Abrir Biblioteca da cena')!.click());
+      agir(() => botao('Abrir Agentes e rolagens')!.click());
+      expect(escondido(elemento, 'esquerda')).toBe(false);
+      expect(escondido(elemento, 'direita')).toBe(false);
+    });
+
+    it('minimiza o palco num selo e o reabre quando um documento é apresentado', () => {
+      const { fixture, elemento, botao, cena, agir } = montarRecolhivel();
+      agir(() => cena.minimizarPalco());
+      expect(escondido(elemento, 'palco')).toBe(true);
+      expect(botao('○ Palco')).toBeDefined();
+      agir(() => fixture.componentInstance.palco.set(40));
+      expect(escondido(elemento, 'palco')).toBe(false);
+      agir(() => cena.minimizarPalco());
+      agir(() => botao('● No palco')!.click());
+      expect(escondido(elemento, 'palco')).toBe(false);
+    });
+
+    it('lembra as escolhas na próxima montagem', () => {
+      const primeira = montarRecolhivel();
+      primeira.agir(() => primeira.cena.recolherEsquerda());
+      primeira.agir(() => primeira.cena.minimizarPalco());
+      primeira.fixture.destroy();
+
+      const { elemento } = montarRecolhivel();
+      expect(escondido(elemento, 'esquerda')).toBe(true);
+      expect(escondido(elemento, 'palco')).toBe(true);
+      expect(escondido(elemento, 'direita')).toBe(false);
+    });
+
+    it('quem não é recolhível ignora a preferência salva', () => {
+      localStorage.setItem(
+        'contratados-rpg:investigacao-mestre',
+        JSON.stringify({ esquerda: true, direita: true, palco: true }),
+      );
+      const { elemento } = montar(1920);
+      for (const id of ['esquerda', 'direita', 'palco']) expect(escondido(elemento, id)).toBe(false);
+    });
+  });
 
   describe('largo', () => {
     it('desenha as três colunas, o palco sobre o quadro, sem gavetas nem abas', () => {

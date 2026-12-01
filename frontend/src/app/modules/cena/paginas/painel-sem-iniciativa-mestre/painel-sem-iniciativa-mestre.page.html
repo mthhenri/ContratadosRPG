@@ -103,10 +103,13 @@
             class="cena-mestre__investigacao"
             rotuloEsquerda="Biblioteca da cena"
             rotuloDireita="Agentes e rolagens"
+            [recolhivel]="true"
             [palcoDocumentoId]="dados.documentoNoPalco()?.documentoId ?? null"
         >
             <app-cena-documentos-coluna
                 cenaEsquerda
+                [recolhivel]="investigacao.modo() === 'largo'"
+                (recolher)="investigacao.recolherEsquerda()"
                 [documentos]="dados.documentosCena()"
                 [carregando]="dados.carregandoDocumentos()"
                 [ehMestre]="true"
@@ -138,12 +141,14 @@
                 [carregando]="carregandoDocumentoPalco()"
                 [erro]="leitura.erro()"
                 [podeTirar]="true"
+                [minimizavel]="investigacao.modo() !== 'celular'"
+                (minimizar)="investigacao.minimizarPalco()"
                 [somenteLeitura]="dados.cena()?.status === CenaStatusEnum.ENCERRADA"
                 (tirar)="tirarDoPalco()"
                 (tentarNovamente)="leitura.tentarNovamente()"
             />
             <div cenaDireita class="cena-mestre__mesa">
-                <ng-container *ngTemplateOutlet="mesaMestre" />
+                <ng-container *ngTemplateOutlet="mesaMestre; context: { casca: investigacao }" />
             </div>
         </app-cena-investigacao>
         } @else {
@@ -176,8 +181,8 @@
 
 <!-- Agentes da campanha (os cartões do Esquadrão) — a grade do palco nas cenas comuns e a coluna
      "Mesa" da Investigação. -->
-<ng-template #agentesMestre let-compacto="compacto">
-    <section class="cena-mestre__todos" aria-label="Agentes">
+<ng-template #agentesMestre let-compacto="compacto" let-casca="casca">
+    <section class="cena-mestre__todos" aria-label="Agentes" appOverflowFade>
         <header class="cena-mestre__secao">
             <h2 class="cena-mestre__secao-titulo">Agentes</h2>
             <span class="cena-mestre__secao-regua"></span>
@@ -185,7 +190,32 @@
             <span class="cena-mestre__secao-meta">
                 {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes' }}
             </span>
-            }
+            } @if (compacto === true) {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                aria-label="Mostrar defesas"
+                [appTooltip]="mostrarDefesas() ? 'Ocultar defesas' : 'Mostrar defesas'"
+                [ativo]="mostrarDefesas()"
+                [attr.aria-pressed]="mostrarDefesas()"
+                (click)="alternarDefesas()"
+            >
+                <app-icone nome="defesa" />
+            </button>
+            @if (casca?.modo() === 'largo') {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                class="cena-mestre__recolher-mesa"
+                aria-label="Recolher Agentes e rolagens"
+                appTooltip="Recolher Agentes e rolagens"
+                (click)="casca.recolherDireita()"
+            >
+                <app-icone nome="barra-lateral-recolher" />
+            </button>
+            } }
         </header>
 
         @if (dados.carregando()) {
@@ -195,13 +225,14 @@
             }
         </div>
         } @else if (agentes().length) {
-        <ul class="cena-mestre__agentes">
+        <ul class="cena-mestre__agentes" [class.cena-mestre__agentes--retratos]="compacto === true">
             @for (agente of agentes(); track agente.id) {
             <li>
                 <app-espectador-ficha-card
                     [mostrarPreviewAvatar]="dados.cena()?.tipo === CenaTipoEnum.INVESTIGACAO"
                     [ficha]="agente"
-                    [compacto]="compacto === true"
+                    [retrato]="compacto === true"
+                    [mostrarDefesas]="mostrarDefesas()"
                     [mostrarUltimaRolagem]="compacto !== true"
                     [ultimaRolagem]="ultimaRolagemFicha(agente.id)"
                     [mostrarAcoes]="true"
@@ -218,8 +249,8 @@
 </ng-template>
 
 <!-- Coluna "Mesa" da Investigação: agentes e, sempre à vista, o rolador e as rolagens. -->
-<ng-template #mesaMestre>
-    <ng-container *ngTemplateOutlet="agentesMestre; context: { compacto: true }" />
+<ng-template #mesaMestre let-casca="casca">
+    <ng-container *ngTemplateOutlet="agentesMestre; context: { compacto: true, casca: casca }" />
     <section class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador" aria-label="Rolagens">
         <app-rolagem-mestre
             [campanhaId]="dados.campanhaId"

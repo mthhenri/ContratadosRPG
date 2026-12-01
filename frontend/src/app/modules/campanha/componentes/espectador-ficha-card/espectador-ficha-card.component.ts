@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import type { ArquetipoEnum, ClasseEnum } from '@contratados-rpg/shared/enums';
 import type { RolagemResumoDto } from '@contratados-rpg/shared/dtos/rolagem';
@@ -62,7 +63,7 @@ export type EspectadorFichaCardDados = Pick<
  */
 @Component({
   selector: 'app-espectador-ficha-card',
-  imports: [IdentidadeClasse, BarraRecurso, BotaoIcone, Icone, Tooltip, PreviewAvatar],
+  imports: [NgTemplateOutlet, IdentidadeClasse, BarraRecurso, BotaoIcone, Icone, Tooltip, PreviewAvatar],
   templateUrl: './espectador-ficha-card.component.html',
   styleUrl: './espectador-ficha-card.component.scss',
 })
@@ -102,6 +103,12 @@ export class EspectadorFichaCard {
   readonly mostrarUltimaRolagem = input(true);
   /** Retrato menor (72px) para a grade densa da campanha do mestre (ui-45). */
   readonly compacto = input(false);
+  /**
+   * Retrato em destaque (Investigação do mestre): foto na largura do cartão, nome e recursos; sem
+   * dono, classe, menu nem última rolagem. As defesas só com `mostrarDefesas`.
+   */
+  readonly retrato = input(false);
+  readonly mostrarDefesas = input(false);
 
   readonly abrirFicha = output<void>();
   readonly alternarMenu = output<MouseEvent>();

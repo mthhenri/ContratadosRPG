@@ -213,6 +213,24 @@ describe('EspectadorFichaCard', () => {
     expect(raiz.querySelector(".espectador-ficha__ultima-rolagem-texto")?.textContent).toContain("17");
   });
 
+  it('no retrato fica foto, nome e recursos — sem dono, classe, defesas nem última rolagem', () => {
+    montar(ficha(), rolagem(), 'há 8s');
+    fixture.componentRef.setInput('retrato', true);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+
+    expect(raiz.querySelector('.espectador-ficha--retrato')).not.toBeNull();
+    expect(raiz.querySelector('.espectador-ficha__nome')?.textContent?.trim()).toBe('Kane');
+    expect(raiz.querySelectorAll('app-barra-recurso')).toHaveLength(2);
+    for (const bloco of ['dono', 'classe', 'reacoes', 'ultima-rolagem']) {
+      expect(raiz.querySelector(`.espectador-ficha__${bloco}`)).toBeNull();
+    }
+
+    fixture.componentRef.setInput('mostrarDefesas', true);
+    fixture.detectChanges();
+    expect(raiz.querySelector('.espectador-ficha__reacoes')?.textContent).toContain('Def');
+  });
+
   it('não tem nenhum controle de escrita — sem input, button ou stepper de vitalidade', () => {
     const raiz = montar(ficha());
 

@@ -1,5 +1,8 @@
 <section class="cena-documentos" aria-label="Documentos da cena">
-    <header class="cena-documentos__cabecalho">
+    <header
+        class="cena-documentos__cabecalho"
+        [class.cena-documentos__cabecalho--recolhivel]="recolhivel()"
+    >
         <h2 class="cena-documentos__titulo">{{ titulo() }}</h2>
         <span class="cena-documentos__regua"></span>
         @if (podeEditar()) {
@@ -13,6 +16,18 @@
                 (click)="anexar.emit()"
             >
                 + Anexar
+            </button>
+        }
+        @if (recolhivel()) {
+            <button
+                app-botao-icone
+                tamanho="compacto"
+                type="button"
+                aria-label="Recolher Biblioteca da cena"
+                appTooltip="Recolher Biblioteca da cena"
+                (click)="recolher.emit()"
+            >
+                <app-icone nome="barra-lateral-recolher" />
             </button>
         }
     </header>

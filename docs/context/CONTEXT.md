@@ -26,6 +26,8 @@
 > compartilhado (`no_palco`, separado do foco do mestre), documentos à esquerda e agentes e rolagens à
 > direita; vale para mestre, jogador, espectador e prévia (esta lê o quadro como o jogador-alvo, endpoint novo).
 > [Verificação](../specs/done/quadro-07-cena-investigacao/verificacao.md).
+> Na tela do mestre as colunas recolhem, o palco minimiza e os agentes são retratos
+> ([investigacao-mestre-menos-poluida](../specs/done/investigacao-mestre-menos-poluida.spec.md), 2026-12-01).
 > **Próximo (ordem do autor):** o calendário do mundo
 > e então os mockups das [outras telas de cena](../specs/backlog/cenas-redesign-outras-telas.spec.md). O quadro
 > segue editável em cena encerrada (é da campanha). O **quadro de investigação** foi

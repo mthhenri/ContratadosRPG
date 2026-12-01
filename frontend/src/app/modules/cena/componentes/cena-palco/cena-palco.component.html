@@ -23,6 +23,18 @@
                     <span class="cena-palco__quem">Mestre apresentou</span>
                 }
             }
+            @if (minimizavel()) {
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    aria-label="Minimizar palco"
+                    appTooltip="Minimizar palco"
+                    (click)="minimizar.emit()"
+                >
+                    <app-icone nome="janela-minimizar" />
+                </button>
+            }
         </header>
 
         @if (!ocupado()) {
