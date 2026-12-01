@@ -51,6 +51,8 @@ export class CadernoFlutuanteStore {
   private revisaoRascunho = 0;
   private revisaoEmSalvamento = 0;
   private escopoCampanha = 0;
+  /** Cada lista do esquadrão invalida a leitura do próprio caderno ainda em voo (resposta tardia). */
+  private geracaoLista = 0;
 
   readonly estado = this.estadoInterno.asReadonly();
   readonly campanhaId = this.campanhaIdInterno.asReadonly();
@@ -93,6 +95,7 @@ export class CadernoFlutuanteStore {
   }
 
   definirPaginasColaborativas(paginas: PaginaCadernoResumoDto[]): void {
+    this.geracaoLista += 1;
     this.limparPaginaSelecionada();
     this.paginasInternas.set(paginas);
   }
@@ -361,6 +364,7 @@ export class CadernoFlutuanteStore {
 
   private carregarPaginas(campanhaId: number): void {
     const escopo = this.escopoCampanha;
+    const geracao = this.geracaoLista;
     this.definirCarregando(true);
     this.api
       .listarPaginas(campanhaId)
@@ -372,7 +376,9 @@ export class CadernoFlutuanteStore {
       )
       .subscribe({
         next: (paginas) => {
-          if (escopo === this.escopoCampanha) this.paginasInternas.set(paginas);
+          if (escopo === this.escopoCampanha && geracao === this.geracaoLista) {
+            this.paginasInternas.set(paginas);
+          }
         },
         error: () => {
           if (escopo === this.escopoCampanha) this.estadoSalvamentoInterno.set('FALHA');

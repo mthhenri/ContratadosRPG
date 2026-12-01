@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, filter, finalize, merge, switchMap, tap } from 'rxjs';
 
-import type { CalendarioEventoDto, CalendarioRecuperadoDto } from '@contratados-rpg/shared/dtos/calendario';
+import type { CalendarioAnexoDto, CalendarioEventoDto, CalendarioRecuperadoDto } from '@contratados-rpg/shared/dtos/calendario';
 import {
   diasNoMes,
   formatarCalendarioData,
@@ -57,6 +57,11 @@ export class CalendarioStore {
     return dia === null ? [] : (this.dados()?.anexosDoDia ?? []).filter((anexo) => anexo.anexoData === dia);
   });
 
+  /** Anexos presos a um dia da janela lida. */
+  anexosDeDia(data: string): readonly CalendarioAnexoDto[] {
+    return (this.dados()?.anexosDoDia ?? []).filter((anexo) => anexo.anexoData === data);
+  }
+
   /** A janela que a tela pede agora. */
   private janela(): { inicioData: string; fimData: string } {
     const hoje = this.dados()?.hojeData ?? null;
@@ -75,6 +80,10 @@ export class CalendarioStore {
     merge(
       this.recarregar$,
       this.tempoRealService.calendarioAlterado$.pipe(filter((evento) => evento.campanhaId === campanhaId)),
+      // Revelar, ocultar ou remover um documento (ou apagar uma página do esquadrão) muda o que um
+      // anexo mostra: refaz o GET, sem evento novo no servidor.
+      this.tempoRealService.documentoAlterado$.pipe(filter((evento) => evento.campanhaId === campanhaId)),
+      this.tempoRealService.paginaEsquadraoExcluida$.pipe(filter((evento) => evento.campanhaId === campanhaId)),
       this.tempoRealService.reconexao$,
     )
       .pipe(

@@ -67,5 +67,49 @@ O espectador não recebe o acontecimento oculto nem os botões de criar, mudar h
   Os 337 arquivos de teste passaram em conjunto menos esses sorteados pela memória; vale uma rodada completa na CI.
 - Toque longo exercitado com eventos de ponteiro `touch` sintéticos e viewport de celular (não há dispositivo real).
 - Só Chromium (Playwright); Firefox e Edge não foram usados.
-- O modal "Atrelar", os anexos no dia e no acontecimento e o clique que abre o alvo são da fatia 3.
+- Mudar a privacidade de uma página do Caderno (`PRIVADA`↔`ESQUADRAO`) não tem invalidador no servidor; um anexo
+  para ela só reflete a mudança na próxima leitura (recarga, reconexão ou outra mutação do calendário).
 - Sem teste de componente da página em si (`calendario.page`): ela foi exercitada ao vivo e pelo store/specs dos filhos.
+
+# Fatia 3 — anexos (Atrelar)
+
+Análogo: o vínculo à Biblioteca do Caderno (`caderno-vinculo-biblioteca`) para o modal e o `documento-cartao`
+compacto da Biblioteca (ui-47) para as linhas. Decisão do autor: o clique **hospeda as janelas flutuantes** da
+Biblioteca e do Caderno na página, como o hub de cenas (Biblioteca para todos; Caderno só para quem não é espectador).
+
+## O que foi feito
+
+- `app-calendario-anexos` (lista de anexos; bloqueado sem título e sem ação de abrir, tracejado) e
+  `app-calendario-atrelar-dialog` (abas Documento/Página, árvore de pastas, busca, "Já atrelado", selo
+  Oculto/Revelado só para o mestre, "Caderno do esquadrão"/"Meu caderno", seleção múltipla).
+- Dia aberto mostra os anexos de cada acontecimento e "Preso ao dia"; menus ganharam "Atrelar documento…" e
+  "Atrelar página do caderno…" no dia e no acontecimento (só para quem pode criar).
+- Clique no anexo: `BibliotecaFlutuante.abrirDocumentoPorId` e `CadernoFlutuante.abrirPaginaDoEsquadrao`/`abrirPagina`
+  (métodos públicos novos, aditivos). O store passa a escutar `documento:alterado` e `caderno-esquadrao:pagina-excluida`
+  para refazer o GET (revelar/ocultar desbloqueia o anexo sem recarregar).
+- Correção achada na verificação: em `CadernoFlutuanteStore`, a resposta tardia da lista do próprio caderno
+  sobrescrevia a lista do esquadrão (corrida preexistente, exposta ao abrir uma página do esquadrão logo após abrir a
+  janela). Guarda por geração + teste.
+
+## Verificado ao vivo (Playwright, mestre e jogador, sem recarregar)
+
+- Mestre atrela dois documentos ao dia pelo botão direito → 2 anexos em "Preso ao dia".
+- Jogador vê o documento oculto **bloqueado e sem título** e o revelado com título; revelar o oculto desbloqueia o
+  anexo no jogador sem recarga.
+- Clique no documento abre a janela da Biblioteca no documento; clique na página do esquadrão abre o Caderno nela.
+- Jogador atrela uma página do esquadrão e a sua página privada a um acontecimento; o mestre vê o anexo em tempo real,
+  a página privada alheia como "Página pessoal de <nome>" e o título dela não vaza.
+- 360×800 (toque): gaveta com anexos e bloqueado, menu do dia → "Atrelar página do caderno…", modal sem overflow,
+  alvo de toque ≥ 44px; "Atrelar" desabilitado sem seleção.
+- Capturas em `.artifacts/calendario-campanha-mundo/anexos-*.png` (1920×1080 e 360×800).
+
+## Testes
+
+- `frontend`: `calendario-anexos` (3), `calendario-atrelar-dialog` (4), store do calendário (+1: invalidadores da
+  Biblioteca/Caderno), store do Caderno (+1: corrida da lista). Build de desenvolvimento e lint sem erros.
+
+## Limites
+
+- "Atrelar" por página inteira de um andar do quadro continua fora (o Quadro vira um terceiro tipo depois).
+- Anexo de página privada cujo autor muda a privacidade só reflete na próxima leitura (sem invalidador no servidor).
+- O modal lista os documentos pela organização do cargo de quem atrela; o espectador não atrela.

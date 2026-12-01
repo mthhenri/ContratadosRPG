@@ -28,12 +28,16 @@ function dados(inicioData: string, fimData: string, hojeData: string | null = '2
 describe('CalendarioStore', () => {
   let calendarioAlterado$: Subject<{ campanhaId: number }>;
   let reconexao$: Subject<void>;
+  let documentoAlterado$: Subject<{ campanhaId: number }>;
+  let paginaExcluida$: Subject<{ campanhaId: number }>;
   let recuperar: ReturnType<typeof vi.fn>;
   let tempoReal: { conectar: ReturnType<typeof vi.fn>; entrarSalaCampanha: ReturnType<typeof vi.fn>; sairSalaCampanha: ReturnType<typeof vi.fn> };
 
   function criar() {
     calendarioAlterado$ = new Subject();
     reconexao$ = new Subject();
+    documentoAlterado$ = new Subject();
+    paginaExcluida$ = new Subject();
     recuperar = vi.fn((_id: number, inicio: string, fim: string) => of(dados(inicio, fim)));
     tempoReal = { conectar: vi.fn(), entrarSalaCampanha: vi.fn(), sairSalaCampanha: vi.fn() };
     TestBed.configureTestingModule({
@@ -45,6 +49,8 @@ describe('CalendarioStore', () => {
           useValue: {
             ...tempoReal,
             calendarioAlterado$: calendarioAlterado$.asObservable(),
+            documentoAlterado$: documentoAlterado$.asObservable(),
+            paginaEsquadraoExcluida$: paginaExcluida$.asObservable(),
             reconexao$: reconexao$.asObservable(),
           },
         },
@@ -64,6 +70,19 @@ describe('CalendarioStore', () => {
     // A última leitura é da janela de março (com os dias de borda).
     expect(recuperar).toHaveBeenLastCalledWith(9, '2026-03-01', '2026-04-04');
     expect(store.eventos()).toHaveLength(1);
+  });
+
+  it('refaz o GET quando um documento ou página muda — o anexo desbloqueia sem recarregar', () => {
+    const store = criar();
+    store.iniciar(9);
+    const antes = recuperar.mock.calls.length;
+    documentoAlterado$.next({ campanhaId: 99 });
+    paginaExcluida$.next({ campanhaId: 99 });
+    expect(recuperar.mock.calls.length).toBe(antes);
+    documentoAlterado$.next({ campanhaId: 9 });
+    expect(recuperar.mock.calls.length).toBe(antes + 1);
+    paginaExcluida$.next({ campanhaId: 9 });
+    expect(recuperar.mock.calls.length).toBe(antes + 2);
   });
 
   it('refaz o GET quando o tempo real avisa desta campanha, não de outra', () => {

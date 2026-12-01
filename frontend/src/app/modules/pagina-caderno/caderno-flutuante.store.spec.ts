@@ -193,6 +193,17 @@ describe('CadernoFlutuanteStore', () => {
     expect(store.rascunho().conteudoMarkdown).toBe('texto local');
   });
 
+  it('a lista do esquadrão não é sobrescrita por uma leitura tardia do próprio caderno', () => {
+    const tardia = new Subject<never[]>();
+    api.listarPaginas.mockReturnValueOnce(tardia);
+    store.abrir(3);
+    const doEsquadrao = [{ ...pagina, id: 20, tipo: TipoPaginaCadernoEnum.ESQUADRAO }];
+    store.definirPaginasColaborativas(doEsquadrao);
+    tardia.next([{ ...pagina, id: 99 }] as never[]);
+    tardia.complete();
+    expect(store.paginas().map((item) => item.id)).toEqual([20]);
+  });
+
   it('relista o próprio caderno sem desselecionar a página aberta', () => {
     const outra = { ...pagina, id: 12, titulo: 'Criada em outra janela' };
     store.abrir(3);

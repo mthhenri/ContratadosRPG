@@ -43,7 +43,7 @@
     </header>
 
     <div class="dia-aberto__corpo">
-        @if (eventos().length === 0) {
+        @if (eventos().length === 0 && anexosDoDia().length === 0) {
             <app-estado-vazio
                 tamanho="compacto"
                 icone="calendario"
@@ -55,6 +55,9 @@
                 "
             />
         } @else {
+            @if (eventos().length === 0) {
+                <p class="dia-aberto__sem-evento">Nenhum acontecimento neste dia.</p>
+            }
             <ul class="dia-aberto__lista">
                 @for (evento of eventos(); track evento.id) {
                     <li
@@ -88,9 +91,27 @@
                         @if (evento.descricao) {
                             <p class="dia-aberto__descricao">{{ evento.descricao }}</p>
                         }
+                        <app-calendario-anexos
+                            [anexos]="evento.anexos"
+                            (abriu)="abriuAnexo.emit($event)"
+                            (removeu)="removeuAnexo.emit($event)"
+                        />
                     </li>
                 }
             </ul>
+            @if (anexosDoDia().length > 0) {
+                <section class="dia-aberto__preso" aria-label="Preso ao dia">
+                    <h3 class="dia-aberto__preso-titulo">
+                        <app-icone nome="anexo" />
+                        Preso ao dia
+                    </h3>
+                    <app-calendario-anexos
+                        [anexos]="anexosDoDia()"
+                        (abriu)="abriuAnexo.emit($event)"
+                        (removeu)="removeuAnexo.emit($event)"
+                    />
+                </section>
+            }
         }
     </div>
 

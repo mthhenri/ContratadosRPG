@@ -14,9 +14,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
 import type { CampanhaPainelEspectadorDto } from '@contratados-rpg/shared/dtos/campanha';
-import type { CalendarioEventoDto } from '@contratados-rpg/shared/dtos/calendario';
+import type { CalendarioAnexoDto, CalendarioEventoDto } from '@contratados-rpg/shared/dtos/calendario';
+import type { CampanhaMembroResumoDto } from '@contratados-rpg/shared/dtos/campanha';
+import { TipoCalendarioAnexoEnum, TipoPaginaCadernoEnum } from '@contratados-rpg/shared/enums';
 import { compararCalendarioData } from '@contratados-rpg/shared/validators';
 
+import { SessaoService } from '../../../../core/services/sessao.service';
 import { TopbarContextoService } from '../../../../core/services/topbar-contexto.service';
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
@@ -31,6 +34,8 @@ import { GradeCalendario } from '../../../../shared/ui/grade-calendario/grade-ca
 import { MenuAcoes, type MenuAcoesItem } from '../../../../shared/ui/menu-acoes/menu-acoes.component';
 import { Segmentado } from '../../../../shared/ui/segmentado/segmentado.component';
 import { SegmentadoItem } from '../../../../shared/ui/segmentado/segmentado-item.component';
+import { BibliotecaFlutuante } from '../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component';
+import { CadernoFlutuante } from '../../../pagina-caderno/caderno-flutuante.component';
 import { CampanhaService } from '../../../campanha/campanha.service';
 import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { CalendarioAgenda } from '../../componentes/calendario-agenda/calendario-agenda.component';
@@ -38,6 +43,10 @@ import {
   CalendarioDia,
   type CalendarioDiaMenuEvento,
 } from '../../componentes/calendario-dia/calendario-dia.component';
+import {
+  CalendarioAtrelarDialog,
+  type CalendarioAtrelarAlvo,
+} from '../../componentes/calendario-atrelar-dialog/calendario-atrelar-dialog.component';
 import { CalendarioEventoForm } from '../../componentes/calendario-evento-form/calendario-evento-form.component';
 import { CalendarioFaixaHoje } from '../../componentes/calendario-faixa-hoje/calendario-faixa-hoje.component';
 import { CalendarioHojeDialog } from '../../componentes/calendario-hoje-dialog/calendario-hoje-dialog.component';
@@ -76,6 +85,9 @@ type AlvoMenu = { tipo: 'DIA'; data: string } | { tipo: 'EVENTO'; evento: Calend
     SegmentadoItem,
     CampanhaIrPara,
     CalendarioAgenda,
+    CalendarioAtrelarDialog,
+    BibliotecaFlutuante,
+    CadernoFlutuante,
     CalendarioDia,
     CalendarioEventoForm,
     CalendarioFaixaHoje,
@@ -93,6 +105,7 @@ export class CalendarioPage {
   private readonly confirmacaoService = inject(ConfirmacaoService);
   private readonly topbarContexto = inject(TopbarContextoService);
   private readonly injector = inject(Injector);
+  private readonly sessaoService = inject(SessaoService);
 
   private readonly painelEspectador = this.rotaAtiva.snapshot.data?.['painelEspectador'] as
     | CampanhaPainelEspectadorDto
@@ -138,6 +151,18 @@ export class CalendarioPage {
   protected readonly eventoEmEdicao = signal<CalendarioEventoDto | null>(null);
   protected readonly dataDoFormulario = signal<string | null>(null);
   protected readonly hojeDialogAberto = signal(false);
+  protected readonly atrelar = signal<{
+    alvo: CalendarioAtrelarAlvo;
+    aba: 'DOCUMENTO' | 'PAGINA';
+    documentos: readonly number[];
+    paginas: readonly number[];
+  } | null>(null);
+
+  /** Quem olha: o Caderno precisa do id para as páginas privadas. */
+  protected readonly usuarioId = computed(() => this.sessaoService.usuario()?.id ?? null);
+  protected readonly membros = signal<readonly CampanhaMembroResumoDto[]>([]);
+  private readonly caderno = viewChild<CadernoFlutuante>('caderno');
+  private readonly biblioteca = viewChild<BibliotecaFlutuante>('biblioteca');
 
   protected readonly itensMenu = signal<readonly MenuAcoesItem[]>([]);
   private alvoMenu: AlvoMenu | null = null;
@@ -154,6 +179,10 @@ export class CalendarioPage {
       }
     });
     if (!this.ehEspectadorDaRota) {
+      this.campanhaService
+        .listarMembros(this.campanhaId)
+        .pipe(catchError(() => of([])))
+        .subscribe((membros) => this.membros.set(membros));
       // O espectador não pode chamar `recuperarCampanha` (403): o nome dele vem do resolver.
       this.campanhaService
         .recuperarCampanha(this.campanhaId)
@@ -265,6 +294,12 @@ export class CalendarioPage {
     if (this.podeCriar()) {
       itens.push({ id: 'novo', rotulo: 'Novo acontecimento' });
     }
+    if (this.podeCriar()) {
+      itens.push(
+        { id: 'atrelar-documento', rotulo: 'Atrelar documento…' },
+        { id: 'atrelar-pagina', rotulo: 'Atrelar página do caderno…' },
+      );
+    }
     if (this.ehMestre()) {
       itens.push({ id: 'tornar-hoje', rotulo: 'Tornar hoje' });
     }
@@ -277,6 +312,12 @@ export class CalendarioPage {
       return;
     }
     const itens: MenuAcoesItem[] = [];
+    if (this.podeCriar()) {
+      itens.push(
+        { id: 'atrelar-documento', rotulo: 'Atrelar documento…' },
+        { id: 'atrelar-pagina', rotulo: 'Atrelar página do caderno…' },
+      );
+    }
     if (evento.editavel) {
       itens.push({ id: 'editar', rotulo: 'Editar' });
     }
@@ -318,6 +359,12 @@ export class CalendarioPage {
     if (alvo.tipo === 'DIA') {
       if (acao === 'novo') {
         this.novoEvento(alvo.data);
+      } else if (acao === 'atrelar-documento' || acao === 'atrelar-pagina') {
+        this.abrirAtrelar(
+          { tipo: 'DIA', data: alvo.data, rotulo: rotuloData(alvo.data) },
+          acao === 'atrelar-documento' ? 'DOCUMENTO' : 'PAGINA',
+          this.store.anexosDeDia(alvo.data),
+        );
       } else if (acao === 'tornar-hoje') {
         this.calendarioService
           .alterarHoje(this.campanhaId, alvo.data)
@@ -326,7 +373,13 @@ export class CalendarioPage {
       return;
     }
     const { evento } = alvo;
-    if (acao === 'editar') {
+    if (acao === 'atrelar-documento' || acao === 'atrelar-pagina') {
+      this.abrirAtrelar(
+        { tipo: 'EVENTO', eventoId: evento.id, rotulo: evento.titulo },
+        acao === 'atrelar-documento' ? 'DOCUMENTO' : 'PAGINA',
+        evento.anexos,
+      );
+    } else if (acao === 'editar') {
       this.editarEvento(evento);
     } else if (acao === 'ocultar') {
       this.calendarioService
@@ -350,6 +403,59 @@ export class CalendarioPage {
     });
     if (confirmou) {
       this.calendarioService.excluirEvento(evento.id).subscribe(() => this.store.recarregar());
+    }
+  }
+
+  // ── Anexos ─────────────────────────────────────────────────────────────────
+
+  private abrirAtrelar(
+    alvo: CalendarioAtrelarAlvo,
+    aba: 'DOCUMENTO' | 'PAGINA',
+    anexos: readonly CalendarioAnexoDto[],
+  ): void {
+    const ids = (tipo: TipoCalendarioAnexoEnum): number[] =>
+      anexos
+        .filter((anexo) => anexo.tipo === tipo && !anexo.bloqueado)
+        .map((anexo) => (tipo === TipoCalendarioAnexoEnum.DOCUMENTO ? anexo.documentoId : anexo.paginaCadernoId))
+        .filter((id): id is number => id !== null);
+    this.atrelar.set({
+      alvo,
+      aba,
+      documentos: ids(TipoCalendarioAnexoEnum.DOCUMENTO),
+      paginas: ids(TipoCalendarioAnexoEnum.PAGINA_CADERNO),
+    });
+  }
+
+  protected aoAtrelar(): void {
+    this.atrelar.set(null);
+    this.store.recarregar();
+  }
+
+  /** O clique no anexo abre o alvo na janela da Biblioteca ou do Caderno. */
+  protected abrirAnexo(anexo: CalendarioAnexoDto): void {
+    if (anexo.bloqueado) {
+      return;
+    }
+    if (anexo.tipo === TipoCalendarioAnexoEnum.DOCUMENTO && anexo.documentoId !== null) {
+      this.biblioteca()?.abrirDocumentoPorId(anexo.documentoId);
+    } else if (anexo.paginaCadernoId !== null) {
+      if (anexo.paginaTipo === TipoPaginaCadernoEnum.ESQUADRAO) {
+        this.caderno()?.abrirPaginaDoEsquadrao(anexo.paginaCadernoId);
+      } else {
+        this.caderno()?.abrirPagina(anexo.paginaCadernoId);
+      }
+    }
+  }
+
+  protected async removerAnexo(anexo: CalendarioAnexoDto): Promise<void> {
+    const confirmou = await this.confirmacaoService.confirmar({
+      titulo: 'Remover anexo',
+      mensagem: 'O anexo sai do calendário; o documento ou a página não são apagados.',
+      entidade: anexo.bloqueado ? 'Anexo bloqueado' : (anexo.titulo ?? 'Anexo'),
+      rotuloConfirmar: 'Remover',
+    });
+    if (confirmou) {
+      this.calendarioService.excluirAnexo(anexo.id).subscribe(() => this.store.recarregar());
     }
   }
 }

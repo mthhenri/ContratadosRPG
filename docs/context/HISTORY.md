@@ -1,5 +1,31 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-01 — calendario-campanha-mundo: calendário do mundo do jogo
+
+Calendário da campanha, com datas puras do mundo do jogo (`AAAA-MM-DD`, aritmética inteira, nunca `Date`), visões
+Mês e Agenda, "Hoje no jogo" (o mestre muda), acontecimentos de cor livre com texto de contraste garantido (4,5:1),
+dia aberto (painel no desktop, gaveta no celular), menu no botão direito/toque longo/⋯, e anexos de documentos da
+Biblioteca e páginas do Caderno ("Atrelar"). Três fatias, cada uma um commit verificável:
+
+1. **Contrato e backend:** funções puras em `shared/validators/calendario.*`, DTOs, migration `0047`, repositórios,
+   service com permissão por papel, controller fino e `calendario:alterado` (invalidador sem dados; oculto só na
+   sala do mestre). Decisão central: **o alvo de um anexo nunca vaza** — sem permissão de abrir, vem `bloqueado`,
+   sem título nem id; o espectador não abre nem página do esquadrão.
+2. **Página:** primitivos novos `app-seletor-cor` e `app-grade-calendario` (decididos pelo autor), 3 glifos novos,
+   item "Calendário" em "Ir para" (7 specs de página atualizados), `proxy.conf.json` com `/calendario`.
+3. **Anexos:** modal Atrelar, anexos no dia e no acontecimento, anexo bloqueado, clique que abre o alvo.
+   **Decisão do autor:** hospedar as janelas flutuantes da Biblioteca e do Caderno na página (em vez de leitor no
+   modal ou link direto); por isso `BibliotecaFlutuante` e `CadernoFlutuante` ganharam métodos públicos de abertura
+   por id. O calendário escuta `documento:alterado` e a exclusão de página do esquadrão (sem evento novo).
+   A verificação achou uma corrida preexistente no store do Caderno (lista tardia sobrescrevia a do esquadrão),
+   corrigida com teste.
+
+- **Defeitos achados na verificação ao vivo** (todos corrigidos): proxy do dev não encaminhava `/calendario`,
+  gaveta do celular, título do mês "De", cor perdida nos planejados, dica do campo "Fim", topo do celular, tablet.
+- **Limites:** suíte completa do frontend instável por memória neste ambiente (falhas alheias, verdes isoladas);
+  só Chromium; toque longo simulado; mudar a privacidade de uma página do Caderno não tem invalidador no servidor.
+- Evidências: [verificacao.md](../specs/done/calendario-campanha-mundo/verificacao.md).
+
 ## 2026-12-01 — P-147: `MilkdownError` ao fechar página do esquadrão
 
 - **Causa confirmada** (a hipótese registrada estava quase certa): o destroy do `Y.Doc` muda a presença, o

@@ -162,6 +162,12 @@ export class CadernoFlutuante implements OnDestroy {
     this.conteudoRef()?.abrirPaginaDoMeuCaderno(id);
   }
 
+  /** Abre (ou restaura) a janela numa página do Caderno do esquadrão (anexo do calendário). */
+  abrirPaginaDoEsquadrao(id: number): void {
+    if (!this.mostrarJanelaPronta()) return;
+    this.conteudoRef()?.abrirPaginaDoEsquadrao(id);
+  }
+
   /** Abre (ou restaura) a janela numa página nova do próprio caderno (ui-45). */
   abrirNovaPagina(): void {
     if (!this.mostrarJanelaPronta()) return;

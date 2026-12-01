@@ -165,6 +165,7 @@
                                 [data]="dia"
                                 [hoje]="store.hoje()"
                                 [eventos]="store.eventosDoDiaAberto()"
+                                [anexosDoDia]="store.anexosDoDiaAberto()"
                                 [podeCriar]="podeCriar()"
                                 [ehMestre]="ehMestre()"
                                 (navegou)="store.navegarDia($event)"
@@ -172,6 +173,8 @@
                                 (novoEvento)="novoEvento(dia)"
                                 (menuEvento)="aoMenuDoEventoAberto($event)"
                                 (menuDia)="aoMenuDoDiaAberto($event)"
+                                (abriuAnexo)="abrirAnexo($event)"
+                                (removeuAnexo)="removerAnexo($event)"
                             />
                         </aside>
                     }
@@ -195,6 +198,7 @@
                         [data]="dia"
                         [hoje]="store.hoje()"
                         [eventos]="store.eventosDoDiaAberto()"
+                                [anexosDoDia]="store.anexosDoDiaAberto()"
                         [podeCriar]="podeCriar()"
                         [ehMestre]="ehMestre()"
                         (navegou)="store.navegarDia($event)"
@@ -202,6 +206,8 @@
                         (novoEvento)="novoEvento(dia)"
                         (menuEvento)="aoMenuDoEventoAberto($event)"
                         (menuDia)="aoMenuDoDiaAberto($event)"
+                                (abriuAnexo)="abrirAnexo($event)"
+                                (removeuAnexo)="removerAnexo($event)"
                     />
                 }
             </app-gaveta>
@@ -227,6 +233,43 @@
             (fechou)="formularioAberto.set(false)"
         />
     }
+
+    @if (atrelar(); as pedido) {
+        <app-calendario-atrelar-dialog
+            [campanhaId]="campanhaId"
+            [alvo]="pedido.alvo"
+            [abaInicial]="pedido.aba"
+            [ehMestre]="ehMestre()"
+            [documentosAtrelados]="pedido.documentos"
+            [paginasAtreladas]="pedido.paginas"
+            (salvou)="aoAtrelar()"
+            (fechou)="atrelar.set(null)"
+        />
+    }
+
+    <!-- Janelas da Biblioteca e do Caderno: o clique num anexo abre o alvo nelas, como no hub de
+         cenas. Montadas só para quem pode usá-las; o espectador não abre página do caderno. -->
+    @if (usuarioId(); as usuario) {
+        @if (!ehEspectadorDaRota) {
+            <app-caderno-flutuante
+                #caderno
+                [mostrarGatilho]="false"
+                [campanhaId]="campanhaId"
+                [campanhaNome]="campanhaNome()"
+                [usuarioAtivoId]="usuario"
+                [ehMestre]="ehMestre()"
+                [membros]="membros()"
+                [temInventario]="false"
+            />
+        }
+    }
+    <app-biblioteca-flutuante
+        #biblioteca
+        [campanhaId]="campanhaId"
+        [campanhaNome]="campanhaNome()"
+        [ehMestre]="ehMestre()"
+        [paginaRota]="ehEspectadorDaRota ? ['/campanhas', campanhaId, 'espectador', 'documentos'] : null"
+    />
 
     @if (hojeDialogAberto()) {
         <app-calendario-hoje-dialog

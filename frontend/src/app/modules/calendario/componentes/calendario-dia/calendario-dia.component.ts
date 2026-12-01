@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import type { CalendarioEventoDto } from '@contratados-rpg/shared/dtos/calendario';
+import type { CalendarioAnexoDto, CalendarioEventoDto } from '@contratados-rpg/shared/dtos/calendario';
 import { posicaoCalendarioDia } from '@contratados-rpg/shared/validators';
 
 import { Icone } from '../../../../shared/icone/icone.component';
@@ -9,6 +9,7 @@ import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.compon
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { rotuloDataCompleta, rotuloPeriodo } from '../../calendario-rotulos';
+import { CalendarioAnexos } from '../calendario-anexos/calendario-anexos.component';
 
 export interface CalendarioDiaMenuEvento {
   readonly id: number;
@@ -23,7 +24,7 @@ export interface CalendarioDiaMenuEvento {
  */
 @Component({
   selector: 'app-calendario-dia',
-  imports: [Botao, BotaoIcone, Chip, EstadoVazio, Icone],
+  imports: [Botao, BotaoIcone, CalendarioAnexos, Chip, EstadoVazio, Icone],
   templateUrl: './calendario-dia.component.html',
   styleUrl: './calendario-dia.component.scss',
 })
@@ -31,6 +32,8 @@ export class CalendarioDia {
   readonly data = input.required<string>();
   readonly hoje = input<string | null>(null);
   readonly eventos = input<readonly CalendarioEventoDto[]>([]);
+  /** Anexos presos ao próprio dia ("Preso ao dia"). */
+  readonly anexosDoDia = input<readonly CalendarioAnexoDto[]>([]);
   readonly podeCriar = input(false);
   readonly ehMestre = input(false);
   /** Dentro da gaveta do celular: sem cartão próprio e sem o "×" (a gaveta já tem o dela). */
@@ -42,6 +45,8 @@ export class CalendarioDia {
   readonly editou = output<number>();
   readonly menuEvento = output<CalendarioDiaMenuEvento>();
   readonly menuDia = output<{ x: number; y: number }>();
+  readonly abriuAnexo = output<CalendarioAnexoDto>();
+  readonly removeuAnexo = output<CalendarioAnexoDto>();
 
   protected readonly titulo = computed(() => rotuloDataCompleta(this.data()));
   protected readonly situacao = computed(() => {

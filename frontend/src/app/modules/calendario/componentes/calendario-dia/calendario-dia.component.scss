@@ -71,6 +71,7 @@ app-calendario-dia {
         background: var(--surface-2);
         border-left: 4px solid var(--cor-faixa);
         border-radius: var(--radius-control);
+        --anexo-fundo: var(--surface);
 
         &--oculto {
             border-left-style: dashed;
@@ -104,6 +105,32 @@ app-calendario-dia {
         color: var(--text-dim);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+    }
+
+    &__sem-evento {
+        margin: 0 0 var(--space-12);
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__preso {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin-top: var(--space-16);
+        padding-top: var(--space-12);
+        border-top: 1px solid var(--border);
+    }
+
+    &__preso-titulo {
+        display: flex;
+        gap: var(--space-8);
+        align-items: center;
+        margin: 0;
+        font: 600 11px var(--font-mono);
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
     }
 
     &__rodape {

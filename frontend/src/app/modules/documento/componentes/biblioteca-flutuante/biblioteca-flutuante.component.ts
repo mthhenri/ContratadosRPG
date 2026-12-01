@@ -182,6 +182,16 @@ export class BibliotecaFlutuante implements TelaComRascunhoDocumento {
     this.abertoInterno.set(true);
   }
 
+  /** Abre a janela (restaurando-a se minimizada) já num documento — anexo do calendário. */
+  abrirDocumentoPorId(id: number): void {
+    if (this.abertoInterno() && this.painelRef()?.minimizado()) {
+      this.painelRef()?.restaurar();
+    } else if (!this.abertoInterno()) {
+      this.abrir();
+    }
+    this.abrirDocumento(id);
+  }
+
   /**
    * Abre se fechada, fecha se aberta — e, aberta minimizada, restaura em vez de fechar (o mesmo
    * cuidado de `CadernoFlutuante.alternar()`: senão o clique fecharia uma janela escondida).

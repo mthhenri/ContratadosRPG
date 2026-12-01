@@ -32,8 +32,11 @@
 > ([investigacao-mesa-lado-a-lado](../specs/done/investigacao-mesa-lado-a-lado.spec.md)).
 > O espectador tem a mesma Mesa e os mesmos recolhimentos
 > ([investigacao-espectador-como-mestre](../specs/done/investigacao-espectador-como-mestre.spec.md)).
-> **Próximo (ordem do autor):** o calendário do mundo
-> e então os mockups das [outras telas de cena](../specs/backlog/cenas-redesign-outras-telas.spec.md). O quadro
+> **Calendário do mundo pronto** ([spec](../specs/done/calendario-campanha-mundo.spec.md), 2026-12-01):
+> `/campanhas/:id/calendario` para mestre, jogador e espectador; anexos de documento e página do Caderno; o
+> Quadro entra depois como terceiro tipo de anexo.
+> **Próximo (ordem do autor):** os mockups das
+> [outras telas de cena](../specs/backlog/cenas-redesign-outras-telas.spec.md). O quadro
 > segue editável em cena encerrada (é da campanha). O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
 > quadros por campanha ([guarda-chuva](../specs/done/quadro-investigacao-campanha.spec.md)). A
