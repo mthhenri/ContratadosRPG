@@ -29,6 +29,11 @@
 
 ## Ativos
 
+### P-150 — Título da cena cortado no celular do espectador · `ABERTO` · cena/UI
+- **Sintoma:** em 360px o cabeçalho da cena mostra só "I…" no lugar do nome. **Causa:** a régua e o selo de
+  status disputam a linha; a tela do mestre esconde a régua no celular, a do espectador não. **Contorno:** o
+  nome aparece no Painel do espectador. **Correção:** igualar o cabeçalho ao do mestre. **Desde:** visto em 2026-12-01.
+
 ### P-147 — Fechar uma página do esquadrão solta `MilkdownError` no console · `ABERTO` · caderno/editor
 
 - **Sintoma:** com outra pessoa na campanha (na mesma página ou só no quadro), fechar a página

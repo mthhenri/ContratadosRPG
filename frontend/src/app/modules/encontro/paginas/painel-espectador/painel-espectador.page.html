@@ -92,18 +92,12 @@
             [cenaId]="cenaAtual.id"
             [membros]="painel()?.membros ?? []"
         >
-            <div cenaDireita class="iniciativa-espectador__mesa">
-                <div class="iniciativa-espectador__agentes-mesa">
-                    @for (agente of agentes(); track agente.id) {
-                    <app-espectador-ficha-card
-                        [ficha]="agente"
-                        [compacto]="true"
-                        [mostrarUltimaRolagem]="false"
-                    />
-                    } @empty {
-                    <app-estado-vazio tamanho="compacto" titulo="Nenhum agente disponível." />
-                    }
-                </div>
+            <app-cena-mesa
+                cenaDireita
+                class="iniciativa-espectador__mesa"
+                [agentes]="agentes()"
+                textoSemAgentes="Nenhum agente disponível."
+            >
                 @if (!janelaHistorico.estaAbertaCampanha(campanhaId)) {
                 <div class="iniciativa-espectador__historico-mesa">
                     <app-historico-rolagens-sidebar
@@ -116,7 +110,7 @@
                     />
                 </div>
                 }
-            </div>
+            </app-cena-mesa>
         </app-cena-investigacao-leitura>
         } @else if (!temIniciativa() && cena(); as cenaAtual) {
         <div class="iniciativa-espectador__linha iniciativa-espectador__linha--sem-iniciativa">

@@ -32,7 +32,7 @@ export class CenaPalco {
   readonly podeTirar = input(false);
   /** Cena encerrada: o mestre só lê. */
   readonly somenteLeitura = input(false);
-  /** Mostra o botão de minimizar o cartão (tela do mestre). */
+  /** Mostra o botão de minimizar o cartão. */
   readonly minimizavel = input(false);
 
   readonly tirar = output<void>();

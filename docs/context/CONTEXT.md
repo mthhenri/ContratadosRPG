@@ -30,6 +30,8 @@
 > ([investigacao-mestre-menos-poluida](../specs/done/investigacao-mestre-menos-poluida.spec.md), 2026-12-01).
 > Com a Biblioteca fechada, agentes e rolagens ficam lado a lado e fecham cada um
 > ([investigacao-mesa-lado-a-lado](../specs/done/investigacao-mesa-lado-a-lado.spec.md)).
+> O espectador tem a mesma Mesa e os mesmos recolhimentos
+> ([investigacao-espectador-como-mestre](../specs/done/investigacao-espectador-como-mestre.spec.md)).
 > **Próximo (ordem do autor):** o calendário do mundo
 > e então os mockups das [outras telas de cena](../specs/backlog/cenas-redesign-outras-telas.spec.md). O quadro
 > segue editável em cena encerrada (é da campanha). O **quadro de investigação** foi

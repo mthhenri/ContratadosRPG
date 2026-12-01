@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 
+import { CenaInvestigacaoLayout } from './cena-investigacao-layout.service';
 import { CenaInvestigacao } from './cena-investigacao.component';
 
 @Component({
@@ -11,7 +11,6 @@ import { CenaInvestigacao } from './cena-investigacao.component';
       rotuloEsquerda="Biblioteca da cena"
       rotuloDireita="Agentes e rolagens"
       [palcoDocumentoId]="palco()"
-      [recolhivel]="recolhivel()"
     >
       <p cenaEsquerda id="esquerda">documentos</p>
       <p cenaCentro id="centro">quadro</p>
@@ -22,7 +21,27 @@ import { CenaInvestigacao } from './cena-investigacao.component';
 })
 class Hospedeiro {
   readonly palco = signal<number | null>(null);
-  readonly recolhivel = signal(false);
+}
+
+/** A tela que provê o estado de recolher (mestre e espectador). */
+@Component({
+  imports: [CenaInvestigacao],
+  providers: [CenaInvestigacaoLayout],
+  template: `
+    <app-cena-investigacao
+      rotuloEsquerda="Biblioteca da cena"
+      rotuloDireita="Agentes e rolagens"
+      [palcoDocumentoId]="palco()"
+    >
+      <p cenaEsquerda id="esquerda">documentos</p>
+      <p cenaCentro id="centro">quadro</p>
+      <p cenaPalco id="palco">palco</p>
+      <p cenaDireita id="direita">mesa</p>
+    </app-cena-investigacao>
+  `,
+})
+class HospedeiroRecolhivel {
+  readonly palco = signal<number | null>(null);
 }
 
 const texto = (elemento: Element | null | undefined): string =>
@@ -53,9 +72,9 @@ describe('CenaInvestigacao', () => {
     for (const consulta of Object.values(consultas)) consulta.ouvintes.forEach((ouvinte) => ouvinte());
   };
 
-  const montar = (largura: number) => {
+  const montar = (largura: number, hospedeiro: typeof Hospedeiro = Hospedeiro) => {
     definirLargura(largura);
-    const fixture = TestBed.createComponent(Hospedeiro);
+    const fixture = TestBed.createComponent(hospedeiro);
     fixture.detectChanges();
     const elemento = fixture.nativeElement as HTMLElement;
     const casca = () => elemento.querySelector<HTMLElement>('.cena-investigacao')!;
@@ -73,11 +92,8 @@ describe('CenaInvestigacao', () => {
 
   describe('recolher (tela do mestre)', () => {
     const montarRecolhivel = (largura = 1920) => {
-      const montado = montar(largura);
-      montado.fixture.componentInstance.recolhivel.set(true);
-      montado.fixture.detectChanges();
-      const casca = montado.fixture.debugElement.query(By.directive(CenaInvestigacao))
-        .componentInstance as CenaInvestigacao;
+      const montado = montar(largura, HospedeiroRecolhivel);
+      const casca = montado.fixture.debugElement.injector.get(CenaInvestigacaoLayout);
       const agir = (acao: () => void) => {
         acao();
         montado.fixture.detectChanges();
@@ -144,7 +160,7 @@ describe('CenaInvestigacao', () => {
       expect(escondido(elemento, 'direita')).toBe(false);
     });
 
-    it('quem não é recolhível ignora a preferência salva', () => {
+    it('sem o estado provido, a preferência salva é ignorada', () => {
       localStorage.setItem(
         'contratados-rpg:investigacao-mestre',
         JSON.stringify({ esquerda: true, agentes: true, rolagens: true, palco: true }),

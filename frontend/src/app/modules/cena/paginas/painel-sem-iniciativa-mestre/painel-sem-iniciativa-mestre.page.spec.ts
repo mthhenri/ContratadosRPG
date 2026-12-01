@@ -130,7 +130,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
     localStorage.clear();
     const { fixture } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
     const elemento = fixture.nativeElement as HTMLElement;
-    const aoLado = () => elemento.querySelector('.cena-mestre__mesa--ao-lado');
+    const aoLado = () => elemento.querySelector('.cena-mesa--ao-lado');
 
     expect(aoLado()).toBeNull();
     elemento.querySelector<HTMLButtonElement>('[aria-label="Recolher Biblioteca da cena"]')!.click();
@@ -150,15 +150,15 @@ describe('PainelCenaSemIniciativaMestre', () => {
     const tem = (classe: string) => elemento.querySelector('.' + classe) !== null;
 
     clicar('Recolher rolagens');
-    expect(tem('cena-mestre__rolagens--recolhidas')).toBe(true);
-    expect(tem('cena-mestre__todos--recolhida')).toBe(false);
+    expect(tem('cena-mesa__rolagens--recolhidas')).toBe(true);
+    expect(tem('cena-mesa__agentes--recolhidos')).toBe(false);
     expect(elemento.querySelector('app-rolagem-mestre')).not.toBeNull();
     clicar('Abrir rolagens');
     clicar('Recolher agentes');
-    expect(tem('cena-mestre__todos--recolhida')).toBe(true);
-    expect(tem('cena-mestre__rolagens--recolhidas')).toBe(false);
+    expect(tem('cena-mesa__agentes--recolhidos')).toBe(true);
+    expect(tem('cena-mesa__rolagens--recolhidas')).toBe(false);
     clicar('Abrir agentes');
-    expect(tem('cena-mestre__todos--recolhida')).toBe(false);
+    expect(tem('cena-mesa__agentes--recolhidos')).toBe(false);
     localStorage.clear();
   });
 
@@ -327,7 +327,7 @@ describe('PainelCenaSemIniciativaMestre', () => {
       fixture.detectChanges();
       const elemento = fixture.nativeElement as HTMLElement;
       expect(elemento.querySelector("app-historico-rolagens-sidebar")).toBeNull();
-      expect(elemento.querySelector(".cena-mestre__rolagens app-rolagem-mestre"))
+      expect(elemento.querySelector(".cena-mesa__rolagens app-rolagem-mestre"))
         .not.toBeNull();
     });
 

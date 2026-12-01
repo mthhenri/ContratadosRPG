@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-01 — investigacao-espectador-como-mestre: o espectador ganha a visão do mestre
+
+Na Investigação, o espectador passa a ter retratos, colunas e partes da Mesa recolhíveis, lado a lado e palco
+minimizável. A Mesa virou `app-cena-mesa`, usada pelos dois, e o recolhimento um serviço que a tela provê
+(jogador e prévia não proveem). Gates, impacto e limites em
+[verificacao.md](../specs/done/investigacao-espectador-como-mestre/verificacao.md).
+
+A base local foi resetada e semeada antes, a pedido (livros reimportados com `regras:importar`).
+
 ## 2026-12-01 — investigacao-mesa-lado-a-lado: rolagens ganham coluna própria
 
 O autor não conseguia ler as rolagens (cerca de 160px). Com a Biblioteca fechada, agentes e rolagens passam a

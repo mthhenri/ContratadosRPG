@@ -59,7 +59,7 @@
                         type="button"
                         [attr.aria-label]="'Abrir ' + rotuloEsquerda()"
                         [appTooltip]="'Abrir ' + rotuloEsquerda()"
-                        (click)="alterarPreferencias({ esquerda: false })"
+                        (click)="layout?.abrirEsquerda()"
                     >
                         <app-icone nome="barra-lateral-expandir" />
                     </button>
@@ -124,7 +124,7 @@
                             tamanho="pequeno"
                             class="cena-investigacao__selo-botao"
                             [class.cena-investigacao__selo-botao--ocupado]="palcoDocumentoId() !== null"
-                            (click)="alterarPreferencias({ palco: false })"
+                            (click)="layout?.abrirPalco()"
                         >
                             {{ palcoDocumentoId() === null ? '○ Palco' : '● No palco' }}
                         </button>
@@ -149,7 +149,7 @@
                         class="cena-investigacao__espelhado"
                         [attr.aria-label]="'Abrir ' + rotuloDireita()"
                         [appTooltip]="'Abrir ' + rotuloDireita()"
-                        (click)="alterarPreferencias({ agentes: false, rolagens: false })"
+                        (click)="layout?.abrirDireita()"
                     >
                         <app-icone nome="barra-lateral-expandir" />
                     </button>

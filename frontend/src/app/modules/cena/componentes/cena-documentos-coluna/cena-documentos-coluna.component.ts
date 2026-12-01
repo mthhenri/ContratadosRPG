@@ -35,7 +35,7 @@ export class CenaDocumentosColuna {
   readonly ocupado = input(false);
   /** O jogador e o mestre prendem no quadro; a prévia e o espectador não. */
   readonly podePrender = input(true);
-  /** Mostra o botão de recolher a coluna (tela do mestre, modo largo). */
+  /** Mostra o botão de recolher a coluna (modo largo, onde a tela permite). */
   readonly recolhivel = input(false);
   readonly recolher = output<void>();
 

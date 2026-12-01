@@ -1,0 +1,124 @@
+<section
+    class="cena-mesa__agentes"
+    [class.cena-mesa__agentes--recolhidos]="layout.agentesRecolhidos()"
+    aria-label="Agentes"
+    appOverflowFade
+>
+    <header class="cena-mesa__secao">
+        <h2 class="cena-mesa__titulo">Agentes</h2>
+        <span class="cena-mesa__regua"></span>
+        @if (!carregando()) {
+            <span class="cena-mesa__meta">
+                {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes' }}
+            </span>
+        }
+        @if (layout.agentesRecolhidos()) {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                class="cena-mesa__espelhado"
+                aria-label="Abrir agentes"
+                appTooltip="Abrir agentes"
+                (click)="layout.abrirAgentes()"
+            >
+                <app-icone nome="barra-lateral-expandir" />
+            </button>
+        } @else {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                aria-label="Mostrar defesas"
+                [appTooltip]="mostrarDefesas() ? 'Ocultar defesas' : 'Mostrar defesas'"
+                [ativo]="mostrarDefesas()"
+                [attr.aria-pressed]="mostrarDefesas()"
+                (click)="alternarDefesas()"
+            >
+                <app-icone nome="defesa" />
+            </button>
+            @if (layout.modo() === 'largo') {
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    type="button"
+                    class="cena-mesa__espelhado"
+                    aria-label="Recolher agentes"
+                    appTooltip="Recolher agentes"
+                    (click)="layout.recolherAgentes()"
+                >
+                    <app-icone nome="barra-lateral-recolher" />
+                </button>
+            }
+        }
+    </header>
+
+    <div class="cena-mesa__conteudo-agentes" [hidden]="layout.agentesRecolhidos()">
+        @if (carregando()) {
+            <div class="cena-mesa__grade" role="status" aria-label="Carregando a cena">
+                @for (i of [0, 1, 2, 3]; track i) {
+                    <app-esqueleto class="cena-mesa__esqueleto" />
+                }
+            </div>
+        } @else if (agentes().length) {
+            <ul class="cena-mesa__grade">
+                @for (agente of agentes(); track agente.id) {
+                    <li>
+                        <app-espectador-ficha-card
+                            [ficha]="agente"
+                            [retrato]="true"
+                            [mostrarDefesas]="mostrarDefesas()"
+                            [mostrarAcoes]="podeAbrirFicha()"
+                            [mostrarMenu]="false"
+                            (abrirFicha)="abrirFicha.emit(agente)"
+                        />
+                    </li>
+                }
+            </ul>
+        } @else {
+            <app-estado-vazio tamanho="compacto" [titulo]="textoSemAgentes()" />
+        }
+    </div>
+</section>
+
+<section
+    class="cena-mesa__rolagens"
+    [class.cena-mesa__rolagens--recolhidas]="layout.rolagensRecolhidas()"
+    aria-label="Rolagens"
+>
+    @if (layout.rolagensRecolhidas()) {
+        <header class="cena-mesa__secao">
+            <h2 class="cena-mesa__titulo">Rolagens</h2>
+            <span class="cena-mesa__regua"></span>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                class="cena-mesa__espelhado"
+                aria-label="Abrir rolagens"
+                appTooltip="Abrir rolagens"
+                (click)="layout.abrirRolagens()"
+            >
+                <app-icone nome="barra-lateral-expandir" />
+            </button>
+        </header>
+    } @else if (layout.modo() === 'largo') {
+        <!-- Linha própria; no mestre divide o topo com "Rolagens públicas", que ocupa só a esquerda. -->
+        <button
+            app-botao-icone
+            tamanho="padrao"
+            type="button"
+            class="cena-mesa__espelhado cena-mesa__recolher-rolagens"
+            [class.cena-mesa__recolher-rolagens--sobreposto]="linhaLivreNasRolagens()"
+            aria-label="Recolher rolagens"
+            appTooltip="Recolher rolagens"
+            (click)="layout.recolherRolagens()"
+        >
+            <app-icone nome="barra-lateral-recolher" />
+        </button>
+    }
+    <!-- Escondido, não desmontado: o que foi digitado no rolador fica. -->
+    <div class="cena-mesa__conteudo-rolagens" [hidden]="layout.rolagensRecolhidas()">
+        <ng-content />
+    </div>
+</section>

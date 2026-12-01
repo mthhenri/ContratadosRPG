@@ -35,6 +35,8 @@ import { CenaTipoEnum } from "@contratados-rpg/shared/enums";
 import { cenaTemIniciativa } from "@contratados-rpg/shared/regras/cena";
 import { rotuloStatusCena, rotuloTipoCena } from "../../../cena/rotulos-cena";
 import { CenaInvestigacaoLeitura } from "../../../cena/componentes/cena-investigacao-leitura/cena-investigacao-leitura.component";
+import { CenaInvestigacaoLayout } from "../../../cena/componentes/cena-investigacao/cena-investigacao-layout.service";
+import { CenaMesa } from "../../../cena/componentes/cena-mesa/cena-mesa.component";
 import { EspectadorFichaCard } from "../../../campanha/componentes/espectador-ficha-card/espectador-ficha-card.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { agruparFichasPorMembro, ordenarMembros } from "../../../campanha/campanha-equipe.util";
@@ -59,11 +61,13 @@ import { agruparFichasPorMembro, ordenarMembros } from "../../../campanha/campan
     CartaoCombatente,
     HistoricoRolagensSidebar,
     CenaInvestigacaoLeitura,
+    CenaMesa,
     EspectadorFichaCard,
     Botao,
   ],
   templateUrl: './painel-espectador.page.html',
   styleUrl: './painel-espectador.page.scss',
+  providers: [CenaInvestigacaoLayout],
 })
 export class PainelEncontroEspectador {
   protected readonly iconeTipoCena = iconeTipoCena;

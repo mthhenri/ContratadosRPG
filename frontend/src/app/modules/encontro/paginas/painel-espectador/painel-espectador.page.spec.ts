@@ -208,6 +208,35 @@ describe('PainelEncontroEspectador', () => {
     };
   }
 
+  it("na Investigação o espectador tem a Mesa em retratos e recolhe colunas e partes", () => {
+    localStorage.clear();
+    const investigacao = {
+      ...painel(null),
+      membros: [{ usuarioId: 1, nome: "Bia", papel: "JOGADOR" }],
+      fichas: [{ id: 100, usuarioId: 1, nome: "Kane", vidaAtual: 8, vidaMaxima: 20 }],
+      cenaAtiva: {
+      id: 901, campanhaId: CAMPANHA_ID, nome: "Arquivo selado",
+      tipo: CenaTipoEnum.INVESTIGACAO, status: CenaStatusEnum.ATIVA, encontro: null,
+      },
+    } as unknown as CampanhaPainelEspectadorDto;
+    const { fixture, raiz } = montar({ painelRetorno: investigacao });
+    const clicar = (rotulo: string) => {
+      raiz.querySelector<HTMLButtonElement>('[aria-label="' + rotulo + '"]')!.click();
+      fixture.detectChanges();
+    };
+
+    expect(raiz.querySelector("app-cena-mesa .espectador-ficha--retrato")).not.toBeNull();
+    expect(raiz.querySelector(".espectador-ficha__abrir-ficha")).toBeNull();
+    clicar("Recolher Revelado pelo mestre");
+    expect(raiz.querySelector(".cena-mesa--ao-lado")).not.toBeNull();
+    clicar("Recolher rolagens");
+    expect(raiz.querySelector(".cena-mesa__rolagens--recolhidas")).not.toBeNull();
+    clicar("Recolher agentes");
+    clicar("Abrir Agentes e rolagens");
+    expect(raiz.querySelector(".cena-mesa--ao-lado")).not.toBeNull();
+    localStorage.clear();
+  });
+
   it("abre Investigação sem encontro, sem trilha de turnos", () => {
     const investigacao = { ...painel(null), cenaAtiva: {
       id: 901, campanhaId: CAMPANHA_ID, nome: "Arquivo selado",

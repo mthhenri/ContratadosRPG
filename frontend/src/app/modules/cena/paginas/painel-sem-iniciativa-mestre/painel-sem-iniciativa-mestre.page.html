@@ -103,13 +103,12 @@
             class="cena-mestre__investigacao"
             rotuloEsquerda="Biblioteca da cena"
             rotuloDireita="Agentes e rolagens"
-            [recolhivel]="true"
             [palcoDocumentoId]="dados.documentoNoPalco()?.documentoId ?? null"
         >
             <app-cena-documentos-coluna
                 cenaEsquerda
-                [recolhivel]="investigacao.modo() === 'largo'"
-                (recolher)="investigacao.recolherEsquerda()"
+                [recolhivel]="layout.modo() === 'largo'"
+                (recolher)="layout.recolherEsquerda()"
                 [documentos]="dados.documentosCena()"
                 [carregando]="dados.carregandoDocumentos()"
                 [ehMestre]="true"
@@ -141,19 +140,37 @@
                 [carregando]="carregandoDocumentoPalco()"
                 [erro]="leitura.erro()"
                 [podeTirar]="true"
-                [minimizavel]="investigacao.modo() !== 'celular'"
-                (minimizar)="investigacao.minimizarPalco()"
+                [minimizavel]="layout.modo() !== 'celular'"
+                (minimizar)="layout.minimizarPalco()"
                 [somenteLeitura]="dados.cena()?.status === CenaStatusEnum.ENCERRADA"
                 (tirar)="tirarDoPalco()"
                 (tentarNovamente)="leitura.tentarNovamente()"
             />
-            <div
+            <app-cena-mesa
                 cenaDireita
                 class="cena-mestre__mesa"
-                [class.cena-mestre__mesa--ao-lado]="investigacao.mesaAoLado()"
+                [agentes]="agentes()"
+                [carregando]="dados.carregando()"
+                [podeAbrirFicha]="true"
+                [linhaLivreNasRolagens]="true"
+                (abrirFicha)="abrirFichaFlutuante($event)"
             >
-                <ng-container *ngTemplateOutlet="mesaMestre; context: { casca: investigacao }" />
-            </div>
+                <app-rolagem-mestre
+                    [campanhaId]="dados.campanhaId"
+                    (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"
+                />
+                @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
+                <div class="cena-mestre__historico">
+                    <app-historico-rolagens-sidebar
+                        [fixo]="true"
+                        titulo="Rolagens"
+                        [itens]="dados.rolagensFeed()"
+                        [carregando]="dados.carregandoRolagens()"
+                        [campanhaIdJanela]="dados.campanhaId"
+                    />
+                </div>
+                }
+            </app-cena-mesa>
         </app-cena-investigacao>
         } @else {
         <app-rolagem-mestre
@@ -183,15 +200,9 @@
     </div>
 </div>
 
-<!-- Agentes da campanha (os cartões do Esquadrão) — a grade do palco nas cenas comuns e a coluna
-     "Mesa" da Investigação. -->
-<ng-template #agentesMestre let-compacto="compacto" let-casca="casca">
-    <section
-        class="cena-mestre__todos"
-        [class.cena-mestre__todos--recolhida]="casca?.agentesRecolhidos()"
-        aria-label="Agentes"
-        appOverflowFade
-    >
+<!-- Agentes da campanha (os cartões do Esquadrão): a grade do palco nas cenas comuns. -->
+<ng-template #agentesMestre>
+    <section class="cena-mestre__todos" aria-label="Agentes">
         <header class="cena-mestre__secao">
             <h2 class="cena-mestre__secao-titulo">Agentes</h2>
             <span class="cena-mestre__secao-regua"></span>
@@ -199,44 +210,7 @@
             <span class="cena-mestre__secao-meta">
                 {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes' }}
             </span>
-            } @if (casca?.agentesRecolhidos()) {
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                class="cena-mestre__recolher-mesa"
-                aria-label="Abrir agentes"
-                appTooltip="Abrir agentes"
-                (click)="casca.abrirAgentes()"
-            >
-                <app-icone nome="barra-lateral-expandir" />
-            </button>
-            } @else if (compacto === true) {
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                aria-label="Mostrar defesas"
-                [appTooltip]="mostrarDefesas() ? 'Ocultar defesas' : 'Mostrar defesas'"
-                [ativo]="mostrarDefesas()"
-                [attr.aria-pressed]="mostrarDefesas()"
-                (click)="alternarDefesas()"
-            >
-                <app-icone nome="defesa" />
-            </button>
-            @if (casca?.modo() === 'largo') {
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                class="cena-mestre__recolher-mesa"
-                aria-label="Recolher agentes"
-                appTooltip="Recolher agentes"
-                (click)="casca.recolherAgentes()"
-            >
-                <app-icone nome="barra-lateral-recolher" />
-            </button>
-            } }
+            }
         </header>
 
         @if (dados.carregando()) {
@@ -246,15 +220,12 @@
             }
         </div>
         } @else if (agentes().length) {
-        <ul class="cena-mestre__agentes" [class.cena-mestre__agentes--retratos]="compacto === true">
+        <ul class="cena-mestre__agentes">
             @for (agente of agentes(); track agente.id) {
             <li>
                 <app-espectador-ficha-card
-                    [mostrarPreviewAvatar]="dados.cena()?.tipo === CenaTipoEnum.INVESTIGACAO"
+                    [mostrarPreviewAvatar]="false"
                     [ficha]="agente"
-                    [retrato]="compacto === true"
-                    [mostrarDefesas]="mostrarDefesas()"
-                    [mostrarUltimaRolagem]="compacto !== true"
                     [ultimaRolagem]="ultimaRolagemFicha(agente.id)"
                     [mostrarAcoes]="true"
                     [mostrarMenu]="false"
@@ -265,62 +236,6 @@
         </ul>
         } @else {
         <app-estado-vazio tamanho="compacto" titulo="Nenhum agente na campanha ainda." />
-        }
-    </section>
-</ng-template>
-
-<!-- Coluna "Mesa" da Investigação: agentes e, sempre à vista, o rolador e as rolagens. -->
-<ng-template #mesaMestre let-casca="casca">
-    <ng-container *ngTemplateOutlet="agentesMestre; context: { compacto: true, casca: casca }" />
-    <section
-        class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador"
-        [class.cena-mestre__rolagens--recolhidas]="casca?.rolagensRecolhidas()"
-        aria-label="Rolagens"
-    >
-        @if (casca?.rolagensRecolhidas()) {
-        <header class="cena-mestre__secao">
-            <h2 class="cena-mestre__secao-titulo">Rolagens</h2>
-            <span class="cena-mestre__secao-regua"></span>
-            <button
-                app-botao-icone
-                tamanho="padrao"
-                type="button"
-                class="cena-mestre__recolher-mesa"
-                aria-label="Abrir rolagens"
-                appTooltip="Abrir rolagens"
-                (click)="casca.abrirRolagens()"
-            >
-                <app-icone nome="barra-lateral-expandir" />
-            </button>
-        </header>
-        } @else if (casca?.modo() === 'largo') {
-        <!-- Na linha do "Rolagens públicas", que ocupa só a esquerda. -->
-        <button
-            app-botao-icone
-            tamanho="padrao"
-            type="button"
-            class="cena-mestre__recolher-mesa cena-mestre__recolher-rolagens"
-            aria-label="Recolher rolagens"
-            appTooltip="Recolher rolagens"
-            (click)="casca.recolherRolagens()"
-        >
-            <app-icone nome="barra-lateral-recolher" />
-        </button>
-        }
-        <app-rolagem-mestre
-            [campanhaId]="dados.campanhaId"
-            (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"
-        />
-        @if (!janelaHistorico.estaAbertaCampanha(dados.campanhaId)) {
-        <div class="cena-mestre__historico">
-            <app-historico-rolagens-sidebar
-                [fixo]="true"
-                titulo="Rolagens"
-                [itens]="dados.rolagensFeed()"
-                [carregando]="dados.carregandoRolagens()"
-                [campanhaIdJanela]="dados.campanhaId"
-            />
-        </div>
         }
     </section>
 </ng-template>

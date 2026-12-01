@@ -1,0 +1,168 @@
+// A coluna "Mesa" da Investigação: agentes em retratos e as rolagens, empilhados ou lado a lado.
+// Só tokens do tema (proibição #29).
+
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    height: 100%;
+    min-height: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.cena-mesa {
+    // Altura dos próprios retratos (as rolagens ficam com o resto); nunca menos que uma fileira.
+    // Sem barra própria: quando não cabem, a borda cortada esmaece (`appOverflowFade`).
+    &__agentes {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        gap: var(--space-8);
+        min-height: 230px;
+        overflow-y: auto;
+        scrollbar-width: none;
+
+        --fade-topo: 0px;
+        --fade-base: 0px;
+
+        &.overflow-fade--topo {
+            --fade-topo: var(--space-20);
+        }
+
+        &.overflow-fade--base {
+            --fade-base: var(--space-20);
+        }
+
+        &.overflow-fade--topo,
+        &.overflow-fade--base {
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-topo),
+                #000 calc(100% - var(--fade-base)),
+                transparent 100%
+            );
+        }
+
+        &--recolhidos {
+            flex: none;
+            min-height: 0;
+            overflow: visible;
+        }
+    }
+
+    &__secao {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__titulo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text);
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__meta {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-mute);
+    }
+
+    // O ícone de recolher aponta para a esquerda; esta coluna fica à direita.
+    &__espelhado {
+        transform: scaleX(-1);
+    }
+
+    // Dois por linha na coluna, na gaveta e na aba do celular.
+    &__grade {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-items: start;
+        margin: 0;
+        padding: 2px;
+        list-style: none;
+    }
+
+    &__esqueleto {
+        height: 186px;
+    }
+
+    // Nunca menor que o conteúdo (rolador + histórico): senão vaza e a coluna inteira rola.
+    &__rolagens {
+        position: relative; // âncora do botão de recolher
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: min-content;
+
+        &--recolhidas {
+            flex: none;
+            min-height: 0;
+        }
+    }
+
+    &__recolher-rolagens {
+        align-self: flex-end;
+        margin-bottom: var(--space-8);
+
+        &--sobreposto {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 1;
+            margin: 0;
+        }
+    }
+
+    &__conteudo-rolagens {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+}
+
+// Lado a lado: agentes numa coluna, rolagens na outra, os dois na altura toda.
+:host(.cena-mesa--ao-lado) {
+    flex-direction: row;
+
+    .cena-mesa__agentes {
+        flex: 0 0 320px;
+        min-height: 0;
+    }
+
+    .cena-mesa__rolagens {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+}
+
+// Celular: a aba "Mesa" rola inteira (os recortes por altura são do desktop).
+@include bp.mobile {
+    :host {
+        height: auto;
+    }
+
+    .cena-mesa__agentes {
+        flex: none;
+        overflow: visible;
+    }
+}

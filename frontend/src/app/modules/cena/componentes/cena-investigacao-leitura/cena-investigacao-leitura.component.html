@@ -11,6 +11,8 @@
         [falha]="falhaLista()"
         [ehMestre]="false"
         [podePrender]="false"
+        [recolhivel]="layout?.modo() === 'largo'"
+        (recolher)="layout?.recolherEsquerda()"
         (tentarNovamente)="recarregar()"
     />
     <app-quadro-tela cenaCentro class="cena-leitura__quadro" [membros]="membros()" />
@@ -20,6 +22,8 @@
         [documento]="documentoPalco()"
         [carregando]="carregandoPalco()"
         [erro]="erroPalco()"
+        [minimizavel]="!!layout && layout.modo() !== 'celular'"
+        (minimizar)="layout?.minimizarPalco()"
         (tentarNovamente)="tentarPalcoDeNovo()"
     />
     <ng-content select="[cenaDireita]" ngProjectAs="[cenaDireita]" />

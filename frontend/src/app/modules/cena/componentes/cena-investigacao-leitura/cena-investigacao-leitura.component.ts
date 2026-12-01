@@ -13,6 +13,7 @@ import { CampanhaProjecaoService } from '../../../campanha/campanha-projecao.ser
 import { QuadroTela } from '../../../quadro/componentes/quadro-tela/quadro-tela.component';
 import { QuadroStore } from '../../../quadro/quadro.store';
 import { CenaDocumentosColuna } from '../cena-documentos-coluna/cena-documentos-coluna.component';
+import { CenaInvestigacaoLayout } from '../cena-investigacao/cena-investigacao-layout.service';
 import { CenaInvestigacao } from '../cena-investigacao/cena-investigacao.component';
 import { CenaPalco } from '../cena-palco/cena-palco.component';
 
@@ -40,6 +41,8 @@ export class CenaInvestigacaoLeitura {
   readonly usuarioAlvoId = input<number | null>(null);
   readonly rotuloDireita = input('Agentes e rolagens');
 
+  /** Só a tela do espectador provê; na prévia nada recolhe. */
+  protected readonly layout = inject(CenaInvestigacaoLayout, { optional: true });
   private readonly projecao = inject(CampanhaProjecaoService);
   private readonly tempoReal = inject(TempoRealService);
   private readonly sessao = inject(SessaoService);

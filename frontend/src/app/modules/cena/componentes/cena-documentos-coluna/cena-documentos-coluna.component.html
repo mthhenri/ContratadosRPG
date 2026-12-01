@@ -23,8 +23,8 @@
                 app-botao-icone
                 tamanho="compacto"
                 type="button"
-                aria-label="Recolher Biblioteca da cena"
-                appTooltip="Recolher Biblioteca da cena"
+                [attr.aria-label]="'Recolher ' + titulo()"
+                [appTooltip]="'Recolher ' + titulo()"
                 (click)="recolher.emit()"
             >
                 <app-icone nome="barra-lateral-recolher" />
