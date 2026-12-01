@@ -16,6 +16,7 @@ import {
 import { AutoFocus } from '../../../../shared/auto-focus/auto-focus.directive';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { Campo } from '../../../../shared/ui/campo/campo.component';
+import { CampoData } from '../../../../shared/ui/campo-data/campo-data.component';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
 import { SeletorCor } from '../../../../shared/ui/seletor-cor/seletor-cor.component';
 import { rotuloPeriodo } from '../../calendario-rotulos';
@@ -33,7 +34,7 @@ const COR_INICIAL = '#d53030';
  */
 @Component({
   selector: 'app-calendario-evento-form',
-  imports: [ReactiveFormsModule, AutoFocus, Botao, Campo, Modal, SeletorCor],
+  imports: [ReactiveFormsModule, AutoFocus, Botao, Campo, CampoData, Modal, SeletorCor],
   templateUrl: './calendario-evento-form.component.html',
   styleUrl: './calendario-evento-form.component.scss',
 })

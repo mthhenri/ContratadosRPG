@@ -122,3 +122,16 @@ Biblioteca e do Caderno na página, como o hub de cenas (Biblioteca para todos; 
 - Spec de componente da página (`calendario.page.spec.ts`, 6 testes: menus por papel, espectador sem escrita, abrir
   anexo na janela certa, bloqueado sem ação, atrelar fecha e relê) e spec de `rotuloDataResumida` (3).
 - Capturas refeitas em `.artifacts/calendario-campanha-mundo/mobile-v2/` (360×800, 15 telas).
+
+# Campo de data dd/mm/aaaa
+
+- Decisão do autor: primitivo novo `app-campo-data` (`shared/ui/campo-data`, registrado no `DESIGN.md`), porque o
+  `<input type="date">` mostra o formato do idioma do navegador (`mm/dd/yyyy` no Chromium em inglês).
+- Texto numérico com máscara (`12032026` → `12/03/2026`), validação por `lerCalendarioData` (29/02 em ano comum e
+  31/04 dão "Data inválida."), valor do formulário continua `AAAA-MM-DD`. Usado no formulário do acontecimento
+  (Início e Fim) e em "Mudar hoje". Os outros `<input type="date">` não existem no projeto.
+- Ao vivo, com o navegador em `en-US`: digitar `15032026` e `18032026` mostra `15/03/2026` e `18/03/2026` e grava
+  `2026-03-15`/`2026-03-18` (1920×1080 e 360×800). Captura: `mobile-v2/16-formulario-data-*.png`.
+- Perde-se o calendário nativo de escolher o dia; digita-se só números no teclado numérico. "Mudar hoje" também
+  perdeu o foco automático no campo (o `appAutoFocus` vai no `<input>`, que agora é interno ao primitivo).
+- Testes: `campo-data` (6), form do acontecimento adaptado.

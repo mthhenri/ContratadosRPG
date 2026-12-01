@@ -19,17 +19,13 @@
         </app-campo>
 
         <div class="evento-form__datas">
-            <app-campo rotulo="Início" tamanho="amplo">
-                <input class="campo__controle" type="date" formControlName="inicioData" required />
-            </app-campo>
-            <app-campo
+            <app-campo-data rotulo="Início" [obrigatorio]="true" formControlName="inicioData" />
+            <app-campo-data
                 rotulo="Fim (opcional)"
-                tamanho="amplo"
+                formControlName="fimData"
                 [dica]="dicaFim()"
                 [erro]="erroFim()"
-            >
-                <input class="campo__controle" type="date" formControlName="fimData" />
-            </app-campo>
+            />
         </div>
 
         <app-seletor-cor

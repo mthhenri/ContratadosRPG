@@ -66,7 +66,7 @@ describe('CalendarioEventoForm', () => {
   it('novo acontecimento abre no dia indicado e com a duração/ajuda do fim opcional', () => {
     const { campo } = montar();
     expect(campo('.modal__titulo, app-modal h2')?.textContent ?? document.body.textContent).toContain('Novo acontecimento');
-    expect(campo<HTMLInputElement>('input[formcontrolname="inicioData"]').value).toBe('2026-03-10');
+    expect(campo<HTMLInputElement>('app-campo-data[formcontrolname="inicioData"] input').value).toBe('10/03/2026');
     expect(document.body.textContent).toContain('Sem fim, vale só o dia de início.');
   });
 
@@ -86,7 +86,7 @@ describe('CalendarioEventoForm', () => {
     expect(criarEvento).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('Informe o título.');
     digitar('input[formcontrolname="titulo"]', 'Ok');
-    digitar('input[formcontrolname="fimData"]', '2026-03-01');
+    digitar('app-campo-data[formcontrolname="fimData"] input', '01032026');
     enviar();
     fixture.detectChanges();
     expect(criarEvento).not.toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe('CalendarioEventoForm', () => {
   it('editar carrega o acontecimento e altera pelo id, sem mandar "oculto"', () => {
     const { host, campo, digitar, enviar } = montar((h) => h.evento.set(EXISTENTE));
     expect(campo<HTMLInputElement>('input[formcontrolname="titulo"]').value).toBe('Missão');
-    expect(campo<HTMLInputElement>('input[formcontrolname="fimData"]').value).toBe('2026-03-05');
+    expect(campo<HTMLInputElement>('app-campo-data[formcontrolname="fimData"] input').value).toBe('05/03/2026');
     digitar('input[formcontrolname="titulo"]', 'Missão 2');
     enviar();
     expect(alterarEvento).toHaveBeenCalledWith(5, {
