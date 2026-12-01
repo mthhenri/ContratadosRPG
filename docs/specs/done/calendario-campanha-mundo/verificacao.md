@@ -69,7 +69,6 @@ O espectador não recebe o acontecimento oculto nem os botões de criar, mudar h
 - Só Chromium (Playwright); Firefox e Edge não foram usados.
 - Mudar a privacidade de uma página do Caderno (`PRIVADA`↔`ESQUADRAO`) não tem invalidador no servidor; um anexo
   para ela só reflete a mudança na próxima leitura (recarga, reconexão ou outra mutação do calendário).
-- Sem teste de componente da página em si (`calendario.page`): ela foi exercitada ao vivo e pelo store/specs dos filhos.
 
 # Fatia 3 — anexos (Atrelar)
 
@@ -113,3 +112,13 @@ Biblioteca e do Caderno na página, como o hub de cenas (Biblioteca para todos; 
 - "Atrelar" por página inteira de um andar do quadro continua fora (o Quadro vira um terceiro tipo depois).
 - Anexo de página privada cujo autor muda a privacidade só reflete na próxima leitura (sem invalidador no servidor).
 - O modal lista os documentos pela organização do cargo de quem atrela; o espectador não atrela.
+
+# Ajustes pós-fecho (mobile e teste da página)
+
+- Faixa "Hoje no jogo" no celular: rótulo, data e dia da semana numa só linha com "Mudar hoje" só como ícone
+  (nome acessível mantido); o acontecimento em andamento desce. A grade do Mês começa ~95px mais acima.
+- "Novo acontecimento" vira "+ Novo" no celular (`aria-label` completo), sem quebrar em duas linhas na Agenda.
+- Título da gaveta do dia: "qui, 12 mar" (ano só quando difere do ano do "hoje" do jogo); o nome acessível segue completo.
+- Spec de componente da página (`calendario.page.spec.ts`, 6 testes: menus por papel, espectador sem escrita, abrir
+  anexo na janela certa, bloqueado sem ação, atrelar fecha e relê) e spec de `rotuloDataResumida` (3).
+- Capturas refeitas em `.artifacts/calendario-campanha-mundo/mobile-v2/` (360×800, 15 telas).

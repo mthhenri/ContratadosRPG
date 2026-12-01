@@ -14,7 +14,7 @@
             <app-icone nome="chevron-esquerda" />
         </button>
         <div class="dia-aberto__titulos">
-            <h2 class="dia-aberto__titulo">{{ titulo() }}</h2>
+            <h2 class="dia-aberto__titulo" [attr.aria-label]="titulo()">{{ tituloVisivel() }}</h2>
             @if (situacao()) {
                 <app-chip variante="sutil">{{ situacao() }}</app-chip>
             }

@@ -62,3 +62,17 @@ export function rotuloPeriodo(inicio: string, fim: string | null): string {
     ? `${rotuloDataCurta(inicio)} – ${rotuloDataCurta(fim)}`
     : rotuloDataCurta(inicio);
 }
+
+/**
+ * "qui, 12 mar" — o título curto do dia na gaveta do celular. O ano só entra quando difere do
+ * `anoReferencia` (o do "hoje" do jogo); sem referência, entra sempre.
+ */
+export function rotuloDataResumida(data: string, anoReferencia: number | null): string {
+  const partes = lerCalendarioData(data);
+  if (!partes) {
+    return data;
+  }
+  const semana = DIAS_DA_SEMANA[diaDaSemanaCalendario(data)].slice(0, 3);
+  const base = `${semana}, ${partes.dia} ${MESES[partes.mes - 1].slice(0, 3)}`;
+  return partes.ano === anoReferencia ? base : `${base} ${partes.ano}`;
+}

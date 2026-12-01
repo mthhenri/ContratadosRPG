@@ -13,12 +13,28 @@
     border-left: 3px solid var(--accent);
     border-radius: var(--radius-card);
 
+    // Celular: uma linha com a data e o botão só com o ícone; o que está em andamento desce.
+    @include bp.mobile {
+        gap: var(--space-8);
+        padding: var(--space-8) var(--space-12);
+
+        // Data e botão na mesma linha; o que está em andamento vai para a de baixo.
+        .faixa-hoje__andamento {
+            flex-basis: 100%;
+            order: 3;
+        }
+    }
+
     &__bloco {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         gap: var(--space-4) var(--space-12);
         min-width: 0;
+
+        @include bp.mobile {
+            flex: 1;
+        }
     }
 
     &__rotulo {
@@ -104,9 +120,17 @@
         margin-left: auto;
 
         @include bp.mobile {
-            width: 100%;
+            flex: none;
+            min-width: bp.$alvo-toque;
             min-height: bp.$alvo-toque;
-            margin-left: 0;
+            margin-left: auto;
+        }
+    }
+
+    // No celular o botão fica só com o ícone (o nome acessível segue no `aria-label`).
+    &__acao-texto {
+        @include bp.mobile {
+            display: none;
         }
     }
 }

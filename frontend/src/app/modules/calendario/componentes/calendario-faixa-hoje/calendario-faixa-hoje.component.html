@@ -35,10 +35,11 @@
             tamanho="pequeno"
             type="button"
             class="faixa-hoje__acao"
+            aria-label="Mudar hoje"
             (click)="mudarHoje.emit()"
         >
             <app-icone nome="calendario" />
-            Mudar hoje
+            <span class="faixa-hoje__acao-texto">Mudar hoje</span>
         </button>
     }
 </section>

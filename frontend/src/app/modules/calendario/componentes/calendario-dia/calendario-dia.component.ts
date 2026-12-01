@@ -1,14 +1,14 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import type { CalendarioAnexoDto, CalendarioEventoDto } from '@contratados-rpg/shared/dtos/calendario';
-import { posicaoCalendarioDia } from '@contratados-rpg/shared/validators';
+import { lerCalendarioData, posicaoCalendarioDia } from '@contratados-rpg/shared/validators';
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
-import { rotuloDataCompleta, rotuloPeriodo } from '../../calendario-rotulos';
+import { rotuloDataCompleta, rotuloDataResumida, rotuloPeriodo } from '../../calendario-rotulos';
 import { CalendarioAnexos } from '../calendario-anexos/calendario-anexos.component';
 
 export interface CalendarioDiaMenuEvento {
@@ -49,6 +49,14 @@ export class CalendarioDia {
   readonly removeuAnexo = output<CalendarioAnexoDto>();
 
   protected readonly titulo = computed(() => rotuloDataCompleta(this.data()));
+  /** Na gaveta do celular o título é curto ("qui, 12 mar"); o nome acessível segue completo. */
+  protected readonly tituloVisivel = computed(() => {
+    if (!this.emGaveta()) {
+      return this.titulo();
+    }
+    const hoje = this.hoje();
+    return rotuloDataResumida(this.data(), hoje === null ? null : (lerCalendarioData(hoje)?.ano ?? null));
+  });
   protected readonly situacao = computed(() => {
     const hoje = this.hoje();
     if (hoje === null) {

@@ -80,6 +80,13 @@
         }
     }
 
+    // No celular o rótulo encurta para "Novo" (o nome acessível segue completo no `aria-label`).
+    &__novo-extra {
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
     // O corpo é o contêiner posicionado da gaveta do celular.
     &__corpo {
         position: relative;

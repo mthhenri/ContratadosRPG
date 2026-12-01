@@ -98,10 +98,11 @@
                     tamanho="pequeno"
                     type="button"
                     class="calendario__novo"
+                    aria-label="Novo acontecimento"
                     (click)="novoEvento()"
                 >
                     <app-icone nome="mais" />
-                    Novo acontecimento
+                    Novo<span class="calendario__novo-extra"> acontecimento</span>
                 </button>
             }
         </div>
