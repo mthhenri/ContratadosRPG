@@ -188,6 +188,7 @@ export type IconeNome =
   | 'modificador'
   | 'vassoura'
   | 'importar'
+  | 'exportar'
   | 'tabela'
   | 'linha-adicionar'
   | 'linha-remover'

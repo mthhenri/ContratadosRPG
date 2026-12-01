@@ -1,6 +1,7 @@
 import type { TipoFichaEnum } from '../../enums';
 import type { FichaCriaturaDadosDto } from './ficha-criatura.dtos';
 import type { FichaNpcDadosDto } from './ficha-npc.dtos';
+import type { FichaJogadorDadosDto } from './ficha.dtos';
 
 /**
  * Envelope do **arquivo JSON** de uma ficha (`ficha-json-exportar-importar-admin`): o que o acervo
@@ -31,6 +32,20 @@ export interface FichaNpcExportadaDto {
   readonly nome: string;
   readonly cor: string | null;
   readonly dados: FichaNpcDadosDto;
+}
+
+/**
+ * Mesmo envelope, para a ficha de Agente (`campanha-exportar-fichas-zip`). Sai só no ZIP da campanha e
+ * serve para análise: a importação ({@link FichaImportarDto}) não o aceita.
+ */
+export interface FichaJogadorExportadaDto {
+  readonly formato: 'contratados-rpg.ficha';
+  readonly versao: 1;
+  readonly tipo: TipoFichaEnum.JOGADOR;
+  readonly exportacaoData: string;
+  readonly nome: string;
+  readonly cor: string | null;
+  readonly dados: FichaJogadorDadosDto;
 }
 
 /**

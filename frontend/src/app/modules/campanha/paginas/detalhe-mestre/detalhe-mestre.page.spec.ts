@@ -33,6 +33,7 @@ import { EspectadorFichaCard } from '../../componentes/espectador-ficha-card/esp
 import { CriaturaEsquadraoCard } from '../../componentes/criatura-esquadrao-card/criatura-esquadrao-card.component';
 import { CampanhaDetalheDadosService } from '../detalhe/campanha-detalhe-dados.service';
 import { CampanhaService } from '../../campanha.service';
+import { CampanhaExportacaoService } from '../../campanha-exportacao.service';
 import { FichaService } from '../../../ficha/ficha.service';
 import { RolagemService } from '../../../ficha/rolagem.service';
 import { RolagemRapida } from "../../../ficha/componentes/rolagem-rapida/rolagem-rapida.component";
@@ -397,7 +398,7 @@ describe('CampanhaDetalheMestre', () => {
         el.textContent?.trim(),
       );
     expect(rotulosDe('ir-para')).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca']);
-    expect(rotulosDe('nesta-tela')).toEqual(['Membros', 'Convites', 'Editar campanha', 'Excluir campanha']);
+    expect(rotulosDe('nesta-tela')).toEqual(['Membros', 'Convites', 'Editar campanha', 'Exportar campanha', 'Excluir campanha']);
     expect(rotulosDe('ferramentas')).toEqual(['Calculadora', 'Caderno']);
     expect(item('Excluir campanha').classList).toContain('coluna-acoes__item--perigo');
     expect(item('Campanha').getAttribute('aria-current')).toBe('page');
@@ -954,6 +955,27 @@ describe('CampanhaDetalheMestre', () => {
   });
 
   describe('coluna de ações', () => {
+    it('"Exportar campanha" exporta a campanha aberta e fica inerte enquanto roda', () => {
+      const emVoo = new Subject<void>();
+      const exportar = vi
+        .spyOn(CampanhaExportacaoService.prototype, 'exportar')
+        .mockReturnValue(emVoo);
+      const { raiz, fixture } = montar();
+      const item = Array.from(raiz.querySelectorAll('[app-coluna-acoes-item]')).find(
+        (el) => el.textContent?.trim() === 'Exportar campanha',
+      ) as HTMLButtonElement;
+
+      item.click();
+      fixture.detectChanges();
+
+      expect(exportar).toHaveBeenCalledWith(CAMPANHA_ID, campanhaBase.nome);
+      expect(item.disabled).toBe(true);
+      emVoo.complete();
+      fixture.detectChanges();
+      expect(item.disabled).toBe(false);
+      exportar.mockRestore();
+    });
+
     it('tem separadores categorizando os itens, cada um com um título/subtítulo', () => {
       const { raiz } = montar();
       const categorias = Array.from(raiz.querySelectorAll('.coluna-acoes__categoria'));

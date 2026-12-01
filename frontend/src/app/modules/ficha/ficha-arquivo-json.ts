@@ -1,8 +1,10 @@
 import type {
   FichaCriaturaExportadaDto,
   FichaCriaturaRecuperadaDto,
+  FichaJogadorExportadaDto,
   FichaNpcExportadaDto,
   FichaNpcRecuperadaDto,
+  FichaRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/ficha';
 import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
 
@@ -12,7 +14,11 @@ import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
  * é só do **envelope**; o documento `dados` é validado pelo backend contra `shared/regras`.
  */
 
+/** O que o modal de importar aceita de volta. */
 export type FichaExportada = FichaCriaturaExportadaDto | FichaNpcExportadaDto;
+
+/** Todo arquivo de ficha que o app grava — o de Agente só sai no ZIP da campanha. */
+export type FichaArquivo = FichaExportada | FichaJogadorExportadaDto;
 
 const FORMATO = 'contratados-rpg.ficha' as const;
 const VERSAO = 1 as const;
@@ -49,21 +55,47 @@ export function montarNpcExportado(
   };
 }
 
+/** Mesmo recorte de {@link montarCriaturaExportada}, para a ficha de Agente. */
+export function montarAgenteExportado(
+  ficha: FichaRecuperadaDto,
+  agora: Date = new Date(),
+): FichaJogadorExportadaDto {
+  return {
+    formato: FORMATO,
+    versao: VERSAO,
+    tipo: TipoFichaEnum.JOGADOR,
+    exportacaoData: agora.toISOString(),
+    nome: ficha.nome,
+    cor: ficha.cor,
+    dados: ficha.dados,
+  };
+}
+
 /** Texto do arquivo: JSON indentado com quebra de linha final. */
-export function serializarFichaExportada(ficha: FichaExportada): string {
+export function serializarFichaExportada(ficha: FichaArquivo): string {
   return `${JSON.stringify(ficha, null, 2)}\n`;
 }
 
-/** Nome do arquivo: tipo + nome sem acento nem símbolo (`criatura-sombra-faminta.json`). */
-export function nomeArquivoFichaExportada(ficha: FichaExportada): string {
-  const base = ficha.nome
+/** Pedaço de nome de arquivo: sem acento nem símbolo; `sem-nome` quando nada sobra. */
+export function normalizarNomeArquivo(nome: string): string {
+  const base = nome
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  const prefixo = ficha.tipo === TipoFichaEnum.CRIATURA ? 'criatura' : 'npc';
-  return `${prefixo}-${base || 'sem-nome'}.json`;
+  return base || 'sem-nome';
+}
+
+const PREFIXO_ARQUIVO: Record<FichaArquivo['tipo'], string> = {
+  [TipoFichaEnum.JOGADOR]: 'agente',
+  [TipoFichaEnum.CRIATURA]: 'criatura',
+  [TipoFichaEnum.NPC]: 'npc',
+};
+
+/** Nome do arquivo: tipo + nome normalizado (`criatura-sombra-faminta.json`). */
+export function nomeArquivoFichaExportada(ficha: FichaArquivo): string {
+  return `${PREFIXO_ARQUIVO[ficha.tipo]}-${normalizarNomeArquivo(ficha.nome)}.json`;
 }
 
 export type LeituraFichaExportada =

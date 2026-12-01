@@ -66,12 +66,18 @@ export class FichaArquivoJsonService {
   }
 
   /** Recupera a ficha e monta o envelope — sempre do estado atual no servidor. */
-  recuperar(id: number, tipo: TipoFichaArquivoJson): Observable<FichaExportada> {
+  recuperar(
+    id: number,
+    tipo: TipoFichaArquivoJson,
+    agora: Date = new Date(),
+  ): Observable<FichaExportada> {
     return tipo === TipoFichaEnum.CRIATURA
       ? this.fichaService
           .recuperarFichaCriatura(id)
-          .pipe(map((ficha) => montarCriaturaExportada(ficha)))
-      : this.fichaService.recuperarFichaNpc(id).pipe(map((ficha) => montarNpcExportado(ficha)));
+          .pipe(map((ficha) => montarCriaturaExportada(ficha, agora)))
+      : this.fichaService
+          .recuperarFichaNpc(id)
+          .pipe(map((ficha) => montarNpcExportado(ficha, agora)));
   }
 
   copiar(ficha: FichaExportada): Promise<void> {
@@ -82,10 +88,15 @@ export class FichaArquivoJsonService {
     const arquivo = new Blob([serializarFichaExportada(ficha)], {
       type: 'application/json;charset=utf-8',
     });
+    this.baixarArquivo(arquivo, nomeArquivoFichaExportada(ficha));
+  }
+
+  /** Dispara o download de um conteúdo já montado (o JSON de uma ficha ou o ZIP da campanha). */
+  baixarArquivo(arquivo: Blob, nome: string): void {
     const url = URL.createObjectURL(arquivo);
     const link = this.documento.createElement('a');
     link.href = url;
-    link.download = nomeArquivoFichaExportada(ficha);
+    link.download = nome;
     try {
       this.documento.body.append(link);
       link.click();

@@ -129,8 +129,11 @@
 > **Fichas em JSON (2026-11-26):** administrador copia/baixa o JSON de Criatura e NPC no menu ⋯ do acervo ou no
 > "Exportar ▾" do cabeçalho da ficha, e
 > importa por "Importar JSON" (`POST /ficha/importar`, só `ADMIN`), que cria a ficha solta validando **como edição**
-> — a criação recusaria criaturas ajustadas depois de criadas. Agente fica fora. Serve para trazer fichas reais ao
-> redesenho de Ataques/Habilidades. [Spec](../specs/done/ficha-json-exportar-importar-admin.spec.md) ·
+> — a criação recusaria criaturas ajustadas depois de criadas. Agente não é importável. **Campanha em ZIP
+> (2026-11-30):** qualquer mestre baixa, por "Exportar campanha" na coluna de ações, um JSON por ficha da campanha
+> (agentes inclusive), montado no navegador ([spec](../specs/done/campanha-exportar-fichas-zip.spec.md)). Serve para
+> trazer fichas reais à análise de balanceamento e ao redesenho de Ataques/Habilidades. Export por ficha:
+> [spec](../specs/done/ficha-json-exportar-importar-admin.spec.md) ·
 > [verificação](../specs/done/ficha-json-exportar-importar-admin/verificacao.md).
 >
 > **Última revisão:** 2026-10-09 · `regras-mobile-tabelas-e-rodape`: amplificadores sem

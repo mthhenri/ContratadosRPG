@@ -37,6 +37,7 @@ import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
 import { CampanhaService } from '../../campanha.service';
+import { CampanhaExportacaoService } from '../../campanha-exportacao.service';
 import { confirmarRemocaoDaCampanha } from '../../../ficha/ficha-confirmacoes';
 import { FichaService } from '../../../ficha/ficha.service';
 import { RolagemService } from '../../../ficha/rolagem.service';
@@ -101,6 +102,7 @@ export class CampanhaDetalheMestre {
   protected readonly dados = inject(CampanhaDetalheDadosService);
   protected readonly janelaHistorico = inject(HistoricoRolagensJanelaService);
   private readonly campanhaService = inject(CampanhaService);
+  private readonly exportacaoService = inject(CampanhaExportacaoService);
   private readonly fichaService = inject(FichaService);
   private readonly rolagemService = inject(RolagemService);
   private readonly confirmacaoService = inject(ConfirmacaoService);
@@ -512,6 +514,22 @@ export class CampanhaDetalheMestre {
           this.dialogEdicaoAberta.set(false);
         },
       });
+  }
+
+  /** Exportação em voo — o item "Exportar campanha" fica inerte até o ZIP sair (ou falhar). */
+  protected readonly exportando = signal(false);
+
+  protected exportarCampanha(): void {
+    const campanhaAtual = this.dados.campanha();
+    if (!campanhaAtual || this.exportando()) {
+      return;
+    }
+    this.exportando.set(true);
+    this.exportacaoService
+      .exportar(campanhaAtual.id, campanhaAtual.nome)
+      .pipe(finalize(() => this.exportando.set(false)))
+      // O aviso da falha é do service; o handler só impede o erro de subir como não tratado.
+      .subscribe({ error: () => undefined });
   }
 
   /** Confirmação de exclusão da campanha aberta — marca o item "Excluir" da coluna de ações. */

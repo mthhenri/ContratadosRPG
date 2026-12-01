@@ -81,6 +81,16 @@
         </button>
         <button
             app-coluna-acoes-item
+            icone="exportar"
+            appTooltip="Exportar campanha"
+            [disabled]="exportando()"
+            [attr.aria-busy]="exportando()"
+            (click)="exportarCampanha()"
+        >
+            Exportar campanha
+        </button>
+        <button
+            app-coluna-acoes-item
             icone="excluir"
             appTooltip="Excluir campanha"
             [perigo]="true"

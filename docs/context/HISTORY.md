@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — campanha-exportar-fichas-zip: o mestre baixa todas as fichas da campanha num ZIP
+
+"Exportar campanha", na coluna de ações do mestre, gera `campanha-<nome>-<data>.zip` com um JSON por ficha em
+`agentes/`, `criaturas/` e `npcs/`, para balanceamento e prospecção de builds. Montado no navegador (`fflate`,
+dependência nova) pelas rotas de leitura de sempre; sem rota nova. A ficha de Agente ganhou envelope próprio, só
+para análise (a importação continua em Criatura/NPC). Se uma leitura falha, nada é baixado. Decisão do autor: vale
+para qualquer mestre; o "Exportar" por ficha segue só `ADMIN`. Gates e limites em
+[verificacao.md](../specs/done/campanha-exportar-fichas-zip/verificacao.md).
+
+**Só apareceu rodando:** o 12º item faz a coluna do mestre rolar em `1366×768` ("Excluir campanha" fica em parte
+sob "Ferramentas" até rolar) — comportamento que o primitivo já tem na Iniciativa e na ficha, não alterado.
+
 ## 2026-11-30 — quadro-08: o mestre revela um documento direto no quadro dos jogadores
 
 "Revelar no quadro" (⋯ do documento na cena e na Biblioteca) revela e prende numa operação; é a única escrita
