@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escolherCasaDaGrade, posicionarZonaDoCaderno } from './quadro-pagina-grade';
+import { escolherCasaDaGrade, posicionarZonaDoCaderno, escolherAreaLivre } from './quadro-pagina-grade';
 
 describe('grade da zona "Do Caderno"', () => {
   it('nasce na origem num quadro vazio e abaixo do que já existe', () => {
@@ -26,5 +26,26 @@ describe('grade da zona "Do Caderno"', () => {
       [0, 510],
     ]);
     expect(escolherCasaDaGrade(zona, [lugares[0], lugares[2]])).toEqual(lugares[1]);
+  });
+});
+
+describe('escolherAreaLivre (quadro-08)', () => {
+  const area = (posicaoX: number, posicaoY: number, altura = 340) => ({
+    posicaoX,
+    posicaoY,
+    largura: 340,
+    altura,
+  });
+
+  it('acha o vão entre dois papéis e usa a origem no quadro vazio', () => {
+    expect(escolherAreaLivre([])).toEqual({ posicaoX: 0, posicaoY: 0 });
+    const livre = escolherAreaLivre([area(0, 0), area(900, 0)]);
+    expect(livre).not.toBeNull();
+    expect(livre!.posicaoX).toBeGreaterThan(340);
+    expect(livre!.posicaoX + 270).toBeLessThan(900);
+  });
+
+  it('não encaixa sobre o corpo de uma página alta', () => {
+    expect(escolherAreaLivre([area(0, 0, 900), area(0, 920)])).toBeNull();
   });
 });

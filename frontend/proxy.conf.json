@@ -65,9 +65,10 @@
     "secure": false,
     "changeOrigin": true
   },
-  // Quadro de investigação (quadro-01): `quadro-nota|lugar|fio|zona|categoria/:id`. As leituras e as
-  // criações ficam sob "/campanha". A tela do quadro é "/campanhas/:id/quadro", sem colisão.
-  "^/quadro-(?:nota|lugar|fio|zona|categoria)(?:$|[/?])": {
+  // Quadro de investigação (quadro-01): `quadro-nota|lugar|fio|zona|categoria/:id` e, desde a
+  // quadro-08, `quadro-documento/:id/revelar`. As leituras e as criações ficam sob "/campanha". A tela
+  // do quadro é "/campanhas/:id/quadro", sem colisão.
+  "^/quadro-(?:nota|lugar|fio|zona|categoria|documento)(?:$|[/?])": {
     "target": "http://localhost:3100",
     "secure": false,
     "changeOrigin": true

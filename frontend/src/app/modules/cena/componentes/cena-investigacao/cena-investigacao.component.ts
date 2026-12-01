@@ -77,4 +77,10 @@ export class CenaInvestigacao {
   protected escolherPainel(painel: string): void {
     this.painel.set(painel as PainelCelular);
   }
+
+  /** Traz o quadro à frente: aba no celular, gaveta dos documentos fechada em largura média. */
+  mostrarQuadro(): void {
+    this.painel.set('quadro');
+    this.gavetaEsquerda.set(false);
+  }
 }

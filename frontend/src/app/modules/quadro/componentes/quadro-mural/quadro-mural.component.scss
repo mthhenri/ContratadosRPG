@@ -481,3 +481,22 @@ $alvo-fio-no-quadro: 48px;
         transition: none;
     }
 }
+
+// "Chegou agora" (quadro-08): anel que pulsa até a primeira interação. Sem movimento, fica parado.
+.quadro-mural__item--chegou {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    animation: quadro-chegou 1.4s ease-in-out infinite;
+}
+
+@keyframes quadro-chegou {
+    50% {
+        outline-offset: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quadro-mural__item--chegou {
+        animation: none;
+    }
+}

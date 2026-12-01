@@ -57,6 +57,8 @@
                 class="quadro-pagina__tela"
                 [prenderDocumentoId]="prenderDocumentoId()"
                 (documentoPreso)="limparPedido()"
+                [mostrarDocumentoId]="mostrarDocumentoId()"
+                (documentoMostrado)="limparDocumentoMostrado()"
                 [focarPaginaId]="focarPaginaId()"
                 (paginaFocada)="limparPaginaPedida()"
                 [membros]="membros()"

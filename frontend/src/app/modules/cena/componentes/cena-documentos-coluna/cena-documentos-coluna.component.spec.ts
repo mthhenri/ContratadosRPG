@@ -82,6 +82,15 @@ describe('CenaDocumentosColuna', () => {
       expect(prendeu).toHaveBeenCalledWith(tres[1]);
     });
 
+    it('o ⋯ oferece "Revelar no quadro", ou "Mostrar" se já está no quadro dos jogadores', () => {
+      const { fixture } = montar({ documentos: tres, ehMestre: true, noQuadroJogadores: new Set([2]) });
+      const coluna = fixture.componentInstance as unknown as {
+        itensMenu(indice: number): readonly { id: string; rotulo: string }[];
+      };
+      expect(coluna.itensMenu(0)[2].rotulo).toBe('Revelar no quadro');
+      expect(coluna.itensMenu(1)[2].rotulo).toBe('Mostrar no quadro dos jogadores');
+    });
+
     it('"+ Anexar" emite anexar', () => {
       const { fixture, elemento } = montar({ documentos: tres, ehMestre: true });
       const anexou = vi.fn();
@@ -127,7 +136,7 @@ describe('CenaDocumentosColuna', () => {
         const primeiro = montar({ documentos: tres, ehMestre: true });
         const itensPrimeiro = await abrirMenu(primeiro, 0);
         expect(itensPrimeiro.map((i) => texto(i))).toEqual([
-          'Subir na ordem', 'Descer na ordem', 'Remover da cena',
+          'Subir na ordem', 'Descer na ordem', 'Revelar no quadro', 'Remover da cena',
         ]);
         expect(itensPrimeiro[0].getAttribute('aria-disabled')).toBe('true');
         expect(itensPrimeiro[1].getAttribute('aria-disabled')).toBeNull();
@@ -153,7 +162,7 @@ describe('CenaDocumentosColuna', () => {
         (await abrirMenu(montado, 1))[1].click();
         expect(moveu).toHaveBeenLastCalledWith({ documento: tres[1], deslocamento: 1 });
 
-        (await abrirMenu(montado, 1))[2].click();
+        (await abrirMenu(montado, 1))[3].click();
         expect(removeu).toHaveBeenCalledWith(tres[1]);
       });
     });

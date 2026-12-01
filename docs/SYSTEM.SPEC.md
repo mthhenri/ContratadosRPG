@@ -625,7 +625,7 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
 | Caderno / inventário de esquadrão | — | ✅ | ✅ | ❌ |
 | Quadro do mestre: ver e editar | — | ✅ | ❌ (404) | ❌ (404) |
 | Quadro dos jogadores: ver | — | ✅ (só leitura, inclui privados) | ✅ (sem os privados dos outros) | ✅ (sem privados) |
-| Quadro dos jogadores: editar | — | ❌ (403) | ✅ | ❌ (403) |
+| Quadro dos jogadores: editar | — | ❌ (403), exceto "Revelar no quadro" | ✅ | ❌ (403) |
 | Gerenciar campanha (convite, membros, papel) | — | ✅ | ❌ | ❌ |
 
 ### Regras fundamentais
@@ -639,6 +639,9 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
   esconde sem apagar o lugar, excluir apaga lugares e fios. **O espectador lê as páginas
   compartilhadas do esquadrão por este quadro** (decisão do autor, 2026-11-29); as rotas do Caderno
   continuam negando-o.
+- **Revelar no quadro** (quadro-08): única escrita do mestre no quadro dos jogadores. Numa operação
+  da service, revela o documento e o prende num espaço livre da região ocupada ou na zona
+  "Do mestre". O lugar é dos jogadores (movem e tiram) e leva o selo "Do mestre".
 - **Página como item** (quadro-03): privada de quem é mestre mora no quadro do mestre; as demais,
   no dos jogadores. Nasce com lugar; tirada do quadro onde mora, fica **solta** e continua no
   Caderno. **"Só eu vejo":** qualquer jogador privatiza uma página do esquadrão e vira o autor; só o

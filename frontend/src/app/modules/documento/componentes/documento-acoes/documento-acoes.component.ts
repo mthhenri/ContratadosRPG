@@ -18,9 +18,11 @@ import type {
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
+import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { MenuAcoes, type MenuAcoesItem } from '../../../../shared/ui/menu-acoes/menu-acoes.component';
+import { QuadroService } from '../../../quadro/quadro.service';
 import { BibliotecaOrganizacaoStore } from '../../biblioteca-organizacao.store';
 import {
   destinosDeMovimento,
@@ -80,6 +82,13 @@ export class DocumentoAcoes {
 
   protected readonly menu = viewChild<MenuAcoes>('menu');
   protected readonly movendo = signal(false);
+  private readonly quadroService = inject(QuadroService);
+  private readonly notificacao = inject(NotificacaoService);
+  /** O documento que se sabe estar no quadro dos jogadores. */
+  private readonly reveladoNoQuadro = signal<number | null>(null);
+  private readonly noQuadroJogadores = computed(
+    () => this.documento().revelado && this.reveladoNoQuadro() === this.documento().id,
+  );
 
   private readonly arvore = computed(() =>
     montarArvore(this.store?.organizacao() ?? null, this.documentos()),
@@ -98,6 +107,17 @@ export class DocumentoAcoes {
     const travado = this.travado();
     if (this.gerir() || this.editavel()) {
       itens.push({ id: 'prender', rotulo: 'Prender no quadro' });
+    }
+    if (this.gerir()) {
+      itens.push(
+        this.noQuadroJogadores()
+          ? { id: 'mostrar-no-quadro', rotulo: 'Mostrar no quadro dos jogadores' }
+          : {
+              id: 'revelar-no-quadro',
+              rotulo: 'Revelar no quadro',
+              desabilitado: travado || (!this.documento().revelado && !this.podeRevelar()),
+            },
+      );
     }
     if (this.editavel() && posicao) {
       itens.push({ id: 'mover', rotulo: 'Mover para pasta…', desabilitado: travado });
@@ -129,6 +149,7 @@ export class DocumentoAcoes {
 
   protected abrirMenu(evento: Event): void {
     const gatilho = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    if (this.gerir()) this.conferirQuadroDosJogadores();
     afterNextRender(() => this.menu()?.abrirContextual(gatilho.right, gatilho.bottom), {
       injector: this.injector,
     });
@@ -138,6 +159,12 @@ export class DocumentoAcoes {
     switch (acao) {
       case 'prender':
         this.prenderNoQuadro();
+        break;
+      case 'revelar-no-quadro':
+        this.revelarNoQuadro();
+        break;
+      case 'mostrar-no-quadro':
+        this.irAoQuadro({ mostrar: this.documento().id });
         break;
       case 'mover':
         this.movendo.set(true);
@@ -155,9 +182,38 @@ export class DocumentoAcoes {
   }
 
   private prenderNoQuadro(): void {
-    const { campanhaId, id } = this.documento();
-    void this.roteador.navigate(['/campanhas', campanhaId, 'quadro'], {
-      queryParams: { prender: id },
+    this.irAoQuadro({ prender: this.documento().id });
+  }
+
+  private irAoQuadro(queryParams: { prender: number } | { mostrar: number }): void {
+    void this.roteador.navigate(['/campanhas', this.documento().campanhaId, 'quadro'], {
+      queryParams,
+    });
+  }
+
+  private revelarNoQuadro(): void {
+    const { id, titulo } = this.documento();
+    this.quadroService.revelarDocumento({ documentoId: id }).subscribe(() => {
+      this.reveladoNoQuadro.set(id);
+      this.notificacao.notificar({
+        severidade: 'sucesso',
+        resumo: `"${titulo}" está no quadro dos jogadores.`,
+      });
+    });
+  }
+
+  /** Confere, ao abrir o menu, se o documento já está no quadro dos jogadores. */
+  private conferirQuadroDosJogadores(): void {
+    const { campanhaId, id, revelado } = this.documento();
+    // Documento oculto não aparece no quadro dos jogadores para ninguém: não há o que perguntar.
+    if (!revelado) return;
+    this.quadroService.recuperarQuadroJogadores(campanhaId).subscribe({
+      next: (quadro) =>
+        this.reveladoNoQuadro.set(
+          quadro.lugares.some((lugar) => lugar.documento?.id === id) ? id : null,
+        ),
+      // O interceptor avisa; a ação continua "Revelar no quadro", que é idempotente.
+      error: () => undefined,
     });
   }
 

@@ -9,6 +9,8 @@ import type {
   QuadroCategoriaCriarDto,
   QuadroCategoriaExcluirDto,
   QuadroCategoriaInternoRecuperadaDto,
+  QuadroDocumentoReveladoDto,
+  QuadroDocumentoRevelarDto,
   QuadroDto,
   QuadroFioAlteradoDto,
   QuadroFioAlterarDto,
@@ -84,6 +86,12 @@ import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { DocumentoService } from '../documento/documento.service';
 import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';
+import {
+  QUADRO_ZONA_DO_MESTRE,
+  escolherAreaLivre,
+  escolherCasaDaGrade,
+  posicionarZonaDoCaderno,
+} from './quadro-pagina-grade';
 import { QuadroPropagacaoService } from './quadro-propagacao.service';
 import {
   type LeitorQuadro,
@@ -412,6 +420,115 @@ export class QuadroService {
     const lugar = await this.recuperarLugarPersistido(lugarId);
     this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.PRENDEU));
     return { lugar: projetarLugar(lugar) };
+  }
+
+  /**
+   * "Revelar no quadro" (`quadro-08`): revela o documento, se preciso, e o prende no quadro dos
+   * jogadores. É a **única** escrita do mestre nesse quadro. O lugar é dos jogadores: eles movem e
+   * tiram. Se o documento já está lá, fica onde está.
+   */
+  async revelarDocumentoNoQuadro(
+    dto: QuadroDocumentoRevelarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroDocumentoReveladoDto> {
+    this.validarId(dto.documentoId);
+    const documento = await this.documentoService.recuperarDocumento(
+      { id: dto.documentoId },
+      usuarioAtivo,
+    );
+    const contexto = await this.resolverContexto(documento.campanhaId, usuarioAtivo);
+    if (contexto.papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
+      throw new UnauthorizedAccessException();
+    }
+    const consulta = {
+      campanhaId: documento.campanhaId,
+      quadro: TipoQuadroEnum.JOGADOR,
+      tipoItem: TipoQuadroItemEnum.DOCUMENTO,
+      itemId: documento.id,
+    };
+    // Limite conferido antes de revelar: quadro cheio não pode deixar o documento revelado.
+    if (!(await this.quadroRepositorio.recuperarLugarPorItem(consulta))) {
+      await this.validarLimite('quadro_lugar', documento.campanhaId, TipoQuadroEnum.JOGADOR);
+    }
+    await this.documentoService.revelarDocumento({ id: documento.id }, usuarioAtivo);
+
+    // Trava o quadro: dois pedidos não escolhem o mesmo espaço nem criam duas zonas "Do mestre".
+    const { existenteId, zonaId, lugarId } = await this.transacaoService.executar(async () => {
+      await this.quadroRepositorio.travarQuadro(consulta);
+      const existente = await this.quadroRepositorio.recuperarLugarPorItem(consulta);
+      if (existente) {
+        return { existenteId: existente.id, zonaId: null, lugarId: null };
+      }
+      const { posicao, zonaId: zonaCriadaId } = await this.escolherPosicaoDoMestre(
+        documento.campanhaId,
+      );
+      const novoId = await this.quadroRepositorio.criarLugar({
+        ...consulta,
+        ...posicao,
+        largura:
+          documento.tipo === TipoDocumentoEnum.IMAGEM
+            ? QUADRO_LUGAR_LARGURAS.FOTO
+            : QUADRO_LUGAR_LARGURAS.DOCUMENTO,
+        rotacao: 0,
+        categoriaId: null,
+        usuarioAutorId: contexto.usuarioId,
+      });
+      return { existenteId: null, zonaId: zonaCriadaId, lugarId: novoId };
+    });
+
+    if (zonaId !== null) {
+      this.quadroPropagacaoService.emitirZona(await this.recuperarZonaPersistida(zonaId));
+    }
+    const lugar = await this.recuperarLugarPersistido((existenteId ?? lugarId) as number);
+    // O que o mestre já tinha prendido e voltou à vista também é uma chegada. O que um jogador
+    // prendeu só reaparece, pela própria revelação, sem virar ato do mestre.
+    if (lugarId !== null || (!documento.revelado && lugar.presoPeloMestre)) {
+      this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.PRENDEU));
+    }
+    return { lugar: projetarLugar(lugar) };
+  }
+
+  /**
+   * Um espaço livre; sem ele, a próxima casa da zona "Do mestre", criada na primeira vez. No limite
+   * de zonas, a casa sai sem etiqueta. `zonaId` é o da zona criada agora, para anunciar.
+   */
+  private async escolherPosicaoDoMestre(
+    campanhaId: number,
+  ): Promise<{ posicao: { posicaoX: number; posicaoY: number }; zonaId: number | null }> {
+    const consulta = { campanhaId, quadro: TipoQuadroEnum.JOGADOR };
+    const lugares = await this.quadroRepositorio.listarLugares(consulta);
+    const zonas = await this.quadroRepositorio.listarZonas(consulta);
+    const livre = escolherAreaLivre([
+      ...lugares.map((lugar) => ({
+        ...lugar,
+        // A folha da página não tem teto; os demais papéis, sim.
+        altura: lugar.tipoItem === TipoQuadroItemEnum.PAGINA ? 900 : 340,
+      })),
+      ...zonas.map((zona) => ({ ...zona, largura: zona.largura ?? 250, altura: 60 })),
+    ]);
+    if (livre) {
+      return { posicao: livre, zonaId: null };
+    }
+    const zona = zonas.find(
+      (candidata) =>
+        candidata.tipo === TipoQuadroZonaEnum.REGIAO && candidata.nome === QUADRO_ZONA_DO_MESTRE,
+    );
+    if (zona) {
+      return { posicao: escolherCasaDaGrade(zona, lugares), zonaId: null };
+    }
+    const origem = posicionarZonaDoCaderno([...lugares, ...zonas]);
+    const cabeZona =
+      (await this.quadroRepositorio.contar('quadro_zona', consulta)) < QUADRO_ZONAS_MAXIMO;
+    const zonaId = cabeZona
+      ? await this.quadroRepositorio.criarZona({
+          ...consulta,
+          tipo: TipoQuadroZonaEnum.REGIAO,
+          nome: QUADRO_ZONA_DO_MESTRE,
+          ...origem,
+          largura: null,
+        })
+      : null;
+    return { posicao: escolherCasaDaGrade(origem, lugares), zonaId };
   }
 
   async alterarPosicaoLugar(

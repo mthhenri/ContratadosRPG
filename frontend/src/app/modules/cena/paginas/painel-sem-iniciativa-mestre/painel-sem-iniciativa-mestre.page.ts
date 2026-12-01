@@ -11,6 +11,7 @@ import {
   CenaTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoFichaEnum,
+  TipoQuadroEnum,
 } from '@contratados-rpg/shared/enums';
 
 import { CalculadoraFlutuante } from '../../../../shared/calculadora-flutuante/calculadora-flutuante.component';
@@ -25,6 +26,7 @@ import { ColunaAcoesItem } from '../../../../shared/ui/coluna-acoes/coluna-acoes
 import { ColunaAcoesRegiao } from '../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component';
 import { CampanhaIrPara } from '../../../campanha/componentes/campanha-ir-para/campanha-ir-para.component';
 import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmacao.service';
+import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
 import { Esqueleto } from '../../../../shared/ui/esqueleto/esqueleto.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { Modal } from '../../../../shared/ui/modal/modal.component';
@@ -107,6 +109,7 @@ export class PainelCenaSemIniciativaMestre {
   private readonly documentoService = inject(DocumentoService);
   private readonly sessaoService = inject(SessaoService);
   private readonly quadroStore = inject(QuadroStore);
+  private readonly notificacao = inject(NotificacaoService);
 
   private readonly fichaFlutuanteRef = viewChild<FichaFlutuante>('fichaFlutuante');
   private readonly calculadoraRef = viewChild<CalculadoraFlutuante>('calculadora');
@@ -154,6 +157,15 @@ export class PainelCenaSemIniciativaMestre {
   protected readonly carregandoDocumentoPalco = this.leitura.carregando;
   /** "Quadro" numa linha da coluna: o `QuadroTela` prende o documento no quadro do mestre. */
   protected readonly prenderDocumentoId = signal<number | null>(null);
+  protected readonly mostrarDocumentoId = signal<number | null>(null);
+  protected readonly noQuadroJogadores = computed<ReadonlySet<number>>(
+    () =>
+      new Set(
+        (this.quadroStore.quadroCarregado(TipoQuadroEnum.JOGADOR)?.lugares ?? []).flatMap((lugar) =>
+          lugar.documento ? [lugar.documento.id] : [],
+        ),
+      ),
+  );
   protected readonly modalAnexarAberto = signal(false);
   /** Dialog "Trocar tipo" aberto (`cena-trocar-tipo`). */
   protected readonly trocandoTipo = signal(false);
@@ -220,6 +232,15 @@ export class PainelCenaSemIniciativaMestre {
 
   protected prenderNoQuadro(documento: CenaDocumentoResumoDto): void {
     this.prenderDocumentoId.set(documento.documentoId);
+  }
+
+  protected revelarNoQuadro(documento: CenaDocumentoResumoDto): void {
+    this.quadroStore.revelarNoQuadro(documento.documentoId).subscribe(() => {
+      this.notificacao.notificar({
+        severidade: 'sucesso',
+        resumo: `"${documento.titulo}" está no quadro dos jogadores.`,
+      });
+    });
   }
 
   /** Remove o vínculo com a cena — o documento continua na biblioteca. */

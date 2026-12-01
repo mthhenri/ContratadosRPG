@@ -248,6 +248,9 @@ export class QuadroMural implements OnDestroy {
   readonly leitor = input.required<LeitorDoQuadro>();
   readonly editavel = input(false);
   readonly novas = input<ReadonlySet<number>>(new Set());
+  /** Itens com o destaque "Chegou agora" e o aviso de que alguém interagiu com um deles. */
+  readonly chegadas = input<ReadonlySet<number>>(new Set());
+  readonly tocou = output<number>();
   readonly selecao = input<SelecaoDoQuadro | null>(null);
   /** Modo "Ligar": tocar (ou Enter) em dois itens cria o fio. */
   readonly ligando = input(false);
@@ -368,6 +371,8 @@ export class QuadroMural implements OnDestroy {
           selo?.toLowerCase(),
           dosJogadores ? 'dos jogadores' : null,
           this.novas().has(lugar.id) ? 'nova' : null,
+          lugar.presoPeloMestre ? 'do mestre' : null,
+          this.chegadas().has(lugar.id) ? 'chegou agora' : null,
           seguro ? `na mão de ${seguro.nome}` : null,
         ]
           .filter(Boolean)

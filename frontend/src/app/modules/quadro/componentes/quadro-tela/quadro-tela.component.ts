@@ -161,6 +161,9 @@ export class QuadroTela implements OnDestroy {
   /** Documento pedido pela Biblioteca ("Prender no quadro"). */
   readonly prenderDocumentoId = input<number | null>(null);
   readonly documentoPreso = output<void>();
+  /** "Mostrar no quadro dos jogadores" (`quadro-08`): o mestre vai até o documento, em leitura. */
+  readonly mostrarDocumentoId = input<number | null>(null);
+  readonly documentoMostrado = output<void>();
   /** Página pedida por "Ver no quadro", no Caderno. */
   readonly focarPaginaId = input<number | null>(null);
   readonly paginaFocada = output<void>();
@@ -350,6 +353,12 @@ export class QuadroTela implements OnDestroy {
       const carregando = this.store.carregando();
       if (documentoId === null || carregando) return;
       untracked(() => this.prenderDocumento(documentoId));
+    });
+    effect(() => {
+      const documentoId = this.mostrarDocumentoId();
+      const carregando = this.store.carregando();
+      if (documentoId === null || carregando) return;
+      untracked(() => this.mostrarDocumento(documentoId));
     });
     effect(() => {
       const paginaId = this.focarPaginaId();
@@ -924,6 +933,25 @@ export class QuadroTela implements OnDestroy {
       },
       { injector: this.injector },
     );
+  }
+
+  private mostrarDocumento(documentoId: number): void {
+    this.documentoMostrado.emit();
+    const lugar = this.store
+      .quadroCarregado(TipoQuadroEnum.JOGADOR)
+      ?.lugares.find((item) => item.documento?.id === documentoId);
+    if (!lugar) {
+      this.notificacao.notificar({
+        severidade: 'informacao',
+        resumo: 'Esse documento não está no quadro dos jogadores.',
+      });
+      return;
+    }
+    this.trocarQuadro(TipoQuadroEnum.JOGADOR);
+    // Depois da vista que o mural restaura ao desenhar este quadro.
+    afterNextRender(() => setTimeout(() => this.mostrarQuandoPintado(lugar.id)), {
+      injector: this.injector,
+    });
   }
 
   /**

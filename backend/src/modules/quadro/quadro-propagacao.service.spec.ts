@@ -40,6 +40,7 @@ function lugarDeDocumento(
     pagina: null,
     privadoAutorId: null,
     presoPorNome: 'Ana',
+    presoPeloMestre: false,
   };
 }
 

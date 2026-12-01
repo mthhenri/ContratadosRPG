@@ -31,6 +31,7 @@ import type {
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAcaoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
@@ -86,6 +87,9 @@ export interface QuadroStoreInicio {
   readonly previaUsuarioAlvoId?: number;
 }
 
+/** Quanto dura o "Chegou agora" sem ninguém tocar no item. */
+export const DURACAO_DA_CHEGADA_MS = 30_000;
+
 const SEM_REMOCAO = {
   lugarIds: [],
   fioIds: [],
@@ -129,6 +133,9 @@ export class QuadroStore {
   /** O que alguém fez por último no quadro dos jogadores, desde que a tela abriu. */
   readonly ultimaAcao = signal<UltimaAcaoNoQuadro | null>(null);
   private inicio: QuadroStoreInicio | null = null;
+  /** Documentos que o mestre acabou de revelar no quadro (`quadro-08`): "Chegou agora". */
+  readonly chegadas = signal<ReadonlySet<number>>(new Set());
+  private readonly esperasDeChegada = new Map<number, ReturnType<typeof setTimeout>>();
 
   readonly ativo = signal<TipoQuadroEnum>(TipoQuadroEnum.JOGADOR);
   readonly carregando = signal(true);
@@ -161,6 +168,7 @@ export class QuadroStore {
   iniciar(inicio: QuadroStoreInicio): void {
     this.inicio = inicio;
     this.leitor.set(inicio.leitor);
+    this.destroyRef.onDestroy(() => this.esperasDeChegada.forEach(clearTimeout));
     this.ativo.set(
       inicio.rotaEspectador || inicio.previaUsuarioAlvoId !== undefined
         ? TipoQuadroEnum.JOGADOR
@@ -320,6 +328,33 @@ export class QuadroStore {
       }),
       ({ lugar }) => this.mudarProprio((quadro) => aplicarLugar(quadro, lugar)),
     ).pipe(map(({ lugar }) => lugar));
+  }
+
+  /** "Revelar no quadro": a única escrita do mestre no quadro dos jogadores (`quadro-08`). */
+  revelarNoQuadro(documentoId: number): Observable<QuadroLugarDto> {
+    return this.escrever(this.quadroService.revelarDocumento({ documentoId }), ({ lugar }) =>
+      this.mudar(TipoQuadroEnum.JOGADOR, (quadro) => aplicarLugar(quadro, lugar)),
+    ).pipe(map(({ lugar }) => lugar));
+  }
+
+  /** A primeira interação com o item encerra o destaque de chegada. */
+  dispensarChegada(lugarId: number): void {
+    if (!this.chegadas().has(lugarId)) return;
+    clearTimeout(this.esperasDeChegada.get(lugarId));
+    this.esperasDeChegada.delete(lugarId);
+    this.chegadas.update((atual) => new Set([...atual].filter((id) => id !== lugarId)));
+  }
+
+  private registrarChegada(entrada: EventoComAcao): void {
+    if (entrada.tipo !== 'lugar' || this.leitor().papel === TipoCampanhaMembroPapelEnum.MESTRE) return;
+    const { lugar, acao } = entrada.evento;
+    if (!lugar.presoPeloMestre || acao?.tipo !== QuadroAcaoEnum.PRENDEU) return;
+    clearTimeout(this.esperasDeChegada.get(lugar.id));
+    this.chegadas.update((atual) => new Set(atual).add(lugar.id));
+    this.esperasDeChegada.set(
+      lugar.id,
+      setTimeout(() => this.dispensarChegada(lugar.id), DURACAO_DA_CHEGADA_MS),
+    );
   }
 
   /** "Levar para o meu quadro": o mesmo item, no quadro do mestre. */
@@ -588,7 +623,11 @@ export class QuadroStore {
     ): Observable<unknown> =>
       daCampanha(eventos).pipe(
         tap((evento) => {
-          if (tipo) this.registrarAcao({ tipo, evento } as unknown as EventoComAcao);
+          if (tipo) {
+            const entrada = { tipo, evento } as unknown as EventoComAcao;
+            this.registrarAcao(entrada);
+            this.registrarChegada(entrada);
+          }
           this.mudar(evento.quadro, (quadro) => mudanca(quadro, evento));
           if (this.emVoo) this.recarregar();
         }),

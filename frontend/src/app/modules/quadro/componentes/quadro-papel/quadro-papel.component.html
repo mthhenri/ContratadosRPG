@@ -12,6 +12,12 @@
     @if (dosJogadores()) {
         <span class="quadro-papel__selo quadro-papel__selo--origem">Dos jogadores</span>
     }
+    @if (lugar().presoPeloMestre) {
+        <span class="quadro-papel__selo quadro-papel__selo--origem">Do mestre</span>
+    }
+    @if (chegou()) {
+        <span class="quadro-papel__selo quadro-papel__selo--nova">Chegou agora</span>
+    }
     @if (nova()) {
         <span class="quadro-papel__selo quadro-papel__selo--nova">Nova</span>
     }

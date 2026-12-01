@@ -39,6 +39,7 @@ export interface QuadroLugarInternoRecuperadoDto {
   readonly dosJogadores: boolean;
   readonly createdDate: string;
   readonly presoPorNome: string | null;
+  readonly presoPeloMestre: boolean;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;

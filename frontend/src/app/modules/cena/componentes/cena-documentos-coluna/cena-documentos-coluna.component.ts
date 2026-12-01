@@ -39,6 +39,10 @@ export class CenaDocumentosColuna {
   readonly apresentar = output<CenaDocumentoResumoDto>();
   readonly tirar = output<void>();
   readonly prender = output<CenaDocumentoResumoDto>();
+  /** Documentos que já estão no quadro dos jogadores: a ação do ⋯ vira "Mostrar". */
+  readonly noQuadroJogadores = input<ReadonlySet<number>>(new Set());
+  readonly revelarNoQuadro = output<CenaDocumentoResumoDto>();
+  readonly mostrarNoQuadro = output<CenaDocumentoResumoDto>();
   readonly anexar = output<void>();
   readonly tentarNovamente = output<void>();
   readonly remover = output<CenaDocumentoResumoDto>();
@@ -77,15 +81,22 @@ export class CenaDocumentosColuna {
 
   protected itensMenu(indice: number): readonly MenuAcoesItem[] {
     const total = this.documentos().length;
+    const atual = this.documentos()[indice];
+    const jaNoQuadro = !!atual && this.noQuadroJogadores().has(atual.documentoId);
     return [
       { id: 'subir', rotulo: 'Subir na ordem', desabilitado: indice === 0 || this.ocupado() },
       { id: 'descer', rotulo: 'Descer na ordem', desabilitado: indice === total - 1 || this.ocupado() },
+      jaNoQuadro
+        ? { id: 'mostrar-no-quadro', rotulo: 'Mostrar no quadro dos jogadores' }
+        : { id: 'revelar-no-quadro', rotulo: 'Revelar no quadro', desabilitado: this.ocupado() },
       { id: 'remover', rotulo: 'Remover da cena', perigo: true, desabilitado: this.ocupado() },
     ];
   }
 
   protected aoEscolherAcao(documento: CenaDocumentoResumoDto, id: string): void {
-    if (id === 'subir') this.mover.emit({ documento, deslocamento: -1 });
+    if (id === 'revelar-no-quadro') this.revelarNoQuadro.emit(documento);
+    else if (id === 'mostrar-no-quadro') this.mostrarNoQuadro.emit(documento);
+    else if (id === 'subir') this.mover.emit({ documento, deslocamento: -1 });
     else if (id === 'descer') this.mover.emit({ documento, deslocamento: 1 });
     else if (id === 'remover') this.remover.emit(documento);
   }

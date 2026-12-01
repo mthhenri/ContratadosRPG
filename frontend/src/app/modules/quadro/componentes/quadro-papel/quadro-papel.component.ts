@@ -28,6 +28,8 @@ export class QuadroPapel {
   readonly categoria = input<QuadroCategoriaDto | null>(null);
   /** Mestre no quadro dos jogadores: item preso depois da última leitura. */
   readonly nova = input(false);
+  /** O mestre acabou de revelar este documento no quadro (`quadro-08`). */
+  readonly chegou = input(false);
   /** "Só você vê" / "Privado"; `null` no item compartilhado. */
   readonly seloPrivado = input<string | null>(null);
   /** No quadro do mestre, item que nasceu entre os jogadores. */

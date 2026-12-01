@@ -88,6 +88,8 @@ export interface QuadroLugarDto {
   readonly createdDate: string;
   /** Quem prendeu o item neste quadro; `null` no lugar criado antes de isso ser registrado. */
   readonly presoPorNome: string | null;
+  /** Documento que o mestre revelou direto no quadro dos jogadores (`quadro-08`). */
+  readonly presoPeloMestre: boolean;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;
@@ -224,6 +226,19 @@ export interface QuadroLugarCriarDto {
 
 /** Saída de "prender no quadro" — o lugar, novo ou já existente. */
 export interface QuadroLugarCriadoDto {
+  readonly lugar: QuadroLugarDto;
+}
+
+/**
+ * Entrada de "Revelar no quadro" (`quadro-08`), só do mestre: revela o documento, se preciso, e o
+ * prende no quadro dos jogadores. Idempotente.
+ */
+export interface QuadroDocumentoRevelarDto {
+  readonly documentoId: number;
+}
+
+/** Saída de "Revelar no quadro" — o lugar no quadro dos jogadores, novo ou já existente. */
+export interface QuadroDocumentoReveladoDto {
   readonly lugar: QuadroLugarDto;
 }
 

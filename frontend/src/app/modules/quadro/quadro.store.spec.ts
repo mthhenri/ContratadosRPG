@@ -85,6 +85,44 @@ describe('QuadroStore', () => {
     expect(store.ultimaAcao()).toEqual({ usuarioId: 3, texto: 'tirou “Nota 1001” do quadro' });
   });
 
+  describe('"Chegou agora" (quadro-08)', () => {
+    const chegar = (presoPeloMestre: boolean, tipo = 'PRENDEU') =>
+      tempoReal.quadroLugarAlterado$.next({
+        campanhaId: 7,
+        quadro: TipoQuadroEnum.JOGADOR,
+        lugar: { ...lugarNota(3), presoPeloMestre },
+        acao: { usuarioId: 1, tipo },
+      });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('marca o que o mestre prendeu e some em 30 s ou na primeira interação', () => {
+      vi.useFakeTimers();
+      montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+      chegar(true);
+      expect([...store.chegadas()]).toEqual([3]);
+      vi.advanceTimersByTime(30_000);
+      expect(store.chegadas().size).toBe(0);
+      chegar(true);
+      store.dispensarChegada(3);
+      expect(store.chegadas().size).toBe(0);
+    });
+
+    it('não marca o que um jogador prendeu, nem o mero movimento, nem para o mestre', () => {
+      montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+      chegar(false);
+      chegar(true, 'MOVEU');
+      expect(store.chegadas().size).toBe(0);
+    });
+
+    it('o mestre não vê o destaque do que ele mesmo prendeu', () => {
+      api['recuperarQuadro'] = vi.fn(() => of(doMestre()));
+      montar(TipoCampanhaMembroPapelEnum.MESTRE);
+      chegar(true);
+      expect(store.chegadas().size).toBe(0);
+    });
+  });
+
   it('o jogador lê o quadro dele e entra na sala da campanha', () => {
     montar(TipoCampanhaMembroPapelEnum.JOGADOR);
     expect(tempoReal.entrarSalaCampanha).toHaveBeenCalledWith(7);

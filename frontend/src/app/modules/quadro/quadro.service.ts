@@ -7,6 +7,8 @@ import type {
   QuadroCategoriaAlterarDto,
   QuadroCategoriaCriadaDto,
   QuadroCategoriaCriarDto,
+  QuadroDocumentoReveladoDto,
+  QuadroDocumentoRevelarDto,
   QuadroDto,
   QuadroFioAlteradoDto,
   QuadroFioAlterarDto,
@@ -81,6 +83,11 @@ export class QuadroService {
 
   criarLugar(dto: QuadroLugarCriarDto): Observable<QuadroLugarCriadoDto> {
     return this.criar(`${this.baseCampanha(dto.campanhaId)}/quadro-lugar`, dto);
+  }
+
+  /** "Revelar no quadro" (`quadro-08`): só o mestre; revela e prende no quadro dos jogadores. */
+  revelarDocumento(dto: QuadroDocumentoRevelarDto): Observable<QuadroDocumentoReveladoDto> {
+    return this.criar(`${environment.apiBase}/quadro-documento/${dto.documentoId}/revelar`, {});
   }
 
   criarLugarMestre(dto: QuadroLugarMestreCriarDto): Observable<QuadroLugarMestreCriadoDto> {

@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-11-30 — quadro-08: o mestre revela um documento direto no quadro dos jogadores
+
+"Revelar no quadro" (⋯ do documento na cena e na Biblioteca) revela e prende numa operação; é a única escrita
+do mestre no quadro dos jogadores. O item chega com "Do mestre" e "Chegou agora"; se já está lá, a ação vira
+"Mostrar no quadro dos jogadores". Sem migration. Gates, leituras da spec e limites em
+[verificacao.md](../specs/done/quadro-08-revelar-no-quadro/verificacao.md).
+
+**Só apareceu rodando:** a rota nova não passava pelo `proxy.conf.json` (404 no dev server) e, no celular,
+"Mostrar" deixava o mestre na aba Documentos. A revisão independente achou a corrida que podia criar duas zonas
+"Do mestre".
+
+**Decisões do autor:** o quadro segue editável em cena encerrada (é da campanha, não da cena); a ordem agora é
+quadro-09, depois o calendário do mundo e então os mockups das outras telas de cena. A pendência do "Em foco" na
+mesa do mestre já estava resolvida pela própria quadro-07 (`c548c971`).
+
 ## 2026-11-30 — quadro-07: a cena de Investigação com o quadro no centro e um palco compartilhado
 
 A Investigação ganhou casca própria (`app-cena-investigacao`): documentos à esquerda, quadro no centro com o

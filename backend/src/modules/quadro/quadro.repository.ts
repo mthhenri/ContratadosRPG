@@ -90,6 +90,15 @@ export class QuadroRepository extends BaseRepository {
               quadro_categoria.id AS "categoriaId",
               ${this.dataComoTexto('quadro_lugar.created_date')} AS "createdDate",
               autor_lugar.nome AS "presoPorNome",
+              (tipo_quadro.codigo = 'JOGADOR' AND tipo_quadro_item.codigo = 'DOCUMENTO' AND EXISTS (
+                SELECT 1 FROM campanha_membro AS membro_preso
+                INNER JOIN tipo_campanha_membro_papel AS papel_preso
+                  ON papel_preso.id = membro_preso.tipo_campanha_membro_papel_id
+                 AND papel_preso.is_deleted = false
+                WHERE membro_preso.campanha_id = quadro_lugar.campanha_id
+                  AND membro_preso.usuario_id = quadro_lugar.usuario_autor_id
+                  AND membro_preso.is_deleted = false
+                  AND papel_preso.codigo = 'MESTRE')) AS "presoPeloMestre",
               CASE
                 WHEN quadro_nota.id IS NOT NULL THEN origem_nota.codigo = 'JOGADOR'
                 WHEN pagina_caderno.id IS NOT NULL THEN NOT EXISTS (

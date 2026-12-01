@@ -177,6 +177,8 @@
             [leitor]="leitor()"
             [editavel]="editavel()"
             [novas]="store.ativo() === quadros.JOGADOR ? store.novas() : semNovas"
+            [chegadas]="store.chegadas()"
+            (tocou)="store.dispensarChegada($event)"
             [selecao]="selecao()"
             [ligando]="ligando()"
             [origemLigacao]="origemLigacao()?.lugarId ?? null"

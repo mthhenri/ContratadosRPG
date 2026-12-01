@@ -143,6 +143,7 @@ export function projetarLugar(lugar: QuadroLugarInternoRecuperadoDto): QuadroLug
     dosJogadores: lugar.dosJogadores,
     createdDate: lugar.createdDate,
     presoPorNome: lugar.presoPorNome,
+    presoPeloMestre: lugar.presoPeloMestre,
     nota: lugar.nota,
     documento: lugar.documento,
     pagina: lugar.pagina,

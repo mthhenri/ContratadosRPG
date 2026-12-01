@@ -225,6 +225,7 @@ describe('BibliotecaFlutuante', () => {
     const itens = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'));
     expect(itens.map((item) => item.textContent?.trim())).toEqual([
       'Prender no quadro',
+      'Revelar no quadro',
       'Mover para pasta…',
       'Subir na lista',
       'Descer na lista',

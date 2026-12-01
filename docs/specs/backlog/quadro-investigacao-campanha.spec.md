@@ -117,6 +117,7 @@ Valem para REST e WebSocket, arbitradas na service (`SYSTEM.SPEC.md` §14):
 | Quadro dos jogadores: ver | ✅ (só leitura, inclui privados) | ✅ (sem os privados dos outros) | ✅ (sem nenhum privado) |
 | Quadro dos jogadores: criar, editar, mover, tirar | ❌ (403) | ✅ | ❌ (403) |
 | Levar item dos jogadores para o quadro do mestre | ✅ | — | — |
+| "Revelar no quadro": documento no quadro dos jogadores (`quadro-08`) | ✅ | — | — |
 
 - **Conteúdo do item:**
   - **Nota e página de jogador:** quem pode alterar é o autor, ou qualquer jogador quando o item

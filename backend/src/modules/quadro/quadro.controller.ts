@@ -4,6 +4,7 @@ import type {
   QuadroCategoriaAlterarDto,
   QuadroCategoriaCriadaDto,
   QuadroCategoriaCriarDto,
+  QuadroDocumentoReveladoDto,
   QuadroDto,
   QuadroFioAlteradoDto,
   QuadroFioAlterarDto,
@@ -112,6 +113,14 @@ export class QuadroController {
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<QuadroLugarCriadoDto> {
     return this.quadroService.criarLugar({ ...dto, campanhaId }, usuarioAtivo);
+  }
+
+  @Post('quadro-documento/:documentoId/revelar')
+  revelarDocumento(
+    @Param('documentoId', ParseIntPipe) documentoId: number,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<QuadroDocumentoReveladoDto> {
+    return this.quadroService.revelarDocumentoNoQuadro({ documentoId }, usuarioAtivo);
   }
 
   @Post('quadro-lugar/:id/mestre')

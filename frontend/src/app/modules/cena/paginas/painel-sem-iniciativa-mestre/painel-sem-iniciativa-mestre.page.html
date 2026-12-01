@@ -99,6 +99,7 @@
         @if (dados.ehInvestigacao()) {
         <!-- Investigação (quadro-07): o quadro é o palco. Documentos | quadro + palco | mesa. -->
         <app-cena-investigacao
+            #investigacao
             class="cena-mestre__investigacao"
             rotuloEsquerda="Biblioteca da cena"
             rotuloDireita="Agentes e rolagens"
@@ -114,6 +115,9 @@
                 (apresentar)="apresentarDocumento($event)"
                 (tirar)="tirarDoPalco()"
                 (prender)="prenderNoQuadro($event)"
+                [noQuadroJogadores]="noQuadroJogadores()"
+                (revelarNoQuadro)="revelarNoQuadro($event)"
+                (mostrarNoQuadro)="investigacao.mostrarQuadro(); mostrarDocumentoId.set($event.documentoId)"
                 (anexar)="abrirModalAnexar()"
                 (remover)="removerDocumentoDaCena($event)"
                 (mover)="moverDocumento($event)"
@@ -123,6 +127,8 @@
                 class="cena-mestre__quadro"
                 [prenderDocumentoId]="prenderDocumentoId()"
                 (documentoPreso)="prenderDocumentoId.set(null)"
+                [mostrarDocumentoId]="mostrarDocumentoId()"
+                (documentoMostrado)="mostrarDocumentoId.set(null)"
                 [membros]="dados.membrosDaCampanha()"
             />
             <app-cena-palco

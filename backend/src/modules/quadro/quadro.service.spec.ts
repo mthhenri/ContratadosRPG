@@ -4,6 +4,7 @@ import type {
   QuadroNotaInternoRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
+  QuadroAcaoEnum,
   QuadroAncoraTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoEnum,
@@ -11,6 +12,7 @@ import {
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
+  TipoQuadroZonaEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -81,6 +83,7 @@ function lugar(
     pagina: null,
     privadoAutorId: null,
     presoPorNome: 'Autor',
+    presoPeloMestre: false,
     ...parcial,
   };
 }
@@ -125,7 +128,7 @@ const LUGARES = [COMPARTILHADO, PRIVADO, DOCUMENTO_OCULTO, DO_MESTRE];
 describe('QuadroService', () => {
   let repositorio: Record<string, Mock>;
   let gateway: { emitirQuadro: Mock };
-  let documentoService: { recuperarDocumento: Mock };
+  let documentoService: { recuperarDocumento: Mock; revelarDocumento: Mock };
   let paginaCadernoService: { recuperarPaginaDoQuadro: Mock; criarPaginaSemLugar: Mock };
   let service: QuadroService;
 
@@ -162,6 +165,7 @@ describe('QuadroService', () => {
       excluirFiosDoLugar: vi.fn(),
       listarZonas: vi.fn().mockResolvedValue([]),
       recuperarZona: vi.fn(),
+      criarZona: vi.fn().mockResolvedValue(30),
       listarCategorias: vi.fn().mockResolvedValue([]),
       recuperarCategoria: vi.fn(),
       criarCategoria: vi.fn(),
@@ -169,9 +173,10 @@ describe('QuadroService', () => {
       listarPaginasSoltas: vi.fn().mockResolvedValue([]),
       recuperarPagina: vi.fn().mockResolvedValue(null),
       contar: vi.fn().mockResolvedValue(0),
+      travarQuadro: vi.fn(),
     };
     gateway = { emitirQuadro: vi.fn() };
-    documentoService = { recuperarDocumento: vi.fn() };
+    documentoService = { recuperarDocumento: vi.fn(), revelarDocumento: vi.fn() };
     paginaCadernoService = {
       recuperarPaginaDoQuadro: vi.fn(),
       criarPaginaSemLugar: vi.fn().mockResolvedValue({ id: 200 }),
@@ -567,6 +572,97 @@ describe('QuadroService', () => {
         revelado: true,
       });
       await expect(prender(TipoQuadroItemEnum.DOCUMENTO, AUTOR)).rejects.toThrow(BusinessException);
+    });
+  });
+
+  describe('revelar no quadro (quadro-08)', () => {
+    const revelar = (sub: number) =>
+      service.revelarDocumentoNoQuadro({ documentoId: 70 }, usuario(sub));
+    const documento = (revelado: boolean) => ({
+      id: 70,
+      campanhaId: CAMPANHA,
+      tipo: TipoDocumentoEnum.TEXTO,
+      revelado,
+    });
+
+    beforeEach(() => {
+      documentoService.recuperarDocumento.mockResolvedValue(documento(false));
+      repositorio.recuperarZona.mockResolvedValue({
+        id: 30,
+        campanhaId: CAMPANHA,
+        quadro: TipoQuadroEnum.JOGADOR,
+        tipo: TipoQuadroZonaEnum.REGIAO,
+        nome: 'Do mestre',
+        posicaoX: 0,
+        posicaoY: 480,
+        largura: null,
+      });
+    });
+
+    it('revela e prende no quadro dos jogadores, como quem prendeu o mestre', async () => {
+      await revelar(MESTRE);
+      expect(documentoService.revelarDocumento).toHaveBeenCalledWith({ id: 70 }, usuario(MESTRE));
+      expect(repositorio.criarLugar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          quadro: TipoQuadroEnum.JOGADOR,
+          itemId: 70,
+          usuarioAutorId: MESTRE,
+        }),
+      );
+      expect(gateway.emitirQuadro).toHaveBeenCalledWith(
+        'quadro:lugar-alterado',
+        expect.objectContaining({ acao: { usuarioId: MESTRE, tipo: QuadroAcaoEnum.PRENDEU } }),
+        { alvo: 'JOGADORES' },
+      );
+    });
+
+    it('jogador e espectador recebem 403, sem revelar nem gravar', async () => {
+      for (const sub of [AUTOR, ESPECTADOR]) {
+        await expect(revelar(sub)).rejects.toThrow(UnauthorizedAccessException);
+      }
+      expect(documentoService.revelarDocumento).not.toHaveBeenCalled();
+      expect(repositorio.criarLugar).not.toHaveBeenCalled();
+    });
+
+    it('quadro cheio é recusado antes de revelar', async () => {
+      repositorio.contar.mockResolvedValue(500);
+      await expect(revelar(MESTRE)).rejects.toThrow(BusinessException);
+      expect(documentoService.revelarDocumento).not.toHaveBeenCalled();
+    });
+
+    it('se já está no quadro, não cria outro; só o que o mestre prendeu volta como chegada', async () => {
+      const doMestre = lugar(1, { presoPeloMestre: true });
+      repositorio.recuperarLugarPorItem.mockResolvedValue(doMestre);
+      repositorio.recuperarLugar.mockResolvedValue(doMestre);
+      expect((await revelar(MESTRE)).lugar.id).toBe(1);
+      expect(repositorio.criarLugar).not.toHaveBeenCalled();
+      expect(gateway.emitirQuadro).toHaveBeenCalledTimes(1);
+
+      gateway.emitirQuadro.mockClear();
+      repositorio.recuperarLugar.mockResolvedValue(lugar(1));
+      await revelar(MESTRE);
+      documentoService.recuperarDocumento.mockResolvedValue(documento(true));
+      repositorio.recuperarLugar.mockResolvedValue(doMestre);
+      await revelar(MESTRE);
+      expect(gateway.emitirQuadro).not.toHaveBeenCalled();
+    });
+
+    it('sem espaço livre, cria a zona "Do mestre" uma vez e usa a existente depois', async () => {
+      repositorio.listarLugares.mockResolvedValue([lugar(1)]);
+      await revelar(MESTRE);
+      expect(repositorio.criarZona).toHaveBeenCalledWith(
+        expect.objectContaining({ quadro: TipoQuadroEnum.JOGADOR, nome: 'Do mestre' }),
+      );
+      expect(repositorio.criarLugar).toHaveBeenCalledWith(
+        expect.objectContaining({ posicaoX: 0, posicaoY: 570 }),
+      );
+
+      repositorio.criarZona.mockClear();
+      repositorio.listarZonas.mockResolvedValue([
+        { tipo: TipoQuadroZonaEnum.REGIAO, nome: 'Do mestre', posicaoX: 0, posicaoY: 0 },
+      ]);
+      await revelar(MESTRE);
+      expect(repositorio.criarZona).not.toHaveBeenCalled();
     });
   });
 

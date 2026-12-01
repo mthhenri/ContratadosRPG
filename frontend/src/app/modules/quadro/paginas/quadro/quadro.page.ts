@@ -72,6 +72,7 @@ export class QuadroPagina {
   protected readonly membros = signal<readonly CampanhaMembroResumoDto[]>([]);
   protected readonly prenderDocumentoId = signal<number | null>(null);
   protected readonly focarPaginaId = signal<number | null>(null);
+  protected readonly mostrarDocumentoId = signal<number | null>(null);
   protected readonly usuarioAtivoId = computed(() => this.sessaoService.usuario()?.id ?? null);
   protected readonly ehMestre = computed(
     () => this.papel() === TipoCampanhaMembroPapelEnum.MESTRE,
@@ -100,6 +101,7 @@ export class QuadroPagina {
       const pagina = lerId('pagina');
       this.prenderDocumentoId.set(pedido);
       this.focarPaginaId.set(pagina);
+      this.mostrarDocumentoId.set(lerId('mostrar'));
       // No celular os painéis são folhas sobre tudo: fecham para o item aparecer.
       if (!globalThis.matchMedia?.('(max-width: 560px)').matches) return;
       if (pedido !== null && this.bibliotecaAberta()) this.alternarBiblioteca();
@@ -138,7 +140,12 @@ export class QuadroPagina {
     this.tirarDaUrl('pagina');
   }
 
-  private tirarDaUrl(parametro: 'prender' | 'pagina'): void {
+  protected limparDocumentoMostrado(): void {
+    this.mostrarDocumentoId.set(null);
+    this.tirarDaUrl('mostrar');
+  }
+
+  private tirarDaUrl(parametro: 'prender' | 'pagina' | 'mostrar'): void {
     void this.roteador.navigate([], {
       relativeTo: this.rotaAtiva,
       queryParams: { [parametro]: null },

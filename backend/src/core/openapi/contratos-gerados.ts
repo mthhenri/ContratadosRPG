@@ -11941,6 +11941,10 @@ export const schemasContratosPublicos = {
                 "type": "string",
                 "description": "Quem prendeu o item neste quadro; `null` no lugar criado antes de isso ser registrado."
             },
+            "presoPeloMestre": {
+                "type": "boolean",
+                "description": "Documento que o mestre revelou direto no quadro dos jogadores (`quadro-08`)."
+            },
             "nota": {
                 "$ref": "#/components/schemas/QuadroNotaDto"
             },
@@ -11962,6 +11966,7 @@ export const schemasContratosPublicos = {
             "dosJogadores",
             "createdDate",
             "presoPorNome",
+            "presoPeloMestre",
             "nota",
             "documento",
             "pagina"
@@ -12420,6 +12425,32 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Saída de \"prender no quadro\" — o lugar, novo ou já existente."
+    },
+    "QuadroDocumentoRevelarDto": {
+        "type": "object",
+        "properties": {
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"Revelar no quadro\" (`quadro-08`), só do mestre: revela o documento, se preciso, e o\nprende no quadro dos jogadores. Idempotente."
+    },
+    "QuadroDocumentoReveladoDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"Revelar no quadro\" — o lugar no quadro dos jogadores, novo ou já existente."
     },
     "QuadroLugarPosicaoAlterarDto": {
         "type": "object",
@@ -16799,6 +16830,14 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "QuadroLugarCriarDto",
         "responseSchema": "QuadroLugarCriadoDto"
+    },
+    "QuadroController_revelarDocumento": {
+        "controller": "QuadroController",
+        "metodo": "post",
+        "caminho": "/quadro-documento/:documentoId/revelar",
+        "tag": "Quadro",
+        "publica": false,
+        "responseSchema": "QuadroDocumentoReveladoDto"
     },
     "QuadroController_criarLugarMestre": {
         "controller": "QuadroController",
