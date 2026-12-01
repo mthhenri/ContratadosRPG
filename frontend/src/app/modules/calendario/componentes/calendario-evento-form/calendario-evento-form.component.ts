@@ -85,6 +85,15 @@ export class CalendarioEventoForm implements OnInit {
       : null;
   });
 
+  /** Ajuda do fim: sem fim vale só o dia de início; com fim, a duração calculada. */
+  protected readonly dicaFim = computed(() => {
+    const duracao = this.duracao();
+    if (!this.valores().fimData || duracao === null) {
+      return 'Sem fim, vale só o dia de início.';
+    }
+    return duracao === 1 ? '1 dia' : `${duracao} dias`;
+  });
+
   protected readonly corValida = computed(() => validarCalendarioCor(this.valores().cor ?? ''));
   protected readonly corPrevia = computed(() => (this.corValida() ? (this.valores().cor ?? COR_INICIAL) : COR_INICIAL));
   protected readonly corTextoPrevia = computed(() => corTextoSobreFaixaCalendario(this.corPrevia()));

@@ -29,7 +29,13 @@
         margin: 0;
         font: 700 16px var(--font-mono);
         color: var(--text);
-        text-transform: capitalize;
+
+        // Só a inicial do mês em caixa alta ("Março de 2026"): `capitalize` poria o "De" também.
+        &::first-letter {
+            text-transform: uppercase;
+        }
+
+        white-space: nowrap;
 
         @include bp.mobile {
             font-size: 14px;
@@ -38,10 +44,26 @@
 
     &__hoje {
         margin-left: var(--space-4);
+        white-space: nowrap;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    // No celular o rótulo encurta para "Hoje": a navegação cabe numa linha só.
+    &__hoje-extra {
+        @include bp.mobile {
+            display: none;
+        }
     }
 
     &__modos {
         margin-left: auto;
+
+        @include bp.mobile {
+            margin-left: 0;
+        }
     }
 
     &__modo {
@@ -50,9 +72,10 @@
         }
     }
 
+    // No celular o segmentado e o "Novo acontecimento" dividem uma linha.
     &__novo {
         @include bp.mobile {
-            width: 100%;
+            flex: 1;
             min-height: bp.$alvo-toque;
         }
     }
@@ -89,6 +112,19 @@
             position: static;
             width: 100%;
             max-height: none;
+        }
+    }
+
+    // A gaveta do celular se ancora a esta moldura, do tamanho da área visível (entre a topbar e a
+    // barra inferior da coluna de ações), e não ao corpo da página, que pode ser bem mais alto.
+    &__moldura {
+        position: fixed;
+        inset: var(--altura-topbar) 0 calc(56px + env(safe-area-inset-bottom, 0px)) 0;
+        z-index: 5;
+        pointer-events: none;
+
+        &--aberta {
+            pointer-events: auto;
         }
     }
 

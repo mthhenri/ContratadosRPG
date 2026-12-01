@@ -1,4 +1,15 @@
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
@@ -131,11 +142,17 @@ export class CalendarioPage {
   protected readonly itensMenu = signal<readonly MenuAcoesItem[]>([]);
   private alvoMenu: AlvoMenu | null = null;
   private readonly menu = viewChild<MenuAcoes>('menu');
+  private readonly lateral = viewChild<ElementRef<HTMLElement>>('lateral');
 
   constructor() {
     this.topbarContexto.definir(this.campanhaNome() || null);
     inject(DestroyRef).onDestroy(() => this.topbarContexto.limpar());
     this.observarViewport();
+    effect(() => {
+      if (this.store.diaAberto() !== null) {
+        this.mostrarDiaEmpilhado();
+      }
+    });
     if (!this.ehEspectadorDaRota) {
       // O espectador não pode chamar `recuperarCampanha` (403): o nome dele vem do resolver.
       this.campanhaService
@@ -149,6 +166,25 @@ export class CalendarioPage {
         });
     }
     this.store.iniciar(this.campanhaId);
+  }
+
+  /**
+   * No tablet (até 1080px) o dia aberto fica abaixo da grade; sem rolar, o clique pareceria não ter
+   * efeito. No desktop ele é lateral e no celular é a gaveta, então nada a fazer.
+   */
+  private mostrarDiaEmpilhado(): void {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function' ||
+      this.mobile() ||
+      !window.matchMedia('(max-width: 1080px)').matches
+    ) {
+      return;
+    }
+    afterNextRender(
+      () => this.lateral()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+      { injector: this.injector },
+    );
   }
 
   private observarViewport(): void {

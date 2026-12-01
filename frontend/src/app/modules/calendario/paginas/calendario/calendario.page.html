@@ -19,7 +19,7 @@
             <span class="calendario__indice">//</span>
             <h1 class="calendario__titulo">Calendário</h1>
             @if (campanhaNome()) {
-            <span class="calendario__campanha">{{ campanhaNome() }}</span>
+                <span class="calendario__campanha">{{ campanhaNome() }}</span>
             }
             <span class="calendario__regua"></span>
         </header>
@@ -33,43 +33,43 @@
         />
 
         <div class="calendario__barra">
-            @if (store.modo() === 'MES') {
-            <div class="calendario__navegacao">
-                <button
-                    app-botao-icone
-                    type="button"
-                    tamanho="padrao"
-                    aria-label="Mês anterior"
-                    appTooltip="Mês anterior"
-                    (click)="store.mesAnterior()"
-                >
-                    <app-icone nome="chevron-esquerda" />
-                </button>
-                <h2 class="calendario__mes" aria-live="polite">{{ rotuloMesVisivel() }}</h2>
-                <button
-                    app-botao-icone
-                    type="button"
-                    tamanho="padrao"
-                    aria-label="Próximo mês"
-                    appTooltip="Próximo mês"
-                    (click)="store.mesSeguinte()"
-                >
-                    <app-icone nome="chevron-direita" />
-                </button>
-                <button
-                    app-botao
-                    variante="secundario"
-                    tamanho="pequeno"
-                    type="button"
-                    class="calendario__hoje"
-                    [disabled]="store.hoje() === null"
-                    (click)="store.irParaHoje()"
-                >
-                    Ir para hoje
-                </button>
-            </div>
+            @if (store.modo() === "MES") {
+                <div class="calendario__navegacao">
+                    <button
+                        app-botao-icone
+                        type="button"
+                        tamanho="padrao"
+                        aria-label="Mês anterior"
+                        appTooltip="Mês anterior"
+                        (click)="store.mesAnterior()"
+                    >
+                        <app-icone nome="chevron-esquerda" />
+                    </button>
+                    <h2 class="calendario__mes" aria-live="polite">{{ rotuloMesVisivel() }}</h2>
+                    <button
+                        app-botao-icone
+                        type="button"
+                        tamanho="padrao"
+                        aria-label="Próximo mês"
+                        appTooltip="Próximo mês"
+                        (click)="store.mesSeguinte()"
+                    >
+                        <app-icone nome="chevron-direita" />
+                    </button>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        tamanho="pequeno"
+                        type="button"
+                        class="calendario__hoje"
+                        [disabled]="store.hoje() === null"
+                        (click)="store.irParaHoje()"
+                    >
+                        <span class="calendario__hoje-extra">Ir para </span>hoje
+                    </button>
+                </div>
             } @else {
-            <h2 class="calendario__mes">Agenda</h2>
+                <h2 class="calendario__mes">Agenda</h2>
             }
             <app-segmentado rotulo="Visão do calendário" class="calendario__modos">
                 <button
@@ -92,88 +92,97 @@
                 </button>
             </app-segmentado>
             @if (podeCriar()) {
-            <button
-                app-botao
-                variante="primario"
-                tamanho="pequeno"
-                type="button"
-                class="calendario__novo"
-                (click)="novoEvento()"
-            >
-                <app-icone nome="mais" />
-                Novo acontecimento
-            </button>
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="pequeno"
+                    type="button"
+                    class="calendario__novo"
+                    (click)="novoEvento()"
+                >
+                    <app-icone nome="mais" />
+                    Novo acontecimento
+                </button>
             }
         </div>
 
         <div class="calendario__corpo">
             @if (!store.carregouUmaVez() && !store.erro()) {
-            <div class="calendario__carregando" role="status" aria-label="Carregando o calendário">
-                <app-esqueleto class="calendario__esqueleto" />
-            </div>
+                <div class="calendario__carregando" role="status" aria-label="Carregando o calendário">
+                    <app-esqueleto class="calendario__esqueleto" />
+                </div>
             } @else if (store.erro() && !store.carregouUmaVez()) {
-            <app-estado-vazio
-                icone="alerta"
-                titulo="Não foi possível carregar o calendário."
-                linhaApoio="Confira a conexão e tente de novo."
-            >
-                <button
-                    estadoVazioAcao
-                    app-botao
-                    variante="secundario"
-                    tamanho="pequeno"
-                    type="button"
-                    (click)="store.recarregar()"
+                <app-estado-vazio
+                    icone="alerta"
+                    titulo="Não foi possível carregar o calendário."
+                    linhaApoio="Confira a conexão e tente de novo."
                 >
-                    Tentar de novo
-                </button>
-            </app-estado-vazio>
+                    <button
+                        estadoVazioAcao
+                        app-botao
+                        variante="secundario"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="store.recarregar()"
+                    >
+                        Tentar de novo
+                    </button>
+                </app-estado-vazio>
             } @else {
-            <div class="calendario__principal">
-                @if (store.modo() === 'MES') {
-                <app-grade-calendario
-                    [ano]="store.ano()"
-                    [mes]="store.mes()"
-                    [hoje]="store.hoje()"
-                    [selecionado]="store.diaAberto()"
-                    [faixas]="faixas()"
-                    [marcadores]="marcadores()"
-                    [linhasMaximas]="mobile() ? 2 : 3"
-                    [rotuloDia]="rotuloDia"
-                    [cabecalhos]="cabecalhos"
-                    [rotuloGrade]="'Calendário de ' + rotuloMesVisivel()"
-                    (diaClicado)="store.abrirDia($event.data)"
-                    (faixaClicada)="abrirEventoDaFaixa($event.id)"
-                    (diaMenu)="abrirMenuDoDia($event.data, $event.x, $event.y)"
-                    (faixaMenu)="abrirMenuDoEvento($event.id, $event.x, $event.y)"
-                    (mesSolicitado)="aoMesSolicitado($event)"
-                />
-                } @else {
-                <app-calendario-agenda
-                    [eventos]="store.eventos()"
-                    [hoje]="store.hoje()"
-                    (abriu)="abrirEventoDaAgenda($event)"
-                    (menu)="abrirMenuDoEvento($event.id, $event.x, $event.y)"
-                />
-                }
-            </div>
+                <div class="calendario__principal">
+                    @if (store.modo() === "MES") {
+                        <app-grade-calendario
+                            [ano]="store.ano()"
+                            [mes]="store.mes()"
+                            [hoje]="store.hoje()"
+                            [selecionado]="store.diaAberto()"
+                            [faixas]="faixas()"
+                            [marcadores]="marcadores()"
+                            [linhasMaximas]="mobile() ? 2 : 3"
+                            [rotuloDia]="rotuloDia"
+                            [cabecalhos]="cabecalhos"
+                            [rotuloGrade]="'Calendário de ' + rotuloMesVisivel()"
+                            (diaClicado)="store.abrirDia($event.data)"
+                            (faixaClicada)="abrirEventoDaFaixa($event.id)"
+                            (diaMenu)="abrirMenuDoDia($event.data, $event.x, $event.y)"
+                            (faixaMenu)="abrirMenuDoEvento($event.id, $event.x, $event.y)"
+                            (mesSolicitado)="aoMesSolicitado($event)"
+                        />
+                    } @else {
+                        <app-calendario-agenda
+                            [eventos]="store.eventos()"
+                            [hoje]="store.hoje()"
+                            (abriu)="abrirEventoDaAgenda($event)"
+                            (menu)="abrirMenuDoEvento($event.id, $event.x, $event.y)"
+                        />
+                    }
+                </div>
 
-            @if (store.diaAberto(); as dia) { @if (!mobile()) {
-            <aside class="calendario__lateral">
-                <app-calendario-dia
-                    [data]="dia"
-                    [hoje]="store.hoje()"
-                    [eventos]="store.eventosDoDiaAberto()"
-                    [podeCriar]="podeCriar()"
-                    [ehMestre]="ehMestre()"
-                    (navegou)="store.navegarDia($event)"
-                    (fechou)="store.fecharDia()"
-                    (novoEvento)="novoEvento(dia)"
-                    (menuEvento)="aoMenuDoEventoAberto($event)"
-                    (menuDia)="aoMenuDoDiaAberto($event)"
-                />
-            </aside>
-            } } } @if (mobile()) {
+                @if (store.diaAberto(); as dia) {
+                    @if (!mobile()) {
+                        <aside #lateral class="calendario__lateral">
+                            <app-calendario-dia
+                                [data]="dia"
+                                [hoje]="store.hoje()"
+                                [eventos]="store.eventosDoDiaAberto()"
+                                [podeCriar]="podeCriar()"
+                                [ehMestre]="ehMestre()"
+                                (navegou)="store.navegarDia($event)"
+                                (fechou)="store.fecharDia()"
+                                (novoEvento)="novoEvento(dia)"
+                                (menuEvento)="aoMenuDoEventoAberto($event)"
+                                (menuDia)="aoMenuDoDiaAberto($event)"
+                            />
+                        </aside>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    @if (mobile()) {
+        <!-- A gaveta do dia se ancora a esta moldura, do tamanho da área visível. -->
+        <div class="calendario__moldura" [class.calendario__moldura--aberta]="gavetaAberta()">
             <app-gaveta
                 lado="fim"
                 rotulo="Dia aberto"
@@ -181,23 +190,23 @@
                 (abertaChange)="aoFecharGaveta($event)"
             >
                 @if (store.diaAberto(); as dia) {
-                <app-calendario-dia
-                    [data]="dia"
-                    [hoje]="store.hoje()"
-                    [eventos]="store.eventosDoDiaAberto()"
-                    [podeCriar]="podeCriar()"
-                    [ehMestre]="ehMestre()"
-                    (navegou)="store.navegarDia($event)"
-                    (fechou)="store.fecharDia()"
-                    (novoEvento)="novoEvento(dia)"
-                    (menuEvento)="aoMenuDoEventoAberto($event)"
-                    (menuDia)="aoMenuDoDiaAberto($event)"
-                />
+                    <app-calendario-dia
+                        [emGaveta]="true"
+                        [data]="dia"
+                        [hoje]="store.hoje()"
+                        [eventos]="store.eventosDoDiaAberto()"
+                        [podeCriar]="podeCriar()"
+                        [ehMestre]="ehMestre()"
+                        (navegou)="store.navegarDia($event)"
+                        (fechou)="store.fecharDia()"
+                        (novoEvento)="novoEvento(dia)"
+                        (menuEvento)="aoMenuDoEventoAberto($event)"
+                        (menuDia)="aoMenuDoDiaAberto($event)"
+                    />
                 }
             </app-gaveta>
-            }
         </div>
-    </div>
+    }
 
     <app-menu-acoes
         #menu
@@ -209,20 +218,22 @@
     />
 
     @if (formularioAberto()) {
-    <app-calendario-evento-form
-        [campanhaId]="campanhaId"
-        [evento]="eventoEmEdicao()"
-        [dataInicial]="dataDoFormulario()"
-        [ehMestre]="ehMestre()"
-        (salvou)="aoSalvarFormulario()"
-        (fechou)="formularioAberto.set(false)"
-    />
-    } @if (hojeDialogAberto()) {
-    <app-calendario-hoje-dialog
-        [campanhaId]="campanhaId"
-        [hojeAtual]="store.hoje()"
-        (salvou)="aoMudarHoje()"
-        (fechou)="hojeDialogAberto.set(false)"
-    />
+        <app-calendario-evento-form
+            [campanhaId]="campanhaId"
+            [evento]="eventoEmEdicao()"
+            [dataInicial]="dataDoFormulario()"
+            [ehMestre]="ehMestre()"
+            (salvou)="aoSalvarFormulario()"
+            (fechou)="formularioAberto.set(false)"
+        />
+    }
+
+    @if (hojeDialogAberto()) {
+        <app-calendario-hoje-dialog
+            [campanhaId]="campanhaId"
+            [hojeAtual]="store.hoje()"
+            (salvou)="aoMudarHoje()"
+            (fechou)="hojeDialogAberto.set(false)"
+        />
     }
 </div>

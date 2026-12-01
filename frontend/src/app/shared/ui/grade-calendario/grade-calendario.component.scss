@@ -199,13 +199,15 @@ app-grade-calendario {
             }
         }
 
+        // Registro planejado (depois do "hoje"): contorno tracejado e um tom suave da própria cor.
         &--planejada {
-            background: transparent;
             color: var(--text);
+            background: color-mix(in srgb, var(--cor-faixa) 16%, transparent);
             border: 1px dashed var(--cor-faixa);
         }
 
         &--planejada.grade-calendario__faixa--ponto {
+            background: transparent;
             border-color: transparent;
         }
 

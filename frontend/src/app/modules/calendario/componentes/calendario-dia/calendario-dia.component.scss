@@ -16,6 +16,13 @@ app-calendario-dia {
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
 
+    // Dentro da gaveta o corpo é da própria gaveta: sem cartão, o painel usa a largura toda.
+    &--em-gaveta {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+    }
+
     &__cabecalho {
         display: flex;
         align-items: center;
@@ -37,6 +44,7 @@ app-calendario-dia {
         margin: 0;
         font: 700 14px var(--font-mono);
         color: var(--text);
+        overflow-wrap: break-word;
     }
 
     &__corpo {

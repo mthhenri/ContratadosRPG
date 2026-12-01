@@ -33,6 +33,8 @@ export class CalendarioDia {
   readonly eventos = input<readonly CalendarioEventoDto[]>([]);
   readonly podeCriar = input(false);
   readonly ehMestre = input(false);
+  /** Dentro da gaveta do celular: sem cartão próprio e sem o "×" (a gaveta já tem o dela). */
+  readonly emGaveta = input(false);
 
   readonly navegou = output<-1 | 1>();
   readonly fechou = output<void>();

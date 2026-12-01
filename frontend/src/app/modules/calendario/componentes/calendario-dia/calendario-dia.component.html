@@ -1,4 +1,8 @@
-<section class="dia-aberto" [attr.aria-label]="'Dia ' + titulo()">
+<section
+    class="dia-aberto"
+    [class.dia-aberto--em-gaveta]="emGaveta()"
+    [attr.aria-label]="'Dia ' + titulo()"
+>
     <header class="dia-aberto__cabecalho">
         <button
             app-botao-icone
@@ -24,16 +28,18 @@
         >
             <app-icone nome="chevron-direita" />
         </button>
-        <button
-            app-botao-icone
-            type="button"
-            aria-label="Fechar o dia"
-            appTooltip="Fechar o dia"
-            class="dia-aberto__fechar"
-            (click)="fechou.emit()"
-        >
-            <app-icone nome="fechar-painel" />
-        </button>
+        @if (!emGaveta()) {
+            <button
+                app-botao-icone
+                type="button"
+                aria-label="Fechar o dia"
+                appTooltip="Fechar o dia"
+                class="dia-aberto__fechar"
+                (click)="fechou.emit()"
+            >
+                <app-icone nome="fechar-painel" />
+            </button>
+        }
     </header>
 
     <div class="dia-aberto__corpo">

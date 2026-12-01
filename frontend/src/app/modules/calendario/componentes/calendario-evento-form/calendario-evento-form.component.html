@@ -25,13 +25,7 @@
             <app-campo
                 rotulo="Fim (opcional)"
                 tamanho="amplo"
-                [dica]="
-                    duracao() !== null
-                        ? duracao() === 1
-                            ? '1 dia'
-                            : duracao() + ' dias'
-                        : 'Sem fim, vale só o dia de início.'
-                "
+                [dica]="dicaFim()"
                 [erro]="erroFim()"
             >
                 <input class="campo__controle" type="date" formControlName="fimData" />
