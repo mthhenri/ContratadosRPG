@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-01 — P-147: `MilkdownError` ao fechar página do esquadrão
+
+- **Causa confirmada** (a hipótese registrada estava quase certa): o destroy do `Y.Doc` muda a presença, o
+  plugin de cursor do `y-prosemirror` agenda um `view.dispatch` num `setTimeout(0)` e o editor é desmontado
+  antes de o timer rodar. A guarda da biblioteca testa `binding.isDestroyed`, propriedade que o `sync-plugin`
+  não define, e o `apply` do Milkdown já não encontra o contexto `editorState`. A ordem dos dois destroys não
+  importa, porque `editor.destroy()` é assíncrono.
+- **Correção:** `destruir()` em `shared/ui/editor-markdown/editor-markdown-fabrica.ts` desconecta a
+  colaboração (síncrono) antes do `editor.destroy()`; sem os plugins do Yjs, o `dispatch` agendado é
+  ignorado. Vale para os dois consumidores colaborativos (Caderno e página no quadro); o modo solo não muda.
+- **Evidência:** teste de regressão com Milkdown real em `editor-markdown.milkdown.spec.ts`, nas duas ordens,
+  vermelho antes e verde depois; 342 testes de `editor-markdown`, `pagina-caderno` e `quadro`. Na aplicação real, com
+  mestre e jogador na mesma página do esquadrão: 6 `MilkdownError` no console com a correção desligada e
+  nenhum com ela, mantendo o texto e a presença.
+
 ## 2026-12-01 — investigacao-espectador-como-mestre: o espectador ganha a visão do mestre
 
 Na Investigação, o espectador passa a ter retratos, colunas e partes da Mesa recolhíveis, lado a lado e palco

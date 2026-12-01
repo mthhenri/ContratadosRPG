@@ -10,9 +10,10 @@ import { Plugin } from '@milkdown/kit/prose/state';
 import { $prose } from '@milkdown/kit/utils';
 import { collab, collabServiceCtx } from '@milkdown/plugin-collab';
 import * as Y from 'yjs';
+import { Awareness } from 'y-protocols/awareness';
 import { EditorMarkdownSelecoes } from './editor-markdown-selecao';
 import { getMarkdown } from '@milkdown/kit/utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { EDITOR_MARKDOWN_FACTORY, EditorMarkdown } from './editor-markdown.component';
 import {
@@ -411,6 +412,36 @@ describe('EDITOR_MARKDOWN_FACTORY — leitura síncrona (Milkdown real, P-081)',
       instancia.destruir(); documento.destroy(); remoto.destroy();
     }
   });
+
+  // P-147: o destroy do documento dispara a presença, e o y-prosemirror despacha num timer — com o
+  // editor já desmontado, o estado do Milkdown não existe mais.
+  it.each(['documento antes do editor', 'editor antes do documento'])(
+    'fechar a página colaborativa não despacha no editor desmontado (%s)',
+    async (ordem) => {
+      const documento = new Y.Doc();
+      const awareness = new Awareness(documento);
+      awareness.setLocalStateField('user', { name: 'Ana', color: '#336699' });
+      const instancia = TestBed.inject(EDITOR_MARKDOWN_FACTORY)({
+        raiz: criarRaiz(), valorInicial: '', documentoColaborativo: documento, awareness,
+        aoAlterar: () => undefined, aoAlterarEstado: () => undefined,
+      });
+      await instancia.criar();
+      await new Promise((resolver) => setTimeout(resolver));
+      vi.useFakeTimers();
+      try {
+        if (ordem === 'documento antes do editor') {
+          documento.destroy();
+          instancia.destruir();
+        } else {
+          instancia.destruir();
+          documento.destroy();
+        }
+        await expect(vi.runAllTimersAsync()).resolves.toBeDefined();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it('obterMarkdown já traz a edição que o listener debounced ainda não emitiu', async () => {
     const emitidos: string[] = [];

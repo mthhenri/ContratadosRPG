@@ -104,6 +104,7 @@ function criarEditorMarkdown({
   montarAcaoDeTrecho,
 }: EditorMarkdownOpcoes): EditorMarkdownInstancia {
   let editor: Editor | null = null;
+  let conectado = false;
   const selecoes = new EditorMarkdownSelecoes();
   const colaborativo = documentoColaborativo !== null;
 
@@ -236,10 +237,18 @@ function criarEditorMarkdown({
           if (awareness) servico.setAwareness(awareness);
           servico.connect();
         });
+        conectado = true;
       }
     },
     destruir: () => {
       selecoes.cancelar();
+      // P-147: sair da colaboração antes, e de forma síncrona. O `y-prosemirror` agenda um
+      // `dispatch` a cada mudança de presença e, com o editor já desmontado, ele estoura no
+      // Milkdown ("editorState" não encontrado). Sem os plugins do Yjs, o agendado é ignorado.
+      if (conectado) {
+        conectado = false;
+        editor!.action((contexto) => contexto.get(collabServiceCtx).disconnect());
+      }
       editor?.destroy();
     },
     obterMarkdown: () => editor?.action(getMarkdown()) ?? valorInicial,
