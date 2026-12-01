@@ -1,7 +1,7 @@
 // Seletor de cor livre. Mesmo rótulo do primitivo de campo (mono, caixa alta, `--text-mute`) e
 // mesma caixa de controle (`--surface-2`, borda `--border-strong`, raio de controle). O seletor
 // nativo faz o trabalho de escolher a cor; aqui só moram a amostra, o valor e o foco.
-@use 'tema/breakpoints' as bp;
+@use "tema/breakpoints" as bp;
 
 app-seletor-cor {
     display: block;

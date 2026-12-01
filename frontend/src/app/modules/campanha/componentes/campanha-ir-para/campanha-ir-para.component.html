@@ -119,3 +119,26 @@
         Biblioteca
     </a>
 }
+
+@if (previa()) {
+    <!-- A rota do calendário responderia com o recorte de quem está olhando, não o do alvo da prévia. -->
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="calendario"
+        appTooltip="Calendário indisponível na prévia"
+        [disabled]="true"
+    >
+        Calendário
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="calendario"
+        appTooltip="Calendário"
+        [ativo]="atual() === 'calendario'"
+        [routerLink]="rotaCalendario()"
+    >
+        Calendário
+    </a>
+}

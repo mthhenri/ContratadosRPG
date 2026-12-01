@@ -1,0 +1,44 @@
+<section class="faixa-hoje" aria-label="Hoje no jogo">
+    <div class="faixa-hoje__bloco">
+        <span class="faixa-hoje__rotulo">Hoje no jogo</span>
+        @if (hoje()) {
+            <button type="button" class="faixa-hoje__data" (click)="irParaHoje.emit()">
+                {{ dataLonga() }}
+            </button>
+            <span class="faixa-hoje__semana">{{ diaSemana() }}</span>
+        } @else {
+            <span class="faixa-hoje__vazio">
+                @if (podeAlterarHoje()) {
+                    Defina o dia de hoje no jogo.
+                } @else {
+                    O mestre ainda não definiu o dia de hoje no jogo.
+                }
+            </span>
+        }
+    </div>
+
+    @if (andamento().length > 0) {
+        <ul class="faixa-hoje__andamento" aria-label="Em andamento">
+            @for (item of andamento(); track item.id) {
+                <li class="faixa-hoje__item" [style.--cor-faixa]="item.cor">
+                    <span class="faixa-hoje__titulo">{{ item.titulo }}</span>
+                    <span class="faixa-hoje__posicao">{{ item.posicao }}</span>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (podeAlterarHoje()) {
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="pequeno"
+            type="button"
+            class="faixa-hoje__acao"
+            (click)="mudarHoje.emit()"
+        >
+            <app-icone nome="calendario" />
+            Mudar hoje
+        </button>
+    }
+</section>

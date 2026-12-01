@@ -10,7 +10,7 @@
             (input)="aoEscolher($event)"
             (blur)="aoSair()"
         />
-        <span class="seletor-cor__valor">{{ cor() ?? 'sem cor' }}</span>
+        <span class="seletor-cor__valor">{{ cor() ?? "sem cor" }}</span>
     </span>
     @if (dica()) {
         <span class="seletor-cor__dica">{{ dica() }}</span>

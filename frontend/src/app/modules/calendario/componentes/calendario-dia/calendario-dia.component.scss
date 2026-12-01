@@ -1,0 +1,109 @@
+// Dia aberto. Painel ao lado da grade (desktop) ou conteúdo da gaveta (celular). A superfície e o
+// cabeçalho seguem o painel do documento aberto da Biblioteca (ui-47).
+@use "tema/breakpoints" as bp;
+
+app-calendario-dia {
+    display: block;
+    min-width: 0;
+}
+
+.dia-aberto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-12);
+        border-bottom: 1px solid var(--border);
+    }
+
+    &__titulos {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-4);
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    &__titulo {
+        margin: 0;
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__corpo {
+        flex: 1;
+        min-height: 0;
+        padding: var(--space-12);
+        overflow-y: auto;
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__evento {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: var(--space-8) var(--space-12);
+        background: var(--surface-2);
+        border-left: 4px solid var(--cor-faixa);
+        border-radius: var(--radius-control);
+
+        &--oculto {
+            border-left-style: dashed;
+        }
+    }
+
+    &__evento-topo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__evento-titulo {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font: 600 13px var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__periodo {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-dim);
+    }
+
+    &__descricao {
+        margin: 0;
+        font: 12px/1.5 var(--font-sans);
+        color: var(--text-dim);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &__rodape {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        padding: var(--space-12);
+        border-top: 1px solid var(--border);
+    }
+}

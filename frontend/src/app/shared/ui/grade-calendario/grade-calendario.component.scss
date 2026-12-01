@@ -1,7 +1,7 @@
 // Grade do mês. A semana é uma grade de 7 colunas: o botão de cada dia ocupa a altura toda (é o
 // fundo clicável), as faixas ficam por cima, uma por linha, e o "+N" fecha a última linha. Só tokens
 // do tema; a cor de uma faixa chega pelas propriedades `--cor-faixa` e `--cor-texto-faixa`.
-@use 'tema/breakpoints' as bp;
+@use "tema/breakpoints" as bp;
 
 app-grade-calendario {
     display: block;
@@ -192,7 +192,7 @@ app-grade-calendario {
                 left: 3px;
                 width: 6px;
                 height: 6px;
-                content: '';
+                content: "";
                 background: var(--cor-faixa);
                 border-radius: 50%;
                 transform: translateY(-50%);

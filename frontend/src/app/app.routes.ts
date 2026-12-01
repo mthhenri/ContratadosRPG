@@ -120,6 +120,15 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./modules/documento/documento.routes').then((modulo) => modulo.documentoRoutes),
   },
+  // Calendário do mundo do jogo (calendario-campanha-mundo). Mesma convenção das cenas e da
+  // Biblioteca: precede a rota `campanhas` genérica e só tem `autenticacaoGuard` — a página lê o
+  // recorte do papel e a trava dos acontecimentos ocultos é do backend.
+  {
+    path: 'campanhas/:campanhaId/calendario',
+    canActivate: [autenticacaoGuard],
+    loadChildren: () =>
+      import('./modules/calendario/calendario.routes').then((modulo) => modulo.calendarioRoutes),
+  },
   // Quadro de investigação do mestre e do jogador (quadro-02). Mesma convenção de precedência; o
   // papel é resolvido na tela e o recorte é do backend. A guarda cobre uma edição não salva na
   // Biblioteca flutuante da tela.
@@ -176,6 +185,17 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./modules/documento/paginas/biblioteca-espectador/biblioteca-espectador.page').then(
         (pagina) => pagina.BibliotecaEspectador,
+      ),
+  },
+  // Calendário do espectador: o resolver do painel dá o nome da campanha (ele não pode chamar
+  // `recuperarCampanha`) e a página só chama a API do calendário, que entrega o recorte público.
+  {
+    path: 'campanhas/:id/espectador/calendario',
+    canActivate: [autenticacaoGuard],
+    resolve: { painelEspectador: espectadorCampanhaResolver },
+    loadComponent: () =>
+      import('./modules/calendario/paginas/calendario/calendario.page').then(
+        (pagina) => pagina.CalendarioPage,
       ),
   },
   // Quadro do espectador (quadro-02): só o dos jogadores, em leitura.

@@ -1,0 +1,114 @@
+<section class="dia-aberto" [attr.aria-label]="'Dia ' + titulo()">
+    <header class="dia-aberto__cabecalho">
+        <button
+            app-botao-icone
+            type="button"
+            aria-label="Dia anterior"
+            appTooltip="Dia anterior"
+            (click)="navegou.emit(-1)"
+        >
+            <app-icone nome="chevron-esquerda" />
+        </button>
+        <div class="dia-aberto__titulos">
+            <h2 class="dia-aberto__titulo">{{ titulo() }}</h2>
+            @if (situacao()) {
+                <app-chip variante="sutil">{{ situacao() }}</app-chip>
+            }
+        </div>
+        <button
+            app-botao-icone
+            type="button"
+            aria-label="Próximo dia"
+            appTooltip="Próximo dia"
+            (click)="navegou.emit(1)"
+        >
+            <app-icone nome="chevron-direita" />
+        </button>
+        <button
+            app-botao-icone
+            type="button"
+            aria-label="Fechar o dia"
+            appTooltip="Fechar o dia"
+            class="dia-aberto__fechar"
+            (click)="fechou.emit()"
+        >
+            <app-icone nome="fechar-painel" />
+        </button>
+    </header>
+
+    <div class="dia-aberto__corpo">
+        @if (eventos().length === 0) {
+            <app-estado-vazio
+                tamanho="compacto"
+                icone="calendario"
+                titulo="Nada neste dia."
+                [linhaApoio]="
+                    podeCriar()
+                        ? 'Registre um acontecimento para a mesa.'
+                        : 'Ainda não há acontecimentos aqui.'
+                "
+            />
+        } @else {
+            <ul class="dia-aberto__lista">
+                @for (evento of eventos(); track evento.id) {
+                    <li
+                        class="dia-aberto__evento"
+                        [class.dia-aberto__evento--oculto]="evento.oculto"
+                        [style.--cor-faixa]="evento.cor"
+                        (contextmenu)="menuDoEvento($event, evento.id)"
+                    >
+                        <div class="dia-aberto__evento-topo">
+                            <h3 class="dia-aberto__evento-titulo">{{ evento.titulo }}</h3>
+                            @if (evento.oculto) {
+                                <app-chip severidade="aviso" tom="sutil">
+                                    <app-icone nome="olho-fechado" />
+                                    Oculto
+                                </app-chip>
+                            }
+                            @if (evento.editavel || ehMestre()) {
+                                <button
+                                    app-botao-icone
+                                    type="button"
+                                    tamanho="compacto"
+                                    [attr.aria-label]="'Ações de ' + evento.titulo"
+                                    appTooltip="Ações"
+                                    (click)="abrirMenuEvento($event, evento.id)"
+                                >
+                                    <app-icone nome="opcoes" />
+                                </button>
+                            }
+                        </div>
+                        <span class="dia-aberto__periodo">{{ periodo(evento) }}</span>
+                        @if (evento.descricao) {
+                            <p class="dia-aberto__descricao">{{ evento.descricao }}</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    @if (podeCriar()) {
+        <footer class="dia-aberto__rodape">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="pequeno"
+                type="button"
+                (click)="novoEvento.emit()"
+            >
+                <app-icone nome="mais" />
+                Novo acontecimento
+            </button>
+            <button
+                app-botao-icone
+                type="button"
+                aria-label="Ações do dia"
+                appTooltip="Ações do dia"
+                (click)="abrirMenuDia($event)"
+            >
+                <app-icone nome="opcoes" />
+            </button>
+        </footer>
+    }
+</section>

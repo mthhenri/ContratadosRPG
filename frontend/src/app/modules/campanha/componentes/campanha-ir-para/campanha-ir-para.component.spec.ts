@@ -66,8 +66,9 @@ describe('CampanhaIrPara', () => {
     }));
   const textos = () => itens().map((i) => i.texto);
 
-  it('mestre sem cena: Campanha (atual), Cenas, Quadro e Biblioteca, que abre o painel', () => {
-    expect(textos()).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca']);
+  it('mestre sem cena: Campanha (atual), Cenas, Quadro, Biblioteca (abre o painel) e Calendário', () => {
+    expect(textos()).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Calendário']);
+    expect(itens()[4].href).toBe(`/campanhas/${CAMPANHA}/calendario`);
     expect(itens()[2].href).toBe(`/campanhas/${CAMPANHA}/quadro`);
     expect(itens()[0]).toMatchObject({ href: `/campanhas/${CAMPANHA}`, atual: 'page' });
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas`);
@@ -80,7 +81,7 @@ describe('CampanhaIrPara', () => {
   it('mestre com cena aberta: o item da cena leva direto a ela, com o rótulo do tipo', () => {
     fixture.componentInstance.cenaAtiva.set(INVESTIGACAO);
     fixture.detectChanges();
-    expect(textos()).toEqual(['Campanha', 'Investigação', 'Cenas', 'Quadro', 'Biblioteca']);
+    expect(textos()).toEqual(['Campanha', 'Investigação', 'Cenas', 'Quadro', 'Biblioteca', 'Calendário']);
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas/91`);
   });
 
@@ -88,7 +89,7 @@ describe('CampanhaIrPara', () => {
     fixture.componentInstance.papel.set('JOGADOR');
     fixture.componentInstance.cenaAtiva.set(INVESTIGACAO);
     fixture.detectChanges();
-    expect(textos()).toEqual(['Campanha', 'Investigação', 'Quadro', 'Biblioteca']);
+    expect(textos()).toEqual(['Campanha', 'Investigação', 'Quadro', 'Biblioteca', 'Calendário']);
     expect(itens()[1].href).toBe(`/campanhas/${CAMPANHA}/cenas`);
   });
 
@@ -101,6 +102,7 @@ describe('CampanhaIrPara', () => {
       ['Cena atual', `/campanhas/${CAMPANHA}/espectador/iniciativa`],
       ['Quadro', `/campanhas/${CAMPANHA}/espectador/quadro`],
       ['Biblioteca', `/campanhas/${CAMPANHA}/espectador/documentos`],
+      ['Calendário', `/campanhas/${CAMPANHA}/espectador/calendario`],
     ]);
   });
 
@@ -134,9 +136,18 @@ describe('CampanhaIrPara', () => {
       ['Investigação', `/campanhas/${CAMPANHA}/previa/3/investigacao`],
       ['Quadro', null],
       ['Biblioteca', null],
+      ['Calendário', null],
     ]);
     expect((itens()[3].el as HTMLButtonElement).disabled).toBe(true);
     expect((itens()[4].el as HTMLButtonElement).disabled).toBe(true);
+    expect((itens()[5].el as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('Calendário: é o atual na própria tela', () => {
+    fixture.componentInstance.atual.set('calendario');
+    fixture.detectChanges();
+    expect(itens().find((item) => item.texto === 'Calendário')).toMatchObject({ atual: 'page' });
+    expect(itens()[0].atual).toBeNull();
   });
 
   it('Quadro (quadro-02): é o atual na própria tela', () => {
