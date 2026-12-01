@@ -7,6 +7,7 @@ import type {
   CalendarioEventoCriadoDto,
   CalendarioEventoCriarDto,
   CalendarioEventoOcultoAlteradoDto,
+  CalendarioEventoOcultoAlterarDto,
   CalendarioHojeAlteradoDto,
   CalendarioHojeAlterarDto,
   CalendarioRecuperadoDto,
@@ -65,7 +66,7 @@ export class CalendarioController {
   @Put('calendario/evento/:id/oculto')
   alterarOcultoEvento(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: { oculto: boolean },
+    @Body() dto: Omit<CalendarioEventoOcultoAlterarDto, 'id'>,
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<CalendarioEventoOcultoAlteradoDto> {
     return this.calendarioService.alterarOcultoEvento({ ...dto, id }, usuarioAtivo);

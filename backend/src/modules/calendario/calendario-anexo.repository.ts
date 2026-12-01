@@ -1,5 +1,10 @@
 import type {
+  CalendarioAlvoInternoRecuperadoDto,
   CalendarioAlvoInternoRecuperarDto,
+  CalendarioAnexoExcluirDto,
+  CalendarioAnexoInternoExistirDto,
+  CalendarioAnexoInternoRecuperarDto,
+  CalendarioEventoAnexosInternoExcluirDto,
   CalendarioAnexoInternoContarDto,
   CalendarioAnexoInternoCriarDto,
   CalendarioAnexoInternoListarDto,
@@ -75,11 +80,13 @@ export class CalendarioAnexoRepository extends BaseRepository {
     );
   }
 
-  async recuperarAnexo(id: number): Promise<CalendarioAnexoInternoRecuperadoDto | null> {
+  async recuperarAnexo(
+    dto: CalendarioAnexoInternoRecuperarDto,
+  ): Promise<CalendarioAnexoInternoRecuperadoDto | null> {
     const [anexo] = await this.executarConsulta<CalendarioAnexoInternoRecuperadoDto>(
       `${SELECAO_ANEXO}
        WHERE calendario_anexo.id = :id AND calendario_anexo.is_deleted = false`,
-      { id },
+      { id: dto.id },
     );
     return anexo ?? null;
   }
@@ -107,17 +114,34 @@ export class CalendarioAnexoRepository extends BaseRepository {
     return anexo.id;
   }
 
-  async excluirAnexo(id: number): Promise<void> {
-    await this.executarSoftDelete(id);
+  async excluirAnexo(dto: CalendarioAnexoExcluirDto): Promise<void> {
+    await this.executarSoftDelete(dto.id);
   }
 
-  /** Anexos ativos no lugar (dia ou acontecimento), para o teto de 20. */
+  /** Remove (soft) os anexos presos a um acontecimento excluído. */
+  async excluirAnexosDoEvento(dto: CalendarioEventoAnexosInternoExcluirDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE calendario_anexo
+       SET is_deleted = true, deleted_date = NOW(), updated_date = NOW()
+       WHERE calendario_anexo.calendario_evento_id = :eventoId
+         AND calendario_anexo.is_deleted = false`,
+      { eventoId: dto.eventoId },
+    );
+  }
+
+  /** Anexos ativos no lugar (dia ou acontecimento) cujo alvo ainda existe, para o teto de 20. */
   async contarAnexosDoLugar(dto: CalendarioAnexoInternoContarDto): Promise<number> {
     const [linha] = await this.executarConsulta<{ total: string }>(
       `SELECT COUNT(*) AS total
        FROM calendario_anexo
+       LEFT JOIN documento
+         ON documento.id = calendario_anexo.documento_id AND documento.is_deleted = false
+       LEFT JOIN pagina_caderno
+         ON pagina_caderno.id = calendario_anexo.pagina_caderno_id
+        AND pagina_caderno.is_deleted = false
        WHERE calendario_anexo.campanha_id = :campanhaId
          AND calendario_anexo.is_deleted = false
+         AND ${ALVO_EXISTE}
          AND (
            (CAST(:eventoId AS INTEGER) IS NOT NULL AND calendario_anexo.calendario_evento_id = :eventoId)
            OR (CAST(:anexoData AS DATE) IS NOT NULL AND calendario_anexo.anexo_data = :anexoData)
@@ -128,9 +152,7 @@ export class CalendarioAnexoRepository extends BaseRepository {
   }
 
   /** O mesmo alvo já está preso ao mesmo lugar? */
-  async existeAnexoDoLugar(
-    dto: CalendarioAnexoInternoContarDto & { documentoId: number | null; paginaCadernoId: number | null },
-  ): Promise<boolean> {
+  async existeAnexoDoLugar(dto: CalendarioAnexoInternoExistirDto): Promise<boolean> {
     const [linha] = await this.executarConsulta<{ existe: boolean }>(
       `SELECT EXISTS (
          SELECT 1 FROM calendario_anexo
@@ -158,10 +180,8 @@ export class CalendarioAnexoRepository extends BaseRepository {
    */
   async recuperarAlvo(
     dto: CalendarioAlvoInternoRecuperarDto,
-  ): Promise<Omit<CalendarioAnexoInternoRecuperadoDto, 'id' | 'usuarioAutorId' | 'tipo' | 'eventoId' | 'anexoData'> | null> {
-    const [alvo] = await this.executarConsulta<
-      Omit<CalendarioAnexoInternoRecuperadoDto, 'id' | 'usuarioAutorId' | 'tipo' | 'eventoId' | 'anexoData'>
-    >(
+  ): Promise<CalendarioAlvoInternoRecuperadoDto | null> {
+    const [alvo] = await this.executarConsulta<CalendarioAlvoInternoRecuperadoDto>(
       `SELECT CAST(:campanhaId AS INTEGER) AS "campanhaId",
               documento.id AS "documentoId",
               pagina_caderno.id AS "paginaCadernoId",

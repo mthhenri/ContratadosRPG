@@ -65,7 +65,7 @@ export interface CalendarioAnexoInternoRecuperadoDto {
   readonly alvoTitulo: string;
   /** Só documento: revelado à mesa. */
   readonly documentoRevelado: boolean | null;
-  /** Só página: esquadrão ou privada, e o autor (nulo no esquadrão). */
+  /** Só página: esquadrão ou privada, e o autor (o esquadrão não tem autor individual). */
   readonly paginaTipo: TipoPaginaCadernoEnum | null;
   readonly paginaAutorId: number | null;
   readonly paginaAutorNome: string | null;
@@ -99,4 +99,42 @@ export interface CalendarioAlvoInternoRecuperarDto {
   readonly campanhaId: number;
   readonly documentoId: number | null;
   readonly paginaCadernoId: number | null;
+}
+
+export interface CalendarioHojeInternoRecuperarDto {
+  readonly campanhaId: number;
+}
+
+export interface CalendarioEventoInternoRecuperarDto {
+  readonly id: number;
+}
+
+export interface CalendarioAnexoInternoRecuperarDto {
+  readonly id: number;
+}
+
+/** Soft delete dos anexos presos a um acontecimento excluído. */
+export interface CalendarioEventoAnexosInternoExcluirDto {
+  readonly eventoId: number;
+}
+
+/** O mesmo alvo já está preso ao mesmo lugar? */
+export interface CalendarioAnexoInternoExistirDto {
+  readonly campanhaId: number;
+  readonly eventoId: number | null;
+  readonly anexoData: string | null;
+  readonly documentoId: number | null;
+  readonly paginaCadernoId: number | null;
+}
+
+/** O alvo (documento ou página) como persistido, sem o lugar nem o autor do anexo. */
+export interface CalendarioAlvoInternoRecuperadoDto {
+  readonly campanhaId: number;
+  readonly documentoId: number | null;
+  readonly paginaCadernoId: number | null;
+  readonly alvoTitulo: string;
+  readonly documentoRevelado: boolean | null;
+  readonly paginaTipo: TipoPaginaCadernoEnum | null;
+  readonly paginaAutorId: number | null;
+  readonly paginaAutorNome: string | null;
 }

@@ -36,8 +36,12 @@ export function podeAbrirAlvo(contexto: ContextoCalendario, alvo: AlvoDoAnexo): 
     return ehMestre(contexto) || alvo.documentoRevelado === true;
   }
   if (alvo.paginaCadernoId !== null) {
+    // O espectador não acessa o Caderno (SYSTEM.SPEC §14), nem a própria página de antes.
+    if (contexto.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR) {
+      return false;
+    }
     if (alvo.paginaTipo === TipoPaginaCadernoEnum.ESQUADRAO) {
-      return contexto.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR;
+      return true;
     }
     return alvo.paginaAutorId === contexto.usuarioId;
   }
@@ -53,7 +57,8 @@ export function projetarAnexo(
   contexto: ContextoCalendario,
 ): CalendarioAnexoDto {
   const abre = podeAbrirAlvo(contexto, anexo);
-  const removivel = ehMestre(contexto) || anexo.usuarioAutorId === contexto.usuarioId;
+  const removivel =
+    ehMestre(contexto) || (podeEscrever(contexto) && anexo.usuarioAutorId === contexto.usuarioId);
   const base = {
     id: anexo.id,
     tipo: anexo.tipo,

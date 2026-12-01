@@ -78,7 +78,7 @@ export class CalendarioService {
     this.validarJanela(dto.inicioData, dto.fimData);
 
     const [hojeData, eventosPersistidos] = await Promise.all([
-      this.calendarioRepositorio.recuperarHoje(dto.campanhaId),
+      this.campanhaRepositorio.recuperarCalendarioHoje({ campanhaId: dto.campanhaId }),
       this.calendarioRepositorio.listarEventos({
         campanhaId: dto.campanhaId,
         inicioData: dto.inicioData,
@@ -136,7 +136,7 @@ export class CalendarioService {
     if (dto.hojeData !== null && !validarCalendarioData(dto.hojeData)) {
       throw new BusinessException('Data de hoje inválida');
     }
-    await this.calendarioRepositorio.alterarHoje({
+    await this.campanhaRepositorio.alterarCalendarioHoje({
       campanhaId: dto.campanhaId,
       hojeData: dto.hojeData,
     });
@@ -152,6 +152,9 @@ export class CalendarioService {
   ): Promise<CalendarioEventoCriadoDto> {
     const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
     this.exigirEscrita(contexto);
+    if (typeof dto.oculto !== 'boolean') {
+      throw new BusinessException('Informe se o acontecimento é oculto (verdadeiro ou falso)');
+    }
     if (dto.oculto && !ehMestre(contexto)) {
       throw new UnauthorizedAccessException('Só o mestre oculta um acontecimento');
     }
@@ -190,6 +193,12 @@ export class CalendarioService {
       }
       throw new UnauthorizedAccessException('Só o mestre oculta ou revela um acontecimento');
     }
+    if (typeof dto.oculto !== 'boolean') {
+      throw new BusinessException('Informe se o acontecimento é oculto (verdadeiro ou falso)');
+    }
+    if (evento.oculto === dto.oculto) {
+      return { id: dto.id, campanhaId: evento.campanhaId, oculto: dto.oculto };
+    }
     await this.calendarioRepositorio.alterarOculto({ id: dto.id, oculto: dto.oculto });
     // Ocultar e revelar mudam o que a mesa vê: vai à sala cheia.
     this.emitir(evento.campanhaId, true);
@@ -199,8 +208,8 @@ export class CalendarioService {
   async excluirEvento(dto: CalendarioEventoExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
     const { evento } = await this.recuperarEventoParaEdicao(dto.id, usuarioAtivo);
     await this.transacaoService.executar(async () => {
-      await this.calendarioRepositorio.excluirAnexosDoEvento(dto.id);
-      await this.calendarioRepositorio.excluirEvento(dto.id);
+      await this.calendarioAnexoRepositorio.excluirAnexosDoEvento({ eventoId: dto.id });
+      await this.calendarioRepositorio.excluirEvento({ id: dto.id });
     });
     this.emitir(evento.campanhaId, !evento.oculto);
   }
@@ -213,12 +222,19 @@ export class CalendarioService {
   ): Promise<CalendarioAnexoCriadoDto> {
     const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
     this.exigirEscrita(contexto);
+    dto = {
+      ...dto,
+      eventoId: dto.eventoId ?? null,
+      anexoData: dto.anexoData ?? null,
+      documentoId: dto.documentoId ?? null,
+      paginaCadernoId: dto.paginaCadernoId ?? null,
+    };
     this.validarFormaDoAnexo(dto);
 
     // Lugar: um acontecimento visível a quem atrela, ou um dia válido.
     let eventoOculto = false;
     if (dto.eventoId !== null) {
-      const evento = await this.calendarioRepositorio.recuperarEvento(dto.eventoId);
+      const evento = await this.calendarioRepositorio.recuperarEvento({ id: dto.eventoId });
       if (
         !evento ||
         evento.campanhaId !== dto.campanhaId ||
@@ -280,14 +296,15 @@ export class CalendarioService {
   }
 
   async excluirAnexo(dto: CalendarioAnexoExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
-    const anexo = await this.calendarioAnexoRepositorio.recuperarAnexo(dto.id);
+    const anexo = await this.calendarioAnexoRepositorio.recuperarAnexo({ id: dto.id });
     if (!anexo) {
       throw new ResourceNotFoundException('Anexo');
     }
     const contexto = await this.resolverContexto(anexo.campanhaId, usuarioAtivo);
+    this.exigirEscrita(contexto);
     let eventoOculto = false;
     if (anexo.eventoId !== null) {
-      const evento = await this.calendarioRepositorio.recuperarEvento(anexo.eventoId);
+      const evento = await this.calendarioRepositorio.recuperarEvento({ id: anexo.eventoId });
       eventoOculto = evento?.oculto ?? false;
       if (eventoOculto && !ehMestre(contexto)) {
         throw new ResourceNotFoundException('Anexo');
@@ -296,7 +313,7 @@ export class CalendarioService {
     if (!ehMestre(contexto) && anexo.usuarioAutorId !== usuarioAtivo.sub) {
       throw new UnauthorizedAccessException('Só o autor do anexo ou o mestre o remove');
     }
-    await this.calendarioAnexoRepositorio.excluirAnexo(dto.id);
+    await this.calendarioAnexoRepositorio.excluirAnexo({ id: dto.id });
     this.emitir(anexo.campanhaId, !eventoOculto);
   }
 
@@ -330,7 +347,7 @@ export class CalendarioService {
   }
 
   private async recuperarEventoPersistido(id: number): Promise<CalendarioEventoInternoRecuperadoDto> {
-    const evento = await this.calendarioRepositorio.recuperarEvento(id);
+    const evento = await this.calendarioRepositorio.recuperarEvento({ id });
     if (!evento) {
       throw new ResourceNotFoundException('Acontecimento');
     }
@@ -362,7 +379,11 @@ export class CalendarioService {
     fimData: string | null;
     cor: string;
   } {
-    const titulo = (dto.titulo ?? '').trim();
+    if (typeof dto.titulo !== 'string' || (dto.descricao != null && typeof dto.descricao !== 'string')) {
+      throw new BusinessException('Título e descrição devem ser texto');
+    }
+    const fimData = dto.fimData ?? null;
+    const titulo = dto.titulo.trim();
     if (titulo.length < 1 || titulo.length > CALENDARIO_TITULO_MAXIMO) {
       throw new BusinessException(`O título tem de 1 a ${CALENDARIO_TITULO_MAXIMO} caracteres`);
     }
@@ -372,7 +393,7 @@ export class CalendarioService {
         `A descrição tem no máximo ${CALENDARIO_DESCRICAO_MAXIMA} caracteres`,
       );
     }
-    const motivo = validarCalendarioIntervalo(dto.inicioData, dto.fimData);
+    const motivo = validarCalendarioIntervalo(dto.inicioData, fimData);
     if (motivo) {
       throw new BusinessException(motivo);
     }
@@ -380,7 +401,7 @@ export class CalendarioService {
     if (cor === null) {
       throw new BusinessException('Cor inválida: use o formato #rrggbb');
     }
-    return { titulo, descricao, inicioData: dto.inicioData, fimData: dto.fimData, cor };
+    return { titulo, descricao, inicioData: dto.inicioData, fimData, cor };
   }
 
   private validarFormaDoAnexo(dto: CalendarioAnexoCriarDto): void {
@@ -399,6 +420,9 @@ export class CalendarioService {
   }
 
   private validarJanela(inicioData: string, fimData: string): void {
+    if (typeof inicioData !== 'string' || typeof fimData !== 'string') {
+      throw new BusinessException('Janela do calendário inválida');
+    }
     const motivo = validarCalendarioIntervalo(inicioData, fimData);
     if (motivo || duracaoCalendarioDias(inicioData, fimData) > CALENDARIO_JANELA_MAXIMA_DIAS) {
       throw new BusinessException('Janela do calendário inválida');

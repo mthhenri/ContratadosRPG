@@ -52,23 +52,21 @@ const CAMPOS = {
 describe('CalendarioService', () => {
   let calendario: Record<string, ReturnType<typeof vi.fn>>;
   let anexos: Record<string, ReturnType<typeof vi.fn>>;
-  let campanha: { recuperarMembro: ReturnType<typeof vi.fn> };
+  let campanha: Record<string, ReturnType<typeof vi.fn>>;
   let gateway: { emitirCalendarioAlterado: ReturnType<typeof vi.fn> };
   let service: CalendarioService;
 
   beforeEach(() => {
     calendario = {
-      recuperarHoje: vi.fn().mockResolvedValue('2026-03-08'),
-      alterarHoje: vi.fn().mockResolvedValue(undefined),
       listarEventos: vi.fn().mockResolvedValue([]),
       recuperarEvento: vi.fn().mockResolvedValue(evento()),
       criarEvento: vi.fn().mockResolvedValue(5),
       alterarEvento: vi.fn().mockResolvedValue(undefined),
       alterarOculto: vi.fn().mockResolvedValue(undefined),
       excluirEvento: vi.fn().mockResolvedValue(undefined),
-      excluirAnexosDoEvento: vi.fn().mockResolvedValue(undefined),
     };
     anexos = {
+      excluirAnexosDoEvento: vi.fn().mockResolvedValue(undefined),
       listarAnexos: vi.fn().mockResolvedValue([]),
       recuperarAnexo: vi.fn(),
       criarAnexo: vi.fn().mockResolvedValue(8),
@@ -87,6 +85,8 @@ describe('CalendarioService', () => {
       }),
     };
     campanha = {
+      recuperarCalendarioHoje: vi.fn().mockResolvedValue('2026-03-08'),
+      alterarCalendarioHoje: vi.fn().mockResolvedValue(undefined),
       recuperarMembro: vi.fn(({ usuarioId }: { usuarioId: number }) =>
         Promise.resolve(PAPEIS[usuarioId] ? { papel: PAPEIS[usuarioId] } : null),
       ),
@@ -148,6 +148,13 @@ describe('CalendarioService', () => {
       expect(doOutro.hojeData).toBe('2026-03-08');
     });
 
+    it('recusa janela sem o fim (dá 400, não 500)', async () => {
+      await expect(
+        service.recuperarCalendario({ campanhaId, inicioData: '2026-03-01' } as never, MESTRE),
+      ).rejects.toBeInstanceOf(BusinessException);
+      expect(calendario.listarEventos).not.toHaveBeenCalled();
+    });
+
     it('recusa janela inválida ou maior que o limite', async () => {
       await expect(
         service.recuperarCalendario({ ...janela, fimData: '2026-02-01' }, MESTRE),
@@ -164,13 +171,13 @@ describe('CalendarioService', () => {
   describe('hoje', () => {
     it('só o mestre muda', async () => {
       await service.alterarHoje({ campanhaId, hojeData: '2026-03-09' }, MESTRE);
-      expect(calendario.alterarHoje).toHaveBeenCalledWith({ campanhaId, hojeData: '2026-03-09' });
+      expect(campanha.alterarCalendarioHoje).toHaveBeenCalledWith({ campanhaId, hojeData: '2026-03-09' });
       for (const quem of [AUTOR, ESPECTADOR]) {
         await expect(
           service.alterarHoje({ campanhaId, hojeData: '2026-03-09' }, quem),
         ).rejects.toBeInstanceOf(UnauthorizedAccessException);
       }
-      expect(calendario.alterarHoje).toHaveBeenCalledTimes(1);
+      expect(campanha.alterarCalendarioHoje).toHaveBeenCalledTimes(1);
     });
 
     it('recusa data inexistente e aceita limpar', async () => {
@@ -225,7 +232,7 @@ describe('CalendarioService', () => {
       await expect(service.alterarEvento(alteracao, MESTRE)).resolves.toBeDefined();
       await expect(service.excluirEvento({ id: 5 }, OUTRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
       await expect(service.excluirEvento({ id: 5 }, AUTOR)).resolves.toBeUndefined();
-      expect(calendario.excluirAnexosDoEvento).toHaveBeenCalledWith(5);
+      expect(anexos.excluirAnexosDoEvento).toHaveBeenCalledWith({ eventoId: 5 });
     });
 
     it('acontecimento oculto responde 404 a quem não é mestre, até para o autor', async () => {
@@ -238,6 +245,37 @@ describe('CalendarioService', () => {
         service.alterarOcultoEvento({ id: 5, oculto: false }, AUTOR),
       ).rejects.toBeInstanceOf(ResourceNotFoundException);
       expect(calendario.alterarEvento).not.toHaveBeenCalled();
+    });
+
+    it('oculto fora do formato booleano é recusado, na criação e no ocultar/revelar', async () => {
+      await expect(
+        service.criarEvento({ ...CAMPOS, oculto: 'false' as never }, MESTRE),
+      ).rejects.toBeInstanceOf(BusinessException);
+      const semOculto: Partial<typeof CAMPOS> = { ...CAMPOS };
+      delete semOculto.oculto;
+      await expect(service.criarEvento(semOculto as never, AUTOR)).rejects.toBeInstanceOf(BusinessException);
+      await expect(service.alterarOcultoEvento({ id: 5 } as never, MESTRE)).rejects.toBeInstanceOf(
+        BusinessException,
+      );
+      expect(calendario.criarEvento).not.toHaveBeenCalled();
+      expect(calendario.alterarOculto).not.toHaveBeenCalled();
+    });
+
+    it('ocultar quem já está oculto (ou revelar quem já é público) não grava nem emite', async () => {
+      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
+      await service.alterarOcultoEvento({ id: 5, oculto: true }, MESTRE);
+      expect(calendario.alterarOculto).not.toHaveBeenCalled();
+      expect(gateway.emitirCalendarioAlterado).not.toHaveBeenCalled();
+    });
+
+    it('fim omitido vale só o dia de início, e título fora de texto é recusado', async () => {
+      const semFim: Partial<typeof CAMPOS> = { ...CAMPOS };
+      delete semFim.fimData;
+      await expect(service.criarEvento(semFim as never, AUTOR)).resolves.toBeDefined();
+      expect(calendario.criarEvento).toHaveBeenCalledWith(expect.objectContaining({ fimData: null }));
+      await expect(
+        service.criarEvento({ ...CAMPOS, titulo: 42 as never }, AUTOR),
+      ).rejects.toBeInstanceOf(BusinessException);
     });
 
     it('só o mestre oculta ou revela, e a mudança vai para a sala cheia', async () => {
@@ -331,6 +369,20 @@ describe('CalendarioService', () => {
       anexos.contarAnexosDoLugar.mockResolvedValue(20);
       await expect(service.criarAnexo(NO_DIA, AUTOR)).rejects.toBeInstanceOf(BusinessException);
       expect(anexos.criarAnexo).not.toHaveBeenCalled();
+    });
+
+    it('jogador rebaixado a espectador não remove nem o que atrelou antes', async () => {
+      anexos.recuperarAnexo.mockResolvedValue({ id: 8, campanhaId, usuarioAutorId: 4, eventoId: null });
+      await expect(service.excluirAnexo({ id: 8 }, ESPECTADOR)).rejects.toBeInstanceOf(
+        UnauthorizedAccessException,
+      );
+      expect(anexos.excluirAnexo).not.toHaveBeenCalled();
+    });
+
+    it('anexo sem lugar informado (campos omitidos) é recusado com 400', async () => {
+      await expect(
+        service.criarAnexo({ campanhaId, tipo: TipoCalendarioAnexoEnum.DOCUMENTO, documentoId: 7 } as never, AUTOR),
+      ).rejects.toBeInstanceOf(BusinessException);
     });
 
     it('jogador remove só o próprio anexo; mestre qualquer; oculto é 404 para jogador', async () => {

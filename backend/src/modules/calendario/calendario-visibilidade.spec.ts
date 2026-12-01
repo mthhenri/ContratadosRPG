@@ -63,6 +63,15 @@ describe('visibilidade dos anexos do calendário', () => {
     expect(podeAbrirAlvo(ESPECTADOR, paginaEsquadrao)).toBe(false);
   });
 
+  it('espectador não abre página nenhuma, nem a própria de quando era jogador', () => {
+    const doEspectador = { ...paginaPrivada, paginaAutorId: ESPECTADOR.usuarioId };
+    expect(podeAbrirAlvo(ESPECTADOR, doEspectador)).toBe(false);
+    expect(projetarAnexo(doEspectador, ESPECTADOR).bloqueado).toBe(true);
+    expect(projetarAnexo({ ...documentoRevelado, usuarioAutorId: ESPECTADOR.usuarioId }, ESPECTADOR).removivel).toBe(
+      false,
+    );
+  });
+
   it('página privada: só o autor abre, nem o mestre', () => {
     expect(podeAbrirAlvo(AUTOR, paginaPrivada)).toBe(true);
     expect(podeAbrirAlvo(MESTRE, paginaPrivada)).toBe(false);

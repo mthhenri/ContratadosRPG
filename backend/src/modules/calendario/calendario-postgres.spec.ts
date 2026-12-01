@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import configuracao from '../../../knexfile';
 import { contextoTransacao } from '../../database/transacao.service';
 import { CalendarioAnexoRepository } from './calendario-anexo.repository';
+import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CalendarioRepository } from './calendario.repository';
 
 /**
@@ -18,6 +19,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
     const conexao = knex(configuracao);
     const eventos = new CalendarioRepository(conexao);
     const anexos = new CalendarioAnexoRepository(conexao);
+    const campanhas = new CampanhaRepository(conexao);
     const desfazer = new Error('desfazer');
 
     try {
@@ -38,11 +40,11 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             );
 
             // "Hoje": DATE sai como texto, sem fuso.
-            expect(await eventos.recuperarHoje(campanhaId)).toBeNull();
-            await eventos.alterarHoje({ campanhaId, hojeData: '2026-03-08' });
-            expect(await eventos.recuperarHoje(campanhaId)).toBe('2026-03-08');
-            await eventos.alterarHoje({ campanhaId, hojeData: null });
-            expect(await eventos.recuperarHoje(campanhaId)).toBeNull();
+            expect(await campanhas.recuperarCalendarioHoje({ campanhaId })).toBeNull();
+            await campanhas.alterarCalendarioHoje({ campanhaId, hojeData: '2026-03-08' });
+            expect(await campanhas.recuperarCalendarioHoje({ campanhaId })).toBe('2026-03-08');
+            await campanhas.alterarCalendarioHoje({ campanhaId, hojeData: null });
+            expect(await campanhas.recuperarCalendarioHoje({ campanhaId })).toBeNull();
 
             const base = { campanhaId, usuarioAutorId: usuarioId, descricao: null, cor: '#aabbcc' };
             const umDia = await eventos.criarEvento({
@@ -78,7 +80,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             await eventos.alterarEvento({
               id: umDia, titulo: 'Novo', descricao: 'd', inicioData: '2026-03-11', fimData: '2026-03-11', cor: '#112233',
             });
-            expect(await eventos.recuperarEvento(umDia)).toMatchObject({
+            expect(await eventos.recuperarEvento({ id: umDia })).toMatchObject({
               titulo: 'Novo', inicioData: '2026-03-11', fimData: '2026-03-11', cor: '#112233',
             });
 
@@ -128,6 +130,10 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             expect(await anexos.existeAnexoDoLugar({ ...lugarDia, documentoId: documento.id, paginaCadernoId: null })).toBe(true);
             expect(await anexos.existeAnexoDoLugar({ ...lugarDia, anexoData: '2026-03-20', documentoId: documento.id, paginaCadernoId: null })).toBe(false);
             expect(await anexos.contarAnexosDoLugar(lugarDia)).toBe(1);
+            // Alvo apagado não conta para o teto de 20.
+            await transacao.raw('UPDATE documento SET is_deleted = true WHERE id = ?', [documento.id]);
+            expect(await anexos.contarAnexosDoLugar(lugarDia)).toBe(0);
+            await transacao.raw('UPDATE documento SET is_deleted = false WHERE id = ?', [documento.id]);
 
             const listados = await anexos.listarAnexos({ ...janela, eventoIds: [faixa] });
             expect(listados.map((anexo) => anexo.id).sort()).toEqual([noDia, noEvento].sort());
@@ -191,14 +197,14 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             await transacao.raw('UPDATE documento SET is_deleted = false WHERE id = ?', [documento.id]);
 
             // Excluir o acontecimento leva os anexos presos a ele; o do dia fica.
-            await eventos.excluirAnexosDoEvento(faixa);
-            await eventos.excluirEvento(faixa);
-            expect(await eventos.recuperarEvento(faixa)).toBeNull();
+            await anexos.excluirAnexosDoEvento({ eventoId: faixa });
+            await eventos.excluirEvento({ id: faixa });
+            expect(await eventos.recuperarEvento({ id: faixa })).toBeNull();
             const restantes = (await anexos.listarAnexos({ ...janela, eventoIds: [] })).map((anexo) => anexo.id);
             expect(restantes).toContain(noDia);
             expect(restantes).not.toContain(noEvento);
-            await anexos.excluirAnexo(noDia);
-            expect(await anexos.recuperarAnexo(noDia)).toBeNull();
+            await anexos.excluirAnexo({ id: noDia });
+            expect(await anexos.recuperarAnexo({ id: noDia })).toBeNull();
           });
           throw desfazer;
         }),
