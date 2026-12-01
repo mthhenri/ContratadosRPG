@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-01 — investigacao-mesa-lado-a-lado: rolagens ganham coluna própria
+
+O autor não conseguia ler as rolagens (cerca de 160px). Com a Biblioteca fechada, agentes e rolagens passam a
+ficar lado a lado, e cada parte fecha pelo próprio botão (pedido durante a implementação). Escolhido sobre
+capturas da tela real: três retratos por linha, a ideia inicial, só ganhava 5px com quatro agentes. Gates e
+limites em [verificacao.md](../specs/done/investigacao-mesa-lado-a-lado/verificacao.md).
+
+**Só apareceu nas capturas:** em 1500 e 1600 o cartão do palco cobria botões do quadro.
+
 ## 2026-12-01 — investigacao-mestre-menos-poluida: colunas e palco recolhíveis, agentes em retrato
 
 O autor achou a Investigação do mestre poluída. Biblioteca da cena e "Agentes e rolagens" recolhem numa faixa

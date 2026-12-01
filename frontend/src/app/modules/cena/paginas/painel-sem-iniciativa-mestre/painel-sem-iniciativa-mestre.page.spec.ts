@@ -126,6 +126,42 @@ describe('PainelCenaSemIniciativaMestre', () => {
     localStorage.clear();
   });
 
+  it('com a Biblioteca recolhida, a Mesa põe agentes e rolagens lado a lado', () => {
+    localStorage.clear();
+    const { fixture } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
+    const elemento = fixture.nativeElement as HTMLElement;
+    const aoLado = () => elemento.querySelector('.cena-mestre__mesa--ao-lado');
+
+    expect(aoLado()).toBeNull();
+    elemento.querySelector<HTMLButtonElement>('[aria-label="Recolher Biblioteca da cena"]')!.click();
+    fixture.detectChanges();
+    expect(aoLado()).not.toBeNull();
+    localStorage.clear();
+  });
+
+  it('agentes e rolagens fecham cada um pelo próprio botão e reabrem pela barra', () => {
+    localStorage.clear();
+    const { fixture } = montar({ cenaTipo: CenaTipoEnum.INVESTIGACAO });
+    const elemento = fixture.nativeElement as HTMLElement;
+    const clicar = (rotulo: string) => {
+      elemento.querySelector<HTMLButtonElement>('[aria-label="' + rotulo + '"]')!.click();
+      fixture.detectChanges();
+    };
+    const tem = (classe: string) => elemento.querySelector('.' + classe) !== null;
+
+    clicar('Recolher rolagens');
+    expect(tem('cena-mestre__rolagens--recolhidas')).toBe(true);
+    expect(tem('cena-mestre__todos--recolhida')).toBe(false);
+    expect(elemento.querySelector('app-rolagem-mestre')).not.toBeNull();
+    clicar('Abrir rolagens');
+    clicar('Recolher agentes');
+    expect(tem('cena-mestre__todos--recolhida')).toBe(true);
+    expect(tem('cena-mestre__rolagens--recolhidas')).toBe(false);
+    clicar('Abrir agentes');
+    expect(tem('cena-mestre__todos--recolhida')).toBe(false);
+    localStorage.clear();
+  });
+
   it('sem agentes, o palco mostra um estado vazio compacto', () => {
     const elemento = montar({ incluirFichaDoJogador: false }).fixture
       .nativeElement as HTMLElement;

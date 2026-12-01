@@ -175,6 +175,48 @@
     }
 }
 
+// Parte fechada da Mesa: sobra só a barra com o título; o conteúdo segue montado.
+.cena-mestre--investigacao {
+    .cena-mestre__rolagens--com-rolador {
+        position: relative; // âncora do botão de recolher
+    }
+
+    .cena-mestre__recolher-rolagens {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 1;
+    }
+
+    .cena-mestre__todos.cena-mestre__todos--recolhida,
+    .cena-mestre__mesa .cena-mestre__rolagens--com-rolador.cena-mestre__rolagens--recolhidas {
+        flex: none;
+        min-height: 0;
+        overflow: visible;
+
+        > :not(.cena-mestre__secao) {
+            display: none;
+        }
+    }
+}
+
+// Mesa ao lado (Biblioteca recolhida): agentes numa coluna, rolador e histórico na outra, os dois na
+// altura toda — empilhados, o histórico ficava com uma rolagem à vista.
+.cena-mestre--investigacao .cena-mestre__mesa--ao-lado {
+    flex-direction: row;
+
+    .cena-mestre__todos {
+        flex: 0 0 320px;
+        min-height: 0;
+    }
+
+    .cena-mestre__rolagens--com-rolador {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+}
+
 // Celular: a coluna "Mesa" rola inteira (os recortes por altura são do desktop) e o cabeçalho
 // cabe numa linha, para o quadro ficar com a altura.
 @include bp.mobile {

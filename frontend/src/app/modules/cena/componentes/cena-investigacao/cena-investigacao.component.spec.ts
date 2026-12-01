@@ -92,7 +92,10 @@ describe('CenaInvestigacao', () => {
       agir(() => cena.recolherEsquerda());
       expect(escondido(elemento, 'esquerda')).toBe(true);
       expect(escondido(elemento, 'direita')).toBe(false);
-      agir(() => cena.recolherDireita());
+      agir(() => cena.recolherAgentes());
+      // só uma das partes fechada: a coluna continua, quem a desenha arruma o conteúdo
+      expect(escondido(elemento, 'direita')).toBe(false);
+      agir(() => cena.recolherRolagens());
       expect(escondido(elemento, 'direita')).toBe(true);
       agir(() => botao('Abrir Biblioteca da cena')!.click());
       agir(() => botao('Abrir Agentes e rolagens')!.click());
@@ -112,6 +115,23 @@ describe('CenaInvestigacao', () => {
       expect(escondido(elemento, 'palco')).toBe(false);
     });
 
+    it('a Mesa só vai para o lado a lado com a Biblioteca recolhida, as duas partes abertas e no modo largo', () => {
+      const { cena, agir } = montarRecolhivel();
+      expect(cena.mesaAoLado()).toBe(false);
+      agir(() => cena.recolherEsquerda());
+      expect(cena.mesaAoLado()).toBe(true);
+      agir(() => cena.recolherRolagens());
+      expect(cena.rolagensRecolhidas()).toBe(true);
+      expect(cena.mesaAoLado()).toBe(false);
+      agir(() => cena.abrirRolagens());
+      expect(cena.mesaAoLado()).toBe(true);
+      agir(() => cena.recolherAgentes());
+      expect(cena.mesaAoLado()).toBe(false);
+      agir(() => cena.abrirAgentes());
+      agir(() => redimensionar(1200));
+      expect(cena.mesaAoLado()).toBe(false);
+    });
+
     it('lembra as escolhas na próxima montagem', () => {
       const primeira = montarRecolhivel();
       primeira.agir(() => primeira.cena.recolherEsquerda());
@@ -127,7 +147,7 @@ describe('CenaInvestigacao', () => {
     it('quem não é recolhível ignora a preferência salva', () => {
       localStorage.setItem(
         'contratados-rpg:investigacao-mestre',
-        JSON.stringify({ esquerda: true, direita: true, palco: true }),
+        JSON.stringify({ esquerda: true, agentes: true, rolagens: true, palco: true }),
       );
       const { elemento } = montar(1920);
       for (const id of ['esquerda', 'direita', 'palco']) expect(escondido(elemento, id)).toBe(false);

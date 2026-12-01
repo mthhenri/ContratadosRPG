@@ -45,6 +45,7 @@
         class="cena-investigacao__corpo"
         [class.cena-investigacao__corpo--sem-esquerda]="esquerdaRecolhida()"
         [class.cena-investigacao__corpo--sem-direita]="direitaRecolhida()"
+        [class.cena-investigacao__corpo--mesa-ao-lado]="mesaAoLado()"
     >
         @if (modo() === 'largo') {
             <div
@@ -148,7 +149,7 @@
                         class="cena-investigacao__espelhado"
                         [attr.aria-label]="'Abrir ' + rotuloDireita()"
                         [appTooltip]="'Abrir ' + rotuloDireita()"
-                        (click)="alterarPreferencias({ direita: false })"
+                        (click)="alterarPreferencias({ agentes: false, rolagens: false })"
                     >
                         <app-icone nome="barra-lateral-expandir" />
                     </button>

@@ -58,6 +58,11 @@
         grid-template-columns: 44px minmax(0, 1fr) 44px;
     }
 
+    // Duas colunas de 320 (agentes | rolagens) com o respiro entre elas.
+    &[data-modo="largo"] &__corpo--mesa-ao-lado {
+        grid-template-columns: 44px minmax(0, 1fr) 680px;
+    }
+
     // Caixas só de `hidden`: não entram no layout.
     &__conteudo-lateral,
     &__palco-conteudo {
@@ -162,6 +167,13 @@
     // cobriria "Ver tudo" e a tela cheia; ele desce para dentro da cortiça.
     &[data-modo="medio"] &__palco {
         top: 122px;
+    }
+
+    // O mesmo com a Mesa ao lado abaixo de 1700px: o quadro estreita e a barra dele quebra.
+    @media (max-width: 1699px) {
+        &[data-modo="largo"] &__corpo--mesa-ao-lado &__palco {
+            top: 122px;
+        }
     }
 
     // No celular, fora da aba Palco, o que foi apresentado vira uma faixa de uma linha acima do

@@ -147,7 +147,11 @@
                 (tirar)="tirarDoPalco()"
                 (tentarNovamente)="leitura.tentarNovamente()"
             />
-            <div cenaDireita class="cena-mestre__mesa">
+            <div
+                cenaDireita
+                class="cena-mestre__mesa"
+                [class.cena-mestre__mesa--ao-lado]="investigacao.mesaAoLado()"
+            >
                 <ng-container *ngTemplateOutlet="mesaMestre; context: { casca: investigacao }" />
             </div>
         </app-cena-investigacao>
@@ -182,7 +186,12 @@
 <!-- Agentes da campanha (os cartões do Esquadrão) — a grade do palco nas cenas comuns e a coluna
      "Mesa" da Investigação. -->
 <ng-template #agentesMestre let-compacto="compacto" let-casca="casca">
-    <section class="cena-mestre__todos" aria-label="Agentes" appOverflowFade>
+    <section
+        class="cena-mestre__todos"
+        [class.cena-mestre__todos--recolhida]="casca?.agentesRecolhidos()"
+        aria-label="Agentes"
+        appOverflowFade
+    >
         <header class="cena-mestre__secao">
             <h2 class="cena-mestre__secao-titulo">Agentes</h2>
             <span class="cena-mestre__secao-regua"></span>
@@ -190,7 +199,19 @@
             <span class="cena-mestre__secao-meta">
                 {{ agentes().length }} {{ agentes().length === 1 ? 'agente' : 'agentes' }}
             </span>
-            } @if (compacto === true) {
+            } @if (casca?.agentesRecolhidos()) {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                class="cena-mestre__recolher-mesa"
+                aria-label="Abrir agentes"
+                appTooltip="Abrir agentes"
+                (click)="casca.abrirAgentes()"
+            >
+                <app-icone nome="barra-lateral-expandir" />
+            </button>
+            } @else if (compacto === true) {
             <button
                 app-botao-icone
                 tamanho="padrao"
@@ -209,9 +230,9 @@
                 tamanho="padrao"
                 type="button"
                 class="cena-mestre__recolher-mesa"
-                aria-label="Recolher Agentes e rolagens"
-                appTooltip="Recolher Agentes e rolagens"
-                (click)="casca.recolherDireita()"
+                aria-label="Recolher agentes"
+                appTooltip="Recolher agentes"
+                (click)="casca.recolherAgentes()"
             >
                 <app-icone nome="barra-lateral-recolher" />
             </button>
@@ -251,7 +272,41 @@
 <!-- Coluna "Mesa" da Investigação: agentes e, sempre à vista, o rolador e as rolagens. -->
 <ng-template #mesaMestre let-casca="casca">
     <ng-container *ngTemplateOutlet="agentesMestre; context: { compacto: true, casca: casca }" />
-    <section class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador" aria-label="Rolagens">
+    <section
+        class="cena-mestre__rolagens cena-mestre__rolagens--com-rolador"
+        [class.cena-mestre__rolagens--recolhidas]="casca?.rolagensRecolhidas()"
+        aria-label="Rolagens"
+    >
+        @if (casca?.rolagensRecolhidas()) {
+        <header class="cena-mestre__secao">
+            <h2 class="cena-mestre__secao-titulo">Rolagens</h2>
+            <span class="cena-mestre__secao-regua"></span>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                type="button"
+                class="cena-mestre__recolher-mesa"
+                aria-label="Abrir rolagens"
+                appTooltip="Abrir rolagens"
+                (click)="casca.abrirRolagens()"
+            >
+                <app-icone nome="barra-lateral-expandir" />
+            </button>
+        </header>
+        } @else if (casca?.modo() === 'largo') {
+        <!-- Na linha do "Rolagens públicas", que ocupa só a esquerda. -->
+        <button
+            app-botao-icone
+            tamanho="padrao"
+            type="button"
+            class="cena-mestre__recolher-mesa cena-mestre__recolher-rolagens"
+            aria-label="Recolher rolagens"
+            appTooltip="Recolher rolagens"
+            (click)="casca.recolherRolagens()"
+        >
+            <app-icone nome="barra-lateral-recolher" />
+        </button>
+        }
         <app-rolagem-mestre
             [campanhaId]="dados.campanhaId"
             (rolagemRegistrada)="dados.adicionarRolagemAoFeed($event)"

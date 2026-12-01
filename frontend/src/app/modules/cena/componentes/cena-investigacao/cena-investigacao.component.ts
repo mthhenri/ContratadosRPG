@@ -28,7 +28,8 @@ const CHAVE_PREFERENCIAS = 'contratados-rpg:investigacao-mestre';
 /** O que o mestre deixou recolhido, lembrado no navegador dele. */
 interface PreferenciasCena {
   readonly esquerda: boolean;
-  readonly direita: boolean;
+  readonly agentes: boolean;
+  readonly rolagens: boolean;
   readonly palco: boolean;
 }
 
@@ -65,8 +66,20 @@ export class CenaInvestigacao {
   protected readonly esquerdaRecolhida = computed(
     () => this.recolhivel() && this.modo() === 'largo' && this.preferencias().esquerda,
   );
+  /** As duas partes da Mesa fecham em separado; quem a desenha arruma a que ficou. */
+  readonly agentesRecolhidos = computed(
+    () => this.recolhivel() && this.modo() === 'largo' && this.preferencias().agentes,
+  );
+  readonly rolagensRecolhidas = computed(
+    () => this.recolhivel() && this.modo() === 'largo' && this.preferencias().rolagens,
+  );
+  /** Com as duas fechadas a coluna inteira vira a faixa fina. */
   protected readonly direitaRecolhida = computed(
-    () => this.recolhivel() && this.modo() === 'largo' && this.preferencias().direita,
+    () => this.agentesRecolhidos() && this.rolagensRecolhidas(),
+  );
+  /** Biblioteca recolhida e as duas abertas: sobra largura para pô-las lado a lado. */
+  readonly mesaAoLado = computed(
+    () => this.esquerdaRecolhida() && !this.agentesRecolhidos() && !this.rolagensRecolhidas(),
   );
   protected readonly palcoMinimizado = computed(
     () => this.recolhivel() && this.modo() !== 'celular' && this.preferencias().palco,
@@ -105,8 +118,20 @@ export class CenaInvestigacao {
     this.alterarPreferencias({ esquerda: true });
   }
 
-  recolherDireita(): void {
-    this.alterarPreferencias({ direita: true });
+  recolherAgentes(): void {
+    this.alterarPreferencias({ agentes: true });
+  }
+
+  abrirAgentes(): void {
+    this.alterarPreferencias({ agentes: false });
+  }
+
+  recolherRolagens(): void {
+    this.alterarPreferencias({ rolagens: true });
+  }
+
+  abrirRolagens(): void {
+    this.alterarPreferencias({ rolagens: false });
   }
 
   minimizarPalco(): void {
@@ -135,7 +160,7 @@ export class CenaInvestigacao {
 }
 
 function carregarPreferencias(): PreferenciasCena {
-  const padrao: PreferenciasCena = { esquerda: false, direita: false, palco: false };
+  const padrao: PreferenciasCena = { esquerda: false, agentes: false, rolagens: false, palco: false };
   try {
     const salvo = globalThis.localStorage?.getItem(CHAVE_PREFERENCIAS);
     return salvo ? { ...padrao, ...(JSON.parse(salvo) as Partial<PreferenciasCena>) } : padrao;
