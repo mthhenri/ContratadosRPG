@@ -70,6 +70,8 @@ describe('QuadroRepository', () => {
     expect(sql).toContain('AS "privadoAutorId"');
     expect(sql).toContain('AS "presoPorNome"');
     expect(sql).toContain('AS "presoPeloMestre"');
+    expect(sql).toContain('AS "linhaZonaId"');
+    expect(sql).toContain('END AS quando');
     expect(sql).toContain('COALESCE(quadro_nota.id, documento.id, pagina_caderno.id) IS NOT NULL');
   });
 

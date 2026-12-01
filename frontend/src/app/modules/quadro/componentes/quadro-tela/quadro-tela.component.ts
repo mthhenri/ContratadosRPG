@@ -29,6 +29,7 @@ import type {
   QuadroLugarDto,
   QuadroNotaDto,
   QuadroPaginaDto,
+  QuadroQuandoDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
@@ -37,6 +38,7 @@ import {
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
   TipoQuadroItemEnum,
+  TipoQuadroZonaEnum,
 } from '@contratados-rpg/shared/enums';
 import { type QuadroPosicao, QUADRO_ROTACAO_MAXIMA } from '@contratados-rpg/shared/validators';
 
@@ -75,6 +77,9 @@ import {
   type NotaEditada,
   QuadroInspetor,
 } from '../quadro-inspetor/quadro-inspetor.component';
+import { QuadroLinhaLista } from '../quadro-linha-lista/quadro-linha-lista.component';
+import { QuadroQuando } from '../quadro-quando/quadro-quando.component';
+import { quandoVizinho } from '../../quadro-tempo';
 import { QuadroLegenda } from '../quadro-legenda/quadro-legenda.component';
 import { QuadroLinha } from '../quadro-linha/quadro-linha.component';
 import {
@@ -86,7 +91,7 @@ import { QuadroPaginaEditor } from '../quadro-pagina-editor/quadro-pagina-editor
 import { QuadroPontoJanela } from '../quadro-ponto-janela/quadro-ponto-janela.component';
 import { QuadroSumario } from '../quadro-sumario/quadro-sumario.component';
 
-type Painel = 'categorias' | 'sumario';
+type Painel = 'categorias' | 'sumario' | 'linha';
 
 /** Primeira ponta escolhida no modo Ligar; só ela pode ser um trecho ou um ponto. */
 interface OrigemDaLigacao {
@@ -102,6 +107,7 @@ type PedidoDePonto =
 const NOTA_NOVA = 'Nova nota';
 const PAGINA_NOVA = 'Nova página';
 const ZONA_NOVA = 'Nova zona';
+const LINHA_NOVA = 'Linha do tempo';
 /** Onde o item novo cai em relação ao meio da tela, com um sorteio para não empilhar. */
 const DESVIO = 30;
 
@@ -131,6 +137,8 @@ function rotacaoNova(): number {
     Icone,
     QuadroCategorias,
     QuadroInspetor,
+    QuadroLinhaLista,
+    QuadroQuando,
     QuadroLegenda,
     QuadroLinha,
     QuadroMural,
@@ -200,6 +208,16 @@ export class QuadroTela implements OnDestroy {
 
   protected readonly painel = signal<Painel | null>(null);
   protected readonly ligando = signal(false);
+  /** Item solto na linha sem "Quando": o pedido aparece ali (`quadro-09`). */
+  protected readonly pedindoQuando = signal<{
+    readonly lugarId: number;
+    readonly zonaId: number;
+    readonly posicao: Ponto;
+    readonly tela: Ponto;
+  } | null>(null);
+  protected readonly temLinha = computed(
+    () => this.quadro()?.zonas.some((zona) => zona.tipo === TipoQuadroZonaEnum.LINHA_DO_TEMPO) ?? false,
+  );
   protected readonly origemLigacao = signal<OrigemDaLigacao | null>(null);
   protected readonly emTelaCheia = signal(false);
   private readonly selecaoPedida = signal<SelecaoDoQuadro | null>(null);
@@ -393,6 +411,8 @@ export class QuadroTela implements OnDestroy {
     this.selecaoPedida.set(null);
     this.sairDoModoLigar();
     this.fecharJanelaDePonto();
+    // O pedido de "Quando" é do quadro em que o item foi solto.
+    this.pedindoQuando.set(null);
     this.store.trocar(tipo);
   }
 
@@ -476,6 +496,81 @@ export class QuadroTela implements OnDestroy {
   }
 
   // ── Mural ──────────────────────────────────────────────────────────────
+
+  protected novaLinhaDoTempo(): void {
+    const centro = this.centro();
+    this.store
+      .criarZona(
+        LINHA_NOVA,
+        { x: centro.x - 300, y: centro.y - 160 },
+        TipoQuadroZonaEnum.LINHA_DO_TEMPO,
+      )
+      .subscribe((zona) => this.selecionarEFocar({ tipo: 'zona', id: zona.id }));
+  }
+
+  protected soltarNaLinha(solto: {
+    readonly lugar: QuadroLugarDto;
+    readonly zonaId: number;
+    readonly posicao: Ponto;
+    readonly tela: Ponto;
+  }): void {
+    const { lugar, zonaId, posicao, tela } = solto;
+    if (lugar.quando) {
+      this.store.datar(lugar.id, lugar.quando, zonaId, posicao);
+      return;
+    }
+    this.selecaoPedida.set(null);
+    this.pedindoQuando.set({ lugarId: lugar.id, zonaId, posicao, tela });
+    afterNextRender(
+      () =>
+        this.elemento.nativeElement
+          .querySelector<HTMLElement>('.quadro-tela__quando [data-foco-inicial]')
+          ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected confirmarQuando(quando: QuadroQuandoDto): void {
+    const pedido = this.pedindoQuando();
+    if (!pedido) return;
+    this.store.datar(pedido.lugarId, quando, pedido.zonaId, pedido.posicao);
+    this.pedindoQuando.set(null);
+  }
+
+  /** Cancelar devolve o item ao lugar de antes: nada foi gravado. */
+  protected cancelarQuando(): void {
+    this.pedindoQuando.set(null);
+  }
+
+  protected tirarDaLinha(solto: { readonly lugar: QuadroLugarDto; readonly posicao: Ponto }): void {
+    this.store.datar(solto.lugar.id, solto.lugar.quando, null, solto.posicao);
+  }
+
+  protected passarNaLinha(passo: {
+    readonly lugar: QuadroLugarDto;
+    readonly direcao: -1 | 1;
+  }): void {
+    const quando = quandoVizinho(this.quadro()?.lugares ?? [], passo.lugar, passo.direcao);
+    if (!quando) return;
+    this.store.datar(passo.lugar.id, quando, passo.lugar.linhaZonaId);
+    // O papel muda de coluna: o foco o acompanha.
+    afterNextRender(() => this.mural()?.irAte(passo.lugar.id), { injector: this.injector });
+  }
+
+  protected redimensionarZona(ajuste: {
+    readonly zona: QuadroZonaDto;
+    readonly largura: number;
+  }): void {
+    this.store.redimensionarZona(ajuste.zona, ajuste.largura);
+  }
+
+  protected datar(pedido: {
+    readonly lugarId: number;
+    readonly quando: QuadroQuandoDto | null;
+    readonly linhaZonaId: number | null;
+  }): void {
+    this.store.datar(pedido.lugarId, pedido.quando, pedido.linhaZonaId);
+  }
 
   protected selecionar(selecao: SelecaoDoQuadro | null): void {
     this.selecaoPedida.set(selecao);

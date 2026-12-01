@@ -28,6 +28,7 @@ import type {
   QuadroFioDto,
   QuadroLugarDto,
   QuadroNotaDto,
+  QuadroQuandoDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import {
@@ -385,6 +386,35 @@ export class QuadroStore {
     );
   }
 
+  /**
+   * "Quando" e linha do tempo (`quadro-09`). `posicao` acompanha o item solto: é para onde ele volta
+   * fora da faixa.
+   */
+  datar(
+    id: number,
+    quando: QuadroQuandoDto | null,
+    linhaZonaId: number | null,
+    posicao?: Ponto,
+  ): void {
+    const tipo = this.ativo();
+    const ponto = posicao
+      ? { posicaoX: Math.round(posicao.x), posicaoY: Math.round(posicao.y) }
+      : {};
+    this.mudar(tipo, (quadro) => ({
+      ...quadro,
+      lugares: quadro.lugares.map((lugar) =>
+        lugar.id === id ? { ...lugar, quando, linhaZonaId, ...ponto } : lugar,
+      ),
+    }));
+    this.escrever(
+      this.maisNovo(
+        `quando:${id}`,
+        this.quadroService.alterarQuandoLugar({ id, quando, linhaZonaId, ...ponto }),
+      ),
+      ({ lugar }) => this.mudar(tipo, (quadro) => aplicarLugar(quadro, lugar)),
+    ).subscribe();
+  }
+
   categorizar(id: number, categoriaId: number | null): void {
     const tipo = this.ativo();
     this.mudar(tipo, (quadro) => ({
@@ -461,11 +491,15 @@ export class QuadroStore {
 
   // ── Zonas ──────────────────────────────────────────────────────────────
 
-  criarZona(nome: string, posicao: Ponto): Observable<QuadroZonaDto> {
+  criarZona(
+    nome: string,
+    posicao: Ponto,
+    tipo: TipoQuadroZonaEnum = TipoQuadroZonaEnum.REGIAO,
+  ): Observable<QuadroZonaDto> {
     return this.escrever(
       this.quadroService.criarZona({
         campanhaId: this.campanhaId,
-        tipo: TipoQuadroZonaEnum.REGIAO,
+        tipo,
         nome,
         posicaoX: Math.round(posicao.x),
         posicaoY: Math.round(posicao.y),
@@ -506,6 +540,25 @@ export class QuadroStore {
       }),
       ({ zona: nova }) => this.mudar(tipo, (quadro) => aplicarZona(quadro, nova)),
     );
+  }
+
+  /** "Largura ajustável" da linha do tempo. */
+  redimensionarZona(zona: QuadroZonaDto, largura: number): void {
+    const tipo = this.ativo();
+    this.mudar(tipo, (quadro) => aplicarZona(quadro, { ...zona, largura }));
+    this.escrever(
+      this.maisNovo(
+        `zona-largura:${zona.id}`,
+        this.quadroService.alterarZona({
+          id: zona.id,
+          nome: zona.nome,
+          posicaoX: zona.posicaoX,
+          posicaoY: zona.posicaoY,
+          largura,
+        }),
+      ),
+      ({ zona: nova }) => this.mudar(tipo, (quadro) => aplicarZona(quadro, nova)),
+    ).subscribe();
   }
 
   excluirZona(id: number): void {

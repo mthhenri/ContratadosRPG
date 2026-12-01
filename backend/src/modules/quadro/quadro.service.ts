@@ -29,6 +29,8 @@ import type {
   QuadroLugarMestreCriarDto,
   QuadroLugarPosicaoAlteradaDto,
   QuadroLugarPosicaoAlterarDto,
+  QuadroLugarQuandoAlteradoDto,
+  QuadroLugarQuandoAlterarDto,
   QuadroLugarRemoverDto,
   QuadroNotaAlteradaDto,
   QuadroNotaAlterarDto,
@@ -74,7 +76,10 @@ import {
   QUADRO_ZONAS_MAXIMO,
   citacaoPresenteNoMarkdown,
   normalizarTrecho,
+  quadroHoraEmMinutos,
+  quadroPartesDaData,
   validarQuadroAncora,
+  validarQuadroQuando,
 } from '@contratados-rpg/shared/validators';
 import {
   BusinessException,
@@ -112,6 +117,16 @@ interface ContextoQuadro extends LeitorQuadro {
   readonly quadroProprio: TipoQuadroEnum;
   /** `false` para o espectador. */
   readonly escreve: boolean;
+}
+
+/** A data do "Quando" nas colunas do lugar. */
+function partesDaData(data: string | null) {
+  const partes = data === null ? null : quadroPartesDaData(data);
+  return {
+    quandoAno: partes?.ano ?? null,
+    quandoMes: partes?.mes ?? null,
+    quandoDia: partes?.dia ?? null,
+  };
 }
 
 /** Quem fez, para o evento de gravação (linha "No quadro"). */
@@ -504,7 +519,11 @@ export class QuadroService {
         // A folha da página não tem teto; os demais papéis, sim.
         altura: lugar.tipoItem === TipoQuadroItemEnum.PAGINA ? 900 : 340,
       })),
-      ...zonas.map((zona) => ({ ...zona, largura: zona.largura ?? 250, altura: 60 })),
+      ...zonas.map((zona) =>
+        zona.tipo === TipoQuadroZonaEnum.LINHA_DO_TEMPO
+          ? { ...zona, largura: zona.largura ?? 600, altura: 900 }
+          : { ...zona, largura: zona.largura ?? 250, altura: 60 },
+      ),
     ]);
     if (livre) {
       return { posicao: livre, zonaId: null };
@@ -541,6 +560,65 @@ export class QuadroService {
     const lugar = await this.recuperarLugarPersistido(dto.id);
     this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.MOVEU));
     return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  /**
+   * "Quando" e linha do tempo (`quadro-09`). Quem edita o quadro grava; a hora é do lugar, então o
+   * mesmo item pode ter outra no outro quadro.
+   */
+  async alterarQuandoLugar(
+    dto: QuadroLugarQuandoAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarQuandoAlteradoDto> {
+    const { lugar: atual, contexto } = await this.recuperarLugarParaEdicao(dto.id, usuarioAtivo);
+    const quando = dto.quando ?? null;
+    if (quando !== null && !validarQuadroQuando(quando)) {
+      throw new BusinessException('Informe o "Quando" com a data (dia e mês, ou dia, mês e ano), a hora, ou as duas');
+    }
+    const linhaZonaId = await this.validarLinhaDoLugar(dto.linhaZonaId, atual);
+    if (linhaZonaId !== null && quando === null) {
+      throw new BusinessException('Para entrar na linha do tempo, o item precisa de um "Quando"');
+    }
+    const posicao =
+      dto.posicaoX === undefined && dto.posicaoY === undefined
+        ? null
+        : this.validarPosicao(dto.posicaoX, dto.posicaoY);
+
+    await this.transacaoService.executar(async () => {
+      await this.quadroRepositorio.alterarQuandoLugar({
+        id: dto.id,
+        ...partesDaData(quando?.data ?? null),
+        quandoMinuto: quando?.hora ? quadroHoraEmMinutos(quando.hora) : null,
+        linhaZonaId,
+      });
+      if (posicao) {
+        await this.quadroRepositorio.alterarPosicaoLugar({ id: dto.id, ...posicao });
+      }
+    });
+    const lugar = await this.recuperarLugarPersistido(dto.id);
+    this.quadroPropagacaoService.emitirLugar(lugar, acaoDe(usuarioAtivo, QuadroAcaoEnum.DATOU));
+    return { lugar: this.responderLugar(contexto, lugar) };
+  }
+
+  /** A faixa é uma zona de linha do tempo do mesmo quadro do lugar. */
+  private async validarLinhaDoLugar(
+    linhaZonaId: number | null | undefined,
+    lugar: QuadroLugarInternoRecuperadoDto,
+  ): Promise<number | null> {
+    if (linhaZonaId === null || linhaZonaId === undefined) {
+      return null;
+    }
+    this.validarId(linhaZonaId);
+    const zona = await this.quadroRepositorio.recuperarZona(linhaZonaId);
+    if (
+      !zona ||
+      zona.campanhaId !== lugar.campanhaId ||
+      zona.quadro !== lugar.quadro ||
+      zona.tipo !== TipoQuadroZonaEnum.LINHA_DO_TEMPO
+    ) {
+      throw new BusinessException('Essa linha do tempo não é deste quadro');
+    }
+    return zona.id;
   }
 
   async alterarCategoriaLugar(
@@ -747,7 +825,7 @@ export class QuadroService {
 
   async excluirZona(dto: QuadroZonaExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
     const zona = await this.recuperarZonaParaEdicao(dto.id, usuarioAtivo);
-    await this.quadroRepositorio.excluirZona(zona.id);
+    await this.transacaoService.executar(() => this.quadroRepositorio.excluirZona(zona.id));
     this.quadroPropagacaoService.emitirRemocao(
       zona.campanhaId,
       zona.quadro,

@@ -1,6 +1,6 @@
 # quadro-02-mural.spec.md
 
-> Task 2/9 de [`quadro-investigacao-campanha.spec.md`](../backlog/quadro-investigacao-campanha.spec.md).
+> Task 2/9 de [`quadro-investigacao-campanha.spec.md`](quadro-investigacao-campanha.spec.md).
 > O análogo de comportamento e de forma é `quadro-investigacao-campanha/prototipo-cena.html`.
 
 ## Objetivo

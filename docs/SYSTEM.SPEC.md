@@ -642,6 +642,8 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
 - **Revelar no quadro** (quadro-08): única escrita do mestre no quadro dos jogadores. Numa operação
   da service, revela o documento e o prende num espaço livre da região ocupada ou na zona
   "Do mestre". O lugar é dos jogadores (movem e tiram) e leva o selo "Do mestre".
+- **Linha do tempo** (quadro-09): "Quando" e a faixa são do lugar; grava quem edita o quadro.
+  Não há detecção de contradição.
 - **Página como item** (quadro-03): privada de quem é mestre mora no quadro do mestre; as demais,
   no dos jogadores. Nasce com lugar; tirada do quadro onde mora, fica **solta** e continua no
   Caderno. **"Só eu vejo":** qualquer jogador privatiza uma página do esquadrão e vira o autor; só o

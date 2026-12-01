@@ -11,6 +11,7 @@ import type {
   QuadroDocumentoDto,
   QuadroNotaDto,
   QuadroPaginaDto,
+  QuadroQuandoDto,
 } from './quadro.dtos';
 
 /** DTOs entre a service e o repository do quadro, e entre a service e o gateway. */
@@ -40,6 +41,8 @@ export interface QuadroLugarInternoRecuperadoDto {
   readonly createdDate: string;
   readonly presoPorNome: string | null;
   readonly presoPeloMestre: boolean;
+  readonly quando: QuadroQuandoDto | null;
+  readonly linhaZonaId: number | null;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;
@@ -73,6 +76,16 @@ export interface QuadroLugarInternoCriarDto {
   readonly categoriaId: number | null;
   /** Quem está prendendo. */
   readonly usuarioAutorId: number;
+}
+
+/** Entrada da gravação do "Quando" de um lugar, já em minutos do dia. */
+export interface QuadroLugarInternoQuandoAlterarDto {
+  readonly id: number;
+  readonly quandoAno: number | null;
+  readonly quandoMes: number | null;
+  readonly quandoDia: number | null;
+  readonly quandoMinuto: number | null;
+  readonly linhaZonaId: number | null;
 }
 
 /** Nota como sai do banco, com a campanha. */

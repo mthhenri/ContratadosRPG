@@ -1,6 +1,6 @@
 # quadro-01-contrato-e-backend.spec.md
 
-> Task 1/9 de [`quadro-investigacao-campanha.spec.md`](../backlog/quadro-investigacao-campanha.spec.md).
+> Task 1/9 de [`quadro-investigacao-campanha.spec.md`](quadro-investigacao-campanha.spec.md).
 > O modelo, as decisões e as regras de visão estão lá. Esta tarefa não tem tela.
 
 ## Objetivo

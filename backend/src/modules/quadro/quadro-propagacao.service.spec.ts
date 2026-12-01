@@ -41,6 +41,8 @@ function lugarDeDocumento(
     privadoAutorId: null,
     presoPorNome: 'Ana',
     presoPeloMestre: false,
+    quando: null,
+    linhaZonaId: null,
   };
 }
 

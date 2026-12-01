@@ -18,6 +18,8 @@ import type {
   QuadroLugarMestreCriarDto,
   QuadroLugarPosicaoAlteradaDto,
   QuadroLugarPosicaoAlterarDto,
+  QuadroLugarQuandoAlteradoDto,
+  QuadroLugarQuandoAlterarDto,
   QuadroNotaAlteradaDto,
   QuadroNotaAlterarDto,
   QuadroNotaCriadaDto,
@@ -139,6 +141,15 @@ export class QuadroController {
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<QuadroLugarPosicaoAlteradaDto> {
     return this.quadroService.alterarPosicaoLugar({ ...dto, id }, usuarioAtivo);
+  }
+
+  @Put('quadro-lugar/:id/quando')
+  alterarQuandoLugar(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: QuadroLugarQuandoAlterarDto,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<QuadroLugarQuandoAlteradoDto> {
+    return this.quadroService.alterarQuandoLugar({ ...dto, id }, usuarioAtivo);
   }
 
   @Put('quadro-lugar/:id/categoria')

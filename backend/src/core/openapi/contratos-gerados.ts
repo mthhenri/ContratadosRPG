@@ -3578,6 +3578,43 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Mesmo envelope de {@link FichaCriaturaExportadaDto}, para NPC."
     },
+    "FichaJogadorExportadaDto": {
+        "type": "object",
+        "properties": {
+            "formato": {
+                "type": "string"
+            },
+            "versao": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string"
+            },
+            "exportacaoData": {
+                "type": "string"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            },
+            "dados": {
+                "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            }
+        },
+        "required": [
+            "formato",
+            "versao",
+            "tipo",
+            "exportacaoData",
+            "nome",
+            "cor",
+            "dados"
+        ],
+        "additionalProperties": false,
+        "description": "Mesmo envelope, para a ficha de Agente (`campanha-exportar-fichas-zip`). Sai só no ZIP da campanha e\nserve para análise: a importação ({@link FichaImportarDto}) não o aceita."
+    },
     "FichaImportarDto": {
         "type": "object",
         "properties": {
@@ -11901,6 +11938,23 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Página do Caderno presa no quadro. `usuarioAutorId` é `null` na página do esquadrão."
     },
+    "QuadroQuandoDto": {
+        "type": "object",
+        "properties": {
+            "data": {
+                "type": "string"
+            },
+            "hora": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "data",
+            "hora"
+        ],
+        "additionalProperties": false,
+        "description": "\"Quando\" aconteceu, no mundo do jogo. A data é `AAAA-MM-DD` ou, sem ano, `--MM-DD`; a hora é\n`HH:MM`. Pelo menos uma das duas existe."
+    },
     "QuadroLugarDto": {
         "type": "object",
         "properties": {
@@ -11945,6 +11999,14 @@ export const schemasContratosPublicos = {
                 "type": "boolean",
                 "description": "Documento que o mestre revelou direto no quadro dos jogadores (`quadro-08`)."
             },
+            "quando": {
+                "$ref": "#/components/schemas/QuadroQuandoDto",
+                "description": "A leitura deste quadro sobre o momento do item (`quadro-09`)."
+            },
+            "linhaZonaId": {
+                "type": "number",
+                "description": "A zona de linha do tempo em que o item está; `null` fora de uma linha."
+            },
             "nota": {
                 "$ref": "#/components/schemas/QuadroNotaDto"
             },
@@ -11967,6 +12029,8 @@ export const schemasContratosPublicos = {
             "createdDate",
             "presoPorNome",
             "presoPeloMestre",
+            "quando",
+            "linhaZonaId",
             "nota",
             "documento",
             "pagina"
@@ -12485,6 +12549,46 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Saída de \"mover\"."
+    },
+    "QuadroLugarQuandoAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "quando": {
+                "$ref": "#/components/schemas/QuadroQuandoDto"
+            },
+            "linhaZonaId": {
+                "type": "number"
+            },
+            "posicaoX": {
+                "type": "number"
+            },
+            "posicaoY": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "quando",
+            "linhaZonaId"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de \"Quando\" e da linha do tempo: grava a hora do lugar e se ele está numa faixa. Estar\nnuma linha exige um \"Quando\"; sair dela o mantém. A posição vem quando o item é solto fora."
+    },
+    "QuadroLugarQuandoAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "lugar": {
+                "$ref": "#/components/schemas/QuadroLugarDto"
+            }
+        },
+        "required": [
+            "lugar"
+        ],
+        "additionalProperties": false,
+        "description": "Saída de \"Quando\"."
     },
     "QuadroLugarCategoriaAlterarDto": {
         "type": "object",
@@ -13098,7 +13202,8 @@ export const schemasContratosPublicos = {
                     "MOVEU",
                     "TIROU",
                     "LIGOU",
-                    "CORTOU"
+                    "CORTOU",
+                    "DATOU"
                 ]
             }
         },
@@ -16856,6 +16961,15 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "QuadroLugarPosicaoAlterarDto",
         "responseSchema": "QuadroLugarPosicaoAlteradaDto"
+    },
+    "QuadroController_alterarQuandoLugar": {
+        "controller": "QuadroController",
+        "metodo": "put",
+        "caminho": "/quadro-lugar/:id/quando",
+        "tag": "Quadro",
+        "publica": false,
+        "requestSchema": "QuadroLugarQuandoAlterarDto",
+        "responseSchema": "QuadroLugarQuandoAlteradoDto"
     },
     "QuadroController_alterarCategoriaLugar": {
         "controller": "QuadroController",

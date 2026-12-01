@@ -22,6 +22,8 @@ import type {
   QuadroLugarMestreCriarDto,
   QuadroLugarPosicaoAlteradaDto,
   QuadroLugarPosicaoAlterarDto,
+  QuadroLugarQuandoAlteradoDto,
+  QuadroLugarQuandoAlterarDto,
   QuadroNotaAlteradaDto,
   QuadroNotaAlterarDto,
   QuadroNotaCriadaDto,
@@ -98,6 +100,11 @@ export class QuadroService {
     dto: QuadroLugarPosicaoAlterarDto,
   ): Observable<QuadroLugarPosicaoAlteradaDto> {
     return this.alterar(`${this.rota('lugar', dto.id)}/posicao`, dto);
+  }
+
+  /** "Quando" e linha do tempo (`quadro-09`). */
+  alterarQuandoLugar(dto: QuadroLugarQuandoAlterarDto): Observable<QuadroLugarQuandoAlteradoDto> {
+    return this.alterar(`${this.rota('lugar', dto.id)}/quando`, dto);
   }
 
   alterarCategoriaLugar(

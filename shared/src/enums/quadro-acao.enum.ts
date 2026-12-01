@@ -7,4 +7,5 @@ export enum QuadroAcaoEnum {
   TIROU = 'TIROU',
   LIGOU = 'LIGOU',
   CORTOU = 'CORTOU',
+  DATOU = 'DATOU',
 }

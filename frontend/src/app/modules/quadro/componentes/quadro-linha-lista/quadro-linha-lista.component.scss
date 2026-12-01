@@ -1,0 +1,38 @@
+// A lista da linha do tempo (quadro-09), no painel do quadro, como o sumário.
+@use "tema/breakpoints" as bp;
+
+.quadro-linha-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+
+    &__linha {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__nome,
+    &__quando {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    &__quando {
+        margin-top: var(--space-8);
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border-strong);
+    }
+
+    &__item {
+        justify-content: flex-start;
+        min-height: 32px;
+        text-align: left;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

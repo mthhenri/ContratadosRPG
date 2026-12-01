@@ -117,7 +117,13 @@ export function aplicarRemocao(
   const fioIds = new Set(ids.fioIds);
   const categoriaIds = new Set(ids.categoriaIds);
   const notaIds = new Set(ids.notaIds);
-  const lugaresRestantes = semIds(quadro.lugares, lugarIds);
+  const zonaIds = new Set(ids.zonaIds);
+  // A linha do tempo excluída solta os itens dela, que mantêm o "Quando".
+  const lugaresRestantes = semIds(quadro.lugares, lugarIds).map((lugar) =>
+    lugar.linhaZonaId !== null && zonaIds.has(lugar.linhaZonaId)
+      ? { ...lugar, linhaZonaId: null }
+      : lugar,
+  );
   return {
     ...quadro,
     lugares:
@@ -134,7 +140,7 @@ export function aplicarRemocao(
         !lugarIds.has(fio.lugarOrigemId) &&
         !lugarIds.has(fio.lugarDestinoId),
     ),
-    zonas: semIds(quadro.zonas, new Set(ids.zonaIds)),
+    zonas: semIds(quadro.zonas, zonaIds),
     categorias: semIds(quadro.categorias, categoriaIds),
     notasSoltas: semIds(quadro.notasSoltas, notaIds),
     paginasSoltas: semIds(quadro.paginasSoltas, new Set(ids.paginaIds)),

@@ -13,6 +13,7 @@ import type {
   QuadroLugarCategoriaAlterarDto,
   QuadroLugarInternoCriarDto,
   QuadroLugarInternoPorItemRecuperarDto,
+  QuadroLugarInternoQuandoAlterarDto,
   QuadroLugarInternoRecuperadoDto,
   QuadroLugarPosicaoAlterarDto,
   QuadroNotaInternoAlterarDto,
@@ -99,6 +100,17 @@ export class QuadroRepository extends BaseRepository {
                   AND membro_preso.usuario_id = quadro_lugar.usuario_autor_id
                   AND membro_preso.is_deleted = false
                   AND papel_preso.codigo = 'MESTRE')) AS "presoPeloMestre",
+              CASE WHEN quadro_lugar.quando_dia IS NOT NULL
+                     OR quadro_lugar.quando_minuto IS NOT NULL THEN json_build_object(
+                'data', CASE WHEN quadro_lugar.quando_dia IS NOT NULL THEN
+                          COALESCE(lpad(quadro_lugar.quando_ano::text, 4, '0'), '-') || '-' ||
+                          lpad(quadro_lugar.quando_mes::text, 2, '0') || '-' ||
+                          lpad(quadro_lugar.quando_dia::text, 2, '0')
+                        END,
+                'hora', to_char(make_time(quadro_lugar.quando_minuto / 60,
+                                          quadro_lugar.quando_minuto % 60, 0), 'HH24:MI')
+              ) END AS quando,
+              quadro_lugar.quadro_zona_linha_id AS "linhaZonaId",
               CASE
                 WHEN quadro_nota.id IS NOT NULL THEN origem_nota.codigo = 'JOGADOR'
                 WHEN pagina_caderno.id IS NOT NULL THEN NOT EXISTS (
@@ -283,6 +295,28 @@ export class QuadroRepository extends BaseRepository {
        SET quadro_categoria_id = :categoriaId::integer, updated_date = NOW()
        WHERE id = :id AND is_deleted = false`,
       { id: dto.id, categoriaId: dto.categoriaId },
+    );
+  }
+
+  async alterarQuandoLugar(dto: QuadroLugarInternoQuandoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE quadro_lugar
+       SET quando_ano = :quandoAno::integer, quando_mes = :quandoMes::integer,
+           quando_dia = :quandoDia::integer, quando_minuto = :quandoMinuto::integer,
+           quadro_zona_linha_id = (
+             SELECT quadro_zona.id FROM quadro_zona
+             WHERE quadro_zona.id = :linhaZonaId::integer AND quadro_zona.is_deleted = false
+             FOR SHARE),
+           updated_date = NOW()
+       WHERE id = :id AND is_deleted = false`,
+      {
+        id: dto.id,
+        quandoAno: dto.quandoAno,
+        quandoMes: dto.quandoMes,
+        quandoDia: dto.quandoDia,
+        quandoMinuto: dto.quandoMinuto,
+        linhaZonaId: dto.linhaZonaId,
+      },
     );
   }
 
@@ -696,7 +730,13 @@ export class QuadroRepository extends BaseRepository {
     );
   }
 
+  /** Os itens da zona excluída saem da linha e mantêm o "Quando". */
   async excluirZona(id: number): Promise<void> {
+    await this.executarComando(
+      `UPDATE quadro_lugar SET quadro_zona_linha_id = NULL, updated_date = NOW()
+       WHERE quadro_zona_linha_id = :id AND is_deleted = false`,
+      { id },
+    );
     await this.executarComando(
       `UPDATE quadro_zona SET is_deleted = true, deleted_date = NOW(), updated_date = NOW()
        WHERE id = :id AND is_deleted = false`,

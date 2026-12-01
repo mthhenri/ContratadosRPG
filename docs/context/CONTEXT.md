@@ -26,18 +26,19 @@
 > compartilhado (`no_palco`, separado do foco do mestre), documentos à esquerda e agentes e rolagens à
 > direita; vale para mestre, jogador, espectador e prévia (esta lê o quadro como o jogador-alvo, endpoint novo).
 > [Verificação](../specs/done/quadro-07-cena-investigacao/verificacao.md).
-> **Próximo (ordem do autor):** `quadro-09` (linha do tempo, mockup antes do código), o calendário do mundo
+> **Próximo (ordem do autor):** o calendário do mundo
 > e então os mockups das [outras telas de cena](../specs/backlog/cenas-redesign-outras-telas.spec.md). O quadro
 > segue editável em cena encerrada (é da campanha). O **quadro de investigação** foi
 > redefinido em 2026-11-28: notas, documentos, fotos e páginas do Caderno viram um item só, em dois
-> quadros por campanha ([guarda-chuva](../specs/backlog/quadro-investigacao-campanha.spec.md)). A
+> quadros por campanha ([guarda-chuva](../specs/done/quadro-investigacao-campanha.spec.md)). A
 > [quadro-01](../specs/done/quadro-01-contrato-e-backend.spec.md) (contrato e backend) e a
 > [quadro-02](../specs/done/quadro-02-mural.spec.md) (a tela), a
 > [quadro-03](../specs/done/quadro-03-paginas-no-quadro.spec.md) (páginas do Caderno como itens) e a
 > [quadro-04](../specs/done/quadro-04-ligacao-por-trecho.spec.md) (fio que sai de um trecho), a
 > [quadro-05](../specs/done/quadro-05-ponto-na-foto.spec.md) (ponto na foto) e a
 > [quadro-06](../specs/done/quadro-06-presenca-ao-vivo.spec.md) (presença ao vivo) estão prontas, e a [quadro-07](../specs/done/quadro-07-cena-investigacao.spec.md) (cena de Investigação) e a
-> [quadro-08](../specs/done/quadro-08-revelar-no-quadro.spec.md) (revelar no quadro) também. Resta a 09.
+> [quadro-08](../specs/done/quadro-08-revelar-no-quadro.spec.md) (revelar no quadro) e a
+> [quadro-09](../specs/done/quadro-09-linha-do-tempo.spec.md) (linha do tempo). A frente do quadro está fechada.
 
 > **Organização documental:** tarefas, planos, propostas e relatórios agora ficam
 > juntos em `docs/specs/<estado>/`, conforme [política §3.1](../SYSTEM.SPEC.md#31-documentação-de-tarefa-e-artefatos-de-execução)
@@ -3400,7 +3401,7 @@ persistia corretamente mas nunca atualizava os cartões da Iniciativa em tempo r
 importa `EncontroModule` (`forwardRef`, mesmo padrão de `FichaModule`/`CampanhaModule`); a direção
 inversa (`Ficha` → `Encontro`) continua proibida.
 
-### Quadro de investigação — `backend/quadro` e `modules/quadro` (quadro-01 a 08)
+### Quadro de investigação — `backend/quadro` e `modules/quadro` (quadro-01 a 09)
 
 Dois quadros por campanha, escolhidos pelo papel: o mestre cria no dele e **lê** o dos jogadores; os
 jogadores editam o deles juntos; o espectador só lê. **Item** (nota, documento ou página) existe uma
@@ -3426,6 +3427,9 @@ as duas precisam concordar. Todos os fios passam por cima dos papéis.
 **Ponto na foto (quadro-05):** a âncora `{x, y, rotulo}` fica no fio, só na origem. A foto aparece
 inteira; a conversão está em `shared/validators/quadro.ponto.ts` e a rotação do papel é aplicada à
 ponta do fio em `quadro-geometria.ts`.
+
+**Linha do tempo (quadro-09):** `PUT quadro-lugar/:id/quando`; "Quando" (data do jogo, com ano opcional, `HH:MM`, ou as duas) é do lugar. O
+eixo em colunas e as posições na linha são calculados em `modules/quadro/quadro-tempo.ts`, nunca gravados.
 
 **Revelar no quadro (quadro-08):** `POST quadro-documento/:id/revelar`, só do mestre — revela e prende no quadro
 dos jogadores (espaço livre ou zona "Do mestre"). `presoPeloMestre` é calculado pelo papel atual de quem prendeu.

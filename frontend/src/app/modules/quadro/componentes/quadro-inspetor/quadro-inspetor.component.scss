@@ -109,3 +109,10 @@
         }
     }
 }
+
+// "Quando" (quadro-09): os campos e as ações da linha com o mesmo respiro do inspetor.
+.quadro-inspetor__quando {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}

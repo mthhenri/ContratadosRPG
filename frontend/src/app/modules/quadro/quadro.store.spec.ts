@@ -123,6 +123,28 @@ describe('QuadroStore', () => {
     });
   });
 
+  describe('linha do tempo (quadro-09)', () => {
+    it('datar muda na hora e grava; excluir a linha solta os itens, que mantêm o "Quando"', () => {
+      api['alterarQuandoLugar'] = vi.fn(() => new Subject());
+      api['excluirZona'] = vi.fn(() => of(undefined));
+      montar(TipoCampanhaMembroPapelEnum.JOGADOR);
+      const quando = { data: '2026-02-06', hora: '03:17' };
+      store.datar(1, quando, 31, { x: 10.4, y: 20 });
+      expect(api['alterarQuandoLugar']).toHaveBeenCalledWith({
+        id: 1,
+        quando,
+        linhaZonaId: 31,
+        posicaoX: 10,
+        posicaoY: 20,
+      });
+      const item = () => store.quadro()!.lugares.find((lugar) => lugar.id === 1)!;
+      expect(item().linhaZonaId).toBe(31);
+      store.excluirZona(31);
+      expect(item().linhaZonaId).toBeNull();
+      expect(item().quando).toEqual(quando);
+    });
+  });
+
   it('o jogador lê o quadro dele e entra na sala da campanha', () => {
     montar(TipoCampanhaMembroPapelEnum.JOGADOR);
     expect(tempoReal.entrarSalaCampanha).toHaveBeenCalledWith(7);

@@ -73,6 +73,10 @@
     }
 }
 
+@if (quando(); as momento) {
+    <span class="quadro-papel__quando">{{ momento }}</span>
+}
+
 @if (assinatura(); as linha) {
     <span class="quadro-papel__autor">{{ linha }}</span>
 }

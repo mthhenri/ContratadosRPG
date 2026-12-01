@@ -26,6 +26,11 @@ import type {
 } from '@contratados-rpg/shared/dtos/quadro';
 import { QuadroAncoraTipoEnum } from '@contratados-rpg/shared/enums';
 import {
+  QUADRO_ZONA_LARGURA_MAXIMA,
+  QUADRO_ZONA_LARGURA_MINIMA,
+  formatarQuadroQuando,
+} from '@contratados-rpg/shared/validators';
+import {
   type QuadroCaixaDaImagem,
   posicionarPonto,
   resolverTrecho,
@@ -67,6 +72,7 @@ import type {
 } from '../../quadro-presenca';
 import type { MaoLocal } from '../../quadro-presenca.store';
 import { extrairBlocos, pontoDeOrigem, trechoDeOrigem } from '../../quadro-trecho';
+import { FAIXA_ALTURA, type FaixaDaLinha, faixaSob, montarLinhas } from '../../quadro-tempo';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 
 /** O que está selecionado — é o que o inspetor mostra. */
@@ -184,8 +190,26 @@ type Gesto =
       readonly toque: boolean;
       moveu: boolean;
     }
+  /** A alça de largura de uma linha do tempo (`quadro-09`). */
+  | {
+      readonly tipo: 'alca';
+      readonly zonaId: number;
+      readonly inicio: Ponto;
+      readonly larguraInicial: number;
+      readonly toque: boolean;
+      moveu: boolean;
+    }
   /** Resto de uma pinça: o dedo que sobrou não arrasta nada. */
   | { readonly tipo: 'nenhum' };
+
+/** Item solto sem "Quando" esperando a resposta de quem soltou. */
+export interface ItemPendente {
+  readonly lugarId: number;
+  readonly posicao: Ponto;
+}
+
+/** Passo das setas na alça de largura. */
+const PASSO_LARGURA = 80;
 
 /** Passo das setas, em unidades do quadro; com Shift, o maior. */
 const PASSO_TECLADO = 10;
@@ -263,6 +287,20 @@ export class QuadroMural implements OnDestroy {
   readonly segurados = input<ReadonlyMap<ChaveDeMovel, SeguradoPorOutro>>(new Map());
   readonly posicoesRemotas = input<ReadonlyMap<ChaveDeMovel, Ponto>>(new Map());
   readonly fiosRemotos = input<readonly FioPuxadoPorOutro[]>([]);
+  /** Segura no lugar o item que espera um "Quando". */
+  readonly pendente = input<ItemPendente | null>(null);
+
+  /** Item solto sobre uma faixa; `tela` é o ponto de soltura dentro do mural. */
+  readonly soltarNaLinha = output<{
+    readonly lugar: QuadroLugarDto;
+    readonly zonaId: number;
+    readonly posicao: Ponto;
+    readonly tela: Ponto;
+  }>();
+  readonly tirarDaLinha = output<{ readonly lugar: QuadroLugarDto; readonly posicao: Ponto }>();
+  /** Seta num item da linha: o "Quando" vizinho. */
+  readonly passarNaLinha = output<{ readonly lugar: QuadroLugarDto; readonly direcao: -1 | 1 }>();
+  readonly redimensionarZona = output<{ readonly zona: QuadroZonaDto; readonly largura: number }>();
 
   /** A própria mão mudou. */
   readonly anunciar = output<MaoLocal>();
@@ -298,6 +336,7 @@ export class QuadroMural implements OnDestroy {
   protected readonly arrastando = signal(false);
   private readonly deslocamento = signal<Deslocamento | null>(null);
   private readonly pontaSolta = signal<{ origem: Ponto; ponta: Ponto } | null>(null);
+  private readonly larguraEmAjuste = signal<{ zonaId: number; largura: number } | null>(null);
   /** Blocos das folhas de página, medidos depois de pintadas. */
   private readonly medidas = signal<ReadonlyMap<number, readonly BlocoMedido[]>>(new Map(), {
     equal: medidasIguais,
@@ -330,6 +369,18 @@ export class QuadroMural implements OnDestroy {
   /** Alvos de toque do pino em pixels de **tela**: o CSS divide pela escala. */
   protected readonly escala = computed(() => this.vista().escala);
 
+  /** As faixas das linhas do tempo e onde cada item delas cai. */
+  protected readonly linhas = computed(() => {
+    const alturas = this.alturas();
+    return montarLinhas(
+      this.zonas(),
+      this.quadro().lugares,
+      (id) => alturas.get(id) || ALTURA_ESTIMADA,
+      this.larguraEmAjuste(),
+    );
+  });
+  protected readonly alturaDaFaixa = FAIXA_ALTURA;
+
   protected readonly itens = computed<readonly ItemDesenhado[]>(() => {
     const quadro = this.quadro();
     const leitor = this.leitor();
@@ -338,14 +389,23 @@ export class QuadroMural implements OnDestroy {
     const destaque = this.destaque();
     const remotas = this.posicoesRemotas();
     const segurados = this.segurados();
-    return quadro.lugares.map((lugar) => {
+    const naLinha = this.linhas().posicoes;
+    const pendente = this.pendente();
+    return quadro.lugares.map((gravado) => {
+      const calculada = naLinha.get(gravado.id) ?? null;
+      // Na linha o papel fica reto, e todos os consumidores leem a posição calculada.
+      const lugar = calculada
+        ? { ...gravado, rotacao: 0, posicaoX: calculada.x, posicaoY: calculada.y }
+        : gravado;
       const forma = formaDoLugar(lugar);
       const categoria =
         lugar.categoriaId === null ? null : (categorias.get(lugar.categoriaId) ?? null);
       const posicao =
         movido?.tipo === 'lugar' && movido.id === lugar.id
           ? movido.posicao
-          : (remotas.get(`lugar:${lugar.id}`) ?? { x: lugar.posicaoX, y: lugar.posicaoY });
+          : pendente?.lugarId === lugar.id
+            ? pendente.posicao
+            : (remotas.get(`lugar:${lugar.id}`) ?? { x: lugar.posicaoX, y: lugar.posicaoY });
       const seguro = segurados.get(`lugar:${lugar.id}`) ?? null;
       const privado = ehPrivado(lugar);
       const selo = seloPrivado(leitor, lugar);
@@ -368,6 +428,8 @@ export class QuadroMural implements OnDestroy {
         rotuloAcessivel: [
           `${ROTULO_FORMA[forma]}: ${tituloDoLugar(lugar)}`,
           categoria?.nome,
+          lugar.quando ? formatarQuadroQuando(lugar.quando) : null,
+          lugar.linhaZonaId !== null ? 'na linha do tempo' : null,
           selo?.toLowerCase(),
           dosJogadores ? 'dos jogadores' : null,
           this.novas().has(lugar.id) ? 'nova' : null,
@@ -651,10 +713,10 @@ export class QuadroMural implements OnDestroy {
 
   /** Centraliza o papel e o foca. */
   irAte(lugarId: number): void {
-    const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
-    if (!lugar) return;
+    const item = this.itens().find((candidato) => candidato.lugar.id === lugarId);
+    if (!item) return;
     const elemento = this.elemento('lugar', lugarId);
-    this.centralizarCaixa(lugar.posicaoX, lugar.posicaoY, lugar.largura, elemento);
+    this.centralizarCaixa(item.x, item.y, item.lugar.largura, elemento);
     elemento?.focus({ preventScroll: true });
   }
 
@@ -681,6 +743,20 @@ export class QuadroMural implements OnDestroy {
 
     const alvo = evento.target as Element;
     const toque = evento.pointerType !== 'mouse';
+    const alcaId = this.idDo(alvo, 'alca');
+    const faixa = this.linhas().faixas.find((candidata) => candidata.zonaId === alcaId);
+    if (faixa && this.editavel()) {
+      this.gesto = {
+        tipo: 'alca',
+        zonaId: faixa.zonaId,
+        inicio: posicao,
+        larguraInicial: faixa.largura,
+        toque,
+        moveu: false,
+      };
+      this.capturar(evento);
+      return;
+    }
     // Os pinos vivem numa camada própria, acima dos fios: levam o item em `data-ponta`.
     const lugarId = this.idDo(alvo, 'lugar') ?? this.idDo(alvo, 'ponta');
     const zonaId = this.idDo(alvo, 'zona');
@@ -729,15 +805,15 @@ export class QuadroMural implements OnDestroy {
         return;
       }
       this.selecionar.emit({ tipo: 'lugar', id: lugarId });
-      const lugar = this.quadro().lugares.find((candidato) => candidato.id === lugarId);
+      const item = this.itens().find((candidato) => candidato.lugar.id === lugarId);
       if (this.recusarArrasto(`lugar:${lugarId}`, posicao, toque, evento)) return;
-      if (lugar && this.editavel()) {
+      if (item && this.editavel()) {
         this.gravarTeclado();
         this.gesto = {
           tipo: 'lugar',
           id: lugarId,
           inicio: posicao,
-          origem: { x: lugar.posicaoX, y: lugar.posicaoY },
+          origem: { x: item.x, y: item.y },
           toque,
           moveu: false,
         };
@@ -827,6 +903,18 @@ export class QuadroMural implements OnDestroy {
       return;
     }
     if (gesto.tipo === 'nenhum') return;
+    if (gesto.tipo === 'alca') {
+      if (!gesto.moveu && !passouDoLimiar(gesto.inicio, posicao, gesto.toque)) return;
+      gesto.moveu = true;
+      this.larguraEmAjuste.set({
+        zonaId: gesto.zonaId,
+        largura: this.limitarLargura(
+          gesto.larguraInicial + (posicao.x - gesto.inicio.x) / this.vista().escala,
+          this.linhas().faixas.find((faixa) => faixa.zonaId === gesto.zonaId)?.larguraDasColunas,
+        ),
+      });
+      return;
+    }
 
     if (!gesto.moveu) {
       if (!passouDoLimiar(gesto.inicio, posicao, gesto.toque)) return;
@@ -891,11 +979,71 @@ export class QuadroMural implements OnDestroy {
       return;
     }
     if (gesto.tipo === 'nenhum' || gesto.tipo === 'bloqueado') return;
+    if (gesto.tipo === 'alca') {
+      const ajuste = this.larguraEmAjuste();
+      if (ajuste && gesto.moveu) this.emitirLargura(ajuste.zonaId, ajuste.largura);
+      this.larguraEmAjuste.set(null);
+      return;
+    }
 
     const movido = this.deslocamento();
     // Primeiro quem grava (que passa a segurar a posição nova), depois some o ajuste local.
-    if (movido && gesto.moveu) this.emitirMovimento(movido);
+    if (movido && gesto.moveu) this.concluirArrasto(movido, this.posicaoNaArea(evento));
     this.deslocamento.set(null);
+  }
+
+  /** Solto numa faixa entra na linha; solto fora dela, sai; no resto, só muda de lugar. */
+  private concluirArrasto(movido: Deslocamento, tela: Ponto): void {
+    const lugar =
+      movido.tipo === 'lugar'
+        ? this.quadro().lugares.find((candidato) => candidato.id === movido.id)
+        : undefined;
+    if (!lugar) {
+      this.emitirMovimento(movido);
+      return;
+    }
+    const posicao = { x: Math.round(movido.posicao.x), y: Math.round(movido.posicao.y) };
+    const faixa: FaixaDaLinha | null = faixaSob(
+      this.linhas().faixas,
+      paraMundo(this.vista(), tela),
+    );
+    if (faixa) {
+      // Solto na própria linha volta à coluna dele.
+      if (faixa.zonaId !== lugar.linhaZonaId) {
+        this.soltarNaLinha.emit({ lugar, zonaId: faixa.zonaId, posicao, tela });
+      }
+    } else if (lugar.linhaZonaId !== null) {
+      this.tirarDaLinha.emit({ lugar, posicao });
+    } else {
+      this.emitirMovimento(movido);
+    }
+  }
+
+  protected aoTeclarNaAlca(evento: KeyboardEvent, faixa: FaixaDaLinha): void {
+    const direcao = evento.key === 'ArrowLeft' ? -1 : evento.key === 'ArrowRight' ? 1 : 0;
+    if (!direcao) return;
+    evento.preventDefault();
+    const largura = this.limitarLargura(
+      faixa.largura + direcao * PASSO_LARGURA,
+      faixa.larguraDasColunas,
+    );
+    // Encostada nas colunas, não há o que gravar.
+    if (largura !== faixa.largura) this.emitirLargura(faixa.zonaId, largura);
+  }
+
+  /** Nunca menor que as colunas: o que se grava é o que se vê. */
+  private limitarLargura(largura: number, colunas = 0): number {
+    return Math.round(
+      Math.min(
+        QUADRO_ZONA_LARGURA_MAXIMA,
+        Math.max(QUADRO_ZONA_LARGURA_MINIMA, colunas, largura),
+      ),
+    );
+  }
+
+  private emitirLargura(zonaId: number, largura: number): void {
+    const zona = this.quadro().zonas.find((candidata) => candidata.id === zonaId);
+    if (zona) this.redimensionarZona.emit({ zona, largura });
   }
 
   protected aoCancelar(evento: PointerEvent): void {
@@ -903,6 +1051,7 @@ export class QuadroMural implements OnDestroy {
     this.gesto = { tipo: 'nenhum' };
     this.arrastando.set(false);
     this.deslocamento.set(null);
+    this.larguraEmAjuste.set(null);
     this.pontaSolta.set(null);
     this.anunciarMao(null);
   }
@@ -955,6 +1104,14 @@ export class QuadroMural implements OnDestroy {
       this.gravarTeclado();
       if (this.ligando()) this.alvoDeLigacao.emit(item.lugar.id);
       else this.abrir.emit({ tipo: 'lugar', id: item.lugar.id });
+      return;
+    }
+    // Na linha, as setas trocam o "Quando"; o item não anda solto.
+    if (item.lugar.linhaZonaId !== null && evento.key.startsWith('Arrow')) {
+      if (!this.editavel()) return;
+      evento.preventDefault();
+      const direcao = evento.key === 'ArrowLeft' ? -1 : evento.key === 'ArrowRight' ? 1 : 0;
+      if (direcao) this.passarNaLinha.emit({ lugar: item.lugar, direcao });
       return;
     }
     this.aoTeclarNoMovel(evento, 'lugar', item.lugar.id, { x: item.x, y: item.y });
@@ -1177,7 +1334,7 @@ export class QuadroMural implements OnDestroy {
     return document.elementsFromPoint(x, y).find((item) => !item.closest(fios)) ?? null;
   }
 
-  private idDo(alvo: Element, tipo: SelecaoDoQuadro['tipo'] | 'ponta'): number | null {
+  private idDo(alvo: Element, tipo: SelecaoDoQuadro['tipo'] | 'ponta' | 'alca'): number | null {
     const elemento = alvo.closest(`[data-${tipo}]`);
     if (!elemento || !this.area().nativeElement.contains(elemento)) return null;
     return Number(elemento.getAttribute(`data-${tipo}`));
@@ -1253,6 +1410,12 @@ export class QuadroMural implements OnDestroy {
   private aplicarEnquadramento(): void {
     const area = this.area().nativeElement;
     const caixas: Retangulo[] = [
+      ...this.linhas().faixas.map((faixa) => ({
+        x: faixa.x,
+        y: faixa.y,
+        largura: faixa.largura,
+        altura: FAIXA_ALTURA,
+      })),
       ...this.itens().map((item) => ({
         x: item.x,
         y: item.y,

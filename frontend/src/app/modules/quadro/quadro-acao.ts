@@ -72,6 +72,7 @@ function texto(acao: QuadroAcaoDto, entrada: EventoComAcao, titulos: TitulosDoQu
       if (tipo === QuadroAcaoEnum.CRIOU) return `criou ${nome}`;
       if (tipo === QuadroAcaoEnum.PRENDEU) return `prendeu ${nome}`;
       if (tipo === QuadroAcaoEnum.MOVEU) return `moveu ${nome}`;
+      if (tipo === QuadroAcaoEnum.DATOU) return `mudou o "Quando" de ${nome}`;
       return `mudou a categoria de ${nome}`;
     }
     case 'item':

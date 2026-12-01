@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do tempo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#0a0c0f;--surface:#13161b;--surface-2:#1a1e24;--border:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.12);
+--text:#e6e8eb;--dim:#969ba3;--mute:#656a72;--accent:#d53030;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+--cortica:#2f251c;--tinta:#1f1b16;--doc:#fffaf0;--zona:#f3ead6;--fio:#e23b3b;--sombra:0 1px 0 rgba(0,0,0,.12),0 12px 20px -6px rgba(30,14,2,.55)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);padding:16px}
+h1{font:700 20px var(--mono)}
+h1 span{color:var(--accent)}
+.sub{color:var(--dim);margin:4px 0 14px;max-width:80ch}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px;gap:3px}
+button{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--surface);
+border:1px solid var(--border-strong);border-radius:5px;padding:0 12px;min-height:44px;cursor:pointer}
+.seg button{border:0;background:none;color:var(--dim)}
+button[aria-pressed=true]{background:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,.papel:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rotulo{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mural{position:relative;border:1px solid var(--border);border-radius:8px;overflow:auto;height:620px;background-color:var(--cortica);
+background-image:radial-gradient(circle at 30% 40%,rgba(255,226,180,.09) 0 1px,transparent 1.6px),radial-gradient(circle at 70% 60%,rgba(0,0,0,.4) 0 1.2px,transparent 2px);background-size:7px 9px,11px 13px}
+.palco{position:relative;height:100%}
+.etiqueta{position:absolute;left:32px;top:22px;padding:4px 14px;background:var(--zona);color:#2a2117;font:700 20px var(--mono);
+transform:rotate(-1.2deg);box-shadow:0 6px 12px -6px rgba(30,14,2,.6)}
+.faixa{position:absolute;left:32px;top:84px;height:62px;background:var(--zona);color:var(--tinta);box-shadow:var(--sombra)}
+.faixa::after{content:"";position:absolute;left:14px;right:14px;top:42px;height:2px;background:var(--tinta)}
+.alca{position:absolute;right:-10px;top:9px;width:20px;height:44px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border-strong);cursor:ew-resize}
+.alca::before{content:"⋮";position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+.marca{position:absolute;top:8px;transform:translateX(-50%);font:700 13px var(--mono);white-space:nowrap}
+.marca::after{content:"";position:absolute;left:50%;top:29px;width:2px;height:12px;background:var(--tinta)}
+.dia{position:absolute;top:-24px;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--zona);white-space:nowrap}
+.corte{position:absolute;top:-8px;bottom:-460px;border-left:2px dashed rgba(243,234,214,.35)}
+.salto{position:absolute;top:46px;transform:translateX(-50%);font:400 10px var(--mono);color:#6b5e4c;white-space:nowrap}
+.haste{position:absolute;width:1px;background:rgba(243,234,214,.4)}
+.papel{position:absolute;width:210px;background:var(--doc);color:var(--tinta);padding:20px 12px 10px;box-shadow:var(--sombra)}
+.papel::before{content:"";position:absolute;left:calc(50% - 8px);top:-2px;width:16px;height:16px;border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#ff6d6d,#b3141c 55%,#55070b);box-shadow:2px 4px 3px rgba(25,8,0,.35)}
+.papel.nota{background:#fbe7a1}.papel.rosa{background:#f3a3ad}
+.papel b{display:block;font:700 13px/1.35 var(--mono)}
+.papel p{font-size:12px;line-height:1.45;margin-top:3px}
+.papel small{display:inline-block;margin-top:8px;font:700 10px var(--mono);letter-spacing:.06em;padding:2px 6px;border:1px solid rgba(31,27,22,.35);border-radius:3px}
+.papel.sel{outline:2px solid #fff;outline-offset:3px}
+svg.fios{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.fio-rotulo{position:absolute;transform:translate(-50%,-50%) rotate(-2deg);background:var(--zona);color:var(--tinta);border:1px solid rgba(0,0,0,.3);padding:1px 8px;font:600 12px var(--mono)}
+.vazio{position:absolute;left:46px;top:170px;right:20px;max-width:430px;color:var(--zona);font:400 12px/1.6 var(--mono);border:2px dashed rgba(243,234,214,.4);border-radius:6px;padding:18px}
+.caixa{position:absolute;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:14px;width:290px;box-shadow:0 18px 30px -10px #000}
+.caixa h2{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.campos{display:grid;grid-template-columns:90px 1fr;gap:8px;margin-bottom:10px}
+label{display:grid;gap:4px}
+input{width:100%;min-height:44px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:5px;color:var(--text);font:600 14px var(--mono);padding:0 10px}
+.acoes{display:flex;gap:8px}.acoes button{flex:1}
+.primario{background:var(--accent);border-color:var(--accent);color:#fff}
+.dica{font-size:12px;color:var(--dim);margin-top:8px}
+.celular{width:min(360px,100%);margin:0 auto;border:1px solid var(--border-strong);border-radius:14px;overflow:hidden;background:var(--bg)}
+.celular .topo{padding:10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.celular .mural{height:300px;border-radius:0}
+.folha{background:var(--surface);border-top:1px solid var(--border-strong);padding:12px}
+.folha .caixa{position:static;width:auto;border:0;padding:0;box-shadow:none}
+.lista{padding:10px;display:grid;gap:8px;max-height:560px;overflow:auto}
+.lista .hora{font:700 12px var(--mono);margin-top:6px;border-bottom:1px solid var(--border-strong);padding-bottom:4px}
+.lista .linha{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px;min-height:44px}
+.perguntas{margin-top:18px;max-width:90ch}
+.perguntas h2{font:700 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.perguntas li{margin:0 0 8px;color:var(--dim)}
+.perguntas li b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1><span>//</span> Linha do tempo no quadro</h1>
+<p class="sub">Mockup da <code>quadro-09</code>, com dados fictícios. A hora é do tempo do jogo e pertence ao lugar do item naquele quadro. Nada detecta contradição sozinho: quem lê é a mesa.</p>
+
+<div class="barra">
+  <div class="seg" role="group" aria-label="Estado">
+    <button data-estado="vazia">Vazia</button>
+    <button data-estado="itens">Com itens</button>
+    <button data-estado="conflito">Não bate</button>
+    <button data-estado="hora">Soltar sem hora</button>
+    <button data-estado="celular">Celular</button>
+  </div>
+  <span class="rotulo">Eixo</span>
+  <div class="seg" role="group" aria-label="Escala do eixo">
+    <button data-escala="colunas">A · Em colunas</button>
+    <button data-escala="proporcional">B · Proporcional</button>
+  </div>
+</div>
+<div id="vista"></div>
+<p class="dica" id="legenda"></p>
+
+<section class="perguntas">
+  <h2>Decidido (2026-11-30)</h2>
+  <ol>
+    <li><b>Eixo A, em colunas.</b> O eixo B fica no mockup só como registro da alternativa descartada.</li>
+    <li><b>Item sem dia</b> vai para um trecho "Sem dia", antes do Dia 1.</li>
+    <li><b>Setas</b> trocam o "Quando" para o horário vizinho que já existe na linha.</li>
+    <li><b>Celular</b> tem a faixa e também "Ver em lista".</li>
+    <li><b>Depois da aprovação:</b> o "Dia N" desenhado acima virou data do mundo do jogo (dd/mm/aaaa), com autoformatação.</li>
+  </ol>
+</section>
+
+<script>
+const ITENS = [
+  {id:'ronda', dia:1, hora:'22:40', titulo:'Última ronda', texto:'O vigia assinou o livro e saiu pelo portão norte.', tipo:''},
+  {id:'porteiro', dia:2, hora:'00:00', titulo:'“Fechei a sala”', texto:'Porteiro: trancou à meia-noite e não voltou.', tipo:'nota'},
+  {id:'trem', dia:2, hora:'03:10', titulo:'Trem de carga', texto:'Apita na passagem. Duas testemunhas.', tipo:'nota'},
+  {id:'foto', dia:2, hora:'03:17', titulo:'Foto das caixas', texto:'Caixas no corredor, relógio da parede marcando 03:17.', tipo:''},
+  {id:'registro', dia:2, hora:'03:17', titulo:'Registro de entrada', texto:'Crachá do porteiro usado na porta da sala.', tipo:'rosa'},
+];
+let estado = 'itens', escala = 'colunas', lista = false;
+const minutos = i => (i.dia - 1) * 1440 + +i.hora.slice(0,2) * 60 + +i.hora.slice(3);
+const rotulo = i => `Dia ${i.dia} · ${i.hora}`;
+const duracao = m => m >= 60 ? `+${Math.floor(m/60)}h${m%60 ? String(m%60).padStart(2,'0') : ''}` : `+${m}min`;
+
+function posicoes(itens) {
+  const tempos = [...new Set(itens.map(minutos))].sort((a,b)=>a-b);
+  const x = new Map();
+  tempos.forEach((t,i) => x.set(t, escala === 'colunas' ? 130 + i * 240 : 130 + (t - tempos[0]) * 3));
+  return {tempos, x};
+}
+
+function papel(i, x, y, sel) {
+  return `<article class="papel ${i.tipo} ${sel?'sel':''}" tabindex="0" data-id="${i.id}" style="left:${x-105}px;top:${y}px"
+    aria-label="${i.titulo}, ${rotulo(i)}"><b>${i.titulo}</b><p>${i.texto}</p><small>${rotulo(i)}</small></article>`;
+}
+
+function mural(itens, opcoes = {}) {
+  if (!itens.length) {
+    return `<div class="mural"><div class="palco" style="min-width:100%"><div class="etiqueta">Linha do tempo</div>
+      <div class="faixa" style="width:min(900px,calc(100% - 64px))"><span class="alca" title="Arraste para alargar"></span></div>
+      <div class="vazio">Solte um item sobre a faixa para dar a ele um dia e uma hora.<br>Ele se encaixa na ordem sozinho.</div></div></div>`;
+  }
+  const {tempos, x} = posicoes(itens);
+  const largura = x.get(tempos.at(-1)) + 170;
+  let html = `<div class="etiqueta">Linha do tempo</div><div class="faixa" style="width:${largura}px">`;
+  let diaAnterior = 0;
+  tempos.forEach((t, n) => {
+    const i = itens.find(c => minutos(c) === t), px = x.get(t);
+    if (i.dia !== diaAnterior) {
+      const inicio = n ? (x.get(tempos[n-1]) + px) / 2 : 8;
+      html += `<span class="dia" style="left:${inicio+6}px">Dia ${i.dia}</span>` + (n ? `<span class="corte" style="left:${inicio}px"></span>` : '');
+      diaAnterior = i.dia;
+    }
+    const perto = escala === 'proporcional' && n && px - x.get(tempos[n-1]) < 60;
+    html += perto ? `<span class="salto" style="left:${px+14}px;font-weight:700">${i.hora}</span>`
+      : `<span class="marca" style="left:${px}px">${i.hora}</span>`;
+    if (escala === 'colunas' && n) html += `<span class="salto" style="left:${(x.get(tempos[n-1])+px)/2}px">${duracao(t - tempos[n-1])}</span>`;
+  });
+  html += `<span class="alca" title="Arraste para alargar"></span></div>`;
+
+  // Mesma hora empilha; na escala proporcional, quem se cobriria desce um degrau.
+  const ocupados = [], centros = new Map();
+  let fundo = 0;
+  for (const t of tempos) {
+    for (const i of itens.filter(c => minutos(c) === t)) {
+      const px = x.get(t) + 32;
+      let y = 176;
+      while (ocupados.some(o => Math.abs(o.x - px) < 222 && Math.abs(o.y - y) < 150)) y += 152;
+      ocupados.push({x:px, y});
+      centros.set(i.id, {x:px, y:y+6});
+      html += `<span class="haste" style="left:${px}px;top:146px;height:${y-146}px"></span>` + papel(i, px, y, opcoes.sel === i.id);
+      fundo = Math.max(fundo, y + 160);
+    }
+  }
+  if (opcoes.fio) {
+    const a = centros.get('porteiro'), b = centros.get('registro');
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 90;
+    html += `<svg class="fios" width="100%" height="100%"><path d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="var(--fio)" stroke-width="2.4" stroke-dasharray="8 6"/></svg>
+      <span class="fio-rotulo" style="left:${mx}px;top:${(a.y+b.y)/4+my/2}px">não bate?</span>`;
+  }
+  if (opcoes.pedir) {
+    html += `<article class="papel" style="left:${opcoes.px}px;top:176px;transform:rotate(-2deg);outline:2px dashed #fff">
+      <b>Bilhete amassado</b><p>“Não conte a ninguém sobre a chave.”</p></article>
+      <div class="caixa" style="left:${opcoes.px}px;top:300px" role="dialog" aria-label="Quando aconteceu?">${quando('', '', 'Prender na linha')}</div>`;
+  }
+  return `<div class="mural"><div class="palco" style="min-width:${Math.max(largura+80, (opcoes.px||0)+340)}px;height:${Math.max(fundo, 600)}px">${html}</div></div>`;
+}
+
+function quando(dia, hora, acao) {
+  return `<h2>Quando</h2><div class="campos"><label><span class="rotulo">Dia (opcional)</span><input inputmode="numeric" value="${dia}" placeholder="—"></label>
+    <label><span class="rotulo">Hora</span><input value="${hora}" placeholder="HH:MM"></label></div>
+    <div class="acoes"><button>Cancelar</button><button class="primario">${acao}</button></div>`;
+}
+
+function celular() {
+  const corpo = lista
+    ? `<div class="lista">${[...new Set(ITENS.map(rotulo))].map(h => `<div class="hora">${h}</div>` +
+        ITENS.filter(i => rotulo(i) === h).map(i => `<div class="linha">${i.titulo}</div>`).join('')).join('')}</div>`
+    : mural(ITENS, {sel:'foto'});
+  return `<div class="celular"><div class="topo"><span class="rotulo">Quadro dos jogadores</span>
+    <button id="alternar" aria-pressed="${lista}">${lista ? 'Ver na faixa' : 'Ver em lista'}</button></div>${corpo}
+    ${lista ? '' : `<div class="folha"><div class="caixa">${quando(2, '03:17', 'Gravar')}</div></div>`}</div>`;
+}
+
+const LEGENDAS = {
+  vazia:'Zona nova: a faixa tem a alça de largura à direita e diz o que fazer.',
+  itens:'Mesma hora empilha. O selo no papel mostra o "Quando" mesmo fora da faixa.',
+  conflito:'O porteiro diz 00:00; o crachá dele aparece às 03:17. Quem puxa o fio "em dúvida" é a mesa.',
+  hora:'Item sem hora solto na faixa: o pedido aparece ali mesmo. Cancelar devolve o item ao lugar de antes.',
+  celular:'A faixa rola de lado. Com o item selecionado, "Quando" fica na folha de baixo.',
+};
+
+function desenhar() {
+  const vistas = {
+    vazia:() => mural([]),
+    itens:() => mural(ITENS),
+    conflito:() => mural(ITENS.filter(i => i.id !== 'ronda'), {fio:true, sel:'porteiro'}),
+    hora:() => mural(ITENS.slice(0,2), {pedir:true, px: escala === 'colunas' ? 560 : 640}),
+    celular,
+  };
+  document.getElementById('vista').innerHTML = vistas[estado]();
+  document.getElementById('legenda').textContent = LEGENDAS[estado];
+  document.querySelectorAll('[data-estado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.estado === estado));
+  document.querySelectorAll('[data-escala]').forEach(b => b.setAttribute('aria-pressed', b.dataset.escala === escala));
+  const alternar = document.getElementById('alternar');
+  if (alternar) alternar.onclick = () => { lista = !lista; desenhar(); };
+  if (estado === 'celular' && !lista) document.querySelector('.celular .mural').scrollLeft = 0;
+  const alvo = document.querySelector('.celular [data-id=foto]');
+  if (alvo && estado === 'celular') {
+    const m = document.querySelector('.celular .mural');
+    m.scrollLeft = alvo.offsetLeft - (m.clientWidth - alvo.offsetWidth) / 2;
+    m.scrollTop = 60;
+  }
+}
+document.querySelectorAll('[data-estado]').forEach(b => b.onclick = () => { estado = b.dataset.estado; desenhar(); });
+document.querySelectorAll('[data-escala]').forEach(b => b.onclick = () => { escala = b.dataset.escala; desenhar(); });
+const h = new URLSearchParams(location.hash.slice(1));
+estado = h.get('estado') || estado; escala = h.get('escala') || escala; lista = h.get('lista') === '1';
+desenhar();
+</script>
+</body>
+</html>

@@ -12,6 +12,20 @@ para qualquer mestre; o "Exportar" por ficha segue só `ADMIN`. Gates e limites 
 **Só apareceu rodando:** o 12º item faz a coluna do mestre rolar em `1366×768` ("Excluir campanha" fica em parte
 sob "Ferramentas" até rolar) — comportamento que o primitivo já tem na Iniciativa e na ficha, não alterado.
 
+## 2026-11-30 — quadro-09: linha do tempo no quadro, e a frente do quadro fechada
+
+"+ Linha" cria uma faixa com eixo em colunas; item solto nela pede o "Quando" (data do jogo, com ou sem ano, hora, ou as duas, com autoformatação), as
+setas trocam para o horário vizinho e o celular tem "Ver em lista". Migration `0046`. Mockup aprovado antes do
+código; o autor escolheu colunas, trecho "Sem data" (antes do commit pediu data no lugar do "Dia N"), setas entre horários existentes e a lista no celular.
+Gates, leituras da spec e limites em [verificacao.md](../specs/done/quadro-09-linha-do-tempo/verificacao.md).
+
+**A posição na linha não é gravada:** é calculada na tela, e o lugar guarda a posição para onde volta ao sair.
+
+**A revisão independente achou** o que os testes não achariam: soltar um item enquanto outro excluía a linha o
+prenderia a uma zona excluída, sem conserto. **Só nas capturas apareceu** o rótulo do dia cobrindo o nome da zona.
+
+Com a 09, a [guarda-chuva](../specs/done/quadro-investigacao-campanha.spec.md) foi para `done/`.
+
 ## 2026-11-30 — quadro-08: o mestre revela um documento direto no quadro dos jogadores
 
 "Revelar no quadro" (⋯ do documento na cena e na Biblioteca) revela e prende numa operação; é a única escrita

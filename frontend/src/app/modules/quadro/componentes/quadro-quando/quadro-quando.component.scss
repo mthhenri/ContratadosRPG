@@ -1,0 +1,45 @@
+// Campos do "Quando" (quadro-09): a data pede mais largura que a hora; ações como as do inspetor.
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+}
+
+.quadro-quando {
+    &__campos {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: end;
+        gap: var(--space-8);
+    }
+
+    &__data,
+    &__hora {
+        width: 100%;
+        font-family: var(--font-mono);
+    }
+
+    &__erro {
+        margin: 0;
+        color: var(--erro);
+        font-size: 12px;
+    }
+
+    &__acoes {
+        display: flex;
+        gap: var(--space-8);
+    }
+
+    &__acao {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 32px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

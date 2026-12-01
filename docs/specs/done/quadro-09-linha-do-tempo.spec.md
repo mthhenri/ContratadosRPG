@@ -1,7 +1,25 @@
 # quadro-09-linha-do-tempo.spec.md
 
 > Task 9/9 de [`quadro-investigacao-campanha.spec.md`](quadro-investigacao-campanha.spec.md).
-> Ainda sem mockup. O primeiro entregável é o desenho, aprovado pelo autor antes do código.
+> [Mockup](quadro-09-linha-do-tempo/mockup.html) aprovado pelo autor em 2026-11-30, com as decisões
+> abaixo.
+
+## Decisões do autor (2026-11-30)
+
+1. **Eixo em colunas** (opção A do mockup): uma coluna por horário distinto, com o intervalo escrito
+   entre elas. A distância no eixo não representa tempo.
+2. **Item sem dia** vai para um trecho "Sem dia", antes do Dia 1.
+3. **Setas:** trocam o "Quando" do item para o horário vizinho que já existe na linha.
+4. **Celular:** além da faixa, há "Ver em lista", com os itens agrupados por "Quando".
+5. **Data em vez de dia** (revisão antes do commit): o primeiro campo do "Quando" é uma **data do mundo
+   do jogo** (ano, mês e dia), opcional, no lugar do "Dia N". Calendário gregoriano com ano livre e
+   `AAAA-MM-DD`, como em `calendario-campanha-mundo`. O trecho "Sem dia" passa a "Sem data". Substitui a
+   decisão 2 e o formato do entregável 2.
+6. **Autoformatação:** os campos acrescentam os separadores ao digitar (`1200` vira `12:00`,
+   `06022026` vira `06/02/2026`) e completam o que falta ao sair (`9` vira `09:00`).
+7. **Partes opcionais:** a data pode vir sem ano (`06/02`) e a hora pode faltar ("foi nesse dia");
+   basta uma das duas. Datas sem ano vêm antes das com ano; sem hora abre o dia ("sem hora"); não se
+   escreve intervalo que dependa do que falta.
 
 ## Objetivo
 

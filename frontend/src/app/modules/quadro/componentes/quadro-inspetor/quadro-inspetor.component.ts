@@ -21,8 +21,10 @@ import type {
   QuadroLugarDto,
   QuadroNotaDto,
   QuadroPaginaDto,
+  QuadroQuandoDto,
   QuadroZonaDto,
 } from '@contratados-rpg/shared/dtos/quadro';
+import { TipoQuadroZonaEnum } from '@contratados-rpg/shared/enums';
 import {
   QUADRO_ANCORA_ROTULO_MAXIMO,
   QUADRO_FIO_ROTULO_MAXIMO,
@@ -56,6 +58,7 @@ import {
   tituloDoLugar,
 } from '../../quadro-apresentacao';
 import { blocosDoMarkdown, pontoDeOrigem, trechoDeOrigem } from '../../quadro-trecho';
+import { QuadroQuando } from '../quadro-quando/quadro-quando.component';
 import { QuadroPapel } from '../quadro-papel/quadro-papel.component';
 import type { SelecaoDoQuadro } from '../quadro-mural/quadro-mural.component';
 
@@ -94,6 +97,7 @@ type Rascunho =
     Chip,
     Icone,
     QuadroPapel,
+    QuadroQuando,
     Segmentado,
     SegmentadoItem,
     Seletor,
@@ -131,6 +135,12 @@ export class QuadroInspetor implements OnDestroy {
   readonly renomearZona = output<{ readonly zona: QuadroZonaDto; readonly nome: string }>();
   readonly excluirZona = output<QuadroZonaDto>();
   readonly abrirPagina = output<number>();
+  /** "Quando" e linha do tempo (`quadro-09`). */
+  readonly datar = output<{
+    readonly lugarId: number;
+    readonly quando: QuadroQuandoDto | null;
+    readonly linhaZonaId: number | null;
+  }>();
   /** "Só eu vejo" da página: quem confirma e grava é a tela. */
   readonly privacidadePagina = output<{
     readonly pagina: QuadroPaginaDto;
@@ -166,6 +176,15 @@ export class QuadroInspetor implements OnDestroy {
       ? (this.quadro().zonas.find((zona) => zona.id === selecao.id) ?? null)
       : null;
   });
+
+  /** A primeira linha do tempo do quadro — o caminho por teclado para entrar numa. */
+  protected readonly linhaDisponivel = computed(
+    () => this.quadro().zonas.find((zona) => zona.tipo === TipoQuadroZonaEnum.LINHA_DO_TEMPO) ?? null,
+  );
+
+  protected gravarQuando(lugar: QuadroLugarDto, quando: QuadroQuandoDto): void {
+    this.datar.emit({ lugarId: lugar.id, quando, linhaZonaId: lugar.linhaZonaId });
+  }
 
   protected readonly forma = computed(() => {
     const lugar = this.lugar();

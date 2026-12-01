@@ -284,3 +284,37 @@
         }
     }
 }
+
+// Pedido do "Quando" no ponto em que o item foi solto (quadro-09), sem sair do mural; no celular,
+// folha presa embaixo.
+.quadro-tela__quando {
+    position: absolute;
+    z-index: 5;
+    left: clamp(12px, var(--quando-x), calc(100% - 312px));
+    top: clamp(12px, var(--quando-y), calc(100% - 240px));
+    width: 300px;
+
+    @include bp.mobile {
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: 8px;
+        width: auto;
+    }
+}
+
+// "Ver em lista" (quadro-09) é do celular: em tela larga a faixa inteira já cabe. Na barra de uma
+// linha, nenhum rótulo quebra.
+.quadro-tela__so-celular {
+    display: none;
+
+    @include bp.mobile {
+        display: inline-flex;
+    }
+}
+
+@include bp.mobile {
+    .quadro-tela__acao {
+        white-space: nowrap;
+    }
+}

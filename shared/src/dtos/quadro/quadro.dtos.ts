@@ -74,6 +74,15 @@ export interface QuadroPaginaDto {
   readonly updatedDate: string;
 }
 
+/**
+ * "Quando" aconteceu, no mundo do jogo. A data é `AAAA-MM-DD` ou, sem ano, `--MM-DD`; a hora é
+ * `HH:MM`. Pelo menos uma das duas existe.
+ */
+export interface QuadroQuandoDto {
+  readonly data: string | null;
+  readonly hora: string | null;
+}
+
 /** A presença de um item num quadro. Só o campo do `tipoItem` vem preenchido. */
 export interface QuadroLugarDto {
   readonly id: number;
@@ -90,6 +99,10 @@ export interface QuadroLugarDto {
   readonly presoPorNome: string | null;
   /** Documento que o mestre revelou direto no quadro dos jogadores (`quadro-08`). */
   readonly presoPeloMestre: boolean;
+  /** A leitura deste quadro sobre o momento do item (`quadro-09`). */
+  readonly quando: QuadroQuandoDto | null;
+  /** A zona de linha do tempo em que o item está; `null` fora de uma linha. */
+  readonly linhaZonaId: number | null;
   readonly nota: QuadroNotaDto | null;
   readonly documento: QuadroDocumentoDto | null;
   readonly pagina: QuadroPaginaDto | null;
@@ -251,6 +264,23 @@ export interface QuadroLugarPosicaoAlterarDto {
 
 /** Saída de "mover". */
 export interface QuadroLugarPosicaoAlteradaDto {
+  readonly lugar: QuadroLugarDto;
+}
+
+/**
+ * Entrada de "Quando" e da linha do tempo: grava a hora do lugar e se ele está numa faixa. Estar
+ * numa linha exige um "Quando"; sair dela o mantém. A posição vem quando o item é solto fora.
+ */
+export interface QuadroLugarQuandoAlterarDto {
+  readonly id: number;
+  readonly quando: QuadroQuandoDto | null;
+  readonly linhaZonaId: number | null;
+  readonly posicaoX?: number;
+  readonly posicaoY?: number;
+}
+
+/** Saída de "Quando". */
+export interface QuadroLugarQuandoAlteradoDto {
   readonly lugar: QuadroLugarDto;
 }
 

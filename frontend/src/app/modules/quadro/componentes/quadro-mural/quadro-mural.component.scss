@@ -500,3 +500,117 @@ $alvo-fio-no-quadro: 48px;
         animation: none;
     }
 }
+
+// Linha do tempo (quadro-09): fita de papel com o eixo em tinta. É objeto do quadro (cores de
+// `_objeto.scss`); os rótulos de dia ficam sobre a cortiça, em papel claro.
+.quadro-mural {
+    &__faixa {
+        position: absolute;
+        color: var(--quadro-texto);
+        background: var(--quadro-papel-zona);
+        box-shadow: var(--quadro-sombra);
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            top: 42px;
+            height: 2px;
+            background: var(--quadro-texto);
+        }
+    }
+
+    &__marca,
+    &__dia,
+    &__salto,
+    &__faixa-vazia {
+        position: absolute;
+        font-family: var(--font-mono);
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    &__marca {
+        top: 8px;
+        transform: translateX(-50%);
+        font-size: 13px;
+        font-weight: 700;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 29px;
+            width: 2px;
+            height: 12px;
+            background: var(--quadro-texto);
+        }
+    }
+
+    &__salto {
+        top: 46px;
+        transform: translateX(-50%);
+        font-size: 10px;
+        opacity: 0.7;
+    }
+
+    &__dia {
+        top: -20px;
+        margin-left: 6px;
+        padding: 0 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--quadro-texto);
+        background: var(--quadro-papel-zona);
+    }
+
+    &__corte {
+        position: absolute;
+        top: 0;
+        height: 320px;
+        border-left: 2px dashed var(--quadro-papel-zona);
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    &__faixa-vazia {
+        top: 14px;
+        left: 14px;
+        right: 24px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 12px;
+    }
+
+    // Alvo de 44px na tela em qualquer zoom (ao menos em largura de toque).
+    &__alca {
+        position: absolute;
+        right: calc(-22px / var(--quadro-escala, 1));
+        top: 9px;
+        width: calc(44px / var(--quadro-escala, 1));
+        height: 44px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        cursor: ew-resize;
+
+        &::before {
+            content: "⋮";
+            display: grid;
+            place-items: center;
+            width: 20px;
+            height: 44px;
+            margin: 0 auto;
+            color: var(--quadro-papel-zona);
+            background: var(--quadro-texto);
+            border-radius: var(--radius-compact);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--quadro-realce);
+        }
+    }
+}

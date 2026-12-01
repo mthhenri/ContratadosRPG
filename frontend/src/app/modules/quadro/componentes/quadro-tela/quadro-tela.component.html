@@ -75,6 +75,16 @@
             >
                 + Zona
             </button>
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                tamanho="pequeno"
+                class="quadro-tela__acao"
+                (click)="novaLinhaDoTempo()"
+            >
+                + Linha
+            </button>
         }
         @if (quadro() && !editavel() && store.novas().size > 0 && store.ativo() === quadros.JOGADOR) {
             <button
@@ -114,6 +124,20 @@
         >
             Sumário
         </button>
+        @if (temLinha()) {
+            <button
+                app-botao
+                type="button"
+                [variante]="painel() === 'linha' ? 'primario' : 'secundario'"
+                estilo="contorno"
+                tamanho="pequeno"
+                class="quadro-tela__acao quadro-tela__so-celular"
+                [attr.aria-pressed]="painel() === 'linha'"
+                (click)="alternarPainel('linha')"
+            >
+                Ver em lista
+            </button>
+        }
         <button
             app-botao
             type="button"
@@ -194,6 +218,11 @@
             (abrir)="abrir($event)"
             (moverLugar)="moverLugar($event)"
             (moverZona)="moverZona($event)"
+            [pendente]="pedindoQuando()"
+            (soltarNaLinha)="soltarNaLinha($event)"
+            (tirarDaLinha)="tirarDaLinha($event)"
+            (passarNaLinha)="passarNaLinha($event)"
+            (redimensionarZona)="redimensionarZona($event)"
             (ligar)="criarFio($event.origemId, $event.destinoId, $event.ancora)"
             (escolherTrecho)="aoEscolherTrecho($event)"
             (alvoDeLigacao)="aoEscolherNaLigacao($event)"
@@ -279,7 +308,37 @@
             </div>
         }
 
-        @if (painel() === "categorias") {
+        @if (pedindoQuando(); as pedido) {
+            <div
+                class="quadro-tela__quando"
+                role="dialog"
+                aria-label="Quando aconteceu?"
+                [style.--quando-x]="pedido.tela.x + 'px'"
+                [style.--quando-y]="pedido.tela.y + 'px'"
+                (keydown.escape)="cancelarQuando(); $event.stopPropagation()"
+            >
+                <app-cartao titulo="Quando">
+                    <span cartaoIndice>//</span>
+                    <app-quadro-quando
+                        rotuloConfirmar="Prender na linha"
+                        [cancelavel]="true"
+                        (confirmar)="confirmarQuando($event)"
+                        (cancelar)="cancelarQuando()"
+                    />
+                </app-cartao>
+            </div>
+        }
+
+        @if (painel() === "linha") {
+            <app-quadro-linha-lista
+                class="quadro-tela__painel"
+                role="dialog"
+                aria-label="Linha do tempo em lista"
+                [quadro]="atual"
+                (fechar)="painel.set(null)"
+                (ir)="irAte($event)"
+            />
+        } @else if (painel() === "categorias") {
             <app-quadro-categorias
                 class="quadro-tela__painel"
                 role="dialog"
@@ -326,6 +385,7 @@
                 (cortarFio)="cortarFio($event)"
                 (renomearZona)="renomearZona($event)"
                 (excluirZona)="excluirZona($event)"
+                (datar)="datar($event)"
                 (abrirPagina)="abrirPagina($event)"
                 (privacidadePagina)="alterarPrivacidadeDaPagina($event)"
             />

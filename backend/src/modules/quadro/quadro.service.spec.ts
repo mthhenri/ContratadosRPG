@@ -84,6 +84,8 @@ function lugar(
     privadoAutorId: null,
     presoPorNome: 'Autor',
     presoPeloMestre: false,
+    quando: null,
+    linhaZonaId: null,
     ...parcial,
   };
 }
@@ -145,6 +147,7 @@ describe('QuadroService', () => {
       criarLugar: vi.fn().mockResolvedValue(1),
       alterarPosicaoLugar: vi.fn(),
       alterarCategoriaLugar: vi.fn(),
+      alterarQuandoLugar: vi.fn(),
       removerLugar: vi.fn(),
       recuperarNota: vi.fn().mockResolvedValue(nota()),
       listarNotasSoltas: vi
@@ -663,6 +666,86 @@ describe('QuadroService', () => {
       ]);
       await revelar(MESTRE);
       expect(repositorio.criarZona).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('linha do tempo (quadro-09)', () => {
+    const datar = (
+      parcial: { quando?: unknown; linhaZonaId?: number | null },
+      sub: number,
+      id = 1,
+    ) =>
+      service.alterarQuandoLugar(
+        {
+          id,
+          quando: { data: '2026-02-06', hora: '03:17' },
+          linhaZonaId: null,
+          ...parcial,
+        } as never,
+        usuario(sub),
+      );
+    const linha = (parcial: object = {}) => ({
+      id: 30,
+      campanhaId: CAMPANHA,
+      quadro: TipoQuadroEnum.JOGADOR,
+      tipo: TipoQuadroZonaEnum.LINHA_DO_TEMPO,
+      nome: 'Linha do tempo',
+      posicaoX: 0,
+      posicaoY: 0,
+      largura: null,
+      ...parcial,
+    });
+
+    beforeEach(() => repositorio.recuperarZona.mockResolvedValue(linha()));
+
+    it('grava o "Quando" em minutos, põe na linha e avisa quem vê', async () => {
+      await datar({ linhaZonaId: 30 }, OUTRO);
+      expect(repositorio.alterarQuandoLugar).toHaveBeenCalledWith({
+        id: 1,
+        quandoAno: 2026,
+        quandoMes: 2,
+        quandoDia: 6,
+        quandoMinuto: 197,
+        linhaZonaId: 30,
+      });
+      expect(repositorio.alterarPosicaoLugar).not.toHaveBeenCalled();
+      expect(gateway.emitirQuadro).toHaveBeenCalledWith(
+        'quadro:lugar-alterado',
+        expect.objectContaining({ acao: { usuarioId: OUTRO, tipo: QuadroAcaoEnum.DATOU } }),
+        { alvo: 'JOGADORES' },
+      );
+    });
+
+    it('aceita dia e mês sem ano e sem hora', async () => {
+      await datar({ quando: { data: '--02-06', hora: null } }, AUTOR);
+      expect(repositorio.alterarQuandoLugar).toHaveBeenCalledWith(
+        expect.objectContaining({ quandoAno: null, quandoMes: 2, quandoDia: 6, quandoMinuto: null }),
+      );
+    });
+
+    it('recusa hora inválida, linha sem "Quando" e zona que não é linha deste quadro', async () => {
+      await expect(datar({ quando: { data: '2026-02-30', hora: '10:00' } }, AUTOR)).rejects.toThrow(
+        BusinessException,
+      );
+      await expect(datar({ quando: null, linhaZonaId: 30 }, AUTOR)).rejects.toThrow(
+        BusinessException,
+      );
+      for (const zona of [
+        linha({ tipo: TipoQuadroZonaEnum.REGIAO }),
+        linha({ quadro: TipoQuadroEnum.MESTRE }),
+        linha({ campanhaId: 99 }),
+        null,
+      ]) {
+        repositorio.recuperarZona.mockResolvedValue(zona);
+        await expect(datar({ linhaZonaId: 30 }, AUTOR)).rejects.toThrow(BusinessException);
+      }
+      expect(repositorio.alterarQuandoLugar).not.toHaveBeenCalled();
+    });
+
+    it('o mestre não data no quadro dos jogadores, nem o espectador', async () => {
+      for (const sub of [MESTRE, ESPECTADOR]) {
+        await expect(datar({}, sub)).rejects.toThrow(UnauthorizedAccessException);
+      }
     });
   });
 

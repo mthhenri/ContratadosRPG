@@ -19,7 +19,8 @@
     <span class="quadro-mural__so-leitor" [id]="idBase + '-ajuda'">
         Tab percorre os itens. Enter abre o item.
         @if (editavel()) {
-            Setas movem, com Shift movem mais. Delete tira do quadro. Esc sai do modo ou da seleção.
+            Setas movem, com Shift movem mais; num item da linha do tempo, esquerda e direita trocam o
+            "Quando". Delete tira do quadro. Esc sai do modo ou da seleção.
         }
     </span>
 
@@ -45,6 +46,44 @@
             >
                 {{ item.zona.nome }}
             </button>
+        }
+
+        <!-- Linhas do tempo (quadro-09): a faixa com o eixo em colunas; os papéis são os de sempre. -->
+        @for (faixa of linhas().faixas; track faixa.zonaId) {
+            <div
+                class="quadro-mural__faixa"
+                [style.left.px]="faixa.x"
+                [style.top.px]="faixa.y"
+                [style.width.px]="faixa.largura"
+                [style.height.px]="alturaDaFaixa"
+            >
+                @for (dia of faixa.dias; track dia.x) {
+                    <span class="quadro-mural__dia" [style.left.px]="dia.x">{{ dia.rotulo }}</span>
+                    @if (dia.corte) {
+                        <span class="quadro-mural__corte" aria-hidden="true" [style.left.px]="dia.x"></span>
+                    }
+                }
+                @for (marca of faixa.marcas; track marca.x) {
+                    <span class="quadro-mural__marca" [style.left.px]="marca.x">{{ marca.hora }}</span>
+                }
+                @for (salto of faixa.saltos; track salto.x) {
+                    <span class="quadro-mural__salto" [style.left.px]="salto.x">{{ salto.texto }}</span>
+                }
+                @if (faixa.vazia) {
+                    <span class="quadro-mural__faixa-vazia">
+                        {{ editavel() ? "Solte um item aqui para dar a ele um dia e uma hora." : "Nada na linha ainda." }}
+                    </span>
+                }
+                @if (editavel()) {
+                    <button
+                        type="button"
+                        class="quadro-mural__alca"
+                        [attr.data-alca]="faixa.zonaId"
+                        aria-label="Largura da linha do tempo: setas ajustam"
+                        (keydown)="aoTeclarNaAlca($event, faixa)"
+                    ></button>
+                }
+            </div>
         }
 
         <!-- Os fios passam por cima dos papéis e por baixo dos pinos (`z-index` no SCSS). -->

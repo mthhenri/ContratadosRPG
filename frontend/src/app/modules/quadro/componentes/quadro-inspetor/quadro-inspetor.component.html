@@ -93,6 +93,49 @@
                 </app-campo>
             }
 
+            @if (editavel()) {
+                <div class="quadro-inspetor__quando" role="group" aria-label="Quando">
+                    <app-quadro-quando [item]="item.id" [inicial]="item.quando" (confirmar)="gravarQuando(item, $event)" />
+                    @if (item.quando) {
+                        <div class="quadro-inspetor__acoes">
+                            @if (item.linhaZonaId !== null) {
+                                <button
+                                    app-botao
+                                    type="button"
+                                    variante="secundario"
+                                    tamanho="pequeno"
+                                    class="quadro-inspetor__acao"
+                                    (click)="datar.emit({ lugarId: item.id, quando: item.quando, linhaZonaId: null })"
+                                >
+                                    Tirar da linha
+                                </button>
+                            } @else if (linhaDisponivel(); as linha) {
+                                <button
+                                    app-botao
+                                    type="button"
+                                    variante="secundario"
+                                    tamanho="pequeno"
+                                    class="quadro-inspetor__acao"
+                                    (click)="datar.emit({ lugarId: item.id, quando: item.quando, linhaZonaId: linha.id })"
+                                >
+                                    Pôr na linha
+                                </button>
+                            }
+                            <button
+                                app-botao
+                                type="button"
+                                variante="secundario"
+                                tamanho="pequeno"
+                                class="quadro-inspetor__acao"
+                                (click)="datar.emit({ lugarId: item.id, quando: null, linhaZonaId: null })"
+                            >
+                                Limpar
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+
             @if (podeMarcarPrivada()) {
                 <app-segmentado rotulo="Quem vê esta nota" [fluido]="true">
                     <button

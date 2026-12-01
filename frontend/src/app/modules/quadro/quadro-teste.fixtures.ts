@@ -51,6 +51,8 @@ export function lugarNota(
     createdDate: DATA,
     presoPorNome: 'Bruno',
     presoPeloMestre: false,
+    quando: null,
+    linhaZonaId: null,
     nota: nota(id + 1000, conteudo),
     documento: null,
     pagina: null,

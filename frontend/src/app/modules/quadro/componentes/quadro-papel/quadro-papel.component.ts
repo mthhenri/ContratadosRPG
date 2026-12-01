@@ -3,6 +3,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 
 import type { QuadroCategoriaDto, QuadroLugarDto } from '@contratados-rpg/shared/dtos/quadro';
 
+import { formatarQuadroQuando } from '@contratados-rpg/shared/validators';
+
 import { Icone } from '../../../../shared/icone/icone.component';
 import { renderizarMarkdownSeguro } from '../../../../shared/markdown/markdown-seguro';
 import { assinaturaDoLugar, formaDoLugar, tituloDoLugar } from '../../quadro-apresentacao';
@@ -50,6 +52,10 @@ export class QuadroPapel {
 
   protected readonly forma = computed(() => formaDoLugar(this.lugar()));
   protected readonly titulo = computed(() => tituloDoLugar(this.lugar()));
+  protected readonly quando = computed(() => {
+    const quando = this.lugar().quando;
+    return quando ? formatarQuadroQuando(quando) : null;
+  });
   protected readonly assinatura = computed(() => assinaturaDoLugar(this.lugar()));
 
   /** Texto em Markdown simples; links viram texto — o papel inteiro é um alvo só. */

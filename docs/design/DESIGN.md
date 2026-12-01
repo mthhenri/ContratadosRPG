@@ -1068,7 +1068,7 @@ verdade nunca discordarem. `prefers-reduced-motion` zera a animação da barra.
 
 Tela em `modules/quadro` (`/campanhas/:id/quadro` e `/campanhas/:id/espectador/quadro`). O análogo
 de forma e comportamento é
-[`prototipo-cena.html`](../specs/backlog/quadro-investigacao-campanha/prototipo-cena.html).
+[`prototipo-cena.html`](../specs/done/quadro-investigacao-campanha/prototipo-cena.html).
 
 **Exceção sancionada aos tokens: o objeto.** Cortiça, papel, pino e fio têm cor própria, fora dos
 tokens, porque representam coisas físicas. Papel, pino e zona são iguais nos dois temas; a cortiça e

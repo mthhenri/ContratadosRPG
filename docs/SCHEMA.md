@@ -278,6 +278,7 @@ CREATE TABLE quadro_categoria (
   ordem INTEGER     NOT NULL
 );
 CREATE TABLE quadro_lugar (      -- a presença de um item num quadro
+  -- quando_ano (opcional), quando_mes, quando_dia, quando_minuto (0..1439, opcional) e quadro_zona_linha_id: "Quando" e linha do tempo (0046)
   tipo_quadro_item_id INTEGER NOT NULL,
   quadro_nota_id      INTEGER,          -- exatamente uma das três referências
   documento_id        INTEGER,
