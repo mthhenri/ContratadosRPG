@@ -3,6 +3,7 @@ import type {
   CalendarioAnexoCriadoDto,
   CalendarioAnexoCriarDto,
   CalendarioAnexoExcluirDto,
+  CalendarioPaginaInternoAnunciarDto,
   CalendarioEventoAlteradoDto,
   CalendarioEventoAlterarDto,
   CalendarioEventoCriadoDto,
@@ -315,6 +316,22 @@ export class CalendarioService {
     }
     await this.calendarioAnexoRepositorio.excluirAnexo({ id: dto.id });
     this.emitir(anexo.campanhaId, !eventoOculto);
+  }
+
+  /**
+   * Chamada pelo Caderno quando uma página muda de privacidade ou é apagada: o que um anexo dela mostra
+   * (título, bloqueado, ausente) muda para a mesa inteira. Só avisa se há anexo ativo e só a quem pode
+   * ver o lugar dele — anexo de acontecimento oculto avisa só o mestre. O evento segue sem dados.
+   */
+  async anunciarMudancaDePagina(dto: CalendarioPaginaInternoAnunciarDto): Promise<void> {
+    const onde = await this.calendarioAnexoRepositorio.recuperarVisibilidadeDaPagina({
+      paginaCadernoId: dto.paginaCadernoId,
+    });
+    if (onde.publico) {
+      this.emitir(dto.campanhaId, true);
+    } else if (onde.oculto) {
+      this.emitir(dto.campanhaId, false);
+    }
   }
 
   // ── Apoio ──────────────────────────────────────────────────────────────────

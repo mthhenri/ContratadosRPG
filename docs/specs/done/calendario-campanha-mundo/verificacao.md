@@ -67,8 +67,7 @@ O espectador não recebe o acontecimento oculto nem os botões de criar, mudar h
   Os 337 arquivos de teste passaram em conjunto menos esses sorteados pela memória; vale uma rodada completa na CI.
 - Toque longo exercitado com eventos de ponteiro `touch` sintéticos e viewport de celular (não há dispositivo real).
 - Só Chromium (Playwright); Firefox e Edge não foram usados.
-- Mudar a privacidade de uma página do Caderno (`PRIVADA`↔`ESQUADRAO`) não tem invalidador no servidor; um anexo
-  para ela só reflete a mudança na próxima leitura (recarga, reconexão ou outra mutação do calendário).
+- (Resolvido depois, ver "Aviso de página que muda".) Mudar a privacidade de uma página do Caderno não tinha invalidador.
 
 # Fatia 3 — anexos (Atrelar)
 
@@ -146,3 +145,20 @@ Biblioteca e do Caderno na página, como o hub de cenas (Biblioteca para todos; 
 - Ao vivo (360×800): pasta "Vagão de arquivo" marca 2 documentos ("Atrelar (2)"); o jogador vê os dois anexos
   como "Documento não revelado" sem o título. Capturas `mobile-v2/17-*` e `18-*`.
 - Testes: pasta inteira, escopo lembrado e rótulos de bloqueio (specs do modal e dos anexos).
+
+# Aviso de página que muda (item 8)
+
+- Problema: mudar a privacidade de uma página do Caderno (`PRIVADA`↔`ESQUADRAO`) ou excluir uma página privada não
+  avisava o calendário; o anexo ficava desatualizado até a próxima leitura.
+- Solução no servidor, no mesmo padrão dos invalidadores sem dados: `PaginaCadernoService` (privacidade e exclusão
+  da página privada) chama `CalendarioService.anunciarMudancaDePagina`. Ele pergunta ao repositório onde há anexo ativo
+  da página e **só avisa se houver**: anexo de dia ou de acontecimento visível → mesa inteira; só de acontecimento
+  oculto → só `campanha:<id>:mestre` (nunca vaza que o oculto existe). A exclusão de página do esquadrão já era
+  coberta por `caderno-esquadrao:pagina-excluida`. O evento continua `calendario:alterado`, sem dados; o cliente não mudou.
+- Dependência de módulo: `PaginaCadernoModule` importa `CalendarioModule` (e não o contrário).
+- Ao vivo (mestre vendo o dia, jogador mexendo), sem recarregar: o anexo da página privada aparece como "Página pessoal
+  de <nome>"; compartilhar a página revela o título; privar volta a bloquear; excluir tira o anexo.
+- Defeito meu achado nessa verificação e corrigido: no item 7 o rótulo da página pessoal dependia de `paginaTipo`, que o
+  servidor deliberadamente não manda no anexo bloqueado (só `autorNome`, na pessoal alheia); a página bloqueada sem
+  `autorNome` agora é "Página só dos membros".
+- Testes: service do calendário (+3), Caderno (+3 asserções), repositório no Postgres (3 casos de visibilidade).

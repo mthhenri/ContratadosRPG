@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CalendarioAnexoDto } from '@contratados-rpg/shared/dtos/calendario';
-import { TipoCalendarioAnexoEnum, TipoPaginaCadernoEnum } from '@contratados-rpg/shared/enums';
+import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
 
 import { CalendarioAnexos, rotuloAnexo } from './calendario-anexos.component';
 
@@ -42,7 +42,6 @@ describe('CalendarioAnexos', () => {
           bloqueado: true,
           titulo: null,
           tipo: TipoCalendarioAnexoEnum.PAGINA_CADERNO,
-          paginaTipo: TipoPaginaCadernoEnum.ESQUADRAO,
         }),
       ),
     ).toBe('Página só dos membros');
@@ -52,7 +51,6 @@ describe('CalendarioAnexos', () => {
           bloqueado: true,
           titulo: null,
           tipo: TipoCalendarioAnexoEnum.PAGINA_CADERNO,
-          paginaTipo: TipoPaginaCadernoEnum.PRIVADA,
           autorNome: 'Rook',
         }),
       ),

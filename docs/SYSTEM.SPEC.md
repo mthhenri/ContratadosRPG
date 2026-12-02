@@ -381,6 +381,8 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   para `campanha:<id>` e `campanha:<id>:espectador`; mudança em acontecimento oculto (ou em anexo dele) vai só
   para `campanha:<id>:mestre`. Escrita só por REST. O calendário também refaz o GET ao ouvir
   `documento:alterado` e a exclusão de página do esquadrão, porque revelar/ocultar muda o que um anexo mostra.
+  Mudar a privacidade de uma página ou excluir uma privada chama `CalendarioService.anunciarMudancaDePagina`, que só
+  emite `calendario:alterado` se há anexo ativo da página (mesa inteira; só o mestre se o anexo é de acontecimento oculto).
 - **Pastas da Biblioteca (`biblioteca-pastas`):** `documento:organizacao-alterada`
   (`{ campanhaId, organizacao }`) é dataless — avisa que a organização de um cargo mudou, e quem a
   recebe refaz o `GET campanha/:id/documento-organizacao`. A organização `MESTRE` vai só para

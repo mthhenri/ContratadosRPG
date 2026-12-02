@@ -3,6 +3,8 @@ import type {
   CalendarioAlvoInternoRecuperarDto,
   CalendarioAnexoExcluirDto,
   CalendarioAnexoInternoExistirDto,
+  CalendarioAnexoInternoPaginaDto,
+  CalendarioAnexoPaginaVisibilidadeDto,
   CalendarioAnexoInternoRecuperarDto,
   CalendarioEventoAnexosInternoExcluirDto,
   CalendarioAnexoInternoContarDto,
@@ -149,6 +151,24 @@ export class CalendarioAnexoRepository extends BaseRepository {
       { campanhaId: dto.campanhaId, eventoId: dto.eventoId, anexoData: dto.anexoData },
     );
     return Number(linha.total);
+  }
+
+  /** Onde os anexos ativos de uma página aparecem (dia/acontecimento visível e/ou acontecimento oculto). */
+  async recuperarVisibilidadeDaPagina(
+    dto: CalendarioAnexoInternoPaginaDto,
+  ): Promise<CalendarioAnexoPaginaVisibilidadeDto> {
+    const [linha] = await this.executarConsulta<CalendarioAnexoPaginaVisibilidadeDto>(
+      `SELECT COALESCE(BOOL_OR(calendario_evento.id IS NULL OR calendario_evento.oculto = false), false) AS "publico",
+              COALESCE(BOOL_OR(calendario_evento.oculto = true), false) AS "oculto"
+         FROM calendario_anexo
+         LEFT JOIN calendario_evento
+           ON calendario_evento.id = calendario_anexo.calendario_evento_id
+          AND calendario_evento.is_deleted = false
+        WHERE calendario_anexo.pagina_caderno_id = :paginaCadernoId
+          AND calendario_anexo.is_deleted = false`,
+      { paginaCadernoId: dto.paginaCadernoId },
+    );
+    return linha;
   }
 
   /** O mesmo alvo já está preso ao mesmo lugar? */

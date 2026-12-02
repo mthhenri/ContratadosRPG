@@ -8,11 +8,13 @@ import { CalendarioService } from './calendario.service';
 
 /**
  * Módulo `calendario` — o calendário do mundo do jogo da campanha. Lê `documento` e `pagina_caderno`
- * só por SQL de leitura para decidir a visibilidade de um anexo; não depende dos módulos deles.
+ * só por SQL de leitura para decidir a visibilidade de um anexo; não depende dos módulos deles. O Caderno
+ * depende deste (e não o contrário): avisa o calendário quando uma página com anexos muda.
  */
 @Module({
   imports: [CampanhaModule, forwardRef(() => GatewayModule)],
   controllers: [CalendarioController],
   providers: [CalendarioRepository, CalendarioAnexoRepository, CalendarioService],
+  exports: [CalendarioService],
 })
 export class CalendarioModule {}

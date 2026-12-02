@@ -184,6 +184,19 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             });
             expect(await anexos.recuperarAlvo({ campanhaId, documentoId: null, paginaCadernoId: paginaEsquadrao }))
               .toMatchObject({ paginaTipo: 'ESQUADRAO', alvoTitulo: 'Página ESQUADRAO' });
+            // Quem avisa uma página que mudou: o dia avisa a mesa; o acontecimento oculto, só o mestre.
+            const paginaSoNoOculto = await inserirPagina('ESQUADRAO', null);
+            await anexos.criarAnexo({
+              campanhaId, usuarioAutorId: usuarioId, tipo: TipoCalendarioAnexoEnum.PAGINA_CADERNO,
+              eventoId: oculto, anexoData: null, documentoId: null, paginaCadernoId: paginaSoNoOculto,
+            });
+            const semAnexo = await inserirPagina('ESQUADRAO', null);
+            expect(await anexos.recuperarVisibilidadeDaPagina({ paginaCadernoId: paginaEsquadrao }))
+              .toEqual({ publico: true, oculto: false });
+            expect(await anexos.recuperarVisibilidadeDaPagina({ paginaCadernoId: paginaSoNoOculto }))
+              .toEqual({ publico: false, oculto: true });
+            expect(await anexos.recuperarVisibilidadeDaPagina({ paginaCadernoId: semAnexo }))
+              .toEqual({ publico: false, oculto: false });
             await transacao.raw('UPDATE pagina_caderno SET is_deleted = true WHERE id = ?', [paginaPrivada]);
             expect((await anexos.listarAnexos({ ...janela, eventoIds: [] })).map((anexo) => anexo.id))
               .not.toContain(anexoPrivada);

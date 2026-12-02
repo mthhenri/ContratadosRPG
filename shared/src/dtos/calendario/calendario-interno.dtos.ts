@@ -138,3 +138,23 @@ export interface CalendarioAlvoInternoRecuperadoDto {
   readonly paginaAutorId: number | null;
   readonly paginaAutorNome: string | null;
 }
+
+/** Quais anexos apontam para uma página: pergunta interna de quem avisa que a página mudou. */
+export interface CalendarioAnexoInternoPaginaDto {
+  readonly paginaCadernoId: number;
+}
+
+/**
+ * Onde os anexos de uma página aparecem: `publico` (preso a um dia ou a acontecimento visível) e/ou
+ * `oculto` (preso a acontecimento oculto, que só o mestre vê). Sem nenhum, ninguém precisa ser avisado.
+ */
+export interface CalendarioAnexoPaginaVisibilidadeDto {
+  readonly publico: boolean;
+  readonly oculto: boolean;
+}
+
+/** Operação interna: a página (privacidade ou exclusão) mudou e o calendário deve avisar quem a vê anexada. */
+export interface CalendarioPaginaInternoAnunciarDto {
+  readonly campanhaId: number;
+  readonly paginaCadernoId: number;
+}

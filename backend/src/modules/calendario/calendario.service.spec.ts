@@ -71,6 +71,7 @@ describe('CalendarioService', () => {
       recuperarAnexo: vi.fn(),
       criarAnexo: vi.fn().mockResolvedValue(8),
       excluirAnexo: vi.fn().mockResolvedValue(undefined),
+      recuperarVisibilidadeDaPagina: vi.fn().mockResolvedValue({ publico: false, oculto: false }),
       contarAnexosDoLugar: vi.fn().mockResolvedValue(0),
       existeAnexoDoLugar: vi.fn().mockResolvedValue(false),
       recuperarAlvo: vi.fn().mockResolvedValue({
@@ -404,6 +405,29 @@ describe('CalendarioService', () => {
       await expect(service.excluirAnexo({ id: 8 }, AUTOR)).rejects.toBeInstanceOf(ResourceNotFoundException);
       anexos.recuperarAnexo.mockResolvedValue(null);
       await expect(service.excluirAnexo({ id: 8 }, MESTRE)).rejects.toBeInstanceOf(ResourceNotFoundException);
+    });
+  });
+
+  describe('anunciarMudancaDePagina (o Caderno avisa)', () => {
+    const dto = { campanhaId, paginaCadernoId: 9 };
+
+    it('sem anexo ativo para a página, ninguém é avisado', async () => {
+      await service.anunciarMudancaDePagina(dto);
+      expect(anexos.recuperarVisibilidadeDaPagina).toHaveBeenCalledWith({ paginaCadernoId: 9 });
+      expect(gateway.emitirCalendarioAlterado).not.toHaveBeenCalled();
+    });
+
+    it('anexo preso a um dia ou a acontecimento visível avisa a mesa inteira', async () => {
+      anexos.recuperarVisibilidadeDaPagina.mockResolvedValue({ publico: true, oculto: false });
+      await service.anunciarMudancaDePagina(dto);
+      expect(gateway.emitirCalendarioAlterado).toHaveBeenCalledWith({ campanhaId }, true);
+    });
+
+    it('anexo só de acontecimento oculto avisa apenas o mestre (nunca vaza que existe)', async () => {
+      anexos.recuperarVisibilidadeDaPagina.mockResolvedValue({ publico: false, oculto: true });
+      await service.anunciarMudancaDePagina(dto);
+      expect(gateway.emitirCalendarioAlterado).toHaveBeenCalledTimes(1);
+      expect(gateway.emitirCalendarioAlterado).toHaveBeenCalledWith({ campanhaId }, false);
     });
   });
 });
