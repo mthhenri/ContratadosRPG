@@ -60,6 +60,10 @@
       "types": "./dist/dtos/quadro/index.d.ts",
       "default": "./dist/dtos/quadro/index.js"
     },
+    "./dtos/calendario": {
+      "types": "./dist/dtos/calendario/index.d.ts",
+      "default": "./dist/dtos/calendario/index.js"
+    },
     "./dtos/livro": {
       "types": "./dist/dtos/livro/index.d.ts",
       "default": "./dist/dtos/livro/index.js"

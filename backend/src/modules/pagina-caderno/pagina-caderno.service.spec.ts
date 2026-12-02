@@ -87,6 +87,7 @@ describe('PaginaCadernoService', () => {
   let campanhaGateway: CampanhaGatewayDublado;
   let campanhaServico: CampanhaServicoDublado;
   let quadro: Record<string, ReturnType<typeof vi.fn>>;
+  let calendario: { anunciarMudancaDePagina: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     paginaRepositorio = {
@@ -112,6 +113,7 @@ describe('PaginaCadernoService', () => {
       compartilharPagina: vi.fn(),
       limparCitacoesAusentes: vi.fn(),
     };
+    calendario = { anunciarMudancaDePagina: vi.fn().mockResolvedValue(undefined) };
     campanhaRepositorio = { recuperarMembro: vi.fn() };
     campanhaGateway = {
       emitirPaginaEsquadraoCriada: vi.fn(),
@@ -128,6 +130,7 @@ describe('PaginaCadernoService', () => {
       campanhaGateway as never,
       quadro as never,
       { executar: (operacao: () => Promise<unknown>) => operacao() } as never,
+      calendario as never,
     );
   });
 
@@ -353,6 +356,11 @@ describe('PaginaCadernoService', () => {
     await service.excluirPagina({ id: 9 }, usuarioAutor);
 
     expect(paginaRepositorio.excluirPagina).toHaveBeenCalledWith({ id: 9 });
+    // O anexo do calendário para a página apagada some para a mesa.
+    expect(calendario.anunciarMudancaDePagina).toHaveBeenCalledWith({
+      campanhaId: paginaPersistida.campanhaId,
+      paginaCadernoId: 9,
+    });
   });
 
   it('página inexistente ou de ex-membro permanece indisponível', async () => {
@@ -486,6 +494,7 @@ describe('PaginaCadernoService', () => {
         paginaId: 9,
       });
       expect(quadro['privarPagina']).toHaveBeenCalledWith(9, 22);
+      expect(calendario.anunciarMudancaDePagina).toHaveBeenCalledWith({ campanhaId: 3, paginaCadernoId: 9 });
     });
 
     it('o mestre não privatiza página do esquadrão', async () => {
@@ -553,6 +562,7 @@ describe('PaginaCadernoService', () => {
       expect(gravado.getText('titulo').toJSON()).toBe('Relatório');
       expect(gravado.getXmlFragment('prosemirror').length).toBe(1);
       expect(campanhaGateway.emitirPaginaEsquadraoCriada).toHaveBeenCalled();
+      expect(calendario.anunciarMudancaDePagina).toHaveBeenCalled();
       expect(quadro['limparCitacoesAusentes']).toHaveBeenCalledWith(9, expect.any(String));
       expect(quadro['compartilharPagina']).toHaveBeenCalledWith(9);
     });

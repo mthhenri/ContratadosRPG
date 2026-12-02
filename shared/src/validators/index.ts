@@ -9,3 +9,6 @@ export * from './quadro.trecho';
 export * from './quadro.ponto';
 export * from './quadro.presenca';
 export * from './quadro.quando';
+export * from "./calendario.data";
+export * from "./calendario.cor";
+export * from "./calendario.limites";

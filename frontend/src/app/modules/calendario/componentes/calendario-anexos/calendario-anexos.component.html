@@ -1,0 +1,36 @@
+@if (anexos().length > 0) {
+    <ul class="anexos">
+        @for (anexo of anexos(); track anexo.id) {
+            <li class="anexos__item" [class.anexos__item--bloqueado]="anexo.bloqueado">
+                @if (anexo.bloqueado) {
+                    <span class="anexos__alvo" [attr.aria-label]="'Anexo bloqueado: ' + rotulo(anexo)">
+                        <app-icone [nome]="icone(anexo)" />
+                        <span class="anexos__texto">{{ rotulo(anexo) }}</span>
+                    </span>
+                } @else {
+                    <button
+                        type="button"
+                        class="anexos__alvo anexos__alvo--botao"
+                        [attr.aria-label]="'Abrir ' + tipoRotulo(anexo) + ': ' + rotulo(anexo)"
+                        (click)="abriu.emit(anexo)"
+                    >
+                        <app-icone [nome]="icone(anexo)" />
+                        <span class="anexos__texto">{{ rotulo(anexo) }}</span>
+                    </button>
+                }
+                @if (anexo.removivel) {
+                    <button
+                        app-botao-icone
+                        type="button"
+                        tamanho="compacto"
+                        aria-label="Remover anexo"
+                        appTooltip="Remover anexo"
+                        (click)="removeu.emit(anexo)"
+                    >
+                        <app-icone nome="excluir" />
+                    </button>
+                }
+            </li>
+        }
+    </ul>
+}

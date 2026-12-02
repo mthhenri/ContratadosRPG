@@ -1,0 +1,148 @@
+// Página do calendário. Análogo aprovado: a Biblioteca (ui-47) — a casca do hub de cenas
+// (`_casca-iniciativa`), com a coluna de ações à esquerda e o cabeçalho com voltar. O corpo é a grade
+// (ou a agenda) e, ao lado, o dia aberto; no celular o dia abre numa gaveta. Só tokens.
+@use "tema/breakpoints" as bp;
+@use "../../../encontro/paginas/casca-iniciativa" as casca;
+
+:host {
+    display: block;
+}
+
+@include casca.casca("calendario");
+
+.calendario {
+    &__barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-12);
+    }
+
+    &__navegacao {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__mes {
+        min-width: 0;
+        margin: 0;
+        font: 700 16px var(--font-mono);
+        color: var(--text);
+
+        // Só a inicial do mês em caixa alta ("Março de 2026"): `capitalize` poria o "De" também.
+        &::first-letter {
+            text-transform: uppercase;
+        }
+
+        white-space: nowrap;
+
+        @include bp.mobile {
+            font-size: 14px;
+        }
+    }
+
+    &__hoje {
+        margin-left: var(--space-4);
+        white-space: nowrap;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    // No celular o rótulo encurta para "Hoje": a navegação cabe numa linha só.
+    &__hoje-extra {
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    &__modos {
+        margin-left: auto;
+
+        @include bp.mobile {
+            margin-left: 0;
+        }
+    }
+
+    &__modo {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    // No celular o segmentado e o "Novo acontecimento" dividem uma linha.
+    &__novo {
+        @include bp.mobile {
+            flex: 1;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    // No celular o rótulo encurta para "Novo" (o nome acessível segue completo no `aria-label`).
+    &__novo-extra {
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    // O corpo é o contêiner posicionado da gaveta do celular.
+    &__corpo {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: flex-start;
+        gap: var(--space-16);
+        min-height: 0;
+
+        @include bp.tablet {
+            flex-direction: column;
+        }
+    }
+
+    &__principal {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    &__lateral {
+        flex: none;
+        width: 340px;
+        min-width: 0;
+        max-height: calc(100dvh - var(--altura-topbar) - 160px);
+        position: sticky;
+        top: var(--space-16);
+
+        @include bp.tablet {
+            position: static;
+            width: 100%;
+            max-height: none;
+        }
+    }
+
+    // A gaveta do celular se ancora a esta moldura, do tamanho da área visível (entre a topbar e a
+    // barra inferior da coluna de ações), e não ao corpo da página, que pode ser bem mais alto.
+    &__moldura {
+        position: fixed;
+        inset: var(--altura-topbar) 0 calc(56px + env(safe-area-inset-bottom, 0px)) 0;
+        z-index: 5;
+        pointer-events: none;
+
+        &--aberta {
+            pointer-events: auto;
+        }
+    }
+
+    &__carregando {
+        width: 100%;
+    }
+
+    &__esqueleto {
+        display: block;
+        width: 100%;
+        height: 420px;
+        border-radius: var(--radius-card);
+    }
+}

@@ -486,6 +486,16 @@ describe('TempoRealService', () => {
     expect(recebidos).toEqual([evento]);
   });
 
+  it('repassa o calendário alterado, dataless, tal como chegou', () => {
+    const { servico } = criar(() => 'jwt');
+    servico.conectar();
+    const recebidos: unknown[] = [];
+    servico.calendarioAlterado$.subscribe((evento) => recebidos.push(evento));
+
+    socketFake.disparar('calendario:alterado', { campanhaId: 9 });
+    expect(recebidos).toEqual([{ campanhaId: 9 }]);
+  });
+
   it('repassa os eventos do quadro de investigação (quadro-02) tal como chegaram', () => {
     const { servico } = criar(() => 'jwt');
     servico.conectar();

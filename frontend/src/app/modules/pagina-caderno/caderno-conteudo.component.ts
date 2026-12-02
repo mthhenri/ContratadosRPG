@@ -410,6 +410,20 @@ export class CadernoConteudo {
     this.selecionarPagina(id);
   }
 
+  /**
+   * Abre uma página do Caderno do esquadrão pedida de fora do painel (anexo do calendário): vai
+   * para "Esquadrão" e passa pelo mesmo caminho do clique na lista, inclusive a pergunta sobre o
+   * rascunho. A página que já está aberta continua aberta.
+   */
+  abrirPaginaDoEsquadrao(id: number): void {
+    if (this.modoCaderno() !== 'ESQUADRAO') this.selecionarModo('ESQUADRAO');
+    if (this.store.paginaAtiva()?.id === id) {
+      this.store.definirVistaMobile('CONTEUDO');
+      return;
+    }
+    this.selecionarPagina(id);
+  }
+
   /** Começa uma página nova no próprio caderno, pedida de fora do painel (ui-45). */
   comecarPaginaNoMeuCaderno(): void {
     if (this.modoCaderno() !== 'MEU') this.selecionarModo('MEU');

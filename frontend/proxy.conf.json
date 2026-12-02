@@ -19,6 +19,14 @@
     "secure": false,
     "changeOrigin": true
   },
+  // Calendário do mundo (calendario-campanha-mundo): `PUT/DELETE /calendario/evento/:id`,
+  // `PUT /calendario/evento/:id/oculto` e `DELETE /calendario/anexo/:id`. A leitura e as criações
+  // ficam sob "/campanha". A rota de app é "/campanhas/:id/calendario", que o regex não captura.
+  "^/calendario(?:$|[/?])": {
+    "target": "http://localhost:3100",
+    "secure": false,
+    "changeOrigin": true
+  },
   "/pagina-caderno": {
     "target": "http://localhost:3100",
     "secure": false,

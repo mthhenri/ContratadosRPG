@@ -2,6 +2,7 @@ import { InjectionToken, Injectable, effect, inject, signal } from '@angular/cor
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
+import type { CalendarioAlteradoDto } from '@contratados-rpg/shared/dtos/calendario';
 import type {
   CampanhaAcessoAlteradoDto,
   CampanhaEstadoAlteradaDto,
@@ -152,6 +153,7 @@ export class TempoRealService {
   private readonly documentoAlteradoSubject = new Subject<DocumentoBibliotecaAlteradaDto>();
   private readonly documentoOrganizacaoAlteradaSubject =
     new Subject<DocumentoOrganizacaoAlteradaDto>();
+  private readonly calendarioAlteradoSubject = new Subject<CalendarioAlteradoDto>();
   private readonly documentoLeitoresSubject = new Subject<DocumentoLeitoresDto>();
   private readonly encontroIniciativaPedidoSubject = new Subject<
     EncontroIniciativaPedidoDto & { campanhaId: number }
@@ -240,6 +242,9 @@ export class TempoRealService {
    */
   readonly documentoOrganizacaoAlterada$: Observable<DocumentoOrganizacaoAlteradaDto> =
     this.documentoOrganizacaoAlteradaSubject.asObservable();
+  /** `calendario:alterado` — invalidador sem dados; a tela refaz o GET do próprio recorte. */
+  readonly calendarioAlterado$: Observable<CalendarioAlteradoDto> =
+    this.calendarioAlteradoSubject.asObservable();
   /**
    * Quem está lendo cada documento da Biblioteca (m9-09) — o **retrato completo** da campanha, sem
    * o mestre; só a sala `campanha:<id>:mestre` (ou o próprio socket do mestre, ao informar leitura)
@@ -390,6 +395,9 @@ export class TempoRealService {
     );
     this.socket.on('documento:organizacao-alterada', (evento: DocumentoOrganizacaoAlteradaDto) =>
       this.documentoOrganizacaoAlteradaSubject.next(evento),
+    );
+    this.socket.on('calendario:alterado', (evento: CalendarioAlteradoDto) =>
+      this.calendarioAlteradoSubject.next(evento),
     );
     this.socket.on('documento:leitores', (retrato: DocumentoLeitoresDto) =>
       this.documentoLeitoresSubject.next(retrato),

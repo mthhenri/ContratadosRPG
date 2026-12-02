@@ -75,6 +75,8 @@ import { Component, computed, input } from "@angular/core";
  * rodada 2 da `icones-criatura-vd-tenacidade`, votados pelo autor em 18/10/2026; sem assets externos.
  * `mao-aberta` e `mao-fechada` (quadro-06): geometria "hand" e "hand-grab" da Lucide (ISC), a do
  * protótipo aprovado da cena; criação decidida pelo autor em 30/11/2026.
+ * `calendario` e `anexo` ("calendar" e "paperclip" da Tabler Icons, MIT) e `chevron-esquerda` (par de
+ * `chevron-direita`): calendário do mundo do jogo, criação decidida pelo autor em 01/12/2026.
  */
 // Ações: desenhos originais Codex (OpenAI), votos de 20/10/2026, prancha-acoes aprovada.
 export type IconeNome =
@@ -127,6 +129,9 @@ export type IconeNome =
   | 'entrar'
   | 'chevron'
   | 'chevron-direita'
+  | 'chevron-esquerda'
+  | 'calendario'
+  | 'anexo'
   | 'copiar'
   | 'check'
   | 'mais'

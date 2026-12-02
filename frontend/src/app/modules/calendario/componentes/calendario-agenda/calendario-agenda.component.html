@@ -1,0 +1,45 @@
+@if (hoje() === null) {
+    <app-estado-vazio
+        icone="calendario"
+        titulo="O dia de hoje no jogo ainda não foi definido."
+        linhaApoio="A agenda se organiza em torno do hoje. Use o calendário do mês enquanto isso."
+    />
+} @else if (grupos().length === 0) {
+    <app-estado-vazio
+        icone="calendario"
+        titulo="Nenhum acontecimento por perto."
+        linhaApoio="Registre acontecimentos na visão Mês ou pelo botão Novo acontecimento."
+    />
+} @else {
+    @for (grupo of grupos(); track grupo.chave) {
+        <section class="agenda__grupo" [attr.aria-label]="grupo.titulo">
+            <h2 class="agenda__titulo">{{ grupo.titulo }}</h2>
+            <ul class="agenda__lista">
+                @for (evento of grupo.eventos; track evento.id) {
+                    <li>
+                        <button
+                            type="button"
+                            class="agenda__evento"
+                            [class.agenda__evento--oculto]="evento.oculto"
+                            [style.--cor-faixa]="evento.cor"
+                            (click)="abriu.emit(evento)"
+                            (contextmenu)="aoMenu($event, evento.id)"
+                        >
+                            <span class="agenda__nome">{{ evento.titulo }}</span>
+                            <span class="agenda__periodo">{{ periodo(evento) }}</span>
+                            @if (detalhe(evento)) {
+                                <span class="agenda__detalhe">{{ detalhe(evento) }}</span>
+                            }
+                            @if (evento.oculto) {
+                                <app-chip severidade="aviso" tom="sutil">
+                                    <app-icone nome="olho-fechado" />
+                                    Oculto
+                                </app-chip>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}

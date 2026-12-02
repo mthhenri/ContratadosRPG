@@ -1,0 +1,89 @@
+// Modal "Atrelar". Análogo: o vínculo à Biblioteca do Caderno (`caderno-vinculo-biblioteca`) —
+// `app-modal` inferior, lista rolável e ações no rodapé. Só tokens.
+@use "tema/breakpoints" as bp;
+
+.atrelar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+
+    &__erro {
+        margin: 0;
+        font: 13px var(--font-sans);
+        color: var(--erro);
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-height: 40vh;
+        min-height: 120px;
+        overflow-y: auto;
+    }
+
+    &__linha {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding-left: calc(var(--atrelar-nivel, 0) * var(--space-16));
+
+        // A pasta já recua pelo próprio `nivel`; só o documento usa o recuo da linha.
+        > [app-pasta-linha] {
+            margin-left: calc(var(--atrelar-nivel, 0) * var(--space-16) * -1);
+        }
+    }
+
+    &__pagina {
+        display: flex;
+        gap: var(--space-8);
+        align-items: center;
+        min-height: bp.$alvo-toque;
+        padding: 0 var(--space-12);
+        font: 13px var(--font-mono);
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+
+        &:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        &--marcada {
+            border-color: var(--accent);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    }
+
+    &__pagina-titulo {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__acoes {
+        display: flex;
+        gap: var(--space-8);
+        justify-content: flex-end;
+    }
+}
+
+.atrelar app-segmentado {
+    align-self: flex-start;
+    max-width: 100%;
+}

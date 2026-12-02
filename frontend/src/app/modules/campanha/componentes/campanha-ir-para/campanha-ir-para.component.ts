@@ -19,6 +19,7 @@ export type CampanhaIrParaAtual =
   | 'cenas'
   | 'quadro'
   | 'biblioteca'
+  | 'calendario'
   | 'iniciativa'
   | null;
 
@@ -34,10 +35,10 @@ export interface CampanhaIrParaPrevia {
  * `<app-coluna-acoes-regiao tipo="ir-para">` (o host é `display: contents`, então os itens entram
  * direto na pilha do andar — e, no mobile, na barra de baixo).
  *
- * - Mestre: Campanha · Cena ao vivo · Cenas · Quadro · Biblioteca.
- * - Jogador: Campanha · Cena ao vivo · Quadro · Biblioteca.
+ * - Mestre: Campanha · Cena ao vivo · Cenas · Quadro · Biblioteca · Calendário.
+ * - Jogador: Campanha · Cena ao vivo · Quadro · Biblioteca · Calendário.
  * - Espectador: Campanha · Cena atual (a Iniciativa do espectador, sempre presente) · Quadro ·
- *   Biblioteca.
+ *   Biblioteca · Calendário.
  *
  * "Cena ao vivo" só aparece com cena aberta. A Biblioteca abre o painel flutuante quando a tela o
  * tem (`bibliotecaAberta` não nulo) e vai para a página quando não tem. O Quadro (`quadro-02`)
@@ -113,6 +114,12 @@ export class CampanhaIrPara {
     this.ehEspectador()
       ? ['/campanhas', this.campanhaId(), 'espectador', 'documentos']
       : ['/campanhas', this.campanhaId(), 'documentos'],
+  );
+
+  protected readonly rotaCalendario = computed<readonly (string | number)[]>(() =>
+    this.ehEspectador()
+      ? ['/campanhas', this.campanhaId(), 'espectador', 'calendario']
+      : ['/campanhas', this.campanhaId(), 'calendario'],
   );
 
   protected readonly iconeCena = computed(() => iconeTipoCena(this.cena()?.tipo));

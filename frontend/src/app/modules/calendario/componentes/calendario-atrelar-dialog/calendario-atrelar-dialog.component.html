@@ -1,0 +1,142 @@
+<app-modal [aberto]="true" [titulo]="titulo()" largura="640px" posicao="inferior" (fechou)="fechou.emit()">
+    <div class="atrelar">
+        <app-segmentado rotulo="O que atrelar">
+            <button app-segmentado-item type="button" [ativo]="aba() === 'DOCUMENTO'" (click)="aba.set('DOCUMENTO')">
+                Documento da Biblioteca
+            </button>
+            <button app-segmentado-item type="button" [ativo]="aba() === 'PAGINA'" (click)="aba.set('PAGINA')">
+                Página do caderno
+            </button>
+        </app-segmentado>
+
+        @if (aba() === "PAGINA") {
+            <app-segmentado rotulo="Qual caderno">
+                <button app-segmentado-item type="button" [ativo]="escopo() === 'ESQUADRAO'" (click)="escolherEscopo('ESQUADRAO')">
+                    Caderno do esquadrão
+                </button>
+                <button app-segmentado-item type="button" [ativo]="escopo() === 'MEU'" (click)="escolherEscopo('MEU')">
+                    Meu caderno
+                </button>
+            </app-segmentado>
+        }
+
+        <app-campo rotulo="Buscar" tamanho="amplo" icone="busca">
+            <input
+                appAutoFocus
+                class="campo__controle"
+                type="search"
+                autocomplete="off"
+                placeholder="Título"
+                [value]="busca()"
+                (input)="aoDigitarBusca($event)"
+            />
+        </app-campo>
+
+        @if (erro()) {
+            <p class="atrelar__erro" role="alert">{{ erro() }}</p>
+        }
+
+        <div class="atrelar__lista" role="group" [attr.aria-label]="aba() === 'DOCUMENTO' ? 'Documentos' : 'Páginas'">
+            @if (aba() === "DOCUMENTO") {
+                @if (carregandoDocumentos()) {
+                    <div role="status" aria-label="Carregando documentos"><app-esqueleto /></div>
+                } @else if (linhasDocumentos().length === 0) {
+                    <app-estado-vazio
+                        tamanho="compacto"
+                        icone="biblioteca"
+                        titulo="Nenhum documento."
+                        [linhaApoio]="busca() ? 'Nada com esse título.' : 'Os documentos revelados aparecem aqui.'"
+                    />
+                } @else {
+                    @for (linha of linhasDocumentos(); track linha.tipo + (linha.tipo === "pasta" ? linha.no.pasta.id : linha.documento.id)) {
+                        <div class="atrelar__linha" [style.--atrelar-nivel]="linha.nivel">
+                            @if (linha.tipo === "pasta") {
+                                <div
+                                    app-pasta-linha
+                                    [nome]="linha.no.pasta.nome"
+                                    [aberta]="pastaAberta(linha.no.pasta.id)"
+                                    [nivel]="linha.nivel"
+                                    (alternar)="alternarPasta(linha.no.pasta.id)"
+                                >
+                                    <button
+                                        pastaAcoes
+                                        app-botao-icone
+                                        type="button"
+                                        tamanho="padrao"
+                                        [preenchido]="pastaInteiraSelecionada(linha.no)"
+                                        [disabled]="pastaSemSelecionaveis(linha.no)"
+                                        [attr.aria-pressed]="pastaInteiraSelecionada(linha.no)"
+                                        [attr.aria-label]="'Selecionar todos de ' + linha.no.pasta.nome"
+                                        appTooltip="Selecionar todos desta pasta"
+                                        (click)="alternarPastaInteira(linha.no)"
+                                    >
+                                        <app-icone nome="check" />
+                                    </button>
+                                </div>
+                            } @else {
+                                <button
+                                    app-documento-cartao
+                                    [compacto]="true"
+                                    [titulo]="linha.documento.titulo"
+                                    [tipo]="linha.documento.tipo"
+                                    [revelado]="ehMestre() ? linha.documento.revelado : null"
+                                    [aberto]="selecionadosDocumentos().has(linha.documento.id)"
+                                    [disabled]="jaAtrelado('DOCUMENTO', linha.documento.id)"
+                                    (click)="alternarDocumento(linha.documento.id)"
+                                >
+                                    @if (jaAtrelado("DOCUMENTO", linha.documento.id)) {
+                                        <app-chip variante="sutil">Já atrelado</app-chip>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+            } @else {
+                @if (carregandoPaginas()) {
+                    <div role="status" aria-label="Carregando páginas"><app-esqueleto /></div>
+                } @else if (paginasVisiveis().length === 0) {
+                    <app-estado-vazio
+                        tamanho="compacto"
+                        icone="caderno"
+                        titulo="Nenhuma página."
+                        [linhaApoio]="busca() ? 'Nada com esse título.' : 'Este caderno ainda não tem páginas.'"
+                    />
+                } @else {
+                    @for (pagina of paginasVisiveis(); track pagina.id) {
+                        <button
+                            type="button"
+                            class="atrelar__pagina"
+                            [class.atrelar__pagina--marcada]="selecionadasPaginas().has(pagina.id)"
+                            [attr.aria-pressed]="selecionadasPaginas().has(pagina.id)"
+                            [disabled]="jaAtrelado('PAGINA', pagina.id)"
+                            (click)="alternarPagina(pagina.id)"
+                        >
+                            <app-icone nome="caderno" />
+                            <span class="atrelar__pagina-titulo">{{ pagina.titulo }}</span>
+                            @if (jaAtrelado("PAGINA", pagina.id)) {
+                                <app-chip variante="sutil">Já atrelado</app-chip>
+                            }
+                        </button>
+                    }
+                }
+            }
+        </div>
+
+        <div class="atrelar__acoes">
+            <button app-botao type="button" variante="secundario" tamanho="medio" (click)="fechou.emit()">
+                Cancelar
+            </button>
+            <button
+                app-botao
+                type="button"
+                variante="primario"
+                tamanho="medio"
+                [disabled]="total() === 0 || salvando()"
+                (click)="confirmar()"
+            >
+                {{ total() > 0 ? "Atrelar (" + total() + ")" : "Atrelar" }}
+            </button>
+        </div>
+    </div>
+</app-modal>

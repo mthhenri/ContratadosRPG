@@ -359,7 +359,8 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   - `campanha:<id>:mestre` — só quem entrou como `MESTRE`, além da sala cheia. Recebe o que é
     exclusivo do mestre: `rolagem:registrada` `PRIVADA`, `cena:alterada` de cena `PLANEJADA`,
     `documento:alterado` de documento oculto, `documento:leitores` e
-    `documento:organizacao-alterada` da organização `MESTRE`.
+    `documento:organizacao-alterada` da organização `MESTRE`, `calendario:alterado` de
+    acontecimento oculto (e de anexo preso a ele).
 - **Presença de leitura da Biblioteca (m9-09):** o cliente envia `documento:leitura`
   (`{ campanhaId, documentoId | null }`). É presença efêmera, sem persistência nem REST, como a do
   Caderno, e não é a mutação que a proibição #25 veda. O gateway só delega: a `DocumentoService`
@@ -375,6 +376,13 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   `campanha:<id>:mestre`, e aos demais um sinal sem mão (`presenca: null`, `privada`). Espectador não emite (só pede, `quadro:presenca-pedir`, que quem está
   presente responde). O quadro do mestre não tem presença. Queda, saída da campanha e troca de acesso
   anunciam a saída. É a mesma exceção efêmera à proibição #25 que a do Caderno.
+- **Calendário (`calendario-campanha-mundo`):** `calendario:alterado` (`{ campanhaId }`) é um invalidador
+  **sem dados**; o cliente refaz o `GET campanha/:id/calendario?inicio&fim` no próprio recorte. O público vai
+  para `campanha:<id>` e `campanha:<id>:espectador`; mudança em acontecimento oculto (ou em anexo dele) vai só
+  para `campanha:<id>:mestre`. Escrita só por REST. O calendário também refaz o GET ao ouvir
+  `documento:alterado` e a exclusão de página do esquadrão, porque revelar/ocultar muda o que um anexo mostra.
+  Mudar a privacidade de uma página ou excluir uma privada chama `CalendarioService.anunciarMudancaDePagina`, que só
+  emite `calendario:alterado` se há anexo ativo da página (mesa inteira; só o mestre se o anexo é de acontecimento oculto).
 - **Pastas da Biblioteca (`biblioteca-pastas`):** `documento:organizacao-alterada`
   (`{ campanhaId, organizacao }`) é dataless — avisa que a organização de um cargo mudou, e quem a
   recebe refaz o `GET campanha/:id/documento-organizacao`. A organização `MESTRE` vai só para
@@ -627,6 +635,21 @@ usuario_ficha_acesso        ficha_id FK, usuario_id FK
 | Quadro dos jogadores: ver | — | ✅ (só leitura, inclui privados) | ✅ (sem os privados dos outros) | ✅ (sem privados) |
 | Quadro dos jogadores: editar | — | ❌ (403), exceto "Revelar no quadro" | ✅ | ❌ (403) |
 | Gerenciar campanha (convite, membros, papel) | — | ✅ | ❌ | ❌ |
+
+### Calendário do mundo (`calendario-campanha-mundo`)
+
+| Ação | Mestre | `JOGADOR` | `ESPECTADOR` |
+|---|---|---|---|
+| Ver calendário, acontecimentos públicos e anexos | ✅ | ✅ | ✅ |
+| Ver acontecimento `oculto` e os anexos dele (404 para os outros) | ✅ | ❌ | ❌ |
+| Mudar o "hoje" do jogo | ✅ | ❌ | ❌ |
+| Criar acontecimento / atrelar a um dia ou acontecimento visível | ✅ | ✅ | ❌ |
+| Editar ou remover acontecimento e anexo | ✅ qualquer | só o próprio | ❌ |
+| Ocultar ou revelar acontecimento | ✅ | ❌ | ❌ |
+
+Datas são `AAAA-MM-DD` puras (`calendario_hoje_data`, `inicio_data`, `fim_data`, `anexo_data`). **O alvo de um
+anexo nunca vaza:** se quem pede não pode abrir o documento (oculto) ou a página (`PRIVADA` alheia; `ESQUADRAO`
+para o espectador), o anexo vem `bloqueado`, sem título nem id do alvo. Alvo apagado some.
 
 ### Regras fundamentais
 

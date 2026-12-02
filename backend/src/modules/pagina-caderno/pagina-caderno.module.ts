@@ -1,5 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 
+import { CalendarioModule } from '../calendario/calendario.module';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { QuadroPropagacaoModule } from '../quadro/quadro-propagacao.module';
@@ -8,7 +9,7 @@ import { PaginaCadernoRepository } from './pagina-caderno.repository';
 import { PaginaCadernoService } from './pagina-caderno.service';
 
 @Module({
-  imports: [CampanhaModule, QuadroPropagacaoModule, forwardRef(() => GatewayModule)],
+  imports: [CalendarioModule, CampanhaModule, QuadroPropagacaoModule, forwardRef(() => GatewayModule)],
   controllers: [PaginaCadernoController],
   providers: [PaginaCadernoRepository, PaginaCadernoService],
   exports: [PaginaCadernoService],

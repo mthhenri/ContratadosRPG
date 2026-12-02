@@ -411,7 +411,7 @@ describe('HubCenas', () => {
       );
 
     expect(rotulos(montar().raiz)).toEqual([
-      'Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Nova cena', 'Calculadora', 'Caderno',
+      'Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Calendário', 'Nova cena', 'Calculadora', 'Caderno',
     ]);
     TestBed.resetTestingModule();
     expect(montar({ usuarioId: JOGADOR, cenas: [] }).raiz.querySelector('app-coluna-acoes')).toBeNull();

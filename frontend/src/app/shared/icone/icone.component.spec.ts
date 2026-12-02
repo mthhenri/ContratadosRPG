@@ -441,4 +441,12 @@ describe('Icone', () => {
             expect(montar(nome).querySelector("mask, clipPath, [id]")).toBeNull();
         }
     });
+
+    it("desenha os glifos do calendário (calendario, chevron-esquerda, anexo)", () => {
+        const formas = (["calendario", "chevron-esquerda", "anexo"] as const).map(
+            (nome) => montar(nome).querySelector("svg")!.innerHTML,
+        );
+        expect(formas.every((forma) => forma.includes("<path"))).toBe(true);
+        expect(new Set(formas).size).toBe(3);
+    });
 });

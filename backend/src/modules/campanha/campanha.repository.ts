@@ -32,6 +32,10 @@ import type {
   CampanhaRecuperarDto,
   CampanhaResumoDto,
 } from '@contratados-rpg/shared/dtos/campanha';
+import type {
+  CalendarioHojeInternoAlterarDto,
+  CalendarioHojeInternoRecuperarDto,
+} from '@contratados-rpg/shared/dtos/calendario';
 import type { UsuarioRecuperarDto } from '@contratados-rpg/shared/dtos/usuario';
 import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
@@ -516,6 +520,26 @@ export class CampanhaRepository extends BaseRepository {
         papelMestre: TipoCampanhaMembroPapelEnum.MESTRE,
         papelJogador: TipoCampanhaMembroPapelEnum.JOGADOR,
       },
+    );
+  }
+
+  /** "Hoje" do jogo (calendário), como texto `AAAA-MM-DD`, ou `null` enquanto não definido. */
+  async recuperarCalendarioHoje(dto: CalendarioHojeInternoRecuperarDto): Promise<string | null> {
+    const [linha] = await this.executarConsulta<{ hojeData: string | null }>(
+      `SELECT to_char(campanha.calendario_hoje_data, 'YYYY-MM-DD') AS "hojeData"
+       FROM campanha
+       WHERE campanha.id = :campanhaId AND campanha.is_deleted = false`,
+      { campanhaId: dto.campanhaId },
+    );
+    return linha?.hojeData ?? null;
+  }
+
+  async alterarCalendarioHoje(dto: CalendarioHojeInternoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE campanha
+       SET calendario_hoje_data = CAST(:hojeData AS DATE), updated_date = NOW()
+       WHERE campanha.id = :campanhaId AND campanha.is_deleted = false`,
+      { campanhaId: dto.campanhaId, hojeData: dto.hojeData },
     );
   }
 }

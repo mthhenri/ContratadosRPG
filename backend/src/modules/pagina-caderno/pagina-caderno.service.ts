@@ -41,6 +41,7 @@ import {
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import { TransacaoService } from '../../database/transacao.service';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import { CalendarioService } from '../calendario/calendario.service';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
 import { QuadroPropagacaoService } from '../quadro/quadro-propagacao.service';
@@ -59,6 +60,7 @@ export class PaginaCadernoService {
     @Inject(forwardRef(() => QuadroPropagacaoService))
     private readonly quadroPropagacaoService: QuadroPropagacaoService,
     private readonly transacaoService: TransacaoService,
+    private readonly calendarioService: CalendarioService,
   ) {}
 
   /** Cria a página privada e a prende na zona "Do Caderno" do quadro onde mora. */
@@ -141,6 +143,11 @@ export class PaginaCadernoService {
       this.campanhaGateway.emitirPaginaEsquadraoCriada(this.mapearResumo(alterada));
       await this.quadroPropagacaoService.compartilharPagina(pagina.id);
     }
+    // Um anexo do calendário para esta página passa a mostrar (ou a bloquear) o título.
+    await this.calendarioService.anunciarMudancaDePagina({
+      campanhaId: pagina.campanhaId,
+      paginaCadernoId: pagina.id,
+    });
     return { pagina: this.mapearPagina(alterada, false) };
   }
 
@@ -299,6 +306,11 @@ export class PaginaCadernoService {
     const removerDosQuadros = await this.prepararRemocaoDosQuadros(pagina.id);
     await this.paginaCadernoRepositorio.excluirPagina(dto);
     await removerDosQuadros();
+    // O anexo do calendário para uma página apagada some da resposta.
+    await this.calendarioService.anunciarMudancaDePagina({
+      campanhaId: pagina.campanhaId,
+      paginaCadernoId: pagina.id,
+    });
   }
 
   /** Cria a página do esquadrão e a prende na zona "Do Caderno" do quadro dos jogadores. */
