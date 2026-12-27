@@ -29,6 +29,12 @@
 
 ## Ativos
 
+### P-151 — Três testes do site falham só na suíte completa · `CONTORNADO` · testes/frontend
+- **Sintoma:** na suíte inteira, falham um teste de `ficha-termo.component.spec.ts` (limite de 5 s) e dois de
+  `painel-sem-iniciativa-mestre.page.spec.ts` (botão ausente). **Causa:** não investigada; à parte, passam.
+  **Contorno:** rodar à parte o arquivo que falhar. **Correção:** desconhecida. **Desde:** medido na m12-03 (2026-12-27),
+  sem mudança de código.
+
 ### P-150 — Título da cena cortado no celular do espectador · `ABERTO` · cena/UI
 - **Sintoma:** em 360px o cabeçalho da cena mostra só "I…" no lugar do nome. **Causa:** a régua e o selo de
   status disputam a linha; a tela do mestre esconde a régua no celular, a do espectador não. **Contorno:** o

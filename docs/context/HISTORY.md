@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-27 — m12-03: ambiente de teste e medição de base do Contratados 5
+
+Primeira task de código da branch `contratados-5`. Site, API e PostgreSQL rodaram juntos numa máquina
+isolada, com os dados do seed e sem nada de produção, e todas as suítes foram medidas antes de qualquer
+mudança. Nenhum código mudou.
+
+- **Base para a m12-04:** `shared` 1.403 de 1.403; API 1.547, com 102 que pedem banco; site 4.141 de 4.144.
+  As 3 falhas do site passam à parte (`P-151`). Dos 102 da API, 14 rodaram contra o banco de teste e passaram.
+- **Ao vivo:** duas contas na mesma ficha, Vida alterada, salva e vista pelo mestre sem recarregar;
+  calculadoras e Regras abertas em `1920×1080` e `360×800`.
+- **Prévias de branch da Cloudflare** desligadas pelo autor antes do primeiro push da branch.
+- Números, roteiro para remontar e limites: [verificacao.md](../specs/done/m12-03-ambiente-de-teste/verificacao.md).
+
 ## 2026-12-01 — calendario-campanha-mundo: calendário do mundo do jogo
 
 Calendário da campanha, com datas puras do mundo do jogo (`AAAA-MM-DD`, aritmética inteira, nunca `Date`), visões

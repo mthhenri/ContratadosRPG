@@ -1,5 +1,12 @@
 # CONTEXT.md — Painel do Projeto
 
+> **Contratados 5 (branch `contratados-5`, 2026-12-27):** a versão 5.0.0 das regras entra no site por
+> milestones próprios, M12 a M18 ([índice](../specs/backlog/INDEX-contratados-5.md)). A
+> [M12](../specs/backlog/m12-motores-e-contas.spec.md), motores e contas, está aprovada. A
+> [m12-03](../specs/done/m12-03-ambiente-de-teste.spec.md), ambiente de teste, está pronta, com a
+> [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md). Próxima: m12-04, que move as
+> contas da 4.1.4 sem mudar nenhuma, depois do sim do autor. Nada desta branch vai à `master` sem autorização.
+
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe
 > com o ícone de barra lateral (não mais a seta de Voltar).
