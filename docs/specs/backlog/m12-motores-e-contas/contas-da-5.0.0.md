@@ -1,0 +1,78 @@
+# Contas da 5.0.0
+
+[APROVADO em 27/12] Lista das contas do agente que o motor V5 precisa acertar, tiradas da Oficina do Sistema em 27/12. Cada linha vira pelo menos um teste. As contas de criaturas e NPCs entram na M17, e as das cenas, na M15.
+
+## Regras gerais
+
+- [APROVADO] Todo arredondamento é para baixo, salvo quando a própria regra diz outra coisa.
+- [APROVADO] Na Vida e na Energia, o arredondamento acontece dentro do ganho por Nível, antes de multiplicar. Um Combatente de Nível 7 com Vigor 3 ganha 3 + 1 por Nível e tem 87 de Vida, não 90.
+- As exceções escritas no livro são quatro: o Nível inicial do novo agente (0,5 sobe), a Conexão Bizarra, o peso no Sempre Preparado e o Observar da cena de Perseguição (os três para cima).
+- Ordem de um teste: atributo já com lesões Mortais, conversão em dados, dados ganhos e perdidos, rolagem, valores fixos.
+- Ordem de um item: toda modificação calcula sobre a base da loja. Só o Akimbo e os Fragmentos mudam a base.
+
+## Três dúvidas, decididas em 27/12
+
+| Dúvida | O que muda | Decisão |
+| --- | --- | --- |
+| [APROVADO em 27/12] Peso arredonda? O livro diz “sempre para baixo, em qualquer conta” | Com o Paiol, a granada de peso 1 pesaria 0,5 ou 0 | Para baixo, com mínimo de 0,5, no Paiol e nos Compartimentos Médico e Operacional |
+| [APROVADO em 27/12] Redução fixa e metade do dano no mesmo golpe, como Couro Grosso com Reflexo | Golpe de 40 já sem resistências, redução de 7: metade por último dá 16, metade primeiro dá 13 | Decisão do autor: a metade vem primeiro, depois as resistências e as reduções fixas. Dá 13 |
+| [APROVADO em 27/12] Atributo negativo dividido, como Vigor −1 ÷ 2 | Combatente de Nível 7 com Vigor −1: 61 de Vida se virar −1, ou 68 se virar 0 | Decisão do autor: sempre para baixo, salvo quando a descrição diz o contrário ou dá um mínimo. Dá 61 |
+
+## Atributos, testes e DTs
+
+| Conta | Regra | Atenção |
+| --- | --- | --- |
+| Dados do atributo | 1 + Atributo ÷ 2 | Só vale de 1 para cima. Atributo 0 ou menos vira a mesma quantidade de dados: 0 ou −1 |
+| Zero dados ou menos | Rola 2 − dados e fica com o pior | Só é crítico se o pior dado estiver na margem |
+| Crítico em teste | +2 no resultado | Valor fixo, depois da rolagem |
+| DT de atributo | 10 + Nível + Atributo × 2 | O 2º empilhamento da modificação de condição soma +2, e o 3º, +5 |
+| DT de personagem | 10 + Nível × 1,5 | Nível 7 dá 20 |
+| Iniciativa e dados de descanso | Usam o valor do atributo | Não passam pela conversão em dados |
+
+## Vida, Energia e Defesa
+
+| Conta | Regra | Atenção |
+| --- | --- | --- |
+| Vida máxima | Base + VIG × 3 + Nível × (Progressão + VIG ÷ 2) | Subir o Vigor vale para todos os Níveis. O Tanque soma 1 por Nível, em qualquer momento que for pego |
+| Energia máxima | Base + DES × 2 + Nível × (Progressão + DES ÷ 3) | Depois saem os fragmentos, até o piso |
+| Piso da Energia máxima | Nível ÷ 2 + 1 | Vale só para o que os fragmentos tiram |
+| Limite de gasto | 2 + Nível, mais os bônus | Renova no início do turno |
+| Faixa de Energia negativa | 2 + Nível | Uma penalidade por faixa completa |
+| Defesa | 10 + Nível + bônus | Todo bônus de Defesa sobe também Esquivar, Bloquear e Resistir |
+| Esquivar, Bloquear e Resistir | Defesa + DES, VIG ou VON | Bônus só de uma reação não mexe na Defesa |
+| Machucado | Vida abaixo da metade da máxima | Na metade exata, ainda não está |
+| Lesões | Golpe de 1×, 1,5× ou 2× a Vida máxima | Usa a máxima do momento do golpe |
+| Lesão Mortal | −2 no atributo | Refaz tudo o que usa o atributo, e o valor atual não passa do novo máximo |
+
+## Dano
+
+| Conta | Regra | Atenção |
+| --- | --- | --- |
+| Resistência | Dano − (resistência ao tipo + resistência a dano) | Cada parte de um golpe com dois tipos passa pela sua. Contra Mental, só a resistência Mental |
+| Perfurante e parecidos | Agem só na resistência ao tipo | Nunca na resistência a dano |
+| Crítico em dano | Maximiza os dados | Os valores fixos não mudam |
+| Explosivo em quem passou no teste | Metade antes das resistências | [APROVADO em 27/12] O Reflexo e o Resistente seguem a mesma ordem |
+| Condição de dano por turno | A resistência desconta uma vez, do total do turno | Não uma vez por acúmulo |
+| Troca de Tipo ■■ | Metade do dano, para baixo, no tipo novo | A outra parte fica com o resto, e o total não muda |
+
+## Corpo, equipamento e recuperação
+
+| Conta | Regra | Atenção |
+| --- | --- | --- |
+| Inventário | FOR × 5 | Força 0 dá 3, e negativa dá 0. Passar por 0,1 já sobrecarrega |
+| Dano do soco | Tabela de FOR + VIG | De 13 em diante, 1D12 + 3 |
+| Deslocamento | 8, 9 ou 10 m pela Destreza | Lento corta pela metade |
+| Modificações | Empilhamentos e vagas pela patente | Arma e munição têm vagas separadas |
+| Descanso, Energia | 2 + Nível, × 2, 4 ou 8 | Força Interior sobe o limite de gasto e não mexe aqui |
+| Descanso, Vida | VIG × 3 + Nível, × 0, 1 ou 3 | O multiplicador não fica abaixo de 0 |
+| Amplificadores | VON ÷ 2 + 1 | Se a Vontade cair, o jogador escolhe quais desligam |
+| Anomalia Biológica | Fragmentos tirando metade ou mais da Energia máxima | Compara com a máxima antes de descontar os fragmentos |
+
+## Carreira
+
+| Conta | Regra | Atenção |
+| --- | --- | --- |
+| Nível do novo agente | Média do esquadrão, arredondada ao mais próximo, − 1 | Nunca abaixo de 0 |
+| Prestígio do novo agente | Média − média ÷ 7, 10, 5 ou 3, conforme o caso | Não cai abaixo da patente da média, salvo com Experimentos |
+| Bônus monetário | Prestígio × 500 × multiplicador da patente | O multiplicador vai de 1 a 4,5, de meio em meio |
+| Venda à Fundação | Metade do preço | Fragmentos e Amplificadores têm preço próprio |
