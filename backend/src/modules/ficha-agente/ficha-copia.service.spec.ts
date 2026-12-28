@@ -91,6 +91,25 @@ describe("FichaCopiaService (m14-02)", () => {
         expect(armazenamento.excluirImagem).toHaveBeenCalledTimes(2);
     });
 
+    it("lê a original em texto, só para quem edita a cópia", async () => {
+        const copiaDe = { fichaId: 3, data: "2026-12-28T12:00:00.000Z" };
+        const estado = { vidaAtual: 1, energiaAtual: 1, sequelas: [], traumas: [], lesoes: [] };
+        const inventario = { itens: [], amplificadores: [] };
+        abrir({ dados: { ...original.dados, estado, inventario, habilidades: [] } });
+        agentes.recuperarFicha.mockResolvedValue({ podeEditar: true, copiaDe });
+        const { id, nome, partes } = await service.lerOriginal({ id: 8 }, dono);
+        expect({ id, nome }).toEqual({ id: 3, nome: "Agente" });
+        expect(JSON.stringify(partes)).toContain("Lutador");
+        expect(fichaService.recuperarFichaComPermissao).toHaveBeenCalledWith({ id: 3 }, dono);
+
+        agentes.recuperarFicha.mockResolvedValue({ podeEditar: false, copiaDe });
+        await expect(service.lerOriginal({ id: 8 }, dono))
+            .rejects.toThrow(UnauthorizedAccessException);
+        agentes.recuperarFicha.mockResolvedValue({ podeEditar: true, copiaDe: null });
+        await expect(service.lerOriginal({ id: 8 }, dono)).rejects.toThrow(BusinessException);
+        expect(fichaService.recuperarFichaComPermissao).toHaveBeenCalledOnce();
+    });
+
     it("lista só as fichas de jogador, com a cópia de cada uma", async () => {
         const resumo = { ...original, ...original.dados, campanhaNome: null };
         fichas.listarPorUsuario.mockResolvedValue([

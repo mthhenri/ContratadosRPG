@@ -39,6 +39,8 @@ export interface MelhoriaConferidaDto {
     readonly situacao: "FECHADA" | "FALTA" | "SOBRA";
     /** De onde ainda pode vir uma habilidade, com as trocas. */
     readonly cabem: readonly CamadaHabilidade[];
+    /** O menor número de habilidades que ainda fecha o Nível. */
+    readonly faltam: number;
 }
 
 /** Entrada de `escolherNivelHabilidade`. */

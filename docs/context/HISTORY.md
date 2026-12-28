@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m14-03: a ficha da 4.1.4 ao lado da cópia
+
+Quem monta uma cópia lê a ficha antiga ao mesmo tempo: num painel à direita no computador, numa folha no celular. A ficha
+ganhou o selo "Cópia de teste" e o aviso do que falta. Com isso, está pronto o que a M14 tem de código antes de publicar.
+
+- **A API escreve a ficha antiga em texto** (`motores/ler-ficha-antiga.ts`), com as contas da 4.1.4. O site novo não importa
+  nada dela, e a trava de lint segue igual.
+- **O ponto da leitura vive na página** (`original-agente.ts`), e não no painel: fechar e abrir volta à mesma aba e altura.
+- **`listarFaltasFicha`**, no motor, conta as habilidades que faltam pelos Níveis, sempre pelo caminho mais curto.
+- **Até 1600 de largura, com o painel aberto, a ficha passa a uma coluna.** Três não cabem num notebook.
+- **Fica com o autor:** as janelas da Loja e das habilidades escurecem também o painel.
+- Evidências: [verificacao.md](../specs/done/m14-03-ficha-antiga-ao-lado/verificacao.md).
+
 ## 2026-12-28 — m14-02: trazer uma ficha da 4.1.4 para o Contratados 5
 
 Na lista de fichas do site novo, "Trazer para o Contratados 5" cria uma cópia de teste da ficha antiga, com o que é igual

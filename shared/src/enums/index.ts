@@ -59,3 +59,4 @@ export * from './tipo-quadro-categoria-cor.enum';
 export * from './quadro-ancora-tipo.enum';
 export * from './quadro-acao.enum';
 export * from './tipo-calendario-anexo.enum';
+export * from "./ficha-leitura-parte.enum";

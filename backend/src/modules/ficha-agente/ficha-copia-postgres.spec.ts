@@ -180,6 +180,22 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         expect(await listar(dono)).toEqual([]);
     });
 
+    it("quem edita a cópia lê a original, e ler não muda nada (m14-03)", async () => {
+        const { id } = await trazer();
+        const antes = [await lerLinha(originalId), await lerLinha(id)];
+        const ler = (quem: JwtPayload) => noSite(() => copias.lerOriginal({ id }, quem));
+        const { nome, partes } = await ler(dono);
+        expect(nome).toBe("Agente de Prova");
+        expect(JSON.stringify(partes)).toContain("Acadêmico");
+        expect(await ler(mestre)).toEqual({ id: originalId, nome, partes });
+        await expect(ler(colega)).rejects.toThrow(UnauthorizedAccessException);
+        expect([await lerLinha(originalId), await lerLinha(id)]).toEqual(antes);
+        await contextoMotor.run(TipoMotorEnum.V4, () =>
+            fichaService.excluirFicha({ id: originalId }, dono));
+        await expect(ler(dono)).rejects.toThrow(ResourceNotFoundException);
+        expect((await abrir(id, dono)).podeEditar).toBe(true);
+    });
+
     it("quando a original sai da campanha, o Mestre perde a cópia", async () => {
         const { id } = await trazer();
         await conexao("ficha").where({ id: originalId }).update({ campanha_id: null });

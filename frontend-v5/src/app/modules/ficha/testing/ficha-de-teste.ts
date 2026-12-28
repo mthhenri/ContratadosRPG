@@ -7,6 +7,7 @@ import {
   criarFichaVazia,
   montarAgente,
   type AgenteFichaDto,
+  type FichaCopiaOrigemDto,
   type MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import { vi } from "vitest";
@@ -23,6 +24,7 @@ export interface FichaDeTeste {
   readonly escolhas?: Partial<AgenteFichaDto["escolhas"]>;
   readonly estado?: Partial<AgenteFichaDto["estado"]>;
   readonly podeEditar?: boolean;
+  readonly copiaDe?: FichaCopiaOrigemDto;
 }
 
 /** Desenha uma parte já configurada, com jeitos curtos de ler e mexer nela. */
@@ -76,7 +78,7 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
   const store = {
     ficha,
     mudar,
-    aberta: () => ({ id: 7 }),
+    aberta: () => ({ id: 7, copiaDe: dados.copiaDe ?? null }),
     entrada: () => montarAgente(ficha()),
     agente: () => calcularAgente(montarAgente(ficha())),
     podeEditar: signal(dados.podeEditar ?? true),

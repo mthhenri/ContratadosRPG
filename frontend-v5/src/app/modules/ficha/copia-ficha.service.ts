@@ -1,6 +1,6 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpContext } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
+import type { FichaLeituraDto, FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type { StandardResponse } from "@contratados-rpg/shared/interfaces";
 import type {
   FichaAgenteOriginalResumoDto,
@@ -9,6 +9,7 @@ import type {
 import { forkJoin, map, type Observable } from "rxjs";
 
 import { environment } from "../../../environments/environment";
+import { ERROS_TRATADOS_NA_TELA } from "../../core/interceptors/error-handler.interceptor";
 import { montarAgentesListados, type AgenteListado } from "./acervo.service";
 
 /** O que a lista mostra sobre as cópias de fichas da 4.1.4. */
@@ -42,5 +43,13 @@ export class CopiaFichaService {
     return this.http
       .post<StandardResponse<FichaAgenteRecuperadaDto>>(`${this.rota}/copias`, { fichaId })
       .pipe(map((resposta) => resposta.dados as FichaAgenteRecuperadaDto));
+  }
+
+  /** A ficha da 4.1.4 de onde a cópia veio, em texto. O 404 é a original apagada. */
+  lerOriginal(copiaId: number): Observable<FichaLeituraDto> {
+    const context = new HttpContext().set(ERROS_TRATADOS_NA_TELA, [404]);
+    return this.http
+      .get<StandardResponse<FichaLeituraDto>>(`${this.rota}/${copiaId}/original`, { context })
+      .pipe(map((resposta) => resposta.dados as FichaLeituraDto));
   }
 }

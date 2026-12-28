@@ -1,0 +1,107 @@
+@switch (original.situacao()) {
+    @case ("PRONTA") {
+        <app-abas rotulo="Partes da ficha da 4.1.4" (navegou)="abrirParte($event)">
+            @for (opcao of partes; track opcao.valor) {
+                <button
+                    app-aba
+                    class="original__aba"
+                    type="button"
+                    [valor]="opcao.valor"
+                    [ativa]="original.parte() === opcao.valor"
+                    [id]="'aba-original-' + opcao.valor"
+                    aria-controls="painel-original"
+                    (click)="abrirParte(opcao.valor)"
+                >
+                    {{ opcao.rotulo }}
+                </button>
+            }
+        </app-abas>
+        <div
+            #corpo
+            appAbaPainel
+            id="painel-original"
+            class="original__corpo"
+            [attr.aria-labelledby]="'aba-original-' + original.parte()"
+            (scroll)="guardarRolagem()"
+        >
+            @for (secao of secoes(); track secao.titulo) {
+                <app-cartao [titulo]="secao.titulo" [semCaixa]="true">
+                    <span cartaoIndice>//</span>
+                    <div class="original__secao">
+                        @if (secao.numeros.length > 0) {
+                            <dl class="original__numeros">
+                                @for (numero of secao.numeros; track numero.nome) {
+                                    <div class="original__numero">
+                                        <dt>{{ numero.nome }}</dt>
+                                        <dd>{{ numero.valor }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        }
+                        @if (secao.texto.trim()) {
+                            <p class="original__texto">{{ secao.texto }}</p>
+                        }
+                        @if (secao.itens.length > 0) {
+                            <ul class="original__itens">
+                                @for (item of secao.itens; track $index) {
+                                    <li
+                                        app-item-lista
+                                        [nome]="item.nome"
+                                        [etiqueta]="item.etiqueta"
+                                        [valor]="item.valor"
+                                    >
+                                        @if (item.resumo) {
+                                            <p class="original__resumo">{{ item.resumo }}</p>
+                                        }
+                                        @if (item.texto.trim()) {
+                                            <p class="original__texto">{{ item.texto }}</p>
+                                        }
+                                        @if (item.detalhes.length > 0) {
+                                            <ul class="original__detalhes">
+                                                @for (detalhe of item.detalhes; track $index) {
+                                                    <li>{{ detalhe }}</li>
+                                                }
+                                            </ul>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </app-cartao>
+            } @empty {
+                <app-estado-vazio tamanho="compacto" titulo="Nada escrito nesta parte." />
+            }
+        </div>
+    }
+    @case ("CARREGANDO") {
+        <div class="original__corpo" role="status" aria-label="Carregando a ficha da 4.1.4">
+            @for (i of [0, 1, 2]; track i) {
+                <app-esqueleto class="original__esqueleto" />
+            }
+        </div>
+    }
+    @case ("APAGADA") {
+        <app-estado-vazio
+            icone="alerta"
+            tamanho="compacto"
+            titulo="A ficha da 4.1.4 foi apagada."
+            linhaApoio="A cópia continua funcionando sem ela."
+        />
+    }
+    @case ("FALHOU") {
+        <app-estado-vazio icone="alerta" tamanho="compacto" titulo="A ficha da 4.1.4 não abriu.">
+            <button
+                estadoVazioAcao
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="tentarDeNovo()"
+            >
+                Tentar de novo
+            </button>
+        </app-estado-vazio>
+    }
+}

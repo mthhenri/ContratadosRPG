@@ -84,6 +84,10 @@
       "types": "./dist/motores/trazer-ficha.d.ts",
       "default": "./dist/motores/trazer-ficha.js"
     },
+    "./motores/ler-ficha-antiga": {
+      "types": "./dist/motores/ler-ficha-antiga.d.ts",
+      "default": "./dist/motores/ler-ficha-antiga.js"
+    },
     "./motores/v5/*": {
       "types": "./dist/motores/v5/*/index.d.ts",
       "default": "./dist/motores/v5/*/index.js"

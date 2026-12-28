@@ -97,8 +97,11 @@ export function conferirMelhorias(dto: HabilidadesValidarDto): readonly Melhoria
         const fechou = doNivel.some(({ personalizadas }) => personalizadas)
             || possiveis.some((composicao) =>
                 composicao.every((quantas, indice) => quantas === contagem[indice]));
+        const somar = (quantas: readonly number[]) => quantas.reduce((soma, uma) => soma + uma, 0);
         return {
             nivel, melhoria,
+            faltam: fechou || possiveis.length === 0
+                ? 0 : Math.min(...possiveis.map(somar)) - somar(contagem),
             situacao: fechou ? "FECHADA" : possiveis.length > 0 ? "FALTA" : "SOBRA",
             cabem: CAMADAS.filter((_, indice) =>
                 possiveis.some((composicao) => composicao[indice] > contagem[indice])),

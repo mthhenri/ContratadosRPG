@@ -131,6 +131,12 @@ describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
         expect(conferir(2, escolhas([H.RUPTURA, H.LABIA], [H.EVASAO], [H.GUARDA, H.FINTAR])))
             .toEqual([["FALTA", "GERAL"], ["FALTA", "GERAL"], ["SOBRA", ""]]);
         expect(conferir(7, []).at(-1)).toEqual(["FECHADA", "PROPRIA,GERAL"]);
+        const faltam = (nivel: number, itens: readonly EscolhaNivelDto[]) =>
+            conferirMelhorias({ ...GUERREIRO, nivel, escolhas: itens }).map((um) => um.faltam);
+        expect(faltam(2, [])).toEqual([2, 1, 1]);
+        // Com uma geral no Nível 0, fecha com uma própria e outra geral.
+        expect(faltam(2, escolhas([H.LABIA], [H.EVASAO], [H.GUARDA, H.FINTAR]))).toEqual([2, 1, 0]);
+        expect(faltam(7, []).at(-1)).toBe(0);
         const daMesa = [{ nivel: 1, habilidades: [], personalizadas: 1 }];
         expect(conferir(1, daMesa)[1][0]).toBe("FECHADA");
         expect(contarFortificacoes({

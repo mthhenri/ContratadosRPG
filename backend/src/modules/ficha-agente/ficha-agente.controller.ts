@@ -1,7 +1,7 @@
 import {
     Body, Controller, Get, Param, ParseIntPipe, Post, Query,
 } from "@nestjs/common";
-import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
+import type { FichaLeituraDto, FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type {
     FichaAgenteAlterarDto,
     FichaAgenteCopiaCriarDto,
@@ -64,6 +64,15 @@ export class FichaAgenteController {
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRecuperadaDto> {
         return this.fichaAgenteService.recuperarFicha({ id }, usuarioAtivo);
+    }
+
+    /** A ficha da 4.1.4 de onde a cópia veio, só para ler (m14-03). */
+    @Get(":id/original")
+    lerOriginal(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<FichaLeituraDto> {
+        return this.fichaCopiaService.lerOriginal({ id }, usuarioAtivo);
     }
 
     @Post(":id/mudancas")

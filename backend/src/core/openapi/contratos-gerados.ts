@@ -4975,6 +4975,142 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Uma habilidade especial da criatura — propriedade da própria criatura, não selecionada de\num catálogo (diferente das habilidades de jogador). `restricao` é a frequência/condição\nde uso quando aplicável (ex.: \"uma vez por cena\", \"recarga de 3 turnos\")."
     },
+    "FichaLeituraDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "partes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FichaLeituraParteDto"
+                }
+            }
+        },
+        "required": [
+            "id",
+            "nome",
+            "partes"
+        ],
+        "additionalProperties": false,
+        "description": "Uma ficha da 4.1.4 já em texto, para ser lida ao lado da cópia dela no Contratados 5 (m14-03). O\nsite novo não conhece as contas nem os catálogos da 4.1.4: tudo aqui chega pronto para mostrar."
+    },
+    "FichaLeituraParteDto": {
+        "type": "object",
+        "properties": {
+            "parte": {
+                "type": "string",
+                "enum": [
+                    "AGENTE",
+                    "HABILIDADES",
+                    "INVENTARIO",
+                    "HISTORIA"
+                ]
+            },
+            "secoes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FichaLeituraSecaoDto"
+                },
+                "description": "Só as que têm algo a mostrar."
+            }
+        },
+        "required": [
+            "parte",
+            "secoes"
+        ],
+        "additionalProperties": false
+    },
+    "FichaLeituraSecaoDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "numeros": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FichaLeituraNumeroDto"
+                }
+            },
+            "itens": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FichaLeituraItemDto"
+                }
+            },
+            "texto": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "numeros",
+            "itens",
+            "texto"
+        ],
+        "additionalProperties": false
+    },
+    "FichaLeituraNumeroDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "valor": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "nome",
+            "valor"
+        ],
+        "additionalProperties": false
+    },
+    "FichaLeituraItemDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "etiqueta": {
+                "type": "string",
+                "description": "De onde vem ou o que é, como a categoria."
+            },
+            "valor": {
+                "type": "string",
+                "description": "À direita do nome, como a quantidade ou o custo."
+            },
+            "resumo": {
+                "type": "string",
+                "description": "Os números numa linha só."
+            },
+            "texto": {
+                "type": "string"
+            },
+            "detalhes": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "O que vai dentro dela, como as modificações."
+            }
+        },
+        "required": [
+            "nome",
+            "etiqueta",
+            "valor",
+            "resumo",
+            "texto",
+            "detalhes"
+        ],
+        "additionalProperties": false,
+        "description": "Uma linha de lista: habilidade, item, sequela. Texto vazio é o que ela não tem."
+    },
     "FichaMediaReferenciaDto": {
         "type": "object",
         "properties": {
@@ -20116,6 +20252,14 @@ export const operacoesContratosPublicos = {
         "tag": "Fichas",
         "publica": false,
         "responseSchema": "FichaAgenteRecuperadaDto"
+    },
+    "FichaAgenteController_lerOriginal": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/:id/original",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "FichaLeituraDto"
     },
     "FichaAgenteController_alterar": {
         "controller": "FichaAgenteController",

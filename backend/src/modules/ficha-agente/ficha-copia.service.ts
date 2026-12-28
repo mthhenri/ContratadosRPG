@@ -1,6 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
+import type {
+    FichaLeituraDto, FichaRecuperarDto, FichaResumoDto,
+} from "@contratados-rpg/shared/dtos/ficha";
 import { TipoFichaEnum, TipoMotorEnum } from "@contratados-rpg/shared/enums";
+import { lerFichaAntiga } from "@contratados-rpg/shared/motores/ler-ficha-antiga";
 import { trazerFicha, traduzirFormacao } from "@contratados-rpg/shared/motores/trazer-ficha";
 import {
     conferirFicha,
@@ -66,6 +69,18 @@ export class FichaCopiaService {
     /** As cópias dos agentes das campanhas em que quem pediu é o Mestre. */
     listarCopiasParaMestre(usuarioAtivo: JwtPayload): Promise<FichaResumoDto[]> {
         return this.fichaService.listarCopiasParaMestre(usuarioAtivo);
+    }
+
+    /** A ficha de onde uma cópia veio, como está agora e em texto. Só para quem edita a cópia. */
+    async lerOriginal(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<FichaLeituraDto> {
+        const { copiaDe, podeEditar } = await this.fichaAgenteService
+            .recuperarFicha(dto, usuarioAtivo);
+        if (!podeEditar) throw new UnauthorizedAccessException();
+        if (!copiaDe) throw new BusinessException("Esta ficha não veio da 4.1.4.");
+        const { ficha } = await this.fichaService.recuperarFichaComPermissao(
+            { id: copiaDe.fichaId }, usuarioAtivo,
+        );
+        return { id: ficha.id, nome: ficha.nome, partes: lerFichaAntiga(ficha.dados) };
     }
 
     /** Cria a cópia, fora de campanha, com o que é igual nos dois sistemas já preenchido. */

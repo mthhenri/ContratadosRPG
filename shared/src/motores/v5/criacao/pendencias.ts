@@ -4,7 +4,7 @@ import {
 import { ehExperimento, obterBonusAtributo, validarBonusAtributo } from "../classes";
 import { ComecoAgenteEnum, PassoCriacaoEnum } from "../enums";
 import { validarEquipamentoInicial, type ItemAgenteDto } from "../equipamento";
-import { listarEscolhasNivel, type AgenteItemDto } from "../gravacao";
+import { listarEscolhasNivel, type AgenteFichaDto, type AgenteItemDto } from "../gravacao";
 import {
     conferirMelhorias, contarFortificacoes, HABILIDADES, obterCamadaHabilidade,
     type MelhoriaConferidaDto,
@@ -12,7 +12,9 @@ import {
 import { listarAvisosOrigem, listarAvisosPersonalidade } from "../identidade";
 import { validarMaestria } from "../maestrias";
 import { calcularCriacao, lerFormacao } from "./criacao";
-import type { AgenteCriacaoConferirDto, PendenciaCriacaoDto } from "./criacao.dtos";
+import type {
+    AgenteCriacaoConferirDto, FaltasFichaDto, PendenciaCriacaoDto,
+} from "./criacao.dtos";
 
 function conferirComeco({ criacao }: AgenteCriacaoConferirDto): readonly string[] {
     return criacao.comeco === ComecoAgenteEnum.ESQUADRAO && criacao.esquadrao.length === 0
@@ -55,6 +57,25 @@ function listarNiveis(
     return `nos Níveis ${niveis.slice(0, -1).join(", ")} e ${niveis.at(-1)}`;
 }
 
+function faltaPeculiaridade({ escolhas }: AgenteFichaDto): boolean {
+    return ehExperimento(escolhas.formacao.classe)
+        && !escolhas.habilidades.some(({ personalizado }) => personalizado?.peculiaridade);
+}
+
+/** O que falta escolher numa ficha pronta, como a trazida da 4.1.4 (m14-03). Avisa e não proíbe. */
+export function listarFaltasFicha(ficha: AgenteFichaDto): FaltasFichaDto {
+    const { formacao, habilidades, nivel, origem, personalidade } = ficha.escolhas;
+    const melhorias = conferirMelhorias({
+        ...lerFormacao(formacao), nivel, escolhas: listarEscolhasNivel(habilidades),
+    });
+    return {
+        habilidades: melhorias.reduce((soma, { faltam }) => soma + faltam, 0),
+        peculiaridade: faltaPeculiaridade(ficha),
+        personalidade: personalidade === null,
+        origem: origem === null,
+    };
+}
+
 function conferirHabilidades({ ficha }: AgenteCriacaoConferirDto): readonly string[] {
     const { formacao, habilidades, nivel, personalidade } = ficha.escolhas;
     const dto = { ...lerFormacao(formacao), nivel, escolhas: listarEscolhasNivel(habilidades) };
@@ -64,15 +85,13 @@ function conferirHabilidades({ ficha }: AgenteCriacaoConferirDto): readonly stri
     const deFora = habilidades.flatMap(({ habilidade }) =>
         (habilidade && obterCamadaHabilidade(habilidade, dto) === null
             ? [HABILIDADES[habilidade].nome] : []));
-    const semPeculiaridade = ehExperimento(formacao.classe)
-        && !habilidades.some(({ personalizado }) => personalizado?.peculiaridade);
     return [
         ...(falta ? [`Falta escolher habilidade ${falta}.`] : []),
         ...(sobra ? [`Há habilidade que não cabe ${sobra}.`] : []),
         ...(habilidades.some((item) => (item.nivel ?? 0) > nivel)
             ? [`Há habilidade de um Nível acima do ${nivel}.`] : []),
         ...(deFora.length > 0 ? [`De outra formação: ${deFora.join(", ")}.`] : []),
-        ...(semPeculiaridade ? ["Falta a Peculiaridade."] : []),
+        ...(faltaPeculiaridade(ficha) ? ["Falta a Peculiaridade."] : []),
         ...(personalidade
             ? listarAvisosPersonalidade({
                 ...personalidade, fortificacoes: contarFortificacoes(dto),

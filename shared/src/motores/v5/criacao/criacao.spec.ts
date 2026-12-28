@@ -7,7 +7,7 @@ import {
 import { conferirFicha, criarFichaVazia, type AgenteFichaDto } from "../gravacao";
 import { aplicarCriacao, calcularCriacao, concluirCriacao, criarCriacaoVazia } from "./criacao";
 import type { AgenteCriacaoDto } from "./criacao.dtos";
-import { listarPendencias } from "./pendencias";
+import { listarFaltasFicha, listarPendencias } from "./pendencias";
 
 const { DESTREZA, FORCA, INTELECTO, LUTA, SENTIDOS, SOCIAL, VIGOR } = AtributoEnum;
 const { APOSENTADORIA, CONTENCAO, MORTE_OU_INICIO } = SituacaoNovoAgenteEnum;
@@ -232,6 +232,26 @@ describe("pendências", () => {
             "Falta distribuir 2 pontos dos Níveis.",
         ]);
         expect(listar(ficha, criacao, ATRIBUTOS).at(-1)).toMatch(/pede 6 em/);
+    });
+
+    it("conta o que falta numa ficha pronta", () => {
+        const base = preencher(montar({}));
+        const escrever = (escolhas: Partial<AgenteFichaDto["escolhas"]>) =>
+            listarFaltasFicha({ ...base, escolhas: { ...base.escolhas, ...escolhas } });
+        const nada = {
+            habilidades: 0, peculiaridade: false, personalidade: false, origem: false,
+        };
+        expect(escrever({ nivel: 2, habilidades: [], personalidade: null, origem: null }))
+            .toEqual({ ...nada, habilidades: 4, personalidade: true, origem: true });
+        const daMesa = { nome: "Da mesa", custo: 0, texto: "" };
+        expect(escrever({
+            habilidades: [{ id: "a", personalizado: daMesa as never, nivel: 0 }],
+            personalidade: { palavra: "Calmo", significado: "", estagios: [] },
+            origem: {} as never,
+        })).toEqual(nada);
+        expect(escrever({ formacao: {
+            classe: ClasseEnum.EXPERIMENTO_BESTIAL, arquetipo: null,
+        } }).peculiaridade).toBe(true);
     });
 
     it("avisa do que ficou de outra formação e do dinheiro que não deu", () => {

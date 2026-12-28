@@ -1,0 +1,19 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    margin-bottom: var(--gap-grid);
+}
+
+.faixa__faltas {
+    align-self: stretch;
+}
+
+.faixa__ir {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

@@ -110,6 +110,49 @@
         @include bp.tablet {
             grid-template-columns: minmax(0, 1fr);
         }
+
+        &--uma {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    // Presa na altura da janela, como a coluna de ações: as duas fichas rolam separadas.
+    &__lateral {
+        position: sticky;
+        top: var(--altura-topbar);
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--space-12);
+        width: 400px;
+        height: calc(100dvh - var(--altura-topbar));
+        padding: var(--space-16);
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+    }
+
+    &__lateral-cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-12);
+    }
+
+    &__lateral-titulo {
+        margin: 0;
+        font: 600 13px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text);
+    }
+
+    &__lateral-ficha {
+        flex: 1;
+    }
+
+    // A folha tem altura fixa: trocar de aba não a faz pular.
+    &__folha {
+        height: calc(82dvh - 100px);
     }
 
     &__coluna,

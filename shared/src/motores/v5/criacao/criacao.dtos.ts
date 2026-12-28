@@ -69,6 +69,16 @@ export interface AgenteCriacaoConferirDto {
     readonly criacao: AgenteCriacaoDto;
 }
 
+/** O que uma ficha já criada ainda não tem. */
+export interface FaltasFichaDto {
+    /** Quantas ainda entram pelos Níveis. */
+    readonly habilidades: number;
+    /** Só nos Experimentos. */
+    readonly peculiaridade: boolean;
+    readonly personalidade: boolean;
+    readonly origem: boolean;
+}
+
 /** Algo que falta ou que não fecha. Nenhuma impede de criar a ficha. */
 export interface PendenciaCriacaoDto {
     readonly passo: PassoCriacaoEnum;

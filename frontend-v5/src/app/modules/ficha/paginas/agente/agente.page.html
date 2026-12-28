@@ -1,6 +1,20 @@
 <section class="agente">
     @if (podeEditar()) {
         <app-coluna-acoes id="ficha-agente" rotulo="Ações da ficha">
+            @if (copia()) {
+                <app-coluna-acoes-regiao tipo="ir-para">
+                    <button
+                        #botaoOriginal
+                        app-coluna-acoes-item
+                        icone="ficha"
+                        appTooltip="Ficha da 4.1.4"
+                        [pressionado]="originalAberta()"
+                        (click)="alternarOriginal()"
+                    >
+                        Ficha da 4.1.4
+                    </button>
+                </app-coluna-acoes-regiao>
+            }
             <app-coluna-acoes-regiao tipo="nesta-tela">
                 <button
                     app-coluna-acoes-item
@@ -63,12 +77,15 @@
         </header>
 
         @if (ficha()) {
+            @if (copia()) {
+                <app-faixa-copia (pediuParte)="abrirAba($event)" />
+            }
             <ng-template #agente>
                 <app-identidade />
                 <app-saude />
                 <app-defesas />
             </ng-template>
-            <div class="agente__colunas">
+            <div class="agente__colunas" [class.agente__colunas--uma]="estreita()">
                 @if (!estreita()) {
                     <div class="agente__coluna">
                         <ng-container [ngTemplateOutlet]="agente" />
@@ -149,6 +166,19 @@
                     [aberto]="historicoAberto()"
                     (fechou)="historicoAberto.set(false)"
                 />
+                @if (copia() && semLateral()) {
+                    <app-modal
+                        titulo="Ficha da 4.1.4"
+                        largura="min(94vw, 620px)"
+                        posicao="inferior"
+                        [aberto]="folhaAberta()"
+                        (fechou)="folhaAberta.set(false)"
+                    >
+                        @if (folhaAberta()) {
+                            <app-ficha-original class="agente__folha" />
+                        }
+                    </app-modal>
+                }
             }
         } @else if (falha(); as falha) {
             <app-estado-vazio icone="alerta" titulo="A ficha não abriu." [linhaApoio]="falha">
@@ -171,4 +201,23 @@
             </div>
         }
     </div>
+
+    @if (comLateral()) {
+        <aside class="agente__lateral" aria-labelledby="titulo-original">
+            <header class="agente__lateral-cabecalho">
+                <h2 id="titulo-original" class="agente__lateral-titulo">Ficha da 4.1.4</h2>
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    aria-label="Fechar a ficha da 4.1.4"
+                    appTooltip="Fechar"
+                    (click)="fecharLateral()"
+                >
+                    <app-icone nome="fechar-painel" />
+                </button>
+            </header>
+            <app-ficha-original class="agente__lateral-ficha" />
+        </aside>
+    }
 </section>

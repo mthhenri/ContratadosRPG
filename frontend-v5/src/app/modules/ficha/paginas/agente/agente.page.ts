@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  Component, computed, DestroyRef, effect, inject, input, linkedSignal, numberAttribute, signal,
+  Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal,
+  numberAttribute, signal, viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
@@ -19,6 +20,7 @@ import { ColunaAcoesRegiao } from "../../../../shared/ui/coluna-acoes/coluna-aco
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
+import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { AcervoService } from "../../acervo.service";
 import { Amplificadores } from "../../componentes/amplificadores/amplificadores.component";
 import { Ataques } from "../../componentes/ataques/ataques.component";
@@ -27,6 +29,8 @@ import { Condicoes } from "../../componentes/condicoes/condicoes.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
 import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
 import { Defesas } from "../../componentes/defesas/defesas.component";
+import { FaixaCopia } from "../../componentes/faixa-copia/faixa-copia.component";
+import { FichaOriginal } from "../../componentes/ficha-original/ficha-original.component";
 import { Fragmentos } from "../../componentes/fragmentos/fragmentos.component";
 import { Habilidades } from "../../componentes/habilidades/habilidades.component";
 import { Historia } from "../../componentes/historia/historia.component";
@@ -53,7 +57,8 @@ import { FragmentosAgente } from "../../fragmentos-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
-import { criarTelaEstreita } from "../../tela-estreita";
+import { OriginalAgente } from "../../original-agente";
+import { criarTelaEstreita, TELA_DE_NOTEBOOK } from "../../tela-estreita";
 
 const GRAVACAO = {
   SALVA: { texto: "Salvo", classe: "agente__gravacao--salva" },
@@ -84,13 +89,13 @@ const ABAS: readonly OpcaoAba[] = [
   imports: [
     Aba, AbaPainel, Abas, Amplificadores, Ataques, Atributos, Botao, BotaoIcone, ColunaAcoes,
     ColunaAcoesItem, ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio,
-    Fragmentos, Habilidades, Historia, HistoricoFicha, Icone, Identidade, Inventario, JanelasJogo,
-    Lesoes, NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude,
+    FaixaCopia, FichaOriginal, Fragmentos, Habilidades, Historia, HistoricoFicha, Icone, Identidade,
+    Inventario, JanelasJogo, Lesoes, Modal, NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude,
     Testes, Tooltip, Turno, UltimasRolagens,
   ],
   providers: [
     AmplificadoresAgente, ContasAbertasService, FichaAgenteStore, FragmentosAgente,
-    HabilidadesAgente, InventarioAgente, JogoAgente,
+    HabilidadesAgente, InventarioAgente, JogoAgente, OriginalAgente,
   ],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",
@@ -109,8 +114,23 @@ export class AgentePage {
   protected readonly gravacao = computed(() => GRAVACAO[this.store.situacao()]);
   protected readonly historicoAberto = signal(false);
 
+  /** Uma cópia tem a ficha da 4.1.4 à mão: ao lado quando cabe, numa folha quando não. */
+  protected readonly copia = computed(() => Boolean(this.store.aberta()?.copiaDe));
+  protected readonly semLateral = criarTelaEstreita();
+  private readonly notebook = criarTelaEstreita(TELA_DE_NOTEBOOK);
+  private readonly lateralAberta = signal(true);
+  protected readonly folhaAberta = signal(false);
+  protected readonly comLateral = computed(() =>
+    this.copia() && this.podeEditar() && !this.semLateral() && this.lateralAberta());
+  protected readonly originalAberta = computed(() =>
+    (this.semLateral() ? this.folhaAberta() : this.lateralAberta()));
+  private readonly botaoOriginal = viewChild("botaoOriginal", {
+    read: ElementRef<HTMLElement>,
+  });
+
   /** Sem lugar para duas colunas, a da esquerda vira a primeira aba. */
-  protected readonly estreita = criarTelaEstreita();
+  protected readonly estreita = computed(() =>
+    this.semLateral() || (this.comLateral() && this.notebook()));
   protected readonly abas = computed(
     () => ABAS.filter(({ valor }) => valor !== "AGENTE" || this.estreita()),
   );
@@ -134,6 +154,21 @@ export class AgentePage {
 
   protected abrirAba(valor: string): void {
     this.escolhida.set(valor as AbaFicha);
+  }
+
+  /** A aba fica onde está, mesmo quando o painel muda quantas colunas cabem. */
+  protected alternarOriginal(): void {
+    if (this.semLateral()) {
+      this.folhaAberta.set(true);
+      return;
+    }
+    this.escolhida.set(this.aba());
+    this.lateralAberta.update((aberta) => !aberta);
+  }
+
+  protected fecharLateral(): void {
+    this.alternarOriginal();
+    this.botaoOriginal()?.nativeElement.focus();
   }
 
   protected tentarDeNovo(): void {
