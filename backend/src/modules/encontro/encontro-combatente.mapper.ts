@@ -6,18 +6,8 @@ import type {
   FichaCriaturaDadosDto, FichaJogadorDadosDto, FichaNpcDadosDto,
 } from "@contratados-rpg/shared/dtos/ficha";
 import { CombatenteOrigemEnum, TipoDanoEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
-import {
-  ajusteDadoIniciativaAmplificadores,
-  calcularAtributosEfetivos,
-  calcularStatsEfetivos,
-  montarResistencias,
-} from '@contratados-rpg/shared/regras/agente';
-import { somarResistenciasCriaturaPorTipo } from '@contratados-rpg/shared/regras/criatura';
-import { calcularDefesasNpc } from "@contratados-rpg/shared/regras/npc";
-import {
-  obterDadoExtraIniciativaFormacao,
-  obterResistenciaFormacao,
-} from '@contratados-rpg/shared/regras/identidade';
+import type { Motor } from '@contratados-rpg/shared/motores/motor';
+import { obterMotorDoRegistro } from '../../core/motor';
 
 /**
  * Traduz a linha crua de `encontro_combatente` (já com a ficha resolvida pelo `JOIN`) no resumo
@@ -27,24 +17,6 @@ import {
  * **Criatura não reage a ataques.** `FichaCriaturaDadosDto` tem apenas `defesa` — Esquiva,
  * Bloqueio e Contra-Ataque saem `null`, contra o que o mockup desenha (a regra vence, §16 #27).
  */
-
-/** Vida/Energia máximas do agente: snapshot da ficha (m3-10) com o cálculo do motor de fallback. */
-function resolverMaximosDoAgente(dados: FichaJogadorDadosDto): {
-  vidaMaxima: number;
-  energiaMaxima: number;
-} {
-  const statsEfetivos = calcularStatsEfetivos({
-    classe: dados.classe,
-    nivel: dados.nivel,
-    atributos: dados.atributos,
-    habilidades: dados.habilidades,
-    derivados: dados.derivados,
-    estado: dados.estado,
-    itens: dados.inventario?.itens,
-    amplificadores: dados.inventario?.amplificadores,
-  });
-  return { vidaMaxima: statsEfetivos.vidaMaxima, energiaMaxima: statsEfetivos.energiaMaxima };
-}
 
 /** Recorte de estado que cada tipo de combatente resolve à sua maneira. */
 interface EstadoDoCombatente {
@@ -69,9 +41,8 @@ interface EstadoDoCombatente {
 }
 
 /** Agente: vida/energia e as três condições vêm de `estado`; as defesas, de `derivados`. */
-function resolverEstadoDoAgente(dados: FichaJogadorDadosDto): EstadoDoCombatente {
-  const { vidaMaxima, energiaMaxima } = resolverMaximosDoAgente(dados);
-  const statsEfetivos = calcularStatsEfetivos({
+function resolverEstadoDoAgente(dados: FichaJogadorDadosDto, motor: Motor): EstadoDoCombatente {
+  const statsEfetivos = motor.combate.calcularStatsEfetivos({
     classe: dados.classe,
     nivel: dados.nivel,
     atributos: dados.atributos,
@@ -83,9 +54,9 @@ function resolverEstadoDoAgente(dados: FichaJogadorDadosDto): EstadoDoCombatente
   });
   return {
     vidaAtual: dados.estado.vidaAtual,
-    vidaMaxima,
+    vidaMaxima: statsEfetivos.vidaMaxima,
     energiaAtual: dados.estado.energiaAtual,
-    energiaMaxima,
+    energiaMaxima: statsEfetivos.energiaMaxima,
     defesa: statsEfetivos.defesa,
     esquiva: statsEfetivos.esquiva,
     bloqueio: statsEfetivos.bloqueio,
@@ -125,31 +96,34 @@ function resolverEstadoDaCriatura(dados: FichaCriaturaDadosDto): EstadoDoCombate
  * de `resistencias` (`subtipo` não distingue aqui). NPC usa o equipamento (m4-20), sem
  * Maestria/Formação/amplificadores; NPC legado sem inventário e avulso saem `null`.
  */
-function resolverResistencias(linha: EncontroCombatenteLinhaDto): Partial<Record<TipoDanoEnum, number>> | null {
+function resolverResistencias(
+  linha: EncontroCombatenteLinhaDto,
+  { combate }: Motor,
+): Partial<Record<TipoDanoEnum, number>> | null {
   if (linha.fichaId === null || linha.fichaDados === null) {
     return null;
   }
   if (linha.tipoFicha === TipoFichaEnum.JOGADOR) {
     const dados = linha.fichaDados as FichaJogadorDadosDto;
-    const formacao = obterResistenciaFormacao(dados.identidade?.origem?.formacao ?? []);
-    const resistencias = montarResistencias({
+    const formacao = combate.obterResistenciaFormacao(dados.identidade?.origem?.formacao ?? []);
+    const resistencias = combate.montarResistencias({
       itens: dados.inventario?.itens ?? [],
       amplificadores: dados.inventario?.amplificadores ?? [],
       habilidades: dados.habilidades,
       manual: dados.derivados?.resistencias,
       formacao,
       maestria: dados.maestria,
-      vigor: calcularAtributosEfetivos(dados.atributos, dados.estado.lesoes ?? []).vigor,
+      vigor: combate.calcularAtributosEfetivos(dados.atributos, dados.estado.lesoes ?? []).vigor,
     });
     return Object.fromEntries(resistencias.map((linhaResistencia) => [linhaResistencia.tipo, linhaResistencia.total]));
   }
   if (linha.tipoFicha === TipoFichaEnum.CRIATURA) {
-    return somarResistenciasCriaturaPorTipo((linha.fichaDados as FichaCriaturaDadosDto).resistencias ?? []);
+    return combate.somarResistenciasCriaturaPorTipo((linha.fichaDados as FichaCriaturaDadosDto).resistencias ?? []);
   }
   if (linha.tipoFicha === TipoFichaEnum.NPC) {
     const dados = linha.fichaDados as FichaNpcDadosDto;
     if (!dados.inventario?.length) return null;
-    const resistencias = montarResistencias({ itens: dados.inventario, amplificadores: [] });
+    const resistencias = combate.montarResistencias({ itens: dados.inventario, amplificadores: [] });
     return Object.fromEntries(resistencias.map(
       (resistencia) => [resistencia.tipo, resistencia.total],
     ));
@@ -163,14 +137,14 @@ function resolverResistencias(linha: EncontroCombatenteLinhaDto): Partial<Record
  * para o caminho do jogador. Só o agente tem amplificador/Formação; criatura/NPC/avulso saem `0`.
  * Mesmo reaproveitamento do motor puro que `resolverResistencias` já faz para a resistência a dano.
  */
-function resolverDadoExtraIniciativa(linha: EncontroCombatenteLinhaDto): number {
+function resolverDadoExtraIniciativa(linha: EncontroCombatenteLinhaDto, { combate }: Motor): number {
   if (linha.fichaId === null || linha.fichaDados === null || linha.tipoFicha !== TipoFichaEnum.JOGADOR) {
     return 0;
   }
   const dados = linha.fichaDados as FichaJogadorDadosDto;
   return (
-    ajusteDadoIniciativaAmplificadores(dados.inventario?.amplificadores ?? []) +
-    obterDadoExtraIniciativaFormacao(dados.identidade?.origem?.formacao ?? [])
+    combate.ajusteDadoIniciativaAmplificadores(dados.inventario?.amplificadores ?? []) +
+    combate.obterDadoExtraIniciativaFormacao(dados.identidade?.origem?.formacao ?? [])
   );
 }
 
@@ -199,8 +173,8 @@ function resolverEstadoDoAvulso(linha: EncontroCombatenteLinhaDto): EstadoDoComb
 /**
  * NPC lê snapshots e recursos do contrato próprio, somando só o equipamento (m4-20).
  */
-function resolverEstadoDoNpc(dados: FichaNpcDadosDto): EstadoDoCombatente {
-  const defesas = calcularDefesasNpc(dados);
+function resolverEstadoDoNpc(dados: FichaNpcDadosDto, motor: Motor): EstadoDoCombatente {
+  const defesas = motor.combate.calcularDefesasNpc(dados);
   return {
     vidaAtual: dados.vidaAtual,
     vidaMaxima: dados.vidaMaxima,
@@ -219,24 +193,25 @@ function resolverEstadoDoNpc(dados: FichaNpcDadosDto): EstadoDoCombatente {
 }
 
 /** Estado do combatente conforme sua origem e o tipo da ficha. */
-function resolverEstado(linha: EncontroCombatenteLinhaDto): EstadoDoCombatente {
+function resolverEstado(linha: EncontroCombatenteLinhaDto, motor: Motor): EstadoDoCombatente {
   if (linha.fichaId === null || linha.fichaDados === null) {
     return resolverEstadoDoAvulso(linha);
   }
   if (linha.tipoFicha === TipoFichaEnum.JOGADOR) {
-    return resolverEstadoDoAgente(linha.fichaDados as FichaJogadorDadosDto);
+    return resolverEstadoDoAgente(linha.fichaDados as FichaJogadorDadosDto, motor);
   }
   if (linha.tipoFicha === TipoFichaEnum.CRIATURA) {
     return resolverEstadoDaCriatura(linha.fichaDados as FichaCriaturaDadosDto);
   }
-  return resolverEstadoDoNpc(linha.fichaDados as FichaNpcDadosDto);
+  return resolverEstadoDoNpc(linha.fichaDados as FichaNpcDadosDto, motor);
 }
 
-/** Monta o resumo de um combatente a partir da linha do repositório. */
+/** Monta o resumo de um combatente a partir da linha do repositório, com o motor da ficha dele. */
 export function montarCombatenteResumo(
   linha: EncontroCombatenteLinhaDto,
 ): EncontroCombatenteResumoDto {
-  const estado = resolverEstado(linha);
+  const motor = obterMotorDoRegistro({ motor: linha.fichaMotor });
+  const estado = resolverEstado(linha, motor);
   return {
     id: linha.id,
     encontroId: linha.encontroId,
@@ -265,7 +240,7 @@ export function montarCombatenteResumo(
     inconsciente: estado.inconsciente,
     destreza: estado.destreza,
     iniciativaBonus: estado.iniciativaBonus,
-    dadoExtraIniciativa: resolverDadoExtraIniciativa(linha),
+    dadoExtraIniciativa: resolverDadoExtraIniciativa(linha, motor),
     iniciativaFormulaCustom: linha.iniciativaFormulaCustom,
     corFicha: linha.fichaId === null ? linha.corAvulso : linha.fichaCor,
     imagemUrl: linha.fichaId === null ? linha.imagemUrlAvulso : linha.fichaImagemUrl,
@@ -279,7 +254,7 @@ export function montarCombatenteResumo(
       linha.tipoFicha === TipoFichaEnum.JOGADOR
         ? (linha.fichaDados as FichaJogadorDadosDto).arquetipo
         : null,
-    resistencias: resolverResistencias(linha),
+    resistencias: resolverResistencias(linha, motor),
     // O mapper monta sempre a visão **completa** (a do mestre). O recorte por permissão é uma
     // camada depois, em `encontro-revelacao.ts` — aqui não se decide quem vê o quê.
     revelado: true,

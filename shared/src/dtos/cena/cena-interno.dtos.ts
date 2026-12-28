@@ -1,4 +1,4 @@
-import type { CenaStatusEnum, CenaTipoEnum, TipoDocumentoEnum } from '../../enums';
+import type { CenaStatusEnum, CenaTipoEnum, TipoDocumentoEnum, TipoMotorEnum } from '../../enums';
 
 /**
  * DTOs **internos** do módulo `cena` — trafegam só entre `CenaService` e `CenaRepository`, nunca
@@ -14,6 +14,8 @@ export interface CenaLinhaDto {
   readonly status: CenaStatusEnum;
   readonly ordem: number;
   readonly encontroId: number | null;
+  /** Motor de regras da campanha (m12-07). O repositório sempre preenche. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /** Entrada interna da criação da cena — `status` e `ordem` já decididos pela service. */

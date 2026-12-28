@@ -1628,6 +1628,14 @@ export const schemasContratosPublicos = {
             },
             "encontroId": {
                 "type": "number"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da campanha (m12-07). O repositório sempre preenche."
             }
         },
         "required": [
@@ -3083,6 +3091,14 @@ export const schemasContratosPublicos = {
             },
             "turnoIndice": {
                 "type": "number"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da campanha (m12-07): rodada, ordem e condições. O repositório sempre preenche."
             }
         },
         "required": [
@@ -3166,6 +3182,14 @@ export const schemasContratosPublicos = {
                     "CRIATURA",
                     "NPC"
                 ]
+            },
+            "fichaMotor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da ficha (m12-07): recursos, defesas e resistências do combatente."
             },
             "fichaDados": {
                 "oneOf": [

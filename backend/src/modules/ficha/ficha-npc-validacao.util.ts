@@ -1,10 +1,9 @@
 import type { FichaNpcDadosDto } from "@contratados-rpg/shared/dtos/ficha";
-import type { CarrinhoItemDto } from "@contratados-rpg/shared/regras/compras";
 import {
     FragmentoModuloEnum, FragmentoTipoEnum, HabilidadeTipoNpcEnum, ItemCategoriaEnum,
     ModificacaoEfeitoTipoEnum, PatenteEnum,
 } from "@contratados-rpg/shared/enums";
-import { validarFichaNpc, validarCompetenciasNpc } from "@contratados-rpg/shared/regras/npc";
+import type { MotorFicha } from "@contratados-rpg/shared/motores/motor";
 import { BusinessException } from "../../core/exceptions";
 
 function ehObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -60,8 +59,10 @@ function ehModificacaoAplicada(valor: unknown): boolean {
                 .includes(valor.origemFragmento.modulo as FragmentoModuloEnum)));
 }
 
-/** Estrutura mínima de `CarrinhoItemDto` (shared/regras/compras) — reusado, sem redefinir. */
-function ehItemCarrinho(valor: unknown): valor is CarrinhoItemDto {
+type ItemInventarioNpc = NonNullable<FichaNpcDadosDto["inventario"]>[number];
+
+/** Estrutura mínima do item de inventário do NPC — tipo do contrato, sem redefinir. */
+function ehItemCarrinho(valor: unknown): valor is ItemInventarioNpc {
     return ehObjeto(valor) && ehTexto(valor.nome)
         && Object.values(ItemCategoriaEnum).includes(valor.categoria as ItemCategoriaEnum)
         && ehNumeroNaoNegativo(valor.custo) && ehNumeroNaoNegativo(valor.peso)
@@ -84,8 +85,15 @@ function ehItemCarrinho(valor: unknown): valor is CarrinhoItemDto {
             && ["CENA", "DISPARO"].includes(valor.contagemMunicao.unidade as string)));
 }
 
-/** Valida a estrutura REST antes do motor puro; não recalcula snapshots nem duplica Categoria. */
-export function validarDadosNpc(dados: FichaNpcDadosDto, criacao = false): void {
+/**
+ * Valida a estrutura REST antes do motor puro, que é o da versão da ficha; não recalcula snapshots nem
+ * duplica Categoria.
+ */
+export function validarDadosNpc(
+    dados: FichaNpcDadosDto,
+    criacao: boolean,
+    motor: MotorFicha,
+): void {
     if (!ehObjeto(dados) || !ehObjeto(dados.identidadeNarrativa)
         || !ehTexto(dados.identidadeNarrativa.nome) || !ehTexto(dados.identidadeNarrativa.funcao)
         || !ehObjeto(dados.atributos) || !ehObjeto(dados.energia)
@@ -132,8 +140,10 @@ export function validarDadosNpc(dados: FichaNpcDadosDto, criacao = false): void 
     if (dados.inventario !== undefined && !dados.inventario.every(ehItemCarrinho)) {
         throw new BusinessException("Item de inventário do NPC inválido");
     }
-    const violacoes = [...validarFichaNpc(dados).violacoes];
-    if (criacao && violacoes.length === 0) violacoes.push(...validarCompetenciasNpc(dados, true));
+    const violacoes = [...motor.validarFichaNpc(dados).violacoes];
+    if (criacao && violacoes.length === 0) {
+        violacoes.push(...motor.validarCompetenciasNpc(dados, true));
+    }
     if (violacoes.length > 0) {
         throw new BusinessException("Ficha de NPC viola as regras do jogo", [...violacoes]);
     }

@@ -28,4 +28,4 @@ Nenhum arquivo da API usa o seletor ainda. Nenhuma conta foi copiada ou refeita.
 - **Os formatos de entrada são os da 4.1.4.** A V5 tem as mesmas funções só para o tipo fechar. Quando a
   ficha 5.0.0 ganhar o próprio formato, a m12-09 ajusta a interface.
 - **Vazio é erro no seletor.** Quem lê um registro antigo sem marca resolve isso antes, no SQL (m12-06).
-- O `typecheck` do `shared` já acusava três erros em `projetar-pecas-em-regras.spec.ts`, antes desta tarefa.
+- O `typecheck` do `shared` já falhava em testes de `shared/src/livro`, antes desta tarefa (`P-152`).

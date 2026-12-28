@@ -3,10 +3,13 @@ import type { FichaNpcDadosDto } from "@contratados-rpg/shared/dtos/ficha";
 import type { CarrinhoItemDto } from "@contratados-rpg/shared/regras/compras";
 import {
     CategoriaNpcEnum, HabilidadeTipoNpcEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum,
-    PatenteEnum,
+    PatenteEnum, TipoMotorEnum,
 } from "@contratados-rpg/shared/enums";
+import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { BusinessException } from "../../core/exceptions";
 import { validarDadosNpc } from "./ficha-npc-validacao.util";
+
+const motor = obterMotor(TipoMotorEnum.V4).ficha;
 
 /** Civil: habilidades/atributos dentro do teto (0) sem precisar configurar Competências. */
 function criarDadosCivil(): FichaNpcDadosDto {
@@ -55,8 +58,8 @@ function item(categoria: ItemCategoriaEnum): CarrinhoItemDto {
 
 describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)", () => {
     it("aceita NPC sem os campos novos (legado)", () => {
-        expect(() => validarDadosNpc(criarDadosCivil())).not.toThrow();
-        expect(() => validarDadosNpc(criarDadosOperativo())).not.toThrow();
+        expect(() => validarDadosNpc(criarDadosCivil(), false, motor)).not.toThrow();
+        expect(() => validarDadosNpc(criarDadosOperativo(), false, motor)).not.toThrow();
     });
 
     it("aceita patenteEquivalente dentro da faixa e inventário com itens válidos", () => {
@@ -64,21 +67,21 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
             ...criarDadosOperativo(), patenteEquivalente: PatenteEnum.OPERADOR,
             inventario: [item(ItemCategoriaEnum.ARMAS_DE_FOGO)],
         };
-        expect(() => validarDadosNpc(dados)).not.toThrow();
+        expect(() => validarDadosNpc(dados, false, motor)).not.toThrow();
     });
 
     it("rejeita patenteEquivalente que não existe no enum", () => {
         const dados = {
             ...criarDadosOperativo(), patenteEquivalente: "INEXISTENTE" as PatenteEnum,
         };
-        expect(() => validarDadosNpc(dados)).toThrow(BusinessException);
+        expect(() => validarDadosNpc(dados, false, motor)).toThrow(BusinessException);
     });
 
     it("rejeita inventário que não é array", () => {
         const dados = {
             ...criarDadosOperativo(), inventario: {} as unknown as CarrinhoItemDto[],
         };
-        expect(() => validarDadosNpc(dados)).toThrow(BusinessException);
+        expect(() => validarDadosNpc(dados, false, motor)).toThrow(BusinessException);
     });
 
     it("rejeita item de inventário sem a estrutura mínima de CarrinhoItemDto", () => {
@@ -86,7 +89,7 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
             ...criarDadosOperativo(),
             inventario: [{ nome: "Pistola" } as unknown as CarrinhoItemDto],
         };
-        expect(() => validarDadosNpc(dados)).toThrow(
+        expect(() => validarDadosNpc(dados, false, motor)).toThrow(
             new BusinessException("Item de inventário do NPC inválido"),
         );
     });
@@ -109,7 +112,7 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
                 ...item(ItemCategoriaEnum.PROTECOES), modificacoes: [modificacao],
             } as unknown as CarrinhoItemDto],
         };
-        expect(() => validarDadosNpc(dados)).toThrow(
+        expect(() => validarDadosNpc(dados, false, motor)).toThrow(
             new BusinessException("Item de inventário do NPC inválido"),
         );
     });
@@ -124,7 +127,7 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
                 ...item(ItemCategoriaEnum.PROTECOES), ...campos,
             } as unknown as CarrinhoItemDto],
         };
-        expect(() => validarDadosNpc(dados)).toThrow(BusinessException);
+        expect(() => validarDadosNpc(dados, false, motor)).toThrow(BusinessException);
     });
 
     it("aceita item custom com efeitos mecânicos estruturados", () => {
@@ -140,13 +143,13 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
                 }],
             }],
         };
-        expect(() => validarDadosNpc(dados)).not.toThrow();
+        expect(() => validarDadosNpc(dados, false, motor)).not.toThrow();
     });
 
     it("rejeita patenteEquivalente fora da faixa da Categoria (regra de negócio)", () => {
         const dados = { ...criarDadosOperativo(), patenteEquivalente: PatenteEnum.VETERANO };
         try {
-            validarDadosNpc(dados);
+            validarDadosNpc(dados, false, motor);
             expect.fail("deveria ter lançado BusinessException");
         } catch (erro) {
             expect(erro).toBeInstanceOf(BusinessException);
@@ -159,7 +162,7 @@ describe("validarDadosNpc — estrutura de patenteEquivalente/inventario (m4-20)
     it("rejeita Categoria Civil com Proteções/Explosivos no inventário (regra de negócio)", () => {
         const dados = { ...criarDadosCivil(), inventario: [item(ItemCategoriaEnum.EXPLOSIVOS)] };
         try {
-            validarDadosNpc(dados);
+            validarDadosNpc(dados, false, motor);
             expect.fail("deveria ter lançado BusinessException");
         } catch (erro) {
             expect(erro).toBeInstanceOf(BusinessException);

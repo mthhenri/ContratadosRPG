@@ -18,6 +18,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/encontro';
 import { CenaStatusEnum, EncontroStatusEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
+import { colunaMotor, colunaMotorDaCampanha } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -45,7 +46,8 @@ export class EncontroRepository extends BaseRepository {
     return `encontro.id, encontro.campanha_id AS "campanhaId", encontro.cena_id AS "cenaId",
             tipo_cena_status.codigo AS "cenaStatus", encontro.nome,
             tipo_encontro_status.codigo AS status,
-            encontro.rodada_atual AS "rodadaAtual", encontro.turno_indice AS "turnoIndice"`;
+            encontro.rodada_atual AS "rodadaAtual", encontro.turno_indice AS "turnoIndice",
+            ${colunaMotorDaCampanha("encontro")}`;
   }
 
   /** `JOIN`s que resolvem o `codigo` do status do encontro e o da cena-mãe. */
@@ -241,6 +243,7 @@ export class EncontroRepository extends BaseRepository {
             ficha.nome AS "fichaNome", ficha.cor AS "fichaCor",
             ficha.imagem_url AS "fichaImagemUrl", ficha.imagem_foco AS "fichaImagemFoco",
             tipo_ficha.codigo AS "tipoFicha", ficha.dados AS "fichaDados",
+            ${colunaMotor("ficha", "fichaMotor")},
             COALESCE(ficha.oculta, false) AS "fichaOculta", ficha_dono.nome AS "fichaDonoNome",
             encontro_combatente.cor_avulso AS "corAvulso",
             encontro_combatente.imagem_url_avulso AS "imagemUrlAvulso"`;

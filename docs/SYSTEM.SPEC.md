@@ -285,7 +285,8 @@ importa nada do outro, e a V5 não usa `enums/` nem `dtos/` do shared; a regra d
 
 **Quem escolhe o motor.** A API pede as contas da versão marcada na ficha ou na campanha ao seletor
 `motores/motor.ts` (`@contratados-rpg/shared/motores/motor`). Código desconhecido é erro. Só a API usa o
-seletor: cada site importa direto as contas da sua versão, e o lint recusa o contrário.
+seletor: cada site importa direto as contas da sua versão, e o lint recusa o contrário. O site informa a
+versão dele no cabeçalho `X-Motor-Regras` (ausente = `V4`), e a API recusa alterar ficha de outra versão.
 
 **Restrições invioláveis dos `motores/`:**
 1. Somente **funções puras e dados tipados** — sem estado, sem I/O, sem Date.now/random

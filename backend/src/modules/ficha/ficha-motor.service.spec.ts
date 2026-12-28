@@ -1,0 +1,209 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { FichaJogadorDadosDto, FichaRecuperadaDto } from "@contratados-rpg/shared/dtos/ficha";
+import {
+    TipoCampanhaMembroPapelEnum,
+    TipoFichaEnum,
+    TipoMotorEnum,
+    TipoUsuarioEnum,
+} from "@contratados-rpg/shared/enums";
+import { BusinessException, UnauthorizedAccessException } from "../../core/exceptions";
+import { contextoMotor } from "../../core/motor";
+import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import { FichaService } from "./ficha.service";
+
+const { V4, V5 } = TipoMotorEnum;
+const { MESTRE, JOGADOR, ESPECTADOR } = TipoCampanhaMembroPapelEnum;
+const CAMPANHA = 3;
+const OUTRA_CAMPANHA = 4;
+
+function criarUsuario(sub: number, tipo = TipoUsuarioEnum.NORMAL): JwtPayload {
+    return { sub, login: `agente.${sub}`, tipo, tokenVersao: 1 };
+}
+
+/** Recusas por versão das regras (m12-07). As contas e permissões estão em `ficha.service.spec.ts`. */
+describe("FichaService: versão das regras", () => {
+    const dono = criarUsuario(10);
+    const estranho = criarUsuario(99);
+
+    const escritas = {
+        criarFicha: vi.fn(), alterarFicha: vi.fn(), alterarVitalidade: vi.fn(),
+        alterarVitalidadeCriatura: vi.fn(), alterarVitalidadeNpc: vi.fn(), alterarImagem: vi.fn(),
+        alterarInventario: vi.fn(), excluirFicha: vi.fn(), atribuirCampanha: vi.fn(),
+    };
+    const leituras = {
+        recuperarPorId: vi.fn(), listarPorCampanha: vi.fn(), recuperarAcesso: vi.fn(),
+    };
+    const armazenamento = { salvarImagem: vi.fn(), excluirImagem: vi.fn() };
+    const campanhas = {
+        recuperarMembro: vi.fn(), contarCampanhasComoMestre: vi.fn(),
+        recuperarInventario: vi.fn(), alterarInventario: vi.fn(),
+    };
+    const campanhaService = {
+        validarAcessoInventario: vi.fn(),
+        ehEspectador: (papel: TipoCampanhaMembroPapelEnum) => papel === ESPECTADOR,
+        ehJogador: (papel: TipoCampanhaMembroPapelEnum) => papel === JOGADOR,
+        ehMestre: (papel: TipoCampanhaMembroPapelEnum) => papel === MESTRE,
+    };
+    // Aceita qualquer emissão: nenhuma recusa pode chegar a emitir.
+    const emissao = vi.fn();
+    const gateway = new Proxy({}, { get: () => emissao });
+    let service: FichaService;
+
+    function criarFicha(motor: TipoMotorEnum, tipo = TipoFichaEnum.JOGADOR): FichaRecuperadaDto {
+        return {
+            id: 5, campanhaId: CAMPANHA, usuarioId: dono.sub, nome: "Agente", cor: null,
+            imagemUrl: null, imagemFoco: null, oculta: false, tipo, motor,
+            dados: {} as FichaJogadorDadosDto,
+        };
+    }
+
+    /** O aviso da recusa. Falha se a operação passar ou for recusada por outro motivo. */
+    async function avisoDe(operacao: Promise<unknown>): Promise<string> {
+        const erro: unknown = await operacao.then(() => null, (motivo: unknown) => motivo);
+        expect(erro).toBeInstanceOf(BusinessException);
+        return ((erro as BusinessException).getResponse() as { mensagem: string }).mensagem;
+    }
+
+    function esperarNadaGravado(): void {
+        for (const escrita of [...Object.values(escritas), ...Object.values(armazenamento)]) {
+            expect(escrita).not.toHaveBeenCalled();
+        }
+        expect(campanhas.alterarInventario).not.toHaveBeenCalled();
+        expect(emissao).not.toHaveBeenCalled();
+    }
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        campanhas.recuperarMembro.mockImplementation(
+            ({ campanhaId, usuarioId }: { campanhaId: number; usuarioId: number }) =>
+                Promise.resolve(usuarioId === dono.sub
+                    ? { papel: MESTRE, motor: campanhaId === CAMPANHA ? V4 : V5 }
+                    : null),
+        );
+        campanhas.contarCampanhasComoMestre.mockResolvedValue(1);
+        service = new FichaService(
+            { ...escritas, ...leituras } as never, campanhas as never, campanhaService as never,
+            gateway as never, armazenamento as never,
+        );
+    });
+
+    const { JOGADOR: AGENTE, CRIATURA, NPC } = TipoFichaEnum;
+    const id = 5;
+    const dados = {} as never;
+    const arquivo = { conteudo: Buffer.from("x"), mimetype: "image/png", tamanho: 1 };
+    const operacoes: [string, TipoFichaEnum, (usuario: JwtPayload) => Promise<unknown>][] = [
+        ["alterarFicha", AGENTE, (u) => service.alterarFicha({ id, nome: "x", dados }, u)],
+        ["alterarFichaCriatura", CRIATURA,
+            (u) => service.alterarFichaCriatura({ id, nome: "x", dados }, u)],
+        ["alterarFichaNpc", NPC, (u) => service.alterarFichaNpc({ id, nome: "x", dados }, u)],
+        ["alterarVitalidade", AGENTE,
+            (u) => service.alterarVitalidade({ id, estado: { vidaAtual: 1 } }, u)],
+        ["alterarVitalidadeCriatura", CRIATURA,
+            (u) => service.alterarVitalidadeCriatura({ id, vidaAtual: 1 }, u)],
+        ["alterarVitalidadeNpc", NPC, (u) => service.alterarVitalidadeNpc({ id, vidaAtual: 1 }, u)],
+        ["alterarImagem", AGENTE, (u) => service.alterarImagem({ id, arquivo }, u)],
+        ["excluirImagem", AGENTE, (u) => service.excluirImagem({ id }, u)],
+        ["excluirFicha", AGENTE, (u) => service.excluirFicha({ id }, u)],
+        ["duplicarFicha", AGENTE, (u) => service.duplicarFicha({ id }, u)],
+        ["atribuirCampanha", AGENTE, (u) => service.atribuirCampanha({ id, campanhaId: null }, u)],
+        ["pegarItemInventario", AGENTE,
+            (u) => service.pegarItemInventario({ fichaId: id, campanhaItemId: "a" }, u)],
+        ["mandarItemInventarioParaBase", AGENTE,
+            (u) => service.mandarItemInventarioParaBase({ fichaId: id, indice: 0 }, u)],
+    ];
+
+    describe.each(operacoes)("%s", (_nome, tipo, operar) => {
+        it.each([
+            { ficha: V5, site: V4, versao: "5.0.0" },
+            { ficha: V4, site: V5, versao: "4.1.4" },
+        ])("recusa ficha $ficha pelo site $site", async ({ ficha, site, versao }) => {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(ficha, tipo));
+            const aviso = await contextoMotor.run(site, () => avisoDe(operar(dono)));
+            expect(aviso)
+                .toBe(`Esta ficha é das regras ${versao}. Abra o site dessa versão para alterá-la.`);
+            esperarNadaGravado();
+        });
+
+        it("não conta a versão a quem não pode editar", async () => {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(V5, tipo));
+            await expect(operar(estranho)).rejects.toThrow(UnauthorizedAccessException);
+            esperarNadaGravado();
+        });
+    });
+
+    const criacoes: [string, (campanhaId: number | null, u: JwtPayload) => Promise<unknown>][] = [
+        ["criarFicha", (campanhaId, u) =>
+            service.criarFicha({ campanhaId: campanhaId ?? undefined, nome: "x", dados }, u)],
+        ["criarFichaCriatura", (campanhaId, u) =>
+            service.criarFichaCriatura({ campanhaId, nome: "x", dados }, u)],
+        ["criarFichaNpc", (campanhaId, u) =>
+            service.criarFichaNpc({ campanhaId, nome: "x", dados }, u)],
+    ];
+
+    describe.each(criacoes)("%s", (_nome, criar) => {
+        it("recusa criar em campanha de outra versão", async () => {
+            expect(await avisoDe(criar(OUTRA_CAMPANHA, dono)))
+                .toContain("Esta campanha é das regras 5.0.0 e não aceita ficha das regras 4.1.4.");
+            esperarNadaGravado();
+        });
+
+        it("recusa criar com a 5.0.0, com e sem campanha", async () => {
+            for (const campanhaId of [OUTRA_CAMPANHA, null]) {
+                expect(await contextoMotor.run(V5, () => avisoDe(criar(campanhaId, dono))))
+                    .toContain("Ainda não é possível criar com as regras 5.0.0.");
+            }
+            esperarNadaGravado();
+        });
+
+        it("não conta a versão da campanha a quem não é dela", async () => {
+            await expect(criar(OUTRA_CAMPANHA, estranho)).rejects.toThrow(UnauthorizedAccessException);
+        });
+    });
+
+    it.each([AGENTE, CRIATURA, NPC])("recusa mover %s para campanha de outra versão", async (tipo) => {
+        leituras.recuperarPorId.mockResolvedValue(criarFicha(V4, tipo));
+        expect(await avisoDe(service.atribuirCampanha({ id, campanhaId: OUTRA_CAMPANHA }, dono)))
+            .toContain("Esta campanha é das regras 5.0.0");
+        esperarNadaGravado();
+    });
+
+    it("recusa duplicar uma 5.0.0 até a criação ser liberada", async () => {
+        for (const tipo of [AGENTE, CRIATURA, NPC]) {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(V5, tipo));
+            expect(await contextoMotor.run(V5, () => avisoDe(service.duplicarFicha({ id }, dono))))
+                .toContain("Ainda não é possível criar com as regras 5.0.0.");
+        }
+        esperarNadaGravado();
+    });
+
+    it("recusa importar arquivo de outra versão ou de versão desconhecida", async () => {
+        const admin = criarUsuario(1, TipoUsuarioEnum.ADMIN);
+        const importar = (motor?: string): Promise<unknown> => service.importarFicha({
+            ficha: { formato: "contratados-rpg.ficha", versao: 1, tipo: CRIATURA, nome: "x", motor, dados },
+        } as never, admin);
+        expect(await avisoDe(importar(V5))).toContain("Este arquivo é de uma ficha das regras 5.0.0.");
+        expect(await avisoDe(importar("V9"))).toContain("versão não suportada");
+        expect(await contextoMotor.run(V5, () => avisoDe(importar())))
+            .toContain("Este arquivo é de uma ficha das regras 4.1.4.");
+        expect(await contextoMotor.run(V5, () => avisoDe(importar(V5))))
+            .toContain("Ainda não é possível criar com as regras 5.0.0.");
+        esperarNadaGravado();
+    });
+
+    it("lê a ficha de qualquer versão, pelos dois lados, com a marca", async () => {
+        for (const motor of [V4, V5]) {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(motor));
+            for (const site of [V4, V5]) {
+                expect(await contextoMotor.run(site, () => service.recuperarFicha({ id }, dono)))
+                    .toMatchObject({ motor });
+            }
+        }
+    });
+
+    it("as médias usam o motor da campanha", async () => {
+        leituras.listarPorCampanha.mockResolvedValue([]);
+        await expect(service.calcularMediasEsquadrao({ campanhaId: CAMPANHA }, dono)).resolves.toBeDefined();
+        await expect(service.calcularMediasEsquadrao({ campanhaId: OUTRA_CAMPANHA }, dono))
+            .rejects.toThrow('O motor 5.0.0 ainda não calcula "calcularMediasEsquadrao"');
+    });
+});

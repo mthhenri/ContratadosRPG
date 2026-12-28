@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from './config/config.module';
 import { GatewayModule } from './core/gateway/gateway.module';
 import { DatabaseModule } from './database/database.module';
 import { GlobalExceptionFilter } from './core/filters/global-exception.filter';
+import { MotorRequisicaoMiddleware } from './core/motor';
 import { ResponseFormatInterceptor } from './core/interceptors/response-format.interceptor';
 import { HealthController } from './health/health.controller';
 import { AutenticacaoModule } from './modules/autenticacao/autenticacao.module';
@@ -61,4 +62,9 @@ import { LivroModule } from './modules/livro/livro.module';
     { provide: APP_GUARD, useClass: AutorizacaoGuard },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  /** Toda rota sabe de qual versão das regras é o site que pediu (m12-07). */
+  configure(consumidor: MiddlewareConsumer): void {
+    consumidor.apply(MotorRequisicaoMiddleware).forRoutes('{*rota}');
+  }
+}

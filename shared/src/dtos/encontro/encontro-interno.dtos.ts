@@ -8,6 +8,7 @@ import type {
   EncontroEventoTipoEnum,
   EncontroStatusEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
 } from '../../enums';
 import type { CondicaoCombatenteDto } from './encontro.dtos';
 
@@ -29,6 +30,8 @@ export interface EncontroLinhaDto {
   readonly status: EncontroStatusEnum;
   readonly rodadaAtual: number;
   readonly turnoIndice: number;
+  /** Motor de regras da campanha (m12-07): rodada, ordem e condições. O repositório sempre preenche. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -56,6 +59,8 @@ export interface EncontroCombatenteLinhaDto {
   readonly fichaImagemUrl: string | null;
   readonly fichaImagemFoco: FichaImagemFocoDto | null;
   readonly tipoFicha: TipoFichaEnum | null;
+  /** Motor de regras da ficha (m12-07): recursos, defesas e resistências do combatente. */
+  readonly fichaMotor?: TipoMotorEnum;
   readonly fichaDados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto | null;
   /**
    * Dado bruto pro recorte de identidade "de carteirinha" (m7-16) — se a ficha esconde a própria

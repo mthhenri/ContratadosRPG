@@ -40,6 +40,9 @@ describe("documentação OpenAPI", () => {
         expect(documento.components?.schemas?.StandardResponse).toBeDefined();
         expect(documento.components?.schemas?.ErroResposta).toBeDefined();
         expect(documento.components?.schemas?.UsuarioCriarDto).toBeDefined();
+        expect(documento.components?.parameters?.MotorRegras).toMatchObject({
+            name: "X-Motor-Regras", in: "header", required: false, schema: { enum: ["V4", "V5"] },
+        });
 
         for (const [operationId, contrato] of Object.entries(operacoesContratosPublicos)) {
             const caminho = contrato.caminho.replace(/:([A-Za-z]+)/g, "{$1}");
@@ -49,6 +52,9 @@ describe("documentação OpenAPI", () => {
             expect(operacao?.tags).toEqual([contrato.tag]);
             const segredoApp = operationId.startsWith("AplicativoController_") || ["VinculoController_estado", "VinculoController_desconectar"].includes(operationId);
             expect(operacao?.security).toEqual(segredoApp ? [{ dispositivo: [] }] : contrato.publica ? [] : [{ jwt: [] }]);
+            const mostraMotor = JSON.stringify(operacao?.parameters ?? [])
+                .includes("#/components/parameters/MotorRegras");
+            expect(mostraMotor).toBe(!segredoApp && !contrato.publica);
             const codigoSucesso = contrato.tag === "Transcrições" && contrato.metodo === "post"
                 ? "201" : "200";
             expect((operacao?.responses[codigoSucesso] as { description?: string } | undefined)

@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-07: API com os dois motores
+
+A API calcula cada ficha e combatente com o motor da ficha, e rodada, cena e médias com o da campanha. O site
+diz a versão dele no cabeçalho `X-Motor-Regras`; sem cabeçalho é `V4`, e por isso o site atual não mudou.
+
+- **Misturar versões é recusado**, sempre depois da permissão, para o aviso não revelar a ficha. Ler continua
+  livre. Criar com a 5.0.0 está fechado para todos (`MOTORES_LIBERADOS_PARA_CRIACAO`) até a M13.
+- **A versão do pedido viaja por `AsyncLocalStorage`**, como a transação, e não por parâmetro em cada método.
+- **Pendência para a M13:** antes de liberar a criação, as listas precisam aceitar uma ficha 5.0.0. Hoje uma
+  delas derruba a lista inteira, porque a V5 ainda não tem contas.
+- `shared` 1.443, API 1.626 e site 4.144. Evidências:
+  [verificacao.md](../specs/done/m12-07-api-com-dois-motores/verificacao.md).
+
 ## 2026-12-28 — m12-06: cada campanha e ficha guarda a versão das regras
 
 Migration `0048`: tabela `tipo_motor` (`V4`, `V5`) e a coluna `tipo_motor_id` em `campanha` e `ficha`. Tudo o

@@ -5,6 +5,7 @@ import {
   CenaTipoEnum,
   EncontroStatusEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoMotorEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
 import { BusinessException, UnauthorizedAccessException } from '../../core/exceptions';
@@ -747,5 +748,16 @@ describe('CenaService', () => {
       expect(encontroService.recuperarEncontro).not.toHaveBeenCalled();
       expect(cenas.map((item) => item.temEncontro)).toEqual([false, true]);
     });
+  });
+
+  it('a iniciativa da cena sai do motor da campanha (m12-07)', async () => {
+    campanhaRepositorio.recuperarMembro.mockResolvedValue({
+      papel: TipoCampanhaMembroPapelEnum.MESTRE, motor: TipoMotorEnum.V5,
+    });
+    const criacao = service.criarCena(
+      { campanhaId: 5, nome: 'Cena', tipo: CenaTipoEnum.COMBATE, ativarImediatamente: false },
+      mestre,
+    );
+    await expect(criacao).rejects.toThrow('O motor 5.0.0 ainda não calcula "cenaTemIniciativa"');
   });
 });

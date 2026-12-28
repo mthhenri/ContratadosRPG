@@ -10,6 +10,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/cena';
 import { CenaStatusEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
+import { colunaMotorDaCampanha } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -34,7 +35,7 @@ export class CenaRepository extends BaseRepository {
   private colunasCena(): string {
     return `cena.id, cena.campanha_id AS "campanhaId", cena.nome,
             tipo_cena.codigo AS tipo, tipo_cena_status.codigo AS status, cena.ordem,
-            encontro.id AS "encontroId"`;
+            encontro.id AS "encontroId", ${colunaMotorDaCampanha("cena")}`;
   }
 
   /** `JOIN`s de `colunasCena()` — `LEFT` no encontro, porque nem todo tipo de cena tem um. */

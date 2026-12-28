@@ -39,7 +39,7 @@ import type {
 import type { UsuarioRecuperarDto } from '@contratados-rpg/shared/dtos/usuario';
 import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
-import { colunaMotor } from '../../core/motor/motor.sql';
+import { colunaMotor, colunaMotorDaCampanha } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -319,15 +319,16 @@ export class CampanhaRepository extends BaseRepository {
 
   /**
    * Recupera o vínculo de um usuário numa campanha, devolvendo o `papel` (`codigo` traduzido
-   * de `tipo_campanha_membro_papel`) — ou `null` se ele não for membro. Alimenta as checagens
-   * de permissão da service (membro/mestre).
+   * de `tipo_campanha_membro_papel`) e o motor de regras da campanha — ou `null` se ele não for
+   * membro. Alimenta as checagens de permissão da service (membro/mestre).
    */
   async recuperarMembro(
     dto: CampanhaMembroInternoRecuperarDto,
   ): Promise<CampanhaMembroInternoRecuperadoDto | null> {
     const [membroEncontrado] =
       await this.executarConsulta<CampanhaMembroInternoRecuperadoDto>(
-        `SELECT tipo_campanha_membro_papel.codigo AS papel
+        `SELECT tipo_campanha_membro_papel.codigo AS papel,
+                ${colunaMotorDaCampanha("campanha_membro")}
          FROM campanha_membro
          INNER JOIN tipo_campanha_membro_papel
            ON tipo_campanha_membro_papel.id = campanha_membro.tipo_campanha_membro_papel_id

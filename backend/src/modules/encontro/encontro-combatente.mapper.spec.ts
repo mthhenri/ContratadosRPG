@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest';
 import type { EncontroCombatenteLinhaDto } from '@contratados-rpg/shared/dtos/encontro';
 import {
     CadenciaEnum, ClasseEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum, TipoDanoEnum,
-    TipoFichaEnum,
+    TipoFichaEnum, TipoMotorEnum,
 } from '@contratados-rpg/shared/enums';
 
 import { montarCombatenteResumo } from './encontro-combatente.mapper';
 
 describe('montarCombatenteResumo — stats efetivos de agente', () => {
+    it("calcula com o motor da ficha do combatente (m12-07)", () => {
+        const linha = {
+            fichaId: 3, tipoFicha: TipoFichaEnum.NPC, fichaMotor: TipoMotorEnum.V5, fichaDados: {},
+        } as unknown as EncontroCombatenteLinhaDto;
+        expect(() => montarCombatenteResumo(linha)).toThrow(/^O motor 5\.0\.0 ainda não calcula/);
+    });
+
     it("preserva snapshots, Energia e Morrendo do NPC legado sem equipamento", () => {
         const linha = {
             id: 1, encontroId: 2, fichaId: 3, tipoFicha: TipoFichaEnum.NPC,

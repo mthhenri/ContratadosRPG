@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
+import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
 import type {
   CampanhaAlteradaDto,
   CampanhaConviteEspectadorRegeneradoDto,
@@ -42,6 +42,7 @@ import {
   ResourceNotFoundException,
   UnauthorizedAccessException,
 } from '../../core/exceptions';
+import { obterMotorParaCriacao } from '../../core/motor';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from './campanha.repository';
@@ -101,7 +102,7 @@ export class CampanhaService {
    * Cria uma campanha: gera os dois convites únicos (`codigoConvite` de `JOGADOR`,
    * `codigoConviteEspectador` de `ESPECTADOR` — m8-01), persiste a `campanha` e cria o
    * `campanha_membro` do criador com papel `MESTRE`. Uma campanha tem exatamente um mestre
-   * no v1 (SYSTEM.SPEC §14).
+   * no v1 (SYSTEM.SPEC §14). A campanha nasce com as regras do site que a criou (m12-07).
    */
   async criarCampanha(
     dto: CampanhaCriarDto,
@@ -112,7 +113,7 @@ export class CampanhaService {
       descricao: dto.descricao,
       codigoConvite: this.gerarCodigoConvite(),
       codigoConviteEspectador: this.gerarCodigoConvite(),
-      motor: TipoMotorEnum.V4,
+      motor: obterMotorParaCriacao().codigo,
     });
 
     await this.campanhaRepositorio.criarMembro({

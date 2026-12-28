@@ -12,6 +12,7 @@ import type {
   CenaResumoDto,
   CenaTipoAlterarDto,
 } from '@contratados-rpg/shared/dtos/cena';
+import type { CampanhaMembroInternoRecuperadoDto } from '@contratados-rpg/shared/dtos/campanha';
 import type {
   EncontroCriadoDto,
   EncontroCriarDto,
@@ -24,8 +25,8 @@ import {
   EncontroStatusEnum,
   TipoCampanhaMembroPapelEnum,
 } from '@contratados-rpg/shared/enums';
-import { cenaTemIniciativa } from '@contratados-rpg/shared/regras/cena';
 import { BusinessException, ResourceNotFoundException, UnauthorizedAccessException } from '../../core/exceptions';
+import { obterMotorDoRegistro } from '../../core/motor';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import { TransacaoService } from '../../database/transacao.service';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
@@ -82,7 +83,7 @@ export class CenaService {
     dto: CenaCriarDto & { campanhaId: number },
     usuarioAtivo: JwtPayload,
   ): Promise<CenaCriadaDto> {
-    await this.validarMestre(dto.campanhaId, usuarioAtivo);
+    const mestre = await this.validarMestre(dto.campanhaId, usuarioAtivo);
     const nome = dto.nome?.trim();
     if (!nome) {
       throw new BusinessException('A cena precisa de um nome');
@@ -104,7 +105,7 @@ export class CenaService {
         status: ativarImediatamente ? CenaStatusEnum.ATIVA : CenaStatusEnum.PLANEJADA,
         ordem: maiorOrdem + 1,
       });
-      if (cenaTemIniciativa(dto.tipo)) {
+      if (this.temIniciativa(dto.tipo, mestre)) {
         await this.criarEncontroDaCena(cenaInserida);
       }
       return {
@@ -256,7 +257,7 @@ export class CenaService {
         // reapresentaria o documento sozinho).
         await this.cenaRepositorio.limparMarcasDocumentos({ cenaId: cenaEncontrada.id });
       }
-      if (cenaTemIniciativa(dto.tipo)) {
+      if (this.temIniciativa(dto.tipo, cenaTravada)) {
         await this.criarEncontroDaCena(cenaComTipoNovo);
       }
       return {
@@ -294,7 +295,7 @@ export class CenaService {
    * cada uma uma vez — uma lista parcial deixaria posições repetidas na fila.
    */
   async reordenarCenas(dto: CenaReordenarDto, usuarioAtivo: JwtPayload): Promise<CenaResumoDto[]> {
-    await this.validarMestre(dto.campanhaId, usuarioAtivo);
+    const mestre = await this.validarMestre(dto.campanhaId, usuarioAtivo);
     const cenas = await this.cenaRepositorio.listarPorCampanha({
       campanhaId: dto.campanhaId,
       incluirPlanejadas: true,
@@ -322,7 +323,7 @@ export class CenaService {
       incluirPlanejadas: true,
       incluirEncerradas: true,
     });
-    const resumos = cenasReordenadas.map((cena) => this.resumoNoTipo(cena));
+    const resumos = cenasReordenadas.map((cena) => this.resumoNoTipo(cena, mestre));
     for (const cena of resumos.filter((cenaListada) => idsPlanejados.has(cenaListada.id))) {
       this.campanhaGateway.emitirCenaAlterada({ campanhaId: dto.campanhaId, cena });
     }
@@ -366,7 +367,7 @@ export class CenaService {
       campanhaId: dto.campanhaId,
       ...recorteCenasDoPapel(membro.papel),
     });
-    return cenas.map((cena) => this.resumoNoTipo(cena));
+    return cenas.map((cena) => this.resumoNoTipo(cena, membro));
   }
 
   // ── Apoio ──────────────────────────────────────────────────────────────────
@@ -379,7 +380,7 @@ export class CenaService {
     if (!cena || cena.status !== CenaStatusEnum.ATIVA || cena.campanhaId !== dto.campanhaId) {
       return null;
     }
-    const encontro = cenaTemIniciativa(cena.tipo) && cena.encontroId !== null
+    const encontro = this.temIniciativa(cena.tipo, cena) && cena.encontroId !== null
       ? await this.encontroService.recuperarEncontroAtivoParaEspectador(dto)
       : null;
     return {
@@ -430,12 +431,25 @@ export class CenaService {
    * histórico, mas a cena não o tem mais.
    */
   private linhaNoTipo(cena: CenaLinhaDto): CenaLinhaDto {
-    return cenaTemIniciativa(cena.tipo) ? cena : { ...cena, encontroId: null };
+    return this.temIniciativa(cena.tipo, cena) ? cena : { ...cena, encontroId: null };
   }
 
   /** O mesmo recorte de `linhaNoTipo` para o item de listagem. */
-  private resumoNoTipo(cena: CenaResumoDto): CenaResumoDto {
-    return cena.temEncontro && !cenaTemIniciativa(cena.tipo) ? { ...cena, temEncontro: false } : cena;
+  private resumoNoTipo(
+    cena: CenaResumoDto,
+    membro: CampanhaMembroInternoRecuperadoDto,
+  ): CenaResumoDto {
+    return cena.temEncontro && !this.temIniciativa(cena.tipo, membro)
+      ? { ...cena, temEncontro: false }
+      : cena;
+  }
+
+  /** Se o tipo de cena tem iniciativa, nas regras da campanha (que a cena e o vínculo carregam). */
+  private temIniciativa(
+    tipo: CenaTipoEnum,
+    registro: CenaLinhaDto | CampanhaMembroInternoRecuperadoDto,
+  ): boolean {
+    return obterMotorDoRegistro(registro).cena.cenaTemIniciativa(tipo);
   }
 
   /**
@@ -478,11 +492,11 @@ export class CenaService {
     return this.linhaNoTipo(cenaEncontrada);
   }
 
-  /** Exige ser membro da campanha; devolve o papel para quem precisa distinguir mestre. */
+  /** Exige ser membro da campanha; devolve o vínculo, com o papel e o motor de regras dela. */
   private async validarMembro(
     campanhaId: number,
     usuarioAtivo: JwtPayload,
-  ): Promise<{ papel: TipoCampanhaMembroPapelEnum }> {
+  ): Promise<CampanhaMembroInternoRecuperadoDto> {
     const membroEncontrado = await this.campanhaRepositorio.recuperarMembro({
       campanhaId,
       usuarioId: usuarioAtivo.sub,
@@ -494,10 +508,14 @@ export class CenaService {
   }
 
   /** Exige ser o **mestre** da campanha — quem prepara, abre e encerra as cenas. */
-  private async validarMestre(campanhaId: number, usuarioAtivo: JwtPayload): Promise<void> {
+  private async validarMestre(
+    campanhaId: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<CampanhaMembroInternoRecuperadoDto> {
     const membroEncontrado = await this.validarMembro(campanhaId, usuarioAtivo);
     if (membroEncontrado.papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
       throw new UnauthorizedAccessException();
     }
+    return membroEncontrado;
   }
 }

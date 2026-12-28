@@ -33,14 +33,8 @@ import {
   TipoCampanhaMembroPapelEnum,
   TipoFichaEnum,
 } from '@contratados-rpg/shared/enums';
-import {
-  combatentePerdeTurno,
-  expirarCondicoes,
-  intercalarCadencia,
-  ordenarIniciativa,
-} from '@contratados-rpg/shared/regras/encontro';
-import { validarFormula } from '@contratados-rpg/shared/regras/rolagem';
 import { BusinessException, ResourceNotFoundException, UnauthorizedAccessException } from '../../core/exceptions';
+import { obterMotorDoRegistro, validarMotorDaFicha } from '../../core/motor';
 import {
   ARMAZENAMENTO_PROVEDOR,
   ArmazenamentoPastaEnum,
@@ -79,8 +73,8 @@ interface MontagemEncontro {
  * a ficha para montar o resumo e delega qualquer escrita à `FichaService`. Só o avulso tem estado
  * próprio no encontro.
  *
- * **Motor único.** A ordem da rodada sai de `shared/regras/encontro` (ordenação + intercalação de
- * Cadência); nada de regra de iniciativa reimplementada no backend.
+ * **Motor único.** A ordem da rodada (ordenação + intercalação de Cadência) sai do motor da campanha
+ * (`obterMotorDoRegistro`); nada de regra de iniciativa reimplementada no backend.
  */
 @Injectable()
 export class EncontroService {
@@ -310,7 +304,7 @@ export class EncontroService {
    * **neste encontro** (m7-19) — mestre-only, cobre casos que a fórmula padrão do sistema não prevê
    * (efeito temporário de cena, condição homebrew, ajuste pontual) sem precisar de sequela ou
    * Formação permanente na ficha. `formula: null` remove a customização e volta ao cálculo padrão.
-   * Validada contra a mesma gramática de `shared/regras/rolagem` que os presets de rolagem da ficha
+   * Validada contra a mesma gramática do motor da campanha que os presets de rolagem da ficha
    * já usam — não duplicada aqui.
    */
   async alterarFormulaIniciativa(
@@ -323,7 +317,8 @@ export class EncontroService {
     this.validarEncontroMutavel(encontroEncontrado);
 
     const formula = dto.formula?.trim() || null;
-    if (formula !== null && !validarFormula(formula)) {
+    const { combate } = obterMotorDoRegistro(encontroEncontrado);
+    if (formula !== null && !combate.validarFormula(formula)) {
       throw new BusinessException('Expressão de Iniciativa inválida');
     }
 
@@ -422,7 +417,7 @@ export class EncontroService {
     if (encontroEncontrado.status !== EncontroStatusEnum.ATIVO) {
       throw new BusinessException('O combate não está em andamento');
     }
-    const ordemRodada = await this.calcularOrdemRodada(encontroEncontrado.id);
+    const ordemRodada = await this.calcularOrdemRodada(encontroEncontrado);
     await this.validarAvancoDeTurno(encontroEncontrado, ordemRodada, usuarioAtivo);
     const proximoIndice = encontroEncontrado.turnoIndice + 1;
 
@@ -462,7 +457,7 @@ export class EncontroService {
       throw new BusinessException('O combate já está no primeiro turno da primeira rodada');
     }
 
-    const ordemRodada = await this.calcularOrdemRodada(encontroEncontrado.id);
+    const ordemRodada = await this.calcularOrdemRodada(encontroEncontrado);
     const encontroVoltado = await this.encontroRepositorio.alterarTurno({
       id: encontroEncontrado.id,
       rodadaAtual: encontroEncontrado.rodadaAtual - 1,
@@ -522,6 +517,7 @@ export class EncontroService {
     if (dto.delta === 0) {
       throw new BusinessException('O ajuste de Vida precisa ser diferente de zero');
     }
+    this.validarMotorDoCombatente(combatente);
 
     const resumo = montarCombatenteResumo(combatente);
     const vidaResultante = resumo.vidaAtual + dto.delta;
@@ -569,6 +565,7 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const { encontro, combatente } = await this.recuperarContextoMutavel(dto.id, usuarioAtivo);
+    this.validarMotorDoCombatente(combatente);
     const resumo = montarCombatenteResumo(combatente);
 
     if (combatente.fichaId === null || resumo.energiaAtual === null) {
@@ -733,6 +730,16 @@ export class EncontroService {
     return encontroEncontrado;
   }
 
+  /**
+   * Recusa mexer na ficha de um combatente pelo site de outra versão das regras (m12-07). A
+   * `FichaService` confere de novo ao gravar; aqui é antes, porque o resumo já usa as contas dela.
+   */
+  private validarMotorDoCombatente(combatente: EncontroCombatenteLinhaDto): void {
+    if (combatente.fichaId !== null) {
+      validarMotorDaFicha({ motor: combatente.fichaMotor });
+    }
+  }
+
   /** Recupera combatente + encontro, exigindo mestre e encontro ainda mutável. */
   private async recuperarContextoMutavel(
     combatenteId: number,
@@ -746,8 +753,9 @@ export class EncontroService {
   }
 
   /** A ordem de turnos corrente, calculada pelo motor puro a partir de quem tem iniciativa. */
-  private async calcularOrdemRodada(encontroId: number): Promise<readonly OrdemTurnoDto[]> {
-    const linhas = await this.encontroRepositorio.listarCombatentes({ encontroId });
+  private async calcularOrdemRodada(encontro: EncontroLinhaDto): Promise<readonly OrdemTurnoDto[]> {
+    const { combate } = obterMotorDoRegistro(encontro);
+    const linhas = await this.encontroRepositorio.listarCombatentes({ encontroId: encontro.id });
     const ordenaveis = linhas
       .filter((linha) => linha.iniciativa !== null)
       .map((linha) => ({
@@ -760,7 +768,7 @@ export class EncontroService {
             ? ((linha.fichaDados as FichaCriaturaDadosDto).turnosPorRodada ?? linha.turnosPorRodada)
             : linha.turnosPorRodada,
       }));
-    return intercalarCadencia(ordenarIniciativa(ordenaveis));
+    return combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));
   }
 
   /** Mestre conduz livremente; jogador só pode encerrar o turno da ficha que possui. */
@@ -793,13 +801,14 @@ export class EncontroService {
    * que sai sempre do estado corrente.
    */
   private async virarRodada(encontro: EncontroLinhaDto): Promise<EncontroLinhaDto> {
+    const { combate } = obterMotorDoRegistro(encontro);
     const rodadaSeguinte = encontro.rodadaAtual + 1;
     const combatentes = await this.encontroRepositorio.listarCombatentes({
       encontroId: encontro.id,
     });
 
     for (const combatente of combatentes) {
-      const resultado = expirarCondicoes(combatente.condicoes ?? []);
+      const resultado = combate.expirarCondicoes(combatente.condicoes ?? []);
       if (resultado.expiradas.length === 0) {
         continue;
       }
@@ -844,7 +853,8 @@ export class EncontroService {
    * mestre resolver a cena.
    */
   private async pularTurnosPerdidos(encontro: EncontroLinhaDto): Promise<EncontroLinhaDto> {
-    const ordemRodada = await this.calcularOrdemRodada(encontro.id);
+    const { combate } = obterMotorDoRegistro(encontro);
+    const ordemRodada = await this.calcularOrdemRodada(encontro);
     if (ordemRodada.length === 0) {
       return encontro;
     }
@@ -858,7 +868,7 @@ export class EncontroService {
     for (let tentativa = 0; tentativa < ordemRodada.length; tentativa += 1) {
       const slot = ordemRodada[encontroCorrente.turnoIndice];
       const combatenteDaVez = slot ? combatentePorId.get(slot.combatenteId) : undefined;
-      if (!combatenteDaVez || !combatentePerdeTurno(combatenteDaVez.condicoes ?? [])) {
+      if (!combatenteDaVez || !combate.combatentePerdeTurno(combatenteDaVez.condicoes ?? [])) {
         return encontroCorrente;
       }
 
@@ -1054,7 +1064,8 @@ export class EncontroService {
         cadencia: combatente.cadencia,
         turnosPorRodada: combatente.turnosPorRodada,
       }));
-    const ordemRodada = intercalarCadencia(ordenarIniciativa(ordenaveis));
+    const { combate } = obterMotorDoRegistro(encontro);
+    const ordemRodada = combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));
 
     const fichaIdsIdentidadeVisivel = new Set(
       linhasCombatentes

@@ -9,9 +9,12 @@ import {
 } from "@nestjs/swagger";
 import type { INestApplication } from "@nestjs/common";
 import { DOCUMENTO_IMAGEM_TAMANHO_MAXIMO_BYTES, IMAGEM_MIMES_PERMITIDOS } from "@contratados-rpg/shared/validators";
+import { TipoMotorEnum } from "@contratados-rpg/shared/enums";
+import { CABECALHO_MOTOR } from "../motor";
 import { operacoesContratosPublicos, schemasContratosPublicos } from "./contratos-gerados";
 
 const NOME_SEGURANCA_JWT = "jwt";
+const NOME_PARAMETRO_MOTOR = "MotorRegras";
 
 /** Teto do avatar de ficha e de avulso (m3-62) — as services o fixam em 2 MiB. */
 const TAMANHO_MAXIMO_AVATAR_MIB = 2;
@@ -216,6 +219,17 @@ export function enriquecerDocumentoOpenApi(documento: OpenAPIObject): void {
             },
         },
     };
+    documento.components.parameters = {
+        ...documento.components.parameters,
+        [NOME_PARAMETRO_MOTOR]: {
+            name: CABECALHO_MOTOR,
+            in: "header",
+            required: false,
+            description: "Versão das regras do site que faz o pedido: V4 (4.1.4) ou V5 (5.0.0). Sem o "
+                + "cabeçalho, vale V4. Criar e alterar ficha exigem a mesma versão da ficha e da campanha.",
+            schema: { type: "string", enum: Object.values(TipoMotorEnum), default: TipoMotorEnum.V4 },
+        },
+    };
     documento.components.responses = {
         ...documento.components.responses,
         ErroResposta: {
@@ -250,6 +264,11 @@ export function enriquecerDocumentoOpenApi(documento: OpenAPIObject): void {
             const dispositivo = operation.operationId?.startsWith("AplicativoController_") || ["VinculoController_estado", "VinculoController_desconectar"].includes(operation.operationId ?? "");
             operation.security = dispositivo ? [{ dispositivo: [] }] : contrato.publica ? [] : [{ [NOME_SEGURANCA_JWT]: [] }];
             ajustarParametrosCaminho(caminho, operation);
+            if (!contrato.publica && !dispositivo) {
+                operation.parameters?.push({
+                    $ref: `#/components/parameters/${NOME_PARAMETRO_MOTOR}`,
+                });
+            }
             if (contrato.requestSchema && metodo !== "get") {
                 operation.requestBody = {
                     required: true,

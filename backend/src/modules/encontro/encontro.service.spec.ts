@@ -12,6 +12,7 @@ import {
   TipoCampanhaMembroPapelEnum,
   TipoDanoEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
 import { BusinessException, UnauthorizedAccessException } from '../../core/exceptions';
@@ -1143,5 +1144,32 @@ describe('EncontroService', () => {
 
       expect(campanhaGateway.emitirEncontroAlterado).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it.each([
+    ['fórmula de Iniciativa', 'validarFormula', () => service.alterarFormulaIniciativa({ id: 1, formula: '2d6' }, mestre)],
+    ['ordem da rodada', 'ordenarIniciativa', () => service.recuperarEncontro({ id: 50 }, mestre)],
+  ])('%s sai do motor da campanha (m12-07)', async (_nome, conta, operar) => {
+    encontroRepositorio.recuperarPorId.mockResolvedValue(criarEncontroLinha({ motor: TipoMotorEnum.V5 }));
+    encontroRepositorio.recuperarCombatentePorId.mockResolvedValue({ id: 1, encontroId: 50 });
+    encontroRepositorio.listarCombatentes.mockResolvedValue([]);
+    await expect(operar()).rejects.toThrow(`O motor 5.0.0 ainda não calcula "${conta}"`);
+  });
+
+  it('Vida e Energia de combatente são recusadas pelo site de outra versão (m12-07)', async () => {
+    encontroRepositorio.recuperarPorId.mockResolvedValue(criarEncontroLinha());
+    encontroRepositorio.recuperarCombatentePorId.mockResolvedValue({
+      id: 1, encontroId: 50, fichaId: 3, fichaMotor: TipoMotorEnum.V5, tipoFicha: TipoFichaEnum.JOGADOR,
+    });
+    for (const operar of [
+      () => service.ajustarVida({ id: 1, delta: -1, origemTexto: null }, mestre),
+      () => service.ajustarEnergia({ id: 1, delta: -1, origemTexto: null }, mestre),
+    ]) {
+      const erro: unknown = await operar().then(() => null, (motivo: unknown) => motivo);
+      expect(erro).toBeInstanceOf(BusinessException);
+      expect((erro as BusinessException).getResponse()).toMatchObject({
+        mensagem: 'Esta ficha é das regras 5.0.0. Abra o site dessa versão para alterá-la.',
+      });
+    }
   });
 });

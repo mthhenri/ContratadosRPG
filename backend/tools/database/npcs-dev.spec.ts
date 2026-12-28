@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   CategoriaNpcEnum,
   TipoCampanhaMembroPapelEnum,
+  TipoMotorEnum,
 } from "@contratados-rpg/shared/enums";
 import {
   consultarAtributosCriacao,
   validarFichaNpc,
 } from "@contratados-rpg/shared/regras/npc";
+import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { validarDadosNpc } from "../../src/modules/ficha/ficha-npc-validacao.util";
 import { CENARIO_DEV } from "./cenario-dev";
 
@@ -37,7 +39,7 @@ describe("NPCs padrão de desenvolvimento", () => {
     "%s respeita a criação completa, os recursos e o orçamento de atributos",
     (_nome, npc) => {
       const { dados } = npc;
-      expect(() => validarDadosNpc(dados, true)).not.toThrow();
+      expect(() => validarDadosNpc(dados, true, obterMotor(TipoMotorEnum.V4).ficha)).not.toThrow();
       expect(validarFichaNpc(dados).violacoes).toEqual([]);
       expect(
         consultarAtributosCriacao({

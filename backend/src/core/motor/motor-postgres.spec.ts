@@ -1,10 +1,20 @@
 import knex, { type Knex } from "knex";
 import { describe, expect, it } from "vitest";
-import { TipoFichaEnum, TipoMotorEnum } from "@contratados-rpg/shared/enums";
+import {
+    CadenciaEnum,
+    CenaStatusEnum,
+    CenaTipoEnum,
+    EncontroStatusEnum,
+    TipoCampanhaMembroPapelEnum,
+    TipoFichaEnum,
+    TipoMotorEnum,
+} from "@contratados-rpg/shared/enums";
 import type { FichaJogadorDadosDto } from "@contratados-rpg/shared/dtos/ficha";
 import configuracao from "../../../knexfile";
 import { contextoTransacao } from "../../database/transacao.service";
 import { CampanhaRepository } from "../../modules/campanha/campanha.repository";
+import { CenaRepository } from "../../modules/cena/cena.repository";
+import { EncontroRepository } from "../../modules/encontro/encontro.repository";
 import { FichaRepository } from "../../modules/ficha/ficha.repository";
 
 /**
@@ -84,6 +94,46 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
             });
         },
     );
+
+    it("vínculo, cena, encontro e combatente trazem o motor da campanha e da ficha", async () => {
+        await comBancoDesfeito(async (transacao, conexao) => {
+            const fichas = new FichaRepository(conexao);
+            const encontros = new EncontroRepository(conexao);
+            const { id: usuarioId } = await primeiroRegistro(transacao, "usuario");
+            const { id: campanhaId } = await new CampanhaRepository(conexao).criarCampanha({
+                nome: "Marca", codigoConvite: "MARCAJ48", codigoConviteEspectador: "MARCAE48",
+                motor: TipoMotorEnum.V5,
+            });
+            const campanhas = new CampanhaRepository(conexao);
+            await campanhas.criarMembro({
+                campanhaId, usuarioId, papel: TipoCampanhaMembroPapelEnum.MESTRE,
+            });
+            expect(await campanhas.recuperarMembro({ campanhaId, usuarioId }))
+                .toEqual({ papel: TipoCampanhaMembroPapelEnum.MESTRE, motor: TipoMotorEnum.V5 });
+
+            const cena = await new CenaRepository(conexao).criarCena({
+                campanhaId, nome: "Marca", tipo: CenaTipoEnum.COMBATE,
+                status: CenaStatusEnum.PLANEJADA, ordem: 1,
+            });
+            const encontro = await encontros.criarEncontro({
+                campanhaId, cenaId: cena.id, nome: "Marca", status: EncontroStatusEnum.MONTAGEM,
+            });
+            expect([cena.motor, encontro.motor]).toEqual([TipoMotorEnum.V5, TipoMotorEnum.V5]);
+
+            // Marcas diferentes de propósito: a do combatente é a da ficha, não a da campanha.
+            const ficha = await fichas.criarFicha({
+                campanhaId, usuarioId, tipo: TipoFichaEnum.JOGADOR, motor: TipoMotorEnum.V4,
+                nome: "Marca", cor: null, dados: { nivel: 1 } as FichaJogadorDadosDto,
+            });
+            await encontros.adicionarCombatente({
+                encontroId: encontro.id, fichaId: ficha.id, nomeAvulso: null, vidaMaximaAvulso: null,
+                vidaAtualAvulso: null, cadencia: CadenciaEnum.SINGULAR, turnosPorRodada: 1, ordem: 1,
+                corAvulso: null,
+            });
+            const combatentes = await encontros.listarCombatentes({ encontroId: encontro.id });
+            expect(combatentes.map((linha) => linha.fichaMotor)).toEqual([TipoMotorEnum.V4]);
+        });
+    });
 
     it("lê como V4 o registro que a API anterior criou sem marca", async () => {
         await comBancoDesfeito(async (transacao, conexao) => {

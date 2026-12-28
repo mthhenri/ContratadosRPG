@@ -2,8 +2,10 @@ import { PRESET_INICIATIVA_PADRAO } from './ficha-presets-padrao';
 import { randomUUID } from 'node:crypto';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { IMAGEM_EXTENSAO_POR_MIME } from '@contratados-rpg/shared/validators';
-import { calcularMediasEsquadrao } from '@contratados-rpg/shared/regras/novo-agente';
-import type { CampanhaInventarioItemDto } from '@contratados-rpg/shared/dtos/campanha';
+import type {
+  CampanhaInventarioItemDto,
+  CampanhaMembroInternoRecuperadoDto,
+} from '@contratados-rpg/shared/dtos/campanha';
 import type {
   FichaAcervoListarDto,
   FichaAcessoConcederDto,
@@ -68,25 +70,7 @@ import {
   TipoMotorEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
-import {
-  MAESTRIA_PONTOS_MINIMO,
-  ajusteInventarioAmplificadores,
-  calcularDerivados,
-  calcularEnergia,
-  calcularStatsEfetivos,
-  calcularVida,
-  maestriaValida,
-  resolverMachucadoPelaVida,
-} from '@contratados-rpg/shared/regras/agente';
-import { calcularResumoCompras, type CarrinhoItemDto } from '@contratados-rpg/shared/regras/compras';
-import { validarFichaCriatura, validarRealocacaoAtributos } from '@contratados-rpg/shared/regras/criatura';
-import { calcularDefesasNpc, resolverMorrendo } from "@contratados-rpg/shared/regras/npc";
-import {
-  aplicarFormacaoAosDerivados,
-  experimentoComPeculiaridade,
-  FORMACOES,
-  type FormacaoDefinicaoDto,
-} from '@contratados-rpg/shared/regras/identidade';
+import type { MotorFicha } from '@contratados-rpg/shared/motores/motor';
 import {
   ARMAZENAMENTO_PROVEDOR,
   ArmazenamentoPastaEnum,
@@ -98,6 +82,13 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
+import {
+  obterMotorDoRegistro,
+  obterMotorParaCriacao,
+  recuperarMotorDaRequisicao,
+  validarMotorDaCampanha,
+  validarMotorDaFicha,
+} from '../../core/motor';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
@@ -105,12 +96,16 @@ import { omitirCamposPrivados, preservarCamposPrivados } from './ficha-campos-pr
 import { FichaRepository } from './ficha.repository';
 import { validarDadosNpc } from "./ficha-npc-validacao.util";
 
+/** Item do inventário da ficha, na forma do contrato. */
+type ItemInventarioFicha = FichaJogadorDadosDto['inventario']['itens'][number];
+
 /** Tamanho máximo do avatar da ficha (m3-62) — 2MB. */
 const TAMANHO_MAXIMO_IMAGEM_BYTES = 2 * 1024 * 1024;
 
 /**
  * Regras da ficha de jogador (SYSTEM.SPEC §13/§14): CRUD com a **matriz de permissões** (§14) e a
- * **validação do documento de jogo contra `shared/regras`** (§11 camada 2) antes de persistir.
+ * **validação do documento de jogo contra o motor da ficha** (§11 camada 2) antes de persistir.
+ * As contas são sempre as da versão marcada na ficha, ou na campanha para as médias (m12-07).
  * Toda a inteligência — permissões e validação — vive aqui; a service é o único árbitro (proibição
  * #28) e a controller apenas repassa (proibição #2). As queries de `ficha`/`usuario_ficha_acesso`
  * vêm do `FichaRepository` (módulo dono — proibição #23); o papel do usuário na campanha vem do
@@ -143,27 +138,33 @@ export class FichaService {
    * se o autenticado for o **mestre** da campanha (matriz §14: "criar ficha de jogador" é
    * irrestrito para o mestre, só a própria para os demais), e o alvo precisa ser membro
    * (`validarMembroAlvo`, mesma checagem da concessão de acesso — m3-04). O documento de jogo é
-   * validado contra `shared/regras` antes de persistir; dados incoerentes → `BusinessException`.
+   * validado contra o motor da ficha antes de persistir; dados incoerentes → `BusinessException`.
    *
    * **Ficha solta (m3-28).** Sem `campanhaId`, `validarMembro` é pulada por completo — não há
    * campanha para validar o vínculo — e o dono é sempre o próprio autenticado (`usuarioId` do
    * `dto`, que só faz sentido para o mestre atribuir a outro membro, é ignorado). A ficha nasce
    * sem sala de campanha, então `emitirFichaCriada` não dispara (ninguém está esperando).
+   *
+   * **Versão das regras (m12-07).** A ficha nasce com as do site que a criou. Numa campanha, elas
+   * têm de ser as mesmas da campanha; senão, `BusinessException`.
    */
   async criarFicha(dto: FichaCriarDto, usuarioAtivo: JwtPayload): Promise<FichaCriadaDto> {
     // `== null` cobre `undefined` (corpo da requisição, DTO público) e `null` (repasse direto de
     // `duplicarFicha`, que lê `campanhaId` de uma `FichaRecuperadaDto` já tipada `number | null`).
     if (dto.campanhaId == null) {
-      this.validarDadosContraRegras(dto.dados);
+      const motor = obterMotorParaCriacao();
+      this.validarDadosContraRegras(dto.dados, motor.ficha);
       this.validarCor(dto.cor);
       return this.fichaRepositorio.criarFicha({
         campanhaId: null,
         usuarioId: usuarioAtivo.sub,
         tipo: TipoFichaEnum.JOGADOR,
-        motor: TipoMotorEnum.V4,
+        motor: motor.codigo,
         nome: dto.nome,
         cor: dto.cor ?? null,
-        dados: this.aplicarPresetIniciativa(this.aplicarSnapshotDeMaximos(dto.dados)),
+        dados: this.aplicarPresetIniciativa(
+          this.aplicarSnapshotDeMaximos(dto.dados, motor.ficha),
+        ),
       });
     }
 
@@ -183,17 +184,19 @@ export class FichaService {
       await this.validarMembroAlvo({ campanhaId: dto.campanhaId, usuarioId: donoId });
     }
 
-    this.validarDadosContraRegras(dto.dados);
+    const motor = obterMotorParaCriacao();
+    validarMotorDaCampanha(membroAtivo, { motor: motor.codigo });
+    this.validarDadosContraRegras(dto.dados, motor.ficha);
     this.validarCor(dto.cor);
 
     const fichaCriada = await this.fichaRepositorio.criarFicha({
       campanhaId: dto.campanhaId,
       usuarioId: donoId,
       tipo: TipoFichaEnum.JOGADOR,
-      motor: TipoMotorEnum.V4,
+      motor: motor.codigo,
       nome: dto.nome,
       cor: dto.cor ?? null,
-      dados: this.aplicarPresetIniciativa(this.aplicarSnapshotDeMaximos(dto.dados)),
+      dados: this.aplicarPresetIniciativa(this.aplicarSnapshotDeMaximos(dto.dados, motor.ficha)),
     });
 
     // A ficha nasce sempre visível (`oculta` só muda por `alterarFicha`).
@@ -209,6 +212,15 @@ export class FichaService {
    * `m8-espectadores-campanha`: espectador nunca vê ficha).
    */
   async listarFichas(dto: FichaListarDto, usuarioAtivo: JwtPayload): Promise<FichaResumoDto[]> {
+    const membroEncontrado = await this.recuperarMembroLeitor(dto, usuarioAtivo);
+    return this.listarFichasDoMembro(dto, membroEncontrado, usuarioAtivo);
+  }
+
+  /** Vínculo de quem pode listar as fichas da campanha: `MESTRE` ou `JOGADOR`, nunca espectador. */
+  private async recuperarMembroLeitor(
+    dto: FichaListarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<CampanhaMembroInternoRecuperadoDto> {
     const membroEncontrado = await this.campanhaRepositorio.recuperarMembro({
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
@@ -216,8 +228,16 @@ export class FichaService {
     if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado.papel)) {
       throw new UnauthorizedAccessException();
     }
+    return membroEncontrado;
+  }
 
-    if (membroEncontrado.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
+  /** As fichas que o membro, já conferido, enxerga: o mestre todas; o jogador as dele e as concedidas. */
+  private async listarFichasDoMembro(
+    dto: FichaListarDto,
+    membro: CampanhaMembroInternoRecuperadoDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<FichaResumoDto[]> {
+    if (membro.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
       const fichas = await this.fichaRepositorio.listarPorCampanha(dto);
       return fichas.map((ficha) => this.paraResumoPublico(ficha));
     }
@@ -324,15 +344,16 @@ export class FichaService {
 
   /**
    * Agrega apenas os agentes autorizados por `listarFichas`, preservando dono, mestre e
-   * concessão suspensa. O motor puro calcula médias sem arredondamento antecipado.
+   * concessão suspensa. O motor da campanha calcula médias sem arredondamento antecipado.
    * Fonte: sistema-v4.1.5.md, “Iniciando um Novo Agente”.
    */
   async calcularMediasEsquadrao(
     dto: FichaListarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<FichaMediasEsquadraoDto> {
-    const fichas = await this.listarFichas(dto, usuarioAtivo);
-    return calcularMediasEsquadrao({
+    const membro = await this.recuperarMembroLeitor(dto, usuarioAtivo);
+    const fichas = await this.listarFichasDoMembro(dto, membro, usuarioAtivo);
+    return obterMotorDoRegistro(membro).ficha.calcularMediasEsquadrao({
       fichas: fichas.filter(ficha => (ficha.tipo ?? TipoFichaEnum.JOGADOR) === TipoFichaEnum.JOGADOR),
     });
   }
@@ -349,16 +370,17 @@ export class FichaService {
 
   /**
    * Reduz o `FichaResumoInternoDto` (repository) ao `FichaResumoDto` público, computando
-   * `sobrecarregado` com exatidão (`calcularResumoCompras`, `shared/regras/compras` — o mesmo
-   * motor da aba Inventário) em vez da aproximação em SQL da 1ª tentativa. Monta o objeto público
+   * `sobrecarregado` com exatidão (`calcularResumoCompras`, do motor da ficha — a mesma
+   * conta da aba Inventário) em vez da aproximação em SQL da 1ª tentativa. Monta o objeto público
    * campo a campo (não um spread) para não vazar `itens`/`amplificadores`/`dinheiro`/`vontade`/
    * `inventarioMaximo` bruto pra fora do backend — esses só existem pra alimentar este cálculo.
    */
   private paraResumoPublico(fichaInterna: FichaResumoInternoDto): FichaResumoDto {
+    const motor = obterMotorDoRegistro(fichaInterna).ficha;
     const defesasNpc = fichaInterna.tipo === TipoFichaEnum.NPC
       && fichaInterna.defesa !== undefined && fichaInterna.esquiva !== undefined
       && fichaInterna.bloqueio !== undefined
-      ? calcularDefesasNpc({
+      ? motor.calcularDefesasNpc({
           defesaBase: fichaInterna.defesa,
           esquivar: fichaInterna.esquiva,
           bloquear: fichaInterna.bloqueio,
@@ -367,7 +389,7 @@ export class FichaService {
       : null;
     const statsEfetivos =
       fichaInterna.tipo === TipoFichaEnum.JOGADOR
-        ? calcularStatsEfetivos({
+        ? motor.calcularStatsEfetivos({
             classe: fichaInterna.classe,
             nivel: fichaInterna.nivel,
             atributos: fichaInterna.atributos,
@@ -418,7 +440,7 @@ export class FichaService {
       contraAtaque: statsEfetivos?.contraAtaque ?? fichaInterna.contraAtaque,
       personalidade: fichaInterna.personalidade,
       origemNome: fichaInterna.origemNome,
-      sobrecarregado: this.calcularSobrecarregado(fichaInterna),
+      sobrecarregado: this.calcularSobrecarregado(fichaInterna, motor),
       motor: fichaInterna.motor,
     };
   }
@@ -431,15 +453,19 @@ export class FichaService {
    * compras. `undefined` numa ficha sem `derivados.inventarioMaximo` salvo (retrocompat) — sem o
    * máximo não há o que comparar.
    */
-  private calcularSobrecarregado(fichaInterna: FichaResumoInternoDto): boolean | undefined {
+  private calcularSobrecarregado(
+    fichaInterna: FichaResumoInternoDto,
+    motor: MotorFicha,
+  ): boolean | undefined {
     // NPC recebe equipamento diretamente; não participa do teto de inventário de agente.
     if (fichaInterna.tipo === TipoFichaEnum.NPC) return undefined;
     if (fichaInterna.inventarioMaximo === undefined) {
       return undefined;
     }
     const inventarioMaximoEfetivo =
-      fichaInterna.inventarioMaximo + ajusteInventarioAmplificadores(fichaInterna.amplificadores);
-    const resumoCompras = calcularResumoCompras({
+      fichaInterna.inventarioMaximo
+      + motor.ajusteInventarioAmplificadores(fichaInterna.amplificadores);
+    const resumoCompras = motor.calcularResumoCompras({
       itens: fichaInterna.itens,
       amplificadores: fichaInterna.amplificadores,
       dinheiro: fichaInterna.dinheiro ?? 0,
@@ -476,7 +502,7 @@ export class FichaService {
   /**
    * Altera `nome` e o documento de jogo de uma ficha, exigindo permissão de **edição** (§14): só o
    * dono ou o mestre da campanha. O `id` vem no DTO (montado pela controller com o `@Param`). O
-   * documento é validado contra `shared/regras` antes de persistir. Para o **dono**, a Identidade
+   * documento é validado contra o motor da ficha antes de persistir. Para o **dono**, a Identidade
    * já definida (Personalidade/Origem) é travada (m3-24 — `validarImutabilidadeIdentidade`); o
    * mestre altera as duas livremente. O Contrato (m3-40) segue a mesma lógica — o dono nunca o
    * altera, só o mestre (`validarContratoSomenteMestre`). `ResourceNotFoundException` se a ficha
@@ -495,8 +521,9 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
-    this.validarDadosContraRegras(dto.dados);
+    this.validarDadosContraRegras(dto.dados, obterMotorDoRegistro(fichaEncontrada).ficha);
     this.validarCor(dto.cor);
     this.validarImagemFoco(dto.imagemFoco);
     if (fichaEncontrada.usuarioId === usuarioAtivo.sub) {
@@ -549,6 +576,7 @@ export class FichaService {
     if (fichaEncontrada.usuarioId !== usuarioAtivo.sub) {
       throw new UnauthorizedAccessException();
     }
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     if (fichaEncontrada.campanhaId === null) {
       throw new BusinessException('Ficha sem campanha não tem inventário de esquadrão');
@@ -581,7 +609,7 @@ export class FichaService {
               : item,
           );
 
-    const itemParaFicha: CarrinhoItemDto = {
+    const itemParaFicha: ItemInventarioFicha = {
       nome: itemCampanha.nome,
       categoria: itemCampanha.categoria,
       custo: itemCampanha.custo,
@@ -637,6 +665,7 @@ export class FichaService {
     if (fichaEncontrada.usuarioId !== usuarioAtivo.sub) {
       throw new UnauthorizedAccessException();
     }
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     if (fichaEncontrada.campanhaId === null) {
       throw new BusinessException('Ficha sem campanha não tem inventário de esquadrão');
@@ -716,10 +745,11 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     const estado = this.extrairVitalidade(dto.estado);
     this.validarVitalidade(estado);
-    const estadoComMachucado = this.resolverMachucadoNaVitalidade(fichaEncontrada.dados, estado);
+    const estadoComMachucado = this.resolverMachucadoNaVitalidade(fichaEncontrada, estado);
     const fichaAlterada = await this.fichaRepositorio.alterarVitalidade({
       id: dto.id,
       estado: estadoComMachucado,
@@ -731,21 +761,22 @@ export class FichaService {
 
   /**
    * Deriva o Machucado (I-032) a partir da Vida quando `estado` traz `vidaAtual` — histerese de
-   * `resolverMachucadoPelaVida` (`shared/regras/agente`): liga em ≤ 50%, mantém entre 50%-99%,
+   * `resolverMachucadoPelaVida` (motor da ficha): liga em ≤ 50%, mantém entre 50%-99%,
    * desliga só em 100%. Não altera nada quando só `energiaAtual` mudou (Vida intacta) — o toggle
    * manual (Anestesia etc., `ajustarCondicoes`) continua valendo até a próxima mudança de Vida.
    */
   private resolverMachucadoNaVitalidade(
-    dadosAtuais: FichaJogadorDadosDto,
+    ficha: FichaRecuperadaDto,
     estado: FichaVitalidadeAlterarDto,
   ): FichaVitalidadeAlterarDto & { readonly machucado?: boolean } {
     if (estado.vidaAtual === undefined) {
       return estado;
     }
-    const machucado = resolverMachucadoPelaVida({
+    const { estado: estadoAtual } = ficha.dados;
+    const machucado = obterMotorDoRegistro(ficha).ficha.resolverMachucadoPelaVida({
       vidaAtual: estado.vidaAtual,
-      vidaMaxima: dadosAtuais.estado.vidaMaxima,
-      machucado: dadosAtuais.estado.machucado ?? false,
+      vidaMaxima: estadoAtual.vidaMaxima,
+      machucado: estadoAtual.machucado ?? false,
     });
     return { ...estado, machucado };
   }
@@ -766,6 +797,7 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.CRIATURA);
     if (!Number.isInteger(dto.vidaAtual)) {
       throw new BusinessException('Vida atual deve ser um número inteiro');
@@ -787,6 +819,7 @@ export class FichaService {
       throw new ResourceNotFoundException('Ficha');
     }
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
 
     if (dto.arquivo.tamanho === 0) {
       throw new BusinessException('Envie um arquivo de imagem');
@@ -837,6 +870,7 @@ export class FichaService {
       throw new ResourceNotFoundException('Ficha');
     }
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
 
     if (fichaEncontrada.imagemUrl) {
       await this.armazenamentoProvedor.excluirImagem({ caminho: fichaEncontrada.imagemUrl });
@@ -860,6 +894,7 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     await this.fichaRepositorio.excluirFicha(dto);
     await this.campanhaGateway.invalidarRolagemRecortesDaFicha({
       fichaId: fichaEncontrada.id,
@@ -885,7 +920,7 @@ export class FichaService {
    * para jogador).
    *
    * **Sem regra de negócio duplicada** (§16 proibição — "nenhuma regra de criação duplicada fora
-   * de `shared/regras/criatura`"): a única validação de domínio é `validarFichaCriatura`
+   * do motor"): a única validação de domínio é `validarFichaCriatura`
    * (`m4-02`) — mesmo padrão de `validarDadosContraRegras`, mas sem as camadas extras que só
    * fazem sentido para o formato de jogador (Maestria, Identidade, Contrato, munição).
    *
@@ -913,8 +948,9 @@ export class FichaService {
     dto: FichaCriaturaCriarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<FichaCriaturaCriadaDto> {
+    let membroAtivo: CampanhaMembroInternoRecuperadoDto | null = null;
     if (dto.campanhaId !== null) {
-      const membroAtivo = await this.campanhaRepositorio.recuperarMembro({
+      membroAtivo = await this.campanhaRepositorio.recuperarMembro({
         campanhaId: dto.campanhaId,
         usuarioId: usuarioAtivo.sub,
       });
@@ -933,8 +969,12 @@ export class FichaService {
       }
     }
 
-    this.validarDadosCriaturaContraRegras(dto.dados);
-    const violacoesDistribuicao = validarRealocacaoAtributos({
+    const motor = obterMotorParaCriacao();
+    if (membroAtivo) {
+      validarMotorDaCampanha(membroAtivo, { motor: motor.codigo });
+    }
+    this.validarDadosCriaturaContraRegras(dto.dados, motor.ficha);
+    const violacoesDistribuicao = motor.ficha.validarRealocacaoAtributos({
         vd: dto.dados.vd, atributosFinal: dto.dados.atributos,
     });
     if (violacoesDistribuicao.length > 0) {
@@ -948,7 +988,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
       tipo: TipoFichaEnum.CRIATURA,
-      motor: TipoMotorEnum.V4,
+      motor: motor.codigo,
       nome: dto.nome,
       cor: dto.cor ?? null,
       dados: dto.dados as unknown as FichaJogadorDadosDto,
@@ -990,8 +1030,9 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.CRIATURA);
-    this.validarDadosCriaturaContraRegras(dto.dados);
+    this.validarDadosCriaturaContraRegras(dto.dados, obterMotorDoRegistro(fichaEncontrada).ficha);
     this.validarCor(dto.cor);
     this.validarImagemFoco(dto.imagemFoco);
 
@@ -1029,8 +1070,9 @@ export class FichaService {
         dto: FichaNpcCriarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<FichaNpcCriadaDto> {
+        let mestre: CampanhaMembroInternoRecuperadoDto | null = null;
         if (dto.campanhaId !== null) {
-            await this.validarMestreAlvo({
+            mestre = await this.validarMestreAlvo({
                 campanhaId: dto.campanhaId, usuarioId: usuarioAtivo.sub,
             });
         } else if (await this.campanhaRepositorio.contarCampanhasComoMestre({
@@ -1038,13 +1080,15 @@ export class FichaService {
         }) === 0) {
             throw new UnauthorizedAccessException();
         }
-        validarDadosNpc(dto.dados, true);
+        const motor = obterMotorParaCriacao();
+        if (mestre) validarMotorDaCampanha(mestre, { motor: motor.codigo });
+        validarDadosNpc(dto.dados, true, motor.ficha);
         this.validarCor(dto.cor);
-        const dados = this.resolverCondicoesNpc(dto.dados);
+        const dados = this.resolverCondicoesNpc(dto.dados, motor.ficha);
         // Mesma fronteira JSONB da criatura (m4-03); o contrato público permanece próprio.
         const ficha = await this.fichaRepositorio.criarFicha({
             campanhaId: dto.campanhaId, usuarioId: usuarioAtivo.sub, tipo: TipoFichaEnum.NPC,
-            motor: TipoMotorEnum.V4, nome: dto.nome, cor: dto.cor ?? null,
+            motor: motor.codigo, nome: dto.nome, cor: dto.cor ?? null,
             dados: dados as unknown as FichaJogadorDadosDto,
         });
         this.emitirFichaEntrouNaCampanha(ficha, { tipo: TipoFichaEnum.NPC, oculta: false });
@@ -1073,13 +1117,15 @@ export class FichaService {
         const ficha = await this.fichaRepositorio.recuperarPorId({ id: dto.id });
         if (!ficha) throw new ResourceNotFoundException("Ficha");
         await this.validarPermissaoEdicao(ficha, usuarioAtivo);
+        validarMotorDaFicha(ficha);
         this.validarTipoFicha(ficha, TipoFichaEnum.NPC);
         const anteriores = ficha.dados as unknown as FichaNpcDadosDto;
-        validarDadosNpc(dto.dados, anteriores.competencias !== undefined);
+        const motor = obterMotorDoRegistro(ficha).ficha;
+        validarDadosNpc(dto.dados, anteriores.competencias !== undefined, motor);
         this.validarCor(dto.cor);
         this.validarImagemFoco(dto.imagemFoco);
         const dados = this.resolverCondicoesNpc(
-            preservarCamposPrivados(anteriores, dto.dados), anteriores,
+            preservarCamposPrivados(anteriores, dto.dados), motor, anteriores,
         );
         const alterada = await this.fichaRepositorio.alterarFicha({
             id: dto.id, nome: dto.nome,
@@ -1108,6 +1154,7 @@ export class FichaService {
         const ficha = await this.fichaRepositorio.recuperarPorId({ id: dto.id });
         if (!ficha) throw new ResourceNotFoundException("Ficha");
         await this.validarPermissaoEdicao(ficha, usuarioAtivo);
+        validarMotorDaFicha(ficha);
         this.validarTipoFicha(ficha, TipoFichaEnum.NPC);
         if ((dto.vidaAtual === undefined && dto.energiaAtual === undefined
             && dto.morrendo === undefined)
@@ -1117,7 +1164,7 @@ export class FichaService {
             throw new BusinessException("Vitalidade do NPC inválida");
         }
         const dados = ficha.dados as unknown as FichaNpcDadosDto;
-        const morrendo = resolverMorrendo({
+        const morrendo = obterMotorDoRegistro(ficha).ficha.resolverMorrendo({
             vidaAtual: dto.vidaAtual ?? dados.vidaAtual,
             morrendo: dto.morrendo ?? dados.condicoes?.morrendo ?? false,
         });
@@ -1134,11 +1181,12 @@ export class FichaService {
 
     private resolverCondicoesNpc(
         dados: FichaNpcDadosDto,
+        motor: MotorFicha,
         anteriores?: FichaNpcDadosDto,
     ): FichaNpcDadosDto {
         return {
             ...dados,
-            condicoes: { morrendo: resolverMorrendo({
+            condicoes: { morrendo: motor.resolverMorrendo({
                 vidaAtual: dados.vidaAtual,
                 morrendo: dados.condicoes?.morrendo ?? anteriores?.condicoes?.morrendo ?? false,
             }) },
@@ -1228,9 +1276,10 @@ export class FichaService {
   }
 
   private recorteListaFichas(ficha: FichaRecuperadaDto, tipo: TipoFichaEnum): unknown {
+    const motor = obterMotorDoRegistro(ficha).ficha;
     if (tipo === TipoFichaEnum.NPC) {
       const dados = ficha.dados as unknown as FichaNpcDadosDto;
-      const defesas = calcularDefesasNpc(dados);
+      const defesas = motor.calcularDefesasNpc(dados);
       return {
         nome: ficha.nome, cor: ficha.cor, imagemUrl: ficha.imagemUrl,
         nivel: dados.nivel, categoria: dados.categoria, cooperacao: dados.cooperacao,
@@ -1257,7 +1306,7 @@ export class FichaService {
 
     const dados = ficha.dados;
     const statsEfetivos = dados.atributos && dados.habilidades && dados.inventario
-      ? calcularStatsEfetivos({
+      ? motor.calcularStatsEfetivos({
           classe: dados.classe,
           nivel: dados.nivel,
           atributos: dados.atributos,
@@ -1294,18 +1343,21 @@ export class FichaService {
       contraAtaque: statsEfetivos?.contraAtaque ?? dados.derivados?.contraAtaque,
       personalidade: dados.identidade?.personalidade ?? null,
       origemNome: dados.identidade?.origem?.nome ?? null,
-      sobrecarregado: this.calcularSobrecarregadoDados(dados),
+      sobrecarregado: this.calcularSobrecarregadoDados(dados, motor),
     };
   }
 
-  private calcularSobrecarregadoDados(dados: FichaJogadorDadosDto): boolean | undefined {
+  private calcularSobrecarregadoDados(
+    dados: FichaJogadorDadosDto,
+    motor: MotorFicha,
+  ): boolean | undefined {
     const inventarioMaximo = dados.derivados?.inventarioMaximo;
     if (inventarioMaximo === undefined || !dados.inventario || !dados.atributos) {
       return undefined;
     }
     const inventarioEfetivo =
-      inventarioMaximo + ajusteInventarioAmplificadores(dados.inventario.amplificadores);
-    const resumo = calcularResumoCompras({
+      inventarioMaximo + motor.ajusteInventarioAmplificadores(dados.inventario.amplificadores);
+    const resumo = motor.calcularResumoCompras({
       itens: dados.inventario.itens,
       amplificadores: dados.inventario.amplificadores,
       dinheiro: dados.dinheiro ?? 0,
@@ -1334,21 +1386,28 @@ export class FichaService {
     if (typeof ficha.nome !== 'string' || !ficha.nome.trim()) {
       throw new BusinessException('A ficha importada não tem nome');
     }
-    // Arquivo sem marca é anterior à m12-06, todo da 4.1.4.
-    const motor = ficha.motor ?? TipoMotorEnum.V4;
-    if (motor !== TipoMotorEnum.V4) {
-      throw new BusinessException('Só é possível importar ficha das regras 4.1.4');
+    // O site da 4.1.4 exporta sem a marca (m12-06).
+    const motorDoArquivo = ficha.motor ?? TipoMotorEnum.V4;
+    if (!Object.values(TipoMotorEnum).includes(motorDoArquivo)) {
+      throw new BusinessException('Arquivo de ficha inválido ou de versão não suportada');
     }
+    if (motorDoArquivo !== recuperarMotorDaRequisicao()) {
+      const { versaoRegras } = obterMotorDoRegistro({ motor: motorDoArquivo });
+      throw new BusinessException(
+        `Este arquivo é de uma ficha das regras ${versaoRegras}. Abra o site dessa versão para importá-lo.`,
+      );
+    }
+    const motor = obterMotorParaCriacao();
     this.validarCor(ficha.cor);
 
     let dados: FichaJogadorDadosDto;
     if (ficha.tipo === TipoFichaEnum.CRIATURA) {
-      this.validarDadosCriaturaContraRegras(ficha.dados);
+      this.validarDadosCriaturaContraRegras(ficha.dados, motor.ficha);
       dados = ficha.dados as unknown as FichaJogadorDadosDto;
     } else if (ficha.tipo === TipoFichaEnum.NPC) {
       // Mesmo critério de `alterarFichaNpc`: competências só são exigidas de NPC que já as tem.
-      validarDadosNpc(ficha.dados, ficha.dados?.competencias !== undefined);
-      dados = this.resolverCondicoesNpc(ficha.dados) as unknown as FichaJogadorDadosDto;
+      validarDadosNpc(ficha.dados, ficha.dados?.competencias !== undefined, motor.ficha);
+      dados = this.resolverCondicoesNpc(ficha.dados, motor.ficha) as unknown as FichaJogadorDadosDto;
     } else {
       throw new BusinessException('Só é possível importar ficha de Criatura ou de NPC');
     }
@@ -1357,7 +1416,7 @@ export class FichaService {
       campanhaId: null,
       usuarioId: usuarioAtivo.sub,
       tipo: ficha.tipo,
-      motor,
+      motor: motor.codigo,
       nome: ficha.nome.trim(),
       cor: ficha.cor ?? null,
       dados,
@@ -1365,9 +1424,12 @@ export class FichaService {
     return { id: criada.id, tipo: ficha.tipo };
   }
 
-  /** Valida o documento de criatura contra `shared/regras/criatura` (`m4-02`) — o motor é o único árbitro. */
-  private validarDadosCriaturaContraRegras(dados: FichaCriaturaDadosDto): void {
-    const { violacoes } = validarFichaCriatura(dados);
+  /** Valida o documento de criatura contra o motor da ficha (`m4-02`), o único árbitro. */
+  private validarDadosCriaturaContraRegras(
+    dados: FichaCriaturaDadosDto,
+    motor: MotorFicha,
+  ): void {
+    const { violacoes } = motor.validarFichaCriatura(dados);
     if (violacoes.length > 0) {
       throw new BusinessException(`Ficha de criatura inválida: ${violacoes.join('; ')}`);
     }
@@ -1395,7 +1457,7 @@ export class FichaService {
    * de visualização (`usuario_ficha_acesso`) — o clone nasce sem nenhuma concessão, já que
    * `criarFicha` nunca as toca. Exige permissão de **edição** da ficha original (§14: só dono ou
    * mestre). Reusa `criarFicha` por inteiro (mesmo snapshot de máximas/preset de Iniciativa/
-   * validação contra `shared/regras`), então o retorno é o próprio `FichaCriadaDto` — a duplicação
+   * validação contra o motor da ficha), então o retorno é o próprio `FichaCriadaDto` — a duplicação
    * **é** uma criação, sem DTO de saída dedicado. `ResourceNotFoundException` se a ficha original
    * não existir; `UnauthorizedAccessException` se o autor não puder editá-la.
    *
@@ -1414,6 +1476,8 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaOriginal, usuarioAtivo);
+    validarMotorDaFicha(fichaOriginal);
+    const motor = obterMotorParaCriacao();
 
     // O clone herda o `tipo` da original (m4-11) — `criarFicha` (abaixo) sempre fixa JOGADOR, o
     // que tipava uma criatura duplicada como agente com `dados` de criatura (defeito já vivo,
@@ -1425,7 +1489,7 @@ export class FichaService {
         campanhaId: fichaOriginal.campanhaId,
         usuarioId: usuarioAtivo.sub,
         tipo: fichaOriginal.tipo,
-        motor: fichaOriginal.motor ?? TipoMotorEnum.V4,
+        motor: motor.codigo,
         nome: `${fichaOriginal.nome} (cópia)`,
         cor: fichaOriginal.cor,
         dados: fichaOriginal.dados,
@@ -1475,20 +1539,15 @@ export class FichaService {
     }
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
+    validarMotorDaFicha(fichaEncontrada);
     const ehJogador = (fichaEncontrada.tipo ?? TipoFichaEnum.JOGADOR) === TipoFichaEnum.JOGADOR;
 
     if (dto.campanhaId !== null) {
-      if (ehJogador) {
-        await this.validarMembroAlvo({
-          campanhaId: dto.campanhaId,
-          usuarioId: fichaEncontrada.usuarioId,
-        });
-      } else {
-        await this.validarMestreAlvo({
-          campanhaId: dto.campanhaId,
-          usuarioId: fichaEncontrada.usuarioId,
-        });
-      }
+      const alvo = { campanhaId: dto.campanhaId, usuarioId: fichaEncontrada.usuarioId };
+      const membroAlvo = ehJogador
+        ? await this.validarMembroAlvo(alvo)
+        : await this.validarMestreAlvo(alvo);
+      validarMotorDaCampanha(membroAlvo, fichaEncontrada);
     }
 
     const fichaAtribuida = await this.fichaRepositorio.atribuirCampanha(dto);
@@ -1775,7 +1834,10 @@ export class FichaService {
    * #4: "uma concessão em usuario_ficha_acesso não amplia este papel") →
    * `ResourceNotFoundException('Membro')` (mesmo tratamento da transferência de mestre em m2-10).
    */
-  private async validarMembroAlvo(dto: { campanhaId: number | null; usuarioId: number }): Promise<void> {
+  private async validarMembroAlvo(dto: {
+    campanhaId: number | null;
+    usuarioId: number;
+  }): Promise<CampanhaMembroInternoRecuperadoDto> {
     // Ficha solta (m3-28): sem campanha não existe "membro" a validar — o alvo nunca qualifica.
     if (dto.campanhaId === null) {
       throw new ResourceNotFoundException('Membro');
@@ -1788,6 +1850,7 @@ export class FichaService {
     if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado.papel)) {
       throw new ResourceNotFoundException('Membro');
     }
+    return membroEncontrado;
   }
 
   /**
@@ -1798,7 +1861,10 @@ export class FichaService {
    * `ResourceNotFoundException('Membro')` de `validarMembroAlvo` (ali "não é membro" é o único
    * jeito de recusar; aqui "é membro mas não mestre" também recusa).
    */
-  private async validarMestreAlvo(dto: { campanhaId: number; usuarioId: number }): Promise<void> {
+  private async validarMestreAlvo(dto: {
+    campanhaId: number;
+    usuarioId: number;
+  }): Promise<CampanhaMembroInternoRecuperadoDto> {
     const membroEncontrado = await this.campanhaRepositorio.recuperarMembro({
       campanhaId: dto.campanhaId,
       usuarioId: dto.usuarioId,
@@ -1806,10 +1872,11 @@ export class FichaService {
     if (membroEncontrado?.papel !== TipoCampanhaMembroPapelEnum.MESTRE) {
       throw new UnauthorizedAccessException();
     }
+    return membroEncontrado;
   }
 
   /**
-   * Valida o documento de jogo salvo contra o motor de regras (`shared/regras`, §11 camada 2) — o
+   * Valida o documento de jogo salvo contra o motor de regras dela (§11 camada 2) — o
    * documento vence (proibição #27).
    *
    * **Revisto em m3-10 — liberdade total de edição.** O backend **não trava mais faixas do estado
@@ -1819,14 +1886,14 @@ export class FichaService {
    * `null` ou um atributo com `MAESTRIA_PONTOS_MINIMO`+ pontos (`maestriaValida`, única por
    * construção). Incoerência → `BusinessException`.
    */
-  private validarDadosContraRegras(dados: FichaJogadorDadosDto): void {
-    if (!maestriaValida(dados.atributos, dados.maestria)) {
+  private validarDadosContraRegras(dados: FichaJogadorDadosDto, motor: MotorFicha): void {
+    if (!motor.maestriaValida(dados.atributos, dados.maestria)) {
       throw new BusinessException(
-        `Maestria inválida: o atributo "${dados.maestria}" precisa existir e ter ${MAESTRIA_PONTOS_MINIMO}+ pontos`,
+        `Maestria inválida: o atributo "${dados.maestria}" precisa existir e ter ${motor.obterPontosMinimosMaestria()}+ pontos`,
       );
     }
 
-    this.validarFormaIdentidade(dados.identidade, dados.classe, dados.habilidades);
+    this.validarFormaIdentidade(dados.identidade, dados.classe, dados.habilidades, motor);
     this.validarContagensMunicao(dados);
   }
 
@@ -1901,17 +1968,18 @@ export class FichaService {
    * (inclusive no bônus custom `bonus: null`) e Especialidade com `gatilho`/`efeito` preenchidos
    * (`efeito` é texto livre — o Mestre arbitra o teto de poder, `sistema-v4.1.3.md` "⬦
    * Especialidade" não lista um catálogo fechado como a Formação lista). Reusa o catálogo de
-   * `shared/regras/identidade` (m3-23) — nenhuma regra de conteúdo é reimplementada aqui
+   * Formações do motor da ficha (m3-23) — nenhuma regra de conteúdo é reimplementada aqui
    * (proibições #26/#28). Ficha sem `identidade` (anterior à m3-23) não valida nada.
    *
    * **Experimento + Peculiaridade zera a Origem (m3-41).** `classe`/`habilidades` entram só pra essa
-   * checagem — `experimentoComPeculiaridade` (`shared/regras/identidade`) reusa o mesmo catálogo que
+   * checagem — `experimentoComPeculiaridade` (motor da ficha) reusa o mesmo catálogo que
    * já descreve a habilidade "Peculiaridade" das três subclasses de Experimento.
    */
   private validarFormaIdentidade(
     identidade: FichaIdentidadeDto | undefined,
     classe: ClasseEnum,
     habilidades: readonly FichaHabilidadeDto[],
+    motor: MotorFicha,
   ): void {
     if (!identidade) {
       return;
@@ -1924,12 +1992,12 @@ export class FichaService {
     }
 
     if (identidade.origem !== null) {
-      if (experimentoComPeculiaridade(classe, habilidades)) {
+      if (motor.experimentoComPeculiaridade(classe, habilidades)) {
         throw new BusinessException(
           'Origem inválida: um Experimento com a habilidade Peculiaridade não pode ter Origem — a Peculiaridade substitui os bônus de Origem',
         );
       }
-      this.validarFormaOrigem(identidade.origem);
+      this.validarFormaOrigem(identidade.origem, motor);
     }
   }
 
@@ -1940,7 +2008,7 @@ export class FichaService {
    * por construção do contrato); esta validação garante que nenhum dos textos obrigatórios chega
    * **vazio/incompleto** — mesma exigência já feita para o `texto` de cada Formação.
    */
-  private validarFormaOrigem(origem: FichaOrigemDto): void {
+  private validarFormaOrigem(origem: FichaOrigemDto, motor: MotorFicha): void {
     if (!origem.nome.trim()) {
       throw new BusinessException('Origem inválida: o nome é obrigatório');
     }
@@ -1956,7 +2024,7 @@ export class FichaService {
         throw new BusinessException('Formação inválida: o texto é obrigatório');
       }
       if (formacaoAplicada.bonus !== null) {
-        const definicao = FORMACOES[formacaoAplicada.bonus] as FormacaoDefinicaoDto | undefined;
+        const definicao = motor.obterFormacao(formacaoAplicada.bonus);
         if (!definicao) {
           throw new BusinessException(`Formação inválida: bônus "${formacaoAplicada.bonus}" não existe`);
         }
@@ -2038,7 +2106,7 @@ export class FichaService {
 
   /**
    * Preenche o **snapshot** de derivados no `dados` **na criação** (m3-10 — "nada é exclusivamente
-   * calculado"): calcula uma vez por `shared/regras` e grava Vida/Energia máximas (`estado`) e o
+   * calculado"): calcula uma vez pelo motor da ficha e grava Vida/Energia máximas (`estado`) e o
    * bloco `derivados` (Defesa, Deslocamento, Dano, Percepção, Inventário, Hab./turno…), que a partir
    * daí são editáveis e nunca recalculados. Respeita valores já enviados pelo cliente (só preenche os
    * ausentes) — a `alterarFicha` **não** passa por aqui, preservando o que foi editado.
@@ -2051,10 +2119,13 @@ export class FichaService {
    * primeira vez. Cliente que já manda `derivados` pronto (fluxo normal da UI) não passa por aqui —
    * ele já aplicou o delta antes de enviar.
    */
-  private aplicarSnapshotDeMaximos(dados: FichaJogadorDadosDto): FichaJogadorDadosDto {
+  private aplicarSnapshotDeMaximos(
+    dados: FichaJogadorDadosDto,
+    motor: MotorFicha,
+  ): FichaJogadorDadosDto {
     const vidaMaxima =
       dados.estado.vidaMaxima ??
-      calcularVida({
+      motor.calcularVida({
         classe: dados.classe,
         nivel: dados.nivel,
         vigor: dados.atributos.vigor,
@@ -2062,12 +2133,12 @@ export class FichaService {
       });
     const energiaMaxima =
       dados.estado.energiaMaxima ??
-      calcularEnergia({
+      motor.calcularEnergia({
         classe: dados.classe,
         nivel: dados.nivel,
         destreza: dados.atributos.destreza,
       });
-    const derivados = dados.derivados ?? this.calcularDerivadosComOrigem(dados);
+    const derivados = dados.derivados ?? this.calcularDerivadosComOrigem(dados, motor);
 
     return { ...dados, estado: { ...dados.estado, vidaMaxima, energiaMaxima }, derivados };
   }
@@ -2085,9 +2156,17 @@ export class FichaService {
   }
 
   /** `calcularDerivados` cru + delta de Formação da Origem, quando `identidade.origem` já está definida. */
-  private calcularDerivadosComOrigem(dados: FichaJogadorDadosDto): FichaDerivadosDto {
-    const derivadosBase = calcularDerivados(dados.classe, dados.nivel, dados.atributos, dados.habilidades);
+  private calcularDerivadosComOrigem(
+    dados: FichaJogadorDadosDto,
+    motor: MotorFicha,
+  ): FichaDerivadosDto {
+    const derivadosBase = motor.calcularDerivados(
+      dados.classe,
+      dados.nivel,
+      dados.atributos,
+      dados.habilidades,
+    );
     const formacao = dados.identidade?.origem?.formacao ?? [];
-    return formacao.length > 0 ? aplicarFormacaoAosDerivados(derivadosBase, formacao) : derivadosBase;
+    return formacao.length > 0 ? motor.aplicarFormacaoAosDerivados(derivadosBase, formacao) : derivadosBase;
   }
 }

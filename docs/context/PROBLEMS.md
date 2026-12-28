@@ -29,6 +29,11 @@
 
 ## Ativos
 
+### P-152 — `typecheck` do `shared` acusa nove erros nos testes do livro · `ABERTO` · testes/shared
+- **Sintoma:** `npm run typecheck --workspace=shared` falha em arquivos `*.spec.ts` de `shared/src/livro`. **Causa:** os
+  testes nunca passaram pela checagem de tipos; o Vitest não a faz. **Contorno:** o build e os testes não são afetados.
+  **Correção:** acertar os tipos desses testes. **Desde:** visto na m12-05 (2026-12-27), já existia antes dela.
+
 ### P-151 — Três testes do site falham só na suíte completa · `CONTORNADO` · testes/frontend
 - **Sintoma:** na suíte inteira, falham um teste de `ficha-termo.component.spec.ts` (limite de 5 s) e dois de
   `painel-sem-iniciativa-mestre.page.spec.ts` (botão ausente). **Causa:** não investigada; à parte, passam.

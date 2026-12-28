@@ -190,6 +190,8 @@ export interface CampanhaMembroInternoRecuperarDto {
  */
 export interface CampanhaMembroInternoRecuperadoDto {
   readonly papel: TipoCampanhaMembroPapelEnum;
+  /** Motor de regras da campanha (m12-07). O repositório sempre preenche. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /*

@@ -7,6 +7,7 @@ import {
   CategoriaNpcEnum,
   ItemCategoriaEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
 } from "@contratados-rpg/shared/enums";
 import {
   calcularBloquear,
@@ -17,6 +18,7 @@ import {
   listarBibliotecaHabilidadesNpc,
   listarPatentesEquivalentes,
 } from "@contratados-rpg/shared/regras/npc";
+import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { validarDadosNpc } from "../../src/modules/ficha/ficha-npc-validacao.util";
 import type { ChaveCampanhaDev, ChaveUsuarioDev } from "./cenario-dev";
 
@@ -183,7 +185,7 @@ export function montarNpcsDev(): readonly DefinicaoNpcDev[] {
             ? "Condicionamento Extremo: resistência a dano Balístico. Mantém os relatórios de contenção sob sigilo."
             : "Conhece a rota de evacuação e o ponto de encontro da operação. Contato disponível ao mestre.",
       };
-      validarDadosNpc(dados, true);
+      validarDadosNpc(dados, true, obterMotor(TipoMotorEnum.V4).ficha);
       return {
         campanha,
         usuario,

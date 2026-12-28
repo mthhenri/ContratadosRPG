@@ -14,6 +14,7 @@ import {
   ResourceNotFoundException,
   UnauthorizedAccessException,
 } from '../../core/exceptions';
+import { contextoMotor } from '../../core/motor';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import type { CampanhaRepository } from './campanha.repository';
@@ -98,6 +99,15 @@ describe('CampanhaService', () => {
   });
 
   describe('criarCampanha', () => {
+    it('recusa criar campanha com as regras 5.0.0 até a liberação (m12-07)', async () => {
+      const criacao = contextoMotor.run(TipoMotorEnum.V5, () =>
+        service.criarCampanha({ nome: 'Cinco' }, usuarioMestre),
+      );
+      await expect(criacao).rejects.toThrow(BusinessException);
+      expect(repositorio.criarCampanha).not.toHaveBeenCalled();
+      expect(repositorio.criarMembro).not.toHaveBeenCalled();
+    });
+
     it('cria a campanha e o campanha_membro do criador com papel MESTRE', async () => {
       repositorio.criarCampanha.mockResolvedValue({
         id: 3,
