@@ -1,46 +1,16 @@
-import { dividirParaBaixo, montarContaLivre } from "../comum";
-import { AtributoEnum, type MelhoriaNivelEnum } from "../enums";
 import type {
     AtributosCriacaoValidarDto, AtributosDto, AtributosNivelValidarDto, PontosAtributoContarDto,
     PontosAtributoDto,
 } from "./atributos.dtos";
-import { NIVEIS_AGENTE } from "./niveis.dados";
-
-/** Todos os atributos, na ordem do livro. */
-export const ATRIBUTOS: readonly AtributoEnum[] = Object.values(AtributoEnum);
-
-export const NOME_ATRIBUTO: Readonly<Record<AtributoEnum, string>> = {
-    [AtributoEnum.DESTREZA]: "Destreza",
-    [AtributoEnum.INTELECTO]: "Intelecto",
-    [AtributoEnum.FORCA]: "Força",
-    [AtributoEnum.MEDICINA]: "Medicina",
-    [AtributoEnum.LUTA]: "Luta",
-    [AtributoEnum.SENTIDOS]: "Sentidos",
-    [AtributoEnum.PONTARIA]: "Pontaria",
-    [AtributoEnum.SOCIAL]: "Social",
-    [AtributoEnum.VIGOR]: "Vigor",
-    [AtributoEnum.VONTADE]: "Vontade",
-};
-
-export const ATRIBUTOS_FISICOS: readonly AtributoEnum[] = [
-    AtributoEnum.DESTREZA, AtributoEnum.FORCA, AtributoEnum.LUTA, AtributoEnum.PONTARIA,
-    AtributoEnum.VIGOR,
-];
-export const ATRIBUTOS_MENTAIS: readonly AtributoEnum[] = [
-    AtributoEnum.INTELECTO, AtributoEnum.MEDICINA, AtributoEnum.SENTIDOS, AtributoEnum.SOCIAL,
-    AtributoEnum.VONTADE,
-];
-
-/** Pontos livres da criação, sem contar o ponto base de cada atributo e o bônus do arquétipo. */
-export const PONTOS_LIVRES_CRIACAO = 4;
-export const TETO_MAIOR_ATRIBUTO_CRIACAO = 3;
-export const TETO_DEMAIS_ATRIBUTOS_CRIACAO = 2;
-export const TETO_ATRIBUTO = 6;
-/** Pontos de atributo que uma Maestria custa. */
-export const CUSTO_MAESTRIA = 2;
+import {
+    ATRIBUTOS, CUSTO_MAESTRIA, PONTOS_LIVRES_CRIACAO, TETO_ATRIBUTO, TETO_DEMAIS_ATRIBUTOS_CRIACAO,
+    TETO_MAIOR_ATRIBUTO_CRIACAO,
+} from "./atributos.dados";
+import { CalculadorAtributos } from "./calculador-atributos";
+import { calcularPontosAtributo } from "./niveis";
 
 function somarPontos(atributos: AtributosDto): number {
-    return ATRIBUTOS.reduce((total, atributo) => total + atributos[atributo], 0);
+    return new CalculadorAtributos({ pontos: atributos, lesoes: [] }).contarPontosUsados();
 }
 
 /** "Falta distribuir 2 pontos da criação." ou "1 ponto a mais que os dos Níveis." */
@@ -50,25 +20,12 @@ function descreverSobra(sobra: number, origem: string): string {
         ? `Falta distribuir ${pontos} ${origem}.` : `${pontos} a mais que os ${origem}.`;
 }
 
-/**
- * Dados de teste de um atributo: 1 + Atributo ÷ 2, só de 1 para cima. De 0 para baixo, a
- * quantidade de dados é o próprio atributo.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Atributos" e "Testes".
- */
+/** Repassa ao motor um atributo já calculado, fora da ficha. */
 export function converterAtributoEmDados(atributo: number): number {
-    return atributo >= 1 ? 1 + dividirParaBaixo(atributo, 2) : atributo;
-}
+    // O motor pede os dez atributos. Aqui só um é lido.
+    const pontos = Object.fromEntries(ATRIBUTOS.map((nome) => [nome, atributo])) as AtributosDto;
 
-/** Pontos de atributo ganhos do Nível 1 até o Nível dado. */
-export function calcularPontosAtributo(nivel: number): number {
-    return NIVEIS_AGENTE.slice(1, nivel + 1)
-        .reduce((total, linha) => total + linha.pontosAtributo, 0);
-}
-
-/** Quantas vezes a melhoria apareceu do Nível 1 até o Nível dado. */
-export function contarMelhorias(nivel: number, melhoria: MelhoriaNivelEnum): number {
-    return NIVEIS_AGENTE.slice(1, nivel + 1).filter((linha) => linha.melhoria === melhoria).length;
+    return new CalculadorAtributos({ pontos, lesoes: [] }).calcularDados(ATRIBUTOS[0]);
 }
 
 /** Se os atributos cabem nos limites da criação: um até 3, e os demais, até 2. */
@@ -126,25 +83,19 @@ export function validarAtributosNivel(dto: AtributosNivelValidarDto): readonly s
     return problemas;
 }
 
-/**
- * Pontos que o agente distribuiu contra os que tem: os 10 atributos em 1, os livres e os bônus da
- * criação, os herdados e os ganhos de cada Nível, menos a Maestria.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Atributos", "Maestrias", "Níveis e Melhorias de Agente",
- * "Sair da Fundação" e "Tornar-se Funcionário".
- */
+/** Repassa ao motor os pontos que o agente distribuiu e os que ele tem. */
 export function contarPontosAtributo(dto: PontosAtributoContarDto): PontosAtributoDto {
+    const motor = new CalculadorAtributos({ pontos: dto.atributos, lesoes: [] });
+
     return {
-        usados: somarPontos(dto.atributos),
-        previstos: montarContaLivre([
-            { origem: "1 em cada atributo", valor: ATRIBUTOS.length },
-            { origem: "Pontos livres da criação", valor: PONTOS_LIVRES_CRIACAO },
-            { origem: "Classe", valor: dto.bonusCriacao },
-            { origem: "Treinamento", valor: dto.herdados.treinamento },
-            { origem: "Instrutor de Esquadrão", valor: dto.herdados.instrutor },
-            { origem: "Níveis", valor: calcularPontosAtributo(dto.nivel) },
-            { origem: "Maestria", valor: dto.temMaestria ? -CUSTO_MAESTRIA : 0 },
-        ].filter(({ valor }) => valor !== 0)),
-        acimaDoTeto: ATRIBUTOS.filter((atributo) => dto.atributos[atributo] > TETO_ATRIBUTO),
+        usados: motor.contarPontosUsados(),
+        previstos: motor.calcularPontosDisponiveis({
+            nivel: dto.nivel,
+            classe: dto.bonusCriacao,
+            treinamento: dto.herdados.treinamento,
+            instrutor: dto.herdados.instrutor,
+            temMaestria: dto.temMaestria,
+        }),
+        acimaDoTeto: motor.listarAcimaTeto(),
     };
 }

@@ -1,6 +1,6 @@
 # m12-18-motor-por-assunto.spec.md
 
-> Tarefa do milestone [m12-motores-e-contas](m12-motores-e-contas.spec.md). É conduzida pelo autor, no computador dele, um
+> Tarefa do milestone [m12-motores-e-contas](../backlog/m12-motores-e-contas.spec.md). É conduzida pelo autor, no computador dele, um
 > motor por vez. Nenhum motor começa sem o autor ter aprovado o anterior.
 
 ## Objetivo

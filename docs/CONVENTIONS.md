@@ -254,8 +254,8 @@ DROP TABLE IF EXISTS exemplo CASCADE;
 - Toda fórmula com teste unitário validado contra os docs do jogo
 - Permissões e persistência NUNCA entram aqui
 - Código novo em `motores/v5` segue o
-  [padrão do motor 5](specs/backlog/m12-18-motor-por-assunto/padrao-de-codigo.md): um motor por assunto, nomes curtos em
-  português, linhas em branco entre os blocos e `/** */` só para documentar método ou função
+  [padrão do motor 5](specs/active/m12-18-motor-por-assunto/padrao-de-codigo.md): um motor por assunto, nomes curtos em
+  português, linhas em branco entre os blocos, `/** */` só para documentar método ou função e formatos sem o final `Dto`
 
 ```typescript
 // ✅

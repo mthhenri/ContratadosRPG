@@ -1,10 +1,10 @@
-import { ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS } from "../atributos";
-import { montarConta, type BonusDto, type ContaDto } from "../comum";
+import { ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS } from "../atributos/atributos.dados";
+import type { BonusDto } from "../comum";
 import {
     type AtributoEnum, DesvantagemProteseEnum, GrauLesaoEnum, NumeroAgenteEnum, TipoProteseEnum,
 } from "../enums";
 import type {
-    AtributoCalcularDto, EfeitoLesaoDto, LesaoDto, LesaoGolpeCalcularDto, ProteseCustoCalcularDto,
+    EfeitoLesaoDto, LesaoDto, LesaoGolpeCalcularDto, ProteseCustoCalcularDto,
 } from "./estado.dtos";
 
 const { LEVE, GRAVE, MORTAL } = GrauLesaoEnum;
@@ -104,28 +104,6 @@ export function obterEfeitoLesao(lesao: LesaoDto): EfeitoLesaoDto {
     const efeito = EFEITO_POR_GRAU[obterGrauVigente(lesao)];
     if (lesao.suprimida) return { ...SEM_EFEITO, pontos: efeito.pontos };
     return { ...efeito, perda: efeito.perda && lesao.protese?.tipo !== REPARO };
-}
-
-/**
- * Um atributo: os pontos, os −2 de cada Mortal e o ajuste na mão. Tudo o que usa o atributo parte
- * daqui: Vida, Energia, reações, inventário, deslocamento e habilidades.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Atributos" e "Lesões".
- */
-export function calcularAtributo(
-    { atributo, pontos, lesoes, bonus, ajustes }: AtributoCalcularDto,
-): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.ATRIBUTO, atributo },
-        base: [
-            { origem: "Pontos", valor: pontos },
-            ...lesoes.filter((lesao) => lesao.atributo === atributo)
-                .map((lesao) => ({ origem: NOME_LESAO[lesao.grau], valor: obterEfeitoLesao(lesao).pontos }))
-                .filter(({ valor }) => valor !== 0),
-        ],
-        bonus,
-        ajustes,
-    });
 }
 
 /** O que as lesões e as próteses mudam nos testes e no limite de gasto. */

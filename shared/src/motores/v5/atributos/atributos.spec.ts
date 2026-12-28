@@ -4,9 +4,9 @@ import { AtributoEnum, MelhoriaNivelEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import { lerSecao, lerTabelas } from "../_livro/livro";
 import {
-    calcularPontosAtributo, contarMelhorias, contarPontosAtributo, converterAtributoEmDados,
-    validarAtributosCriacao, validarAtributosNivel,
+    contarPontosAtributo, converterAtributoEmDados, validarAtributosCriacao, validarAtributosNivel,
 } from "./atributos";
+import { calcularPontosAtributo, contarMelhorias } from "./niveis";
 import { NIVEIS_AGENTE, NIVEL_MAXIMO } from "./niveis.dados";
 
 describe("converterAtributoEmDados — livro, Atributos", () => {

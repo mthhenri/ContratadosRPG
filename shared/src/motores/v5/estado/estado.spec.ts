@@ -14,10 +14,11 @@ import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
     CONDICOES, listarBonusCondicoes, listarCondicoesVigentes, obterRestricoes, temCondicao,
 } from "./condicoes";
+import { calcularAtributo } from "./atributo";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
-    adicionarLesao, calcularAtributo, calcularCustoProtese, calcularLesaoGolpe,
-    calcularPesoProteses, contarMortaisAtivas, GRAUS_LESAO, listarAtributosLesao, listarBonusLesoes,
+    adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, calcularPesoProteses,
+    contarMortaisAtivas, GRAUS_LESAO, listarAtributosLesao, listarBonusLesoes,
     LIMITE_LESOES_MORTAIS, obterEfeitoLesao,
 } from "./lesoes";
 import { avaliarTesteMorrendo, calcularDtInicialMorrendo, calcularDtMorrendo } from "./morrendo";

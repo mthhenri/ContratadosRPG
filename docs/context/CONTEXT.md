@@ -49,8 +49,9 @@
 > [m15-06](../specs/done/m15-06-dano.spec.md) (o dano). **Desde 28/12, por decisão do autor, só o motor anda**
 > (`shared/src/motores/v5`): telas, API, gravação e modelagem da 5.0.0 esperam o visual novo, inclusive a
 > [m15-07](../specs/backlog/m15-07-cenas.spec.md) (cenas), guardada quase pronta. **Próxima tarefa:** a
-> [m12-18](../specs/backlog/m12-18-motor-por-assunto.spec.md), o motor reescrito por assunto, conduzida pelo autor no
-> computador dele; criatura, NPC e Bando só depois, já no formato novo. Nada desta branch vai à `master` sem autorização do autor.
+> [m12-18](../specs/active/m12-18-motor-por-assunto.spec.md), o motor reescrito por assunto, conduzida pelo autor no
+> computador dele. Pronto o motor 1, `CalculadorAtributos`; o próximo da lista é Lesões, quando o autor pedir. Criatura,
+> NPC e Bando só depois, já no formato novo. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

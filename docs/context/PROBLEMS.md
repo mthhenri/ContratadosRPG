@@ -29,6 +29,12 @@
 
 ## Ativos
 
+### P-154 — No Windows, 95 testes do motor 5 falham se o livro vier em CRLF · `CONTORNADO` · testes/ambiente
+- **Sintoma:** "O livro não tem a seção …" em 17 arquivos de teste de `motores/v5`. **Causa:** com `core.autocrlf=true`, o
+  Git grava `docs/core/sistema-v5.0.0.md` em CRLF, e `_livro/livro.ts` separa as linhas só por LF. **Contorno:** devolver o
+  arquivo a LF (`sed -i 's/\r$//'`); o conteúdo do commit não muda. **Correção:** separar por `/\r?\n/` em `livro.ts` ou
+  fixar `eol=lf` num `.gitattributes`. **Desde:** visto na m12-18 (2026-12-28), já existia antes dela.
+
 ### P-153 — Na 4.1.4, a duração das condições do combate não desce · `ABERTO` · backend/encontro
 - **Sintoma:** uma condição de 2 ou mais rodadas nunca acaba sozinha; a de 1 rodada acaba. **Causa:**
   `EncontroService.virarRodada` só grava as condições de um combatente quando alguma expira, e a contagem das outras se

@@ -1,11 +1,29 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 1: `CalculadorAtributos`
+
+O valor de um atributo era calculado no arquivo das lesões. Agora um motor só responde quanto vale cada atributo, quantos
+dados ele rola e os pontos. Nenhuma regra e nenhum número mudaram, e o autor aprovou o motor.
+
+- **Decidido pelo autor:** a [lista de motores](../specs/active/m12-18-motor-por-assunto/ordem-dos-motores.md), com Lesões
+  logo depois de Atributos, e as seis sugestões do [padrão de código](../specs/active/m12-18-motor-por-assunto/padrao-de-codigo.md).
+  Dentro do motor 5, os formatos ficam sem o final `Dto`.
+- **Repasses:** `calcularAtributo` (agora em `estado/atributo.ts`), `converterAtributoEmDados` e `contarPontosAtributo` só
+  chamam o motor. Conferir a criação e os Níveis continua em `atributos.ts`, à espera do motor da ficha.
+- **Sem importação em círculo:** listas e limites foram para `atributos.dados.ts`, e as contas da tabela de Níveis, para
+  `niveis.ts`. O motor lê as lesões direto de `estado/lesoes.ts`, e não do `index`.
+- **A mais que a amostra:** `listarAcimaTeto`, que a função antiga já devolvia.
+- **Conferência:** antes do repasse, o motor deu o mesmo que as funções antigas em 20 mil agentes sorteados. As 24 fichas de
+  prova têm os mesmos 1.430 números, e os 2.402 testes do motor passam. Lint e build do `shared` sem erro; API e
+  `frontend-v5` compilam sem mudança. O site não foi aberto: nenhuma tela mudou.
+- **Achado:** com o livro 5.0.0 em CRLF, 95 testes falham no Windows sem defeito nenhum no motor (`P-154`).
+
 ## 2026-12-28 — Motor da 5.0.0: um motor por assunto, para uma pessoa ler
 
 O autor quer que o motor atenda também quem lê o código, e aprovou o jeito de uma amostra com quatro motores. Em vez de
 funções soltas, cada assunto ganha um motor com objetivo claro, e entra um motor da ficha, que confere e não grava.
 
-- **Spec:** [m12-18](../specs/backlog/m12-18-motor-por-assunto.spec.md), com o padrão de código, o motor da ficha, a ordem e a
+- **Spec:** [m12-18](../specs/active/m12-18-motor-por-assunto.spec.md), com o padrão de código, o motor da ficha, a ordem e a
   amostra. O código do motor ainda não mudou.
 - **O autor conduz** no computador dele, um motor por vez. Criatura, NPC e Bando esperam e nascem no formato novo.
 - **A amostra** foi comparada com o motor atual em 4 mil agentes e 20 mil golpes sorteados, sem diferença.

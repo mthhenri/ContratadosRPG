@@ -1,8 +1,9 @@
 import type { ContaDto } from "../comum";
 import type { AtributoEnum, MelhoriaNivelEnum } from "../enums";
+import type { Atributos } from "./calculador-atributos";
 
-/** Pontos em cada atributo. */
-export type AtributosDto = Readonly<Record<AtributoEnum, number>>;
+// Nome antigo de `Atributos`. Sai quando ninguém mais o usar.
+export type AtributosDto = Atributos;
 
 /** Pontos de atributo que quem veio antes, ou a Base, deu ao agente na criação. */
 export interface PontosHerdadosDto {
