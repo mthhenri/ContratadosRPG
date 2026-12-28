@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — Motor da 5.0.0: um motor por assunto, para uma pessoa ler
+
+O autor quer que o motor atenda também quem lê o código, e aprovou o jeito de uma amostra com quatro motores. Em vez de
+funções soltas, cada assunto ganha um motor com objetivo claro, e entra um motor da ficha, que confere e não grava.
+
+- **Spec:** [m12-18](../specs/backlog/m12-18-motor-por-assunto.spec.md), com o padrão de código, o motor da ficha, a ordem e a
+  amostra. O código do motor ainda não mudou.
+- **O autor conduz** no computador dele, um motor por vez. Criatura, NPC e Bando esperam e nascem no formato novo.
+- **A amostra** foi comparada com o motor atual em 4 mil agentes e 20 mil golpes sorteados, sem diferença.
+
 ## 2026-12-28 — m12-17: o motor do Sistema fechado
 
 O que a conferência achou de diferente do livro foi corrigido, e os efeitos que só existem na mesa ganharam o número deles

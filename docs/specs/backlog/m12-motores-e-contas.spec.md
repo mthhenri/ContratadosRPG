@@ -117,6 +117,7 @@ As quinze tarefas abaixo, na ordem das dependências.
 | m12-15 Conferência geral | 22 | Todas as fichas de prova calculadas de uma vez, com a lista das diferenças | m12-02 e m12-09 a m12-14 |
 | [m12-16](../done/m12-16-contas-das-cenas.spec.md) Contas das cenas | | Investigação, Interação Social, Furtiva, Perseguição e Resistência, só como contas | m12-15 |
 | [m12-17](../done/m12-17-divergencias-e-efeitos.spec.md) Divergências e efeitos | | O que divergia do livro e os números que só existem na mesa | m12-16 |
+| [m12-18](m12-18-motor-por-assunto.spec.md) Motor por assunto | | O motor reescrito para uma pessoa ler, mais o motor da ficha | m12-17 |
 
 A separação e a escrita da 5.0.0 podem andar juntas a partir da m12-05. A publicação da m12-08 não espera a 5.0.0 ficar pronta.
 

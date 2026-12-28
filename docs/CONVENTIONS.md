@@ -253,6 +253,9 @@ DROP TABLE IF EXISTS exemplo CASCADE;
 - Consumido pelo frontend (cálculo instantâneo) e backend (validação autoritativa)
 - Toda fórmula com teste unitário validado contra os docs do jogo
 - Permissões e persistência NUNCA entram aqui
+- Código novo em `motores/v5` segue o
+  [padrão do motor 5](specs/backlog/m12-18-motor-por-assunto/padrao-de-codigo.md): um motor por assunto, nomes curtos em
+  português, linhas em branco entre os blocos e `/** */` só para documentar método ou função
 
 ```typescript
 // ✅
