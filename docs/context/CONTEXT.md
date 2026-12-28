@@ -20,7 +20,8 @@
 > [m12-14](../specs/done/m12-14-carreira.spec.md) (carreira) e a
 > [m12-15](../specs/done/m12-15-conferencia-geral.spec.md) (a ficha inteira, `calcularAgente`, igual às 24 fichas de
 > prova). Só o resumo do agente passa pelo seletor; telas, gravação, combate e cenas da 5.0.0 são da M13 em diante. A
-> m12-08, a publicação do banco e da API, só anda com autorização do autor na hora. Nada desta branch vai à `master`
+> [m12-08](../specs/active/m12-08-publicar-a-separacao.spec.md), a publicação do banco e da API, está ensaiada e só anda
+> com autorização do autor na hora. Nada desta branch vai à `master`
 > sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)

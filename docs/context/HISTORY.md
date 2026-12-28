@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-08: publicação da separação ensaiada, ainda não publicada
+
+As duas publicações e as duas voltas rodaram num banco local, com as imagens de produção da `master` e da
+`contratados-5`, sem falha. A API nova responde igual à de hoje, e o site compilado é o mesmo.
+
+- **A `0049` fica fora da pasta das migrations** até a primeira publicação ter um dia no ar: com a marca obrigatória, a
+  API anterior não cria mais nada, e voltar atrás passa a exigir desfazê-la.
+- **Aberto:** as duas publicações e a sessão conferida, com autorização do autor.
+- Evidências: [verificacao.md](../specs/active/m12-08-publicar-a-separacao/verificacao.md).
+
 ## 2026-12-28 — 5.0.0: o par Akimbo de um fragmento Forjado custa Energia máxima
 
 Decisão do autor: em vez de dinheiro, o par custa 50% a mais da Energia máxima do Módulo, para baixo. O livro novo
