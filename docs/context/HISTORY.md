@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-16: as contas das cinco cenas
+
+O motor da 5.0.0 foi conferido com o Sistema inteiro, frase por frase. A ficha bate; o que mais faltava eram as cenas, que
+não tinham conta nenhuma. Agora Investigação, Interação Social, Furtiva, Perseguição e Resistência estão em
+`motores/v5/cena`.
+
+- **São contas soltas:** recebem a situação e os dados rolados. Não há estado da cena, porque a modelagem será repensada.
+- **`TipoAcaoEnum`** entrou no motor: quanto do turno uma ação gasta.
+- **`cenaTemIniciativa`** importava um enum de fora do motor, o que o lint proíbe. Corrigido.
+- Evidências: [verificacao.md](../specs/done/m12-16-contas-das-cenas/verificacao.md).
+
 ## 2026-12-28 — Primeiro o motor da 5.0.0; telas, gravação e API em pausa
 
 O autor decidiu terminar só o motor da 5.0.0 e ligar as telas depois, com o visual novo; a gravação e a modelagem serão
