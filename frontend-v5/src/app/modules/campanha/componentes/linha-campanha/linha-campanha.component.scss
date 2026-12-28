@@ -1,0 +1,169 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.linha {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+
+    &:hover {
+        background: var(--accent-dim);
+        border-color: var(--border-strong);
+    }
+
+    @include bp.mobile {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    &--critica {
+        background: color-mix(in srgb, var(--vida) 8%, var(--surface-2));
+        border-color: var(--vida-border);
+
+        &:hover {
+            background: color-mix(in srgb, var(--vida) 14%, var(--surface-2));
+        }
+    }
+
+    &__principal {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+
+        @include bp.mobile {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+    }
+
+    &__identidade {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 12px;
+        width: 260px;
+        min-width: 0;
+
+        @include bp.mobile {
+            width: auto;
+        }
+    }
+
+    // O lugar da imagem, que a campanha ainda não tem.
+    &__marca {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        background-color: var(--surface-2);
+        background-image: repeating-linear-gradient(
+            135deg,
+            var(--border-strong) 0 3px,
+            transparent 3px 9px
+        );
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    &__nome {
+        max-width: 100%;
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__meio {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__descricao {
+        overflow: hidden;
+        font: 13px var(--font-sans);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-dim);
+    }
+
+    &__contagem {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__alerta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: 600 12px var(--font-mono);
+        color: var(--vida);
+    }
+
+    &__minha-ficha {
+        font: 12px var(--font-mono);
+        color: var(--text-dim);
+    }
+
+    &__acoes {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+
+        @include bp.mobile {
+            justify-content: space-between;
+        }
+    }
+
+    &__alterada {
+        font: 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        color: var(--text-mute);
+    }
+
+    &__copiar {
+        flex: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__abrir {
+        flex: none;
+
+        @include bp.mobile {
+            flex: 1;
+            justify-content: center;
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

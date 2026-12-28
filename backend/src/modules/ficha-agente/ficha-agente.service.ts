@@ -49,7 +49,7 @@ const MAXIMO_REVISOES = 200;
 const HISTORICO_POR_PAGINA = 50;
 
 interface Gravacao {
-    readonly id: number;
+    readonly registro: FichaRecuperadaDto;
     readonly codigo: string;
     readonly revisaoBase: number;
     readonly revisaoRestaurada: number | null;
@@ -125,10 +125,10 @@ export class FichaAgenteService {
     ): Promise<FichaAgenteRevisoesDto> {
         const problema = conferirEnvio(dto);
         if (problema) throw new BusinessException(problema);
-        await this.abrirParaEditar(dto, usuarioAtivo);
+        const registro = await this.abrirParaEditar(dto, usuarioAtivo);
         const assinatura = await this.montarAssinatura(usuarioAtivo);
         return this.gravar({
-            id: dto.id,
+            registro,
             codigo: dto.codigo,
             revisaoBase: dto.revisao,
             revisaoRestaurada: null,
@@ -147,9 +147,9 @@ export class FichaAgenteService {
     ): Promise<FichaAgenteRevisoesDto> {
         const problema = conferirRestauracao(dto);
         if (problema) throw new BusinessException(problema);
-        await this.abrirParaEditar(dto, usuarioAtivo);
+        const registro = await this.abrirParaEditar(dto, usuarioAtivo);
         return this.gravar({
-            id: dto.id,
+            registro,
             codigo: dto.codigo,
             revisaoBase: dto.revisao,
             revisaoRestaurada: dto.revisao,
@@ -205,23 +205,30 @@ export class FichaAgenteService {
 
     private async abrirParaEditar(
         dto: FichaRecuperarDto, usuarioAtivo: JwtPayload,
-    ): Promise<void> {
-        const { podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
+    ): Promise<FichaRecuperadaDto> {
+        const { registro, podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
         if (!podeEditar) throw new UnauthorizedAccessException();
+        return registro;
     }
 
     /**
      * Segura a ficha, aplica e registra. O envio que já foi gravado, e o que não muda nada, só
-     * devolvem o que mudou desde a revisão base. Quem tem a ficha aberta é avisado só da revisão nova,
-     * depois de ela estar no banco.
+     * devolvem o que mudou desde a revisão base. Quem tem a ficha ou a campanha dela aberta é avisado só
+     * da revisão nova, depois de ela estar no banco.
      */
     private async gravar(
         gravacao: Gravacao, usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
-        const { id, codigo, revisaoBase, revisaoRestaurada, montarMudancas } = gravacao;
-        const { revisoes, revisaoNova } = await this.transacaoService.executar(async (): Promise<{
+        const { registro, codigo, revisaoBase, revisaoRestaurada, montarMudancas } = gravacao;
+        const { id } = registro;
+        const { revisoes, nova } = await this.transacaoService.executar(async (): Promise<{
             readonly revisoes: FichaAgenteRevisoesDto;
-            readonly revisaoNova?: FichaAgenteRevisoesDto;
+            readonly nova?: {
+                readonly revisao: FichaAgenteRevisoesDto;
+                readonly campanhaId: number | null;
+                readonly antes: AgenteFichaDto;
+                readonly depois: AgenteFichaDto;
+            };
         }> => {
             const gravada = this.exigirFicha(
                 await this.fichaRepositorio.recuperarAgenteParaAlterar({ id }),
@@ -251,12 +258,22 @@ export class FichaAgenteService {
             });
             return {
                 ...await responder(depois, revisao),
-                revisaoNova: await this.montarRevisoes(
-                    { id, depoisDe: revisao - 1 }, { ficha: depois, revisao },
-                ),
+                nova: {
+                    campanhaId: gravada.campanhaId, antes, depois,
+                    revisao: await this.montarRevisoes(
+                        { id, depoisDe: revisao - 1 }, { ficha: depois, revisao },
+                    ),
+                },
             };
         });
-        if (revisaoNova) this.gateway.emitirMudanca(revisaoNova);
+        if (nova) {
+            this.gateway.emitirMudanca(nova.revisao);
+            const montar = (ficha: AgenteFichaDto): FichaRecuperadaDto => ({
+                ...registro, campanhaId: nova.campanhaId, nome: ficha.nome, cor: ficha.cor,
+                dados: separarDados(ficha) as never,
+            });
+            this.fichaService.emitirRecortesAlterados(montar(nova.antes), montar(nova.depois));
+        }
         return revisoes;
     }
 

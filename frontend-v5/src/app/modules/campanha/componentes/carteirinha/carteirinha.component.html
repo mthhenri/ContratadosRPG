@@ -1,0 +1,19 @@
+<div class="carteirinha">
+    <app-retrato
+        class="carteirinha__retrato"
+        [imagemUrl]="agente().imagemUrl"
+        [cor]="agente().cor"
+    />
+    <div class="carteirinha__textos">
+        <span class="carteirinha__nome">{{ agente().nome }}</span>
+        <span class="carteirinha__meta">{{ formacao() }}</span>
+        @if (jogador(); as jogador) {
+            <span class="carteirinha__meta">{{ jogador }}</span>
+        }
+        @if (agente().morrendo) {
+            <span class="carteirinha__estado">Morrendo</span>
+        } @else if (agente().inconsciente) {
+            <span class="carteirinha__estado">Inconsciente</span>
+        }
+    </div>
+</div>

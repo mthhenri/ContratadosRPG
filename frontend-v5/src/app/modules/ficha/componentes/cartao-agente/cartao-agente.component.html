@@ -1,5 +1,9 @@
 <div class="cartao-agente">
-    <a class="cartao-agente__link" [routerLink]="['/fichas', agente().id]">
+    <a
+        class="cartao-agente__link"
+        [routerLink]="['/fichas', agente().id]"
+        [queryParams]="deOnde()"
+    >
         <app-retrato
             class="cartao-agente__retrato"
             [imagemUrl]="agente().imagemUrl"
@@ -8,6 +12,9 @@
         <span class="cartao-agente__textos">
             <span class="cartao-agente__nome">{{ agente().nome }}</span>
             <span class="cartao-agente__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
+            @if (jogador(); as jogador) {
+                <span class="cartao-agente__meta">{{ jogador }}</span>
+            }
             <span class="cartao-agente__vitais">
                 <span>
                     <app-icone nome="vida" /> Vida {{ agente().vidaAtual }}/{{
@@ -22,21 +29,25 @@
             </span>
         </span>
     </a>
-    <div class="cartao-agente__rodape">
-        @if (copia()) {
-            <app-chip severidade="aviso">Cópia de teste</app-chip>
-        }
-        <span class="cartao-agente__regua"></span>
-        <button
-            app-botao-icone
-            tamanho="padrao"
-            class="cartao-agente__menu"
-            type="button"
-            aria-haspopup="menu"
-            [attr.aria-label]="'Ações de ' + agente().nome"
-            (click)="abrirMenu($event)"
-        >
-            <app-icone nome="menu-acoes" />
-        </button>
-    </div>
+    @if (copia() || comMenu()) {
+        <div class="cartao-agente__rodape">
+            @if (copia()) {
+                <app-chip severidade="aviso">Cópia de teste</app-chip>
+            }
+            <span class="cartao-agente__regua"></span>
+            @if (comMenu()) {
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    class="cartao-agente__menu"
+                    type="button"
+                    aria-haspopup="menu"
+                    [attr.aria-label]="'Ações de ' + agente().nome"
+                    (click)="abrirMenu($event)"
+                >
+                    <app-icone nome="menu-acoes" />
+                </button>
+            }
+        </div>
+    }
 </div>

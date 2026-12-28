@@ -1,0 +1,25 @@
+<app-modal titulo="Entrar por código" [aberto]="true" (fechou)="fechou.emit()">
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="entrar()">
+        <app-campo rotulo="Código de convite">
+            <input
+                class="campo__controle campo__controle--numero"
+                type="text"
+                autocapitalize="characters"
+                autocomplete="off"
+                spellcheck="false"
+                formControlName="codigoConvite"
+                required
+            />
+        </app-campo>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            class="formulario__enviar"
+            type="submit"
+            [disabled]="enviando()"
+        >
+            {{ enviando() ? "Entrando…" : "Entrar" }}
+        </button>
+    </form>
+</app-modal>

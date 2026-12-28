@@ -51,9 +51,9 @@
             <a
                 app-botao-icone
                 class="agente__voltar"
-                routerLink="/fichas"
-                aria-label="Voltar às fichas"
-                appTooltip="Voltar às fichas"
+                [routerLink]="voltar().rota"
+                [attr.aria-label]="voltar().rotulo"
+                [appTooltip]="voltar().rotulo"
             >
                 <app-icone nome="voltar" />
             </a>

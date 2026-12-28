@@ -23,6 +23,7 @@ import type {
   CampanhaInventarioItemRemoverDto,
   CampanhaInventarioRecuperarDto,
   CampanhaListarDto,
+  CampanhaMembroFichaResumoDto,
   CampanhaMembroInternoRecuperadoDto,
   CampanhaMembroInternoRecuperarDto,
   CampanhaMembroPapelAlteradoDto,
@@ -43,7 +44,7 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import {
-  obterMotorParaCriacao,
+  obterMotorDoRegistro,
   recuperarMotorDaRequisicao,
   validarMotorDoConvite,
 } from '../../core/motor';
@@ -106,7 +107,8 @@ export class CampanhaService {
    * Cria uma campanha: gera os dois convites únicos (`codigoConvite` de `JOGADOR`,
    * `codigoConviteEspectador` de `ESPECTADOR` — m8-01), persiste a `campanha` e cria o
    * `campanha_membro` do criador com papel `MESTRE`. Uma campanha tem exatamente um mestre
-   * no v1 (SYSTEM.SPEC §14). A campanha nasce com as regras do site que a criou (m12-07).
+   * no v1 (SYSTEM.SPEC §14). A campanha nasce com as regras do site que a criou, para sempre: quem
+   * ainda não alcança a 5.0.0 nem chega aqui (m13-03).
    */
   async criarCampanha(
     dto: CampanhaCriarDto,
@@ -117,7 +119,7 @@ export class CampanhaService {
       descricao: dto.descricao,
       codigoConvite: this.gerarCodigoConvite(),
       codigoConviteEspectador: this.gerarCodigoConvite(),
-      motor: obterMotorParaCriacao().codigo,
+      motor: recuperarMotorDaRequisicao(),
     });
 
     await this.campanhaRepositorio.criarMembro({
@@ -134,9 +136,16 @@ export class CampanhaService {
    * `@ActiveUser()`), com o `papel` dele em cada uma.
    */
   async listarCampanhas(dto: CampanhaListarDto): Promise<CampanhaResumoDto[]> {
-    return this.campanhaRepositorio.listarPorUsuario({
+    const campanhas = await this.campanhaRepositorio.listarPorUsuario({
       ...dto,
       motor: recuperarMotorDaRequisicao(),
+    });
+    return campanhas.map(({ minhaFichaDadosMotor, ...campanha }) => {
+      const { minhaFichaResumo } = campanha;
+      if (!minhaFichaResumo || !minhaFichaDadosMotor) return campanha;
+      const vidaMaxima = obterMotorDoRegistro(campanha)
+        .resumirAgenteEmJogo?.(minhaFichaDadosMotor).vidaMaxima ?? null;
+      return { ...campanha, minhaFichaResumo: { ...minhaFichaResumo, vidaMaxima } };
     });
   }
 
@@ -394,11 +403,21 @@ export class CampanhaService {
       throw new UnauthorizedAccessException();
     }
 
-    return this.campanhaRepositorio.listarMembros({
+    const membros = await this.campanhaRepositorio.listarMembros({
       campanhaId: dto.campanhaId,
       usuarioAtivoId: usuarioAtivo.sub,
       usuarioAtivoEhMestre: this.ehMestre(membroAtivo.papel),
     });
+    const { resumirAgenteEmJogo } = obterMotorDoRegistro(campanhaEncontrada);
+    return membros.map((membro) => ({
+      ...membro,
+      fichas: membro.fichas.map(({ dadosMotor, ...ficha }): CampanhaMembroFichaResumoDto => {
+        if (!dadosMotor || !resumirAgenteEmJogo) return ficha;
+        const { classe, arquetipo, morrendo, machucado, inconsciente } =
+          resumirAgenteEmJogo(dadosMotor);
+        return { ...ficha, classe, arquetipo, morrendo, machucado, inconsciente };
+      }),
+    }));
   }
 
   /**

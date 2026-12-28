@@ -65,9 +65,9 @@ describe('Rotas — autenticação', () => {
     expect(elemento.querySelector('.perfil')).not.toBeNull();
   });
 
-  it.each(['/campanhas', '/campanhas/1/ficha/nova'])(
-    'pede sessão em %s e, com ela, diz que a área ainda não chegou',
-    async (url) => {
+  it.each([['/campanhas', '.campanhas'], ['/campanhas/1', '.campanha']])(
+    'pede sessão em %s e, com ela, abre a página (m15-01)',
+    async (url, pagina) => {
       expect((await navegar(url)).urlFinal).toBe(`/login?retorno=${encodeURIComponent(url)}`);
 
       TestBed.resetTestingModule();
@@ -77,7 +77,7 @@ describe('Rotas — autenticação', () => {
       );
       const { elemento, urlFinal } = await navegar(url);
       expect(urlFinal).toBe(url);
-      expect(elemento.querySelector('.area-desligada')).not.toBeNull();
+      expect(elemento.querySelector(pagina)).not.toBeNull();
     },
   );
 

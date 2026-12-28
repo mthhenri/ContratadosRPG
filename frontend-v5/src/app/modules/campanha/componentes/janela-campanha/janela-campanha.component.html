@@ -1,0 +1,38 @@
+<app-modal
+    [titulo]="campanha() ? 'Editar campanha' : 'Nova campanha'"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="salvar()">
+        <app-campo rotulo="Nome">
+            <input
+                class="campo__controle"
+                type="text"
+                autocomplete="off"
+                formControlName="nome"
+                required
+            />
+        </app-campo>
+        <app-campo rotulo="Descrição (opcional)">
+            <textarea
+                class="campo__controle campo__controle--area"
+                rows="3"
+                formControlName="descricao"
+            ></textarea>
+        </app-campo>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            class="formulario__enviar"
+            type="submit"
+            [disabled]="enviando()"
+        >
+            @if (campanha()) {
+                {{ enviando() ? "Salvando…" : "Salvar" }}
+            } @else {
+                {{ enviando() ? "Criando…" : "Criar campanha" }}
+            }
+        </button>
+    </form>
+</app-modal>

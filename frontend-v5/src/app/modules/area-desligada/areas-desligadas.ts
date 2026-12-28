@@ -10,12 +10,6 @@ interface AreaDesligada {
 }
 
 const AREAS = {
-  campanhas: {
-    titulo: "Campanhas",
-    icone: "campanhas",
-    mensagem: "As campanhas da 5.0.0 ainda não chegaram.",
-    apoio: "As suas campanhas da 4.1.4 continuam no site de sempre.",
-  },
   simulacao: {
     titulo: "Simulação",
     icone: "simulacao",

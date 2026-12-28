@@ -107,6 +107,11 @@ export class AgentePage {
   private readonly router = inject(Router);
 
   readonly id = input.required({ transform: numberAttribute });
+  /** A campanha de onde a ficha foi aberta (`?campanha=`). */
+  readonly campanha = input<string>();
+  protected readonly voltar = computed(() => (Number(this.campanha())
+    ? { rota: ["/campanhas", Number(this.campanha())], rotulo: "Voltar à campanha" }
+    : { rota: ["/fichas"], rotulo: "Voltar às fichas" }));
 
   protected readonly ficha = this.store.ficha;
   protected readonly podeEditar = this.store.podeEditar;
@@ -200,6 +205,6 @@ export class AgentePage {
       rotuloConfirmar: "Excluir",
       aoConfirmar: () => firstValueFrom(this.acervo.excluir(this.id())),
     });
-    if (excluiu) void this.router.navigate(["/fichas"]);
+    if (excluiu) void this.router.navigate(this.voltar().rota);
   }
 }

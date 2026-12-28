@@ -16,7 +16,8 @@ import {
     ARMAZENAMENTO_PROVEDOR, ArmazenamentoPastaEnum, type ArmazenamentoProvedor,
 } from "../../core/armazenamento";
 import {
-    BusinessException, ResourceConflictException, UnauthorizedAccessException,
+    BusinessException, ResourceConflictException, ResourceNotFoundException,
+    UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { recuperarMotorDaRequisicao } from "../../core/motor";
 import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
@@ -71,15 +72,17 @@ export class FichaCopiaService {
         return this.fichaService.listarCopiasParaMestre(usuarioAtivo);
     }
 
-    /** A ficha de onde uma cópia veio, como está agora e em texto. Só para quem edita a cópia. */
+    /**
+     * A ficha de onde uma cópia veio, como está agora e em texto. Basta editar a cópia: o Mestre da
+     * campanha 5.0.0 em que ela entrou também monta o agente, sem ter acesso à original (m15-01).
+     */
     async lerOriginal(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<FichaLeituraDto> {
         const { copiaDe, podeEditar } = await this.fichaAgenteService
             .recuperarFicha(dto, usuarioAtivo);
         if (!podeEditar) throw new UnauthorizedAccessException();
         if (!copiaDe) throw new BusinessException("Esta ficha não veio da 4.1.4.");
-        const { ficha } = await this.fichaService.recuperarFichaComPermissao(
-            { id: copiaDe.fichaId }, usuarioAtivo,
-        );
+        const ficha = await this.fichaRepositorio.recuperarPorId({ id: copiaDe.fichaId });
+        if (!ficha) throw new ResourceNotFoundException("Ficha");
         return { id: ficha.id, nome: ficha.nome, partes: lerFichaAntiga(ficha.dados) };
     }
 

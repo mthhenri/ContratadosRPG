@@ -1,0 +1,88 @@
+<section class="campanhas">
+    <app-cartao titulo="Campanhas" nivelTitulo="h1">
+        <span cartaoIndice>//</span>
+        @if (campanhas().length > 0) {
+            <span cartaoFim class="campanhas__contagem" aria-hidden="true">
+                {{ campanhas().length }}
+            </span>
+        }
+
+        <div class="campanhas__acoes">
+            <button
+                app-botao
+                variante="primario"
+                class="campanhas__acao"
+                type="button"
+                (click)="janela.set('CRIAR')"
+            >
+                <app-icone nome="mais" /> Criar campanha
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                class="campanhas__acao"
+                type="button"
+                (click)="janela.set('ENTRAR')"
+            >
+                <app-icone nome="convite" /> Entrar por código
+            </button>
+        </div>
+
+        @if (situacao() === "FALHOU") {
+            <app-estado-vazio
+                icone="alerta"
+                titulo="As campanhas não abriram."
+                linhaApoio="Confira a sua internet e tente de novo."
+            >
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="carregar()"
+                >
+                    Tentar de novo
+                </button>
+            </app-estado-vazio>
+        } @else if (campanhas().length > 0) {
+            <div class="campanhas__numeros">
+                <app-stat rotulo="Campanhas" [valor]="campanhas().length" />
+                <app-stat rotulo="Você mestra" [valor]="numeros().mestra" />
+                <app-stat rotulo="Fichas em campo" [valor]="numeros().fichas" />
+                <app-stat
+                    rotulo="Alertas"
+                    [valor]="numeros().alertas"
+                    [variante]="numeros().alertas > 0 ? 'vida' : undefined"
+                />
+            </div>
+            <ul class="campanhas__lista">
+                @for (campanha of campanhas(); track campanha.id) {
+                    <li><app-linha-campanha [campanha]="campanha" [agora]="agora()" /></li>
+                }
+            </ul>
+        } @else if (situacao() === "CARREGANDO") {
+            <div class="campanhas__lista" role="status" aria-label="Carregando campanhas">
+                @for (i of [0, 1]; track i) {
+                    <app-esqueleto class="campanhas__esqueleto" />
+                }
+            </div>
+        } @else {
+            <app-estado-vazio
+                icone="campanhas"
+                titulo="Nenhuma campanha ainda."
+                linhaApoio="Crie uma ou entre com o código de convite. As suas campanhas da 4.1.4 continuam no site de sempre."
+            />
+        }
+    </app-cartao>
+</section>
+
+@switch (janela()) {
+    @case ("CRIAR") {
+        <app-janela-campanha (fechou)="janela.set(null)" (salvou)="abrir({ id: $event })" />
+    }
+    @case ("ENTRAR") {
+        <app-janela-entrar (fechou)="janela.set(null)" (entrou)="abrir($event)" />
+    }
+}

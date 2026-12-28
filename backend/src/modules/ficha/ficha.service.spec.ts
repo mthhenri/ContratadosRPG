@@ -35,6 +35,12 @@ import {
   calcularVida,
 } from '@contratados-rpg/shared/regras/agente';
 import type { CarrinhoItemDto } from '@contratados-rpg/shared/regras/compras';
+import { CondicaoEnum } from '@contratados-rpg/shared/motores/v5/enums';
+import {
+  criarFichaVazia,
+  separarDados,
+  type AgenteFichaDto,
+} from '@contratados-rpg/shared/motores/v5/gravacao';
 import { ArmazenamentoPastaEnum, type ArmazenamentoProvedor } from '../../core/armazenamento';
 import {
   BusinessException,
@@ -42,6 +48,7 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
+import { contextoMotor } from '../../core/motor';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
@@ -65,6 +72,7 @@ interface FichaRepositorioDublado {
   alterarInventario: ReturnType<typeof vi.fn>;
   excluirFicha: ReturnType<typeof vi.fn>;
   atribuirCampanha: ReturnType<typeof vi.fn>;
+  avaliarAcessoMotor: ReturnType<typeof vi.fn>;
 }
 
 interface ArmazenamentoProvedorDublado {
@@ -300,6 +308,7 @@ describe('FichaService', () => {
       alterarInventario: vi.fn(),
       excluirFicha: vi.fn(),
       atribuirCampanha: vi.fn(),
+      avaliarAcessoMotor: vi.fn().mockResolvedValue(true),
     };
     campanhaRepositorio = {
       recuperarMembro: vi.fn(),
@@ -2039,6 +2048,28 @@ describe('FichaService', () => {
       });
     });
 
+    it('na 5.0.0, avisa a campanha só do que aparece nas listas dela (m15-01)', () => {
+      const vazia = criarFichaVazia('Agente');
+      const comEstado = (estado: Partial<AgenteFichaDto['estado']>): FichaRecuperadaDto => ({
+        ...fichaPersistida, motor: TipoMotorEnum.V5,
+        dados: separarDados({ ...vazia, estado: { ...vazia.estado, ...estado } }) as never,
+      });
+      const antes = comEstado({ vidaAtual: 20 });
+      service.emitirRecortesAlterados(antes, comEstado({ vidaAtual: 20, dinheiro: 900 }));
+      expect(campanhaGateway.emitirFichaRecortesAlterados).not.toHaveBeenCalled();
+
+      service.emitirRecortesAlterados(antes, comEstado({ vidaAtual: 19 }));
+      expect(campanhaGateway.emitirFichaRecortesAlterados).toHaveBeenLastCalledWith({
+        campanhaId: 3, fichas: true, membros: false,
+      });
+      service.emitirRecortesAlterados(antes, comEstado({
+        vidaAtual: 20, condicoes: [{ id: 'c1', condicao: CondicaoEnum.INCONSCIENTE }],
+      }));
+      expect(campanhaGateway.emitirFichaRecortesAlterados).toHaveBeenLastCalledWith({
+        campanhaId: 3, fichas: true, membros: true,
+      });
+    });
+
     it('trata condição ausente e false como equivalentes', async () => {
       const dadosComFalse = criarDados({
         estado: { ...criarDados().estado, morrendo: false, machucado: false, inconsciente: false },
@@ -2612,6 +2643,17 @@ describe('FichaService', () => {
       expect(fichaRepositorio.atribuirCampanha).toHaveBeenCalledWith({ id: 5, campanhaId: 3 });
       expect(campanhaGateway.emitirFichaCriada).toHaveBeenCalledWith(fichaAtribuida);
       expect(resultado).toEqual({ id: 5, campanhaId: 3 });
+    });
+
+    it('na 5.0.0, só o dono põe a ficha numa campanha (m15-01)', async () => {
+      fichaRepositorio.recuperarPorId.mockResolvedValue({ ...fichaPersistida, motor: TipoMotorEnum.V5 });
+      campanhaRepositorio.recuperarMembro.mockResolvedValue({
+        papel: TipoCampanhaMembroPapelEnum.MESTRE, motor: TipoMotorEnum.V5,
+      });
+      const mover = contextoMotor.run(TipoMotorEnum.V5, () =>
+        service.atribuirCampanha({ id: 5, campanhaId: 9 }, { ...usuarioDono, sub: 999 }));
+      await expect(mover).rejects.toThrow(UnauthorizedAccessException);
+      expect(fichaRepositorio.atribuirCampanha).not.toHaveBeenCalled();
     });
 
     it('desatribui a ficha (campanhaId: null) sem checar membro-alvo, avisando só a sala que ela deixou', async () => {

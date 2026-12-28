@@ -1,0 +1,55 @@
+<div class="linha" [class.linha--critica]="campanha().temFichaCritica">
+    <a class="linha__principal" [routerLink]="['/campanhas', campanha().id]">
+        <span class="linha__identidade">
+            <span class="linha__marca" aria-hidden="true"></span>
+            <span class="linha__textos">
+                <span class="linha__nome">{{ campanha().nome }}</span>
+                <app-chip severidade="primario" tom="contorno"
+                    ><app-icone [nome]="papel().icone" /> {{ papel().nome }}</app-chip
+                >
+            </span>
+        </span>
+        <span class="linha__meio">
+            @if (campanha().descricao; as descricao) {
+                <span class="linha__descricao">{{ descricao }}</span>
+            }
+            <span class="linha__contagem">{{ contagem() }}</span>
+            @if (campanha().temFichaCritica) {
+                <span class="linha__alerta">
+                    <app-icone nome="alerta" /> {{ campanha().fichaCriticaNome }} em estado crítico
+                </span>
+            } @else if (minhaFicha(); as minha) {
+                <span class="linha__minha-ficha">{{ minha }}</span>
+            }
+        </span>
+    </a>
+    <div class="linha__acoes">
+        <span class="linha__alterada">{{ alterada() }}</span>
+        @if (campanha().codigoConvite; as codigo) {
+            @let copiado = copiador.copiado() === codigo;
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="linha__copiar"
+                type="button"
+                [attr.aria-label]="
+                    copiado ? 'Código copiado' : 'Copiar o convite de ' + campanha().nome
+                "
+                [appTooltip]="copiado ? 'Código copiado' : 'Copiar o convite'"
+                (click)="copiador.copiar(codigo)"
+            >
+                <app-icone [nome]="copiado ? 'check' : 'copiar'" />
+            </button>
+        }
+        <a
+            app-botao
+            variante="secundario"
+            tamanho="pequeno"
+            class="linha__abrir"
+            [attr.aria-label]="'Abrir ' + campanha().nome"
+            [routerLink]="['/campanhas', campanha().id]"
+        >
+            Abrir <app-icone nome="entrar" />
+        </a>
+    </div>
+</div>

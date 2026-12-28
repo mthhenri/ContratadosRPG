@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-01: campanhas 5.0.0, do convite à ficha ligada
+
+O site novo cria campanhas, convida, recebe quem entra e liga a ficha de cada um. Quem está com a campanha aberta vê
+chegar gente, ficha e Vida mudada sem recarregar. É a primeira tarefa da M15.
+
+- **A campanha nasce com a versão do site que a criou**, e nada a troca. Criar 5.0.0 estava fechado desde a M12.
+- **Na 5.0.0, só o dono liga a ficha dele**, inclusive a cópia de teste. Na 4.1.4 nada mudou.
+- **`CampanhaAberta`** (site novo) junta os avisos que chegam no mesmo instante e relê só a parte que mudou.
+- **Achado ao usar:** a gravação da ficha 5.0.0 não avisava a campanha. Agora passa por
+  `FichaService.emitirRecortesAlterados`, como a 4.1.4.
+- Evidências: [verificacao.md](../specs/done/m15-01-criar-convidar-entrar-e-ligar/verificacao.md).
+
 ## 2026-12-28 — m14-03: a ficha da 4.1.4 ao lado da cópia
 
 Quem monta uma cópia lê a ficha antiga ao mesmo tempo: num painel à direita no computador, numa folha no celular. A ficha

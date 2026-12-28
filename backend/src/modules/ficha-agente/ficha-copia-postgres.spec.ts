@@ -6,11 +6,13 @@ import {
 } from "@contratados-rpg/shared/enums";
 import configuracao from "../../../knexfile";
 import {
-    ResourceConflictException, ResourceNotFoundException, UnauthorizedAccessException,
+    BusinessException, ResourceConflictException, ResourceNotFoundException,
+    UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { contextoMotor } from "../../core/motor";
 import { TransacaoService } from "../../database/transacao.service";
 import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import { CampanhaService } from "../campanha/campanha.service";
 import { CampanhaRepository } from "../campanha/campanha.repository";
 import { FichaRepository } from "../ficha/ficha.repository";
 import { FichaService } from "../ficha/ficha.service";
@@ -70,7 +72,10 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         };
         fichaService = new FichaService(
             fichas, campanhas, { ehEspectador: () => false } as never,
-            { invalidarRolagemRecortesDaFicha: () => Promise.resolve() } as never,
+            {
+                invalidarRolagemRecortesDaFicha: () => Promise.resolve(),
+                emitirFichaCriada: () => undefined,
+            } as never,
             armazenamento as never,
         );
         agentes = new FichaAgenteService(
@@ -203,6 +208,40 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         expect((await copias.listarCopiasParaMestre(mestre)).map((ficha) => ficha.id))
             .not.toContain(id);
         expect((await abrir(id, dono)).podeEditar).toBe(true);
+    });
+
+    it("na campanha 5.0.0, só o dono põe a cópia, e quem a edita passa a ser o Mestre dela (m15-01)", async () => {
+        const { id } = await trazer();
+        const { id: nova } = await campanhas.criarCampanha({
+            nome: `${marca}.cinco`, descricao: "", codigoConvite: `${marca}.5`,
+            codigoConviteEspectador: `${marca}.5e`, motor: TipoMotorEnum.V5,
+        });
+        await campanhas.criarMembro({ campanhaId: nova, usuarioId: colega.sub, papel: MESTRE });
+        await campanhas.criarMembro({ campanhaId: nova, usuarioId: dono.sub, papel: JOGADOR });
+        const ligar = (alvo: number, quem: JwtPayload) =>
+            noSite(() => fichaService.atribuirCampanha({ id, campanhaId: alvo }, quem));
+        await expect(ligar(nova, mestre)).rejects.toThrow(UnauthorizedAccessException);
+        await expect(ligar(campanhaId, dono)).rejects.toThrow(BusinessException);
+        await ligar(nova, dono);
+
+        await expect(abrir(id, mestre)).rejects.toThrow(UnauthorizedAccessException);
+        expect((await abrir(id, colega)).podeEditar).toBe(true);
+        expect((await noSite(() => copias.lerOriginal({ id }, colega))).id).toBe(originalId);
+
+        const service = new CampanhaService(campanhas, {} as never);
+        const membros = await noSite(() => service.listarMembros({ campanhaId: nova }, colega));
+        const [ficha] = membros.flatMap((membro) => membro.fichas);
+        expect(ficha).toMatchObject({
+            id, classe: ClasseEnum.ESPECIALISTA, arquetipo: "ANALISTA", acessoCompleto: true,
+            morrendo: false,
+        });
+        expect(ficha).not.toHaveProperty("dadosMotor");
+        const resumo = (await abrir(id, dono)).resumo;
+        const [campanha] = await noSite(() => service.listarCampanhas({ usuarioId: dono.sub }));
+        expect(campanha).toMatchObject({
+            id: nova, totalMembros: 2, totalFichas: 1, temFichaCritica: false,
+            minhaFichaResumo: { nome: "Agente de Prova", vidaMaxima: resumo.vidaMaxima },
+        });
     });
 
     it("só o dono traz: nem o Mestre da campanha", async () => {

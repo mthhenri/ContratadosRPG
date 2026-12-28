@@ -1,0 +1,43 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.carteirinha {
+    display: flex;
+    gap: 10px;
+    height: 100%;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-control);
+
+    &__retrato {
+        flex: none;
+        width: 40px;
+        height: 46px;
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__nome {
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__meta {
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__estado {
+        font: 600 11px var(--font-mono);
+        color: var(--vida);
+    }
+}

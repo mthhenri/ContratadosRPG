@@ -14,6 +14,14 @@ export function expressaoMotor(tabela: "campanha" | "ficha"): string {
                         AND tipo_motor.is_deleted = false), ${MOTOR_SEM_MARCA})`;
 }
 
+/**
+ * O documento de uma ficha 5.0.0, para a service ler pelo motor dela (m15-01); vazio na 4.1.4, que
+ * guarda os números prontos.
+ */
+export function expressaoDadosMotor(): string {
+    return `CASE WHEN ${expressaoMotor("ficha")} = ${MOTOR_SEM_MARCA} THEN NULL ELSE ficha.dados END`;
+}
+
 /** O motor de um registro que pertence a uma campanha: o motor dela. */
 function expressaoMotorDaCampanha(tabela: "campanha_membro" | "cena" | "encontro"): string {
     return `COALESCE((SELECT tipo_motor.codigo FROM campanha

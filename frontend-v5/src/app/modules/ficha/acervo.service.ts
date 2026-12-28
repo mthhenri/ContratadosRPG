@@ -15,7 +15,7 @@ import { FichaAgenteService } from "./ficha-agente.service";
 export type AgenteListado =
   Pick<
     FichaResumoDto,
-    | "id" | "nome" | "imagemUrl" | "nivel" | "vidaAtual" | "vidaMaxima" | "energiaAtual"
+    | "id" | "campanhaId" | "nome" | "imagemUrl" | "nivel" | "vidaAtual" | "vidaMaxima" | "energiaAtual"
     | "energiaMaxima" | "morrendo" | "machucado" | "inconsciente"
   >
   & { readonly cor: string | null; readonly formacao: AgenteFormacaoDto };

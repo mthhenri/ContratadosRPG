@@ -1,0 +1,121 @@
+@use "tema/breakpoints" as bp;
+
+// A coluna de ações encosta na borda da página, como na ficha.
+:host {
+    display: block;
+    margin: -24px -20px;
+
+    @include bp.mobile {
+        margin: -16px -12px;
+    }
+}
+
+.campanha {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100dvh - var(--altura-topbar));
+
+    @include bp.mobile {
+        display: block;
+        min-height: 0;
+    }
+
+    &__conteudo {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-16);
+        min-width: 0;
+        padding: 24px var(--space-20) var(--space-20);
+
+        // Embaixo, o lugar da barra de ações, que no celular fica presa no rodapé.
+        @include bp.mobile {
+            padding: 10px 12px calc(85px + env(safe-area-inset-bottom));
+        }
+    }
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+    }
+
+    &__voltar {
+        flex: none;
+        width: 30px;
+        height: 26px;
+        text-decoration: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__indice {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        font: 700 12px var(--font-mono);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-compact);
+    }
+
+    &__titulo {
+        min-width: 0;
+        margin: 0;
+        font: 700 20px/1.2 var(--font-mono);
+        color: var(--text);
+        overflow-wrap: anywhere;
+
+        @include bp.mobile {
+            font-size: 16px;
+        }
+    }
+
+    &__regua {
+        flex: 1;
+        min-width: 0;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__descricao {
+        max-width: 90ch;
+        margin: 0;
+        font: 13px/1.5 var(--font-sans);
+        white-space: pre-line;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    &__agentes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--gap-grid);
+        margin: 0;
+        padding: 2px;
+        list-style: none;
+
+        @include bp.tablet {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include bp.mobile {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__esqueleto-titulo {
+        width: 220px;
+        height: 20px;
+    }
+
+    &__esqueleto-agente {
+        height: 120px;
+    }
+}

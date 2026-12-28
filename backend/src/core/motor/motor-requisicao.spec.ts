@@ -6,7 +6,7 @@ import {
     contextoMotor,
     MotorRequisicaoMiddleware,
     obterMotorDoRegistro,
-    obterMotorParaCriacao,
+    obterMotorParaCriarFicha,
     recuperarMotorDaRequisicao,
     validarMotorDaCampanha,
     validarMotorDaFicha,
@@ -88,9 +88,9 @@ describe("motor do registro", () => {
     });
 
     it("criar com a 5.0.0 ainda não foi liberado", () => {
-        expect(obterMotorParaCriacao().codigo).toBe(V4);
+        expect(obterMotorParaCriarFicha().codigo).toBe(V4);
         contextoMotor.run(V5, () => {
-            expect(avisoDe(() => obterMotorParaCriacao()))
+            expect(avisoDe(() => obterMotorParaCriarFicha()))
                 .toBe("Ainda não é possível criar com as regras 5.0.0. Use o site das regras 4.1.4.");
         });
     });

@@ -19,9 +19,16 @@ export class CartaoAgente {
   readonly agente = input.required<AgenteListado>();
   /** Veio de uma ficha da 4.1.4. */
   readonly copia = input(false);
+  /** Quem joga com ele, quando a lista tem agentes de mais de uma pessoa. */
+  readonly jogador = input<string | null>(null);
+  /** A campanha de onde a ficha é aberta, para o "voltar" dela trazer de volta. */
+  readonly campanhaId = input<number | null>(null);
+  readonly comMenu = input(true);
   /** Onde abrir o menu de ações. */
   readonly menu = output<DOMRect>();
 
+  protected readonly deOnde = computed(() =>
+    (this.campanhaId() === null ? {} : { campanha: this.campanhaId() }));
   protected readonly formacao = computed(() => nomearFormacao(this.agente().formacao));
 
   protected abrirMenu(evento: Event): void {

@@ -1,0 +1,64 @@
+@use "tema/breakpoints" as bp;
+
+.campanhas {
+    max-width: 90vw;
+    margin: 0 auto;
+
+    @include bp.mobile {
+        max-width: none;
+        margin: 0;
+    }
+
+    &__contagem {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    &__acao {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+
+        @include bp.mobile {
+            width: 100%;
+            justify-content: center;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__numeros {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+
+        @include bp.mobile {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 2px;
+        list-style: none;
+    }
+
+    &__esqueleto {
+        height: 72px;
+    }
+}

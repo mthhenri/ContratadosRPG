@@ -477,7 +477,8 @@ export class FichaRepository extends BaseRepository {
     dto: FichaRecuperarDto,
   ): Promise<FichaAgenteInternoRecuperadaDto | null> {
     const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
-      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao,
+      `SELECT ficha.campanha_id AS "campanhaId", ficha.nome, ficha.cor, ficha.dados,
+              COALESCE(ficha.revisao, 0) AS revisao,
               ficha.ficha_origem_id AS "fichaOrigemId", ficha.created_date AS "criadaEm"
        FROM ficha
        WHERE ficha.id = :id AND ficha.is_deleted = false`,
@@ -491,7 +492,8 @@ export class FichaRepository extends BaseRepository {
     dto: FichaRecuperarDto,
   ): Promise<FichaAgenteInternoRecuperadaDto | null> {
     const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
-      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao,
+      `SELECT ficha.campanha_id AS "campanhaId", ficha.nome, ficha.cor, ficha.dados,
+              COALESCE(ficha.revisao, 0) AS revisao,
               ficha.ficha_origem_id AS "fichaOrigemId", ficha.created_date AS "criadaEm"
        FROM ficha
        WHERE ficha.id = :id AND ficha.is_deleted = false

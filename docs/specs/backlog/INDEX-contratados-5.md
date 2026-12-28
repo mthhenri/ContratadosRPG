@@ -1,6 +1,6 @@
 # INDEX: Contratados 5 no site
 
-> Desenho geral e decisões do autor para a branch `contratados-5`. Estado em 28/12/2026: M12 pronta, menos a publicação (m12-08); M13 aprovada inteira ([m13](m13-site-v5-e-ficha.spec.md)) e m13-01 a m13-14 prontas; M14 aprovada inteira ([m14](m14-migracao-de-ficha.spec.md)) e m14-02 e m14-03 prontas; M15 a M18 ainda não escritas.
+> Desenho geral e decisões do autor para a branch `contratados-5`. Estado em 28/12/2026: M12 pronta, menos a publicação (m12-08); M13 aprovada inteira ([m13](m13-site-v5-e-ficha.spec.md)) e m13-01 a m13-14 prontas; M14 aprovada inteira ([m14](m14-migracao-de-ficha.spec.md)) e m14-02 e m14-03 prontas; M15 em aprovação aos pedaços ([m15](m15-campanhas.spec.md)), com a m15-01 pronta e até a m15-06 liberada; M16 a M18 ainda não escritas.
 
 [PROPOSTA] São sete specs, uma por fase do plano, mais um índice. Todas são escritas antes do código. A primeira, dos motores e contas, foi aprovada em 27/12: [m12-motores-e-contas](m12-motores-e-contas.spec.md).
 
@@ -11,7 +11,7 @@
 | 1 | m12-motores-e-contas | As contas da 4.1.4 separadas, a marca de versão em campanhas e fichas, e todas as contas da 5.0.0 | 1 a 22 | Nada |
 | 2 | m13-site-v5-e-ficha | O site novo, a ficha 5.0.0, a loja, as rolagens, a criação de agente e a entrada para testadores | 23 a 35 | M12 |
 | 3 | m14-migracao-de-ficha | O destino de cada item e habilidade, o conversor e a tela de portabilidade | 36 a 39 | M13 |
-| 4 | m15-campanhas-v5 | Campanhas 5.0.0, os dois livros novos (Sistema e Guia de Mestre), combate com agentes, cenas, esquadrão, calculadoras e transcrição | 40 a 50 | M13 |
+| 4 | [m15-campanhas](m15-campanhas.spec.md) | Campanhas 5.0.0, os dois livros novos (Sistema e Guia de Mestre), combate com agentes, cenas, esquadrão, calculadoras e transcrição | 40 a 50 | M13 |
 | 5 | m16-virada-da-campanha | A troca de uma campanha inteira, com ensaio e caminho de volta | 51 e 52 | M14 e M15 |
 | 6 | m17-ameacas-v5 | Criaturas, NPCs e Bandos na regra nova, o combate completo e o Nível em segredo para os jogadores | 53 a 56 | M13, e M15 só para o combate |
 | 7 | m18-lancamento-v5 | A troca dos endereços, a virada da campanha em andamento e o fim da 4.1.4 | 57 a 63 | M16 e M17 |

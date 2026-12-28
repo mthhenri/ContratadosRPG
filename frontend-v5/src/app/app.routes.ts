@@ -26,7 +26,12 @@ export const routes: Routes = [
     loadChildren: () =>
       import("./modules/ficha/ficha.routes").then((modulo) => modulo.fichaRoutes),
   },
-  { ...rotaAreaDesligada("campanhas"), canActivate: COM_ACESSO },
+  {
+    path: "campanhas",
+    canActivate: COM_ACESSO,
+    loadChildren: () =>
+      import("./modules/campanha/campanha.routes").then((modulo) => modulo.campanhaRoutes),
+  },
   rotaAreaDesligada("simulacao"),
   rotaAreaDesligada("regras"),
   {

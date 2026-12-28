@@ -3,7 +3,8 @@ import {
     ArquetipoEnum, ClasseEnum, TipoFichaEnum, TipoMotorEnum, TipoUsuarioEnum,
 } from "@contratados-rpg/shared/enums";
 import {
-    BusinessException, ResourceConflictException, UnauthorizedAccessException,
+    BusinessException, ResourceConflictException, ResourceNotFoundException,
+    UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { contextoMotor } from "../../core/motor";
 import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
@@ -25,7 +26,10 @@ describe("FichaCopiaService (m14-02)", () => {
         },
     };
     const fichaService = { recuperarFichaComPermissao: vi.fn(), listarCopiasParaMestre: vi.fn() };
-    const fichas = { criarFicha: vi.fn(), listarPorUsuario: vi.fn(), listarCopias: vi.fn() };
+    const fichas = {
+        criarFicha: vi.fn(), listarPorUsuario: vi.fn(), listarCopias: vi.fn(),
+        recuperarPorId: vi.fn(),
+    };
     const agentes = { recuperarFicha: vi.fn() };
     const armazenamento = { copiarImagem: vi.fn(), excluirImagem: vi.fn() };
     const service = new FichaCopiaService(
@@ -95,19 +99,26 @@ describe("FichaCopiaService (m14-02)", () => {
         const copiaDe = { fichaId: 3, data: "2026-12-28T12:00:00.000Z" };
         const estado = { vidaAtual: 1, energiaAtual: 1, sequelas: [], traumas: [], lesoes: [] };
         const inventario = { itens: [], amplificadores: [] };
-        abrir({ dados: { ...original.dados, estado, inventario, habilidades: [] } });
+        fichas.recuperarPorId.mockResolvedValue({
+            ...original, dados: { ...original.dados, estado, inventario, habilidades: [] },
+        });
         agentes.recuperarFicha.mockResolvedValue({ podeEditar: true, copiaDe });
         const { id, nome, partes } = await service.lerOriginal({ id: 8 }, dono);
         expect({ id, nome }).toEqual({ id: 3, nome: "Agente" });
         expect(JSON.stringify(partes)).toContain("Lutador");
-        expect(fichaService.recuperarFichaComPermissao).toHaveBeenCalledWith({ id: 3 }, dono);
+        expect(fichas.recuperarPorId).toHaveBeenCalledWith({ id: 3 });
 
         agentes.recuperarFicha.mockResolvedValue({ podeEditar: false, copiaDe });
         await expect(service.lerOriginal({ id: 8 }, dono))
             .rejects.toThrow(UnauthorizedAccessException);
         agentes.recuperarFicha.mockResolvedValue({ podeEditar: true, copiaDe: null });
         await expect(service.lerOriginal({ id: 8 }, dono)).rejects.toThrow(BusinessException);
-        expect(fichaService.recuperarFichaComPermissao).toHaveBeenCalledOnce();
+        expect(fichas.recuperarPorId).toHaveBeenCalledOnce();
+
+        agentes.recuperarFicha.mockResolvedValue({ podeEditar: true, copiaDe });
+        fichas.recuperarPorId.mockResolvedValue(null);
+        await expect(service.lerOriginal({ id: 8 }, dono))
+            .rejects.toThrow(ResourceNotFoundException);
     });
 
     it("lista só as fichas de jogador, com a cópia de cada uma", async () => {

@@ -9,6 +9,7 @@ vi.mock('node:crypto', () => ({
   randomUUID: vi.fn(() => 'uuid-fixo-teste'),
 }));
 import type { CampanhaRecuperadaDto, CampanhaResumoDto } from '@contratados-rpg/shared/dtos/campanha';
+import { criarFichaVazia } from '@contratados-rpg/shared/motores/v5/gravacao';
 import {
   BusinessException,
   ResourceNotFoundException,
@@ -65,6 +66,16 @@ describe('CampanhaService', () => {
     naBase: true,
   };
 
+  /** Combatente Guerreiro de Nível 7 sem equipamento: Vida máxima 97, o exemplo do livro. */
+  const vazia = criarFichaVazia('Agente');
+  const { escolhas, estado, ajustes, textos } = vazia;
+  const agenteCinco = {
+    escolhas: { ...escolhas, nivel: 7, atributos: { ...escolhas.atributos, VIGOR: 4 } },
+    estado: { ...estado, vidaAtual: 60, energiaAtual: 20 },
+    ajustes,
+    textos,
+  };
+
   beforeEach(() => {
     repositorio = {
       criarCampanha: vi.fn(),
@@ -99,13 +110,15 @@ describe('CampanhaService', () => {
   });
 
   describe('criarCampanha', () => {
-    it('recusa criar campanha com as regras 5.0.0 até a liberação (m12-07)', async () => {
-      const criacao = contextoMotor.run(TipoMotorEnum.V5, () =>
-        service.criarCampanha({ nome: 'Cinco' }, usuarioMestre),
-      );
-      await expect(criacao).rejects.toThrow(BusinessException);
-      expect(repositorio.criarCampanha).not.toHaveBeenCalled();
-      expect(repositorio.criarMembro).not.toHaveBeenCalled();
+    it('a campanha nasce com a versão do site que a criou (m15-01)', async () => {
+      repositorio.criarCampanha.mockResolvedValue({ id: 4 });
+      await contextoMotor.run(TipoMotorEnum.V5, () =>
+        service.criarCampanha({ nome: 'Cinco' }, usuarioMestre));
+      expect(repositorio.criarCampanha)
+        .toHaveBeenCalledWith(expect.objectContaining({ motor: TipoMotorEnum.V5 }));
+      expect(repositorio.criarMembro).toHaveBeenCalledWith({
+        campanhaId: 4, usuarioId: usuarioMestre.sub, papel: TipoCampanhaMembroPapelEnum.MESTRE,
+      });
     });
 
     it('cria a campanha e o campanha_membro do criador com papel MESTRE', async () => {
@@ -173,14 +186,30 @@ describe('CampanhaService', () => {
 
       expect(repositorio.listarPorUsuario)
         .toHaveBeenCalledWith({ usuarioId: usuarioMestre.sub, motor: TipoMotorEnum.V4 });
-      expect(resultado).toBe(campanhas);
+      expect(resultado).toEqual(campanhas);
     });
 
     it('pede ao banco a versão das regras do site (m13-03)', async () => {
+      repositorio.listarPorUsuario.mockResolvedValue([]);
       await contextoMotor.run(TipoMotorEnum.V5, () =>
         service.listarCampanhas({ usuarioId: usuarioMestre.sub }));
       expect(repositorio.listarPorUsuario)
         .toHaveBeenCalledWith({ usuarioId: usuarioMestre.sub, motor: TipoMotorEnum.V5 });
+    });
+
+    it('calcula a Vida máxima da ficha 5.0.0 do jogador e não devolve o documento (m15-01)', async () => {
+      repositorio.listarPorUsuario.mockResolvedValue([{
+        id: 4,
+        motor: TipoMotorEnum.V5,
+        minhaFichaResumo: { nome: 'Agente', vidaAtual: 60, vidaMaxima: null },
+        minhaFichaDadosMotor: agenteCinco,
+      }]);
+      const resultado = await service.listarCampanhas({ usuarioId: usuarioNaoMestre.sub });
+      expect(resultado).toEqual([{
+        id: 4,
+        motor: TipoMotorEnum.V5,
+        minhaFichaResumo: { nome: 'Agente', vidaAtual: 60, vidaMaxima: 97 },
+      }]);
     });
   });
 
@@ -630,7 +659,27 @@ describe('CampanhaService', () => {
         usuarioAtivoId: usuarioNaoMestre.sub,
         usuarioAtivoEhMestre: false,
       });
-      expect(resultado).toBe(membros);
+      expect(resultado).toEqual(membros);
+    });
+
+    it('lê a classe e as condições da ficha 5.0.0 pelo motor dela (m15-01)', async () => {
+      const ficha = { id: 8, nome: 'Agente', acessoCompleto: false };
+      repositorio.recuperarPorId.mockResolvedValue({ ...campanhaPersistida, motor: TipoMotorEnum.V5 });
+      repositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
+      const semVida = { ...agenteCinco, estado: { ...agenteCinco.estado, vidaAtual: 0 } };
+      repositorio.listarMembros.mockResolvedValue([{
+        usuarioId: 42,
+        fichas: [{ ...ficha, classe: null, arquetipo: null, morrendo: false, dadosMotor: semVida }],
+      }]);
+      const [membro] = await service.listarMembros({ campanhaId: 3 }, usuarioNaoMestre);
+      expect(membro.fichas).toEqual([{
+        ...ficha,
+        classe: 'COMBATENTE',
+        arquetipo: 'GUERREIRO',
+        morrendo: false,
+        machucado: true,
+        inconsciente: false,
+      }]);
     });
 
     it('marca usuarioAtivoEhMestre quando quem pede é o mestre da campanha', async () => {

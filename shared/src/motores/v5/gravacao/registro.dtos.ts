@@ -2,6 +2,7 @@ import type { AgenteDadosDto, MudancaDto } from "./gravacao.dtos";
 
 /** A ficha como está no banco, com a revisão dela. Só entre a service e o repositório. */
 export interface FichaAgenteInternoRecuperadaDto {
+    readonly campanhaId: number | null;
     readonly nome: string;
     readonly cor: string | null;
     readonly dados: Partial<AgenteDadosDto>;

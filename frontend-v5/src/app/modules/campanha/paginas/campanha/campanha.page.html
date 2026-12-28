@@ -1,0 +1,208 @@
+<section class="campanha">
+    @if (campanha()) {
+        <app-coluna-acoes id="campanha" rotulo="Ações da campanha">
+            <app-coluna-acoes-regiao tipo="nesta-tela">
+                <button
+                    app-coluna-acoes-item
+                    icone="vincular"
+                    appTooltip="Ligar uma ficha"
+                    [pressionado]="janela() === 'LIGAR'"
+                    (click)="janela.set('LIGAR')"
+                >
+                    Ligar uma ficha
+                </button>
+                <button
+                    app-coluna-acoes-item
+                    icone="membros"
+                    appTooltip="Membros"
+                    [pressionado]="janela() === 'MEMBROS'"
+                    (click)="janela.set('MEMBROS')"
+                >
+                    Membros
+                </button>
+                @if (ehMestre()) {
+                    <button
+                        app-coluna-acoes-item
+                        icone="convite"
+                        appTooltip="Convites"
+                        [pressionado]="janela() === 'CONVITES'"
+                        (click)="janela.set('CONVITES')"
+                    >
+                        Convites
+                    </button>
+                    <button
+                        app-coluna-acoes-item
+                        icone="editar"
+                        appTooltip="Editar campanha"
+                        [pressionado]="janela() === 'EDITAR'"
+                        (click)="janela.set('EDITAR')"
+                    >
+                        Editar campanha
+                    </button>
+                    <button
+                        app-coluna-acoes-item
+                        icone="excluir"
+                        appTooltip="Excluir campanha"
+                        [perigo]="true"
+                        (click)="excluir()"
+                    >
+                        Excluir campanha
+                    </button>
+                }
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="campanha__conteudo">
+        <header class="campanha__cabecalho">
+            <a
+                app-botao-icone
+                class="campanha__voltar"
+                routerLink="/campanhas"
+                aria-label="Voltar às campanhas"
+                appTooltip="Voltar às campanhas"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="campanha__indice" aria-hidden="true">//</span>
+            @if (campanha(); as campanha) {
+                <h1 class="campanha__titulo">{{ campanha.nome }}</h1>
+            } @else if (!falha()) {
+                <app-esqueleto class="campanha__esqueleto-titulo" />
+            }
+            <span class="campanha__regua"></span>
+        </header>
+
+        @if (campanha(); as campanha) {
+            @if (campanha.descricao; as descricao) {
+                <p class="campanha__descricao">{{ descricao }}</p>
+            }
+            <app-cartao titulo="Esquadrão">
+                <span cartaoIndice>//</span>
+                @if (agentes().length > 0) {
+                    <ul class="campanha__agentes">
+                        @for (agente of agentes(); track agente.resumo.id) {
+                            <li>
+                                @if (agente.aberto; as aberto) {
+                                    <app-cartao-agente
+                                        [agente]="aberto"
+                                        [jogador]="agente.membro.nome"
+                                        [campanhaId]="campanha.id"
+                                        [comMenu]="podeTirar(agente)"
+                                        (menu)="abrirMenu(agente, $event)"
+                                    />
+                                } @else {
+                                    <app-carteirinha
+                                        [agente]="agente.resumo"
+                                        [jogador]="agente.membro.nome"
+                                    />
+                                }
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <app-estado-vazio
+                        icone="agente"
+                        titulo="Nenhum agente nesta campanha."
+                        [linhaApoio]="vazio()"
+                    >
+                        <button
+                            estadoVazioAcao
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="janela.set(ehMestre() ? 'CONVITES' : 'LIGAR')"
+                        >
+                            {{ ehMestre() ? "Ver os convites" : "Ligar uma ficha" }}
+                        </button>
+                    </app-estado-vazio>
+                }
+            </app-cartao>
+        } @else if (falha() === "SEM_ACESSO") {
+            <app-estado-vazio
+                icone="campanhas"
+                titulo="Esta campanha não está aberta para você."
+                linhaApoio="Ela pode ter sido excluída, ou o Mestre ainda não chamou você."
+            >
+                <a
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    routerLink="/campanhas"
+                >
+                    Ver as suas campanhas
+                </a>
+            </app-estado-vazio>
+        } @else if (falha()) {
+            <app-estado-vazio
+                icone="alerta"
+                titulo="A campanha não abriu."
+                linhaApoio="Confira a sua internet e tente de novo."
+            >
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="tentarDeNovo()"
+                >
+                    Tentar de novo
+                </button>
+            </app-estado-vazio>
+        } @else {
+            <div class="campanha__agentes" role="status" aria-label="Carregando a campanha">
+                @for (i of [0, 1, 2]; track i) {
+                    <app-esqueleto class="campanha__esqueleto-agente" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@if (campanha(); as campanha) {
+    @switch (janela()) {
+        @case ("LIGAR") {
+            <app-janela-ligar-ficha
+                [campanhaId]="campanha.id"
+                (fechou)="janela.set(null)"
+                (ligou)="concluir('MEMBROS', 'AGENTES')"
+            />
+        }
+        @case ("MEMBROS") {
+            <app-janela-membros
+                [campanhaId]="campanha.id"
+                [membros]="membros()"
+                [podeGerir]="ehMestre()"
+                (fechou)="janela.set(null)"
+                (mudou)="reler()"
+            />
+        }
+        @case ("CONVITES") {
+            <app-janela-convites
+                [campanha]="campanha"
+                (fechou)="janela.set(null)"
+                (trocou)="reler()"
+            />
+        }
+        @case ("EDITAR") {
+            <app-janela-campanha
+                [campanha]="campanha"
+                (fechou)="janela.set(null)"
+                (salvou)="concluir('CAMPANHA')"
+            />
+        }
+    }
+}
+
+<app-menu-acoes
+    rotulo="Ações do agente"
+    [contextual]="true"
+    [itens]="acoes"
+    (escolheu)="tirar()"
+/>

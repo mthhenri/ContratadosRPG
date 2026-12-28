@@ -85,7 +85,7 @@ import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import {
   motorTemTrava,
   obterMotorDoRegistro,
-  obterMotorParaCriacao,
+  obterMotorParaCriarFicha,
   recuperarMotorDaRequisicao,
   validarDocumentoInteiro,
   validarMotorDaCampanha,
@@ -154,7 +154,7 @@ export class FichaService {
     // `== null` cobre `undefined` (corpo da requisição, DTO público) e `null` (repasse direto de
     // `duplicarFicha`, que lê `campanhaId` de uma `FichaRecuperadaDto` já tipada `number | null`).
     if (dto.campanhaId == null) {
-      const motor = obterMotorParaCriacao();
+      const motor = obterMotorParaCriarFicha();
       this.validarDadosContraRegras(dto.dados, motor.ficha);
       this.validarCor(dto.cor);
       return this.fichaRepositorio.criarFicha({
@@ -186,7 +186,7 @@ export class FichaService {
       await this.validarMembroAlvo({ campanhaId: dto.campanhaId, usuarioId: donoId });
     }
 
-    const motor = obterMotorParaCriacao();
+    const motor = obterMotorParaCriarFicha();
     validarMotorDaCampanha(membroAtivo, { motor: motor.codigo });
     this.validarDadosContraRegras(dto.dados, motor.ficha);
     this.validarCor(dto.cor);
@@ -1036,7 +1036,7 @@ export class FichaService {
       }
     }
 
-    const motor = obterMotorParaCriacao();
+    const motor = obterMotorParaCriarFicha();
     if (membroAtivo) {
       validarMotorDaCampanha(membroAtivo, { motor: motor.codigo });
     }
@@ -1147,7 +1147,7 @@ export class FichaService {
         }) === 0) {
             throw new UnauthorizedAccessException();
         }
-        const motor = obterMotorParaCriacao();
+        const motor = obterMotorParaCriarFicha();
         if (mestre) validarMotorDaCampanha(mestre, { motor: motor.codigo });
         validarDadosNpc(dto.dados, true, motor.ficha);
         this.validarCor(dto.cor);
@@ -1299,8 +1299,9 @@ export class FichaService {
    * Compara somente os campos materializados nas duas projeções de campanha. Assim dinheiro,
    * anotações e demais conteúdo do documento continuam em `ficha:alterada`, mas não provocam GET
    * de listas. Ausência e `false` das condições são normalizados para o mesmo valor.
+   * A ficha 5.0.0 grava na `FichaAgenteService`, que chama este aviso depois de confirmar (m15-01).
    */
-  private emitirRecortesAlterados(
+  emitirRecortesAlterados(
     anterior: FichaRecuperadaDto,
     posterior: FichaRecuperadaDto,
     tipoForcado?: TipoFichaEnum,
@@ -1328,6 +1329,14 @@ export class FichaService {
   }
 
   private recorteListaMembros(ficha: FichaRecuperadaDto): unknown {
+    const agente = obterMotorDoRegistro(ficha).resumirAgenteEmJogo?.(ficha.dados);
+    if (agente) {
+      const { classe, arquetipo, morrendo, machucado, inconsciente } = agente;
+      return {
+        nome: ficha.nome, oculta: ficha.oculta, cor: ficha.cor, imagemUrl: ficha.imagemUrl,
+        classe, arquetipo, morrendo, machucado, inconsciente,
+      };
+    }
     const estado = ficha.dados.estado;
     return {
       nome: ficha.nome,
@@ -1345,9 +1354,8 @@ export class FichaService {
   private recorteListaFichas(ficha: FichaRecuperadaDto, tipo: TipoFichaEnum): unknown {
     const { ficha: motor, resumirAgenteEmJogo } = obterMotorDoRegistro(ficha);
     if (resumirAgenteEmJogo) {
-      const { classe, arquetipo } = ficha.dados;
       return {
-        nome: ficha.nome, cor: ficha.cor, imagemUrl: ficha.imagemUrl, classe, arquetipo,
+        nome: ficha.nome, cor: ficha.cor, imagemUrl: ficha.imagemUrl,
         agente: tipo === TipoFichaEnum.JOGADOR ? resumirAgenteEmJogo(ficha.dados) : null,
       };
     }
@@ -1471,7 +1479,7 @@ export class FichaService {
         `Este arquivo é de uma ficha das regras ${versaoRegras}. Abra o site dessa versão para importá-lo.`,
       );
     }
-    const motor = obterMotorParaCriacao();
+    const motor = obterMotorParaCriarFicha();
     this.validarCor(ficha.cor);
 
     let dados: FichaJogadorDadosDto;
@@ -1551,7 +1559,7 @@ export class FichaService {
 
     await this.validarPermissaoEdicao(fichaOriginal, usuarioAtivo);
     validarMotorDaFicha(fichaOriginal);
-    const motor = obterMotorParaCriacao();
+    const motor = obterMotorParaCriarFicha();
 
     // O clone herda o `tipo` da original (m4-11) — `criarFicha` (abaixo) sempre fixa JOGADOR, o
     // que tipava uma criatura duplicada como agente com `dados` de criatura (defeito já vivo,
@@ -1617,6 +1625,7 @@ export class FichaService {
     const ehJogador = (fichaEncontrada.tipo ?? TipoFichaEnum.JOGADOR) === TipoFichaEnum.JOGADOR;
 
     if (dto.campanhaId !== null) {
+      this.validarDonoAoEntrar(fichaEncontrada, usuarioAtivo);
       const alvo = { campanhaId: dto.campanhaId, usuarioId: fichaEncontrada.usuarioId };
       const membroAlvo = ehJogador
         ? await this.validarMembroAlvo(alvo)
@@ -1645,6 +1654,16 @@ export class FichaService {
     }
 
     return { id: fichaAtribuida.id, campanhaId: fichaAtribuida.campanhaId };
+  }
+
+  /**
+   * Na 5.0.0, só o dono põe a ficha numa campanha (m15-01). O Mestre da campanha da original edita a
+   * cópia enquanto ela está solta, e essa permissão não chega a escolher onde o agente joga.
+   */
+  private validarDonoAoEntrar(ficha: FichaRecuperadaDto, usuarioAtivo: JwtPayload): void {
+    if (ficha.motor === TipoMotorEnum.V5 && ficha.usuarioId !== usuarioAtivo.sub) {
+      throw new UnauthorizedAccessException();
+    }
   }
 
   /**

@@ -192,5 +192,6 @@ describe('CampanhaRepository', () => {
     const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
     expect(sql.slice(sql.indexOf(') minha_ficha'))).toMatch(/COALESCE\([\s\S]+'V4'\) = :motor/);
     expect(parametros['motor']).toBe(TipoMotorEnum.V5);
+    expect(sql).toMatch(/= 'V4' THEN NULL ELSE ficha\.dados END AS "dadosMotor"/);
   });
 });

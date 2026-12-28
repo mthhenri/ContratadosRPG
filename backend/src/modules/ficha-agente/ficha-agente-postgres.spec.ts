@@ -41,7 +41,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("ficha 5.0.0 no Postgr
         return { sub, login, tipo, tokenVersao: 1 };
     }
 
-    /** Vida máxima 104: um Combatente Vanguarda de Nível 7, sem equipamento. */
+    /** Vida máxima 97: um Combatente Guerreiro de Nível 7, sem equipamento. */
     function criarModelo(): AgenteFichaDto {
         const vazia = criarFichaVazia("Agente de teste");
         return {

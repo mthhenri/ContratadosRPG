@@ -8,9 +8,6 @@ interface RegistroComMotor {
     readonly motor?: TipoMotorEnum;
 }
 
-/** Versões em que já se pode criar campanha e ficha. A 5.0.0 entra na M13. */
-const MOTORES_LIBERADOS_PARA_CRIACAO: readonly TipoMotorEnum[] = [TipoMotorEnum.V4];
-
 /** As contas da versão marcada no registro. */
 export function obterMotorDoRegistro(registro: RegistroComMotor): Motor {
     return obterMotor(registro.motor ?? TipoMotorEnum.V4);
@@ -65,10 +62,13 @@ export function validarMotorDaCampanha(campanha: RegistroComMotor, ficha: Regist
     }
 }
 
-/** O motor com que uma campanha ou ficha nasce: o do site que pediu, se a criação já foi liberada. */
-export function obterMotorParaCriacao(): Motor {
+/**
+ * O motor com que nasce uma ficha pelas rotas da 4.1.4, que gravam o documento no formato dela. A ficha
+ * 5.0.0 nasce em `ficha/agente` (m13-05), e a campanha, com a versão do site que a criou (m15-01).
+ */
+export function obterMotorParaCriarFicha(): Motor {
     const motor = obterMotor(recuperarMotorDaRequisicao());
-    if (!MOTORES_LIBERADOS_PARA_CRIACAO.includes(motor.codigo)) {
+    if (motor.codigo !== TipoMotorEnum.V4) {
         throw new BusinessException(
             `Ainda não é possível criar com as regras ${motor.versaoRegras}. Use o site das regras `
             + `${obterMotor(TipoMotorEnum.V4).versaoRegras}.`,

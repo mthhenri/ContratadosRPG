@@ -1,7 +1,7 @@
 import type { ArquetipoEnum, ClasseEnum, ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoMotorEnum } from '../../enums';
 import type { EncontroRecuperadoDto } from '../encontro';
 import type { CenaRecuperadaDto } from "../cena";
-import type { FichaResumoDto } from '../ficha';
+import type { FichaJogadorDadosDto, FichaResumoDto } from '../ficha';
 import type { RolagemResumoDto } from '../rolagem';
 import type { PaginatedResult } from '../../interfaces';
 import type { ModificacaoAplicadaDto } from "../../motores/v4/compras";
@@ -92,6 +92,28 @@ export interface CampanhaResumoDto {
   /** `GREATEST` entre `campanha.updated_date` e a última ficha visível alterada (ISO). */
   readonly alteradoEm: string;
   /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
+}
+
+/**
+ * Item de listagem como o banco o lê (m15-01): igual a `CampanhaResumoDto`, com o documento da ficha
+ * própria quando ela é 5.0.0. Dele a service tira a Vida máxima. Só service ↔ repository.
+ */
+export interface CampanhaInternoResumoDto {
+  readonly id: number;
+  readonly nome: string;
+  readonly descricao: string | null;
+  readonly papel: TipoCampanhaMembroPapelEnum;
+  readonly totalMembros: number;
+  readonly totalFichas: number;
+  readonly temFichaCritica: boolean;
+  readonly fichaCriticaNome: string | null;
+  readonly minhaFichaResumo: { nome: string; vidaAtual: number; vidaMaxima: number | null } | null;
+  /** Documento da ficha própria. `null` na 4.1.4, que guarda a Vida máxima pronta. */
+  readonly minhaFichaDadosMotor: FichaJogadorDadosDto | null;
+  readonly codigoConvite: string | null;
+  readonly codigoConviteEspectador: string | null;
+  readonly alteradoEm: string;
   readonly motor?: TipoMotorEnum;
 }
 
@@ -361,6 +383,34 @@ export interface CampanhaMembroResumoDto {
   readonly nome: string;
   readonly papel: TipoCampanhaMembroPapelEnum;
   readonly fichas: readonly CampanhaMembroFichaResumoDto[];
+}
+
+/**
+ * Ficha de um membro como o banco a lê (m15-01): igual a `CampanhaMembroFichaResumoDto`, com o
+ * documento quando ela é 5.0.0. Dele a service tira classe e condições. Só service ↔ repository.
+ */
+export interface CampanhaMembroFichaInternoResumoDto {
+  readonly id: number;
+  readonly updatedDate: string;
+  readonly nome: string;
+  readonly classe: ClasseEnum;
+  readonly arquetipo: ArquetipoEnum | null;
+  readonly imagemUrl: string | null;
+  readonly cor: string | null;
+  readonly acessoCompleto: boolean;
+  readonly morrendo: boolean;
+  readonly machucado: boolean;
+  readonly inconsciente: boolean;
+  /** `null` na 4.1.4, que guarda a classe e as condições prontas. */
+  readonly dadosMotor: FichaJogadorDadosDto | null;
+}
+
+/** Membro como o banco o lê, com as fichas ainda no recorte interno. Só service ↔ repository. */
+export interface CampanhaMembroInternoResumoDto {
+  readonly usuarioId: number;
+  readonly nome: string;
+  readonly papel: TipoCampanhaMembroPapelEnum;
+  readonly fichas: readonly CampanhaMembroFichaInternoResumoDto[];
 }
 
 /**

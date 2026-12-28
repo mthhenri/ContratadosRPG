@@ -25,12 +25,12 @@ import type {
   CampanhaMembroInternoRemoverDto,
   CampanhaMembroPapelInternoAlterarDto,
   CampanhaMembroPapelInternoAlteradoDto,
-  CampanhaMembroResumoDto,
+  CampanhaMembroInternoResumoDto,
   CampanhaMembrosInternoListarDto,
   CampanhaMestreInternoTransferirDto,
   CampanhaRecuperadaDto,
   CampanhaRecuperarDto,
-  CampanhaResumoDto,
+  CampanhaInternoResumoDto,
 } from '@contratados-rpg/shared/dtos/campanha';
 import type {
   CalendarioHojeInternoAlterarDto,
@@ -43,6 +43,7 @@ import {
   colunaMotor,
   colunaMotorDaCampanha,
   condicaoAcessoMotorDoVinculo,
+  expressaoDadosMotor,
   expressaoMotor,
 } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
@@ -150,10 +151,11 @@ export class CampanhaRepository extends BaseRepository {
    * parse manual na service (que seguiu passthrough, como antes). Todos os `LATERAL` são `LEFT`
    * (nunca `INNER`) para não descartar campanhas sem ficha nenhuma. Ordena por nome da campanha.
    *
-   * Só entram as campanhas da versão das regras do site que pediu (m13-03).
+   * Só entram as campanhas da versão das regras do site que pediu (m13-03). A ficha 5.0.0 não guarda
+   * a Vida máxima: vai o documento dela em `minhaFichaDadosMotor`, e a service a calcula (m15-01).
    */
-  async listarPorUsuario(dto: CampanhaInternoListarDto): Promise<CampanhaResumoDto[]> {
-    return this.executarConsulta<CampanhaResumoDto>(
+  async listarPorUsuario(dto: CampanhaInternoListarDto): Promise<CampanhaInternoResumoDto[]> {
+    return this.executarConsulta<CampanhaInternoResumoDto>(
       `SELECT campanha.id, campanha.nome, campanha.descricao, ${colunaMotor('campanha')},
               tipo_campanha_membro_papel.codigo AS papel,
               membros_agregado.total AS "totalMembros",
@@ -167,6 +169,7 @@ export class CampanhaRepository extends BaseRepository {
                           'vidaMaxima', minha_ficha."vidaMaxima"
                         )
               END AS "minhaFichaResumo",
+              minha_ficha."dadosMotor" AS "minhaFichaDadosMotor",
               CASE WHEN tipo_campanha_membro_papel.codigo = :papelMestre
                    THEN campanha.codigo_convite
               END AS "codigoConvite",
@@ -220,7 +223,8 @@ export class CampanhaRepository extends BaseRepository {
        LEFT JOIN LATERAL (
          SELECT ficha.nome,
                 (ficha.dados->'estado'->>'vidaAtual')::int AS "vidaAtual",
-                (ficha.dados->'estado'->>'vidaMaxima')::int AS "vidaMaxima"
+                (ficha.dados->'estado'->>'vidaMaxima')::int AS "vidaMaxima",
+                ${expressaoDadosMotor()} AS "dadosMotor"
          FROM ficha
          WHERE ficha.campanha_id = campanha.id AND ficha.is_deleted = false
            AND ficha.usuario_id = campanha_membro.usuario_id
@@ -440,9 +444,11 @@ export class CampanhaRepository extends BaseRepository {
    * recorte de estado que atravessa a carteirinha (ver doc de `CampanhaMembroFichaResumoDto`).
    * `json_agg`/`json_build_object` porque o `pg` decodifica JSON pra objeto/array JS sozinho, sem
    * parse manual (mesmo padrão de `minhaFichaResumo` em `listarPorUsuario`). Ordena por nome.
+   *
+   * Da ficha 5.0.0 vai o documento em `dadosMotor`, e a service tira dele a classe e as condições.
    */
-  async listarMembros(dto: CampanhaMembrosInternoListarDto): Promise<CampanhaMembroResumoDto[]> {
-    return this.executarConsulta<CampanhaMembroResumoDto>(
+  async listarMembros(dto: CampanhaMembrosInternoListarDto): Promise<CampanhaMembroInternoResumoDto[]> {
+    return this.executarConsulta<CampanhaMembroInternoResumoDto>(
       `SELECT usuario.id AS "usuarioId", usuario.nome,
               tipo_campanha_membro_papel.codigo AS papel,
               COALESCE(fichas_membro.fichas, '[]'::json) AS fichas
@@ -465,6 +471,7 @@ export class CampanhaRepository extends BaseRepository {
                     'morrendo', COALESCE((ficha.dados->'estado'->>'morrendo')::boolean, false),
                     'machucado', COALESCE((ficha.dados->'estado'->>'machucado')::boolean, false),
                     'inconsciente', COALESCE((ficha.dados->'estado'->>'inconsciente')::boolean, false),
+                    'dadosMotor', ${expressaoDadosMotor()},
                     'acessoCompleto', (
                       :usuarioAtivoEhMestre
                       OR ficha.usuario_id = :usuarioAtivoId

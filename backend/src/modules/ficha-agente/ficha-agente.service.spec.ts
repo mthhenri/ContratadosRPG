@@ -27,7 +27,9 @@ describe("FichaAgenteService", () => {
         id, campanhaId: null, usuarioId: 10, nome: "Agente", cor: null, imagemUrl: null,
         tipo: TipoFichaEnum.JOGADOR, motor: V5,
     };
-    const fichaService = { recuperarFichaComPermissao: vi.fn() };
+    const fichaService = {
+        recuperarFichaComPermissao: vi.fn(), emitirRecortesAlterados: vi.fn(),
+    };
     const fichas = {
         criarFicha: vi.fn(), recuperarAgente: vi.fn(), recuperarAgenteParaAlterar: vi.fn(),
         alterarAgente: vi.fn(),
@@ -64,7 +66,10 @@ describe("FichaAgenteService", () => {
         fichaService.recuperarFichaComPermissao.mockResolvedValue({
             ficha: registro, podeEditar: true,
         });
-        const gravada = { nome: "Agente", cor: null, dados: separarDados(ficha), revisao: 4, ...semOrigem };
+        const gravada = {
+            campanhaId: 3, nome: "Agente", cor: null, dados: separarDados(ficha), revisao: 4,
+            ...semOrigem,
+        };
         fichas.recuperarAgente.mockResolvedValue(gravada);
         fichas.recuperarAgenteParaAlterar.mockResolvedValue(gravada);
         fichas.criarFicha.mockResolvedValue(registro);
@@ -121,11 +126,23 @@ describe("FichaAgenteService", () => {
         expect(mudancas.criarMudanca).not.toHaveBeenCalled();
     });
 
+    it("avisa a campanha em que a ficha estava ao gravar (m15-01)", async () => {
+        await alterar();
+        expect(fichaService.emitirRecortesAlterados).toHaveBeenCalledOnce();
+        const [antes, depois] = fichaService.emitirRecortesAlterados.mock.calls[0] as [
+            typeof registro & { dados: AgenteFichaDto }, typeof registro & { dados: AgenteFichaDto },
+        ];
+        expect([antes.campanhaId, depois.campanhaId]).toEqual([3, 3]);
+        expect(antes.dados.estado.vidaAtual).toBe(20);
+        expect(depois.dados.estado.vidaAtual).toBeLessThan(20);
+    });
+
     it("não cria revisão para o que não muda nada, nem para o elemento que já saiu", async () => {
         await alterar({ mudancas: [{ tipo: "DEFINIR", parte: "escolhas.nivel", valor: 0 }] });
         await alterar({ mudancas: [{ tipo: "TIRAR", parte: "escolhas.itens", id: "sumiu" }] });
         expect(fichas.alterarAgente).not.toHaveBeenCalled();
         expect(gateway.emitirMudanca).not.toHaveBeenCalled();
+        expect(fichaService.emitirRecortesAlterados).not.toHaveBeenCalled();
     });
 
     it("não avisa ninguém do que o banco desfez", async () => {
@@ -135,6 +152,7 @@ describe("FichaAgenteService", () => {
         });
         await expect(alterar()).rejects.toThrow("sem banco");
         expect(gateway.emitirMudanca).not.toHaveBeenCalled();
+        expect(fichaService.emitirRecortesAlterados).not.toHaveBeenCalled();
     });
 
     it("pede para abrir de novo a tela que está à frente da ficha", async () => {

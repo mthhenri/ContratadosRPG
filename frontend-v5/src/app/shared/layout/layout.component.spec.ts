@@ -83,9 +83,10 @@ describe('Layout — navegação e identidade', () => {
     const { fixture, raiz } = await montar(true);
     const itens = [...raiz.querySelectorAll<HTMLAnchorElement>('.topbar__nav a, .topbar__nav button')];
 
-    expect(itens.map((item) => item.getAttribute('href'))).toEqual(['/fichas']);
-    expect(itens[0].textContent).toContain('Fichas');
-    expect(itens[0].querySelector('app-icone')?.getAttribute('nome')).toBe('ficha');
+    expect(itens.map((item) => item.getAttribute('href'))).toEqual(['/campanhas', '/fichas']);
+    expect(itens.map((item) => item.textContent?.trim())).toEqual(['Campanhas', 'Fichas']);
+    expect(itens.map((item) => item.querySelector('app-icone')?.getAttribute('nome')))
+      .toEqual(['campanhas', 'ficha']);
 
     raiz.querySelector<HTMLButtonElement>('.topbar__perfil-gatilho')!.click();
     fixture.detectChanges();
