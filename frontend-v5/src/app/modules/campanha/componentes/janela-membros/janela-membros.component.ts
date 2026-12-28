@@ -1,10 +1,12 @@
 import { Component, computed, inject, input, output } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import type { CampanhaMembroResumoDto } from "@contratados-rpg/shared/dtos/campanha";
 import { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 import { firstValueFrom, type Observable } from "rxjs";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
+import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
@@ -18,10 +20,11 @@ const ORDEM = [
   TipoCampanhaMembroPapelEnum.ESPECTADOR,
 ];
 
-/** Quem está na campanha. O Mestre também muda o papel, remove e passa a campanha adiante. */
+/** Quem está na campanha. O Mestre também muda o papel, remove, passa a campanha
+ * adiante e olha a campanha como cada um a vê. */
 @Component({
   selector: "app-janela-membros",
-  imports: [BotaoIcone, Carteirinha, Icone, Modal, Tooltip],
+  imports: [Botao, BotaoIcone, Carteirinha, Icone, Modal, RouterLink, Tooltip],
   templateUrl: "./janela-membros.component.html",
   styleUrl: "./janela-membros.component.scss",
 })
@@ -43,6 +46,9 @@ export class JanelaMembros {
         membro,
         papel: PAPEIS[membro.papel],
         ehJogador: membro.papel === TipoCampanhaMembroPapelEnum.JOGADOR,
+        comoVe: ["/campanhas", this.campanhaId(), ...(
+          membro.papel === TipoCampanhaMembroPapelEnum.JOGADOR
+            ? ["previa", membro.usuarioId] : ["espectador"])],
         gerivel: this.podeGerir() && membro.papel !== TipoCampanhaMembroPapelEnum.MESTRE,
       })));
 

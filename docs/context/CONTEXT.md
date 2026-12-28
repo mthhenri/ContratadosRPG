@@ -41,8 +41,9 @@
 > estão prontas a [m14-02](../specs/done/m14-02-trazer-a-ficha.spec.md) (cópia de teste de uma ficha da 4.1.4) e a
 > [m14-03](../specs/done/m14-03-ficha-antiga-ao-lado.spec.md) (a ficha antiga ao lado). A m14-04 usa o site publicado e
 > espera a m13-15. Da [M15](../specs/backlog/m15-campanhas.spec.md), as campanhas,
-> estão liberadas a m15-01 a m15-06; prontas a [m15-01](../specs/done/m15-01-criar-convidar-entrar-e-ligar.spec.md) e a
-> [m15-02](../specs/done/m15-02-link-da-outra-versao.spec.md). Nada desta branch vai à `master` sem autorização do autor.
+> estão liberadas a m15-01 a m15-06; prontas a [m15-01](../specs/done/m15-01-criar-convidar-entrar-e-ligar.spec.md), a
+> [m15-02](../specs/done/m15-02-link-da-outra-versao.spec.md) e a
+> [m15-03](../specs/done/m15-03-caderno-quadro-e-espectador.spec.md). Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

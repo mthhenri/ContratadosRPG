@@ -1,0 +1,14 @@
+<span class="quadro-linha__estado" [class.quadro-linha__estado--ligado]="conectado()" role="status">
+    {{ conectado() ? "Ao vivo" : "Sem conexão ao vivo" }}
+</span>
+@if (doMestre()) {
+    <span class="quadro-linha__texto">Só você vê este quadro.</span>
+} @else {
+    <app-caderno-participantes rotulo="Quem está no quadro" [participantes]="pessoas()" />
+    @if (acao(); as ultima) {
+        <span class="quadro-linha__texto" aria-live="polite">
+            <strong class="quadro-linha__quem">{{ ultima.nome }}</strong>
+            {{ ultima.texto }}
+        </span>
+    }
+}

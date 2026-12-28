@@ -1,0 +1,50 @@
+// Linha "No quadro" (quadro-06): a `.presenca` do `prototipo-cena.html`, em tokens.
+
+:host {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 22px;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.quadro-linha {
+    &__estado {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-mute);
+
+        &::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-mute);
+        }
+
+        &--ligado::before {
+            background: var(--positive);
+        }
+    }
+
+    &__texto {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__quem {
+        font-weight: 600;
+        color: var(--text);
+    }
+}

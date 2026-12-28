@@ -1,0 +1,71 @@
+// Anexos de um dia ou acontecimento. Mesma receita de linha do `documento-cartao` compacto da
+// Biblioteca: ícone, título com reticências, ação à direita. Só tokens.
+@use "tema/breakpoints" as bp;
+
+app-calendario-anexos {
+    display: block;
+    min-width: 0;
+}
+
+.anexos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: flex;
+        gap: var(--space-4);
+        align-items: center;
+        min-width: 0;
+    }
+
+    &__alvo {
+        display: flex;
+        flex: 1;
+        gap: var(--space-8);
+        align-items: center;
+        min-width: 0;
+        min-height: bp.$alvo-toque;
+        padding: 0 var(--space-8);
+        font: 13px var(--font-mono);
+        color: var(--text);
+        text-align: left;
+        background: var(--anexo-fundo, var(--surface-2));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+
+        &--botao {
+            cursor: pointer;
+
+            &:hover {
+                border-color: var(--accent);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    &__item--bloqueado &__alvo {
+        color: var(--text-dim);
+        border-style: dashed;
+    }
+
+    // O motivo do bloqueio pode ser longo: quebra em vez de cortar.
+    &__item--bloqueado &__texto {
+        white-space: normal;
+        padding: var(--space-4) 0;
+    }
+
+    &__texto {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

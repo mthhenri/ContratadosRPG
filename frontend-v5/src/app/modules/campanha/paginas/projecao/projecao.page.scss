@@ -1,0 +1,69 @@
+@use "tema/breakpoints" as bp;
+@use "../casca" as casca;
+
+@include casca.casca("projecao");
+
+:host {
+    display: block;
+}
+
+.projecao {
+    &__descricao {
+        max-width: 90ch;
+        margin: 0;
+        font: 13px/1.5 var(--font-sans);
+        white-space: pre-line;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    &__selo {
+        flex: none;
+    }
+
+    &__colunas {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr) var(--largura-painel-lateral);
+        gap: var(--space-16);
+        align-items: start;
+
+        &--uma {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include bp.tablet {
+            grid-template-columns: minmax(0, 1fr);
+            align-content: start;
+        }
+    }
+
+    // O histórico preenche quem o hospeda e rola por dentro.
+    &__rolagens {
+        position: relative;
+        align-self: stretch;
+        min-height: 360px;
+
+        @include bp.tablet {
+            min-height: 60dvh;
+        }
+    }
+
+    &__agentes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: var(--gap-grid);
+        margin: 0;
+        padding: 2px;
+        list-style: none;
+    }
+
+    &__esqueleto-titulo {
+        width: 220px;
+        height: 20px;
+    }
+
+    &__esqueleto-agente {
+        height: 150px;
+    }
+}

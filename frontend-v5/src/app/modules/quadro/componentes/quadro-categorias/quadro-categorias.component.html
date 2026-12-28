@@ -1,0 +1,116 @@
+<app-cartao titulo="Categorias">
+    <span cartaoIndice>//</span>
+    <button
+        cartaoFim
+        app-botao-icone
+        type="button"
+        aria-label="Fechar as categorias"
+        appTooltip="Fechar"
+        (click)="fechar.emit()"
+    >
+        <app-icone nome="fechar-painel" />
+    </button>
+
+    <div class="quadro-categorias">
+        @for (linha of linhas(); track linha.categoria.id) {
+            <div class="quadro-categorias__linha">
+                @if (editavel()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        type="button"
+                        class="quadro-categorias__cor"
+                        [attr.aria-label]="'Trocar a cor de ' + linha.categoria.nome"
+                        [appTooltip]="'Trocar a cor de ' + linha.categoria.nome"
+                        (click)="trocarCor(linha.categoria)"
+                    >
+                        <span
+                            class="quadro-categorias__amostra"
+                            [style.background-color]="'var(--quadro-papel-' + linha.categoria.cor + ')'"
+                        ></span>
+                    </button>
+                    <input
+                        class="campo__controle quadro-categorias__nome"
+                        [attr.aria-label]="'Nome da categoria ' + linha.categoria.nome"
+                        [value]="linha.categoria.nome"
+                        [attr.maxlength]="nomeMaximo"
+                        (change)="renomear(linha.categoria, $event)"
+                    />
+                    <span class="quadro-categorias__quantidade">{{ linha.quantidade }}</span>
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        variante="perigo"
+                        type="button"
+                        [attr.aria-label]="'Excluir a categoria ' + linha.categoria.nome"
+                        [appTooltip]="'Excluir a categoria ' + linha.categoria.nome"
+                        (click)="excluir.emit(linha.categoria)"
+                    >
+                        <app-icone nome="excluir" />
+                    </button>
+                } @else {
+                    <span
+                        class="quadro-categorias__amostra"
+                        [style.background-color]="'var(--quadro-papel-' + linha.categoria.cor + ')'"
+                    ></span>
+                    <span class="quadro-categorias__leitura">{{ linha.categoria.nome }}</span>
+                    <span class="quadro-categorias__quantidade">{{ linha.quantidade }}</span>
+                }
+            </div>
+        } @empty {
+            <p class="quadro-categorias__apoio">Este quadro ainda não tem categorias.</p>
+        }
+
+        @if (!editavel()) {
+            <p class="quadro-categorias__apoio">
+                As categorias deste quadro são de quem o edita. Você vê, mas não muda.
+            </p>
+        } @else if (!cheio()) {
+            <div class="quadro-categorias__nova">
+                <app-campo rotulo="Nova categoria" [erro]="erro() ?? ''">
+                    <input
+                        class="campo__controle"
+                        placeholder="Ex.: Álibis"
+                        autocomplete="off"
+                        [value]="nome()"
+                        [attr.maxlength]="nomeMaximo"
+                        (input)="digitar($event)"
+                        (keydown.enter)="confirmarNova()"
+                    />
+                </app-campo>
+                <app-segmentado class="quadro-categorias__cores" rotulo="Cor da nova categoria">
+                    @for (opcao of cores; track opcao) {
+                        <button
+                            app-segmentado-item
+                            type="button"
+                            class="quadro-categorias__opcao-cor"
+                            [ativo]="cor() === opcao"
+                            [attr.aria-label]="rotulos[opcao]"
+                            [appTooltip]="rotulos[opcao]"
+                            (click)="cor.set(opcao)"
+                        >
+                            <span
+                                class="quadro-categorias__amostra"
+                                [style.background-color]="'var(--quadro-papel-' + opcao + ')'"
+                            ></span>
+                        </button>
+                    }
+                </app-segmentado>
+                <button
+                    app-botao
+                    type="button"
+                    variante="primario"
+                    tamanho="pequeno"
+                    class="quadro-categorias__criar"
+                    [fluido]="true"
+                    (click)="confirmarNova()"
+                >
+                    Criar categoria
+                </button>
+                <p class="quadro-categorias__apoio">
+                    Excluir uma categoria deixa os itens dela sem categoria.
+                </p>
+            </div>
+        }
+    </div>
+</app-cartao>

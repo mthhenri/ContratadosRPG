@@ -1,0 +1,40 @@
+<div class="quadro-quando__campos">
+    <app-campo rotulo="Data">
+        <input
+            class="campo__controle quadro-quando__data"
+            inputmode="numeric"
+            placeholder="dd/mm ou /aaaa"
+            maxlength="10"
+            [value]="data()"
+            (input)="digitar('data', $event)"
+            (blur)="completar('data')"
+            (keydown.enter)="enviar()"
+        />
+    </app-campo>
+    <app-campo rotulo="Hora">
+        <input
+            class="campo__controle quadro-quando__hora"
+            data-foco-inicial
+            inputmode="numeric"
+            placeholder="HH:MM"
+            maxlength="5"
+            [value]="hora()"
+            (input)="digitar('hora', $event)"
+            (blur)="completar('hora')"
+            (keydown.enter)="enviar()"
+        />
+    </app-campo>
+</div>
+@if (erro()) {
+    <p class="quadro-quando__erro" role="alert">{{ erro() }}</p>
+}
+<div class="quadro-quando__acoes">
+    @if (cancelavel()) {
+        <button app-botao type="button" variante="secundario" tamanho="pequeno" class="quadro-quando__acao" (click)="cancelar.emit()">
+            Cancelar
+        </button>
+    }
+    <button app-botao type="button" variante="primario" tamanho="pequeno" class="quadro-quando__acao quadro-quando__gravar" (click)="enviar()">
+        {{ rotuloConfirmar() }}
+    </button>
+</div>

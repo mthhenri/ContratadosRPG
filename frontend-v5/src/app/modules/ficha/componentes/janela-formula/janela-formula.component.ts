@@ -6,6 +6,7 @@ import {
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { JogoAgente, type PedidoFormula } from "../../jogo-agente";
+import { guardarFormula } from "../../resultado-guardado";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 
@@ -65,7 +66,10 @@ export class JanelaFormula implements OnInit {
     const { formula, titulo } = this.pedido();
     const rolada = rolarFormula({ formula });
     this.rolada.set(rolada);
-    this.jogo.registrar({ titulo, detalhe: this.escrita(), total: String(rolada.total) });
+    this.jogo.registrar({
+      titulo, detalhe: this.escrita(), total: String(rolada.total),
+      resultado: guardarFormula(rolada),
+    });
   }
 
   protected fechar(): void {

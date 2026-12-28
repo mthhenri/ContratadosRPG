@@ -16,7 +16,7 @@ export type AgenteListado =
   Pick<
     FichaResumoDto,
     | "id" | "campanhaId" | "nome" | "imagemUrl" | "nivel" | "vidaAtual" | "vidaMaxima" | "energiaAtual"
-    | "energiaMaxima" | "morrendo" | "machucado" | "inconsciente"
+    | "energiaMaxima" | "defesa" | "esquiva" | "bloqueio" | "morrendo" | "machucado" | "inconsciente"
   >
   & { readonly cor: string | null; readonly formacao: AgenteFormacaoDto };
 

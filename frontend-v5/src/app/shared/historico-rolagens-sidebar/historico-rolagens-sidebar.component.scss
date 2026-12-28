@@ -1,0 +1,323 @@
+// Histórico de rolagens da campanha, ao lado da página ou numa coluna fixa.
+
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: contents;
+}
+
+.historico-rolagens {
+    &__fundo {
+        display: none;
+    }
+
+    &__painel {
+        position: fixed;
+        top: var(--altura-topbar);
+        right: 0;
+        bottom: 0;
+        z-index: 65;
+        width: var(--largura-painel-lateral);
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border-left: 1px solid var(--border-strong);
+        box-shadow: -16px 0 40px rgb(0 0 0 / 45%);
+        outline: none;
+        animation: historico-rolagens-entra 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+
+        &--saindo {
+            animation: historico-rolagens-sai 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    &__cabecalho {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        padding: var(--space-16) var(--space-20);
+        border-bottom: 1px solid var(--border);
+
+        app-icone {
+            flex: none;
+            font-size: 16px;
+            color: var(--accent);
+        }
+    }
+
+    &__titulo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text);
+        white-space: nowrap;
+    }
+
+    &__janela {
+        flex: none;
+
+        app-icone {
+            font-size: 14px;
+        }
+
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__contagem {
+        flex: none;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-mute);
+    }
+
+    &__fechar {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        font-size: 13px;
+        color: var(--text-dim);
+        background: transparent;
+        border: 1px solid var(--border-strong);
+        transition:
+            color 0.15s ease,
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+
+        &:hover {
+            color: var(--accent);
+            border-color: var(--accent-border);
+            background: var(--surface-2);
+        }
+    }
+
+    &__corpo {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--space-16) var(--space-20);
+
+        --fade-topo: 0px;
+        --fade-base: 0px;
+        &.overflow-fade--topo,
+        &.overflow-fade--base {
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-topo),
+                #000 calc(100% - var(--fade-base)),
+                transparent 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-topo),
+                #000 calc(100% - var(--fade-base)),
+                transparent 100%
+            );
+        }
+        &.overflow-fade--topo {
+            --fade-topo: 22px;
+        }
+        &.overflow-fade--base {
+            --fade-base: 22px;
+        }
+    }
+
+    // Esqueleto de carregamento — silhueta de 3 itens (cabeçalho rótulo+data, autor, resultado),
+    // mesma forma da lista real. `app-esqueleto` é dono da cor/pulso/`prefers-reduced-motion`;
+    // aqui só a geometria (ui-14).
+    &__esqueleto {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+    }
+
+    &__esqueleto-item {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        padding: var(--space-12) var(--space-16);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__esqueleto-cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-12);
+    }
+
+    &__esqueleto-rotulo {
+        width: 90px;
+        height: 13px;
+    }
+
+    &__esqueleto-data {
+        flex: none;
+        width: 48px;
+        height: 11px;
+    }
+
+    &__esqueleto-autor {
+        width: 60%;
+        height: 11px;
+    }
+
+    &__esqueleto-resultado {
+        width: 100%;
+        height: 34px;
+    }
+
+    // ui-22: dez rolagens cabem em bem menos altura que antes — a lista ganha gap enxuto e o
+    // item vira um cartão único (rótulo + meta + a rolagem) em vez de cabeçalho fora da caixa e
+    // corpo dentro dela. O acabamento do cartão (fundo `--surface-2` + réguinha lateral em
+    // `--cor-ficha`, arredondada pelo raio do próprio cartão) reusa a receita do item ativo da
+    // topbar (`layout.component.scss` `&--ativo`, ui-21) — mesmo `box-shadow` inset, cor por
+    // ficha em vez de `--accent`, só o lado trocado (esquerda em vez de embaixo, a pedido do
+    // autor) — "a mesma curvinha" pedida na revisão.
+    &__lista {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    &__mais {
+        display: block;
+        margin: var(--space-4) auto 0;
+        padding: var(--space-8) var(--space-16);
+        background: transparent;
+        color: var(--text-dim);
+        border: 1px solid var(--border-strong);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+
+        &:hover:not(:disabled) {
+            color: var(--text);
+            border-color: var(--accent-border);
+        }
+    }
+
+    @include bp.mobile {
+        &__cabecalho {
+            gap: var(--space-8);
+            padding: var(--space-12) var(--space-16);
+        }
+
+        &__titulo {
+            flex: 1;
+            min-width: 0;
+            font-size: 11px;
+            line-height: 1.35;
+            white-space: normal;
+        }
+
+        &__regua,
+        &__contagem {
+            display: none;
+        }
+
+        &__fundo {
+            display: block;
+            position: fixed;
+            inset: var(--altura-topbar) 0 0;
+            z-index: 64;
+            background: rgb(0 0 0 / 55%);
+            border: 0;
+            cursor: default;
+            opacity: 1;
+            transition: opacity 0.26s ease;
+
+            &--saindo {
+                opacity: 0;
+            }
+        }
+
+        &__painel {
+            width: 100vw;
+        }
+    }
+
+    // ui-37: coluna fixa da página (Iniciativa do mestre). Vem depois do bloco mobile de propósito —
+    // a largura de `100vw` e o `display: none` da régua/contagem lá são do painel sobreposto, não
+    // desta coluna, que preenche o container posicionado que a hospeda. Sem `tabindex`, o
+    // `appAutoFocus` do template não tem onde focar, então a coluna nunca rouba o foco da tela.
+    &__painel--fixo {
+        position: absolute;
+        inset: 0;
+        z-index: auto;
+        width: auto;
+        min-width: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: none;
+        animation: none;
+
+        .historico-rolagens__cabecalho {
+            gap: var(--space-12);
+            padding: var(--space-16);
+        }
+
+        .historico-rolagens__titulo {
+            flex: none;
+            font-size: 13px;
+            line-height: inherit;
+            white-space: nowrap;
+        }
+
+        .historico-rolagens__regua {
+            display: block;
+        }
+
+        .historico-rolagens__contagem {
+            display: block;
+        }
+
+        .historico-rolagens__corpo {
+            padding: var(--space-12) var(--space-16);
+        }
+    }
+}
+
+@keyframes historico-rolagens-entra {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes historico-rolagens-sai {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}

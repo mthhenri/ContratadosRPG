@@ -13,6 +13,7 @@ import {
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
+import { guardarFormula } from "../../resultado-guardado";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 
 /** O dano que uma condição causa no começo do turno, já com a resistência. */
@@ -71,12 +72,13 @@ export class JanelaCondicao implements OnInit {
     const condicao = untracked(this.condicao);
     if (!condicao) return;
     const { acumulos = 1, faces = 6 } = condicao;
-    this.rolada.set(rolarFormula({
+    const rolada = rolarFormula({
       formula: { dados: [{ quantidade: acumulos, faces }], fixo: 0 },
-    }));
+    });
+    this.rolada.set(rolada);
     this.jogo.registrar({
       titulo: CONDICOES[condicao.condicao].nome, detalhe: `${acumulos}D${faces} no turno`,
-      total: String(this.rolada()!.total),
+      total: String(rolada.total), resultado: guardarFormula(rolada),
     });
   }
 

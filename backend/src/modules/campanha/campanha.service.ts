@@ -31,6 +31,7 @@ import type {
   CampanhaMembroRemoverDto,
   CampanhaMembroRemovidoDto,
   CampanhaMembroResumoDto,
+  CampanhaMembrosInternoListarDto,
   CampanhaMembrosListarDto,
   CampanhaMestreTransferidoDto,
   CampanhaMestreTransferirDto,
@@ -403,12 +404,24 @@ export class CampanhaService {
       throw new UnauthorizedAccessException();
     }
 
-    const membros = await this.campanhaRepositorio.listarMembros({
+    return this.listarMembrosComoAlvo({
       campanhaId: dto.campanhaId,
       usuarioAtivoId: usuarioAtivo.sub,
       usuarioAtivoEhMestre: this.ehMestre(membroAtivo.papel),
-    });
-    const { resumirAgenteEmJogo } = obterMotorDoRegistro(campanhaEncontrada);
+    }, campanhaEncontrada);
+  }
+
+  /**
+   * Os membros como alguém os vê, sem conferir permissão: quem chama já decidiu o recorte (a prévia de
+   * jogador e o painel do espectador, em `campanha-projecao`). O documento da ficha 5.0.0, que o
+   * repositório traz para o motor ler, nunca sai daqui.
+   */
+  async listarMembrosComoAlvo(
+    dto: CampanhaMembrosInternoListarDto,
+    campanha: Pick<CampanhaRecuperadaDto, 'motor'>,
+  ): Promise<CampanhaMembroResumoDto[]> {
+    const membros = await this.campanhaRepositorio.listarMembros(dto);
+    const { resumirAgenteEmJogo } = obterMotorDoRegistro(campanha);
     return membros.map((membro) => ({
       ...membro,
       fichas: membro.fichas.map(({ dadosMotor, ...ficha }): CampanhaMembroFichaResumoDto => {

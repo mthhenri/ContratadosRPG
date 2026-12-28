@@ -7,7 +7,7 @@ import { SessaoService } from "../../../../core/services/sessao.service";
 import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import {
-  CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo,
+  CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
 import { CampanhaPage } from "./campanha.page";
 
@@ -50,6 +50,7 @@ describe("CampanhaPage", () => {
       membro(4, "Visita", "ESPECTADOR"),
     ]);
     pedir("/ficha").responder(minhas.length ? [resumo(10, "Zeca", EU)] : []);
+    pedir("/campanha/7/rolagem").responder([rolagem(1, 10)]);
     const botao = (rotulo: string) =>
       raiz.querySelector<HTMLButtonElement>(`button[aria-label="${rotulo}"]`)
       ?? [...raiz.querySelectorAll<HTMLButtonElement>("button")]
@@ -76,6 +77,15 @@ describe("CampanhaPage", () => {
     for (const rotulo of ["Convites", "Editar campanha", "Excluir campanha"]) {
       expect(botao(rotulo)).toBeNull();
     }
+  });
+
+  it("abre o histórico de rolagens e o Caderno pela coluna de ações", () => {
+    const { botao, raiz, tocar } = montar("JOGADOR");
+    tocar("Histórico de rolagens");
+    expect(raiz.querySelector("app-historico-rolagens-sidebar aside")!.textContent)
+      .toContain("Teste 1");
+    expect(botao("Histórico de rolagens")!.getAttribute("aria-pressed")).toBe("true");
+    expect(botao("Caderno")!.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("liga uma ficha solta, e só as soltas aparecem", async () => {
@@ -134,6 +144,8 @@ describe("CampanhaPage", () => {
     tocar("Membros");
     expect(botao("Remover Eu")).toBeNull();
     expect(botao("Passar a campanha para Visita")).toBeNull();
+    expect([...raiz.querySelectorAll("app-janela-membros a")].map((a) => a.getAttribute("href")))
+      .toEqual(["/campanhas/7/previa/3", "/campanhas/7/espectador", "/campanhas/7/espectador"]);
     tocar("Tornar Colega espectador");
     const papel = pedir("/campanha/7/membro/3/papel", "PATCH");
     expect(papel.corpo).toEqual({ papel: "ESPECTADOR" });

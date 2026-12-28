@@ -58,6 +58,7 @@ import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { OriginalAgente } from "../../original-agente";
+import { RegistroRolagens } from "../../registro-rolagens";
 import { criarTelaEstreita, TELA_DE_NOTEBOOK } from "../../tela-estreita";
 
 const GRAVACAO = {
@@ -95,7 +96,7 @@ const ABAS: readonly OpcaoAba[] = [
   ],
   providers: [
     AmplificadoresAgente, ContasAbertasService, FichaAgenteStore, FragmentosAgente,
-    HabilidadesAgente, InventarioAgente, JogoAgente, OriginalAgente,
+    HabilidadesAgente, InventarioAgente, JogoAgente, OriginalAgente, RegistroRolagens,
   ],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",
@@ -151,6 +152,7 @@ export class AgentePage {
   });
 
   constructor() {
+    inject(RegistroRolagens);
     const topbar = inject(TopbarContextoService);
     effect(() => void this.store.abrir(this.id()));
     effect(() => topbar.definir(this.ficha()?.nome ?? null));

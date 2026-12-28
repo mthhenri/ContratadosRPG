@@ -1,6 +1,11 @@
 import { Routes } from "@angular/router";
 
-/** Campanhas da 5.0.0 (m15-01): a lista de quem entrou e a página de uma campanha. */
+import { rascunhoDocumentoPainelGuard } from "../documento/rascunho-documento.guard";
+
+/**
+ * Campanhas da 5.0.0 (m15-01): a lista de quem entrou, a página de uma campanha e ela como um
+ * espectador ou um jogador a vê (m15-03).
+ */
 export const campanhaRoutes: Routes = [
   {
     path: "",
@@ -11,7 +16,18 @@ export const campanhaRoutes: Routes = [
   {
     path: ":id",
     pathMatch: "full",
+    canDeactivate: [rascunhoDocumentoPainelGuard],
     loadComponent: () =>
       import("./paginas/campanha/campanha.page").then((pagina) => pagina.CampanhaPage),
+  },
+  {
+    path: ":id/espectador",
+    loadComponent: () =>
+      import("./paginas/projecao/projecao.page").then((pagina) => pagina.ProjecaoPage),
+  },
+  {
+    path: ":id/previa/:usuarioAlvoId",
+    loadComponent: () =>
+      import("./paginas/projecao/projecao.page").then((pagina) => pagina.ProjecaoPage),
   },
 ];

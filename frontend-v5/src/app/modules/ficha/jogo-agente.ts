@@ -28,9 +28,11 @@ import type {
   DescansoMultiplicadoresCalcularDto,
 } from "@contratados-rpg/shared/motores/v5/recuperacao";
 import type { TesteRoladoDto } from "@contratados-rpg/shared/motores/v5/rolagem";
+import { Subject } from "rxjs";
 
 import { FichaAgenteStore } from "./ficha-agente.store";
 import { HabilidadesAgente } from "./habilidades-agente";
+import type { ResultadoGuardado } from "./resultado-guardado";
 import { type HabilidadeUsavel, type UsoMarcado } from "./usos-agente";
 
 const { ESFORCO_EXTRA, MUSCULATURA_DE_IMPACTO, SEMPRE_PREPARADO } = HabilidadeEnum;
@@ -141,13 +143,17 @@ export type PedidoJogo =
   | { readonly janela: "HABILIDADE"; readonly codigo: string }
   | { readonly janela: "EFEITO" };
 
-/** Uma rolagem que fica à vista enquanto a ficha está aberta. Não vai para a API. */
+/** O que aconteceu na ficha e fica à vista enquanto ela está aberta. */
 export interface RolagemFeita {
   readonly id: string;
   readonly titulo: string;
   readonly detalhe: string;
   readonly total: string;
   readonly critico?: boolean;
+  /** Os dados que saíram. Só o que tem dados vai para o histórico da campanha. */
+  readonly resultado?: ResultadoGuardado;
+  /** Só o Mestre e quem rolou veem no histórico. */
+  readonly privada: boolean;
 }
 
 /**
@@ -161,6 +167,10 @@ export class JogoAgente {
 
   private readonly _pedido = signal<PedidoJogo | null>(null);
   private readonly _rolagens = signal<readonly RolagemFeita[]>([]);
+  private readonly rolada = new Subject<RolagemFeita>();
+  readonly rolada$ = this.rolada.asObservable();
+  /** As próximas rolagens vão para o histórico só para o Mestre e quem rolou. */
+  readonly privadas = signal(false);
   /** A lesão do último golpe aplicado, para a DT de quem cai em Morrendo. */
   readonly lesaoDoGolpe = signal<GrauLesaoEnum | null>(null);
   /** A janela aberta. */
@@ -201,9 +211,10 @@ export class JogoAgente {
     this._pedido.set(null);
   }
 
-  registrar(rolagem: Omit<RolagemFeita, "id">): void {
-    this._rolagens.update((antes) =>
-      [{ ...rolagem, id: crypto.randomUUID() }, ...antes].slice(0, MAXIMO_DE_ROLAGENS));
+  registrar(rolagem: Omit<RolagemFeita, "id" | "privada">): void {
+    const feita = { ...rolagem, id: criarCodigo(), privada: this.privadas() };
+    this._rolagens.update((antes) => [feita, ...antes].slice(0, MAXIMO_DE_ROLAGENS));
+    this.rolada.next(feita);
   }
 
   /** Os códigos já usados neste turno, ou nesta cena nas que só valem uma vez nela. */

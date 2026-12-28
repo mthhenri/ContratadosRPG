@@ -95,7 +95,7 @@ describe("CampanhaAberta", () => {
   });
 
   it("diz quando não há acesso, e a queda de uma leitura não apaga o que está na tela", async () => {
-    const { aberta, api, tempoReal } = montarPronta();
+    const { aberta, api, responder, tempoReal } = montarPronta();
     tempoReal.membroEntrou$.next({ campanhaId: 7, usuarioId: 9 });
     await dorme();
     api.expectOne(({ url }) => url.endsWith("/campanha/7/membros")).error(new ProgressEvent("x"));
@@ -107,7 +107,19 @@ describe("CampanhaAberta", () => {
     api.expectOne(({ url }) => url.endsWith("/campanha/7"))
       .flush(null, { status: 403, statusText: "Forbidden" });
     expect(aberta.campanha()).toBeNull();
+    responder("/campanha", []);
     expect(aberta.falha()).toBe("SEM_ACESSO");
+    expect(aberta.soAssiste()).toBe(false);
+  });
+
+  it("reconhece quem só assiste em vez de dizer que não há acesso", () => {
+    const { aberta, api, responder } = montar();
+    aberta.abrir(7);
+    api.expectOne(({ url }) => url.endsWith("/campanha/7"))
+      .flush(null, { status: 403, statusText: "Forbidden" });
+    responder("/campanha", [{ id: 8, papel: "JOGADOR" }, { id: 7, papel: "ESPECTADOR" }]);
+    expect(aberta.soAssiste()).toBe(true);
+    expect(aberta.falha()).toBeNull();
   });
 
   it("reconhece uma campanha da outra versão das regras (m15-02)", async () => {

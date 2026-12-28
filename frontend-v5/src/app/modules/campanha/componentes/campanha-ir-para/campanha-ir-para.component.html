@@ -1,0 +1,106 @@
+@if (previa()) {
+    <a
+        app-coluna-acoes-item
+        icone="olho"
+        appTooltip="Sair da prévia"
+        [routerLink]="['/campanhas', campanhaId()]"
+    >
+        Sair da prévia
+    </a>
+}
+
+<a
+    app-coluna-acoes-item
+    icone="campanhas"
+    appTooltip="Campanha"
+    [ativo]="atual() === 'campanha'"
+    [routerLink]="rotaCampanha()"
+>
+    Campanha
+</a>
+
+@if (previa()?.tipo === "jogador") {
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="quadro"
+        appTooltip="Quadro indisponível na prévia"
+        [disabled]="true"
+    >
+        Quadro
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="quadro"
+        appTooltip="Quadro"
+        [ativo]="atual() === 'quadro'"
+        [routerLink]="rotaQuadro()"
+    >
+        Quadro
+    </a>
+}
+
+@if (previa()) {
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="biblioteca"
+        appTooltip="Biblioteca indisponível na prévia"
+        [disabled]="true"
+    >
+        Biblioteca
+    </button>
+} @else if (atual() === "biblioteca") {
+    <a
+        app-coluna-acoes-item
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [ativo]="true"
+        [routerLink]="rotaBiblioteca()"
+    >
+        Biblioteca
+    </a>
+} @else if (bibliotecaAberta() !== null) {
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [pressionado]="bibliotecaAberta()"
+        (click)="alternarBiblioteca.emit()"
+    >
+        Biblioteca
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="biblioteca"
+        appTooltip="Biblioteca"
+        [routerLink]="rotaBiblioteca()"
+    >
+        Biblioteca
+    </a>
+}
+
+@if (previa()) {
+    <button
+        app-coluna-acoes-item
+        type="button"
+        icone="calendario"
+        appTooltip="Calendário indisponível na prévia"
+        [disabled]="true"
+    >
+        Calendário
+    </button>
+} @else {
+    <a
+        app-coluna-acoes-item
+        icone="calendario"
+        appTooltip="Calendário"
+        [ativo]="atual() === 'calendario'"
+        [routerLink]="rotaCalendario()"
+    >
+        Calendário
+    </a>
+}

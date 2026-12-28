@@ -2,7 +2,7 @@ import { provideRouter } from "@angular/router";
 import { TestBed } from "@angular/core/testing";
 import { describe, expect, it } from "vitest";
 
-import type { FalhaDaCampanha } from "../../campanha-aberta";
+import type { FalhaDaCampanha } from "../../falha-da-campanha";
 import { CampanhaFechada } from "./campanha-fechada.component";
 
 describe("CampanhaFechada (m15-02)", () => {

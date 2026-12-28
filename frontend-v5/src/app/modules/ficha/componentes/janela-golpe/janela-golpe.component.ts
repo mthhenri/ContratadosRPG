@@ -22,6 +22,7 @@ import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
 import { listarMudancasLesao } from "../../lesoes-agente";
+import { guardarDado } from "../../resultado-guardado";
 import { lerTipoDano, OPCAO_SEM_TIPO, OPCOES_TIPO_DANO } from "../../tipos-dano";
 import type { UsoMarcado } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
@@ -207,7 +208,10 @@ export class JanelaGolpe {
   protected rolarRecuar(faces: number): void {
     const lado = sortearDado(faces);
     this.somaDefesa.update((soma) => soma + lado);
-    this.jogo.registrar({ titulo: "Recuar!", detalhe: `1D${faces}`, total: String(lado) });
+    this.jogo.registrar({
+      titulo: "Recuar!", detalhe: `1D${faces}`, total: String(lado),
+      resultado: guardarDado(faces, lado),
+    });
   }
 
   protected mudarParte(indice: number, campos: Partial<ParteGolpe>): void {

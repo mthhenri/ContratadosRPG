@@ -18,6 +18,7 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente, type PedidoTeste, type TesteFeito } from "../../jogo-agente";
+import { guardarTeste } from "../../resultado-guardado";
 import { listarUsadas, type HabilidadeUsavel, type UsoMarcado } from "../../usos-agente";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
@@ -234,7 +235,7 @@ export class JanelaTeste {
     this.jogo.registrar({
       titulo: this.pedido().titulo,
       detalhe: `${teste.rolados.length}D20 (${teste.rolados.join(", ")})`,
-      total: String(teste.total), critico: teste.critico,
+      total: String(teste.total), critico: teste.critico, resultado: guardarTeste(teste),
     });
   }
 }

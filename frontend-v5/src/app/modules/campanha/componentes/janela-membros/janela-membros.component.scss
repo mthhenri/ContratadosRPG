@@ -65,4 +65,13 @@
             height: bp.$alvo-toque;
         }
     }
+
+    &__espectador {
+        align-self: flex-start;
+        margin-top: var(--space-12);
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
 }

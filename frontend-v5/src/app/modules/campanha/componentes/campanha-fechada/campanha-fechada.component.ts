@@ -4,7 +4,7 @@ import { RouterLink } from "@angular/router";
 import { environment } from "../../../../../environments/environment";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
-import type { FalhaDaCampanha } from "../../campanha-aberta";
+import type { FalhaDaCampanha } from "../../falha-da-campanha";
 
 /** O que aparece no lugar de uma campanha que não abriu, com o próximo passo de quem chegou ali. */
 @Component({

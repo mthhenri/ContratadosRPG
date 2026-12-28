@@ -1,0 +1,6 @@
+// Página do quadro (quadro-02): a casca das telas de campanha (coluna de ações + cabeçalho), com o
+// conteúdo ocupando a altura da janela para o mural não rolar a página.
+
+@use "../casca-quadro" as quadro;
+
+@include quadro.casca("quadro-pagina");

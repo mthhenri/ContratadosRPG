@@ -1,0 +1,129 @@
+<section class="projecao">
+    @if (campanha()) {
+        <app-coluna-acoes
+            id="projecao"
+            [rotulo]="ehDoEspectador() ? 'Ações do espectador' : 'Ações da prévia'"
+        >
+            <app-coluna-acoes-regiao tipo="ir-para">
+                <app-campanha-ir-para
+                    atual="campanha"
+                    [papel]="ehDoEspectador() ? 'ESPECTADOR' : 'JOGADOR'"
+                    [campanhaId]="id()"
+                    [previa]="previa()"
+                    [bibliotecaAberta]="bibliotecaAberta()"
+                    (alternarBiblioteca)="alternarBiblioteca()"
+                />
+            </app-coluna-acoes-regiao>
+            <app-coluna-acoes-regiao tipo="nesta-tela">
+                <button
+                    app-coluna-acoes-item
+                    icone="d20"
+                    type="button"
+                    [appTooltip]="tituloRolagens()"
+                    [pressionado]="comRolagens()"
+                    (click)="comRolagens.set(!comRolagens())"
+                >
+                    Rolagens
+                </button>
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="projecao__conteudo">
+        <header class="projecao__cabecalho">
+            @if (!previa()) {
+                <a
+                    app-botao-icone
+                    class="projecao__voltar"
+                    routerLink="/campanhas"
+                    aria-label="Voltar às campanhas"
+                    appTooltip="Voltar às campanhas"
+                >
+                    <app-icone nome="voltar" />
+                </a>
+            }
+            <span class="projecao__indice" aria-hidden="true">//</span>
+            @if (campanha(); as campanha) {
+                <h1 class="projecao__titulo">{{ campanha.nome }}</h1>
+                <app-chip class="projecao__selo" severidade="secundario">
+                    <app-icone [nome]="ehDoEspectador() ? 'fantasma' : 'olho'" /> {{ selo() }}
+                </app-chip>
+            } @else if (!falha()) {
+                <app-esqueleto class="projecao__esqueleto-titulo" />
+            }
+            <span class="projecao__regua"></span>
+        </header>
+
+        @if (campanha(); as campanha) {
+            @if (campanha.descricao; as descricao) {
+                <p class="projecao__descricao">{{ descricao }}</p>
+            }
+            <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
+                <app-cartao titulo="Esquadrão">
+                    <span cartaoIndice>//</span>
+                    @if (agentes().length > 0) {
+                        <ul class="projecao__agentes">
+                            @for (agente of agentes(); track agente.resumo.id) {
+                                <li>
+                                    @if (agente.aberto; as aberto) {
+                                        <app-cartao-mesa
+                                            [agente]="aberto"
+                                            [jogador]="agente.membro.nome"
+                                            [ultimaRolagem]="ultimaRolagem(aberto.id)"
+                                            [agora]="agora()"
+                                        />
+                                    } @else {
+                                        <app-carteirinha
+                                            [agente]="agente.resumo"
+                                            [jogador]="agente.membro.nome"
+                                        />
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    } @else {
+                        <app-estado-vazio
+                            icone="agente"
+                            titulo="Nenhum agente à vista."
+                            linhaApoio="Os agentes que não estão ocultos aparecem aqui."
+                        />
+                    }
+                </app-cartao>
+                @if (colunaDeRolagens()) {
+                    <div class="projecao__rolagens">
+                        <app-historico-rolagens-sidebar
+                            [fixo]="true"
+                            [titulo]="tituloRolagens()"
+                            [itens]="rolagens()"
+                            [temMais]="temMais()"
+                            [campanhaIdJanela]="ehDoEspectador() ? id() : null"
+                            origemJanela="espectador"
+                            (carregarMais)="carregarMais()"
+                        />
+                    </div>
+                }
+            </div>
+        } @else if (falha(); as falha) {
+            <app-campanha-fechada
+                [falha]="falha"
+                [campanhaId]="id()"
+                (tentouDeNovo)="tentarDeNovo()"
+            />
+        } @else {
+            <div class="projecao__agentes" role="status" aria-label="Carregando a campanha">
+                @for (i of [0, 1]; track i) {
+                    <app-esqueleto class="projecao__esqueleto-agente" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@if (campanha() && !previa()) {
+    <app-biblioteca-flutuante
+        [campanhaId]="id()"
+        [campanhaNome]="campanha()?.nome ?? ''"
+        [ehMestre]="false"
+        [paginaRota]="['/campanhas', id(), 'espectador', 'documentos']"
+    />
+}

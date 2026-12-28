@@ -1,8 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { computed, DestroyRef, inject, Injectable, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import type {
-  CampanhaMembroFichaResumoDto,
   CampanhaMembroResumoDto,
   CampanhaRecuperadaDto,
 } from "@contratados-rpg/shared/dtos/campanha";
@@ -15,20 +13,9 @@ import {
 import { SessaoService } from "../../core/services/sessao.service";
 import { TempoRealService } from "../../core/services/tempo-real.service";
 import type { AgenteListado } from "../ficha/acervo.service";
+import { type AgenteDaCampanha, juntarAgentes } from "./agentes-da-campanha";
 import { CampanhaService } from "./campanha.service";
-
-/** Um agente da campanha. Sem acesso à ficha, só chegam o nome, a formação e as condições dela. */
-export interface AgenteDaCampanha {
-  readonly membro: CampanhaMembroResumoDto;
-  readonly resumo: CampanhaMembroFichaResumoDto;
-  readonly aberto: AgenteListado | null;
-}
-
-/** Por que a campanha não abriu. O 409 é a resposta da API a quem é membro de uma campanha 4.1.4. */
-export type FalhaDaCampanha = "SEM_ACESSO" | "OUTRA_VERSAO" | "SEM_CONEXAO";
-const FALHAS_POR_STATUS: Readonly<Record<number, FalhaDaCampanha>> = {
-  403: "SEM_ACESSO", 404: "SEM_ACESSO", 409: "OUTRA_VERSAO",
-};
+import { type FalhaDaCampanha, lerFalhaDaCampanha } from "./falha-da-campanha";
 
 export type ParteDaCampanha = "CAMPANHA" | "MEMBROS" | "AGENTES";
 const TUDO: readonly ParteDaCampanha[] = ["CAMPANHA", "MEMBROS", "AGENTES"];
@@ -48,26 +35,21 @@ export class CampanhaAberta {
   private readonly _membros = signal<readonly CampanhaMembroResumoDto[]>([]);
   private readonly _agentes = signal<readonly AgenteListado[]>([]);
   private readonly _falha = signal<FalhaDaCampanha | null>(null);
+  private readonly _soAssiste = signal(false);
 
   readonly id = this._id.asReadonly();
   readonly campanha = this._campanha.asReadonly();
   readonly membros = this._membros.asReadonly();
   readonly falha = this._falha.asReadonly();
+  /** Quem só assiste não lê esta página: a dele é o painel do espectador. */
+  readonly soAssiste = this._soAssiste.asReadonly();
 
   readonly papel = computed(() =>
     this._membros().find(({ usuarioId }) => usuarioId === this.usuarioId)?.papel ?? null);
   readonly ehMestre = computed(() => this.papel() === TipoCampanhaMembroPapelEnum.MESTRE);
 
-  /** Os agentes de todos, os de quem entrou primeiro. */
-  readonly agentes = computed<readonly AgenteDaCampanha[]>(() => {
-    const abertos = new Map(this._agentes().map((agente) => [agente.id, agente]));
-    const todos = this._membros().flatMap((membro) => membro.fichas.map((resumo) => ({
-      membro, resumo, aberto: abertos.get(resumo.id) ?? null,
-    })));
-    const meu = ({ membro }: AgenteDaCampanha) => Number(membro.usuarioId === this.usuarioId);
-    return todos.sort((um, outro) =>
-      meu(outro) - meu(um) || um.resumo.nome.localeCompare(outro.resumo.nome, "pt-BR"));
-  });
+  readonly agentes = computed(() =>
+    juntarAgentes(this._membros(), this._agentes(), this.usuarioId));
 
   constructor() {
     this.pedidos.pipe(
@@ -89,6 +71,7 @@ export class CampanhaAberta {
     this._id.set(id);
     this._campanha.set(null);
     this._falha.set(null);
+    this._soAssiste.set(false);
     this.tempoReal.conectar();
     this.tempoReal.entrarSalaCampanha(id);
     this.ler(new Set(TUDO)).subscribe();
@@ -144,12 +127,25 @@ export class CampanhaAberta {
       }),
       catchError((erro: unknown) => {
         if (id !== this._id()) return EMPTY;
-        const status = erro instanceof HttpErrorResponse ? erro.status : 0;
-        const recusa = FALHAS_POR_STATUS[status];
+        const falha = lerFalhaDaCampanha(erro);
         // Uma leitura que falhou no meio não apaga o que já está na tela.
-        if (recusa) this._campanha.set(null);
-        if (recusa || !this._campanha()) this._falha.set(recusa ?? "SEM_CONEXAO");
+        if (falha !== "SEM_CONEXAO") this._campanha.set(null);
+        if (falha === "SEM_ACESSO") return this.conferirSeAssiste(id);
+        if (!this._campanha()) this._falha.set(falha);
         return EMPTY;
+      }),
+    );
+  }
+
+  private conferirSeAssiste(id: number): Observable<unknown> {
+    return this.servico.listar().pipe(
+      map((campanhas) => campanhas.some((campanha) => campanha.id === id
+        && campanha.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR)),
+      catchError(() => of(false)),
+      filter(() => id === this._id()),
+      tap((assiste) => {
+        this._soAssiste.set(assiste);
+        if (!assiste) this._falha.set("SEM_ACESSO");
       }),
     );
   }

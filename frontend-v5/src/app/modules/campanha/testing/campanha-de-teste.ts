@@ -22,6 +22,13 @@ export const CAMPANHA = {
   codigoConvite: "JOGADOR1", codigoConviteEspectador: "ESPECTA1", motor: "V5",
 };
 
+export const rolagem = (id: number, fichaId: number | null, mudanca: object = {}) => ({
+  id, fichaId, encontroCombatenteId: null, campanhaId: 7, usuarioId: 1, nomeAutor: "Eu",
+  nomeFicha: "Zeca", rotulo: `Teste ${id}`, formula: "2d20", visibilidade: "PUBLICA",
+  resultado: { dados: [], atributos: [], constante: 0, total: 10 + id },
+  createdDate: new Date(Date.now() - id * 60_000).toISOString(), corFicha: null, ...mudanca,
+});
+
 /** O tempo real sem servidor: cada aviso é um `Subject` que o teste dispara. */
 export function criarTempoReal() {
   return {
@@ -35,6 +42,13 @@ export function criarTempoReal() {
     fichaRemovidaDaCampanha$: new Subject(),
     fichaVisibilidadeAlterada$: new Subject(),
     fichaRecortesAlterados$: new Subject(),
+    rolagemRegistrada$: new Subject(),
+    rolagemExcluida$: new Subject(),
+    rolagemRecortesAlterados$: new Subject(),
+    paginaEsquadraoCriada$: new Subject(),
+    paginaEsquadraoAlterada$: new Subject(),
+    paginaEsquadraoExcluida$: new Subject(),
+    presencaEsquadraoCaderno$: new Subject(),
     reconexao$: new Subject(),
   };
 }

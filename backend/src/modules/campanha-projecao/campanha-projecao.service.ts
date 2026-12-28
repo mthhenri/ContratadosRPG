@@ -6,6 +6,7 @@ import type {
   CampanhaPreviaJogadorDto,
   CampanhaPreviaJogadorFichaRecuperarDto,
   CampanhaPreviaJogadorRecuperarDto,
+  CampanhaRecuperadaDto,
 } from '@contratados-rpg/shared/dtos/campanha';
 import type { FichaRecuperadaDto } from '@contratados-rpg/shared/dtos/ficha';
 import type { EncontroRecuperadoDto } from '@contratados-rpg/shared/dtos/encontro';
@@ -69,7 +70,7 @@ export class CampanhaProjecaoService {
     dto: CampanhaPainelEspectadorRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<CampanhaPainelEspectadorDto> {
-    const identidade = await this.recuperarIdentidadeSegura(dto.campanhaId);
+    const campanha = await this.recuperarCampanha(dto.campanhaId);
 
     const membroEncontrado = await this.campanhaService.validarMembro({
       campanhaId: dto.campanhaId,
@@ -87,11 +88,11 @@ export class CampanhaProjecaoService {
     // oculto", independente de quem pede (espectador real ou mestre em prévia).
     const [fichas, membros, rolagens, cenaAtiva] = await Promise.all([
       this.fichaService.listarFichasParaEspectador({ campanhaId: dto.campanhaId }),
-      this.campanhaRepositorio.listarMembros({
+      this.campanhaService.listarMembrosComoAlvo({
         campanhaId: dto.campanhaId,
         usuarioAtivoId: usuarioAtivo.sub,
         usuarioAtivoEhMestre: false,
-      }),
+      }, campanha),
       this.rolagemRepositorio.listarPublicasPorCampanha({
         campanhaId: dto.campanhaId,
         pagina: dto.pagina,
@@ -104,7 +105,7 @@ export class CampanhaProjecaoService {
     // `recuperarPreviaJogador` já usa pra Equipe, `usuarioAtivoEhMestre: false` sempre (nunca
     // amplia `acessoCompleto`, campo que este painel nem consome).
     return {
-      campanha: identidade, fichas, membros,
+      campanha: this.paraIdentidadeSegura(campanha), fichas, membros,
       rolagens: {
         ...rolagens,
         itens: await this.identidadeRolagemService.recortarRolagens({
@@ -148,7 +149,7 @@ export class CampanhaProjecaoService {
     dto: CenaEspectadorAtivaRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<void> {
-    await this.recuperarIdentidadeSegura(dto.campanhaId);
+    await this.recuperarCampanha(dto.campanhaId);
     const membro = await this.campanhaService.validarMembro({
       campanhaId: dto.campanhaId, usuarioId: usuarioAtivo.sub,
     });
@@ -169,7 +170,7 @@ export class CampanhaProjecaoService {
     dto: CampanhaPreviaJogadorRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<CampanhaPreviaJogadorDto> {
-    const identidade = await this.recuperarIdentidadeSegura(dto.campanhaId);
+    const campanha = await this.recuperarCampanha(dto.campanhaId);
 
     const membroEncontrado = await this.campanhaService.validarMembro({
       campanhaId: dto.campanhaId,
@@ -190,19 +191,23 @@ export class CampanhaProjecaoService {
     // usa pro mestre, mas com a identidade do **alvo** — `acessoCompleto` por ficha e a visibilidade
     // de ficha `oculta` de terceiro saem calculados como o alvo veria, nunca como o mestre vê.
     const [membros, rolagens, encontroAtivo] = await Promise.all([
-      this.campanhaRepositorio.listarMembros({ campanhaId: dto.campanhaId, usuarioAtivoId: dto.usuarioAlvoId, usuarioAtivoEhMestre: false }),
+      this.campanhaService.listarMembrosComoAlvo({
+        campanhaId: dto.campanhaId,
+        usuarioAtivoId: dto.usuarioAlvoId,
+        usuarioAtivoEhMestre: false,
+      }, campanha),
       this.rolagemRepositorio.listarPorCampanha({ campanhaId: dto.campanhaId, usuarioId: dto.usuarioAlvoId, ehMestre: false }),
       this.encontroService.recuperarEncontroAtivoParaAlvo({ campanhaId: dto.campanhaId, usuarioAlvoId: dto.usuarioAlvoId }),
     ]);
 
     return {
-      campanha: identidade,
+      campanha: this.paraIdentidadeSegura(campanha),
       fichas,
       membros,
       rolagens: await this.identidadeRolagemService.recortarRolagens({
         rolagens, usuarioId: dto.usuarioAlvoId,
       }),
-      podeAcessarInventarioEsquadrao: identidade.naBase,
+      podeAcessarInventarioEsquadrao: campanha.naBase,
       encontroAtivo,
     };
   }
@@ -211,7 +216,7 @@ export class CampanhaProjecaoService {
     dto: CampanhaPainelEspectadorRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto | null> {
-    await this.recuperarIdentidadeSegura(dto.campanhaId);
+    await this.recuperarCampanha(dto.campanhaId);
     const membro = await this.campanhaService.validarMembro({
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
@@ -226,7 +231,7 @@ export class CampanhaProjecaoService {
     dto: CampanhaPreviaJogadorRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto | null> {
-    await this.recuperarIdentidadeSegura(dto.campanhaId);
+    await this.recuperarCampanha(dto.campanhaId);
     const membro = await this.campanhaService.validarMembro({
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
@@ -264,20 +269,25 @@ export class CampanhaProjecaoService {
     return fichaEncontrada;
   }
 
-  /**
-   * Identidade segura de campanha (sem código de convite nem membros) — base compartilhada das
-   * duas projeções acima.
-   */
-  private async recuperarIdentidadeSegura(campanhaId: number): Promise<CampanhaIdentidadeSeguraDto> {
+  /** A campanha pedida, para conferir que existe e saber a versão das regras dela. */
+  private async recuperarCampanha(campanhaId: number): Promise<CampanhaRecuperadaDto> {
     const campanhaEncontrada = await this.campanhaRepositorio.recuperarPorId({ id: campanhaId });
     if (!campanhaEncontrada) {
       throw new ResourceNotFoundException('Campanha');
     }
+    return campanhaEncontrada;
+  }
+
+  /**
+   * Identidade segura de campanha (sem código de convite nem membros) — base compartilhada das
+   * duas projeções acima.
+   */
+  private paraIdentidadeSegura(campanha: CampanhaRecuperadaDto): CampanhaIdentidadeSeguraDto {
     return {
-      id: campanhaEncontrada.id,
-      nome: campanhaEncontrada.nome,
-      descricao: campanhaEncontrada.descricao,
-      naBase: campanhaEncontrada.naBase,
+      id: campanha.id,
+      nome: campanha.nome,
+      descricao: campanha.descricao,
+      naBase: campanha.naBase,
     };
   }
 }

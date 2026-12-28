@@ -1,0 +1,117 @@
+@use "tema/breakpoints" as bp;
+
+// A casca das telas de uma campanha: a coluna de ações presa à borda, o conteúdo ao lado, o
+// cabeçalho e o divisor de seção. Cada página inclui com o próprio bloco e acrescenta o que é dela.
+@mixin casca($bloco) {
+    .#{$bloco} {
+        display: flex;
+        align-items: stretch;
+        min-height: calc(100dvh - var(--altura-topbar));
+        // Cancela o respiro do layout: a coluna de ações encosta na topbar e na borda da página.
+        margin: -24px -20px;
+
+        @include bp.mobile {
+            display: block;
+            min-height: 0;
+            margin: -16px -12px;
+        }
+
+        &__conteudo {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: var(--space-16);
+            min-width: 0;
+            padding: 24px var(--space-20) var(--space-20);
+
+            // Embaixo, o lugar da barra de ações, que no celular fica presa no rodapé.
+            @include bp.mobile {
+                padding: 10px 12px calc(85px + env(safe-area-inset-bottom));
+            }
+        }
+
+        &__cabecalho {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+
+            @include bp.mobile {
+                flex-wrap: wrap;
+            }
+        }
+
+        &__voltar {
+            flex: none;
+            width: 30px;
+            height: 26px;
+            text-decoration: none;
+
+            @include bp.mobile {
+                width: bp.$alvo-toque;
+                height: bp.$alvo-toque;
+            }
+        }
+
+        &__indice {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            font: 700 12px var(--font-mono);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-compact);
+        }
+
+        &__titulo {
+            min-width: 0;
+            margin: 0;
+            font: 700 20px/1.2 var(--font-mono);
+            color: var(--text);
+            overflow-wrap: anywhere;
+
+            @include bp.mobile {
+                font-size: 16px;
+            }
+        }
+
+        &__campanha {
+            font-size: 12px;
+            white-space: nowrap;
+            color: var(--text-dim);
+        }
+
+        &__regua,
+        &__secao-regua {
+            flex: 1;
+            min-width: 0;
+            height: 1px;
+            background: var(--border);
+        }
+
+        &__secao {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: var(--space-12);
+        }
+
+        &__secao-titulo {
+            margin: 0;
+            font: 600 13px var(--font-mono);
+            letter-spacing: var(--tracking-label);
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--text);
+        }
+
+        &__secao-meta {
+            flex: none;
+            font: 600 12px var(--font-mono);
+            color: var(--text-mute);
+        }
+    }
+}

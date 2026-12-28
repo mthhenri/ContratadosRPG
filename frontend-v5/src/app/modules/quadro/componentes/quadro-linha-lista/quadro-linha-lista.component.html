@@ -1,0 +1,41 @@
+<app-cartao titulo="Linha do tempo">
+    <span cartaoIndice>//</span>
+    <button
+        cartaoFim
+        app-botao-icone
+        type="button"
+        aria-label="Fechar a lista"
+        appTooltip="Fechar"
+        (click)="fechar.emit()"
+    >
+        <app-icone nome="fechar-painel" />
+    </button>
+
+    <div class="quadro-linha-lista">
+        @for (linha of linhas(); track linha.id) {
+            <section class="quadro-linha-lista__linha" [attr.aria-label]="linha.nome">
+                @if (linhas().length > 1) {
+                    <h3 class="quadro-linha-lista__nome">{{ linha.nome }}</h3>
+                }
+                @for (grupo of linha.grupos; track grupo.rotulo) {
+                    <h4 class="quadro-linha-lista__quando">{{ grupo.rotulo }}</h4>
+                    @for (item of grupo.itens; track item.id) {
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="pequeno"
+                            class="quadro-linha-lista__item"
+                            (click)="ir.emit(item.id)"
+                        >
+                            {{ item.titulo }}
+                        </button>
+                    }
+                } @empty {
+                    <app-estado-vazio tamanho="compacto" titulo="Nada na linha ainda." />
+                }
+            </section>
+        }
+    </div>
+</app-cartao>

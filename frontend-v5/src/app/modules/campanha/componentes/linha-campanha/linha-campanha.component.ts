@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import type { CampanhaResumoDto } from "@contratados-rpg/shared/dtos/campanha";
+import { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
@@ -25,6 +26,10 @@ export class LinhaCampanha {
 
   protected readonly copiador = inject(CopiadorDeCodigo);
   protected readonly papel = computed(() => PAPEIS[this.campanha().papel]);
+  protected readonly rota = computed(() => {
+    const { id, papel } = this.campanha();
+    return ["/campanhas", id, ...(papel === TipoCampanhaMembroPapelEnum.ESPECTADOR ? ["espectador"] : [])];
+  });
   protected readonly alterada = computed(() =>
     dizerHaQuantoTempo(Date.parse(this.campanha().alteradoEm), this.agora()));
   protected readonly contagem = computed(() => {

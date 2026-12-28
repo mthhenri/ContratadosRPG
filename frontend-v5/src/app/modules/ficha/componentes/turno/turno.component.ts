@@ -13,6 +13,7 @@ import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { criarCodigo, JogoAgente } from "../../jogo-agente";
 import { nomearEfeito } from "../../nomear-efeito";
+import { guardarFormula } from "../../resultado-guardado";
 import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
@@ -136,12 +137,14 @@ export class Turno {
     return [{
       rotulo: `A Cicatriz pesou: +${escreverFormula(formula)} E`,
       fazer: () => {
-        const { total } = rolarFormula({ formula });
+        const rolada = rolarFormula({ formula });
+        const { total } = rolada;
         this.jogo.contar(CICATRIZ, {
           tipo: "SOMAR", parte: "estado.energiaAtual", diferenca: total,
         });
         this.jogo.registrar({
           titulo: "Cicatriz", detalhe: escreverFormula(formula), total: String(total),
+          resultado: guardarFormula(rolada),
         });
         this.recado.set(`A Cicatriz devolveu ${total} de Energia.`);
       },

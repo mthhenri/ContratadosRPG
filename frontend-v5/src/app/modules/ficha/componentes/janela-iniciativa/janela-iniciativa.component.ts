@@ -9,6 +9,7 @@ import {
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
+import { guardarFormula } from "../../resultado-guardado";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 
 /** A Iniciativa: os D6 da Destreza, e os que os Sentidos deixam rolar de novo. */
@@ -90,6 +91,7 @@ export class JanelaIniciativa implements OnDestroy {
     if (!rolada) return;
     this.jogo.registrar({
       titulo: "Iniciativa", detalhe: this.escrita(), total: String(rolada.total),
+      resultado: guardarFormula(rolada),
     });
   }
 

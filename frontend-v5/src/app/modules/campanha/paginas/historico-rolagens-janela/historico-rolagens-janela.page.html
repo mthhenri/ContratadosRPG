@@ -1,0 +1,24 @@
+<section class="historico-janela">
+    <app-janela-externa-cabecalho
+        contexto="Rolagens da campanha"
+        [voltarPara]="voltarPara()"
+        rotuloVoltar="Voltar à campanha"
+    />
+    <main class="historico-janela__conteudo">
+        @if (falha(); as falha) {
+            <app-campanha-fechada
+                [falha]="falha"
+                [campanhaId]="campanhaId()"
+                (tentouDeNovo)="abrir()"
+            />
+        } @else {
+            <app-historico-rolagens-sidebar
+                [fixo]="true"
+                [itens]="itens()"
+                [carregando]="carregando()"
+                [temMais]="temMais()"
+                (carregarMais)="carregarMais()"
+            />
+        }
+    </main>
+</section>

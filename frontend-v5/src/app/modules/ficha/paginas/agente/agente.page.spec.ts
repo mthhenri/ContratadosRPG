@@ -19,6 +19,7 @@ import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { OriginalAgente } from "../../original-agente";
+import { RegistroRolagens } from "../../registro-rolagens";
 import { AgentePage } from "./agente.page";
 
 describe("AgentePage", () => {
@@ -56,7 +57,7 @@ describe("AgentePage", () => {
       set: {
         providers: [
           ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente,
-          OriginalAgente,
+          OriginalAgente, { provide: RegistroRolagens, useValue: {} },
           { provide: FichaAgenteStore, useValue: store },
         ],
       },

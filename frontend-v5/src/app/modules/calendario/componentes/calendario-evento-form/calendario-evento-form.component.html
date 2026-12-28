@@ -1,0 +1,98 @@
+<app-modal [aberto]="true" [titulo]="tituloModal()" largura="520px" (fechou)="fechou.emit()">
+    <form class="evento-form" [formGroup]="formulario" (ngSubmit)="confirmar()">
+        <app-campo
+            rotulo="Título"
+            tamanho="amplo"
+            [dica]="tamanhoTitulo() + '/' + tituloMaximo"
+            [erro]="erroTitulo()"
+        >
+            <input
+                appAutoFocus
+                class="campo__controle"
+                type="text"
+                formControlName="titulo"
+                placeholder="Ex.: Missão em Carvalho"
+                autocomplete="off"
+                [attr.maxlength]="tituloMaximo"
+                required
+            />
+        </app-campo>
+
+        <div class="evento-form__datas">
+            <app-campo-data rotulo="Início" [obrigatorio]="true" formControlName="inicioData" />
+            <app-campo-data
+                rotulo="Fim (opcional)"
+                formControlName="fimData"
+                [dica]="dicaFim()"
+                [erro]="erroFim()"
+            />
+        </div>
+
+        <app-seletor-cor
+            rotulo="Cor"
+            formControlName="cor"
+            dica="Qualquer cor; o texto da faixa se ajusta para ficar legível."
+        />
+
+        <app-campo
+            rotulo="Descrição (opcional)"
+            tamanho="amplo"
+            [dica]="tamanhoDescricao() + '/' + descricaoMaxima"
+        >
+            <textarea
+                class="campo__controle campo__controle--area"
+                formControlName="descricao"
+                rows="3"
+                [attr.maxlength]="descricaoMaxima"
+            ></textarea>
+        </app-campo>
+
+        @if (ehMestre()) {
+            <label class="evento-form__oculto">
+                <input type="checkbox" formControlName="oculto" />
+                <span>Oculto dos jogadores</span>
+            </label>
+        }
+
+        <div class="evento-form__previa" aria-label="Prévia da faixa">
+            <span class="evento-form__previa-rotulo">Prévia</span>
+            <span
+                class="evento-form__faixa"
+                [style.--cor-faixa]="corPrevia()"
+                [style.--cor-texto-faixa]="corTextoPrevia()"
+            >
+                {{ tituloPrevia() }}
+            </span>
+            @if (periodoPrevia()) {
+                <span class="evento-form__periodo">{{ periodoPrevia() }}</span>
+            }
+        </div>
+
+        @if (erroServidor()) {
+            <p class="evento-form__erro" role="alert">{{ erroServidor() }}</p>
+        }
+
+        <div class="evento-form__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                tamanho="medio"
+                class="evento-form__acao"
+                type="button"
+                (click)="fechou.emit()"
+            >
+                Cancelar
+            </button>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                class="evento-form__acao"
+                type="submit"
+                [carregando]="enviando()"
+            >
+                {{ editando() ? "Salvar" : "Criar" }}
+            </button>
+        </div>
+    </form>
+</app-modal>

@@ -1,0 +1,237 @@
+// Conteúdo do papel (quadro-02). Cores do objeto vêm de `_objeto.scss` (exceção sancionada),
+// herdadas do mural; fontes são as do tema.
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.quadro-papel {
+    &__faixa {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 6px;
+    }
+
+    &__selos {
+        position: absolute;
+        top: -10px;
+        right: -8px;
+        left: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+        pointer-events: none;
+    }
+
+    &__selo {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: var(--radius-compact);
+        box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.5);
+
+        app-icone {
+            width: 11px;
+            height: 11px;
+        }
+
+        &--privado {
+            margin-right: auto;
+            background: var(--quadro-texto);
+            color: var(--quadro-papel-zona);
+            outline: 1px solid var(--quadro-privado-anel, transparent);
+        }
+
+        &--origem {
+            background: var(--quadro-papel-zona);
+            color: var(--quadro-texto);
+        }
+
+        &--nova {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+    }
+
+    &__tipo {
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a1a1a;
+    }
+
+    &__categoria {
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.62;
+    }
+
+    &__titulo {
+        margin-bottom: 6px;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+
+        &--legenda {
+            margin: 10px 0 0;
+            font-size: 13px;
+        }
+    }
+
+    // A altura acompanha o texto até um teto; o resto se lê no inspetor.
+    &__texto {
+        max-height: 260px;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        mask-image: linear-gradient(180deg, #000 0, #000 228px, transparent 260px);
+
+        ::ng-deep {
+            p,
+            ul,
+            ol,
+            h1,
+            h2,
+            h3,
+            h4,
+            blockquote,
+            pre {
+                margin: 0 0 6px;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4 {
+                font-family: var(--font-mono);
+                font-size: 13px;
+            }
+
+            ul,
+            ol {
+                padding-left: 18px;
+            }
+
+            pre {
+                white-space: pre-wrap;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    // Folha pautada: linhas de 24px e blocos em múltiplos delas, para o texto assentar na pauta.
+    // Sem teto: a página aparece inteira.
+    &__texto.quadro-papel__texto--pagina {
+        max-height: none;
+        mask-image: none;
+        line-height: 24px;
+        background-image: repeating-linear-gradient(
+            180deg,
+            transparent 0 23px,
+            var(--quadro-pauta) 23px 24px
+        );
+
+        ::ng-deep {
+            p,
+            ul,
+            ol,
+            h1,
+            h2,
+            h3,
+            h4,
+            blockquote,
+            pre {
+                margin: 0 0 24px;
+                line-height: 24px;
+            }
+
+            li > p {
+                margin: 0;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
+
+            table {
+                max-width: 100%;
+                border-collapse: collapse;
+
+                th,
+                td {
+                    padding: 0 6px;
+                    border: 1px solid var(--quadro-pauta);
+                }
+            }
+        }
+    }
+
+    // A foto inteira, na proporção real (`quadro-05`). Sem sobra dentro do elemento: a caixa dele é
+    // a imagem desenhada, e é sobre ela que o ponto é posicionado.
+    &__imagem {
+        display: block;
+        // Preenche a largura; a muito alta estreita (`max-width` vem do componente, pela proporção)
+        // sem faixa vazia, para a caixa do `<img>` ser a imagem desenhada.
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+        pointer-events: none;
+
+        &--vazia {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            aspect-ratio: 3 / 2;
+            background: var(--quadro-papel-sem);
+
+            app-icone {
+                width: 32px;
+                height: 32px;
+                opacity: 0.4;
+            }
+        }
+    }
+
+    &__autor {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.6;
+    }
+}
+
+// "Quando" do item (quadro-09): selo de tinta no pé do papel.
+.quadro-papel__quando {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 2px 6px;
+    border: 1px solid color-mix(in srgb, var(--quadro-texto) 35%, transparent);
+    border-radius: var(--radius-compact);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}

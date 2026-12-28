@@ -1,0 +1,55 @@
+<article
+    class="cartao-mesa"
+    [class.cartao-mesa--critico]="agente().morrendo"
+    [style.--cor-ficha]="agente().cor"
+>
+    <div class="cartao-mesa__cabecalho">
+        <app-retrato
+            class="cartao-mesa__retrato"
+            [imagemUrl]="agente().imagemUrl"
+            [cor]="agente().cor"
+        />
+        <div class="cartao-mesa__corpo">
+            <span class="cartao-mesa__jogador">{{ jogador() }}</span>
+            <span class="cartao-mesa__nome">{{ agente().nome }}</span>
+            <span class="cartao-mesa__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
+            <div class="cartao-mesa__recursos">
+                <app-barra-recurso
+                    class="cartao-mesa__recurso"
+                    rotulo="Vida"
+                    recurso="vida"
+                    tamanho="compacto"
+                    [atual]="agente().vidaAtual"
+                    [maximo]="agente().vidaMaxima ?? 0"
+                />
+                <app-barra-recurso
+                    class="cartao-mesa__recurso"
+                    rotulo="Energia"
+                    recurso="energia"
+                    tamanho="compacto"
+                    [atual]="agente().energiaAtual"
+                    [maximo]="agente().energiaMaxima ?? 0"
+                />
+            </div>
+            <div class="cartao-mesa__reacoes">
+                @for (reacao of reacoes(); track reacao.nome) {
+                    <span>
+                        <app-icone [nome]="reacao.icone" [appTooltip]="reacao.nome" />
+                        {{ reacao.nome }} <strong>{{ reacao.valor }}</strong>
+                    </span>
+                }
+            </div>
+            @if (estado(); as estado) {
+                <app-chip class="cartao-mesa__estado" severidade="perigo">{{ estado }}</app-chip>
+            }
+        </div>
+    </div>
+    @if (ultimaRolagem(); as rolagem) {
+        <p class="cartao-mesa__rolagem">
+            <span class="cartao-mesa__rolagem-rotulo">Última rolagem</span>
+            <span class="cartao-mesa__rolagem-nome">{{ rolagem.rotulo }}</span>
+            <strong class="cartao-mesa__rolagem-total">{{ rolagem.resultado.total }}</strong>
+            <span class="cartao-mesa__rolagem-quando">{{ quando() }}</span>
+        </p>
+    }
+</article>

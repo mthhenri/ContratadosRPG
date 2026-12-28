@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-03: Caderno, quadro, Biblioteca, calendário, espectador e prévia
+
+O que a mesa usa em volta das fichas voltou na campanha 5.0.0, copiado do site atual. A rolagem feita na ficha nova agora
+fica no histórico da campanha e aparece na hora para quem pode ver.
+
+- **`ProjecaoDaCampanha`** serve ao espectador e às prévias. Ela relê pela API a cada aviso e nunca mostra o que veio nele.
+- **`RegistroRolagens`** grava as rolagens da ficha, públicas ou privadas, e **`RolagensDaCampanha`** monta o histórico.
+- **Achado ao usar:** a API mandava ao espectador e à prévia a ficha 5.0.0 inteira, dentro da lista de membros. Corrigido
+  em `CampanhaService.listarMembrosComoAlvo`.
+- O botão flutuante do Caderno não veio: a coluna da campanha já o abre.
+- Evidências: [verificacao.md](../specs/done/m15-03-caderno-quadro-e-espectador/verificacao.md).
+
 ## 2026-12-28 — m15-02: o link de uma campanha da outra versão
 
 No site novo, o link de uma campanha 4.1.4 avisa e leva ao outro site. No atual, uma 5.0.0 não existe, e nenhuma linha dele

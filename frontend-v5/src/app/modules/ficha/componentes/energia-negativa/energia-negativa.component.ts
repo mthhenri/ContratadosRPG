@@ -14,6 +14,7 @@ import {
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { criarCodigo, JogoAgente } from "../../jogo-agente";
+import { guardarDado } from "../../resultado-guardado";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -87,6 +88,7 @@ export class EnergiaNegativa {
     this.recado.set(`Saiu ${rolados.join(", de novo ")}: ${this.nomear(penalidade)}.`);
     this.jogo.registrar({
       titulo: "Energia negativa", detalhe: this.nomear(penalidade), total: String(rolados.at(-1)),
+      resultado: guardarDado(12, rolados.at(-1)!),
     });
     this.por(penalidade);
   }

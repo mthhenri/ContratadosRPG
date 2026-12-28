@@ -1,5 +1,5 @@
 <div class="linha" [class.linha--critica]="campanha().temFichaCritica">
-    <a class="linha__principal" [routerLink]="['/campanhas', campanha().id]">
+    <a class="linha__principal" [routerLink]="rota()">
         <span class="linha__identidade">
             <span class="linha__marca" aria-hidden="true"></span>
             <span class="linha__textos">
@@ -47,7 +47,7 @@
             tamanho="pequeno"
             class="linha__abrir"
             [attr.aria-label]="'Abrir ' + campanha().nome"
-            [routerLink]="['/campanhas', campanha().id]"
+            [routerLink]="rota()"
         >
             Abrir <app-icone nome="entrar" />
         </a>

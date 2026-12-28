@@ -1,0 +1,30 @@
+<div class="resultado-rolagem" [style.--cor-ficha]="corFicha()">
+    <span
+        class="resultado-rolagem__total"
+        [class.resultado-rolagem__total--critico]="resultado().critico"
+    >
+        {{ resultado().total }}
+        @if (resultado().critico) {
+            <span class="resultado-rolagem__critico">crítico</span>
+        }
+    </span>
+    <div class="resultado-rolagem__detalhe">
+        @for (grupo of grupos(); track $index) {
+            @for (dado of grupo.dados; track $index) {
+                <span
+                    class="resultado-rolagem__dado"
+                    [class.resultado-rolagem__dado--descartado]="!dado.vale"
+                    [attr.aria-label]="dado.vale ? null : dado.valor + ' (não valeu)'"
+                >
+                    @if (grupo.icone; as icone) {
+                        <app-icone class="resultado-rolagem__dado-icone" [nome]="icone" />
+                    }
+                    <span class="resultado-rolagem__dado-valor">{{ dado.valor }}</span>
+                </span>
+            }
+        }
+        @if (fixo(); as fixo) {
+            <span class="resultado-rolagem__fixo">{{ fixo }}</span>
+        }
+    </div>
+</div>

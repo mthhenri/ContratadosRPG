@@ -20,6 +20,7 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
 import { nomearTomado, obterDtItem, TIRA_CONDICAO } from "../../itens-tomaveis";
 import { criarCodigo, JogoAgente, type PedidoItem } from "../../jogo-agente";
+import { guardarFormula } from "../../resultado-guardado";
 import type { HabilidadeUsavel, UsoMarcado } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
@@ -195,6 +196,7 @@ export class JanelaItem implements OnInit {
     this.jogo.registrar({
       titulo: nomearTomado(this.item()), detalhe: escreverFormula(formula),
       total: String(rolada.total), critico: this.pedido().feito?.teste.critico,
+      resultado: guardarFormula(rolada),
     });
   }
 

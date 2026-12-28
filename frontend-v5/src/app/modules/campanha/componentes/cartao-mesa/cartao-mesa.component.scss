@@ -1,0 +1,146 @@
+@use "tema/breakpoints" as bp;
+
+// Medida pelo próprio cartão, e não pela janela: com as rolagens ao lado ele fica estreito antes.
+$cartao-estreito: 440px;
+
+:host {
+    display: block;
+    height: 100%;
+    container: cartao-mesa / inline-size;
+}
+
+.cartao-mesa {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+
+    &--critico {
+        border-color: var(--vida-border);
+    }
+
+    &__cabecalho {
+        display: flex;
+        flex: 1;
+        align-items: flex-start;
+        gap: var(--space-12);
+        padding: var(--space-12);
+    }
+
+    &__retrato {
+        width: 104px;
+        height: 104px;
+
+        @container cartao-mesa (max-width: #{$cartao-estreito - 1px}) {
+            width: 72px;
+            height: 72px;
+        }
+    }
+
+    &__corpo {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__jogador {
+        font: 600 10px var(--font-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-mute);
+    }
+
+    &__nome {
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__meta {
+        font: 11px var(--font-mono);
+        color: var(--text-dim);
+    }
+
+    &__recursos {
+        display: flex;
+        gap: var(--space-12);
+        margin-top: var(--space-4);
+
+        @container cartao-mesa (max-width: #{$cartao-estreito - 1px}) {
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+    }
+
+    &__recurso {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__reacoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px var(--space-12);
+        margin-top: var(--space-4);
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-4);
+            white-space: nowrap;
+        }
+
+        strong {
+            color: var(--text-dim);
+        }
+    }
+
+    &__estado {
+        align-self: flex-start;
+        margin-top: var(--space-4);
+    }
+
+    &__rolagem {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-8);
+        margin: 0;
+        padding: var(--space-8) var(--space-12);
+        font: 12px var(--font-mono);
+        background: var(--surface-2);
+        border-top: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        box-shadow: inset 2px 0 0 var(--cor-ficha, var(--border-strong));
+    }
+
+    &__rolagem-rotulo,
+    &__rolagem-quando {
+        flex: none;
+        font-size: 10px;
+        color: var(--text-mute);
+    }
+
+    &__rolagem-quando {
+        margin-left: auto;
+    }
+
+    &__rolagem-nome {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-dim);
+    }
+
+    &__rolagem-total {
+        flex: none;
+        color: var(--text);
+    }
+}

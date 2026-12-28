@@ -1,0 +1,74 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: contents;
+}
+
+// O corpo do diálogo tem altura própria: quem rola é o editor, e a barra dele continua à vista.
+.pagina-quadro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    height: min(68dvh, 640px);
+    min-width: 0;
+
+    @include bp.mobile {
+        height: 62dvh;
+    }
+
+    &__selos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+    }
+
+    &__titulo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    &__cabecalho {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--space-8);
+    }
+
+    &__campo {
+        flex: 1;
+        min-width: 160px;
+    }
+
+    &__folha {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        overflow: hidden;
+    }
+
+    &__rodape {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+    }
+
+    &__apoio {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-mute);
+    }
+
+    &__acao {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

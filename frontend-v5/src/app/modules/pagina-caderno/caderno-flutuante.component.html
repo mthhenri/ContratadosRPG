@@ -1,0 +1,62 @@
+<app-painel-flutuante
+    #painel="appPainelFlutuante"
+    id="caderno"
+    [titulo]="'Caderno · ' + campanhaNome()"
+    kicker="Registro operacional"
+    [aberto]="aberto()"
+    [mobile]="ehMobile()"
+    [maximizada]="maximizada()"
+    [largura]="ehMobile() ? null : estado().tamanho.largura"
+    [altura]="ehMobile() ? null : estado().tamanho.altura"
+    [posicaoInicial]="POSICAO_INICIAL"
+    [pisoX]="PISO_X"
+    [ignorarMinimizadoPersistido]="true"
+    (fechar)="fechar()"
+>
+    <app-caderno-salvamento painelCabecalhoExtra />
+    @if (!ehMobile()) {
+        <ng-container painelAcoesExtras>
+            <button
+                app-botao-icone
+                type="button"
+                aria-label="Abrir caderno em janela"
+                appTooltip="Abrir em janela"
+                (pointerdown)="$event.stopPropagation()"
+                (click)="abrirEmJanela()"
+            >
+                <app-icone nome="abrir-externo" />
+            </button>
+            <button
+                app-botao-icone
+                type="button"
+                [attr.aria-label]="
+                    maximizada() ? 'Restaurar tamanho do caderno' : 'Maximizar caderno'
+                "
+                [appTooltip]="maximizada() ? 'Restaurar tamanho' : 'Maximizar'"
+                (pointerdown)="$event.stopPropagation()"
+                (click)="alternarMaximizacao()"
+            >
+                <app-icone [nome]="maximizada() ? 'janela-restaurar' : 'janela-maximizar'" />
+            </button>
+        </ng-container>
+    }
+
+    <app-caderno-conteudo
+        (foiAoQuadro)="fechar()"
+        [campanhaId]="campanhaId()"
+        [ehMestre]="ehMestre()"
+        [membros]="membros()"
+        [mobile]="ehMobile()"
+        [recolhido]="recolhido()"
+        (abrirFicha)="abrirFicha.emit($event)"
+    />
+
+    @if (!ehMobile() && !maximizada()) {
+        <span
+            painelRedimensionar
+            class="caderno__redimensionar"
+            aria-hidden="true"
+            (pointerdown)="iniciarRedimensionamento($event)"
+        ></span>
+    }
+</app-painel-flutuante>

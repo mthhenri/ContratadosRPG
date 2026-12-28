@@ -1,0 +1,27 @@
+// Casca do painel flutuante do caderno: a alça de redimensionar. O corpo (escopo,
+// busca, lista e editor) é `CadernoConteudo`; o status de salvamento, `CadernoSalvamento`.
+:host {
+    display: contents;
+}
+
+.caderno {
+    &__redimensionar {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 20px;
+        height: 20px;
+        cursor: nwse-resize;
+        touch-action: none;
+        &::after {
+            content: "";
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            width: 8px;
+            height: 8px;
+            border-right: 1px solid var(--accent);
+            border-bottom: 1px solid var(--accent);
+        }
+    }
+}

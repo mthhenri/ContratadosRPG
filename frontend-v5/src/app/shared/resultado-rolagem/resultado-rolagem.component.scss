@@ -1,0 +1,105 @@
+@use "tema/glow" as glow;
+
+:host {
+    display: contents;
+}
+
+.resultado-rolagem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &__total {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--cor-ficha, var(--accent));
+
+        &--critico {
+            @include glow.duplo(var(--cor-ficha, var(--accent)));
+        }
+    }
+
+    &__critico {
+        font-size: 9px;
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        text-shadow: none;
+    }
+
+    &__detalhe {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    // O desenho do dado e o valor ocupam a mesma célula. O halo deixa o número legível sobre os traços.
+    &__dado {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--text);
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        // Sem desenho para estas faces, fica o quadradinho.
+        &:not(:has(app-icone)) {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-control);
+        }
+
+        &--descartado {
+            opacity: 0.45;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                background: linear-gradient(
+                    to top right,
+                    transparent calc(50% - 1px),
+                    currentColor calc(50% - 1px),
+                    currentColor calc(50% + 1px),
+                    transparent calc(50% + 1px)
+                );
+            }
+        }
+    }
+
+    // `app-icone` se mede em 1.15em do próprio host.
+    &__dado-icone {
+        display: block;
+        font-size: calc(22px / 1.15);
+        color: var(--accent);
+        opacity: 0.35;
+    }
+
+    &__dado-valor {
+        z-index: 0;
+        line-height: 1;
+        text-shadow:
+            0 0 3px rgb(0 0 0 / 70%),
+            0 0 3px rgb(0 0 0 / 70%);
+    }
+
+    &__fixo {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-dim);
+    }
+}

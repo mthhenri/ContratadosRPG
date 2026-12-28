@@ -1,0 +1,156 @@
+// Cartão de documento — receita do `.cena-cartao` do hub (superfície, borda, raio de cartão, hover
+// com a borda de destaque). O aberto fica com a borda de destaque parada, como a cena em andamento.
+// Extraído da página do mestre (m9-04) na m9-05. Só tokens (#29).
+
+@use "tema/breakpoints" as bp;
+
+:host {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) 14px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+
+    &:hover {
+        background: var(--surface-2);
+        border-color: var(--accent-border);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+:host(.documento-cartao--aberto) {
+    background: var(--surface-2);
+    border-color: var(--accent-border);
+
+    .documento-cartao__tipo {
+        color: var(--accent);
+    }
+}
+
+.documento-cartao {
+    &__tipo {
+        flex: none;
+        color: var(--text-mute);
+    }
+
+    &__texto {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    // Até duas linhas (mesma receita de `.trilha__nome`, `trilha-turnos.component.scss`): um
+    // título de até 120 caracteres (m9-06) não pode estourar a altura do cartão na lista — o
+    // painel do documento aberto mostra o título inteiro, sem clamp.
+    &__nome {
+        display: -webkit-box;
+        overflow: hidden;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+    }
+
+    // Os nomes dos leitores: só no rótulo acessível do cartão (o visível é a contagem, o tooltip
+    // mostra os nomes) — mesma receita de texto oculto de `coluna-acoes-item.component.scss`.
+    &__leitores-nomes {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    &__rotulo-tipo {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+}
+
+// Uma linha só (ui-47): título com reticências e a meta (chips) à direita, na mesma linha. Altura
+// de controle no desktop; no celular o alvo de toque da regra do host continua valendo, e o título
+// pode ocupar duas linhas.
+:host(.documento-cartao--compacto) {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+
+    .documento-cartao__texto {
+        flex: 1;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    .documento-cartao__nome {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12.5px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
+
+        // No celular o chip come quase um terço da linha: o título ganha até duas linhas (a mesma
+        // receita do cartão inteiro), em vez de cortar o nome no meio.
+        @include bp.mobile {
+            display: -webkit-box;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+    }
+
+    .documento-cartao__meta {
+        flex: none;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+}
+
+// O tipo e a palavra "lendo" continuam no nome acessível do cartão compacto, sem ocupar a linha.
+.documento-cartao__so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

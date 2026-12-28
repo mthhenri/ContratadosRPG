@@ -1,0 +1,320 @@
+// A tela do quadro (quadro-02): barra em tokens e o palco da cortiça com o que flutua sobre ela.
+// Disposição do `prototipo-cena.html`: painel no alto à esquerda, inspetor embaixo à direita,
+// legenda embaixo à esquerda. No celular, painel e inspetor viram folhas de baixo.
+
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 0;
+
+    &:fullscreen {
+        padding: var(--space-12);
+        background: var(--bg);
+    }
+}
+
+.quadro-tela {
+    &__barra,
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__barra {
+        flex: none;
+        column-gap: var(--space-8);
+    }
+
+    &__qual-item {
+        min-height: 28px;
+        padding: 0 12px;
+        font-size: 11px;
+
+        @include bp.mobile {
+            flex: none;
+            min-height: bp.$alvo-toque;
+            padding: 2px 12px;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+    }
+
+    &__qual {
+        max-width: 100%;
+
+        @include bp.mobile {
+            width: auto;
+            flex: none;
+        }
+    }
+
+    // No celular a barra inteira — seletor de quadro e ações — é uma linha só que rola para o lado
+    // (`design.md`, `quadro-07`): a cortiça fica com a altura. O respiro evita cortar o anel de
+    // foco, e a tela cheia fica presa à direita para nunca sair da vista.
+    @include bp.mobile {
+        &__barra {
+            flex-wrap: nowrap;
+            margin: -4px;
+            padding: 4px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+
+            > * {
+                flex: none;
+            }
+        }
+
+        &__espaco {
+            display: none;
+        }
+
+        &__so-largo {
+            display: none;
+        }
+
+        // As ações viram filhas diretas da barra, para o `sticky` da tela cheia valer nela.
+        &__acoes {
+            display: contents;
+        }
+
+        &__cheia {
+            position: sticky;
+            right: 0;
+            z-index: 1;
+            background: var(--bg);
+            box-shadow: -10px 0 8px var(--bg);
+        }
+    }
+
+    &__nome {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text);
+    }
+
+    &__linha {
+        flex: none;
+    }
+
+    &__espaco {
+        flex: 1;
+    }
+
+    &__acao {
+        justify-content: center;
+        min-height: 32px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__palco {
+        @include objeto.cores;
+
+        position: relative;
+        flex: 1;
+        min-height: 360px;
+
+        @include bp.mobile {
+            min-height: 320px;
+        }
+    }
+
+    &__mural,
+    &__erro,
+    &__esqueleto {
+        position: absolute;
+        inset: 0;
+    }
+
+    &__erro {
+        display: block;
+        margin: auto;
+        max-width: 480px;
+        height: max-content;
+    }
+
+    &__esqueleto {
+        border-radius: var(--radius-card);
+    }
+
+    &__dica,
+    &__painel,
+    &__inspetor,
+    &__legenda,
+    &__centro {
+        position: absolute;
+    }
+
+    &__dica {
+        z-index: 4;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        width: max-content;
+        max-width: calc(100% - 24px);
+        padding: 6px 10px;
+        font-size: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-card);
+        box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    &__centro {
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        width: min(360px, calc(100% - 24px));
+        max-height: calc(100% - 24px);
+        overflow-y: auto;
+    }
+
+    &__vazio {
+        background: var(--surface);
+        border-radius: var(--radius-card);
+    }
+
+    &__sugestao {
+        display: block;
+    }
+
+    &__apoio {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+        margin: var(--space-8) 0;
+        font-size: 12px;
+    }
+
+    &__sugerida {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    &__amostra {
+        width: 14px;
+        height: 10px;
+        border-radius: 2px;
+        // Filete: o papel creme sumiria no fundo claro.
+        box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    &__sugestao-acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+    }
+
+    &__painel,
+    &__inspetor {
+        z-index: 3;
+        display: block;
+        width: min(300px, calc(100% - 24px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--surface);
+        border-radius: var(--radius-card);
+        box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    &__painel {
+        top: 12px;
+        left: 12px;
+        max-height: calc(100% - 76px);
+    }
+
+    &__inspetor {
+        right: 12px;
+        bottom: 12px;
+        max-height: calc(100% - 24px);
+    }
+
+    &__legenda {
+        z-index: 2;
+        left: 12px;
+        bottom: 12px;
+        max-width: calc(100% - 340px);
+    }
+
+    // Folhas de baixo no celular (`design.md`: 66% da altura).
+    @include bp.mobile {
+        &__painel,
+        &__inspetor {
+            top: auto;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: auto;
+            max-height: 66%;
+        }
+
+        &__inspetor {
+            z-index: 4;
+        }
+
+        &__legenda {
+            left: 8px;
+            bottom: 8px;
+            max-width: calc(100% - 16px);
+
+            &--coberta {
+                display: none;
+            }
+        }
+    }
+}
+
+// Pedido do "Quando" no ponto em que o item foi solto (quadro-09), sem sair do mural; no celular,
+// folha presa embaixo.
+.quadro-tela__quando {
+    position: absolute;
+    z-index: 5;
+    left: clamp(12px, var(--quando-x), calc(100% - 312px));
+    top: clamp(12px, var(--quando-y), calc(100% - 240px));
+    width: 300px;
+
+    @include bp.mobile {
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: 8px;
+        width: auto;
+    }
+}
+
+// "Ver em lista" (quadro-09) é do celular: em tela larga a faixa inteira já cabe. Na barra de uma
+// linha, nenhum rótulo quebra.
+.quadro-tela__so-celular {
+    display: none;
+
+    @include bp.mobile {
+        display: inline-flex;
+    }
+}
+
+@include bp.mobile {
+    .quadro-tela__acao {
+        white-space: nowrap;
+    }
+}

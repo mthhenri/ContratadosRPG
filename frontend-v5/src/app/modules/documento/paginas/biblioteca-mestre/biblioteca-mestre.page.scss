@@ -1,0 +1,33 @@
+// Biblioteca do mestre (m9-04) — só o que é do mestre: a ação do cabeçalho e as ações do documento
+// aberto; a edição tem o SCSS próprio (`DocumentoEdicao`, m9-13). A casca, a lista, o painel e as
+// duas vistas do celular são da estrutura comum, `app-biblioteca-layout` (m9-05). Só tokens (#29).
+
+@use "tema/breakpoints" as bp;
+
+.biblioteca {
+    &__acao {
+        flex: none;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    // O corpo do documento aberto, projetado no painel: o mesmo respiro do painel entre nota e corpo.
+    &__documento-corpo {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+    }
+
+    &__nota {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-dim);
+    }
+
+    &__leitor {
+        min-height: 0;
+    }
+}

@@ -1,0 +1,118 @@
+@use "tema/breakpoints" as bp;
+@use "../../objeto" as objeto;
+
+:host {
+    display: block;
+}
+
+.quadro-inspetor {
+    &__corpo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin-top: var(--space-8);
+    }
+
+    &__texto {
+        font-family: var(--font-sans);
+        line-height: 1.45;
+    }
+
+    // O papel em só leitura, com as cores do objeto e o texto inteiro.
+    &__previa {
+        @include objeto.cores;
+
+        position: relative;
+        margin-top: var(--space-8);
+        padding: var(--space-12);
+        color: var(--quadro-texto);
+        border-radius: 2px;
+
+        ::ng-deep .quadro-papel__texto {
+            max-height: none;
+            mask-image: none;
+        }
+
+        // A foto na prévia é baixa: no celular, a folha abre com o cabeçalho à vista (`P-146`).
+        ::ng-deep .quadro-papel__imagem {
+            max-height: 240px;
+            // A prévia limita a altura sem achatar; o ponto não é desenhado aqui.
+            object-fit: contain;
+
+            @include bp.mobile {
+                max-height: min(140px, 18dvh);
+            }
+        }
+    }
+
+    &__chip {
+        align-self: flex-start;
+    }
+
+    &__nota {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    // Citação do trecho de onde o fio sai.
+    &__trecho {
+        margin: 0;
+        max-height: 96px;
+        overflow-y: auto;
+        padding-left: var(--space-8);
+        border-left: 2px solid var(--border-strong);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    &__zona {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-weight: 700;
+    }
+
+    &__titulo-pagina {
+        overflow-wrap: anywhere;
+    }
+
+    &__opcao {
+        flex: 1;
+        min-height: 30px;
+        font-size: 11px;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+
+        .quadro-inspetor__acao {
+            flex: 1 1 auto;
+            white-space: nowrap;
+        }
+    }
+
+    &__acao {
+        justify-content: center;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}
+
+// "Quando" (quadro-09): os campos e as ações da linha com o mesmo respiro do inspetor.
+.quadro-inspetor__quando {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}

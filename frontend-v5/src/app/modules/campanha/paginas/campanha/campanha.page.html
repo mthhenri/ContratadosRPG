@@ -1,6 +1,15 @@
 <section class="campanha">
     @if (campanha()) {
         <app-coluna-acoes id="campanha" rotulo="Ações da campanha">
+            <app-coluna-acoes-regiao tipo="ir-para">
+                <app-campanha-ir-para
+                    atual="campanha"
+                    [papel]="papel() ?? 'JOGADOR'"
+                    [campanhaId]="id()"
+                    [bibliotecaAberta]="bibliotecaAberta()"
+                    (alternarBiblioteca)="alternarBiblioteca()"
+                />
+            </app-coluna-acoes-regiao>
             <app-coluna-acoes-regiao tipo="nesta-tela">
                 <button
                     app-coluna-acoes-item
@@ -49,6 +58,28 @@
                         Excluir campanha
                     </button>
                 }
+            </app-coluna-acoes-regiao>
+            <app-coluna-acoes-regiao tipo="ferramentas">
+                <button
+                    app-coluna-acoes-item
+                    icone="caderno"
+                    appTooltip="Caderno"
+                    type="button"
+                    [pressionado]="cadernoAberto()"
+                    (click)="alternarCaderno()"
+                >
+                    Caderno
+                </button>
+                <button
+                    app-coluna-acoes-item
+                    icone="d20"
+                    appTooltip="Histórico de rolagens"
+                    type="button"
+                    [pressionado]="historicoAberto()"
+                    (click)="alternarHistorico()"
+                >
+                    Histórico de rolagens
+                </button>
             </app-coluna-acoes-regiao>
         </app-coluna-acoes>
     }
@@ -169,6 +200,28 @@
             />
         }
     }
+}
+
+@if (campanha(); as campanha) {
+    <app-caderno-flutuante
+        [campanhaId]="campanha.id"
+        [campanhaNome]="campanha.nome"
+        [usuarioAtivoId]="usuarioId"
+        [ehMestre]="ehMestre()"
+        [membros]="membros()"
+        (abrirFicha)="abrirFicha($event)"
+    />
+    <app-biblioteca-flutuante
+        [campanhaId]="campanha.id"
+        [campanhaNome]="campanha.nome"
+        [ehMestre]="ehMestre()"
+    />
+    <app-historico-rolagens-sidebar
+        [(aberto)]="historicoAberto"
+        [itens]="historico()"
+        [carregando]="historicoCarregando()"
+        [campanhaIdJanela]="campanha.id"
+    />
 }
 
 <app-menu-acoes

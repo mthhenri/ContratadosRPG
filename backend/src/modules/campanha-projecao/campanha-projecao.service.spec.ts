@@ -15,10 +15,10 @@ import { RolagemIdentidadeService } from '../rolagem/rolagem-identidade.service'
 
 interface CampanhaRepositorioDublado {
   recuperarPorId: ReturnType<typeof vi.fn>;
-  listarMembros: ReturnType<typeof vi.fn>;
 }
 
 interface CampanhaServicoDublado {
+  listarMembrosComoAlvo: ReturnType<typeof vi.fn>;
   validarMembro: ReturnType<typeof vi.fn>;
   ehEspectador: ReturnType<typeof vi.fn>;
   ehMestre: ReturnType<typeof vi.fn>;
@@ -63,8 +63,9 @@ describe('CampanhaProjecaoService', () => {
   let service: CampanhaProjecaoService;
 
   beforeEach(() => {
-    campanhaRepositorio = { recuperarPorId: vi.fn(), listarMembros: vi.fn().mockResolvedValue([]) };
+    campanhaRepositorio = { recuperarPorId: vi.fn() };
     campanhaServico = {
+      listarMembrosComoAlvo: vi.fn().mockResolvedValue([]),
       validarMembro: vi.fn(),
       ehEspectador: vi.fn((papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
       ehMestre: vi.fn((papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.MESTRE),
@@ -139,7 +140,7 @@ describe('CampanhaProjecaoService', () => {
       const membrosDoPainel = [
         { usuarioId: usuarioJogador.sub, nome: 'Agente Beta', papel: TipoCampanhaMembroPapelEnum.JOGADOR, fichas: [] },
       ];
-      campanhaRepositorio.listarMembros.mockResolvedValue(membrosDoPainel);
+      campanhaServico.listarMembrosComoAlvo.mockResolvedValue(membrosDoPainel);
 
       const resultado = await service.recuperarPainelEspectador(
         { campanhaId: 3, pagina: 1, itensPorPagina: 20 },
@@ -149,11 +150,11 @@ describe('CampanhaProjecaoService', () => {
       // Diferente de `recuperarPreviaJogador`: nenhum `usuarioAlvoId` — o recorte de fichas não
       // depende de quem pede (é o mesmo cerne da paridade espectador/mestre-em-prévia).
       expect(fichaServico.listarFichasParaEspectador).toHaveBeenCalledWith({ campanhaId: 3 });
-      expect(campanhaRepositorio.listarMembros).toHaveBeenCalledWith({
+      expect(campanhaServico.listarMembrosComoAlvo).toHaveBeenCalledWith({
         campanhaId: 3,
         usuarioAtivoId: usuarioEspectador.sub,
         usuarioAtivoEhMestre: false,
-      });
+      }, campanhaPersistida);
       expect(resultado.fichas).toBe(fichasDoPainel);
       expect(resultado.membros).toBe(membrosDoPainel);
     });
@@ -259,7 +260,7 @@ describe('CampanhaProjecaoService', () => {
       const fichasDoAlvo = [{ id: 5, nome: 'Agente Beta' }];
       fichaServico.listarFichasParaAlvo.mockResolvedValue(fichasDoAlvo);
       const membrosParaAlvo = [{ usuarioId: usuarioJogador.sub, nome: 'Agente Beta', papel: TipoCampanhaMembroPapelEnum.JOGADOR, fichas: [] }];
-      campanhaRepositorio.listarMembros.mockResolvedValue(membrosParaAlvo);
+      campanhaServico.listarMembrosComoAlvo.mockResolvedValue(membrosParaAlvo);
       const feedDoAlvo = [{ id: 1, rotulo: 'Luta' }];
       rolagemRepositorio.listarPorCampanha.mockResolvedValue(feedDoAlvo);
 
@@ -274,11 +275,11 @@ describe('CampanhaProjecaoService', () => {
       });
       // Identidade de VIEWER passada ao repositório é a do alvo, nunca a do mestre requisitante
       // (`usuarioAtivoEhMestre: false` mesmo o requisitante real sendo mestre) — é o cerne do m8-04.
-      expect(campanhaRepositorio.listarMembros).toHaveBeenCalledWith({
+      expect(campanhaServico.listarMembrosComoAlvo).toHaveBeenCalledWith({
         campanhaId: 3,
         usuarioAtivoId: usuarioJogador.sub,
         usuarioAtivoEhMestre: false,
-      });
+      }, campanhaPersistida);
       expect(rolagemRepositorio.listarPorCampanha).toHaveBeenCalledWith({
         campanhaId: 3,
         usuarioId: usuarioJogador.sub,
@@ -298,7 +299,7 @@ describe('CampanhaProjecaoService', () => {
       campanhaRepositorio.recuperarPorId.mockResolvedValue(campanhaPersistida);
       campanhaServico.validarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       fichaServico.listarFichasParaAlvo.mockResolvedValue([]);
-      campanhaRepositorio.listarMembros.mockResolvedValue([]);
+      campanhaServico.listarMembrosComoAlvo.mockResolvedValue([]);
       rolagemRepositorio.listarPorCampanha.mockResolvedValue([]);
       const encontroRedigido = { id: 9, campanhaId: 3, status: 'ATIVO' };
       encontroServico.recuperarEncontroAtivoParaAlvo.mockResolvedValue(encontroRedigido);

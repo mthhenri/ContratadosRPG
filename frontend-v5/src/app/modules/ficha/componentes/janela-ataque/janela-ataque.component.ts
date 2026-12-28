@@ -31,6 +31,7 @@ import { montarAtaque, type AtaqueMontado } from "../../ataques-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { ehItemDoLivro, InventarioAgente } from "../../inventario-agente";
 import { JogoAgente, type PedidoAtaque } from "../../jogo-agente";
+import { guardarFormula, guardarTeste } from "../../resultado-guardado";
 import { escreverTipoDano } from "../../tipos-dano";
 import { listarUsadas, type HabilidadeUsavel, type UsoMarcado } from "../../usos-agente";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
@@ -576,11 +577,13 @@ export class JanelaAtaque {
   private regenerar(usavel: HabilidadeUsavel): void {
     const [numero] = this.contarHabilidade(H.REGENERACAO);
     if (!numero || "total" in numero.valor) return;
-    const { total } = rolarFormula({ formula: numero.valor });
+    const rolada = rolarFormula({ formula: numero.valor });
+    const { total } = rolada;
     this.gastarDepois(usavel, ...this.jogo.preverCura(total));
     this.recado.set(`Regeneração: ${total} de Vida.`);
     this.jogo.registrar({
       titulo: "Regeneração", detalhe: escreverFormula(numero.valor), total: String(total),
+      resultado: guardarFormula(rolada),
     });
   }
 
@@ -610,7 +613,7 @@ export class JanelaAtaque {
     this.jogo.registrar({
       titulo: `Ataque: ${this.ataque()?.nome ?? ""}`,
       detalhe: `${teste.rolados.length}D20 (${teste.rolados.join(", ")})`,
-      total: String(teste.total), critico: teste.critico,
+      total: String(teste.total), critico: teste.critico, resultado: guardarTeste(teste),
     });
   }
 
@@ -619,6 +622,7 @@ export class JanelaAtaque {
     this.jogo.registrar({
       titulo: `Dano: ${this.ataque()?.nome ?? ""}`, detalhe: this.porTipo().join(" + "),
       total: String(this.total()), critico: this.critico(),
+      resultado: guardarFormula(...this.partes().map(({ rolada }) => rolada)),
     });
   }
 }
