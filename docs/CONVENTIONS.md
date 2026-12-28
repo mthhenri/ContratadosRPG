@@ -246,6 +246,7 @@ DROP TABLE IF EXISTS exemplo CASCADE;
 
 - V4 e V5 não importam nada uma da outra; a V5 também não usa `enums/` e `dtos/` do shared
   (lint `local/motores-separados`)
+- A API escolhe o motor por `obterMotor(codigo)` (`shared/motores/motor`); site nunca importa o seletor
 - Funções puras + dados tipados; zero dependências; sem I/O, sem estado
 - Consumido pelo frontend (cálculo instantâneo) e backend (validação autoritativa)
 - Toda fórmula com teste unitário validado contra os docs do jogo

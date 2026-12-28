@@ -12,3 +12,4 @@ export * from "./ficha-npc-calculo.dtos";
 export * from './ficha-rolagem-identidade.dtos';
 export * from './ficha-medias-esquadrao.dtos';
 export * from './ficha-arquivo.dtos';
+export * from "./ficha-resumo-motor.dtos";

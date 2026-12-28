@@ -283,6 +283,10 @@ frontend. As contas da 5.0.0 entram em `motores/v5`, com listas e formatos próp
 importa nada do outro, e a V5 não usa `enums/` nem `dtos/` do shared; a regra de lint
 `local/motores-separados` recusa.
 
+**Quem escolhe o motor.** A API pede as contas da versão marcada na ficha ou na campanha ao seletor
+`motores/motor.ts` (`@contratados-rpg/shared/motores/motor`). Código desconhecido é erro. Só a API usa o
+seletor: cada site importa direto as contas da sua versão, e o lint recusa o contrário.
+
 **Restrições invioláveis dos `motores/`:**
 1. Somente **funções puras e dados tipados** — sem estado, sem I/O, sem Date.now/random
    fora de utilidades de rolagem explícitas

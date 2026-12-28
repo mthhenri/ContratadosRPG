@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import type { FichaResumoMotorMontarDto } from "../dtos/ficha";
+import {
+    ClasseEnum, FormacaoBonusEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum, TipoFichaEnum,
+    TipoMotorEnum,
+} from "../enums";
+import { MotorSemContaErro, obterMotor, type Motor } from "./motor";
+import * as agente from "./v4/agente";
+import * as cena from "./v4/cena";
+import * as compras from "./v4/compras";
+import * as criatura from "./v4/criatura";
+import * as encontro from "./v4/encontro";
+import * as identidade from "./v4/identidade";
+import * as novoAgente from "./v4/novo-agente";
+import * as npc from "./v4/npc";
+import * as rolagem from "./v4/rolagem";
+
+const GRUPOS = ["ficha", "combate", "cena"] as const;
+
+function contasDo(motor: Motor): [string, (...entradas: unknown[]) => unknown][] {
+    return GRUPOS.flatMap((grupo) => Object.entries(motor[grupo])) as never;
+}
+
+const agenteComPorte = {
+    tipo: TipoFichaEnum.JOGADOR,
+    nome: "Agente de teste",
+    dados: {
+        classe: ClasseEnum.COMBATENTE, arquetipo: null, nivel: 3,
+        atributos: { luta: 4, vigor: 3, destreza: 2 }, habilidades: [],
+        estado: { vidaAtual: 10, energiaAtual: 5, vidaMaxima: 100, energiaMaxima: 50 },
+        derivados: { defesa: 20, esquiva: 25, bloqueio: 26, contraAtaque: 24 },
+        inventario: {
+            itens: [],
+            amplificadores: [
+                { nome: "Vida", empilhamentos: 2 }, { nome: "Energia", empilhamentos: 2 },
+                { nome: "Defesa", empilhamentos: 1 },
+            ],
+        },
+    },
+} as unknown as FichaResumoMotorMontarDto;
+
+describe("obterMotor", () => {
+    it.each([
+        [TipoMotorEnum.V4, "4.1.4"],
+        [TipoMotorEnum.V5, "5.0.0"],
+    ])("entrega o motor %s, das regras %s", (codigo, versaoRegras) => {
+        expect(obterMotor(codigo)).toMatchObject({ codigo, versaoRegras });
+    });
+
+    it.each(["", "v4", "V6", "4.1.4", "constructor", "__proto__", null, undefined])(
+        "recusa %j em vez de cair na 4.1.4",
+        (codigo) => {
+            expect(() => obterMotor(codigo as TipoMotorEnum)).toThrow("Motor de regras desconhecido");
+        },
+    );
+});
+
+describe("motor V4", () => {
+    const motor = obterMotor(TipoMotorEnum.V4);
+
+    it("aponta para as próprias funções de motores/v4, sem cópia", () => {
+        // Agente por último: `calcularEnergia` também existe para NPC, e a API usa a do agente.
+        const contasV4: Record<string, unknown> = {
+            ...cena, ...compras, ...criatura, ...encontro, ...identidade, ...novoAgente, ...npc,
+            ...rolagem, ...agente,
+        };
+        // As duas que leem uma tabela, e não uma função pronta, têm teste próprio abaixo.
+        const leituras = ["obterFormacao", "obterPontosMinimosMaestria"];
+        const contas = contasDo(motor).filter(([nome]) => !leituras.includes(nome));
+        expect(contas.length).toBeGreaterThan(25);
+        for (const [nome, conta] of contas) {
+            expect(conta, nome).toBe(contasV4[nome]);
+        }
+    });
+
+    it("lê a Formação e o mínimo da Maestria das tabelas da 4.1.4", () => {
+        for (const bonus of Object.values(FormacaoBonusEnum)) {
+            expect(motor.ficha.obterFormacao(bonus)).toBe(identidade.FORMACOES[bonus]);
+        }
+        expect(motor.ficha.obterFormacao("INEXISTENTE" as FormacaoBonusEnum)).toBeUndefined();
+        expect(motor.ficha.obterPontosMinimosMaestria()).toBe(agente.MAESTRIA_PONTOS_MINIMO);
+    });
+
+    it("resume o agente com os bônus de porte (Vida e Energia +1 por Nível a cada dois usos)", () => {
+        expect(motor.resumirFicha(agenteComPorte)).toEqual({
+            nome: "Agente de teste", nivel: 3, vidaAtual: 10, vidaMaxima: 103,
+            energiaAtual: 5, energiaMaxima: 53, defesa: 21,
+        });
+    });
+
+    it("resume a criatura sem Nível e sem Energia", () => {
+        const ficha = {
+            tipo: TipoFichaEnum.CRIATURA, nome: "Criatura de teste",
+            dados: { vidaAtual: 40, vidaMaxima: 90, defesa: 17 },
+        } as unknown as FichaResumoMotorMontarDto;
+        expect(motor.resumirFicha(ficha)).toEqual({
+            nome: "Criatura de teste", nivel: null, vidaAtual: 40, vidaMaxima: 90,
+            energiaAtual: null, energiaMaxima: null, defesa: 17,
+        });
+    });
+
+    it("resume o NPC com a Defesa do equipamento", () => {
+        const ficha = {
+            tipo: TipoFichaEnum.NPC, nome: "NPC de teste",
+            dados: {
+                nivel: 8, vidaAtual: 200, vidaMaxima: 245, energia: { atual: 12, maxima: 21 },
+                defesaBase: 18, esquivar: 21, bloquear: 21,
+                inventario: [{
+                    nome: "Colete de Kevlar", categoria: ItemCategoriaEnum.PROTECOES,
+                    custo: 0, peso: 0, quantidade: 1, guardada: false, equipado: true,
+                    modificacoes: [{
+                        nome: "Defensiva", empilhamentos: 1,
+                        efeitos: [{
+                            tipo: ModificacaoEfeitoTipoEnum.DEFESA, variante: "Defesa", valor: 2,
+                        }],
+                    }],
+                }],
+            },
+        } as unknown as FichaResumoMotorMontarDto;
+        expect(motor.resumirFicha(ficha)).toEqual({
+            nome: "NPC de teste", nivel: 8, vidaAtual: 200, vidaMaxima: 245,
+            energiaAtual: 12, energiaMaxima: 21, defesa: 20,
+        });
+    });
+});
+
+describe("motor V5", () => {
+    const motor = obterMotor(TipoMotorEnum.V5);
+
+    it("tem as mesmas contas da V4 e avisa que ainda não calcula nenhuma", () => {
+        const contas = contasDo(motor);
+        expect(contas.map(([nome]) => nome))
+            .toEqual(contasDo(obterMotor(TipoMotorEnum.V4)).map(([nome]) => nome));
+        for (const [nome, conta] of contas) {
+            expect(() => conta(), nome).toThrow(MotorSemContaErro);
+            expect(() => conta(), nome).toThrow(`O motor 5.0.0 ainda não calcula "${nome}"`);
+        }
+        expect(() => motor.resumirFicha(agenteComPorte)).toThrow(MotorSemContaErro);
+    });
+});

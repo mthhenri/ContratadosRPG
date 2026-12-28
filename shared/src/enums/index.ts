@@ -15,6 +15,7 @@ export * from './fragmento-tipo.enum';
 export * from './fragmento-modulo.enum';
 export * from './tipo-campanha-membro-papel.enum';
 export * from './tipo-ficha.enum';
+export * from "./tipo-motor.enum";
 export * from './formacao-bonus.enum';
 export * from './formacao-parametro.enum';
 export * from './rolagem-visibilidade.enum';

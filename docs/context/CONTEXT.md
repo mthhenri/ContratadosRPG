@@ -4,9 +4,11 @@
 > milestones próprios, M12 a M18 ([índice](../specs/backlog/INDEX-contratados-5.md)). Da
 > [M12](../specs/backlog/m12-motores-e-contas.spec.md), motores e contas, estão prontas a
 > [m12-03](../specs/done/m12-03-ambiente-de-teste.spec.md) (ambiente de teste e
-> [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md)) e a
+> [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md)), a
 > [m12-04](../specs/done/m12-04-mover-as-contas.spec.md) (contas da 4.1.x em `shared/src/motores/v4`, com o
-> apelido `shared/regras/*` e a trava de lint entre os motores). Próxima: m12-05, o seletor. Nada desta
+> apelido `shared/regras/*` e a trava de lint entre os motores) e a
+> [m12-05](../specs/done/m12-05-seletor.spec.md) (o seletor, `shared/src/motores/motor.ts`). Próxima: m12-06,
+> a marca de versão no banco. Nada desta
 > branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)

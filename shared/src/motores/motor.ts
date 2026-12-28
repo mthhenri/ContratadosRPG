@@ -1,0 +1,234 @@
+import type {
+    FichaCriaturaDadosDto,
+    FichaJogadorDadosDto,
+    FichaNpcDadosDto,
+    FichaResumoMotorDto,
+    FichaResumoMotorMontarDto,
+} from "../dtos/ficha";
+import { FormacaoBonusEnum, TipoFichaEnum, TipoMotorEnum } from "../enums";
+import {
+    ajusteDadoIniciativaAmplificadores,
+    ajusteInventarioAmplificadores,
+    calcularAtributosEfetivos,
+    calcularDerivados,
+    calcularEnergia,
+    calcularStatsEfetivos,
+    calcularVida,
+    maestriaValida,
+    MAESTRIA_PONTOS_MINIMO,
+    montarResistencias,
+    resolverMachucadoPelaVida,
+} from "./v4/agente";
+import { cenaTemIniciativa } from "./v4/cena";
+import { calcularResumoCompras } from "./v4/compras";
+import {
+    somarResistenciasCriaturaPorTipo,
+    validarFichaCriatura,
+    validarRealocacaoAtributos,
+} from "./v4/criatura";
+import {
+    combatentePerdeTurno,
+    expirarCondicoes,
+    intercalarCadencia,
+    ordenarIniciativa,
+} from "./v4/encontro";
+import {
+    aplicarFormacaoAosDerivados,
+    experimentoComPeculiaridade,
+    FORMACOES,
+    obterDadoExtraIniciativaFormacao,
+    obterResistenciaFormacao,
+    type FormacaoDefinicaoDto,
+} from "./v4/identidade";
+import { calcularMediasEsquadrao } from "./v4/novo-agente";
+import {
+    calcularDefesasNpc,
+    resolverMorrendo,
+    validarCompetenciasNpc,
+    validarFichaNpc,
+} from "./v4/npc";
+import { validarFormula } from "./v4/rolagem";
+
+/**
+ * Seletor de motor (m12-05): entrega à API as contas da versão marcada na ficha ou na campanha.
+ *
+ * Só a API o usa. Ele conhece os dois motores, e um site que o importasse levaria as duas regras para
+ * o navegador: cada site importa direto as contas da sua versão. O lint cobra isso dos dois lados.
+ *
+ * Aqui não mora conta nenhuma: a V4 aponta para as funções de `motores/v4`.
+ */
+
+/** O que a ficha usa: criação, validação, vitalidade, inventário e listas. */
+const FICHA_V4 = {
+    ajusteInventarioAmplificadores,
+    aplicarFormacaoAosDerivados,
+    calcularDefesasNpc,
+    calcularDerivados,
+    calcularEnergia,
+    calcularMediasEsquadrao,
+    calcularResumoCompras,
+    calcularStatsEfetivos,
+    calcularVida,
+    experimentoComPeculiaridade,
+    maestriaValida,
+    resolverMachucadoPelaVida,
+    resolverMorrendo,
+    validarCompetenciasNpc,
+    validarFichaCriatura,
+    validarFichaNpc,
+    validarRealocacaoAtributos,
+    /** Bônus de Formação; `undefined` quando o documento traz um que não existe. */
+    obterFormacao: (bonus: FormacaoBonusEnum): FormacaoDefinicaoDto | undefined => FORMACOES[bonus],
+    /** Pontos que o atributo precisa ter para receber Maestria. */
+    obterPontosMinimosMaestria: (): number => MAESTRIA_PONTOS_MINIMO,
+};
+
+/** O que o combate usa: combatentes, iniciativa, rodada e condições. */
+const COMBATE_V4 = {
+    ajusteDadoIniciativaAmplificadores,
+    calcularAtributosEfetivos,
+    calcularDefesasNpc,
+    calcularStatsEfetivos,
+    combatentePerdeTurno,
+    expirarCondicoes,
+    intercalarCadencia,
+    montarResistencias,
+    obterDadoExtraIniciativaFormacao,
+    obterResistenciaFormacao,
+    ordenarIniciativa,
+    somarResistenciasCriaturaPorTipo,
+    validarFormula,
+};
+
+/** O que a cena usa. */
+const CENA_V4 = { cenaTemIniciativa };
+
+export type MotorFicha = Readonly<typeof FICHA_V4>;
+export type MotorCombate = Readonly<typeof COMBATE_V4>;
+export type MotorCena = Readonly<typeof CENA_V4>;
+
+/** As contas de uma versão das regras, agrupadas por quem as pede. */
+export interface Motor {
+    readonly codigo: TipoMotorEnum;
+    /** Versão das regras para os avisos ao usuário, como `4.1.4`. */
+    readonly versaoRegras: string;
+    readonly resumirFicha: (dto: FichaResumoMotorMontarDto) => FichaResumoMotorDto;
+    readonly ficha: MotorFicha;
+    readonly combate: MotorCombate;
+    readonly cena: MotorCena;
+}
+
+/** A versão existe, mas o motor dela ainda não faz esta conta. */
+export class MotorSemContaErro extends Error {
+    constructor(versaoRegras: string, conta: string) {
+        super(`O motor ${versaoRegras} ainda não calcula "${conta}"`);
+        this.name = "MotorSemContaErro";
+    }
+}
+
+function resumirAgenteV4(nome: string, dados: FichaJogadorDadosDto): FichaResumoMotorDto {
+    const stats = calcularStatsEfetivos({
+        classe: dados.classe,
+        nivel: dados.nivel,
+        atributos: dados.atributos,
+        habilidades: dados.habilidades,
+        derivados: dados.derivados,
+        estado: dados.estado,
+        itens: dados.inventario?.itens,
+        amplificadores: dados.inventario?.amplificadores,
+    });
+    return {
+        nome,
+        nivel: dados.nivel,
+        vidaAtual: dados.estado.vidaAtual,
+        vidaMaxima: stats.vidaMaxima,
+        energiaAtual: dados.estado.energiaAtual,
+        energiaMaxima: stats.energiaMaxima,
+        defesa: stats.defesa,
+    };
+}
+
+function resumirCriaturaV4(nome: string, dados: FichaCriaturaDadosDto): FichaResumoMotorDto {
+    return {
+        nome,
+        nivel: null,
+        vidaAtual: dados.vidaAtual,
+        vidaMaxima: dados.vidaMaxima,
+        energiaAtual: null,
+        energiaMaxima: null,
+        defesa: dados.defesa,
+    };
+}
+
+function resumirNpcV4(nome: string, dados: FichaNpcDadosDto): FichaResumoMotorDto {
+    return {
+        nome,
+        nivel: dados.nivel,
+        vidaAtual: dados.vidaAtual,
+        vidaMaxima: dados.vidaMaxima,
+        energiaAtual: dados.energia.atual,
+        energiaMaxima: dados.energia.maxima,
+        defesa: calcularDefesasNpc(dados).defesa,
+    };
+}
+
+function resumirFichaV4(dto: FichaResumoMotorMontarDto): FichaResumoMotorDto {
+    switch (dto.tipo) {
+        case TipoFichaEnum.JOGADOR:
+            return resumirAgenteV4(dto.nome, dto.dados as FichaJogadorDadosDto);
+        case TipoFichaEnum.CRIATURA:
+            return resumirCriaturaV4(dto.nome, dto.dados as FichaCriaturaDadosDto);
+        case TipoFichaEnum.NPC:
+            return resumirNpcV4(dto.nome, dto.dados as FichaNpcDadosDto);
+    }
+}
+
+const MOTOR_V4: Motor = {
+    codigo: TipoMotorEnum.V4,
+    versaoRegras: "4.1.4",
+    resumirFicha: resumirFichaV4,
+    ficha: FICHA_V4,
+    combate: COMBATE_V4,
+    cena: CENA_V4,
+};
+
+const VERSAO_REGRAS_V5 = "5.0.0";
+
+/** Mesmo grupo de contas, em que cada uma avisa que ainda não existe. */
+function semContas<TGrupo extends object>(grupo: TGrupo): TGrupo {
+    const avisos = Object.keys(grupo).map((conta) => [
+        conta,
+        (): never => {
+            throw new MotorSemContaErro(VERSAO_REGRAS_V5, conta);
+        },
+    ]);
+    return Object.fromEntries(avisos) as TGrupo;
+}
+
+/** As contas da 5.0.0 entram a partir da m12-09, trocando os avisos uma a uma. */
+const MOTOR_V5: Motor = {
+    codigo: TipoMotorEnum.V5,
+    versaoRegras: VERSAO_REGRAS_V5,
+    ...semContas({ resumirFicha: resumirFichaV4 }),
+    ficha: semContas(FICHA_V4),
+    combate: semContas(COMBATE_V4),
+    cena: semContas(CENA_V4),
+};
+
+/** `Map`, e não objeto: um código como `constructor` não pode achar nada por herança. */
+const MOTORES: ReadonlyMap<TipoMotorEnum, Motor> = new Map([
+    [TipoMotorEnum.V4, MOTOR_V4],
+    [TipoMotorEnum.V5, MOTOR_V5],
+]);
+
+/**
+ * O motor de uma versão. Código desconhecido ou ausente é erro, nunca 4.1.4: quem lê um registro
+ * antigo sem marca decide isso antes de chegar aqui.
+ */
+export function obterMotor(codigo: TipoMotorEnum): Motor {
+    const motor = MOTORES.get(codigo);
+    if (!motor) {
+        throw new Error(`Motor de regras desconhecido: "${String(codigo)}"`);
+    }
+    return motor;
+}

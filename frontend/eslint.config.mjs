@@ -31,6 +31,14 @@ export default tseslint.config(
       quotes: ['warn', 'double', { avoidEscape: true }],
       semi: ['warn', 'always'],
       'max-len': ['warn', { code: 100, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true }],
+      // As contas chegam por `shared/regras/*`, as da 4.1.4. O seletor da API conhece as duas
+      // versões, e importá-lo aqui levaria as duas para o navegador (m12-05).
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@contratados-rpg/shared/motores', '@contratados-rpg/shared/motores/*', '**/shared/src/motores/**'],
+          message: 'O site usa só as contas da 4.1.4: importe de @contratados-rpg/shared/regras/<área>.',
+        }],
+      }],
     },
   },
   {

@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-27 — m12-05: seletor de motor
+
+`shared/src/motores/motor.ts` entrega as contas da versão pedida, `V4` (4.1.4) ou `V5` (5.0.0), agrupadas em
+ficha, combate e cena, mais o resumo que toda ficha informa. A V4 aponta para as funções que já existiam.
+
+- **Código desconhecido ou vazio é erro**, nunca 4.1.4. A V5 já existe, e cada conta dela avisa que ainda não
+  foi escrita (`MotorSemContaErro`), até a m12-09 trocar uma a uma.
+- **Só a API usa o seletor**, para o navegador não carregar as duas regras. O lint do site passou a recusar
+  `shared/motores/*`; é a única mudança em `frontend/`.
+- `shared` 1.443 testes. Evidências: [verificacao.md](../specs/done/m12-05-seletor/verificacao.md).
+
 ## 2026-12-27 — m12-04: as contas da 4.1.4 em `motores/v4`
 
 As 13 pastas de `shared/src/regras` foram para `shared/src/motores/v4`, para a 5.0.0 nascer ao lado sem

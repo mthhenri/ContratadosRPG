@@ -76,6 +76,10 @@
       "types": "./dist/validators/index.d.ts",
       "default": "./dist/validators/index.js"
     },
+    "./motores/motor": {
+      "types": "./dist/motores/motor.d.ts",
+      "default": "./dist/motores/motor.js"
+    },
     "./regras/dados": {
       "types": "./dist/motores/v4/dados/index.d.ts",
       "default": "./dist/motores/v4/dados/index.js"
