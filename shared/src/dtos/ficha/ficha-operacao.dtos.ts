@@ -484,6 +484,9 @@ export interface FichaInternoCriarDto {
   readonly dados: FichaJogadorDadosDto;
   /** Motor de regras gravado na criação — `codigo` de `tipo_motor`, traduzido no SQL. */
   readonly motor: TipoMotorEnum;
+  /** Só na cópia de uma ficha da 4.1.4 (m14-02): a imagem já copiada e a ficha de onde ela veio. */
+  readonly imagemUrl?: string | null;
+  readonly fichaOrigemId?: number;
 }
 
 /**

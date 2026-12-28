@@ -29,6 +29,7 @@ new RuleTester({ languageOptions: { parser: tseslint.parser } }).run("motores-se
         caso("dtos/ficha/ficha.dtos.ts", "import type { CarrinhoItemDto } from '../../motores/v4/compras';"),
         caso("motores/motor.ts", "import * as v4 from './v4/agente'; import * as v5 from './v5/agente';"),
         caso("motores/motor.spec.ts", "import { obterMotor } from './motor';"),
+        caso("motores/trazer-ficha.ts", "import { ClasseEnum } from '../enums'; import * as v5 from './v5/enums';"),
     ],
     invalid: [
         recusa(V4, "import { calcularVida } from '../../v5/agente';", "entraNaV5"),
@@ -40,6 +41,7 @@ new RuleTester({ languageOptions: { parser: tseslint.parser } }).run("motores-se
         recusa(V4, "type Vida = import('../../v5/agente').Vida;", "entraNaV5"),
         recusa(V4, "import v5 = require('../../v5/agente');", "entraNaV5"),
         recusa(V4, "import { obterMotor } from '../../motor';", "entraNaV5"),
+        recusa(V4, "import { trazerFicha } from '../../trazer-ficha';", "entraNaV5"),
         recusa("index.ts", "export * from './motores/v5';", "entraNaV5"),
         recusa("dtos/ficha/ficha.dtos.ts", "import type { Vida } from '../../motores/v5/dtos';", "entraNaV5"),
         recusa(V5, "import { calcularVida } from '../../v4/agente';", "saiDaV5"),

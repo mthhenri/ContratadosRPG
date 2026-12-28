@@ -1,6 +1,9 @@
 @use "tema/breakpoints" as bp;
 
 .acervo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-grid);
     max-width: 90vw;
     margin: 0 auto;
 

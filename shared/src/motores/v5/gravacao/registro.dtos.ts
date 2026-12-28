@@ -6,6 +6,25 @@ export interface FichaAgenteInternoRecuperadaDto {
     readonly cor: string | null;
     readonly dados: Partial<AgenteDadosDto>;
     readonly revisao: number;
+    /** A ficha da 4.1.4 de onde ela veio. */
+    readonly fichaOrigemId: number | null;
+    readonly criadaEm: Date;
+}
+
+/** De onde uma cópia veio, com a campanha em que a original está agora. */
+export interface FichaOrigemInternoRecuperadaDto {
+    readonly fichaId: number;
+    readonly campanhaId: number | null;
+}
+
+export interface FichaCopiasInternoListarDto {
+    readonly usuarioId: number;
+}
+
+export interface FichaCopiaInternoResumoDto {
+    readonly id: number;
+    readonly fichaOrigemId: number;
+    readonly criadaEm: Date;
 }
 
 export interface FichaAgenteInternoAlterarDto {

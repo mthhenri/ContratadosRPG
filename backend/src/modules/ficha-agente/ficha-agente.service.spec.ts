@@ -17,6 +17,7 @@ const id = 7;
 const usuario: JwtPayload = {
     sub: 10, login: "dono", tipo: TipoUsuarioEnum.TESTER, tokenVersao: 1,
 };
+const semOrigem = { fichaOrigemId: null, criadaEm: new Date("2026-12-28T12:00:00Z") };
 const tirarVida: MudancaDto = { tipo: "SOMAR", parte: "estado.vidaAtual", diferenca: -3 };
 
 describe("FichaAgenteService", () => {
@@ -63,7 +64,7 @@ describe("FichaAgenteService", () => {
         fichaService.recuperarFichaComPermissao.mockResolvedValue({
             ficha: registro, podeEditar: true,
         });
-        const gravada = { nome: "Agente", cor: null, dados: separarDados(ficha), revisao: 4 };
+        const gravada = { nome: "Agente", cor: null, dados: separarDados(ficha), revisao: 4, ...semOrigem };
         fichas.recuperarAgente.mockResolvedValue(gravada);
         fichas.recuperarAgenteParaAlterar.mockResolvedValue(gravada);
         fichas.criarFicha.mockResolvedValue(registro);
@@ -141,7 +142,7 @@ describe("FichaAgenteService", () => {
     });
 
     it("manda abrir a ficha de novo quando faltam revisões demais", async () => {
-        const gravada = { nome: "A", cor: null, dados: separarDados(ficha), revisao: 500 };
+        const gravada = { nome: "A", cor: null, dados: separarDados(ficha), revisao: 500, ...semOrigem };
         fichas.recuperarAgente.mockResolvedValue(gravada);
         const listar = (depoisDe: number) =>
             noSite(() => service.listarRevisoes({ id, depoisDe }, usuario));

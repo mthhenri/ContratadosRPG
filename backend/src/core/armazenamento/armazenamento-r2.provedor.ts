@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   ListObjectsV2Command,
@@ -6,8 +7,11 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import type { ConfiguracaoArmazenamento } from '../../config/config.service';
-import { construirChaveImagem, construirChaveTexto, obterNomePasta } from './armazenamento-chave.util';
+import {
+  construirChaveImagem, construirChavesCopia, construirChaveTexto, obterNomePasta,
+} from './armazenamento-chave.util';
 import type {
+  ArmazenamentoImagemCopiar,
   ArmazenamentoImagemExcluir,
   ArmazenamentoImagemListada,
   ArmazenamentoImagensListar,
@@ -20,6 +24,11 @@ import type {
 
 /** Recorte de `ConfiguracaoArmazenamento` com `provedor: 'r2'` — só os campos que este provedor usa. */
 type ConfiguracaoArmazenamentoR2 = Extract<ConfiguracaoArmazenamento, { provedor: 'r2' }>;
+
+function ehArquivoAusente(erro: unknown): boolean {
+  const { name, $metadata } = erro as { name?: string; $metadata?: { httpStatusCode?: number } };
+  return name === 'NoSuchKey' || $metadata?.httpStatusCode === 404;
+}
 
 /**
  * Armazenamento no Cloudflare R2 (produção, `ARMAZENAMENTO_PROVEDOR=r2`) — S3-compatible via
@@ -60,6 +69,22 @@ export class ArmazenamentoR2Provedor implements ArmazenamentoProvedor {
     await this.clienteS3.send(new DeleteObjectCommand({ Bucket: this.configuracao.r2Bucket, Key: chave }));
   }
 
+  /** A cópia é feita dentro do bucket, sem baixar a imagem. O tipo de mídia vai junto. */
+  async copiarImagem(dto: ArmazenamentoImagemCopiar): Promise<ArmazenamentoImagemSalva | null> {
+    const { r2Bucket, r2UrlPublica } = this.configuracao;
+    const chaves = construirChavesCopia(dto, r2UrlPublica);
+    if (!chaves) return null;
+    try {
+      await this.clienteS3.send(new CopyObjectCommand({
+        Bucket: r2Bucket, Key: chaves.destino, CopySource: `${r2Bucket}/${chaves.origem}`,
+      }));
+    } catch (erro) {
+      if (ehArquivoAusente(erro)) return null;
+      throw erro;
+    }
+    return { caminho: `${r2UrlPublica}/${chaves.destino}` };
+  }
+
   /** Varre `<pasta>/` com `ListObjectsV2`, seguindo a paginação (até 1000 chaves por página). */
   async listarImagens(dto: ArmazenamentoImagensListar): Promise<ArmazenamentoImagemListada[]> {
     const imagens: ArmazenamentoImagemListada[] = [];
@@ -94,10 +119,7 @@ export class ArmazenamentoR2Provedor implements ArmazenamentoProvedor {
       );
       return (await resposta.Body?.transformToString('utf-8')) ?? null;
     } catch (erro) {
-      const { name, $metadata } = erro as { name?: string; $metadata?: { httpStatusCode?: number } };
-      if (name === 'NoSuchKey' || $metadata?.httpStatusCode === 404) {
-        return null;
-      }
+      if (ehArquivoAusente(erro)) return null;
       throw erro;
     }
   }

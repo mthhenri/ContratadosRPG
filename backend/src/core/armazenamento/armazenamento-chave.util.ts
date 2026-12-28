@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { ArmazenamentoPastaEnum } from './armazenamento-provedor.interface';
+import {
+  ArmazenamentoPastaEnum, type ArmazenamentoImagemCopiar,
+} from './armazenamento-provedor.interface';
 
 /**
  * Nome da pasta de cada `ArmazenamentoPastaEnum`, dentro de `backend/uploads/` (local) ou do
@@ -26,6 +28,21 @@ export function obterNomePasta(pasta: ArmazenamentoPastaEnum): string {
  */
 export function construirChaveImagem(pasta: ArmazenamentoPastaEnum, extensao: string): string {
   return `${NOME_PASTA[pasta]}/${randomUUID()}.${extensao}`;
+}
+
+const PADRAO_CHAVE_IMAGEM = /^[\w-]+(?:\/[\w-]+)*\.([A-Za-z0-9]+)$/;
+
+/**
+ * A chave de uma imagem já gravada e a de uma cópia dela, com a mesma extensão. `null` quando o
+ * caminho não é deste armazenamento ou aponta para fora dele.
+ */
+export function construirChavesCopia(
+  { caminho, pasta }: ArmazenamentoImagemCopiar, raiz: string,
+): { readonly origem: string; readonly destino: string } | null {
+  if (!caminho.startsWith(`${raiz}/`)) return null;
+  const origem = caminho.slice(raiz.length + 1);
+  const extensao = PADRAO_CHAVE_IMAGEM.exec(origem)?.[1];
+  return extensao ? { origem, destino: construirChaveImagem(pasta, extensao) } : null;
 }
 
 const PADRAO_NOME_ARQUIVO = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;

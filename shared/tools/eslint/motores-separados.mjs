@@ -2,8 +2,11 @@ import { dirname, relative, resolve, sep } from "node:path";
 
 const PACOTE = "@contratados-rpg/shared";
 const MOTOR_V5 = "motores/v5/";
-/** `motores/motor.ts` (e o teste dele): o único ponto que conhece os dois motores. */
-const SELETOR = /^motores\/motor(\.spec)?(\.[jt]s)?$/;
+/**
+ * Os pontos que conhecem os dois motores, com os testes deles: o seletor `motores/motor.ts` e
+ * `motores/trazer-ficha.ts`, que copia uma ficha da 4.1.4 para a 5.0.0 (m14-02).
+ */
+const SELETOR = /^motores\/(motor|trazer-ficha)(\.spec)?(\.[jt]s)?$/;
 
 /** Caminho do módulo importado relativo a `shared/src`; `null` para pacote externo. */
 function resolverDestino(especificador, arquivo, raiz) {
@@ -18,7 +21,7 @@ function resolverDestino(especificador, arquivo, raiz) {
  * Trava entre os motores de regras (m12-04): as contas da 4.1.4 e da 5.0.0 não dividem código.
  * - `motores/v5` só importa de dentro de `motores/v5`; as listas e os formatos de `enums/` e
  *   `dtos/` são da 4.1.4 e ficam barrados.
- * - Fora de `motores/v5` e do seletor, ninguém importa a V5 nem o seletor, que a traria junto.
+ * - Fora de `motores/v5` e desses dois pontos, ninguém importa a V5 nem eles, que a trariam junto.
  *
  * A decisão usa o caminho resolvido, não o texto: `../enums` é permitido em `motores/v5/agente`
  * (lista da V5) e proibido quando chega em `src/enums`.
@@ -36,7 +39,7 @@ export default {
         ],
         messages: {
             saiDaV5: "O motor V5 só importa de motores/v5; \"{{destino}}\" está fora dele.",
-            entraNaV5: "Só o seletor motores/motor.ts conhece o motor V5; não importe \"{{destino}}\" aqui.",
+            entraNaV5: "Só motores/motor.ts e motores/trazer-ficha.ts conhecem o motor V5; não importe \"{{destino}}\" aqui.",
         },
     },
     create(contexto) {

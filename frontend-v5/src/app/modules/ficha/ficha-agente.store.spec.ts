@@ -57,7 +57,8 @@ describe("FichaAgenteStore", () => {
     const store = TestBed.inject(FichaAgenteStore);
     const abertura = store.abrir(7);
     const dados: FichaAgenteRecuperadaDto = {
-      id: 7, usuarioId: 1, campanhaId: null, imagemUrl: null, podeEditar: true, revisao: 0,
+      id: 7, usuarioId: 1, campanhaId: null, imagemUrl: null, copiaDe: null,
+      podeEditar: true, revisao: 0,
       resumo: resumir(ficha), ficha,
     };
     pedir("/ficha/agente/7").flush({ sucesso: true, dados });

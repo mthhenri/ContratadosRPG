@@ -83,7 +83,8 @@ class ApiFalsa {
           await this.rede();
           this.abertas += 1;
           return {
-            id: 1, usuarioId: 1, campanhaId: null, imagemUrl: null, podeEditar: true,
+            id: 1, usuarioId: 1, campanhaId: null, imagemUrl: null, copiaDe: null,
+      podeEditar: true,
             revisao: this.revisoes.length, resumo: this.responder([]).resumo, ficha: this.ficha,
           };
         },

@@ -76,6 +76,35 @@ describe('ArmazenamentoLocalProvedor (m3-62)', () => {
     await expect(readFile(caminhoAbsoluto)).rejects.toThrow();
   });
 
+  it('copia para outro arquivo, e apagar a cópia não mexe no primeiro (m14-02)', async () => {
+    const conteudo = new Uint8Array([7, 8, 9]);
+    const original = await provedor.salvarImagem({
+      pasta: ArmazenamentoPastaEnum.AGENTES, conteudo, mimetype: 'image/webp', extensao: 'webp',
+    });
+    arquivosCriados.push(original.caminho);
+    const ler = async (caminho: string) =>
+      Uint8Array.from(await readFile(resolve(diretorioUploads, caminho.replace('/uploads/', ''))));
+
+    const copia = await provedor.copiarImagem({
+      caminho: original.caminho, pasta: ArmazenamentoPastaEnum.AGENTES,
+    });
+    arquivosCriados.push(copia!.caminho);
+
+    expect(copia!.caminho).toMatch(/^\/uploads\/agentes\/[0-9a-f-]+\.webp$/);
+    expect(copia!.caminho).not.toBe(original.caminho);
+    expect(await ler(copia!.caminho)).toEqual(conteudo);
+    await provedor.excluirImagem(copia!);
+    expect(await ler(original.caminho)).toEqual(conteudo);
+  });
+
+  it.each([
+    ['que não existe', '/uploads/agentes/inexistente.png'],
+    ['de fora do armazenamento', 'https://exemplo.test/agentes/a.png'],
+    ['que sai da pasta', '/uploads/../src/main.ts'],
+  ])('não copia uma imagem %s', async (_nome, caminho) => {
+    expect(await provedor.copiarImagem({ caminho, pasta: ArmazenamentoPastaEnum.AGENTES })).toBeNull();
+  });
+
   it('excluirImagem não lança quando o arquivo já não existe (idempotente)', async () => {
     await expect(
       provedor.excluirImagem({ caminho: '/uploads/agentes/inexistente.png' }),

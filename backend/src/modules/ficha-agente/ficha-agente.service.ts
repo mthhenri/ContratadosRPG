@@ -25,6 +25,7 @@ import {
     type FichaAgenteRevisaoDto,
     type FichaAgenteRevisoesDto,
     type FichaAgenteRevisoesListarDto,
+    type FichaCopiaOrigemDto,
     type FichaMudancaInternoResumoDto,
     type MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -97,7 +98,9 @@ export class FichaAgenteService {
             cor: ficha.cor,
             dados: separarDados(ficha) as never,
         });
-        return this.montarRecuperada(criada, { ficha, revisao: 0, podeEditar: true });
+        return this.montarRecuperada(criada, {
+            ficha, revisao: 0, podeEditar: true, copiaDe: null,
+        });
     }
 
     async recuperarFicha(
@@ -106,7 +109,14 @@ export class FichaAgenteService {
         const { registro, podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
         const gravada = this.exigirFicha(await this.fichaRepositorio.recuperarAgente(dto));
         const ficha = this.lerGravada(gravada);
-        return this.montarRecuperada(registro, { ficha, revisao: gravada.revisao, podeEditar });
+        const { criadaEm, fichaOrigemId, revisao } = gravada;
+        return this.montarRecuperada(registro, {
+            ficha,
+            revisao,
+            podeEditar,
+            copiaDe: fichaOrigemId === null
+                ? null : { fichaId: fichaOrigemId, data: criadaEm.toISOString() },
+        });
     }
 
     /** Aplica as mudanças e devolve tudo que mudou desde a revisão de quem pediu. */
@@ -289,10 +299,13 @@ export class FichaAgenteService {
     private montarRecuperada(
         registro: Pick<FichaRecuperadaDto, "id" | "usuarioId" | "campanhaId" | "imagemUrl">,
         aberta: {
-            readonly ficha: AgenteFichaDto; readonly revisao: number; readonly podeEditar: boolean;
+            readonly ficha: AgenteFichaDto;
+            readonly revisao: number;
+            readonly podeEditar: boolean;
+            readonly copiaDe: FichaCopiaOrigemDto | null;
         },
     ): FichaAgenteRecuperadaDto {
-        const { ficha, revisao, podeEditar } = aberta;
+        const { ficha, revisao, podeEditar, copiaDe } = aberta;
         return {
             id: registro.id,
             usuarioId: registro.usuarioId,
@@ -300,6 +313,7 @@ export class FichaAgenteService {
             imagemUrl: registro.imagemUrl,
             podeEditar,
             revisao,
+            copiaDe,
             resumo: resumirAgente(montarAgente(ficha)),
             ficha: podeEditar ? ficha : ocultarPrivado(ficha),
         };

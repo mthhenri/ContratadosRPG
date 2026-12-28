@@ -20,6 +20,20 @@ export type AgenteListado =
   >
   & { readonly cor: string | null; readonly formacao: AgenteFormacaoDto };
 
+/** Os resumos da API como a lista os mostra, em ordem alfabética. */
+export function montarAgentesListados(
+  resumos: readonly FichaResumoDto[],
+): readonly AgenteListado[] {
+  return resumos
+    .map(({ classe, arquetipo, cor, ...resumo }): AgenteListado => ({
+      ...resumo,
+      cor: cor ?? null,
+      // O resumo é um DTO só para as duas versões, e o tipo dele é o da 4.1.4.
+      formacao: { classe, arquetipo } as unknown as AgenteFormacaoDto,
+    }))
+    .sort((um, outro) => um.nome.localeCompare(outro.nome, "pt-BR") || um.id - outro.id);
+}
+
 /** O que a API faz igual com a ficha de qualquer versão das regras: lista, exclusão e imagem. */
 @Injectable({ providedIn: "root" })
 export class AcervoService {
@@ -30,14 +44,7 @@ export class AcervoService {
   /** As fichas de quem entrou, em ordem alfabética. A API só devolve as da versão deste site. */
   listar(): Observable<readonly AgenteListado[]> {
     return this.http.get<StandardResponse<FichaResumoDto[]>>(`${this.rota}/minhas`).pipe(
-      map((resposta) => (resposta.dados as FichaResumoDto[])
-        .map(({ classe, arquetipo, cor, ...resumo }): AgenteListado => ({
-          ...resumo,
-          cor: cor ?? null,
-          // O resumo é um DTO só para as duas versões, e o tipo dele é o da 4.1.4.
-          formacao: { classe, arquetipo } as unknown as AgenteFormacaoDto,
-        }))
-        .sort((um, outro) => um.nome.localeCompare(outro.nome, "pt-BR") || um.id - outro.id)),
+      map((resposta) => montarAgentesListados(resposta.dados as FichaResumoDto[])),
     );
   }
 

@@ -1,0 +1,77 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.fichas-antigas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-grid);
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+
+    @include bp.tablet {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include bp.mobile {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__apoio {
+        margin: 0 0 16px;
+        font: 13px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__item {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 10px;
+        align-content: space-between;
+        padding: 16px 18px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__retrato {
+        height: 60px;
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__nome {
+        font: 700 15px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__meta {
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        grid-column: 1 / -1;
+
+        @include bp.mobile {
+            > [app-botao] {
+                flex: 1 1 100%;
+                justify-content: center;
+                min-height: bp.$alvo-toque;
+                padding-inline: 8px;
+            }
+        }
+    }
+}

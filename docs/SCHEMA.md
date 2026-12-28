@@ -231,11 +231,17 @@ CREATE TABLE ficha (
   tipo_motor_id  INTEGER,            -- fk_ficha_tipo_motor (m12-06, ver nota em campanha)
   nome           VARCHAR NOT NULL,
   dados          JSONB   NOT NULL,   -- conteúdo de jogo — forma abaixo
-  revisao        INTEGER             -- só na 5.0.0 (m13-05): sobe a cada gravação; NULL = 0
+  revisao        INTEGER,            -- só na 5.0.0 (m13-05): sobe a cada gravação; NULL = 0
+  ficha_origem_id INTEGER            -- fk_ficha_ficha_origem: só na cópia de uma ficha da 4.1.4
 );
 -- ix_ficha_campanha: (campanha_id)
 -- ix_ficha_usuario:  (usuario_id)
+-- uix_ficha_origem_ativa: UNIQUE (ficha_origem_id) WHERE is_deleted = false AND ficha_origem_id IS NOT NULL
 ```
+
+**`ficha_origem_id` (m14-02, migration `0051`).** A ficha da 4.1.4 de onde uma cópia 5.0.0 foi trazida. O dia é o
+`created_date` da cópia. A cópia não tem campanha, e o mestre da campanha em que a original está agora a vê e edita
+como o dono. A original não recebe marca nenhuma.
 
 **`campanha_id` nullable (m3-28 — acervo).** A ficha deixou de ser filha obrigatória da
 campanha: `NULL` = ficha **solta** no acervo do dono (`/fichas`), visível/editável só pelo

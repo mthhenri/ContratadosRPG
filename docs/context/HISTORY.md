@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m14-02: trazer uma ficha da 4.1.4 para o Contratados 5
+
+Na lista de fichas do site novo, "Trazer para o Contratados 5" cria uma cópia de teste da ficha antiga, com o que é igual
+nos dois sistemas já preenchido. O resto o jogador monta à mão. A original só é lida.
+
+- **`motores/trazer-ficha.ts`** é o segundo ponto que conhece os dois motores, ao lado do seletor. Só a API o usa.
+- **`ficha.ficha_origem_id`** (migration `0051`) diz de onde a cópia veio e garante uma ativa por original. O dia é o
+  `created_date` dela.
+- **A cópia fica fora da campanha, mas o Mestre de onde a original está a vê e edita.** É uma regra de permissão nova, em
+  `FichaService.ehMestreDaOriginal`, e vale também no tempo real.
+- **A foto é copiada para outro arquivo.** Trocar a imagem apaga a anterior, e dividir o arquivo apagaria a da original.
+- **Não vêm lesões nem descrição do agente:** as lesões não estão na lista aprovada, e a 4.1.4 não tem esse campo.
+- Evidências: [verificacao.md](../specs/done/m14-02-trazer-a-ficha/verificacao.md).
+
 ## 2026-12-28 — m13-14: a ficha 5.0.0 conferida no computador e no celular
 
 As 24 fichas de prova foram montadas pela tela nos dois tamanhos e deram os 1.430 números. Um turno completo leva 14

@@ -338,6 +338,12 @@ export interface FichaAgenteCriarDto {
     readonly ficha: AgenteFichaDto;
 }
 
+/** De qual ficha da 4.1.4 uma cópia veio, e quando (m14-02). */
+export interface FichaCopiaOrigemDto {
+    readonly fichaId: number;
+    readonly data: string;
+}
+
 export interface FichaAgenteRecuperadaDto {
     readonly id: number;
     readonly usuarioId: number;
@@ -345,8 +351,28 @@ export interface FichaAgenteRecuperadaDto {
     readonly imagemUrl: string | null;
     readonly podeEditar: boolean;
     readonly revisao: number;
+    /** Só numa ficha trazida da 4.1.4. */
+    readonly copiaDe: FichaCopiaOrigemDto | null;
     readonly resumo: AgenteResumoDto;
     readonly ficha: AgenteFichaDto;
+}
+
+/** A ficha da 4.1.4 a trazer. */
+export interface FichaAgenteCopiaCriarDto {
+    readonly fichaId: number;
+}
+
+/** Uma ficha da 4.1.4 que dá para trazer, com a cópia dela, se já houver uma. */
+export interface FichaAgenteOriginalResumoDto {
+    readonly id: number;
+    readonly nome: string;
+    readonly cor: string | null;
+    readonly imagemUrl: string | null;
+    readonly campanhaNome: string | null;
+    readonly nivel: number;
+    /** Com os nomes novos. `null` no Civil, que não vem. */
+    readonly formacao: AgenteFormacaoDto | null;
+    readonly copia: { readonly id: number; readonly data: string } | null;
 }
 
 /** Uma gravação pedida: as mudanças e a revisão que a tela tinha. */

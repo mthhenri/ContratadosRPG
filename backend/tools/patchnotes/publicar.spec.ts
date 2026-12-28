@@ -19,6 +19,10 @@ class ArmazenamentoMemoria implements ArmazenamentoProvedor {
     throw new Error('não usado');
   }
 
+  copiarImagem(): Promise<null> {
+    throw new Error('não usado');
+  }
+
   listarImagens(): Promise<never[]> {
     throw new Error('não usado');
   }

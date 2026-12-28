@@ -23,6 +23,9 @@
         </span>
     </a>
     <div class="cartao-agente__rodape">
+        @if (copia()) {
+            <app-chip severidade="aviso">Cópia de teste</app-chip>
+        }
         <span class="cartao-agente__regua"></span>
         <button
             app-botao-icone

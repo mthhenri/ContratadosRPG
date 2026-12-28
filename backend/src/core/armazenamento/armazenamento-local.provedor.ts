@@ -1,8 +1,11 @@
 import type { Dirent } from 'node:fs';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { construirChaveImagem, construirChaveTexto, obterNomePasta } from './armazenamento-chave.util';
+import {
+  construirChaveImagem, construirChavesCopia, construirChaveTexto, obterNomePasta,
+} from './armazenamento-chave.util';
 import type {
+  ArmazenamentoImagemCopiar,
   ArmazenamentoImagemExcluir,
   ArmazenamentoImagemListada,
   ArmazenamentoImagensListar,
@@ -34,6 +37,20 @@ export class ArmazenamentoLocalProvedor implements ArmazenamentoProvedor {
   async excluirImagem(dto: ArmazenamentoImagemExcluir): Promise<void> {
     const chave = dto.caminho.replace(`${PREFIXO_PUBLICO}/`, '');
     await rm(join(this.diretorioUploads, chave), { force: true });
+  }
+
+  async copiarImagem(dto: ArmazenamentoImagemCopiar): Promise<ArmazenamentoImagemSalva | null> {
+    const chaves = construirChavesCopia(dto, PREFIXO_PUBLICO);
+    if (!chaves) return null;
+    const destino = join(this.diretorioUploads, chaves.destino);
+    await mkdir(dirname(destino), { recursive: true });
+    try {
+      await copyFile(join(this.diretorioUploads, chaves.origem), destino);
+    } catch (erro) {
+      if ((erro as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw erro;
+    }
+    return { caminho: `${PREFIXO_PUBLICO}/${chaves.destino}` };
   }
 
   async listarImagens(dto: ArmazenamentoImagensListar): Promise<ArmazenamentoImagemListada[]> {

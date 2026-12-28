@@ -374,6 +374,14 @@ export class FichaService {
     return fichas.map((ficha) => this.paraResumoPublico(ficha));
   }
 
+  /** As cópias 5.0.0 que o usuário edita por ser Mestre da campanha da original (m14-02). */
+  async listarCopiasParaMestre(usuarioAtivo: JwtPayload): Promise<FichaResumoDto[]> {
+    const copias = await this.fichaRepositorio.listarCopiasParaMestre({
+      usuarioId: usuarioAtivo.sub,
+    });
+    return copias.map((copia) => this.paraResumoPublico(copia));
+  }
+
   /**
    * Reduz o `FichaResumoInternoDto` (repository) ao `FichaResumoDto` público, computando
    * `sobrecarregado` com exatidão (`calcularResumoCompras`, do motor da ficha — a mesma
@@ -1800,7 +1808,7 @@ export class FichaService {
       if (this.concessaoSuspensaPorOcultacao(ficha)) {
         throw new UnauthorizedAccessException();
       }
-    } else if (ficha.usuarioId === usuarioId) {
+    } else if (ficha.usuarioId === usuarioId || await this.ehMestreDaOriginal(ficha, usuarioId)) {
       return false;
     }
 
@@ -1900,9 +1908,26 @@ export class FichaService {
       return;
     }
 
-    if (ficha.usuarioId !== usuarioAtivo.sub) {
+    if (
+      ficha.usuarioId !== usuarioAtivo.sub
+      && !await this.ehMestreDaOriginal(ficha, usuarioAtivo.sub)
+    ) {
       throw new UnauthorizedAccessException();
     }
+  }
+
+  /**
+   * A cópia 5.0.0 de uma ficha da 4.1.4 fica fora da campanha, mas o Mestre de onde a original está
+   * agora a vê e edita como o dono (m14-02). Só a 5.0.0 tem cópia: nas outras, nada é consultado.
+   */
+  private async ehMestreDaOriginal(ficha: FichaRecuperadaDto, usuarioId: number): Promise<boolean> {
+    if (ficha.campanhaId !== null || ficha.motor !== TipoMotorEnum.V5) return false;
+    const origem = await this.fichaRepositorio.recuperarOrigem({ id: ficha.id });
+    if (!origem || origem.campanhaId === null) return false;
+    const membro = await this.campanhaRepositorio.recuperarMembro({
+      campanhaId: origem.campanhaId, usuarioId,
+    });
+    return membro?.papel === TipoCampanhaMembroPapelEnum.MESTRE;
   }
 
   /**

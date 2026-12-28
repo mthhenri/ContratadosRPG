@@ -287,7 +287,8 @@ importa nada do outro, e a V5 não usa `enums/` nem `dtos/` do shared; a regra d
 `motores/motor.ts` (`@contratados-rpg/shared/motores/motor`). Código desconhecido é erro. Só a API usa o
 seletor: cada site importa direto as contas da sua versão, e o lint recusa o contrário. O site informa a
 versão dele no cabeçalho `X-Motor-Regras` (ausente = `V4`), e a API recusa alterar ficha de outra versão.
-Acervo e lista de campanhas trazem só a versão do site que pediu.
+Acervo e lista de campanhas trazem só a versão do site que pediu. Além do seletor, só
+`motores/trazer-ficha.ts` conhece os dois motores: ele copia uma ficha da 4.1.4 para a 5.0.0 (m14-02).
 
 **Quem alcança a 5.0.0 (m13-03).** Até o lançamento, só testers e admins, conferidos no banco a cada vez: no
 pedido com cabeçalho `V5` (`AutorizacaoGuard`), na ficha (as duas permissões da `FichaService`) e no vínculo da

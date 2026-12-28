@@ -37,8 +37,9 @@
 > [m13-12](../specs/done/m13-12-rolagens-e-reacoes.spec.md) (o turno jogado pela ficha), a
 > [m13-13](../specs/done/m13-13-criacao-de-agente.spec.md) (criação de agente passo a passo) e a
 > [m13-14](../specs/done/m13-14-celular-e-computador.spec.md) (a ficha conferida no computador e no celular). Da M13
-> falta só a m13-15, a publicação, que anda com autorização do autor na hora e depois da m12-08. A próxima no código é a
-> M14, trazer uma ficha da 4.1.4. Nada desta branch vai à `master` sem autorização do autor.
+> falta só a m13-15, a publicação, que anda com autorização do autor na hora e depois da m12-08. Da M14
+> está pronta a [m14-02](../specs/done/m14-02-trazer-a-ficha.spec.md) (cópia de teste de uma ficha da 4.1.4), e a próxima
+> é a m14-03, a ficha antiga ao lado. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

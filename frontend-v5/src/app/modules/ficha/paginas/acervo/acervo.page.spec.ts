@@ -1,7 +1,7 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { provideRouter, Router } from "@angular/router";
 
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { criarRascunho, gravarRascunho } from "../../rascunho-agente";
@@ -80,6 +80,86 @@ describe("AcervoPage", () => {
     await respirar();
     tela.detectChanges();
     expect(raiz.querySelectorAll("app-cartao-agente")).toHaveLength(1);
+  });
+
+  const original = (id: number, nome: string, mudanca: object = {}) => ({
+    id, nome, cor: null, imagemUrl: null, campanhaNome: "Campanha", nivel: 4, copia: null,
+    formacao: { classe: "COMBATENTE", arquetipo: "GUERREIRO" }, ...mudanca,
+  });
+  const ANTIGAS = [
+    original(12, "Zilda", { copia: { id: 1, data: "2026-12-28T15:00:00.000Z" } }),
+    original(11, "Breno"),
+    original(13, "Caio", { formacao: null }),
+  ];
+  function montarComAntigas() {
+    const montada = montar();
+    montada.responder("/ficha/minhas", [resumo(1, "Zilda"), resumo(2, "Outra")]);
+    montada.responder("/ficha/agente/originais", ANTIGAS);
+    montada.responder("/ficha/agente/copias", []);
+    const itens = [...montada.raiz.querySelectorAll<HTMLElement>(".fichas-antigas__item")];
+    return { ...montada, itens };
+  }
+
+  it("sem ficha da 4.1.4, não mostra as seções das cópias", () => {
+    const { raiz, responder } = montar();
+    responder("/ficha/minhas", []);
+    responder("/ficha/agente/originais", []);
+    responder("/ficha/agente/copias", []);
+    expect(raiz.querySelector("app-fichas-antigas")).toBeNull();
+    expect(raiz.textContent).not.toContain("Cópias dos seus jogadores");
+    expect(raiz.textContent).toContain("continuam no site de sempre");
+  });
+
+  it("mostra as fichas da 4.1.4, a cópia que já existe e quem não pode vir", () => {
+    const { itens, raiz } = montarComAntigas();
+    const textos = itens.map(({ textContent }) => textContent!.replace(/\s+/g, " "));
+    expect(textos[0]).toContain("Combatente, Guerreiro · Nível 4 · Campanha");
+    expect(textos[0]).toContain("Trazer para o Contratados 5");
+    expect(textos[1]).toContain("Civil · Nível 4");
+    expect(textos[1]).toContain("O Civil ainda não existe no Contratados 5.");
+    expect(itens[1].querySelector("button")).toBeNull();
+    expect(textos[2]).toContain("Cópia de 28/12/2026");
+    expect(itens[2].querySelector("a")!.getAttribute("href")).toBe("/fichas/1");
+    expect(itens[2].textContent).not.toContain("Trazer");
+    // Só a cópia leva o selo na lista de cima.
+    expect([...raiz.querySelectorAll("app-cartao-agente")]
+      .map(({ textContent }) => textContent!.includes("Cópia de teste"))).toEqual([false, true]);
+  });
+
+  it("traz depois de confirmar e abre a cópia", async () => {
+    const { api, itens } = montarComAntigas();
+    const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+    itens[0].querySelector("button")!.click();
+    const { mensagem } = confirmar.mock.calls[0][0] as unknown as { mensagem: string };
+    expect(mensagem).toContain("A ficha da 4.1.4 não muda.");
+    const pedido = api.expectOne(({ method }) => method === "POST");
+    expect(pedido.request.url).toMatch(/\/ficha\/agente\/copias$/);
+    expect(pedido.request.body).toEqual({ fichaId: 11 });
+    pedido.flush({ sucesso: true, dados: { id: 30 } });
+    await respirar();
+    expect(navegar).toHaveBeenCalledWith(["/fichas", 30]);
+  });
+
+  it("apaga a cópia, nunca a original, e mostra o botão de novo", async () => {
+    const { api, itens, raiz, responder } = montarComAntigas();
+    itens[2].querySelector("button")!.click();
+    const pedido = api.expectOne(({ method }) => method === "DELETE");
+    expect(pedido.request.url).toMatch(/\/ficha\/1$/);
+    pedido.flush({ sucesso: true, dados: null });
+    await respirar();
+    responder("/ficha/minhas", [resumo(2, "Outra")]);
+    responder("/ficha/agente/originais", [original(12, "Zilda")]);
+    responder("/ficha/agente/copias", []);
+    expect(raiz.querySelector(".fichas-antigas__item")!.textContent).toContain("Trazer para o");
+  });
+
+  it("o Mestre vê as cópias dos jogadores à parte", () => {
+    const { raiz, responder } = montar();
+    responder("/ficha/minhas", []);
+    responder("/ficha/agente/originais", []);
+    responder("/ficha/agente/copias", [resumo(40, "Dalva")]);
+    expect(raiz.textContent).toContain("Cópias dos seus jogadores");
+    expect(raiz.querySelector("app-cartao-agente a")!.getAttribute("href")).toBe("/fichas/40");
   });
 
   it("oferece tentar de novo quando a lista não abre", () => {

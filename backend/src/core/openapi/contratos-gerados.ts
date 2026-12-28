@@ -18845,6 +18845,23 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false
     },
+    "FichaCopiaOrigemDto": {
+        "type": "object",
+        "properties": {
+            "fichaId": {
+                "type": "number"
+            },
+            "data": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "fichaId",
+            "data"
+        ],
+        "additionalProperties": false,
+        "description": "De qual ficha da 4.1.4 uma cópia veio, e quando (m14-02)."
+    },
     "FichaAgenteRecuperadaDto": {
         "type": "object",
         "properties": {
@@ -18866,6 +18883,10 @@ export const schemasContratosPublicos = {
             "revisao": {
                 "type": "number"
             },
+            "copiaDe": {
+                "$ref": "#/components/schemas/FichaCopiaOrigemDto",
+                "description": "Só numa ficha trazida da 4.1.4."
+            },
             "resumo": {
                 "type": "object",
                 "additionalProperties": true
@@ -18881,10 +18902,67 @@ export const schemasContratosPublicos = {
             "imagemUrl",
             "podeEditar",
             "revisao",
+            "copiaDe",
             "resumo",
             "ficha"
         ],
         "additionalProperties": false
+    },
+    "FichaAgenteCopiaCriarDto": {
+        "type": "object",
+        "properties": {
+            "fichaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "fichaId"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha da 4.1.4 a trazer."
+    },
+    "FichaAgenteOriginalResumoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            },
+            "imagemUrl": {
+                "type": "string"
+            },
+            "campanhaNome": {
+                "type": "string"
+            },
+            "nivel": {
+                "type": "number"
+            },
+            "formacao": {
+                "$ref": "#/components/schemas/AgenteFormacaoDto",
+                "description": "Com os nomes novos. `null` no Civil, que não vem."
+            },
+            "copia": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "id",
+            "nome",
+            "cor",
+            "imagemUrl",
+            "campanhaNome",
+            "nivel",
+            "formacao",
+            "copia"
+        ],
+        "additionalProperties": false,
+        "description": "Uma ficha da 4.1.4 que dá para trazer, com a cópia dela, se já houver uma."
     },
     "FichaAgenteAlterarDto": {
         "type": "object",
@@ -20005,6 +20083,31 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "FichaAgenteCriarDto",
         "responseSchema": "FichaAgenteRecuperadaDto"
+    },
+    "FichaAgenteController_trazer": {
+        "controller": "FichaAgenteController",
+        "metodo": "post",
+        "caminho": "/ficha/agente/copias",
+        "tag": "Fichas",
+        "publica": false,
+        "requestSchema": "FichaAgenteCopiaCriarDto",
+        "responseSchema": "FichaAgenteRecuperadaDto"
+    },
+    "FichaAgenteController_listarOriginais": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/originais",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "readonly[]"
+    },
+    "FichaAgenteController_listarCopias": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/copias",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "FichaResumoDto[]"
     },
     "FichaAgenteController_recuperar": {
         "controller": "FichaAgenteController",

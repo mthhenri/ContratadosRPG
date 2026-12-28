@@ -36,7 +36,11 @@
             <ul class="acervo__lista">
                 @for (agente of agentes(); track agente.id) {
                     <li>
-                        <app-cartao-agente [agente]="agente" (menu)="abrirMenu(agente, $event)" />
+                        <app-cartao-agente
+                            [agente]="agente"
+                            [copia]="ehCopia(agente)"
+                            (menu)="abrirMenu(agente, $event)"
+                        />
                     </li>
                 }
             </ul>
@@ -54,10 +58,39 @@
             <app-estado-vazio
                 icone="agente"
                 titulo="Nenhuma ficha ainda."
-                linhaApoio="As suas fichas da 4.1.4 continuam no site de sempre."
+                [linhaApoio]="
+                    originais().length > 0
+                        ? 'Crie uma ou traga uma das suas fichas da 4.1.4, logo abaixo.'
+                        : 'As suas fichas da 4.1.4 continuam no site de sempre.'
+                "
             />
         }
     </app-cartao>
+
+    @if (dosJogadores().length > 0) {
+        <app-cartao titulo="Cópias dos seus jogadores">
+            <span cartaoIndice>//</span>
+            <ul class="acervo__lista">
+                @for (agente of dosJogadores(); track agente.id) {
+                    <li>
+                        <app-cartao-agente
+                            [agente]="agente"
+                            [copia]="true"
+                            (menu)="abrirMenu(agente, $event)"
+                        />
+                    </li>
+                }
+            </ul>
+        </app-cartao>
+    }
+
+    @if (originais().length > 0) {
+        <app-fichas-antigas
+            [originais]="originais()"
+            (trazer)="trazer($event)"
+            (apagar)="apagarCopia($event)"
+        />
+    }
 </section>
 
 <app-menu-acoes

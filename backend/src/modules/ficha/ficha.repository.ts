@@ -27,10 +27,15 @@ import type {
   FichaMotorInternoAvaliarDto,
   FichaVisiveisInternoListarDto,
 } from '@contratados-rpg/shared/dtos/ficha';
-import { TipoFichaEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
+import {
+  TipoCampanhaMembroPapelEnum, TipoFichaEnum, TipoMotorEnum,
+} from '@contratados-rpg/shared/enums';
 import type {
   FichaAgenteInternoAlterarDto,
   FichaAgenteInternoRecuperadaDto,
+  FichaCopiaInternoResumoDto,
+  FichaCopiasInternoListarDto,
+  FichaOrigemInternoRecuperadaDto,
 } from '@contratados-rpg/shared/motores/v5/gravacao';
 import { BaseRepository } from '../../core/base/base.repository';
 import {
@@ -65,11 +70,11 @@ export class FichaRepository extends BaseRepository {
     const [fichaCriada] = await this.executarConsulta<FichaCriadaDto>(
       `INSERT INTO ficha
          (campanha_id, usuario_id, tipo_ficha_id, tipo_motor_id, nome, cor, imagem_url, dados,
-          created_date, updated_date, is_deleted)
+          ficha_origem_id, created_date, updated_date, is_deleted)
        SELECT :campanhaId, :usuarioId,
               (SELECT id FROM tipo_ficha WHERE codigo = :tipo AND is_deleted = false),
               (SELECT id FROM tipo_motor WHERE codigo = :motor AND is_deleted = false),
-              :nome, :cor, :imagemUrl, :dados::jsonb, NOW(), NOW(), false
+              :nome, :cor, :imagemUrl, :dados::jsonb, :fichaOrigemId::int, NOW(), NOW(), false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor,
                  imagem_url AS "imagemUrl", ${colunaMotor('ficha')}, dados`,
       {
@@ -80,9 +85,11 @@ export class FichaRepository extends BaseRepository {
         nome: dto.nome,
         cor: dto.cor,
         // A ficha sempre nasce sem avatar (m3-62): não há `id` ainda para o endpoint dedicado de
-        // upload — o cliente sobe a imagem num segundo request, logo após este retornar.
-        imagemUrl: null,
+        // upload — o cliente sobe a imagem num segundo request, logo após este retornar. A exceção é
+        // a cópia de uma ficha da 4.1.4, que já chega com o arquivo dela (m14-02).
+        imagemUrl: dto.imagemUrl ?? null,
         dados: JSON.stringify(dto.dados),
+        fichaOrigemId: dto.fichaOrigemId ?? null,
       },
     );
     return fichaCriada;
@@ -405,12 +412,73 @@ export class FichaRepository extends BaseRepository {
     return fichaAlterada;
   }
 
-  /** Nome, cor, documento e revisão de uma ficha 5.0.0 (m13-05). */
+  /**
+   * De qual ficha da 4.1.4 esta cópia veio e em que campanha a original está agora (m14-02), ou
+   * `null` se ela não é cópia. Original excluída fica sem campanha.
+   */
+  async recuperarOrigem(dto: FichaRecuperarDto): Promise<FichaOrigemInternoRecuperadaDto | null> {
+    const [origem] = await this.executarConsulta<FichaOrigemInternoRecuperadaDto>(
+      `SELECT ficha.ficha_origem_id AS "fichaId", original.campanha_id AS "campanhaId"
+       FROM ficha
+       LEFT JOIN ficha AS original
+         ON original.id = ficha.ficha_origem_id AND original.is_deleted = false
+       WHERE ficha.id = :id AND ficha.is_deleted = false AND ficha.ficha_origem_id IS NOT NULL`,
+      { id: dto.id },
+    );
+    return origem ?? null;
+  }
+
+  /** As cópias de fichas da 4.1.4 que o usuário tem (m14-02). */
+  async listarCopias(dto: FichaCopiasInternoListarDto): Promise<FichaCopiaInternoResumoDto[]> {
+    return this.executarConsulta<FichaCopiaInternoResumoDto>(
+      `SELECT ficha.id, ficha.ficha_origem_id AS "fichaOrigemId", ficha.created_date AS "criadaEm"
+       FROM ficha
+       WHERE ficha.usuario_id = :usuarioId AND ficha.is_deleted = false
+         AND ficha.ficha_origem_id IS NOT NULL`,
+      { usuarioId: dto.usuarioId },
+    );
+  }
+
+  /**
+   * As cópias que o usuário edita como Mestre (m14-02): as de fichas que estão agora numa campanha
+   * dele, menos as próprias. Mesma regra de `FichaService.ehMestreDaOriginal`.
+   */
+  async listarCopiasParaMestre(dto: FichaCopiasInternoListarDto): Promise<FichaResumoInternoDto[]> {
+    return this.executarConsulta<FichaResumoInternoDto>(
+      `SELECT ${this.colunasResumo()}
+       FROM ficha
+       INNER JOIN ficha AS original
+         ON original.id = ficha.ficha_origem_id AND original.is_deleted = false
+       ${this.juncaoCampanhaResumo()}
+       ${this.juncaoTipoResumo()}
+       ${this.juncaoDocumentoResumo()}
+       WHERE ficha.is_deleted = false AND ficha.campanha_id IS NULL
+         AND ficha.usuario_id <> :usuarioId
+         AND EXISTS (
+           SELECT 1 FROM campanha_membro
+           INNER JOIN campanha AS campanha_original
+             ON campanha_original.id = campanha_membro.campanha_id
+            AND campanha_original.is_deleted = false
+           INNER JOIN tipo_campanha_membro_papel
+             ON tipo_campanha_membro_papel.id = campanha_membro.tipo_campanha_membro_papel_id
+            AND tipo_campanha_membro_papel.is_deleted = false
+           WHERE campanha_membro.campanha_id = original.campanha_id
+             AND campanha_membro.usuario_id = :usuarioId
+             AND campanha_membro.is_deleted = false
+             AND tipo_campanha_membro_papel.codigo = :papelMestre
+         )
+       ORDER BY ficha.nome ASC`,
+      { usuarioId: dto.usuarioId, papelMestre: TipoCampanhaMembroPapelEnum.MESTRE },
+    );
+  }
+
+  /** Nome, cor, documento, revisão e origem de uma ficha 5.0.0 (m13-05). */
   async recuperarAgente(
     dto: FichaRecuperarDto,
   ): Promise<FichaAgenteInternoRecuperadaDto | null> {
     const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
-      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao
+      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao,
+              ficha.ficha_origem_id AS "fichaOrigemId", ficha.created_date AS "criadaEm"
        FROM ficha
        WHERE ficha.id = :id AND ficha.is_deleted = false`,
       { id: dto.id },
@@ -423,7 +491,8 @@ export class FichaRepository extends BaseRepository {
     dto: FichaRecuperarDto,
   ): Promise<FichaAgenteInternoRecuperadaDto | null> {
     const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
-      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao
+      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao,
+              ficha.ficha_origem_id AS "fichaOrigemId", ficha.created_date AS "criadaEm"
        FROM ficha
        WHERE ficha.id = :id AND ficha.is_deleted = false
        FOR UPDATE`,

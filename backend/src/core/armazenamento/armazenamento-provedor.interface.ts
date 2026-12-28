@@ -7,6 +7,8 @@
 export interface ArmazenamentoProvedor {
   salvarImagem(dto: ArmazenamentoImagemSalvar): Promise<ArmazenamentoImagemSalva>;
   excluirImagem(dto: ArmazenamentoImagemExcluir): Promise<void>;
+  /** Copia uma imagem para outro arquivo da mesma pasta; `null` quando ela não existe (m14-02). */
+  copiarImagem(dto: ArmazenamentoImagemCopiar): Promise<ArmazenamentoImagemSalva | null>;
   /** Lista as imagens de uma pasta, com o caminho no formato de `salvarImagem` (faxina de órfãs). */
   listarImagens(dto: ArmazenamentoImagensListar): Promise<ArmazenamentoImagemListada[]>;
   /** Lê um arquivo de texto da pasta; `null` quando ele não existe (pn-02). */
@@ -46,6 +48,12 @@ export interface ArmazenamentoImagemSalva {
 /** Entrada de `excluirImagem` — o `caminho` que `salvarImagem` devolveu. */
 export interface ArmazenamentoImagemExcluir {
   readonly caminho: string;
+}
+
+/** Entrada de `copiarImagem` — o `caminho` que `salvarImagem` devolveu e a pasta da cópia. */
+export interface ArmazenamentoImagemCopiar {
+  readonly caminho: string;
+  readonly pasta: ArmazenamentoPastaEnum;
 }
 
 /** Entrada de `listarImagens` — a pasta a varrer. */

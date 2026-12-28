@@ -25,6 +25,12 @@ vi.mock('@aws-sdk/client-s3', () => ({
       Object.assign(this as object, entrada as object);
     }
   },
+  CopyObjectCommand: class {
+    constructor(entrada: unknown) {
+      construtoresComandoRecebidos.push(entrada);
+      Object.assign(this as object, entrada as object);
+    }
+  },
   DeleteObjectCommand: class {
     constructor(entrada: unknown) {
       construtoresComandoRecebidos.push(entrada);
@@ -102,6 +108,32 @@ describe('ArmazenamentoR2Provedor (m3-62)', () => {
     const comando = construtoresComandoRecebidos[0] as { Bucket: string; Key: string };
     expect(comando.Bucket).toBe('bucket-fichas');
     expect(comando.Key).toBe('agentes/abc-123.png');
+  });
+
+  it('copia dentro do bucket, para outra chave (m14-02)', async () => {
+    const provedor = new ArmazenamentoR2Provedor(configuracaoR2);
+
+    const copia = await provedor.copiarImagem({
+      caminho: 'https://pub-hash.r2.dev/agentes/abc-123.png', pasta: ArmazenamentoPastaEnum.AGENTES,
+    });
+
+    const comando = construtoresComandoRecebidos[0] as { Key: string; CopySource: string };
+    expect(comando).toMatchObject({
+      Bucket: 'bucket-fichas', CopySource: 'bucket-fichas/agentes/abc-123.png',
+    });
+    expect(comando.Key).toMatch(/^agentes\/[0-9a-f-]+\.png$/);
+    expect(copia).toEqual({ caminho: `https://pub-hash.r2.dev/${comando.Key}` });
+  });
+
+  it('copiar devolve null para arquivo ausente e propaga outra falha', async () => {
+    const provedor = new ArmazenamentoR2Provedor(configuracaoR2);
+    const alvo = {
+      caminho: 'https://pub-hash.r2.dev/agentes/a.png', pasta: ArmazenamentoPastaEnum.AGENTES,
+    };
+    enviarMock.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NoSuchKey' }));
+    expect(await provedor.copiarImagem(alvo)).toBeNull();
+    enviarMock.mockRejectedValueOnce(Object.assign(new Error('negado'), { name: 'AccessDenied' }));
+    await expect(provedor.copiarImagem(alvo)).rejects.toThrow('negado');
   });
 
   describe('texto (pn-02)', () => {
