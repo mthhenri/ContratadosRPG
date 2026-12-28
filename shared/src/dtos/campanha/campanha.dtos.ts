@@ -4,7 +4,7 @@ import type { CenaRecuperadaDto } from "../cena";
 import type { FichaResumoDto } from '../ficha';
 import type { RolagemResumoDto } from '../rolagem';
 import type { PaginatedResult } from '../../interfaces';
-import type { ModificacaoAplicadaDto } from "../../regras/compras";
+import type { ModificacaoAplicadaDto } from "../../motores/v4/compras";
 
 /**
  * DTOs do módulo `campanha` — CRUD de campanha (m2-04). Seguem a fórmula

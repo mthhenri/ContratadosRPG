@@ -53,7 +53,7 @@ Leia o diff completo, procurando o que busca textual não prova:
 
 - controller com regra, `if` ou `try/catch`;
 - regra de domínio duplicada entre frontend/backend, permissão fora da service dona ou fórmula
-  fora de `shared/src/regras/`;
+  fora de `shared/src/motores/`;
 - DTO de negócio herdando outro DTO de negócio; primitivo em assinatura de service/repository;
 - query de um módulo no repositório de outro; escrita recebida por WebSocket.
 

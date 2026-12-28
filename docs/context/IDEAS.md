@@ -198,7 +198,7 @@
   - **Confirmados depois:** o **sinal por termo** entra no núcleo (já está na E3.3 em "⋯ Mais"; a E3.2 do mockup só
     soma e ganha o "subtrair" no produto) e a opção **Atual** é a selecionada por padrão para o tester.
   - **Motor implementado (2026-10-03):** `docs/specs/done/rolagem-expressao-quantidade-dados.spec.md` — a conta na
-    quantidade de dados e no bônus fixo já vale para todos (`shared/src/regras/rolagem/rolagem.conta.ts`; guia de
+    quantidade de dados e no bônus fixo já vale para todos (`shared/src/motores/v4/rolagem/rolagem.conta.ts`; guia de
     fórmulas atualizado). Falta o experimento do montador (`docs/specs/backlog/montador-rolagem-experimento.spec.md`),
     que depende dela e ainda não foi implementado.
 

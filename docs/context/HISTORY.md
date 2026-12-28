@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-27 — m12-04: as contas da 4.1.4 em `motores/v4`
+
+As 13 pastas de `shared/src/regras` foram para `shared/src/motores/v4`, para a 5.0.0 nascer ao lado sem
+dividir código. `@contratados-rpg/shared/regras/*` virou apelido (no `exports` do pacote e em uma linha do
+`frontend/tsconfig.json`), então nenhum importador da API ou do site mudou.
+
+- **Nenhuma conta mudou:** os 202 arquivos compilados são idênticos fora o caminho de importação, e nenhum
+  teste sumiu ou mudou de valor. `shared` 1.427 (os 1.403 de antes e 24 da trava), API 1.547, site 4.144 de 4.144.
+- **Trava nova:** o lint `local/motores-separados` compara o caminho real, porque `../enums` é lista da V5
+  dentro de `motores/v5` e lista da 4.1.4 fora dela.
+- **Ao vivo:** mesmas telas da m12-03, comparadas ponto a ponto; só mudou o número da Vida que o teste alterou.
+- Evidências e limites: [verificacao.md](../specs/done/m12-04-mover-as-contas/verificacao.md).
+
 ## 2026-12-27 — m12-03: ambiente de teste e medição de base do Contratados 5
 
 Primeira task de código da branch `contratados-5`. Site, API e PostgreSQL rodaram juntos numa máquina

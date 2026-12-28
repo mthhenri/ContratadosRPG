@@ -362,7 +362,7 @@ a ele; alvo apagado faz o anexo sumir da leitura.
 Persistência das rolagens disparadas a partir de uma ficha (teste de atributo, dano, fórmula
 avulsa, passo de preset) — histórico por ficha + feed em tempo real na campanha. Relacional para
 identidade/permissão; `resultado` em JSONB reusa **1:1** `ResultadoRolagemDto`
-(`shared/src/regras/rolagem/rolagem.dtos.ts`) — nenhum tipo novo de resultado.
+(`shared/src/motores/v4/rolagem/rolagem.dtos.ts`) — nenhum tipo novo de resultado.
 
 ```sql
 CREATE TABLE rolagem (

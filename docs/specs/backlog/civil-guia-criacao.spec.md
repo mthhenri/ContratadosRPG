@@ -20,18 +20,18 @@ levantada nesta sessão — ver "Fora de Escopo" para o que ficou de fora):
 
 ## Estado atual (o que já está correto — não mexer)
 
-O motor de regras (`shared/src/regras/agente`) já tem bastante ramificação de Civil
+O motor de regras (`shared/src/motores/v4/agente`) já tem bastante ramificação de Civil
 implementada e testada; a spec não deve tocar nestes pontos, só reaproveitá-los:
 
-- `shared/src/regras/agente/limites.ts` — `obterLimitesClasse` já devolve
+- `shared/src/motores/v4/agente/limites.ts` — `obterLimitesClasse` já devolve
   `nivelMaximo: 5` e `atributoMaximo: 3` para `ClasseEnum.CIVIL` (linhas 13/18/32-46).
-- `shared/src/regras/agente/saude.ts`, `defesa.ts`, `dano.ts`, `movimento.ts`,
+- `shared/src/motores/v4/agente/saude.ts`, `defesa.ts`, `dano.ts`, `movimento.ts`,
   `inventario.ts`, `sanidade.ts`, `habilidades.ts`, `habilidades-catalogo.ts`,
   `habilidades-iniciais.ts` — todos já ramificam por `ClasseEnum.CIVIL` (Vida/Energia,
   Inventário = Força × 3, dano de corpo = Força − 1, deslocamento, ausência de Defesa
   convencional, lista fechada de Habilidades Civis etc.).
-- `shared/src/regras/agente/progressao.ts` (`calcularProgressaoAcumulada`,
-  `calcularBeneficiosNivel`) e `shared/src/regras/dados/progressao-civil.dados.ts`
+- `shared/src/motores/v4/agente/progressao.ts` (`calcularProgressaoAcumulada`,
+  `calcularBeneficiosNivel`) e `shared/src/motores/v4/dados/progressao-civil.dados.ts`
   (`dadosCivil`, Treinamento 0–5) já existem e já são usados corretamente pelo passo
   // Habilidades do guia (`criar.page.ts:325-335`, branch `civil` em `vagasMelhoria`).
 - O passo // Equipamento inicial já proíbe modificação/amplificador/fragmento pra
@@ -83,7 +83,7 @@ Código afetado:
 - `frontend/src/app/modules/ficha/ficha-padrao.ts:23-34` — `ATRIBUTOS_BASE_PADRAO`
   é fixo (todos os 10 atributos em 1) e usado pra qualquer classe ao inicializar
   `estado().atributos` (`criar.page.ts:211`).
-- `shared/src/regras/agente/criacao.ts:35-45` — `calcularOrcamentoAtributos` fixa
+- `shared/src/motores/v4/agente/criacao.ts:35-45` — `calcularOrcamentoAtributos` fixa
   `pontosCriacao: 4` e `maximoNaCriacao: 3` (um atributo pode passar de 2) pra
   qualquer classe; Civil precisa de `pontosCriacao: 2` e nenhum atributo podendo
   passar de 2 na criação (sem a exceção do "um atributo até 3").
@@ -101,7 +101,7 @@ nenhum dos equipamentos, ou adquirir qualquer tipo de Proteção e/ou Explosivos
 
 Código afetado:
 
-- `shared/src/regras/compras/compras.dados.ts:37-40` — `KIT_INICIAL_ORCAMENTO_MAXIMO`
+- `shared/src/motores/v4/compras/compras.dados.ts:37-40` — `KIT_INICIAL_ORCAMENTO_MAXIMO`
   (2500) e `KIT_INICIAL_PESO_MAXIMO` (5) são constantes fixas, sem variação por
   classe; usadas direto em `criar.page.ts:412-420` (`kitOrcamentoMaximo`,
   `kitPesoMaximo`, `kitValido`, medidores de progresso).
@@ -150,7 +150,7 @@ Numerados por item; cada um deve poder ser um corte revisável separado
 4. Base de atributos de criação passa a depender da classe (Luta/Pontaria = 0 pra
    Civil, resto 1) — ponto de entrada a decidir na implementação (`ficha-padrao.ts`
    vira função de `classe`, ou o guia sobrescreve ao entrar no passo // Classe).
-5. `shared/src/regras/agente/criacao.ts`: `calcularOrcamentoAtributos` e
+5. `shared/src/motores/v4/agente/criacao.ts`: `calcularOrcamentoAtributos` e
    `validarDistribuicaoAtributos` ganham branch de Civil (`pontosCriacao: 2`, sem a
    exceção "um atributo até 3", teto de 2 valendo pra todos) — com teste novo em
    `criacao.spec.ts`.

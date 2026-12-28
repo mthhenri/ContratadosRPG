@@ -89,15 +89,16 @@ contratados-rpg/
         standard-response.interface.ts
         paginated-result.interface.ts
       validators/               → constantes puras (fonte única)
-      regras/                   → motor de regras do jogo (exceção sancionada — §6.6)
-        agente/                 → vida, energia, deslocamento, dano, inventário, percepção…
-        dt/
-        novo-agente/
-        patente/
-        descanso/
-        compras/
-        criatura/               → (M4) criação de ameaças conforme guia de mestre
-        dados/                  → tabelas do jogo tipadas (progressões, catálogo, modificações…)
+      motores/                  → motores de regras do jogo, um por versão (exceção sancionada — §6.6)
+        v4/                     → regras 4.1.x; importado como `shared/regras/*`
+          agente/               → vida, energia, deslocamento, dano, inventário, percepção…
+          dt/
+          novo-agente/
+          patente/
+          descanso/
+          compras/
+          criatura/             → (M4) criação de ameaças conforme guia de mestre
+          dados/                → tabelas do jogo tipadas (progressões, catálogo, modificações…)
     package.json
     tsconfig.json
   backend/
@@ -248,7 +249,7 @@ Workspace npm `@contratados-rpg/shared`, importado por backend e frontend.
 - **Enums** — de coluna (papéis, tipos de ficha) e de conteúdo de jogo (classes, patentes…)
 - **Interfaces genéricas** — `StandardResponse`, `PaginatedResult`
 - **Validators** — constantes puras de validação (fonte única, sem class-validator)
-- **Regras de jogo** (`regras/`) — ver §6.6
+- **Regras de jogo** (`motores/`) — ver §6.6
 
 ### 6.2 Importação
 
@@ -265,10 +266,10 @@ import { calcularVida }         from '@contratados-rpg/shared/regras/agente';
 - Models de banco de dados (backend only)
 - Lógica de negócio **de aplicação** (permissões, orquestração, persistência)
 
-### 6.6 Exceção sancionada — motor de regras do jogo (`regras/`)
+### 6.6 Exceção sancionada — motores de regras do jogo (`motores/`)
 
 A regra "lógica de negócio não fica no shared" tem **uma** exceção neste projeto:
-`shared/src/regras/` — o motor de regras do jogo (fórmulas de vida, energia, limite de
+`shared/src/motores/` — o motor de regras do jogo (fórmulas de vida, energia, limite de
 energia, defesa, deslocamento, dano, inventário, percepção, DT, novo agente, patentes,
 descanso, compras/modificações/amplificadores e, no M4, criação de ameaças).
 
@@ -276,7 +277,13 @@ descanso, compras/modificações/amplificadores e, no M4, criação de ameaças)
 (calculadora e preview de ficha, sem latência de rede) e o backend valida
 autoritativamente o que é salvo. Mesmo racional dos validators de fonte única.
 
-**Restrições invioláveis do `regras/`:**
+**Um motor por versão das regras (M12).** `motores/v4` guarda as contas da 4.1.x e continua sendo
+importado como `@contratados-rpg/shared/regras/*`, um apelido no `exports` do pacote e no `paths` do
+frontend. As contas da 5.0.0 entram em `motores/v5`, com listas e formatos próprios. Um motor não
+importa nada do outro, e a V5 não usa `enums/` nem `dtos/` do shared; a regra de lint
+`local/motores-separados` recusa.
+
+**Restrições invioláveis dos `motores/`:**
 1. Somente **funções puras e dados tipados** — sem estado, sem I/O, sem Date.now/random
    fora de utilidades de rolagem explícitas
 2. **Zero dependências** externas (nem class-validator, nem NestJS, nem Angular)
@@ -807,7 +814,7 @@ Inegociáveis independente do contexto:
 | 23 | **Nunca colocar em repositório A** query de responsabilidade do módulo B |
 | 24 | **Nunca representar enum de coluna** como `VARCHAR + CHECK` ou ENUM nativo — tabela `tipo_*` (exceção: enums de conteúdo de jogo dentro do JSONB — §10.3) |
 | 25 | **Nunca aceitar mutação via WebSocket** — escrita entra só por REST; gateway é broadcast-only |
-| 26 | **Nunca colocar I/O, estado ou dependências** em `shared/src/regras/` — só funções puras e dados tipados |
+| 26 | **Nunca colocar I/O, estado ou dependências** em `shared/src/motores/` — só funções puras e dados tipados |
 | 27 | **Nunca alterar fórmula de jogo** sem consultar `docs/core/sistema-v4.1.5.md` / `docs/core/guia_de_mestre-v4.2.0.md` e atualizar os testes — o documento vence o código |
 | 28 | **Nunca duplicar regra de permissão** — a service do módulo dono é o único árbitro; REST e WS consomem a mesma verificação |
 | 29 | **Nunca hardcodar** cor, fonte ou raio em SCSS/template — todo estilo consome os tokens do tema em `docs/design/tema/` (`var(--surface)`, `var(--accent)`, `var(--font-mono)`…); leia `docs/design/DESIGN.md` antes de qualquer UI |

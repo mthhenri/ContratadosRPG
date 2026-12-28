@@ -279,7 +279,8 @@ na skill `orquestracao`; leia-a antes de delegar.
 Este é um monorepo com três workspaces:
 
 - `shared/` (`@contratados-rpg/shared`): DTOs, enums, interfaces, validadores e
-  `regras/`, o motor puro de regras consumido pelo frontend e backend.
+  `motores/`, os motores puros de regras consumidos pelo frontend e backend. O da 4.1.x fica
+  em `motores/v4` e é importado como `shared/regras/*`.
 - `backend/`: API NestJS e gateway Socket.IO. Fluxo:
   `controller (fino) → service (regra de negócio) → repository (SQL puro)`.
 - `frontend/`: Angular 21 standalone com Signals e PrimeNG 21. Calculadoras são

@@ -239,10 +239,13 @@ DROP TABLE IF EXISTS exemplo CASCADE;
 
 ---
 
-## Motor de Regras (`shared/src/regras/`) — exceção sancionada
+## Motor de Regras (`shared/src/motores/`) — exceção sancionada
 
-Única lógica de negócio permitida no shared: fórmulas e tabelas do jogo.
+Única lógica de negócio permitida no shared: fórmulas e tabelas do jogo. As da 4.1.4 ficam em
+`motores/v4`, importadas como `@contratados-rpg/shared/regras/*`; as da 5.0.0, em `motores/v5`.
 
+- V4 e V5 não importam nada uma da outra; a V5 também não usa `enums/` e `dtos/` do shared
+  (lint `local/motores-separados`)
 - Funções puras + dados tipados; zero dependências; sem I/O, sem estado
 - Consumido pelo frontend (cálculo instantâneo) e backend (validação autoritativa)
 - Toda fórmula com teste unitário validado contra os docs do jogo
@@ -253,7 +256,7 @@ DROP TABLE IF EXISTS exemplo CASCADE;
 export function calcularVida(dto: VidaCalcularDto): number { ... }
 export const PROGRESSAO_COMBATENTE: ProgressaoClasse = { ... };
 
-// ❌ proibido em regras/
+// ❌ proibido em motores/
 import { Injectable } from '@nestjs/common';     // dependência de framework
 export async function salvarFicha(...)           // I/O
 ```

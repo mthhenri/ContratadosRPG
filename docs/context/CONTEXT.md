@@ -1,11 +1,13 @@
 # CONTEXT.md — Painel do Projeto
 
 > **Contratados 5 (branch `contratados-5`, 2026-12-27):** a versão 5.0.0 das regras entra no site por
-> milestones próprios, M12 a M18 ([índice](../specs/backlog/INDEX-contratados-5.md)). A
-> [M12](../specs/backlog/m12-motores-e-contas.spec.md), motores e contas, está aprovada. A
-> [m12-03](../specs/done/m12-03-ambiente-de-teste.spec.md), ambiente de teste, está pronta, com a
-> [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md). Próxima: m12-04, que move as
-> contas da 4.1.4 sem mudar nenhuma, depois do sim do autor. Nada desta branch vai à `master` sem autorização.
+> milestones próprios, M12 a M18 ([índice](../specs/backlog/INDEX-contratados-5.md)). Da
+> [M12](../specs/backlog/m12-motores-e-contas.spec.md), motores e contas, estão prontas a
+> [m12-03](../specs/done/m12-03-ambiente-de-teste.spec.md) (ambiente de teste e
+> [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md)) e a
+> [m12-04](../specs/done/m12-04-mover-as-contas.spec.md) (contas da 4.1.x em `shared/src/motores/v4`, com o
+> apelido `shared/regras/*` e a trava de lint entre os motores). Próxima: m12-05, o seletor. Nada desta
+> branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe
@@ -2519,6 +2521,8 @@ API e contenção em `DESIGN.md`; leitor usa a gaveta desde M10-08.
 
 ### Motor de regras — `shared/regras/` (funções puras, zero dependências)
 
+Desde a m12-04, os arquivos ficam em `shared/src/motores/v4/`; `shared/regras/*` é o apelido de importação.
+
 Dez domínios implementados e testados: `agente/` (15 fórmulas — vida, energia,
 defesa/esquiva/bloqueio, proficiência, deslocamento, dano de corpo/furtivo, inventário),
 `compras/` (catálogo, limites por patente, modificações, amplificadores, fragmentos, venda),
@@ -2919,7 +2923,7 @@ Propriedade + Ajuste" → `(ATR±n)dM`, "Repetir tudo" → `(<fórmula>)#N`) que
 sozinhas para evitar o erro mais comum de montar essas duas formas na mão, e um rodapé fixo
 (Apagar último/Limpar/Rolar) sempre visível dentro do painel. `validarFormula` continua sendo
 quem decide o que é aceito; a `montador-rolagem-ajustes` estendeu o motor
-(`shared/src/regras/rolagem/`) só nas duas formas sancionadas pela spec —
+(`shared/src/motores/v4/rolagem/`) só nas duas formas sancionadas pela spec —
 `(ATR*Y)dM` (quantidade `atributo*multiplicador`, piso zero, sem desvantagem intrínseca) e
 `(termos-de-dado)[TIPO]` (grupo fechado tipando todos os pools internos) — e corrigiu a
 composição por botão: todo clique de dado novo entra como termo aditivo (`+dM`),
@@ -4047,7 +4051,7 @@ Armadilhas que já custaram retrabalho neste repositório. Cada uma tem um epis�
   consta26 no livro e no produto (P-101); propostas editoriais restantes em
   `docs/specs/done/p-101-criaturas-guia-v4.2.0/p-101-verificacao.md`. Quando o próprio documento se contradiz entre regra
   geral e exemplo pontual, a **fórmula geral vence** (decisão de abertura da `m4-02`) — o exemplo é
-  mais sujeito a erro de transcrição. Ver `shared/src/regras/criatura/modificadores.ts` e
+  mais sujeito a erro de transcrição. Ver `shared/src/motores/v4/criatura/modificadores.ts` e
   `a-estatua.spec.ts`. Relevante para `m4-06` (`shared/regras/npc`) se a Biblioteca de Referência
   tiver o mesmo tipo de inconsistência.
 - **Criatura tem DTOs de operação próprios, não união com jogador (decisão de abertura da

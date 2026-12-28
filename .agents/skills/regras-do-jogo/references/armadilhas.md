@@ -10,7 +10,7 @@ de amplificadores portados e de Proteções equipadas são compostos na leitura 
 JSONB: persistir esse delta transformaria um efeito transitório em override manual.
 
 Ao alterar esse tipo de cálculo, encontre ou crie uma composição pura única em
-`shared/src/regras/agente/` e percorra, no mínimo:
+`shared/src/motores/v4/agente/` e percorra, no mínimo:
 
 - a ficha que mostra o estado efetivo;
 - Inventário e catálogo “Adicionar itens”, que alteram a origem dos bônus;
@@ -27,14 +27,14 @@ Uma modificação pode acrescentar resistência/tipo ao valor final de uma Prote
 incide sobre a Proteção-base — como Maestria de Vigor e Tanque — precisam receber também o recorte
 da resistência-base; aplicá-los ao stat já fundido beneficia tipos criados pela modificação.
 
-Comece em `shared/src/regras/agente/resistencia.ts`, preserve entradas distintas para base e final
+Comece em `shared/src/motores/v4/agente/resistencia.ts`, preserve entradas distintas para base e final
 e confira os mesmos resultados na ficha, no Inventário, no catálogo “Adicionar itens” e no
 Encontro. O problema e a spec de correção continuam registrados em `PROBLEMS.md` `P-029`.
 
 ## Classe fora da tabela — P-018
 
 Antes de usar uma progressão, valide se a classe/categoria tem a faixa correspondente na tabela de
-dados. `shared/src/regras/dados/progressao-civil.dados.ts` define somente Treinamento Civil 0–5;
+dados. `shared/src/motores/v4/dados/progressao-civil.dados.ts` define somente Treinamento Civil 0–5;
 Civil não usa Prestígio. Funções de progressão podem devolver lista vazia fora da faixa sem sinalizar
 erro, então um número herdado de outro fluxo pode parecer válido e eliminar benefícios em silêncio.
 

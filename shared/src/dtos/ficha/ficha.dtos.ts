@@ -9,7 +9,7 @@ import type {
   SeveridadeLesaoEnum,
   TipoDanoEnum,
 } from '../../enums';
-import type { AmplificadorAplicadoDto, CarrinhoItemDto, OpcaoBonusConsumoFragmentoDto } from '../../regras/compras';
+import type { AmplificadorAplicadoDto, CarrinhoItemDto, OpcaoBonusConsumoFragmentoDto } from '../../motores/v4/compras';
 import type { FichaComboDto } from './ficha-combo.dtos';
 
 /**

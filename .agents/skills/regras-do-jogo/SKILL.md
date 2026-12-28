@@ -32,17 +32,20 @@ description: >
 
 | Assunto | Área do motor puro |
 |---|---|
-| Atributos, saúde, defesa, dano, inventário, habilidades, progressão e stats de agente | `shared/src/regras/agente/` |
-| Catálogo, carrinho, modificações, amplificadores, venda e fragmentos | `shared/src/regras/compras/` |
-| Atributos, saúde, defesa, resistência, ataques e validação de ameaças | `shared/src/regras/criatura/` |
-| Tabelas tipadas de progressão, Civil e patentes | `shared/src/regras/dados/` |
-| Recuperação, dados e resultado de descanso | `shared/src/regras/descanso/` |
-| Dificuldade de Teste de atributo | `shared/src/regras/dt/` |
-| Ordem, condições e dano recebido em Encontro | `shared/src/regras/encontro/` |
-| Personalidade, origem, formação e Experimento | `shared/src/regras/identidade/` |
-| Entrada de novo agente | `shared/src/regras/novo-agente/` |
-| Consulta de patente por Prestígio | `shared/src/regras/patente/` |
-| Fórmula, validação e rolagem de dados | `shared/src/regras/rolagem/` |
+| Atributos, saúde, defesa, dano, inventário, habilidades, progressão e stats de agente | `shared/src/motores/v4/agente/` |
+| Catálogo, carrinho, modificações, amplificadores, venda e fragmentos | `shared/src/motores/v4/compras/` |
+| Atributos, saúde, defesa, resistência, ataques e validação de ameaças | `shared/src/motores/v4/criatura/` |
+| Tabelas tipadas de progressão, Civil e patentes | `shared/src/motores/v4/dados/` |
+| Recuperação, dados e resultado de descanso | `shared/src/motores/v4/descanso/` |
+| Dificuldade de Teste de atributo | `shared/src/motores/v4/dt/` |
+| Ordem, condições e dano recebido em Encontro | `shared/src/motores/v4/encontro/` |
+| Personalidade, origem, formação e Experimento | `shared/src/motores/v4/identidade/` |
+| Entrada de novo agente | `shared/src/motores/v4/novo-agente/` |
+| Consulta de patente por Prestígio | `shared/src/motores/v4/patente/` |
+| Fórmula, validação e rolagem de dados | `shared/src/motores/v4/rolagem/` |
+
+Este mapa é o motor da 4.1.4, importado como `@contratados-rpg/shared/regras/<área>`. A 5.0.0 mora em
+`shared/src/motores/v5/` e não divide código com ele (lint `local/motores-separados`).
 
 A leitura de Regras no site vem da API (`/livros/<código>`, a fotografia que o papel vê,
 projetada em `shared/src/livro/projetar-pecas-em-regras.ts`). Derivados da publicação: o
@@ -54,7 +57,7 @@ regra, volte à cópia gerada acima e ao motor puro.
 ## 2. Limites do motor
 
 - Só funções puras e dados tipados: sem I/O, estado, persistência, permissão ou framework.
-- Dependência externa não entra em `shared/src/regras/`. A exceção de aleatoriedade precisa ser
+- Dependência externa não entra em `shared/src/motores/`. A exceção de aleatoriedade precisa ser
   explícita e isolada na utilidade de rolagem.
 - Serviço orquestra e autoriza; interface só apresenta estado e encaminha interação. Nenhuma das
   duas camadas recalcula a regra por conta própria.
@@ -76,8 +79,8 @@ causaram divergência, sem copiar nenhuma fórmula do jogo.
 ## 4. Fecho
 
 - [ ] Documento canônico e seção citados; divergência resolvida a favor do documento.
-- [ ] Função/dado puro fica na área correta de `shared/src/regras/`.
+- [ ] Função/dado puro fica na área correta de `shared/src/motores/v4/`.
 - [ ] Teste unitário cobre a regra contra o documento e `npm run test --workspace=shared` passou.
 - [ ] Todos os consumidores derivados foram listados e atualizados quando aplicável.
-- [ ] Não há fórmula duplicada fora de `shared/src/regras/`.
+- [ ] Não há fórmula duplicada fora de `shared/src/motores/`.
 - [ ] Escopo do problema, pendências e evidência foram registrados conforme `task-flow`.

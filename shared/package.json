@@ -77,56 +77,56 @@
       "default": "./dist/validators/index.js"
     },
     "./regras/dados": {
-      "types": "./dist/regras/dados/index.d.ts",
-      "default": "./dist/regras/dados/index.js"
+      "types": "./dist/motores/v4/dados/index.d.ts",
+      "default": "./dist/motores/v4/dados/index.js"
     },
     "./regras/rolagem": {
-      "types": "./dist/regras/rolagem/index.d.ts",
-      "default": "./dist/regras/rolagem/index.js"
+      "types": "./dist/motores/v4/rolagem/index.d.ts",
+      "default": "./dist/motores/v4/rolagem/index.js"
     },
     "./regras/agente": {
-      "types": "./dist/regras/agente/index.d.ts",
-      "default": "./dist/regras/agente/index.js"
+      "types": "./dist/motores/v4/agente/index.d.ts",
+      "default": "./dist/motores/v4/agente/index.js"
     },
     "./regras/dt": {
-      "types": "./dist/regras/dt/index.d.ts",
-      "default": "./dist/regras/dt/index.js"
+      "types": "./dist/motores/v4/dt/index.d.ts",
+      "default": "./dist/motores/v4/dt/index.js"
     },
     "./regras/novo-agente": {
-      "types": "./dist/regras/novo-agente/index.d.ts",
-      "default": "./dist/regras/novo-agente/index.js"
+      "types": "./dist/motores/v4/novo-agente/index.d.ts",
+      "default": "./dist/motores/v4/novo-agente/index.js"
     },
     "./regras/patente": {
-      "types": "./dist/regras/patente/index.d.ts",
-      "default": "./dist/regras/patente/index.js"
+      "types": "./dist/motores/v4/patente/index.d.ts",
+      "default": "./dist/motores/v4/patente/index.js"
     },
     "./regras/descanso": {
-      "types": "./dist/regras/descanso/index.d.ts",
-      "default": "./dist/regras/descanso/index.js"
+      "types": "./dist/motores/v4/descanso/index.d.ts",
+      "default": "./dist/motores/v4/descanso/index.js"
     },
     "./regras/compras": {
-      "types": "./dist/regras/compras/index.d.ts",
-      "default": "./dist/regras/compras/index.js"
+      "types": "./dist/motores/v4/compras/index.d.ts",
+      "default": "./dist/motores/v4/compras/index.js"
     },
     "./regras/identidade": {
-      "types": "./dist/regras/identidade/index.d.ts",
-      "default": "./dist/regras/identidade/index.js"
+      "types": "./dist/motores/v4/identidade/index.d.ts",
+      "default": "./dist/motores/v4/identidade/index.js"
     },
     "./regras/encontro": {
-      "types": "./dist/regras/encontro/index.d.ts",
-      "default": "./dist/regras/encontro/index.js"
+      "types": "./dist/motores/v4/encontro/index.d.ts",
+      "default": "./dist/motores/v4/encontro/index.js"
     },
     "./regras/criatura": {
-      "types": "./dist/regras/criatura/index.d.ts",
-      "default": "./dist/regras/criatura/index.js"
+      "types": "./dist/motores/v4/criatura/index.d.ts",
+      "default": "./dist/motores/v4/criatura/index.js"
     },
     "./regras/npc": {
-      "types": "./dist/regras/npc/index.d.ts",
-      "default": "./dist/regras/npc/index.js"
+      "types": "./dist/motores/v4/npc/index.d.ts",
+      "default": "./dist/motores/v4/npc/index.js"
     },
     "./regras/cena": {
-      "types": "./dist/regras/cena/index.d.ts",
-      "default": "./dist/regras/cena/index.js"
+      "types": "./dist/motores/v4/cena/index.d.ts",
+      "default": "./dist/motores/v4/cena/index.js"
     },
     "./dtos/transcricao": {
       "types": "./dist/dtos/transcricao/index.d.ts",

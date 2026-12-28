@@ -1,5 +1,5 @@
 import type { CategoriaNpcEnum, HabilidadeTipoNpcEnum, PatenteEnum } from "../../enums";
-import type { CarrinhoItemDto } from "../../regras/compras";
+import type { CarrinhoItemDto } from "../../motores/v4/compras";
 import type { FichaAtributosDto, FichaSequelaDto, FichaTraumaDto } from "./ficha.dtos";
 
 /**

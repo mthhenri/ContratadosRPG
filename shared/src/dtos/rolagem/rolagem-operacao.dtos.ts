@@ -1,5 +1,5 @@
 import type { RolagemVisibilidadeEnum } from '../../enums';
-import type { ResultadoRolagemDto } from '../../regras/rolagem';
+import type { ResultadoRolagemDto } from '../../motores/v4/rolagem';
 
 /**
  * DTOs de **operação** do módulo `rolagem` (m3-27) — persistência das rolagens disparadas a

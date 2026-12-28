@@ -206,7 +206,7 @@
   − 1", teto de 20, mais o Prestígio) roda **igual pra Civil** — o rótulo, o range do campo manual
   (`min=0 max=20` em "Nível inicial exato") e o resumo mostram "Nível"/"Prestígio" pro Civil também,
   mas `docs/core/sistema-v4.1.3.md` só define Treinamento 0–5 pra Civil (sem noção de Prestígio;
-  `dadosCivil` — `shared/src/regras/dados/progressao-civil.dados.ts` — só tem entradas de 0 a 5). Um
+  `dadosCivil` — `shared/src/motores/v4/dados/progressao-civil.dados.ts` — só tem entradas de 0 a 5). Um
   Civil que herda uma média de campanha acima de 5 vira um "Nível" fora da tabela, e
   `calcularProgressaoAcumulada`/`calcularBeneficiosNivel` devolvem lista vazia pra qualquer
   Treinamento > 5, sem avisar o jogador.

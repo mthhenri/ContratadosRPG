@@ -1,7 +1,7 @@
 import type { CategoriaNpcEnum, PatenteEnum } from "../../enums";
 import type { FichaAtributosDto } from "./ficha.dtos";
 import type { FichaNpcDadosDto, FichaNpcHabilidadeDto } from "./ficha-npc.dtos";
-import type { CarrinhoItemDto } from "../../regras/compras";
+import type { CarrinhoItemDto } from "../../motores/v4/compras";
 
 /** Dados derivados da Categoria; nunca ajuste manual persistido. */
 export interface NpcCompetenciasDto {

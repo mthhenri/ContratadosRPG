@@ -7,7 +7,7 @@ import type {
   PorteCriaturaEnum,
   TipoFichaEnum,
 } from '../../enums';
-import type { AmplificadorAplicadoDto, CarrinhoItemDto } from '../../regras/compras';
+import type { AmplificadorAplicadoDto, CarrinhoItemDto } from '../../motores/v4/compras';
 import type { FichaAtributosDto, FichaHabilidadeDto, FichaJogadorDadosDto } from './ficha.dtos';
 
 /**

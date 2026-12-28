@@ -139,7 +139,7 @@ function criarDados(overrides: Partial<FichaJogadorDadosDto> = {}): FichaJogador
 
 /**
  * Documento de ficha de criatura coerente com `shared/regras/criatura` (m4-02) — mesmos valores
- * do caso de teste "A Estátua" (`shared/src/regras/criatura/a-estatua.spec.ts`), com a Fraqueza
+ * do caso de teste "A Estátua" (`shared/src/motores/v4/criatura/a-estatua.spec.ts`), com a Fraqueza
  * já ajustada ao mínimo real (26, divergência documentada em m4-02: o próprio exemplo do guia usa
  * 20, abaixo do mínimo que a fórmula do mesmo documento exige). Ponto de partida dos testes desta
  * task; cada caso sobrescreve o necessário.
