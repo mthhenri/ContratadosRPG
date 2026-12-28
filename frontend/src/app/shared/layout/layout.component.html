@@ -154,6 +154,18 @@
                                     v{{ versaoService.versao }}
                                 </span>
                             </a>
+                            @if (passagemSite.disponivel()) {
+                                <button
+                                    app-botao
+                                    class="topbar__perfil-item"
+                                    type="button"
+                                    role="menuitem"
+                                    (click)="abrirSiteV5()"
+                                >
+                                    <app-icone nome="abrir-externo" />
+                                    <span>Contratados 5</span>
+                                </button>
+                            }
                             <!-- No mobile o Tema mora aqui dentro (libera a largura da topbar); no desktop ele fica
                  na barra, ao lado do perfil. -->
                             <app-configuracoes-tema

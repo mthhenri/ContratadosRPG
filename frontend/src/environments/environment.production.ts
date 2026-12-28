@@ -7,4 +7,6 @@
 export const environment = {
   producao: true,
   apiBase: 'https://contratados-rpg-api-35du2tp43q-rj.a.run.app',
+  /** Vazio até a publicação do site da 5.0.0 (m13-15): sem endereço, o link não aparece. */
+  enderecoSiteV5: '',
 };

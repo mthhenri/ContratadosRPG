@@ -7,4 +7,6 @@
 export const environment = {
   producao: false,
   apiBase: '',
+  /** Endereço do site da 5.0.0 (m13-04). Vazio, o link para ele não aparece. */
+  enderecoSiteV5: 'http://localhost:4301',
 };

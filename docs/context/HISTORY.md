@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-04: do site de hoje para o novo sem digitar a senha
+
+Tester e admin têm "Contratados 5" no menu do perfil. O site atual pede à API um código que vale 1 minuto e uma vez, e
+o novo o troca por uma sessão própria. Em produção o link fica escondido até haver endereço.
+
+- **O código vai depois do `#`**, que o navegador não envia a servidor nenhum, e o banco só guarda o resumo dele.
+- **Gastar é um comando só no banco:** de 20 trocas ao mesmo tempo, uma abre sessão.
+- **A tabela nova levou o número `0049`.** A migration da m12-08, que esperava com esse número, agora espera sem número.
+- Evidências: [verificacao.md](../specs/done/m13-04-passagem-entre-os-sites/verificacao.md).
+
 ## 2026-12-28 — m13-03: só tester e admin alcançam a 5.0.0, e as listas a aceitam
 
 A API confere no banco, a cada pedido, se a pessoa é tester ou admin antes de abrir qualquer coisa 5.0.0, até para o

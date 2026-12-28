@@ -266,3 +266,25 @@ export interface UsuarioImpersonacaoInternoRegistrarDto {
   readonly adminOrigemId: number;
   readonly usuarioAlvoId: number;
 }
+
+/** Código de uso único que abre o outro site com a mesma conta (m13-04). Vale 1 minuto. */
+export interface UsuarioPassagemCriadaDto {
+  readonly codigo: string;
+}
+
+/** Entrada da troca do código por uma sessão própria do site que o recebeu. */
+export interface UsuarioPassagemTrocarDto {
+  readonly codigo: string;
+}
+
+/** Persistência da passagem: só o resumo do código e a versão de token da conta na hora do pedido. */
+export interface UsuarioPassagemInternoCriarDto {
+  readonly usuarioId: number;
+  readonly tokenVersao: number;
+  readonly codigoHash: string;
+}
+
+/** Consumo atômico da passagem, pelo resumo do código. */
+export interface UsuarioPassagemInternoConsumirDto {
+  readonly codigoHash: string;
+}

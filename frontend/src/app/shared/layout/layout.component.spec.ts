@@ -6,6 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { VERSAO_SISTEMA } from '@contratados-rpg/shared';
 import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 
+import { PassagemSiteService } from '../../core/services/passagem-site.service';
 import { TopbarContextoService } from '../../core/services/topbar-contexto.service';
 import { VersaoService } from '../../core/services/versao.service';
 import { RegrasConsultaService } from '../../modules/regras/regras-consulta.service';
@@ -63,6 +64,28 @@ describe('Layout — leitor global de documentos', () => {
     const link = raiz.querySelector<HTMLAnchorElement>('.topbar__item--admin');
     expect(link?.textContent).toContain('Admin');
     expect(link?.getAttribute('href')).toBe('/admin/usuarios');
+  });
+
+  it('oferece o Contratados 5 no menu do perfil só a tester e admin, e pede a passagem', async () => {
+    for (const [tipo, esperado] of [
+      [TipoUsuarioEnum.NORMAL, false],
+      [TipoUsuarioEnum.TESTER, true],
+      [TipoUsuarioEnum.ADMIN, true],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const { fixture, raiz } = await montar(true, tipo);
+      const abrir = vi.spyOn(TestBed.inject(PassagemSiteService), 'abrir').mockReturnValue();
+      raiz.querySelector<HTMLButtonElement>('.topbar__perfil-gatilho')!.click();
+      fixture.detectChanges();
+      const item = Array.from(raiz.querySelectorAll<HTMLButtonElement>('.topbar__perfil-item'))
+        .find((botao) => botao.textContent?.includes('Contratados 5'));
+      expect(item !== undefined).toBe(esperado);
+
+      item?.click();
+      fixture.detectChanges();
+      expect(abrir).toHaveBeenCalledTimes(esperado ? 1 : 0);
+      expect(raiz.querySelector('.topbar__perfil-menu') === null).toBe(esperado);
+    }
   });
 
   it('não renderiza a topbar na rota isolada de acesso negado', async () => {

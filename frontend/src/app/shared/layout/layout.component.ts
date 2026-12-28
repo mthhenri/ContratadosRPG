@@ -12,6 +12,7 @@ import { filter, map } from 'rxjs';
 import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 
 import { LoadingService } from '../../core/services/loading.service';
+import { PassagemSiteService } from '../../core/services/passagem-site.service';
 import { SessaoService } from '../../core/services/sessao.service';
 import { TopbarContextoService } from '../../core/services/topbar-contexto.service';
 import { VersaoService } from '../../core/services/versao.service';
@@ -58,6 +59,7 @@ export class Layout {
   protected readonly topbarContexto = inject(TopbarContextoService);
   protected readonly versaoService = inject(VersaoService);
   protected readonly regrasConsulta = inject(RegrasConsultaService);
+  protected readonly passagemSite = inject(PassagemSiteService);
   private readonly router = inject(Router);
   private readonly urlAtual = toSignal(
     this.router.events.pipe(
@@ -99,6 +101,12 @@ export class Layout {
     }
     this.fecharPerfil();
     this.perfilGatilho()?.nativeElement.focus();
+  }
+
+  /** Abre o site da 5.0.0 com a conta atual (m13-04). A recusa da API sai na notificação. */
+  protected abrirSiteV5(): void {
+    this.fecharPerfil();
+    this.passagemSite.abrir();
   }
 
   /** Encerra a sessão e leva o usuário de volta à tela de login. */

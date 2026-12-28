@@ -1,0 +1,32 @@
+<section class="entrada">
+    <app-cartao titulo="Entrada" nivelTitulo="h1">
+        <span cartaoIndice>//</span>
+        @if (recusa(); as motivo) {
+            <app-estado-vazio
+                role="alert"
+                icone="alerta"
+                [titulo]="motivo + '.'"
+                linhaApoio="Abra o Contratados 5 de novo pelo menu do seu perfil no site da 4.1.4, ou siga por aqui."
+            >
+                <a
+                    app-botao
+                    estadoVazioAcao
+                    variante="primario"
+                    tamanho="medio"
+                    class="entrada__acao"
+                    [routerLink]="autenticado() ? '/' : '/login'"
+                >
+                    <app-icone nome="entrar" />
+                    {{ autenticado() ? "Continuar logado" : "Entrar com login e senha" }}
+                </a>
+            </app-estado-vazio>
+        } @else {
+            <app-estado-vazio
+                role="status"
+                icone="entrar"
+                titulo="Abrindo a sua conta."
+                linhaApoio="Só um instante."
+            />
+        }
+    </app-cartao>
+</section>

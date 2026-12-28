@@ -1,0 +1,21 @@
+@use "tema/breakpoints" as bp;
+
+// Mesma moldura das áreas que ainda não chegaram.
+.entrada {
+    max-width: 90vw;
+    margin: 0 auto;
+
+    @include bp.mobile {
+        max-width: none;
+        margin: 0;
+    }
+
+    // Tamanho e forma vêm do primitivo; aqui, só o alvo de toque no celular.
+    &__acao {
+        text-decoration: none;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

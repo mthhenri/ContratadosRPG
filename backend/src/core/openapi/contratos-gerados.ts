@@ -16540,6 +16540,32 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Identidade persistida necessária para emitir uma sessão, sem senha ou hash."
+    },
+    "UsuarioPassagemCriadaDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "codigo"
+        ],
+        "additionalProperties": false,
+        "description": "Código de uso único que abre o outro site com a mesma conta (m13-04). Vale 1 minuto."
+    },
+    "UsuarioPassagemTrocarDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "codigo"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da troca do código por uma sessão própria do site que o recebeu."
     }
 } as const;
 
@@ -16568,6 +16594,23 @@ export const operacoesContratosPublicos = {
         "tag": "Autenticação",
         "publica": true,
         "requestSchema": "UsuarioAutenticarDto",
+        "responseSchema": "UsuarioAutenticadoDto"
+    },
+    "AutenticacaoController_criarPassagem": {
+        "controller": "AutenticacaoController",
+        "metodo": "post",
+        "caminho": "/autenticacao/passagem",
+        "tag": "Autenticação",
+        "publica": false,
+        "responseSchema": "UsuarioPassagemCriadaDto"
+    },
+    "AutenticacaoController_trocarPassagem": {
+        "controller": "AutenticacaoController",
+        "metodo": "post",
+        "caminho": "/autenticacao/passagem/trocar",
+        "tag": "Autenticação",
+        "publica": true,
+        "requestSchema": "UsuarioPassagemTrocarDto",
         "responseSchema": "UsuarioAutenticadoDto"
     },
     "CampanhaController_criar": {

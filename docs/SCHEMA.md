@@ -163,6 +163,24 @@ CREATE TABLE usuario_impersonacao (
 -- ix_usuario_impersonacao_usuario_alvo: INDEX (usuario_alvo_id)
 ```
 
+## usuario_passagem (M13)
+
+Código de uso único que abre o outro site com a mesma conta (m13-04). Guarda só o resumo do código. Vale
+1 minuto, uma vez, e só enquanto a conta existir com o mesmo `token_versao` do pedido.
+
+```sql
+CREATE TABLE usuario_passagem (
+  -- BaseEntity...
+  usuario_id     INTEGER NOT NULL,      -- fk_usuario_passagem_usuario
+  token_versao   INTEGER NOT NULL,      -- o da conta na hora do pedido
+  codigo_hash    VARCHAR NOT NULL,      -- SHA-256 em hexadecimal
+  expiracao_data TIMESTAMPTZ NOT NULL,
+  consumo_data   TIMESTAMPTZ
+);
+-- uix_usuario_passagem_codigo_hash: UNIQUE (codigo_hash)
+-- ix_usuario_passagem_usuario: INDEX (usuario_id)
+```
+
 ## campanha (M2; convite de espectador no M8)
 
 ```sql

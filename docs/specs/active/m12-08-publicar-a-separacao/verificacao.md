@@ -3,6 +3,9 @@
 > 2026-12-28, tudo local. Nada foi publicado. O roteiro e a saída ficam em `.artifacts/m12-08/`, só na máquina em que
 > rodou.
 
+> **Depois deste ensaio** a M13 trouxe outras migrations, a partir da `0049`
+> ([m13-04](../../done/m13-04-passagem-entre-os-sites.spec.md)). A que aqui se chama `0049` espera sem número. A primeira publicação precisa de um ensaio novo.
+
 Banco separado, cópia do banco de desenvolvimento com o esquema que a `master` tem hoje (16 campanhas, 36 fichas, 19
 delas excluídas, 2 livros). Imagens feitas com o `Dockerfile` da `master` e da `contratados-5`, na ordem do
 `cloudbuild.yaml`.

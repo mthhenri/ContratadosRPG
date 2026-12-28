@@ -4,6 +4,8 @@ import { UsuarioModule } from '../usuario/usuario.module';
 import { AutenticacaoController } from './autenticacao.controller';
 import { AutenticacaoService } from './autenticacao.service';
 import { JwtStrategy } from './jwt.strategy';
+import { PassagemRepository } from './passagem.repository';
+import { PassagemService } from './passagem.service';
 import { SessaoTokenModule } from './sessao-token.module';
 
 /**
@@ -19,7 +21,7 @@ import { SessaoTokenModule } from './sessao-token.module';
     SessaoTokenModule,
   ],
   controllers: [AutenticacaoController],
-  providers: [AutenticacaoService, JwtStrategy],
+  providers: [AutenticacaoService, PassagemRepository, PassagemService, JwtStrategy],
   // Exporta o `JwtModule` para o `GatewayModule` validar o JWT do handshake WebSocket com o mesmo
   // mecanismo/segredo do REST (m3-05), sem reconfigurar um segundo validador.
   exports: [SessaoTokenModule],

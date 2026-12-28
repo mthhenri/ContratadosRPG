@@ -45,7 +45,7 @@ celular. O site de hoje continua igual, salvo por um link que só testers e admi
 | [m13-01](../done/m13-01-site-novo.spec.md) Site novo | 23 | `frontend-v5/` abrindo no ambiente de teste, com login, tema e nomes próprios no navegador | m12-05 |
 | [m13-02](../done/m13-02-enderecos-na-api.spec.md) Endereços na API | 24 | Lista de endereços aceitos, nos pedidos e no tempo real | m13-01 |
 | [m13-03](../done/m13-03-trava-de-tester.spec.md) Trava de tester | 34 | API recusa 5.0.0 a quem não é tester ou admin, e cada site lista só a sua versão. Acervo, lista da campanha e combate aceitam ficha 5.0.0 antes de a criação abrir | m12-07 |
-| m13-04 Passagem entre os sites | 33 | O link no site atual e a passagem com código de uso único. Só vai ao ar com a publicação do site novo | m13-02 e m13-03 |
+| [m13-04](../done/m13-04-passagem-entre-os-sites.spec.md) Passagem entre os sites | 33 | O link no site atual e a passagem com código de uso único. Só vai ao ar com a publicação do site novo | m13-02 e m13-03 |
 
 ## Critérios de Aceite
 
