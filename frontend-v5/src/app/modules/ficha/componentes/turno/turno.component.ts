@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
-import { HabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { HabilidadeEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { ITENS } from "@contratados-rpg/shared/motores/v5/equipamento";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { encerrarItemTomado } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -18,6 +18,7 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { ItemLista } from "../item-lista/item-lista.component";
+import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { Passo } from "../passo/passo.component";
 
 const CICATRIZ = "CICATRIZ";
@@ -26,7 +27,7 @@ const CICATRIZ = "CICATRIZ";
 @Component({
   selector: "app-turno",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, Passo,
+    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, NumeroFicha, Passo,
   ],
   templateUrl: "./turno.component.html",
   styleUrls: ["../formulario-ficha.scss", "../rolagens.scss"],
@@ -37,6 +38,8 @@ export class Turno {
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly recado = signal("");
+  /** Quanto o agente anda no turno, à vista sem trocar de aba. */
+  protected readonly DESLOCAMENTO = { numero: NumeroAgenteEnum.DESLOCAMENTO };
 
   protected readonly emTurno = computed(() => this.jogo.estado()?.emTurno ?? false);
   protected readonly resumo = computed(() => {

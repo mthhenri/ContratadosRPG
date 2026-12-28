@@ -5,7 +5,11 @@ import {
   ATRIBUTOS_MENTAIS,
   contarPontosAtributo,
   NOME_ATRIBUTO,
+  type PontosHerdadosDto,
 } from "@contratados-rpg/shared/motores/v5/atributos";
+import {
+  INSTRUTOR_MAXIMO, TREINAMENTO_MAXIMO,
+} from "@contratados-rpg/shared/motores/v5/carreira";
 import { obterBonusAtributo } from "@contratados-rpg/shared/motores/v5/classes";
 import {
   type AtributoEnum,
@@ -21,6 +25,7 @@ import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 
 const { ATRIBUTO, DADOS_TESTE, DT_ATRIBUTO, VALOR_TESTE } = NumeroAgenteEnum;
@@ -30,7 +35,7 @@ const PONTOS_MAXIMOS = 20;
 /** Os dez atributos com o teste e a DT de cada um, e a troca dos pontos. */
 @Component({
   selector: "app-atributos",
-  imports: [AvisoFicha, BotaoIcone, Cartao, Icone, NumeroFicha, StepInput],
+  imports: [AvisoFicha, BotaoIcone, Cartao, Icone, NumeroAvulso, NumeroFicha, StepInput],
   templateUrl: "./atributos.component.html",
   styleUrl: "./atributos.component.scss",
 })
@@ -45,6 +50,8 @@ export class Atributos {
   protected readonly editando = signal(false);
   protected readonly PONTOS_MINIMOS = PONTOS_MINIMOS;
   protected readonly PONTOS_MAXIMOS = PONTOS_MAXIMOS;
+  protected readonly TREINAMENTO_MAXIMO = TREINAMENTO_MAXIMO;
+  protected readonly INSTRUTOR_MAXIMO = INSTRUTOR_MAXIMO;
 
   protected readonly grupos = [
     { nome: "Físicos", atributos: ATRIBUTOS_FISICOS },
@@ -74,21 +81,22 @@ export class Atributos {
   protected readonly contagem = computed(() => {
     const escolhas = this.store.ficha()?.escolhas;
     if (!escolhas) return null;
-    const { atributos, nivel, maestria, formacao } = escolhas;
+    const { atributos, nivel, maestria, formacao, pontosHerdados: herdados } = escolhas;
     const { classe, arquetipo } = formacao;
     const { usados, previstos, acimaDoTeto } = contarPontosAtributo({
       atributos,
       nivel,
       bonusCriacao: obterBonusAtributo({ classe, ...(arquetipo && { arquetipo }) }).length,
       temMaestria: maestria !== null,
+      herdados,
     });
-    const diferenca = previstos - usados;
+    const diferenca = previstos.total - usados;
     const s = Math.abs(diferenca) === 1 ? "" : "s";
     return {
-      resumo: `${usados} de ${previstos} pontos`,
+      usados, previstos, herdados,
       aviso: [
         diferenca > 0 && `Falta${s && "m"} ${diferenca} ponto${s} para distribuir.`,
-        diferenca < 0 && `${-diferenca} ponto${s} a mais do que o Nível dá.`,
+        diferenca < 0 && `${-diferenca} ponto${s} a mais do que o agente tem.`,
         acimaDoTeto.length > 0
           && `Acima de 6: ${acimaDoTeto.map((atributo) => NOME_ATRIBUTO[atributo]).join(", ")}.`,
       ].filter(Boolean).join(" "),
@@ -97,6 +105,10 @@ export class Atributos {
 
   protected testar(atributo: AtributoEnum, nome: string): void {
     this.jogo.abrir({ janela: "TESTE", titulo: `Teste de ${nome}`, atributo });
+  }
+
+  protected herdar(herdados: PontosHerdadosDto): void {
+    this.store.mudar({ tipo: "DEFINIR", parte: "escolhas.pontosHerdados", valor: herdados });
   }
 
   protected definir(atributo: AtributoEnum, valor: number): void {

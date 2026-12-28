@@ -35,6 +35,8 @@ describe("números da ficha", () => {
         expect(new Set(nomes).size).toBe(nomes.length);
         expect(listarNumeros().every((alvo) => obterContaNumero(calculado, alvo))).toBe(true);
         expect(nomearNumero({ numero: N.DT_ATRIBUTO, atributo: FORCA })).toBe("DT de Força");
+        expect(nomearNumero({ numero: N.RESISTENCIA_TIPO, tipoDano: TipoDanoEnum.MENTAL }))
+            .toBe("Resistência Mental");
         expect(nomearNumero({ numero: N.RESISTENCIA_TIPO, tipoDano: TipoDanoEnum.QUIMICO }))
             .toBe("Resistência a Químico");
     });

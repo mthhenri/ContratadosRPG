@@ -8,6 +8,7 @@ import type {
     BonusEquipamentoListarDto, ItemAgenteDto, ItensEmUsoValidarDto,
 } from "./equipamento.dtos";
 import { ITENS } from "./itens.dados";
+import { NOME_MODIFICACAO } from "./modificacoes.dados";
 import { calcularPesoItem, estaFuncionando } from "./peso";
 import { contarVezes } from "./sobrecarga";
 
@@ -190,6 +191,21 @@ function temCompartimentoRepetido({ alvos = [] }: ItemAgenteDto): boolean {
     return new Set(categorias).size < categorias.length;
 }
 
+const COMPARTIMENTOS = [
+    [ModificacaoEnum.COMPARTIMENTO_MEDICO, CategoriaItemEnum.MEDICINAL],
+    [ModificacaoEnum.COMPARTIMENTO_OPERACIONAL, CategoriaItemEnum.OPERACIONAL],
+] as const;
+
+/** Os Compartimentos que ainda não escolheram o item deles, e por isso não aliviam peso nenhum. */
+function listarCompartimentosVazios(
+    { alvos = [], modificacoes }: ItemAgenteDto,
+): readonly string[] {
+    return COMPARTIMENTOS
+        .filter(([modificacao, categoria]) => modificacoes[modificacao]
+            && !alvos.some((alvo) => ITENS[alvo].categoria === categoria))
+        .map(([modificacao]) => `Falta escolher o item do ${NOME_MODIFICACAO[modificacao]}.`);
+}
+
 /**
  * Confere o que o agente usa ao mesmo tempo, com as mãos, e o que está na Pochete.
  *
@@ -224,6 +240,7 @@ export function validarItensEmUso(dto: ItensEmUsoValidarDto): readonly string[] 
     if (itens.some(temCompartimentoRepetido)) {
         problemas.push("Cada Compartimento da mochila escolhe um item só.");
     }
+    problemas.push(...emUso.flatMap(listarCompartimentosVazios));
 
     const guardados = itens.filter(({ naPochete }) => (naPochete ?? 0) > 0);
     const total = guardados.reduce((soma, { naPochete }) => soma + naPochete!, 0);

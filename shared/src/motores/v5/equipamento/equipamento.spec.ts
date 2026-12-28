@@ -387,6 +387,8 @@ describe("validarItensEmUso — livro, Armazenamento", () => {
         expect(calcularPesoItem({ item: reanimador, itens }))
             .toEqual(calcularPesoItem({ item: reanimador, itens: [] }));
         expect(validarItensEmUso({ itens })).toHaveLength(1);
+        expect(validarItensEmUso({ itens: [{ ...mochila, alvos: undefined }, kit] }))
+            .toEqual(["Falta escolher o item do Compartimento Médico."]);
     });
 });
 

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
 import { AMPLIFICADORES } from "@contratados-rpg/shared/motores/v5/amplificadores";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
+import { ehExperimento } from "@contratados-rpg/shared/motores/v5/classes";
 import { montarContaLivre } from "@contratados-rpg/shared/motores/v5/comum";
 import {
   AtributoEnum, CriterioRolagemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
@@ -8,6 +9,7 @@ import {
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteAmplificadorDto, MudancaDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 import { cabeNoTeste, calcularEfeitosTeste } from "@contratados-rpg/shared/motores/v5/habilidades";
+import { listarAssuntosOrigem } from "@contratados-rpg/shared/motores/v5/identidade";
 import {
   rerolarDadoTeste, rolarTeste, usarDadoGuardado, usarSegundaChance, type TesteRoladoDto,
 } from "@contratados-rpg/shared/motores/v5/rolagem";
@@ -61,8 +63,12 @@ export class JanelaTeste {
       : usavel.foraDoLimite || usavel.momento === MomentoHabilidadeEnum.PREPARACAO)));
   protected readonly area = computed(() => {
     const { medo, semArea } = this.pedido();
-    const assuntos = this.store.ficha()?.escolhas.origem?.area ?? [];
-    return medo || semArea ? "" : assuntos.join(", ");
+    const ficha = this.store.ficha();
+    if (medo || semArea || !ficha?.escolhas.origem) return "";
+    const { escolhas: { formacao, origem }, estado: { amaldicoado } } = ficha;
+    return listarAssuntosOrigem({
+      ...origem, amaldicoado, ehExperimento: ehExperimento(formacao.classe),
+    }).join(", ");
   });
   protected readonly guardados = computed(() => {
     const dados = this.jogo.estado()?.dadosGuardados ?? [];

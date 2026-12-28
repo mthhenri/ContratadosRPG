@@ -36,6 +36,23 @@ describe("Origem", () => {
     expect(raiz.querySelectorAll("form textarea")).toHaveLength(1);
   });
 
+  it("quem sucede um Experimento contido tem mais uma Área", () => {
+    const { clicar, digitar, escolher, ficha, ler, salvar } = montarParte(Origem, {
+      escolhas: {
+        formacao: { classe: ClasseEnum.EXPERIMENTO_HIBRIDO, arquetipo: null },
+        origem: { ...comCicatriz(CicatrizEnum.LACO), area: [] },
+      },
+    });
+    clicar("Editar Origem");
+    escolher("Entrou depois de", "CONTIDO");
+    digitar("form textarea", "radiação, contenção");
+    salvar();
+    expect(ficha().estado.amaldicoado).toBe(true);
+    expect(ficha().escolhas.origem?.areaExtra).toEqual(["radiação", "contenção"]);
+    expect(ler("app-aviso-ficha"))
+      .toBe("A Área de Amaldiçoado pelo Passado tem de 3 a 4 assuntos.");
+  });
+
   it("trocar a Cicatriz apaga o que a antiga marcava", () => {
     const { clicar, escolher, ficha, salvar } = montarParte(Origem, {
       escolhas: { origem: comCicatriz(CicatrizEnum.FOBIA) }, estado: { fobiaPresente: true },

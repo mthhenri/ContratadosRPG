@@ -80,6 +80,7 @@ const NOME_NUMERO: Readonly<Record<NumeroAgenteEnum, string>> = {
 export function nomearNumero({ numero, atributo, tipoDano }: NumeroAlvoDto): string {
     if (numero === ATRIBUTO && atributo) return NOME_ATRIBUTO[atributo];
     if (atributo) return `${NOME_NUMERO[numero]} de ${NOME_ATRIBUTO[atributo]}`;
+    if (tipoDano === TipoDanoEnum.MENTAL) return "Resistência Mental";
     return tipoDano ? `${NOME_NUMERO[numero]} a ${NOME_TIPO_DANO[tipoDano]}` : NOME_NUMERO[numero];
 }
 

@@ -1,5 +1,6 @@
 import {
     ATRIBUTOS, calcularPontosAtributo, CUSTO_MAESTRIA, PONTOS_LIVRES_CRIACAO, type AtributosDto,
+    type PontosHerdadosDto,
 } from "../atributos";
 import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
@@ -18,6 +19,7 @@ import type {
 
 /** O ponto que todo atributo já tem. */
 const PONTO_BASE = 1;
+const SEM_HERANCA: PontosHerdadosDto = { treinamento: 0, instrutor: 0 };
 
 function montarAtributos(contar: (atributo: AtributoEnum) => number): AtributosDto {
     return Object.fromEntries(
@@ -41,7 +43,7 @@ export function criarCriacaoVazia(): AgenteCriacaoDto {
         esquadrao: [],
         situacao: SituacaoNovoAgenteEnum.MORTE_OU_INICIO,
         escolhido: { nivel: 0, prestigio: 0 },
-        pontosExtras: 0,
+        pontosHerdados: SEM_HERANCA,
         dinheiroHerdado: 0,
         bonus: [],
         pontosLivres: montarAtributos(() => 0),
@@ -92,6 +94,7 @@ export function calcularCriacao(
         + bonus.filter((item) => item === atributo).length);
     const bonusMonetario = calcularBonusMonetario({ nivel, prestigio });
     const herdado = doZero ? 0 : criacao.dinheiroHerdado;
+    const pontosHerdados = doZero ? SEM_HERANCA : criacao.pontosHerdados;
     return {
         nivel,
         prestigio,
@@ -103,8 +106,9 @@ export function calcularCriacao(
             atributosCriacao[atributo] + pontosNiveis[atributo]),
         pontosLivres: {
             usados: somarPontos(pontosLivres),
-            total: PONTOS_LIVRES_CRIACAO + (doZero ? 0 : criacao.pontosExtras),
+            total: PONTOS_LIVRES_CRIACAO + pontosHerdados.treinamento + pontosHerdados.instrutor,
         },
+        pontosHerdados,
         pontosNiveis: {
             usados: somarPontos(pontosNiveis) + (temMaestria ? CUSTO_MAESTRIA : 0),
             total: calcularPontosAtributo(nivel),
@@ -126,10 +130,14 @@ export function calcularCriacao(
 export function aplicarCriacao(
     { ficha, antes, depois }: AgenteCriacaoAplicarDto,
 ): AgenteFichaDto {
-    const { amaldicoado, atributos, dinheiro, nivel, patente, prestigio } = calcularCriacao(depois);
+    const {
+        amaldicoado, atributos, dinheiro, nivel, patente, pontosHerdados, prestigio,
+    } = calcularCriacao(depois);
     return {
         ...ficha,
-        escolhas: { ...ficha.escolhas, formacao: depois.formacao, nivel, atributos },
+        escolhas: {
+            ...ficha.escolhas, formacao: depois.formacao, nivel, atributos, pontosHerdados,
+        },
         estado: {
             ...ficha.estado,
             prestigio, patente, amaldicoado,

@@ -1,4 +1,4 @@
-import { dividirParaBaixo } from "../comum";
+import { dividirParaBaixo, montarContaLivre } from "../comum";
 import { AtributoEnum, type MelhoriaNivelEnum } from "../enums";
 import type {
     AtributosCriacaoValidarDto, AtributosDto, AtributosNivelValidarDto, PontosAtributoContarDto,
@@ -122,16 +122,24 @@ export function validarAtributosNivel(dto: AtributosNivelValidarDto): readonly s
 }
 
 /**
- * Pontos que o agente tem contra os que o Nível dá: os 10 atributos em 1, os livres e os bônus da
- * criação e os ganhos de cada Nível, menos a Maestria. Os pontos de um sucessor ficam de fora.
+ * Pontos que o agente distribuiu contra os que tem: os 10 atributos em 1, os livres e os bônus da
+ * criação, os herdados e os ganhos de cada Nível, menos a Maestria.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Atributos", "Maestrias" e "Níveis e Melhorias de Agente".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Atributos", "Maestrias", "Níveis e Melhorias de Agente",
+ * "Sair da Fundação" e "Tornar-se Funcionário".
  */
 export function contarPontosAtributo(dto: PontosAtributoContarDto): PontosAtributoDto {
     return {
         usados: somarPontos(dto.atributos),
-        previstos: ATRIBUTOS.length + PONTOS_LIVRES_CRIACAO + dto.bonusCriacao
-            + calcularPontosAtributo(dto.nivel) - (dto.temMaestria ? CUSTO_MAESTRIA : 0),
+        previstos: montarContaLivre([
+            { origem: "1 em cada atributo", valor: ATRIBUTOS.length },
+            { origem: "Pontos livres da criação", valor: PONTOS_LIVRES_CRIACAO },
+            { origem: "Classe", valor: dto.bonusCriacao },
+            { origem: "Treinamento", valor: dto.herdados.treinamento },
+            { origem: "Instrutor de Esquadrão", valor: dto.herdados.instrutor },
+            { origem: "Níveis", valor: calcularPontosAtributo(dto.nivel) },
+            { origem: "Maestria", valor: dto.temMaestria ? -CUSTO_MAESTRIA : 0 },
+        ].filter(({ valor }) => valor !== 0)),
         acimaDoTeto: ATRIBUTOS.filter((atributo) => dto.atributos[atributo] > TETO_ATRIBUTO),
     };
 }

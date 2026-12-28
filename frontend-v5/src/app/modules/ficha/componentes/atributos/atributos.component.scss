@@ -17,6 +17,24 @@
         white-space: nowrap;
     }
 
+    &__herdados {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8) var(--space-16);
+    }
+
+    &__herdado {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+
+        // Um embaixo do outro no celular, com os botões na mesma coluna.
+        @include bp.mobile {
+            flex: 1 0 100%;
+            justify-content: space-between;
+        }
+    }
+
     &__titulo {
         margin: 0 0 var(--space-8);
         font: 600 10px var(--font-mono);

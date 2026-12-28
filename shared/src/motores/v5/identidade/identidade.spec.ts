@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { CicatrizEnum } from "../enums";
 import { lerSecao, lerTabelas } from "../_livro/livro";
 import {
-    calcularEnergiaCicatriz, listarBonusCicatriz, validarAreaOrigem, validarPersonalidade,
+    calcularEnergiaCicatriz, listarAssuntosOrigem, listarAvisosOrigem, listarBonusCicatriz,
+    validarAreaOrigem, validarPersonalidade,
 } from "./identidade";
 
 describe("Personalidade — livro, Personalidade e Fortificação de Traços", () => {
@@ -36,5 +37,20 @@ describe("Origem — livro, Origem", () => {
     it("a Área tem três ou quatro assuntos", () => {
         expect([2, 3, 4, 5].map((quantos) =>
             validarAreaOrigem(Array<string>(quantos).fill("resgate")).length)).toEqual([1, 0, 0, 1]);
+    });
+
+    it("Amaldiçoado pelo Passado dá mais uma Área, também ao Experimento", () => {
+        const origem = { area: ["a", "b", "c"], areaExtra: ["d", "e", "f"], cicatriz: null };
+        const listar = (ehExperimento: boolean, amaldicoado: boolean) =>
+            listarAssuntosOrigem({ ...origem, ehExperimento, amaldicoado }).join("");
+        expect(listar(false, false)).toBe("abc");
+        expect(listar(false, true)).toBe("abcdef");
+        expect(listar(true, false)).toBe("");
+        expect(listar(true, true)).toBe("def");
+        expect(listarAvisosOrigem({
+            ...origem, areaExtra: [], ehExperimento: true, amaldicoado: true,
+        })).toEqual([
+            "A Área de Amaldiçoado pelo Passado tem de 3 a 4 assuntos.", "Falta a Cicatriz.",
+        ]);
     });
 });

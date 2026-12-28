@@ -2,7 +2,14 @@
     <app-cartao titulo="Atributos">
         <span cartaoIndice>//</span>
         <span cartaoFim class="atributos__fim">
-            <span class="atributos__contagem">{{ contagem()?.resumo }}</span>
+            @if (contagem(); as contagem) {
+                <span class="atributos__contagem">
+                    {{ contagem.usados }} de&ngsp;<app-numero-avulso
+                        [conta]="contagem.previstos"
+                        titulo="Pontos de atributo"
+                    />&ngsp;pontos
+                </span>
+            }
             @if (podeEditar()) {
                 <button
                     app-botao-icone
@@ -20,6 +27,38 @@
         <div class="atributos">
             @if (contagem()?.aviso; as aviso) {
                 <app-aviso-ficha>{{ aviso }}</app-aviso-ficha>
+            }
+            @if (editando() && contagem(); as contagem) {
+                <div class="atributos__herdados">
+                    <div class="atributos__herdado">
+                        <span class="atributos__nome" aria-hidden="true">Do Treinamento</span>
+                        <app-step-input
+                            tamanho="compacto"
+                            ariaRotulo="Pontos do Treinamento"
+                            [min]="0"
+                            [max]="TREINAMENTO_MAXIMO"
+                            [valorExterno]="contagem.herdados.treinamento"
+                            (valorAlterado)="
+                                herdar({ treinamento: $event, instrutor: contagem.herdados.instrutor })
+                            "
+                        />
+                    </div>
+                    <div class="atributos__herdado">
+                        <span class="atributos__nome" aria-hidden="true">
+                            Do Instrutor de Esquadrão
+                        </span>
+                        <app-step-input
+                            tamanho="compacto"
+                            ariaRotulo="Pontos do Instrutor de Esquadrão"
+                            [min]="0"
+                            [max]="INSTRUTOR_MAXIMO"
+                            [valorExterno]="contagem.herdados.instrutor"
+                            (valorAlterado)="
+                                herdar({ instrutor: $event, treinamento: contagem.herdados.treinamento })
+                            "
+                        />
+                    </div>
+                </div>
             }
             @for (grupo of grupos; track grupo.nome) {
                 <section class="atributos__grupo">

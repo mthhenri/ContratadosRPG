@@ -16775,6 +16775,13 @@ export const schemasContratosPublicos = {
                 },
                 "description": "Os assuntos da Área."
             },
+            "areaExtra": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "A Área que Amaldiçoado pelo Passado dá."
+            },
             "cicatriz": {
                 "type": "object",
                 "additionalProperties": true
@@ -18153,6 +18160,10 @@ export const schemasContratosPublicos = {
                 "additionalProperties": true,
                 "description": "Pontos do agente, sem lesões nem ajustes."
             },
+            "pontosHerdados": {
+                "type": "object",
+                "additionalProperties": true
+            },
             "maestria": {
                 "type": "string",
                 "enum": [
@@ -18278,6 +18289,7 @@ export const schemasContratosPublicos = {
             "formacao",
             "nivel",
             "atributos",
+            "pontosHerdados",
             "maestria",
             "condicaoMaestria",
             "personalidade",

@@ -90,9 +90,13 @@ describe("atributos — livro, Atributos e Classes e Arquétipos", () => {
     });
 
     it("os pontos do antecessor só entram em quem vem depois de alguém", () => {
-        expect(calcularCriacao(montar({ pontosExtras: 2 })).pontosLivres.total).toBe(4);
-        const comeco = ComecoAgenteEnum.ESQUADRAO;
-        expect(calcularCriacao(montar({ comeco, pontosExtras: 2 })).pontosLivres.total).toBe(6);
+        const pontosHerdados = { treinamento: 2, instrutor: 1 };
+        expect(calcularCriacao(montar({ pontosHerdados })).pontosLivres.total).toBe(4);
+        const depois = montar({ comeco: ComecoAgenteEnum.ESQUADRAO, pontosHerdados });
+        expect(calcularCriacao(depois).pontosLivres.total).toBe(7);
+        // A ficha guarda de onde vieram.
+        expect(aplicarCriacao({ ficha: criarFichaVazia(""), antes: VAZIA, depois })
+            .escolhas.pontosHerdados).toEqual(pontosHerdados);
     });
 
     it("os Níveis dão os seus pontos, e a Maestria custa 2 deles", () => {

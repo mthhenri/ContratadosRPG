@@ -9,7 +9,7 @@ import {
     conferirMelhorias, contarFortificacoes, HABILIDADES, obterCamadaHabilidade,
     type MelhoriaConferidaDto,
 } from "../habilidades";
-import { listarAvisosPersonalidade, validarAreaOrigem } from "../identidade";
+import { listarAvisosOrigem, listarAvisosPersonalidade } from "../identidade";
 import { validarMaestria } from "../maestrias";
 import { calcularCriacao, lerFormacao } from "./criacao";
 import type { AgenteCriacaoConferirDto, PendenciaCriacaoDto } from "./criacao.dtos";
@@ -83,11 +83,11 @@ function conferirHabilidades({ ficha }: AgenteCriacaoConferirDto): readonly stri
 
 function conferirOrigem({ ficha }: AgenteCriacaoConferirDto): readonly string[] {
     const { formacao, origem } = ficha.escolhas;
-    if (!origem) return ["Falta a Origem."];
-    return [
-        ...(ehExperimento(formacao.classe) ? [] : validarAreaOrigem(origem.area)),
-        ...(origem.cicatriz ? [] : ["Falta a Cicatriz."]),
-    ];
+    return origem ? listarAvisosOrigem({
+        ...origem,
+        ehExperimento: ehExperimento(formacao.classe),
+        amaldicoado: ficha.estado.amaldicoado,
+    }) : ["Falta a Origem."];
 }
 
 function ehInicial(item: AgenteItemDto): item is AgenteItemDto & ItemAgenteDto {

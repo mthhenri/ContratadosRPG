@@ -36,6 +36,18 @@
                         </dd>
                     </div>
                 }
+                @if (atual.amaldicoado) {
+                    <div>
+                        <dt class="origem__rotulo">Amaldiçoado pelo Passado</dt>
+                        <dd class="origem__texto">
+                            {{ atual.areaExtra }}
+                            <span class="origem__efeito">
+                                Mais uma Área, com o mesmo dado. Também dá 1 dado nos Testes de Medo
+                                e 2 no limite de Traumas.
+                            </span>
+                        </dd>
+                    </div>
+                }
                 @if (atual.cicatriz; as cicatriz) {
                     <div>
                         <dt class="origem__rotulo">Cicatriz: {{ cicatriz.nome }}</dt>
@@ -100,6 +112,28 @@
                         maxlength="400"
                         [value]="rascunho.area"
                         (input)="ler('area', $event)"
+                    ></textarea>
+                </app-campo>
+            }
+            @if (!criando) {
+                <app-escolha
+                    rotulo="Entrou depois de"
+                    [opcoes]="ANTECESSORES"
+                    [valor]="rascunho.amaldicoado ? 'CONTIDO' : 'COMUM'"
+                    (escolheu)="escolherAntecessor($event)"
+                />
+            }
+            @if (rascunho.amaldicoado) {
+                <app-campo
+                    rotulo="Área de Amaldiçoado pelo Passado"
+                    dica="Mais três ou quatro assuntos, escolhidos com o Mestre."
+                >
+                    <textarea
+                        class="campo__controle"
+                        rows="2"
+                        maxlength="400"
+                        [value]="rascunho.areaExtra"
+                        (input)="ler('areaExtra', $event)"
                     ></textarea>
                 </app-campo>
             }

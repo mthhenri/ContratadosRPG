@@ -18,6 +18,7 @@ describe("Turno", () => {
       gastoTurno: 3, condicoes: [{ id: "c", condicao: CondicaoEnum.LENTO, turnos: 2 }],
     } });
     expect(ler(".resumo")).toContain("Fora do turno do agente");
+    expect(ler(".resumo")).toMatch(/Deslocamento de \d+ m\.$/);
     clicar("Começar meu turno");
     expect(ler(".resumo")).toContain("No turno do agente");
     expect(ficha().estado.gastoTurno).toBe(0);

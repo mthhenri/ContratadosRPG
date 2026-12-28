@@ -63,6 +63,10 @@ export function obterEfeitoFuncao(funcao: FuncaoBaseEnum, nivel: number): number
 /** Pontos de atributo que quem Sai da Fundação dá ao sucessor, da patente Agente ao Líder. */
 const PONTOS_TREINAMENTO: readonly number[] = [0, 0, 1, 2, 2, 3, 3, 4];
 
+export const TREINAMENTO_MAXIMO = Math.max(...PONTOS_TREINAMENTO);
+export const INSTRUTOR_MAXIMO =
+    Math.max(...EFEITO_POR_NIVEL[FuncaoBaseEnum.INSTRUTOR_DE_ESQUADRAO]);
+
 /** Fonte: docs/core/sistema-v5.0.0.md — "Sair da Fundação". */
 export function calcularPontosTreinamento(patente: PatenteEnum): number {
     return PONTOS_TREINAMENTO[obterOrdemPatente(patente)];

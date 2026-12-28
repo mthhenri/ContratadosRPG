@@ -28,11 +28,23 @@ describe("Atributos", () => {
     const { clicar, ficha, ler, raiz, tela } = montarParte(Atributos);
     expect(ler("app-aviso-ficha")).toMatch(/^Faltam \d+ pontos para distribuir\.$/);
     clicar("Mudar os pontos");
-    expect(raiz.querySelectorAll("app-step-input")).toHaveLength(10);
+    expect(raiz.querySelectorAll("app-step-input")).toHaveLength(12);
     tela.componentInstance["definir"](AtributoEnum.LUTA, 20);
     tela.detectChanges();
     expect(ficha().escolhas.atributos).toEqual({ ...atributos, LUTA: 20 });
-    expect(ler("app-aviso-ficha")).toMatch(/a mais do que o Nível dá\. Acima de 6: Luta\./);
+    expect(ler("app-aviso-ficha")).toMatch(/a mais do que o agente tem\. Acima de 6: Luta\./);
+  });
+
+  it("conta os pontos do Treinamento e do Instrutor, e diz de onde vieram", () => {
+    const { clicar, digitar, ficha, ler, tela } = montarParte(Atributos);
+    expect(ler(".atributos__contagem")).toBe("10 de 16 pontos");
+    clicar("Mudar os pontos");
+    digitar('[aria-label="Pontos do Treinamento"]', "4");
+    digitar('[aria-label="Pontos do Instrutor de Esquadrão"]', "3");
+    expect(ficha().escolhas.pontosHerdados).toEqual({ treinamento: 4, instrutor: 3 });
+    expect(ler(".atributos__contagem")).toBe("10 de 23 pontos");
+    expect(tela.componentInstance["contagem"]()?.previstos.parcelas)
+      .toContainEqual({ origem: "Treinamento", valor: 4 });
   });
 
   it("não oferece a troca a quem só visualiza", () => {

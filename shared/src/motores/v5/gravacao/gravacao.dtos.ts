@@ -1,5 +1,5 @@
 import type { AmplificadorAgenteDto } from "../amplificadores";
-import type { AtributosDto } from "../atributos";
+import type { AtributosDto, PontosHerdadosDto } from "../atributos";
 import type { AjusteDto, BonusDto, FormulaDto } from "../comum";
 import type {
     AlcanceEnum, ArquetipoEnum, AtributoEnum, CicatrizEnum, ClasseEnum, CondicaoEnum,
@@ -34,6 +34,8 @@ export interface AgenteOrigemDto {
     readonly nome: string;
     /** Os assuntos da Área. */
     readonly area: readonly string[];
+    /** A Área que Amaldiçoado pelo Passado dá. */
+    readonly areaExtra?: readonly string[];
     readonly cicatriz: { readonly tipo: CicatrizEnum; readonly texto: string } | null;
 }
 
@@ -178,6 +180,7 @@ export interface AgenteEscolhasDto {
     readonly nivel: number;
     /** Pontos do agente, sem lesões nem ajustes. */
     readonly atributos: AtributosDto;
+    readonly pontosHerdados: PontosHerdadosDto;
     readonly maestria: MaestriaEnum | null;
     /** A condição a que o Organismo Teimoso deixa imune. */
     readonly condicaoMaestria: CondicaoEnum | null;

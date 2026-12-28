@@ -103,19 +103,35 @@ describe("validarAtributosNivel", () => {
     });
 });
 
+const SEM_HERANCA = { treinamento: 0, instrutor: 0 };
+
 describe("contarPontosAtributo — livro, Atributos, Maestrias e Níveis", () => {
     it("soma a criação e os Níveis, e desconta a Maestria", () => {
         const atributos = criarAtributos({ LUTA: 5, VIGOR: 4, FORCA: 3, DESTREZA: 3 });
-        const dto = { atributos, nivel: 7, bonusCriacao: 2 };
-        expect(contarPontosAtributo({ ...dto, temMaestria: false }))
+        const dto = { atributos, nivel: 7, bonusCriacao: 2, herdados: SEM_HERANCA };
+        const { usados, previstos, acimaDoTeto } =
+            contarPontosAtributo({ ...dto, temMaestria: false });
+        expect({ usados, previstos: previstos.total, acimaDoTeto })
             .toEqual({ usados: 21, previstos: 26, acimaDoTeto: [] });
-        expect(contarPontosAtributo({ ...dto, temMaestria: true }).previstos).toBe(24);
+        expect(contarPontosAtributo({ ...dto, temMaestria: true }).previstos.total).toBe(24);
+    });
+
+    it("diz de onde vieram os pontos do sucessor", () => {
+        const { previstos } = contarPontosAtributo({
+            atributos: criarAtributos({}), nivel: 0, bonusCriacao: 2, temMaestria: false,
+            herdados: { treinamento: 4, instrutor: 3 },
+        });
+        expect(previstos.total).toBe(23);
+        expect(previstos.parcelas.map(({ origem, valor }) => [origem, valor])).toEqual([
+            ["1 em cada atributo", 10], ["Pontos livres da criação", 4], ["Classe", 2],
+            ["Treinamento", 4], ["Instrutor de Esquadrão", 3],
+        ]);
     });
 
     it("aponta o atributo acima de 6", () => {
         const atributos = criarAtributos({ LUTA: 7, VIGOR: 6 });
         const { acimaDoTeto } = contarPontosAtributo({
-            atributos, nivel: 20, bonusCriacao: 2, temMaestria: false,
+            atributos, nivel: 20, bonusCriacao: 2, temMaestria: false, herdados: SEM_HERANCA,
         });
         expect(acimaDoTeto).toEqual([AtributoEnum.LUTA]);
     });

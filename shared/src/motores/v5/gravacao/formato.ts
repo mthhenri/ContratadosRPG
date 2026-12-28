@@ -1,4 +1,7 @@
-import { ATRIBUTOS, NIVEL_MAXIMO, type AtributosDto } from "../atributos";
+import {
+    ATRIBUTOS, NIVEL_MAXIMO, type AtributosDto, type PontosHerdadosDto,
+} from "../atributos";
+import { INSTRUTOR_MAXIMO, TREINAMENTO_MAXIMO } from "../carreira";
 import type { NumeroAlvoDto } from "../comum";
 import {
     AlcanceEnum, AmplificadorEnum, ArquetipoEnum, AtributoEnum, CicatrizEnum, ClasseEnum,
@@ -211,6 +214,9 @@ const ESCOLHAS: { readonly [T in keyof AgenteEscolhasDto]: Conferencia<AgenteEsc
     }),
     nivel: inteiro(0, NIVEL_MAXIMO),
     atributos,
+    pontosHerdados: objeto<PontosHerdadosDto>({
+        treinamento: inteiro(0, TREINAMENTO_MAXIMO), instrutor: inteiro(0, INSTRUTOR_MAXIMO),
+    }),
     maestria: ouNulo(umDe(Object.values(MaestriaEnum))),
     condicaoMaestria: ouNulo(umDe(CONDICOES_ORGANISMO_TEIMOSO)),
     personalidade: ouNulo(objeto<AgentePersonalidadeDto>({
@@ -223,6 +229,7 @@ const ESCOLHAS: { readonly [T in keyof AgenteEscolhasDto]: Conferencia<AgenteEsc
     origem: ouNulo(objeto<AgenteOrigemDto>({
         nome,
         area: lista(nome, 10),
+        areaExtra: opcional(lista(nome, 10)),
         cicatriz: ouNulo(objeto<NonNullable<AgenteOrigemDto["cicatriz"]>>({
             tipo: umDe(Object.values(CicatrizEnum)), texto: paragrafo,
         })),

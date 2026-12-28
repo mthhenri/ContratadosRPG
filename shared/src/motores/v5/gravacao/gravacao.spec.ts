@@ -86,6 +86,15 @@ describe("formato da ficha guardada", () => {
         expect(lida).toEqual({ ...vazia, cor: "#aabbcc" });
     });
 
+    it("abre uma ficha gravada antes dos pontos herdados", () => {
+        const vazia = criarFichaVazia("Recruta");
+        const escolhas = Object.fromEntries(
+            Object.entries(vazia.escolhas).filter(([parte]) => parte !== "pontosHerdados"),
+        );
+        expect(lerFicha("Recruta", null, { ...vazia, escolhas: escolhas as never }).escolhas)
+            .toEqual(vazia.escolhas);
+    });
+
     it.each<[string, (ficha: AgenteFichaDto) => unknown, RegExp]>([
         ["campo a mais", (ficha) => ({ ...ficha, vidaMaxima: 10 }), /ficha\.vidaMaxima: este campo/],
         ["parte que falta", (ficha) => ({ ...ficha, textos: undefined }), /ficha\.textos: esperava/],

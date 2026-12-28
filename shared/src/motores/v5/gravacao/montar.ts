@@ -19,6 +19,7 @@ export function criarFichaVazia(nome: string): AgenteFichaDto {
             atributos: Object.fromEntries(
                 ATRIBUTOS.map((atributo) => [atributo, 1]),
             ) as AtributosDto,
+            pontosHerdados: { treinamento: 0, instrutor: 0 },
             maestria: null,
             condicaoMaestria: null,
             personalidade: null,

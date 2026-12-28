@@ -1,4 +1,4 @@
-import type { AtributosDto } from "../atributos";
+import type { AtributosDto, PontosHerdadosDto } from "../atributos";
 import type { ContaDto } from "../comum";
 import type {
     AtributoEnum, ComecoAgenteEnum, PassoCriacaoEnum, PatenteEnum, SituacaoNovoAgenteEnum,
@@ -19,8 +19,7 @@ export interface AgenteCriacaoDto {
     readonly situacao: SituacaoNovoAgenteEnum;
     /** O Nível e o Prestígio ditos pelo Mestre. */
     readonly escolhido: MembroEsquadraoDto;
-    /** Pontos de atributo do Treinamento do antecessor ou do Instrutor de Esquadrão. */
-    readonly pontosExtras: number;
+    readonly pontosHerdados: PontosHerdadosDto;
     /** O que o antecessor deixou em dinheiro. */
     readonly dinheiroHerdado: number;
     /** O atributo de cada ponto do arquétipo; `null` enquanto o jogador não escolhe. */
@@ -51,6 +50,8 @@ export interface AgenteCriacaoCalculadaDto {
     readonly atributos: AtributosDto;
     readonly pontosLivres: PontosGastosDto;
     readonly pontosNiveis: PontosGastosDto;
+    /** Os que valem: quem começa do zero não tem. */
+    readonly pontosHerdados: PontosHerdadosDto;
     /** Tudo com que o agente começa, antes de gastar. */
     readonly dinheiro: ContaDto;
 }

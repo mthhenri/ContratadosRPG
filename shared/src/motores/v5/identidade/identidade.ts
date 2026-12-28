@@ -62,12 +62,50 @@ export function listarAvisosPersonalidade(
     ];
 }
 
-/** A Área tem três ou quatro assuntos. Fonte: docs/core/sistema-v5.0.0.md — "Origem". */
-export function validarAreaOrigem(assuntos: readonly string[]): readonly string[] {
+/** Uma Área tem três ou quatro assuntos. Fonte: docs/core/sistema-v5.0.0.md — "Origem". */
+export function validarAreaOrigem(
+    assuntos: readonly string[], nome = "A Área",
+): readonly string[] {
     const { minimo, maximo } = ASSUNTOS_AREA;
     return assuntos.length >= minimo && assuntos.length <= maximo
         ? []
-        : [`A Área tem de ${minimo} a ${maximo} assuntos.`];
+        : [`${nome} tem de ${minimo} a ${maximo} assuntos.`];
+}
+
+/** Entrada de `listarAssuntosOrigem`: as duas Áreas escritas e o que decide quais valem. */
+export interface AssuntosOrigemListarDto {
+    readonly area: readonly string[];
+    readonly areaExtra?: readonly string[];
+    readonly ehExperimento: boolean;
+    readonly amaldicoado: boolean;
+}
+
+/**
+ * Os assuntos que dão o dado da Área. No Experimento, a Peculiaridade fica no lugar da Área comum;
+ * a que Amaldiçoado pelo Passado dá vale para todos.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Origem" e "Contido ou Exterminado".
+ */
+export function listarAssuntosOrigem(
+    { amaldicoado, area, areaExtra = [], ehExperimento }: AssuntosOrigemListarDto,
+): readonly string[] {
+    return [...(ehExperimento ? [] : area), ...(amaldicoado ? areaExtra : [])];
+}
+
+/** Entrada de `listarAvisosOrigem`. */
+export interface AvisosOrigemListarDto extends AssuntosOrigemListarDto {
+    readonly cicatriz: unknown;
+}
+
+/** O que falta ou não fecha numa Origem já escolhida. */
+export function listarAvisosOrigem(
+    { amaldicoado, area, areaExtra = [], cicatriz, ehExperimento }: AvisosOrigemListarDto,
+): readonly string[] {
+    return [
+        ...(ehExperimento ? [] : validarAreaOrigem(area)),
+        ...(amaldicoado ? validarAreaOrigem(areaExtra, "A Área de Amaldiçoado pelo Passado") : []),
+        ...(cicatriz ? [] : ["Falta a Cicatriz."]),
+    ];
 }
 
 /**

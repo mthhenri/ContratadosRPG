@@ -104,38 +104,40 @@
                 (escolheu)="escolherSituacao($event)"
             />
             <div class="formulario__dupla">
-                <div class="formulario__grupo">
-                    <span class="formulario__rotulo" aria-hidden="true">
-                        Pontos de atributo a mais
-                    </span>
-                    <app-step-input
-                        ariaRotulo="Pontos de atributo a mais"
-                        [min]="0"
-                        [max]="PONTOS_EXTRAS_MAXIMOS"
-                        [valorExterno]="criacao().pontosExtras"
-                        (valorAlterado)="store.mudarCriacao({ pontosExtras: $event })"
-                    />
-                </div>
-                <app-stat rotulo="Dinheiro deixado" tamanho="fino">
-                    <span appStatValor>
-                        D$&ngsp;<app-numero-digitado
-                            rotulo="Dinheiro deixado"
-                            [valor]="criacao().dinheiroHerdado"
-                            [max]="9999999"
-                            [podeEditar]="true"
-                            (mudou)="store.mudarCriacao({ dinheiroHerdado: $event })"
+                @for (herdado of HERDADOS; track herdado.campo) {
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">
+                            {{ herdado.nome }}
+                        </span>
+                        <app-step-input
+                            [ariaRotulo]="herdado.nome"
+                            [min]="0"
+                            [max]="herdado.maximo"
+                            [valorExterno]="criacao().pontosHerdados[herdado.campo]"
+                            (valorAlterado)="herdar(herdado.campo, $event)"
                         />
-                    </span>
-                </app-stat>
+                    </div>
+                }
             </div>
+            <app-stat rotulo="Dinheiro deixado" tamanho="fino">
+                <span appStatValor>
+                    D$&ngsp;<app-numero-digitado
+                        rotulo="Dinheiro deixado"
+                        [valor]="criacao().dinheiroHerdado"
+                        [max]="9999999"
+                        [podeEditar]="true"
+                        (mudou)="store.mudarCriacao({ dinheiroHerdado: $event })"
+                    />
+                </span>
+            </app-stat>
             <p class="formulario__nota">
-                Os pontos vêm do Treinamento de quem Saiu da Fundação ou do Instrutor de Esquadrão.
+                O Treinamento vem de quem Saiu da Fundação, e o Instrutor, de um funcionário da Base.
                 O item de herança entra pela ficha, depois de criada.
             </p>
             @if (resultado().amaldicoado) {
                 <app-aviso-ficha icone="info">
-                    Quem sucede um Experimento contido recebe Amaldiçoado pelo Passado. A ficha já
-                    nasce com ela.
+                    Quem sucede um Experimento contido recebe Amaldiçoado pelo Passado, que dá mais
+                    uma Área. Ela se escreve no passo Origem.
                 </app-aviso-ficha>
             }
         </div>

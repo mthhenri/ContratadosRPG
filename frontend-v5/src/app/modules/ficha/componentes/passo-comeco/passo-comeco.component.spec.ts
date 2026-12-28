@@ -27,6 +27,11 @@ describe("PassoComeco", () => {
     clicar("Escolher");
     expect(store.criacao().escolhido.nivel).toBe(4);
 
+    digitar('[aria-label="Pontos do Treinamento"]', "2");
+    digitar('[aria-label="Pontos do Instrutor de Esquadrão"]', "1");
+    expect(store.calculada().pontosLivres.total).toBe(7);
+    expect(store.ficha()?.escolhas.pontosHerdados).toEqual({ treinamento: 2, instrutor: 1 });
+
     clicar("Num esquadrão");
     clicar("Tirar o colega 1");
     expect(store.criacao().esquadrao).toHaveLength(1);

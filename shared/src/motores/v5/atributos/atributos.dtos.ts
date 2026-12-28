@@ -1,7 +1,16 @@
+import type { ContaDto } from "../comum";
 import type { AtributoEnum, MelhoriaNivelEnum } from "../enums";
 
 /** Pontos em cada atributo. */
 export type AtributosDto = Readonly<Record<AtributoEnum, number>>;
+
+/** Pontos de atributo que quem veio antes, ou a Base, deu ao agente na criação. */
+export interface PontosHerdadosDto {
+    /** De quem Saiu da Fundação. */
+    readonly treinamento: number;
+    /** Do Instrutor de Esquadrão. */
+    readonly instrutor: number;
+}
 
 /** Uma linha da tabela "Níveis e Melhorias de Agente". */
 export interface NivelAgenteDto {
@@ -36,10 +45,12 @@ export interface PontosAtributoContarDto {
     /** Quantos pontos a classe ou o arquétipo deu na criação. */
     readonly bonusCriacao: number;
     readonly temMaestria: boolean;
+    readonly herdados: PontosHerdadosDto;
 }
 
 export interface PontosAtributoDto {
     readonly usados: number;
-    readonly previstos: number;
+    /** De onde vem cada ponto que o agente tem para distribuir. */
+    readonly previstos: ContaDto;
     readonly acimaDoTeto: readonly AtributoEnum[];
 }

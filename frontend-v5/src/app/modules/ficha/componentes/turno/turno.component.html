@@ -14,7 +14,12 @@
     }
 
     <div class="rolagens">
-        <p class="resumo">{{ resumo() }}</p>
+        <p class="resumo">
+            {{ resumo() }} Deslocamento de&ngsp;<app-numero-ficha
+                [alvo]="DESLOCAMENTO"
+                unidade=" m"
+            />.
+        </p>
         @if (acaoPerdida()) {
             <app-aviso-ficha>{{ acaoPerdida() }}</app-aviso-ficha>
         }

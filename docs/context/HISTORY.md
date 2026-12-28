@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-14: a ficha 5.0.0 conferida no computador e no celular
+
+As 24 fichas de prova foram montadas pela tela nos dois tamanhos e deram os 1.430 números. Um turno completo leva 14
+toques em qualquer um deles. Dona e Mestre mexeram na mesma ficha, com dois golpes no mesmo instante e um minuto sem a
+API, e nada se perdeu.
+
+- **Dúvidas da criação, por leitura do livro, ainda por confirmar com o autor:** Amaldiçoado pelo Passado dá outra Área
+  inteira (`origem.areaExtra`), e a ficha guarda os pontos do Treinamento e do Instrutor (`escolhas.pontosHerdados`).
+- **Corrigido ao usar:** Deslocamento no cartão Turno, "Resistência Mental" e o aviso do Compartimento sem item.
+- **No celular não falta nenhuma ação.** Some só a lista de passos da criação, um aviso e os nomes ao lado dos ícones.
+- **Fechado o que não depende do autor na M13.** A m13-15 publica, e só anda com autorização dele, depois da m12-08.
+- Evidências: [verificacao.md](../specs/done/m13-14-celular-e-computador/verificacao.md).
+
 ## 2026-12-28 — m13-13: criação de agente 5.0.0
 
 "Criar ficha" agora leva a um passo a passo em `/fichas/nova`: Começo, Agente, Atributos, Habilidades, Origem,

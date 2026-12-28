@@ -1,6 +1,8 @@
 import { Component, computed, inject } from "@angular/core";
-import { NIVEL_MAXIMO } from "@contratados-rpg/shared/motores/v5/atributos";
-import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
+import { NIVEL_MAXIMO, type PontosHerdadosDto } from "@contratados-rpg/shared/motores/v5/atributos";
+import {
+  INSTRUTOR_MAXIMO, obterPatente, TREINAMENTO_MAXIMO,
+} from "@contratados-rpg/shared/motores/v5/carreira";
 import {
   ComecoAgenteEnum, SituacaoNovoAgenteEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
@@ -19,9 +21,6 @@ import { RascunhoAgenteStore } from "../../rascunho-agente.store";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { NumeroDigitado } from "../numero-digitado/numero-digitado.component";
-
-/** Treinamento de um Líder Operacional e Instrutor de Esquadrão no nível 5, juntos. */
-const PONTOS_EXTRAS_MAXIMOS = 7;
 
 const TEXTOS: Readonly<Record<ComecoAgenteEnum, string>> = {
   [ComecoAgenteEnum.ZERO]: "O agente começa no Nível 0, como os colegas.",
@@ -44,7 +43,10 @@ export class PassoComeco {
   protected readonly store = inject(RascunhoAgenteStore);
 
   protected readonly NIVEL_MAXIMO = NIVEL_MAXIMO;
-  protected readonly PONTOS_EXTRAS_MAXIMOS = PONTOS_EXTRAS_MAXIMOS;
+  protected readonly HERDADOS = [
+    { campo: "treinamento", nome: "Pontos do Treinamento", maximo: TREINAMENTO_MAXIMO },
+    { campo: "instrutor", nome: "Pontos do Instrutor de Esquadrão", maximo: INSTRUTOR_MAXIMO },
+  ] as const;
   protected readonly COMECOS = [
     { valor: ComecoAgenteEnum.ZERO, rotulo: "Do zero" },
     { valor: ComecoAgenteEnum.ESQUADRAO, rotulo: "Num esquadrão" },
@@ -89,6 +91,12 @@ export class PassoComeco {
 
   protected escolherSituacao(situacao: string): void {
     this.store.mudarCriacao({ situacao: situacao as SituacaoNovoAgenteEnum });
+  }
+
+  protected herdar(campo: keyof PontosHerdadosDto, pontos: number): void {
+    this.store.mudarCriacao({
+      pontosHerdados: { ...this.criacao().pontosHerdados, [campo]: pontos },
+    });
   }
 
   protected escolher(campos: Partial<MembroEsquadraoDto>): void {
