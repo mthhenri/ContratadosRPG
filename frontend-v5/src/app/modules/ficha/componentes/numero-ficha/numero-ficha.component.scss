@@ -1,0 +1,40 @@
+:host {
+    display: inline-flex;
+    min-width: 0;
+}
+
+.numero-ficha {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 0 var(--space-4);
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+
+    // O alvo de toque passa do texto sem mexer no arranjo de quem usa o número.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--space-8));
+    }
+
+    &__total {
+        text-decoration: underline dotted color-mix(in srgb, currentcolor 45%, transparent) 1px;
+        text-underline-offset: 0.22em;
+    }
+
+    &:hover &__total {
+        text-decoration-color: currentcolor;
+    }
+
+    &__ajuste {
+        font: 500 11px var(--font-mono);
+        color: var(--warning-texto);
+        white-space: nowrap;
+    }
+}

@@ -1,0 +1,120 @@
+<app-modal
+    [aberto]="vista() !== null"
+    [titulo]="vista()?.titulo ?? ''"
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    (fechou)="fechar()"
+>
+    @if (vista(); as conta) {
+        <div class="conta" [class]="'conta--' + conta.cor">
+            <p class="conta__total">
+                <span class="conta__rotulo">Total na ficha</span>
+                <strong class="conta__numero">{{ formatarNumero(conta.total) }}</strong>
+            </p>
+
+            <div class="conta__barra" aria-hidden="true">
+                @for (pedaco of conta.barra; track $index) {
+                    <span
+                        class="conta__pedaco"
+                        [class]="'conta__tom--' + pedaco.tom"
+                        [class.conta__pedaco--ajuste]="pedaco.ajuste"
+                        [class.conta__pedaco--tirado]="pedaco.tirado"
+                        [style.flex-grow]="pedaco.tamanho"
+                    ></span>
+                }
+            </div>
+
+            <ul class="conta__linhas">
+                @for (linha of conta.linhas; track $index) {
+                    <li class="conta__linha">
+                        <span class="conta__amostra" [class]="'conta__tom--' + linha.tom"></span>
+                        <span class="conta__origem">
+                            {{ linha.origem }}
+                            @if (linha.detalhe) {
+                                <span class="conta__detalhe">{{ linha.detalhe }}</span>
+                            }
+                        </span>
+                        <span class="conta__valor">{{ linha.texto }}</span>
+                    </li>
+                } @empty {
+                    <li class="conta__linha">
+                        <span class="conta__origem conta__origem--larga"
+                            >Nada soma aqui ainda.</span
+                        >
+                        <span class="conta__valor">0</span>
+                    </li>
+                }
+                @if (ajuste(); as ajuste) {
+                    <li class="conta__linha conta__linha--regra">
+                        <span class="conta__origem conta__origem--larga">Número da regra</span>
+                        <span class="conta__valor">{{ formatarNumero(conta.regra) }}</span>
+                    </li>
+                    <li class="conta__linha conta__linha--ajuste">
+                        <span class="conta__amostra conta__amostra--ajuste"></span>
+                        <span class="conta__origem">
+                            Ajuste na mão
+                            @if (ajuste.motivo) {
+                                <span class="conta__detalhe">{{ ajuste.motivo }}</span>
+                            }
+                            @if (ajuste.autorNome && ajuste.data) {
+                                <span class="conta__detalhe">
+                                    {{ ajuste.autorNome }},
+                                    {{ ajuste.data | date: "dd/MM/yyyy 'às' HH:mm" }}
+                                </span>
+                            }
+                        </span>
+                        <span class="conta__valor">{{ formatarComSinal(conta.diferenca) }}</span>
+                    </li>
+                }
+            </ul>
+
+            @if (podeAjustar()) {
+                <form class="conta__ajustar" novalidate (submit)="salvar($event)">
+                    <div class="conta__campos">
+                        <div class="conta__campo-total">
+                            <span class="conta__rotulo">Mudar o total para</span>
+                            <app-step-input
+                                ariaRotulo="Mudar o total para"
+                                [valorExterno]="totalDesejado()"
+                                (valorAlterado)="digitarTotal($event)"
+                            />
+                        </div>
+                        <app-campo class="conta__campo-motivo" rotulo="Motivo, se quiser">
+                            <input
+                                class="campo__controle conta__motivo"
+                                type="text"
+                                maxlength="200"
+                                autocomplete="off"
+                                [value]="motivo()"
+                                (input)="digitarMotivo($event)"
+                            />
+                        </app-campo>
+                    </div>
+                    <div class="conta__acoes">
+                        @if (ajuste()) {
+                            <button
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="medio"
+                                type="button"
+                                (click)="zerar()"
+                            >
+                                Zerar ajuste
+                            </button>
+                        }
+                        <button
+                            app-botao
+                            variante="primario"
+                            tamanho="medio"
+                            type="submit"
+                            [disabled]="!mudou()"
+                        >
+                            Salvar ajuste
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    }
+</app-modal>

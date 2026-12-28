@@ -1,0 +1,188 @@
+@use "tema/breakpoints" as bp;
+
+.conta {
+    --conta-cor: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    &--vida {
+        --conta-cor: var(--vida);
+    }
+
+    &--energia {
+        --conta-cor: var(--energy);
+    }
+
+    &__total {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-12);
+        margin: 0;
+    }
+
+    &__rotulo {
+        font: 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__numero {
+        font: 700 28px/1 var(--font-mono);
+        color: var(--text);
+    }
+
+    &__barra {
+        display: flex;
+        gap: 2px;
+        height: 12px;
+        border-radius: var(--radius-tight);
+        overflow: hidden;
+    }
+
+    &__pedaco {
+        flex: 1 1 0;
+        min-width: 3px;
+        background: var(--tom);
+        transition: flex-grow 0.25s ease;
+
+        // O que a conta tira: só o contorno e os riscos, para a parte cheia ser o total.
+        &--tirado {
+            background: repeating-linear-gradient(135deg, var(--tom) 0 2px, transparent 2px 6px);
+            outline: 1px solid var(--tom);
+            outline-offset: -1px;
+        }
+
+        &.conta__pedaco--ajuste {
+            --tom: var(--warning);
+        }
+    }
+
+    &__tom--0 {
+        --tom: var(--conta-cor);
+    }
+
+    &__tom--1 {
+        --tom: color-mix(in srgb, var(--conta-cor) 68%, var(--surface));
+    }
+
+    &__tom--2 {
+        --tom: color-mix(in srgb, var(--conta-cor) 45%, var(--text));
+    }
+
+    &__tom--3 {
+        --tom: color-mix(in srgb, var(--conta-cor) 42%, var(--surface));
+    }
+
+    &__linhas {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__linha {
+        display: grid;
+        grid-template-columns: 12px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-12);
+        padding: var(--space-8) 0;
+        border-top: 1px solid var(--border);
+        font: 13px/1.35 var(--font-sans);
+
+        &--regra {
+            border-top-color: var(--border-strong);
+            font-weight: 600;
+        }
+    }
+
+    &__amostra {
+        width: 12px;
+        height: 12px;
+        border-radius: var(--radius-tight);
+        background: var(--tom);
+
+        &--ajuste {
+            --tom: var(--warning);
+        }
+    }
+
+    &__origem {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        &--larga {
+            grid-column: 1 / 3;
+        }
+    }
+
+    &__detalhe {
+        display: block;
+        font-size: 12px;
+        color: var(--text-dim);
+    }
+
+    &__valor {
+        font: 600 14px var(--font-mono);
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    &__linha--ajuste &__valor {
+        color: var(--warning-texto);
+    }
+
+    &__ajustar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        padding-top: var(--space-16);
+        border-top: 1px solid var(--border-strong);
+    }
+
+    &__campos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--space-12);
+    }
+
+    // A altura do contador ao lado.
+    &__motivo {
+        min-height: 46px;
+    }
+
+    &__campo-total {
+        display: flex;
+        flex: 1 1 150px;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    &__campo-motivo {
+        flex: 3 1 240px;
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-12);
+    }
+
+    @include bp.mobile {
+        &__acoes > * {
+            flex: 1 1 130px;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__pedaco {
+            transition: none;
+        }
+    }
+}

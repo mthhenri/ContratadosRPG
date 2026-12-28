@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-07: todo número da ficha 5.0.0 abre a própria conta
+
+Tocar num número mostra de onde veio cada parte. Quem edita diz o total que quer, e a ficha guarda só a diferença para
+a regra, com motivo, autor e data. Aceitam ajuste os números da lista `NUMEROS_AJUSTAVEIS`; a API recusa os outros. O
+atributo entrou na lista: ajustá-lo muda tudo o que depende dele. A janela é uma por página e lê a ficha viva, então
+muda sozinha quando outra pessoa mexe. Ainda não há página que use as peças: a ficha principal é a m13-08.
+[verificacao.md](../specs/done/m13-07-conta-aberta-e-ajuste/verificacao.md).
+
+No mesmo dia, o autor mudou a Iniciativa: Destreza em D6, rerolando até tantos dados quanto os Sentidos. O motor diz
+quantos, e as fichas de prova ganharam essa linha (1.430 números).
+
 ## 2026-12-28 — As dúvidas de regra da 5.0.0, respondidas
 
 O autor respondeu as 17 dúvidas da conferência das contas. Sete mudam a regra, e as

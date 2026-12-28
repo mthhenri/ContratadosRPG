@@ -43,7 +43,7 @@ mantém quando o resto muda.
 
 ## Dependências
 
-- [`m13-05`](../done/m13-05-formato-e-gravacao.spec.md) e [`m13-06`](../done/m13-06-tempo-real-da-ficha.spec.md).
+- [`m13-05`](m13-05-formato-e-gravacao.spec.md) e [`m13-06`](m13-06-tempo-real-da-ficha.spec.md).
 
 ## Riscos e Mitigação
 
