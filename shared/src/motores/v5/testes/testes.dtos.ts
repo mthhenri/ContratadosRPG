@@ -40,7 +40,7 @@ export interface DtPersonagemCalcularDto extends ModificadoresDto {
     readonly nivel: number;
 }
 
-/** Entrada de `calcularDadosIniciativa`. */
+/** Entrada de `calcularDadosIniciativa` e de `calcularValorIniciativa`. */
 export interface IniciativaCalcularDto extends ModificadoresDto {
     readonly destreza: number;
 }
@@ -58,6 +58,8 @@ export interface DeslocamentoCalcularDto extends ModificadoresDto {
     readonly destreza: number;
     /** Lento corta o deslocamento pela metade. */
     readonly lento?: boolean;
+    /** Furtivo, sem a habilidade Passos Furtivos: também corta pela metade. */
+    readonly furtivo?: boolean;
 }
 
 /** Entrada de `calcularPercepcao`. */
@@ -68,6 +70,8 @@ export interface PercepcaoCalcularDto {
     readonly semVisao?: boolean;
     /** Surdo. */
     readonly semAudicao?: boolean;
+    /** Maestria Ver Sem Olhos: até alcance curto, nada disso o impede de perceber. */
+    readonly verSemOlhos?: boolean;
 }
 
 /** Até onde o agente percebe por cada sentido; `null` quando o sentido está anulado. */

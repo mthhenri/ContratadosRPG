@@ -208,6 +208,26 @@ describe("custos com conta própria", () => {
         expect(dividirCondicaoEnxerto({ turnos: 3, acumulos: 5 }))
             .toEqual({ turnos: 1, acumulos: 2 });
         expect(dividirCondicaoEnxerto({ turnos: 1, acumulos: 5 })).toBeNull();
+        expect(dividirCondicaoEnxerto({ turnos: 3, acumulos: 1 })).toBeNull();
+        /** De controle, não acumula; sem duração em turnos, passa inteira. */
+        expect(dividirCondicaoEnxerto({ turnos: 2, acumulos: null }))
+            .toEqual({ turnos: 1, acumulos: null });
+        const caido = { turnos: null, acumulos: null };
+        expect(dividirCondicaoEnxerto(caido)).toEqual(caido);
+    });
+
+    it("o Fora de Ritmo soma 1 E em cada habilidade paga, e pode passar de 6", () => {
+        const custar = (habilidade: HabilidadeEnum, foraDeRitmo: number): number =>
+            calcularCustoHabilidade({ habilidade, atributos, foraDeRitmo });
+        expect(custar(H.ABRIR_CABECAS, 2)).toBe(4);
+        expect(custar(H.PAIOL, 2)).toBe(0);
+    });
+
+    it("a Carta na Mesa mostra a DT de Social", () => {
+        const [{ valor }] = calcularNumerosHabilidade({
+            habilidade: H.CARTA_NA_MESA, nivel: 7, atributos: criarAtributos({ SOCIAL: 3 }),
+        });
+        expect(valor).toMatchObject({ total: 23 });
     });
 });
 
@@ -376,6 +396,19 @@ describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
         expect(efeitos(ItemEnum.ARMA_LEVE, limpo).resistenciaIgnorada).toEqual([]);
         expect(escrever(ItemEnum.ARMA_LEVE, { maestria: MaestriaEnum.PESO_DO_CORPO }))
             .toBe("1D8 + 2D3 + 5");
+    });
+
+    it("com o atributo negativo, o bônus da habilidade é 0 e não vira penalidade", () => {
+        const fracos = criarAtributos({ FORCA: -1, DESTREZA: -2, LUTA: -1, PONTARIA: -1 });
+        const usar = (item: ItemEnum, habilidade: HabilidadeEnum) =>
+            efeitos(item, { atributos: fracos, usadas: [{ habilidade }] });
+        const { valorTeste } = usar(ItemEnum.ARMA_LEVE, H.ATAQUE_CALCULADO);
+        const { parcelasDano: bruta } = usar(ItemEnum.ARMA_LEVE, H.FORCA_BRUTA);
+        const { parcelasDano: pistoleiro } = usar(ItemEnum.PISTOLA, H.PISTOLEIRO);
+        const { resistenciaIgnorada } = usar(ItemEnum.PISTOLA, H.GOLPE_ESMAGADOR);
+        expect([valorTeste[0].valor, bruta[0].fixo, pistoleiro[0].fixo,
+            resistenciaIgnorada[0].valor]).toEqual([0, 0, 0, 0]);
+        expect(escrever(ItemEnum.PISTOLA, { intelectoPontoFraco: -3 })).toBe("1D6");
     });
 
     it("no soco, o Peso do Corpo dobra o Corpo, e a Fúria soma o dado dele", () => {

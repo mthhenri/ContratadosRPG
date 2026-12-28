@@ -9,7 +9,11 @@ resultados das fichas de prova bateram, sem diferença. O seletor já resume o a
   mesmas mudanças dão os mesmos números, e o ajuste na mão guarda só a diferença.
 - **A junção achou dois defeitos** que os testes de cada área não viam: o Dom de Domínio não chegava à DT das
   habilidades, e a Maestria De Pé não segurava o Inconsciente de Morrendo.
-- **Aberto:** o preço do Forjado num par Akimbo.
+- **A revisão independente achou o que as fichas não exercitam:** a situação do ataque (Flanqueando, Frágil,
+  Adrenalina), as penalidades de Energia negativa, os legados, a Pochete e o Estojo Quebrados e as mãos ocupadas, entre
+  outros. Tudo corrigido, com um teste para cada.
+- **Aberto:** 17 dúvidas de regra para o autor, listadas na verificação com o que o código faz hoje. A primeira é o
+  preço do Forjado num par Akimbo.
 - Evidências: [verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md).
 
 ## 2026-12-28 — m12-14: carreira na 5.0.0

@@ -1,7 +1,7 @@
 import { criarParcelaDados, criarParcelaFixa, somarFormulas, type ParcelaDto } from "../comum";
 import { EXPLOSIVOS, ITENS, NOME_MODIFICACAO } from "../equipamento";
 import { AtributoEnum, ModificacaoEnum } from "../enums";
-import { deslocarAlcance } from "../testes";
+import { deslocarAlcance, obterBonusDtEmpilhamento } from "../testes";
 import { calcularMetadeMaximo, obterTrocaTipo } from "./ataque";
 import type {
     DanoAtaqueDto, ExplosivoCalculadoDto, ExplosivoCalcularDto,
@@ -10,7 +10,9 @@ import type {
 const METROS_POSICIONAVEL = 30;
 const METROS_POR_EMPILHAMENTO_POSICIONAVEL = 5;
 
-function calcularDano({ explosivo }: ExplosivoCalcularDto): DanoAtaqueDto | null {
+function calcularDano(
+    { explosivo, parcelasDano = [] }: ExplosivoCalcularDto,
+): DanoAtaqueDto | null {
     const { item, modificacoes } = explosivo;
     const definicao = EXPLOSIVOS[item];
     if (!definicao?.base || !definicao.tipo) return null;
@@ -27,6 +29,7 @@ function calcularDano({ explosivo }: ExplosivoCalcularDto): DanoAtaqueDto | null
             modificacoes.DETONANTE * calcularMetadeMaximo(base),
         ));
     }
+    parcelas.push(...parcelasDano);
     const troca = obterTrocaTipo(modificacoes);
     return {
         formula: somarFormulas(parcelas), tipo: troca?.inteira ? troca.tipo : tipo, troca, base,
@@ -65,5 +68,6 @@ export function calcularExplosivo(dto: ExplosivoCalcularDto): ExplosivoCalculado
         metrosDetonacao: posicionavel > 0
             ? METROS_POSICIONAVEL + METROS_POR_EMPILHAMENTO_POSICIONAVEL * (posicionavel - 1)
             : null,
+        bonusDtPerceber: posicionavel > 0 ? obterBonusDtEmpilhamento(posicionavel) : null,
     };
 }

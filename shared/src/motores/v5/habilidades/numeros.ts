@@ -22,10 +22,7 @@ function contar(...parcelas: readonly ParcelaDto[]): ContaDto {
         : montarContaLivre([...parcelas, { origem: "Mínimo", valor: -total }]);
 }
 
-/**
- * Energia que a habilidade gasta. Fonte: docs/core/sistema-v5.0.0.md — a descrição de cada uma.
- */
-export function calcularCustoHabilidade(dto: CustoHabilidadeCalcularDto): number {
+function calcularCustoBase(dto: CustoHabilidadeCalcularDto): number {
     switch (dto.habilidade) {
         case HabilidadeEnum.SEMPRE_PREPARADO:
             return Math.ceil(dto.pesoItem ?? 0) * 2;
@@ -36,6 +33,16 @@ export function calcularCustoHabilidade(dto: CustoHabilidadeCalcularDto): number
         default:
             return HABILIDADES[dto.habilidade].custo!;
     }
+}
+
+/**
+ * Energia que a habilidade gasta. O Fora de Ritmo não cobra das que não gastam nada.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — a descrição de cada uma e "Energia Negativa".
+ */
+export function calcularCustoHabilidade(dto: CustoHabilidadeCalcularDto): number {
+    const custo = calcularCustoBase(dto);
+    return custo > 0 ? custo + (dto.foraDeRitmo ?? 0) : custo;
 }
 
 /** Se o Sempre Preparado alcança o item: peso até 3 e até o Intelecto, já para cima. */
@@ -122,6 +129,7 @@ export function calcularNumerosHabilidade(
                 rotulo: "Dano",
                 valor: somarFormulas([criarParcelaDados("Intelecto", atributos.INTELECTO, 4)]),
             }, dt(INTELECTO)];
+        case HabilidadeEnum.CARTA_NA_MESA: return [dt(SOCIAL)];
         case HabilidadeEnum.PANE:
         case HabilidadeEnum.ESTATICA:
             return [dt(INTELECTO)];
@@ -185,12 +193,25 @@ export function dividirDanoConexao(
     return { aliado: dano - metade, conectado: Math.max(0, metade - resistenciaDano) };
 }
 
-/** Enxerto: a condição passa com metade dos turnos e dos acúmulos; em 0, ela some. */
+/** O que falta de uma condição. */
+export interface CondicaoRestanteDto {
+    /** `null` quando a condição não dura em turnos, como o Caído. */
+    readonly turnos: number | null;
+    /** `null` quando a condição não acumula, como as de controle. */
+    readonly acumulos: number | null;
+}
+
+/**
+ * Enxerto: a condição passa com metade dos turnos e dos acúmulos; se um deles chegar a 0, ela some.
+ * Sem duração em turnos, passa inteira.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Experimento Híbrido".
+ */
 export function dividirCondicaoEnxerto(
-    { turnos, acumulos }: { readonly turnos: number; readonly acumulos: number },
-): { readonly turnos: number; readonly acumulos: number } | null {
-    const metade = {
-        turnos: dividirParaBaixo(turnos, 2), acumulos: dividirParaBaixo(acumulos, 2),
-    };
-    return metade.turnos > 0 && metade.acumulos > 0 ? metade : null;
+    condicao: CondicaoRestanteDto,
+): CondicaoRestanteDto | null {
+    if (condicao.turnos === null) return condicao;
+    const turnos = dividirParaBaixo(condicao.turnos, 2);
+    const acumulos = condicao.acumulos === null ? null : dividirParaBaixo(condicao.acumulos, 2);
+    return turnos > 0 && acumulos !== 0 ? { turnos, acumulos } : null;
 }

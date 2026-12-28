@@ -1,14 +1,16 @@
 import { calcularLimiteAmplificadores } from "../amplificadores";
 import { ATRIBUTOS } from "../atributos";
+import { BONUS_AMALDICOADO, DADOS_MEDO_AMALDICOADO, listarBonusLegado } from "../carreira";
 import { ehExperimento } from "../classes";
 import { montarContaLivre, normalizarPeso, type BonusDto } from "../comum";
 import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
 import {
-    CicatrizEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ReacaoEnum,
-    UsoFragmentoEnum,
+    AtributoEnum, CicatrizEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
+    NumeroAgenteEnum, PenalidadeEnergiaEnum, ReacaoEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
 import {
-    calcularInventarioMaximo, calcularPesoCarregado, estaSobrecarregado, listarBonusEquipamento,
+    calcularInventarioMaximo, calcularPesoCarregado, estaFuncionando, estaSobrecarregado,
+    listarBonusEquipamento,
 } from "../equipamento";
 import {
     aplicarLesoesAtributos, calcularEfeitoSanidade, calcularLimiteTraumas, calcularPesoProteses,
@@ -17,6 +19,7 @@ import {
 } from "../estado";
 import {
     calcularCustoFragmentos, listarBonusAnomaliaBiologica, listarBonusFragmentos, listarDomsAtivos,
+    listarFragmentosVigentes,
 } from "../fragmentos";
 import {
     listarBonusEfeitoAtivo, listarBonusHabilidades, listarResistenciaPorItem,
@@ -26,13 +29,16 @@ import { listarBonusCicatriz } from "../identidade";
 import { calcularUnidadesDescanso, listarBonusItensAtivos } from "../recuperacao";
 import {
     calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularFaixaEnergiaNegativa,
-    calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, estaMachucado,
+    calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, contarPenalidade, estaMachucado,
+    listarBonusPenalidades, listarCondicoesPenalidades,
 } from "../saude";
 import {
     calcularDadosIniciativa, calcularDadosTeste, calcularDeslocamento, calcularDtAtributo,
-    calcularDtPersonagem, calcularPercepcao, calcularValorTeste,
+    calcularDtPersonagem, calcularPercepcao, calcularValorIniciativa, calcularValorTeste,
 } from "../testes";
-import type { AgenteCalculadoDto, AgenteCalcularDto, AgenteResumoDto } from "./ficha.dtos";
+import type {
+    AgenteCalculadoDto, AgenteCalcularDto, AgenteResumoDto, TesteAgenteDto,
+} from "./ficha.dtos";
 
 /** Um registro com uma conta para cada chave. */
 function montarRegistro<TChave extends string, TValor>(
@@ -56,10 +62,19 @@ function listarCondicoesAgente(
     if (sobrecarregado) condicoes.push(CondicaoEnum.SOBRECARREGADO);
     if (machucado) condicoes.push(CondicaoEnum.MACHUCADO);
     if (dto.emAnomaliaBiologica) condicoes.push(CondicaoEnum.EXPOSTO);
-    const comFones = (dto.itens ?? []).some(({ item, emUso, quebrado, quantidade }) =>
-        item === ItemEnum.FONES_DE_RUIDO_BRANCO && emUso && !quebrado && quantidade > 0);
+    const comFones = (dto.itens ?? []).some((item) =>
+        item.item === ItemEnum.FONES_DE_RUIDO_BRANCO && estaFuncionando(item));
     if (comFones) condicoes.push(CondicaoEnum.SURDO);
+    condicoes.push(...listarCondicoesPenalidades(dto.penalidadesEnergia ?? []));
     return condicoes;
+}
+
+/** Cada acúmulo de Corroído tira 1 da resistência ao tipo do golpe que o aplicou. */
+function listarBonusCorroido({ corroido = {} }: AgenteCalcularDto): readonly BonusDto[] {
+    return Object.entries(corroido).map(([tipoDano, acumulos]) => ({
+        origem: "Corroído", valor: -acumulos, numero: NumeroAgenteEnum.RESISTENCIA_TIPO,
+        tipoDano: tipoDano as TipoDanoEnum,
+    }));
 }
 
 /**
@@ -74,7 +89,8 @@ function listarCondicoesAgente(
 export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
     const { classe, nivel, maestria, ajustes } = dto;
     const itens = dto.itens ?? [];
-    const fragmentos = dto.fragmentos ?? [];
+    const fragmentos = listarFragmentosVigentes(dto.fragmentos ?? [], itens);
+    const penalidades = dto.penalidadesEnergia ?? [];
     const lesoes = dto.lesoes ?? [];
     const mutacoes = dto.mutacoes ?? [];
     const atributos = aplicarLesoesAtributos({ atributos: dto.atributos, lesoes });
@@ -100,7 +116,13 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         ...listarBonusLesoes(lesoes),
         ...listarBonusSanidade(sanidade),
         ...(dto.habitoPendente ? listarBonusCicatriz(CicatrizEnum.HABITO) : []),
-        ...listarBonusItensAtivos({ itens: dto.itensAtivos ?? [], nivel, atributos }),
+        ...listarBonusItensAtivos({
+            itens: dto.itensAtivos ?? [], nivel, atributos, posCargaVital: dto.posCargaVital,
+        }),
+        ...listarBonusPenalidades(penalidades),
+        ...listarBonusCorroido(dto),
+        ...(dto.amaldicoado ? BONUS_AMALDICOADO : []),
+        ...(dto.legados ?? []).flatMap(listarBonusLegado),
     ];
     const listarPassivas = (machucado: boolean): readonly BonusDto[] =>
         listarBonusHabilidades({ atributos, habilidades, maestria, mutacoes, machucado });
@@ -110,7 +132,8 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         classe, nivel, vigor: atributos.VIGOR, bonus: [...fixos, ...listarPassivas(false)], ajustes,
     });
     const vidaAtual = Math.min(dto.vidaAtual, vidaMaxima.total);
-    const machucado = estaMachucado({ vidaAtual, vidaMaxima: vidaMaxima.total });
+    const machucado = !dto.machucadoRemovido
+        && estaMachucado({ vidaAtual, vidaMaxima: vidaMaxima.total });
 
     const inventarioMaximo = calcularInventarioMaximo({
         forca: atributos.FORCA, bonus: fixos, ajustes,
@@ -147,6 +170,11 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         ...energia, custoFragmentos: custoFragmentos.conta.total, bonus, ajustes,
     });
     const defesa = calcularDefesa(base);
+    const testar = (atributo: AtributoEnum): TesteAgenteDto => ({
+        dados: calcularDadosTeste({ ...base, atributo }),
+        valor: calcularValorTeste({ ...base, atributo }),
+    });
+    const medo = testar(AtributoEnum.VONTADE);
 
     return {
         atributos,
@@ -160,14 +188,19 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         energiaSemFragmentos,
         pisoEnergia: calcularPisoEnergia(nivel),
         limiteGasto: calcularLimiteGasto({
-            nivel, bonus, ajustes, ofegantes: dto.ofegantes,
+            nivel, bonus, ajustes,
+            ofegantes: contarPenalidade(penalidades, PenalidadeEnergiaEnum.OFEGANTE),
             corteSanidade: calcularEfeitoSanidade(sanidade).corte,
         }),
         faixaEnergiaNegativa: calcularFaixaEnergiaNegativa(nivel),
-        testes: montarRegistro(ATRIBUTOS, (atributo) => ({
-            dados: calcularDadosTeste({ ...base, atributo }),
-            valor: calcularValorTeste({ ...base, atributo }),
-        })),
+        testes: montarRegistro(ATRIBUTOS, testar),
+        testeMedo: dto.amaldicoado ? {
+            ...medo,
+            dados: montarContaLivre([
+                ...medo.dados.parcelas,
+                { origem: "Amaldiçoado pelo Passado", valor: DADOS_MEDO_AMALDICOADO },
+            ]),
+        } : medo,
         dts: montarRegistro(ATRIBUTOS, (atributo) => calcularDtAtributo({ ...base, atributo })),
         dtPersonagem: calcularDtPersonagem(base),
         defesa,
@@ -180,15 +213,19 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         fraquezas: habilidades.includes(HabilidadeEnum.MUTAVEL)
             ? obterFraquezasMutacoes(mutacoes, atributos.VIGOR) : {},
         dadosIniciativa: calcularDadosIniciativa({ ...base, destreza: atributos.DESTREZA }),
+        valorIniciativa: calcularValorIniciativa(base),
         agePorUltimo: atributos.DESTREZA <= 0,
         deslocamento: calcularDeslocamento({
             ...base, destreza: atributos.DESTREZA, lento: tem(CondicaoEnum.LENTO),
+            furtivo: tem(CondicaoEnum.FURTIVO)
+                && !habilidades.includes(HabilidadeEnum.PASSOS_FURTIVOS),
         }),
         percepcao: calcularPercepcao({
             sentidos: atributos.SENTIDOS,
             breu: tem(CondicaoEnum.BREU),
             semVisao: tem(CondicaoEnum.CEGO) || tem(CondicaoEnum.ESCURIDAO),
             semAudicao: tem(CondicaoEnum.SURDO),
+            verSemOlhos: maestria === MaestriaEnum.VER_SEM_OLHOS,
         }),
         pesoCarregado,
         inventarioMaximo,

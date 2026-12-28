@@ -36,6 +36,8 @@ export interface AtaqueMontarDto {
     readonly arremesso?: boolean;
     /** Dano que vem de fora do item, como o Peso do Corpo. */
     readonly parcelasDano?: readonly ParcelaFormulaDto[];
+    /** Degraus que o dado da arma sobe depois das modificações (Adrenalina). */
+    readonly degraus?: number;
 }
 
 /** O que as modificações somam no teste de ataque. */
@@ -100,6 +102,8 @@ export interface ExplosivoCalculadoDto {
     readonly turnosArea: number;
     /** Metros até onde o Posicionável é detonado; `null` sem ele. */
     readonly metrosDetonacao: number | null;
+    /** O que o Posicionável soma na DT para ser percebido; `null` sem ele. */
+    readonly bonusDtPerceber: number | null;
 }
 
 /** Entrada de `calcularExplosivo`. */
@@ -107,4 +111,6 @@ export interface ExplosivoCalcularDto {
     readonly explosivo: ItemAgenteDto;
     /** Bazuca que dispara o Míssil. */
     readonly lancador?: ItemAgenteDto;
+    /** Dano que vem de fora do item, como o Reforço. */
+    readonly parcelasDano?: readonly ParcelaFormulaDto[];
 }

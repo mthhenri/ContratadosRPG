@@ -3,7 +3,7 @@ import type { FormacaoDto } from "../classes";
 import type {
     ContaDto, ContaFormulaDto, ModificadoresDto, ParcelaDto, ParcelaFormulaDto,
 } from "../comum";
-import type { AtaqueMontarDto } from "../dano";
+import type { AtaqueMontarDto, ExplosivoCalculadoDto } from "../dano";
 import type {
     AtributoEnum, GrupoHabilidadeEnum, HabilidadeEnum, MaestriaEnum, MomentoHabilidadeEnum,
     ReacaoEnum, TipoDanoEnum,
@@ -43,6 +43,8 @@ export interface CustoHabilidadeCalcularDto {
     readonly rerolagens?: number;
     /** Segundo uso da Classificação de Campo na mesma criatura e cena. */
     readonly segundoUso?: boolean;
+    /** Quantas penalidades Fora de Ritmo a Energia negativa deu: +1 E cada. */
+    readonly foraDeRitmo?: number;
 }
 
 /** Quem usa a habilidade. Atributos já com as lesões Mortais. */
@@ -106,14 +108,18 @@ export interface UsoHabilidadeDto {
     readonly habilidade: HabilidadeEnum;
     /** Nas que dão um dado ou um valor fixo, a escolha. */
     readonly escolha?: "DADO" | "VALOR";
-    /** Pontos de Fúria gastos em dano. */
+    /** Pontos de Fúria gastos em dano, ou o bônus comprado com Vida no Esforço Extra. */
     readonly pontos?: number;
 }
 
 /** Entrada de `calcularEfeitosAtaque`. */
 export interface EfeitosAtaqueCalcularDto {
-    /** Ausente no soco. */
+    /** Ausente no soco e no explosivo. */
     readonly ataque?: AtaqueMontarDto;
+    /** Explosivo arremessado ou disparado, no lugar de uma arma. */
+    readonly explosivo?: ExplosivoCalculadoDto;
+    /** Degraus que o dado do soco sobe (Adrenalina). O da arma vai em `ataque`. */
+    readonly degrausSoco?: number;
     readonly atributos: AtributosDto;
     /** Habilidades que o agente tem, para as passivas. */
     readonly conhecidas: readonly HabilidadeEnum[];
@@ -123,11 +129,17 @@ export interface EfeitosAtaqueCalcularDto {
     readonly adjacente?: boolean;
     /** Alvo na mira (Treinamento Avançado). */
     readonly naMira?: boolean;
+    /** Quem ataca está Flanqueando o alvo. */
+    readonly flanqueando?: boolean;
+    /** O alvo está Frágil. */
+    readonly alvoFragil?: boolean;
+    /** Quantas penalidades Braços Pesados a Energia negativa deu. */
+    readonly bracosPesados?: number;
     /** Intelecto do mestre em Ponto Fraco que marcou o alvo. */
     readonly intelectoPontoFraco?: number;
 }
 
-/** O que as habilidades mudam num ataque. */
+/** O que as habilidades e a situação mudam num ataque. */
 export interface EfeitosAtaqueDto {
     readonly atributoTeste: AtributoEnum;
     readonly dadosTeste: readonly ParcelaDto[];

@@ -5,7 +5,7 @@ import {
     type ParcelaFormulaDto,
 } from "../comum";
 import {
-    ITENS, NOME_MODIFICACAO, type ModificacoesItemDto, type TipoDanoCompletoDto,
+    estaFuncionando, ITENS, NOME_MODIFICACAO, type ModificacoesItemDto, type TipoDanoCompletoDto,
 } from "../equipamento";
 import {
     AtributoEnum, ItemEnum, ModificacaoEnum, SubtipoDanoEnum, TipoDanoEnum,
@@ -49,7 +49,7 @@ export function calcularMetadeMaximo({ quantidade, faces }: DadoDto): number {
  * continuam olhando a base. A Veloz desce um degrau, que o 2º empilhamento devolve; em D3, tira um
  * dado.
  */
-function trocarDadoArma(
+function trocarPelasModificacoes(
     { quantidade, faces }: DadoDto, modificacoes: ModificacoesItemDto,
 ): DadoDto {
     const empilhamentos = modificacoes.POTENCIA ?? modificacoes.PESADA ?? 0;
@@ -57,6 +57,14 @@ function trocarDadoArma(
     if (modificacoes.VELOZ !== 1) return { quantidade, faces };
     if (faces === 3) return { quantidade: quantidade - 1, faces };
     return { quantidade, faces: subirDegraus(faces, -1) };
+}
+
+/** O dado que a arma rola agora, com os degraus que vêm de fora dela. */
+function trocarDadoArma(
+    dado: DadoDto, modificacoes: ModificacoesItemDto, degraus = 0,
+): DadoDto {
+    const { quantidade, faces } = trocarPelasModificacoes(dado, modificacoes);
+    return { quantidade, faces: subirDegraus(faces, degraus) };
 }
 
 /**
@@ -67,7 +75,7 @@ export function obterDadoAtual(dto: AtaqueMontarDto): DadoDto | null {
     const { base, modificacoes } = montarPerfilArma(dto);
     const semDado = dto.arma.item === ItemEnum.ACESSORIO_DE_COMBATE
         && calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos)).dados.length === 0;
-    return semDado ? null : trocarDadoArma(base, modificacoes);
+    return semDado ? null : trocarDadoArma(base, modificacoes, dto.degraus);
 }
 
 /** Dado do próprio item: a base da arma ou, no Acessório, 1D3 ou 1D4 mais o dano do Corpo. */
@@ -75,12 +83,15 @@ function montarParcelasBase(dto: AtaqueMontarDto, perfil: PerfilArmaDto): Parcel
     const { item, duasMaos } = dto.arma;
     const { nome } = ITENS[item];
     if (item !== ItemEnum.ACESSORIO_DE_COMBATE) {
-        const { quantidade, faces } = trocarDadoArma(perfil.base, perfil.modificacoes);
+        const { quantidade, faces } = trocarDadoArma(
+            perfil.base, perfil.modificacoes, dto.degraus,
+        );
         return [criarParcelaDados(nome, quantidade, faces)];
     }
     const { dados, fixo } = calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos));
     /** [ABERTO] Com Pesada ou Veloz, quem muda de degrau é o dado do Corpo, que é a base dele. */
-    const doCorpo = dados.map((dado) => trocarDadoArma(dado, perfil.modificacoes))
+    const doCorpo = dados
+        .map((dado) => trocarDadoArma(dado, perfil.modificacoes, dto.degraus))
         .filter(({ quantidade }) => quantidade > 0);
     return [
         criarParcelaDados(nome, 1, duasMaos ? 4 : 3),
@@ -137,14 +148,16 @@ export function calcularDanoAtaque(dto: AtaqueMontarDto): DanoAtaqueDto {
  * Fonte: docs/core/sistema-v5.0.0.md — "Corpo e Pontuação Corporal".
  */
 export function calcularDanoSoco(
-    { atributos, parcelasDano = [] }: Pick<AtaqueMontarDto, "atributos" | "parcelasDano">,
+    dto: Pick<AtaqueMontarDto, "atributos" | "parcelasDano" | "degraus">,
 ): DanoAtaqueDto {
-    const corpo = calcularDanoCorpo(calcularPontuacaoCorporal(atributos));
+    const { parcelasDano = [], degraus } = dto;
+    const { dados, fixo } = calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos));
+    const corpo = { dados: dados.map((dado) => trocarDadoArma(dado, {}, degraus)), fixo };
     return {
         formula: somarFormulas([{ origem: "Corpo", ...corpo }, ...parcelasDano]),
         tipo: { tipo: FISICO, subtipo: SubtipoDanoEnum.IMPACTO },
         troca: null,
-        base: { quantidade: 1, faces: corpo.dados[0]?.faces ?? 3 },
+        base: { quantidade: 1, faces: dados[0]?.faces ?? 3 },
     };
 }
 
@@ -226,7 +239,7 @@ export function calcularDanoFurtivo(nivel: number, instintoAssassino: boolean): 
 /** Espinhos: 1D4 por empilhamento a cada ataque corpo a corpo recebido; só o maior dispara. */
 export function calcularEspinhos(itens: readonly AtaqueMontarDto["arma"][]): DadoDto | null {
     const maior = Math.max(0, ...itens
-        .filter(({ emUso, quebrado }) => emUso && !quebrado)
+        .filter(estaFuncionando)
         .map(({ modificacoes }) => modificacoes.ESPINHOS ?? 0));
     return maior > 0 ? { quantidade: maior, faces: 4 } : null;
 }

@@ -148,6 +148,19 @@ export function listarBonusCondicoes(dto: CondicoesAgenteDto): readonly BonusDto
 }
 
 /**
+ * Dado que a Maestria Ver Sem Olhos devolve contra um alvo em até alcance curto: Breu não conta, e
+ * Escuridão e Cego contam como Breu.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Maestrias".
+ */
+export function calcularDadosVerSemOlhos(
+    condicoes: readonly CondicaoVigenteDto[], atributo: AtributoEnum,
+): 0 | 1 {
+    const semVer = condicoes.some(({ condicao }) => CONDICOES_DE_VISAO.includes(condicao));
+    return semVer && PELA_VISAO.includes(atributo) ? 1 : 0;
+}
+
+/**
  * O que o agente ainda pode fazer com as condições que tem.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Condições de Controle", "Defesa e Dano" e "Outras

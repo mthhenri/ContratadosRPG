@@ -3,7 +3,9 @@ import {
     type ParcelaDto,
 } from "../comum";
 import { CategoriaItemEnum, ItemEnum, ModificacaoEnum, NumeroAgenteEnum } from "../enums";
-import type { PesoCarregadoCalcularDto, PesoItemCalcularDto } from "./equipamento.dtos";
+import type {
+    ItemAgenteDto, PesoCarregadoCalcularDto, PesoItemCalcularDto,
+} from "./equipamento.dtos";
 import { ITENS } from "./itens.dados";
 import { listarModificacoes } from "./modificacoes";
 import { NOME_MODIFICACAO } from "./modificacoes.dados";
@@ -24,6 +26,11 @@ const PESO_PROPRIO: Readonly<Partial<Record<ModificacaoEnum, number>>> = {
     [ModificacaoEnum.DISFARCADA]: 0,
 };
 
+/** Se o item funciona agora: em uso, inteiro e com pelo menos uma unidade. */
+export function estaFuncionando({ emUso, quebrado, quantidade }: ItemAgenteDto): boolean {
+    return emUso && !quebrado && quantidade > 0;
+}
+
 /** Se alguma mochila em uso, ou a habilidade Paiol, corta o peso deste item pela metade. */
 function pesaMetade({ item: { item }, itens, paiol }: PesoItemCalcularDto): boolean {
     const { categoria, peso } = ITENS[item];
@@ -34,8 +41,10 @@ function pesaMetade({ item: { item }, itens, paiol }: PesoItemCalcularDto): bool
         ? ModificacaoEnum.COMPARTIMENTO_MEDICO
         : categoria === CategoriaItemEnum.OPERACIONAL
             ? ModificacaoEnum.COMPARTIMENTO_OPERACIONAL : null;
-    return compartimento !== null && itens.some((mochila) => mochila.emUso && !mochila.quebrado
-        && Boolean(mochila.modificacoes[compartimento]) && Boolean(mochila.alvos?.includes(item)));
+    /** Cada Compartimento vale para um item só: o primeiro escolhido da categoria dele. */
+    return compartimento !== null && itens.some((mochila) => estaFuncionando(mochila)
+        && Boolean(mochila.modificacoes[compartimento])
+        && mochila.alvos?.find((alvo) => ITENS[alvo].categoria === categoria) === item);
 }
 
 /**
@@ -77,10 +86,16 @@ export function calcularPesoItem(dto: PesoItemCalcularDto): ContaDto {
     return { total: normalizarPeso(peso), parcelas };
 }
 
-/** Peso que o agente carrega: os itens fora da Pochete e os fragmentos soltos. */
+/**
+ * Peso que o agente carrega: os itens fora da Pochete e os fragmentos soltos. A Pochete só tira
+ * peso em uso e inteira.
+ */
 export function calcularPesoCarregado(dto: PesoCarregadoCalcularDto): number {
+    const temPochete = dto.itens.some((item) =>
+        item.item === ItemEnum.POCHETE && estaFuncionando(item));
     const dosItens = dto.itens.reduce((total, item) => {
-        const quantidade = Math.max(0, item.quantidade - (item.naPochete ?? 0));
+        const guardados = temPochete ? item.naPochete ?? 0 : 0;
+        const quantidade = Math.max(0, item.quantidade - guardados);
         const { total: peso } = calcularPesoItem({ item, itens: dto.itens, paiol: dto.paiol });
         return total + quantidade * peso;
     }, 0);

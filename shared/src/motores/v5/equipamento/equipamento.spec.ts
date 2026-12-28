@@ -77,6 +77,17 @@ describe("validarItem — livro, Patentes e Restrições", () => {
         expect(validar(ItemEnum.MUNICAO_9MM, municao, lider)).toHaveLength(1);
     });
 
+    it("o explosivo montado com sucata não olha a patente, só a lista e os bloqueios", () => {
+        const conferir = (modificacoes: ItemAgenteDto["modificacoes"], montado: boolean) =>
+            validarItem({
+                item: criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, { modificacoes, montado }),
+                patente: PatenteEnum.AGENTE,
+            });
+        expect(conferir({ POTENTE: 3 }, false)).not.toEqual([]);
+        expect(conferir({ POTENTE: 3 }, true)).toEqual([]);
+        expect(conferir({ POSICIONAVEL: 1, ADESIVA: 1 }, true)).toHaveLength(1);
+    });
+
     it("não limita o item de herança", () => {
         const item = criarItem(ItemEnum.PISTOLA, { modificacoes: { CALIBRE: 3 }, heranca: true });
         expect(validarItem({ item, patente: PatenteEnum.AGENTE })).toEqual([]);
@@ -215,7 +226,7 @@ describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
         expect(resistir([kevlar, armadura])).toEqual([6, 6]);
         expect(resistir([kevlar, { ...armadura, emUso: false }])).toEqual([3, 3]);
         expect(resistir([kevlar, { ...armadura, quebrado: true }])).toEqual([3, 3]);
-        expect(validarItensEmUso([kevlar, armadura])).toHaveLength(1);
+        expect(validarItensEmUso({ itens: [kevlar, armadura] })).toHaveLength(1);
     });
 
     it("Ajustada, Sintonizador, penalidades, mochila e Tática caem no número certo", () => {
@@ -252,11 +263,64 @@ describe("validarItensEmUso — livro, Armazenamento", () => {
     it("confere a Pochete: 4 itens de até 1 de peso", () => {
         const pochete = criarItem(ItemEnum.POCHETE);
         const bandagens = criarItem(ItemEnum.BANDAGEM, { quantidade: 5, naPochete: 4 });
-        expect(validarItensEmUso([pochete, bandagens])).toEqual([]);
-        expect(validarItensEmUso([bandagens])).toHaveLength(1);
-        expect(validarItensEmUso([pochete, { ...bandagens, naPochete: 5 }])).toHaveLength(1);
+        expect(validarItensEmUso({ itens: [pochete, bandagens] })).toEqual([]);
+        expect(validarItensEmUso({ itens: [bandagens] })).toHaveLength(1);
+        const cheia = { ...bandagens, naPochete: 5 };
+        expect(validarItensEmUso({ itens: [pochete, cheia] })).toHaveLength(1);
         const kit = criarItem(ItemEnum.KIT_MEDICO, { naPochete: 1 });
-        expect(validarItensEmUso([pochete, kit])).toHaveLength(1);
+        expect(validarItensEmUso({ itens: [pochete, kit] })).toHaveLength(1);
+        const granada = criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, {
+            modificacoes: { POTENTE: 1 }, naPochete: 1, emUso: false,
+        });
+        expect(validarItensEmUso({ itens: [pochete, granada] })).toHaveLength(1);
+        expect(validarItensEmUso({ itens: [pochete, granada], paiol: true })).toEqual([]);
+    });
+
+    it("a Pochete só tira peso do inventário em uso e inteira", () => {
+        const granadas = criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, {
+            quantidade: 4, naPochete: 4, emUso: false,
+        });
+        const pesar = (pochete: Partial<ItemAgenteDto>): number => calcularPesoCarregado({
+            itens: [granadas, criarItem(ItemEnum.POCHETE, pochete)],
+        });
+        expect([pesar({}), pesar({ quebrado: true }), pesar({ emUso: false })])
+            .toEqual([0, 4, 4.2]);
+        expect(calcularPesoCarregado({ itens: [granadas] })).toBe(4);
+    });
+
+    it("confere as mãos: duas no total, e uma na arma da Mão Pesada", () => {
+        const { ARMA_GRANDE, ESCUDO_LEVE, PISTOLA, ESCUDO_BARREIRA_MOVEL } = ItemEnum;
+        const conferir = (
+            itens: readonly ItemEnum[], extra: Partial<ItemAgenteDto> = {}, maoPesada = false,
+        ): number => validarItensEmUso({
+            itens: itens.map((item) => criarItem(item, extra)), maoPesada,
+        }).length;
+        expect(conferir([PISTOLA, ESCUDO_LEVE])).toBe(0);
+        expect(conferir([ARMA_GRANDE])).toBe(0);
+        expect(conferir([ARMA_GRANDE, ESCUDO_LEVE])).toBe(1);
+        expect(conferir([ARMA_GRANDE, ESCUDO_LEVE], {}, true)).toBe(0);
+        expect(conferir([ItemEnum.FUZIL_DE_ASSALTO, ESCUDO_LEVE], {}, true)).toBe(1);
+        expect(conferir([ItemEnum.FUZIL_DE_ASSALTO, ESCUDO_BARREIRA_MOVEL])).toBe(1);
+        expect(conferir([ItemEnum.FUZIL_DE_ASSALTO, ESCUDO_BARREIRA_MOVEL], { emUso: false }))
+            .toBe(0);
+        expect(conferir([PISTOLA], { modificacoes: { AKIMBO: 1 } })).toBe(0);
+        expect(conferir([PISTOLA, ItemEnum.ANCORA_MNEMONICA], { modificacoes: { AKIMBO: 1 } }))
+            .toBe(1);
+    });
+
+    it("cada Compartimento vale para um item só", () => {
+        const mochila = criarItem(ItemEnum.MOCHILA_MEDIANA, {
+            modificacoes: { COMPARTIMENTO_MEDICO: 2 },
+            alvos: [ItemEnum.KIT_MEDICO, ItemEnum.REANIMADOR],
+        });
+        const kit = criarItem(ItemEnum.KIT_MEDICO);
+        const reanimador = criarItem(ItemEnum.REANIMADOR);
+        const itens = [mochila, kit, reanimador];
+        expect(calcularPesoItem({ item: kit, itens }).total)
+            .toBeLessThan(calcularPesoItem({ item: kit, itens: [] }).total);
+        expect(calcularPesoItem({ item: reanimador, itens }))
+            .toEqual(calcularPesoItem({ item: reanimador, itens: [] }));
+        expect(validarItensEmUso({ itens })).toHaveLength(1);
     });
 });
 

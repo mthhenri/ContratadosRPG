@@ -39,7 +39,7 @@ export interface FragmentoAgenteDto {
     readonly formaNatural?: boolean;
     /** Fome cumprida e Exigência mantida. */
     readonly desperto?: boolean;
-    /** Item em que está acoplado ou que ele virou. */
+    /** Item em que está acoplado, que ele virou ou, no Estojo, o próprio Estojo. */
     readonly itemId?: string;
 }
 
@@ -86,6 +86,10 @@ export interface DanoFragmentosListarDto extends FragmentosContextoDto {
 export interface DomNumerosDto {
     /** Alcance da Percepção e do Fenômeno, em metros. */
     readonly metros?: number;
+    /** Dados a mais em Sentidos, dentro do alcance da Percepção. */
+    readonly dadosSentidos?: number;
+    /** Metros por ação no modo de mover da criatura. */
+    readonly metrosNoModo?: number;
     /** Duração do Fenômeno. */
     readonly duracao?: "1_TURNO" | "1_MINUTO" | "CENA";
     /** Usos do Fenômeno por cena. */

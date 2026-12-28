@@ -1,11 +1,13 @@
 import type { BonusDto, ParcelaDto } from "../comum";
 import {
-    AtributoEnum, CategoriaItemEnum, ItemEnum, NumeroAgenteEnum, TipoDanoEnum,
+    AtributoEnum, CategoriaItemEnum, ItemEnum, NumeroAgenteEnum, PorteEnum, TipoDanoEnum,
 } from "../enums";
 import { ESCUDOS, INVENTARIO_MOCHILA, PROTECOES } from "./armas.dados";
-import type { BonusEquipamentoListarDto, ItemAgenteDto } from "./equipamento.dtos";
+import type {
+    BonusEquipamentoListarDto, ItemAgenteDto, ItensEmUsoValidarDto,
+} from "./equipamento.dtos";
 import { ITENS } from "./itens.dados";
-import { calcularPesoItem } from "./peso";
+import { calcularPesoItem, estaFuncionando } from "./peso";
 
 const { FISICO, BALISTICO, EXPLOSAO, QUIMICO, MENTAL } = TipoDanoEnum;
 const CORRENTES: readonly TipoDanoEnum[] = [FISICO, BALISTICO];
@@ -162,8 +164,36 @@ export function listarBonusEquipamento(dto: BonusEquipamentoListarDto): readonly
     return lista;
 }
 
-/** Confere o que o agente usa ao mesmo tempo e o que está na Pochete. */
-export function validarItensEmUso(itens: readonly ItemAgenteDto[]): readonly string[] {
+const MAOS_DO_AGENTE = 2;
+const OCUPAM_AS_MAOS: readonly CategoriaItemEnum[] = [
+    CategoriaItemEnum.CORPO_A_CORPO, CategoriaItemEnum.ARMA_DE_FOGO, CategoriaItemEnum.ESCUDO,
+];
+
+/** Mãos que uma unidade ocupa. As exóticas não têm porte no livro, e ficam fora da conta. */
+function contarMaos({ item, duasMaos, modificacoes }: ItemAgenteDto, maoPesada = false): number {
+    const { categoria, porte } = ITENS[item];
+    const segurada = OCUPAM_AS_MAOS.includes(categoria) || item === ItemEnum.ANCORA_MNEMONICA;
+    if (!segurada) return 0;
+    if (porte === PorteEnum.UMA_OU_DUAS_MAOS) return duasMaos ? 2 : 1;
+    if (porte === PorteEnum.UMA_MAO) return modificacoes.AKIMBO ? 2 : 1;
+    if (porte !== PorteEnum.DUAS_MAOS) return 0;
+    return maoPesada && categoria === CategoriaItemEnum.CORPO_A_CORPO ? 1 : 2;
+}
+
+/** Um Compartimento escolhe um item só. */
+function temCompartimentoRepetido({ alvos = [] }: ItemAgenteDto): boolean {
+    const categorias = alvos.map((alvo) => ITENS[alvo].categoria);
+    return new Set(categorias).size < categorias.length;
+}
+
+/**
+ * Confere o que o agente usa ao mesmo tempo, com as mãos, e o que está na Pochete.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Uso, Durabilidade e Reparo", "Armazenamento" e "Maestrias"
+ * (Mão Pesada).
+ */
+export function validarItensEmUso(dto: ItensEmUsoValidarDto): readonly string[] {
+    const { itens, paiol } = dto;
     const emUso = itens.filter((item) => item.emUso);
     const contar = (filtro: (item: ItemAgenteDto) => boolean): number =>
         emUso.filter(filtro).reduce((total, { quantidade }) => total + quantidade, 0);
@@ -184,13 +214,20 @@ export function validarItensEmUso(itens: readonly ItemAgenteDto[]): readonly str
     }
     if (contar(ehPochete) > 1) problemas.push("Cada agente usa uma Pochete só.");
 
+    const maos = emUso.reduce((total, item) =>
+        total + item.quantidade * contarMaos(item, dto.maoPesada), 0);
+    if (maos > MAOS_DO_AGENTE) problemas.push(`Os itens em uso pedem ${maos} mãos.`);
+    if (itens.some(temCompartimentoRepetido)) {
+        problemas.push("Cada Compartimento da mochila escolhe um item só.");
+    }
+
     const guardados = itens.filter(({ naPochete }) => (naPochete ?? 0) > 0);
     const total = guardados.reduce((soma, { naPochete }) => soma + naPochete!, 0);
-    const temPochete = emUso.some((item) => ehPochete(item) && !item.quebrado);
+    const temPochete = itens.some((item) => ehPochete(item) && estaFuncionando(item));
     if (total > 0 && !temPochete) problemas.push("Há itens na Pochete, mas nenhuma Pochete em uso.");
     if (total > 4) problemas.push(`A Pochete guarda 4 itens, e há ${total}.`);
     for (const item of guardados) {
-        if (calcularPesoItem({ item, itens }).total > 1) {
+        if (calcularPesoItem({ item, itens, paiol }).total > 1) {
             problemas.push(`${ITENS[item.item].nome} pesa mais que 1 e não cabe na Pochete.`);
         }
     }

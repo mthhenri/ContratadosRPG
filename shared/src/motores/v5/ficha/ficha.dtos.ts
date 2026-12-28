@@ -6,8 +6,8 @@ import type {
 } from "../dano";
 import type { ResistenciasDto } from "../defesa";
 import type {
-    AlcanceEnum, AtributoEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ReacaoEnum,
-    TipoDanoEnum,
+    AlcanceEnum, AtributoEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
+    PenalidadeEnergiaEnum, ReacaoEnum, TipoDanoEnum,
 } from "../enums";
 import type { ItemAgenteDto, TipoDanoCompletoDto } from "../equipamento";
 import type {
@@ -49,12 +49,25 @@ export interface AgenteCalcularDto extends FormacaoDto {
     readonly fobiaPresente?: boolean;
     /** O Hábito da Cicatriz não foi atendido. */
     readonly habitoPendente?: boolean;
-    /** Quantas penalidades Ofegante a Energia negativa deu. */
-    readonly ofegantes?: number;
+    /**
+     * Penalidades de Energia negativa, uma por faixa completa. As condições que elas trazem entram
+     * sozinhas, menos a da Pressão Baixa, que dura um turno e vai em `condicoes`.
+     */
+    readonly penalidadesEnergia?: readonly PenalidadeEnergiaEnum[];
+    /** Acúmulos de Corroído, pelo tipo do golpe que os aplicou. */
+    readonly corroido?: Readonly<Partial<Record<TipoDanoEnum, number>>>;
+    /** O Técnico de Emergência tirou o Machucado, e a Vida ainda não passou da metade. */
+    readonly machucadoRemovido?: boolean;
+    /** Amaldiçoado pelo Passado: sucessor de um Experimento contido ou exterminado. */
+    readonly amaldicoado?: boolean;
+    /** Resultados do D12 de O que Sobrou da Vontade em vigor. */
+    readonly legados?: readonly number[];
     /** Efeitos de habilidade em vigor, do próprio agente ou de um aliado. */
     readonly efeitos?: readonly EfeitoAtivoDto[];
     /** Itens tomados com o efeito em vigor. */
     readonly itensAtivos?: readonly ItemEnum[];
+    /** A Carga Vital acabou, e o fim da cena seguinte ainda não chegou. */
+    readonly posCargaVital?: boolean;
     readonly ajustes?: readonly AjusteDto[];
 }
 
@@ -96,7 +109,12 @@ export interface AgenteCalculadoDto {
     readonly resistencias: ResistenciasDto;
     readonly fraquezas: Readonly<Partial<Record<TipoDanoEnum, number>>>;
 
+    /** Vontade contra a DT da cena, com o que só vale no Teste de Medo. */
+    readonly testeMedo: TesteAgenteDto;
+
     readonly dadosIniciativa: ContaDto;
+    /** Soma no resultado, depois dos dados. */
+    readonly valorIniciativa: ContaDto;
     /** Destreza 0 ou negativa: fim da rodada, com qualquer resultado. */
     readonly agePorUltimo: boolean;
     readonly deslocamento: ContaDto;
@@ -115,8 +133,21 @@ export interface AgenteCalculadoDto {
     readonly unidadesDescanso: UnidadesDescansoDto;
 }
 
+/** O que muda um ataque e não está na ficha: as habilidades usadas e a situação do alvo. */
+export interface SituacaoAtaqueDto {
+    readonly usadas?: readonly UsoHabilidadeDto[];
+    /** Alvo na mira (Treinamento Avançado). */
+    readonly naMira?: boolean;
+    /** O alvo está Frágil. */
+    readonly alvoFragil?: boolean;
+    /** Alvo em até alcance curto (Ver Sem Olhos). */
+    readonly alvoEmCurto?: boolean;
+    /** Intelecto do mestre em Ponto Fraco que marcou o alvo. */
+    readonly intelectoPontoFraco?: number;
+}
+
 /** Entrada de `calcularAtaqueAgente`. */
-export interface AtaqueAgenteCalcularDto {
+export interface AtaqueAgenteCalcularDto extends SituacaoAtaqueDto {
     readonly agente: AgenteCalcularDto;
     /** O `calcularAgente` do mesmo agente. */
     readonly calculado: AgenteCalculadoDto;
@@ -124,13 +155,8 @@ export interface AtaqueAgenteCalcularDto {
     readonly armaId?: string;
     /** Escudo arremessado no lugar de golpear. */
     readonly arremesso?: boolean;
-    readonly usadas?: readonly UsoHabilidadeDto[];
     /** Alvo adjacente (Queima-Roupa). */
     readonly adjacente?: boolean;
-    /** Alvo na mira (Treinamento Avançado). */
-    readonly naMira?: boolean;
-    /** Intelecto do mestre em Ponto Fraco que marcou o alvo. */
-    readonly intelectoPontoFraco?: number;
 }
 
 /** O teste de um ataque, com tudo que soma nele. */
@@ -141,7 +167,9 @@ export interface TesteAtaqueAgenteDto {
 }
 
 /** Condição do ataque, com o limite de acúmulos de quem ataca. */
-export interface CondicaoAtaqueAgenteDto extends CondicaoAtaqueDto {
+export interface CondicaoAtaqueAgenteDto extends Omit<CondicaoAtaqueDto, "dt"> {
+    /** `null` com a Dose Certa: a condição de dano entra sem teste. */
+    readonly dt: number | null;
     /** `null` nas condições de controle, que não acumulam. */
     readonly maximoAcumulos: number | null;
 }
@@ -164,7 +192,7 @@ export interface AtaqueAgenteCalculadoDto {
 }
 
 /** Entrada de `calcularExplosivoAgente`. */
-export interface ExplosivoAgenteCalcularDto {
+export interface ExplosivoAgenteCalcularDto extends SituacaoAtaqueDto {
     readonly agente: AgenteCalcularDto;
     /** O `calcularAgente` do mesmo agente. */
     readonly calculado: AgenteCalculadoDto;
@@ -177,6 +205,11 @@ export interface ExplosivoAgenteCalcularDto {
 export interface ExplosivoAgenteCalculadoDto {
     readonly explosivo: ExplosivoCalculadoDto;
     readonly teste: TesteAtaqueAgenteDto;
+    /** Margem de crítico; 1 é só o 20. */
+    readonly margemCritico: number;
+    readonly resistenciaIgnorada: ContaDto;
+    /** DT de Sentidos para perceber o Posicionável instalado; `null` sem ele. */
+    readonly dtPerceber: number | null;
     /** O crítico já repartido pelos tipos; vazio na Fumaça. */
     readonly danoCritico: readonly DanoTipadoDto[];
     readonly condicoes: readonly CondicaoAtaqueAgenteDto[];

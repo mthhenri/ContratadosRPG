@@ -267,7 +267,11 @@ describe("calcularExplosivo — livro, Explosivos e Exóticos", () => {
 
     it("Posicionável detona a 30 m, mais 5 por empilhamento extra", () => {
         const explosivo = criarItem(ItemEnum.GRANADA_DE_MAO, { modificacoes: { POSICIONAVEL: 3 } });
-        expect(calcularExplosivo({ explosivo }).metrosDetonacao).toBe(40);
+        expect(calcularExplosivo({ explosivo })).toMatchObject({
+            metrosDetonacao: 40, bonusDtPerceber: 5,
+        });
+        expect(calcularExplosivo({ explosivo: criarItem(ItemEnum.GRANADA_DE_MAO) })
+            .bonusDtPerceber).toBeNull();
     });
 
     it("aplica a condição de fábrica com o dado da base do explosivo", () => {

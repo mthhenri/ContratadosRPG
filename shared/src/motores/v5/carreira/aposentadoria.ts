@@ -119,19 +119,20 @@ export function calcularDadosLegado(vontade: number): DadoDto {
 }
 
 /**
- * O que um legado muda na ficha de cada colega. O que age só no ataque, na Iniciativa ou em um
- * teste específico fica em `LEGADOS`.
+ * O que um legado muda na ficha de cada colega. O que age só no ataque ou em um teste
+ * específico fica em `LEGADOS`.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "O que Sobrou da Vontade".
  */
 export function listarBonusLegado(d12: number): readonly BonusDto[] {
     const legado = LEGADOS[d12 - 1];
     if (!legado) throw new RangeError(`Resultado de D12 inválido: ${d12}`);
-    const { nome: origem, defesa, resistenciaDano, limiteGasto, testes } = legado;
+    const { nome: origem, defesa, resistenciaDano, limiteGasto, testes, iniciativa } = legado;
     return [
         { origem, valor: defesa ?? 0, numero: NumeroAgenteEnum.DEFESA },
         { origem, valor: resistenciaDano ?? 0, numero: NumeroAgenteEnum.RESISTENCIA_DANO },
         { origem, valor: limiteGasto ?? 0, numero: NumeroAgenteEnum.LIMITE_GASTO },
+        { origem, valor: iniciativa ?? 0, numero: NumeroAgenteEnum.VALOR_INICIATIVA },
         ...(testes?.atributos ?? []).map((atributo) => ({
             origem, valor: testes!.valor, numero: NumeroAgenteEnum.VALOR_TESTE, atributo,
         })),

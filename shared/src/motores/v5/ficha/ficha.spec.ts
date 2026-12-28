@@ -1,20 +1,25 @@
 import { describe, expect, it } from "vitest";
 
 import { ATRIBUTOS } from "../atributos";
-import type { AjusteDto, ContaDto } from "../comum";
+import { escreverFormula, type AjusteDto, type ContaDto } from "../comum";
 import {
-    ArquetipoEnum, AtributoEnum, ClasseEnum, CondicaoEnum, DesvantagemProteseEnum, GrauLesaoEnum,
-    HabilidadeEnum, ItemEnum, MaestriaEnum, ModuloFragmentoEnum, MoldeDomEnum, NumeroAgenteEnum,
-    PesoCenaEnum, ReacaoEnum, TipoDanoEnum, TipoProteseEnum, UsoFragmentoEnum,
+    AlcanceEnum, ArquetipoEnum, AtributoEnum, ClasseEnum, CondicaoEnum, DesvantagemProteseEnum,
+    GrauLesaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ModuloFragmentoEnum, MoldeDomEnum,
+    NumeroAgenteEnum, PenalidadeEnergiaEnum, PesoCenaEnum, ReacaoEnum, TipoDanoEnum,
+    TipoProteseEnum, UsoFragmentoEnum,
 } from "../enums";
+import type { ItemAgenteDto } from "../equipamento";
 import type { FragmentoAgenteDto } from "../fragmentos";
-import { calcularNumerosHabilidade } from "../habilidades";
+import { calcularNumerosHabilidade, type UsoHabilidadeDto } from "../habilidades";
 import { criarAtributos } from "../_livro/atributos";
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
 import { criarItem } from "../_livro/itens";
 import { calcularAgente, resumirAgente } from "./agente";
 import { calcularAtaqueAgente, calcularExplosivoAgente } from "./ataque";
-import type { AgenteCalculadoDto, AgenteCalcularDto } from "./ficha.dtos";
+import type {
+    AgenteCalculadoDto, AgenteCalcularDto, AtaqueAgenteCalculadoDto, AtaqueAgenteCalcularDto,
+    ExplosivoAgenteCalcularDto,
+} from "./ficha.dtos";
 
 /** Combatente Guerreiro de Nível 7, sem equipamento e com as barras cheias. */
 function criarAgente(parcial: Partial<AgenteCalcularDto> = {}): AgenteCalcularDto {
@@ -75,8 +80,8 @@ const MUDANCAS: readonly Mudanca[] = [
     ].map((habilidade): Mudanca => (agente) =>
         ({ ...agente, habilidades: [...agente.habilidades, habilidade] })),
     ...[
-        criarItem(ItemEnum.ARMADURA_PESADA, { modificacoes: { BLINDADA: 3, AJUSTADA: 2 } }),
-        criarItem(ItemEnum.ESCUDO_PESADO, { modificacoes: { AJUSTADA: 1 } }),
+        criarItem(ItemEnum.ARMADURA_PESADA, { modificacoes: { AJUSTADA: 3 } }),
+        criarItem(ItemEnum.ESCUDO_PESADO, { modificacoes: { BLINDADA: 2 } }),
         criarItem(ItemEnum.MOCHILA_MEDIANA),
         criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, { quantidade: 6 }),
         criarItem(ItemEnum.ARMA_GRANDE, { modificacoes: { TATICA: 1 } }),
@@ -301,7 +306,8 @@ describe("calcularAgente — o que a própria ficha causa", () => {
         const { pesoCarregado } = calcularAgente(criarAgente({
             itens: [criarItem(ItemEnum.ESTOJO_DE_CONTENCAO)],
             fragmentos: [
-                { ...fragmento, id: "a", uso: SOLTO }, { ...fragmento, id: "b", uso: NO_ESTOJO },
+                { ...fragmento, id: "a", uso: SOLTO },
+                { ...fragmento, id: "b", uso: NO_ESTOJO, itemId: ItemEnum.ESTOJO_DE_CONTENCAO },
             ],
             lesoes: [{
                 id: "grave", atributo: AtributoEnum.LUTA, grau: GrauLesaoEnum.GRAVE,
@@ -432,7 +438,8 @@ describe("ataque e habilidade com os números da ficha", () => {
         expect(atacar({})).toMatchObject({ dt: 21, maximoAcumulos: 2, turnos: 3 });
         expect(atacar({ habilidades: [HabilidadeEnum.DILACERAR] }))
             .toMatchObject({ dt: 25, maximoAcumulos: 4 });
-        expect(atacar({ maestria: MaestriaEnum.DOSE_CERTA })).toMatchObject({ turnos: 4 });
+        expect(atacar({ maestria: MaestriaEnum.DOSE_CERTA }))
+            .toMatchObject({ dt: null, turnos: 4 });
     });
 
     it("não acumula condição de controle", () => {
@@ -445,7 +452,7 @@ describe("ataque e habilidade com os números da ficha", () => {
         expect(condicoes).toMatchObject([{ turnos: 1, maximoAcumulos: null }]);
     });
 
-    it("dispara o Míssil com as modificações da Bazuca e só usa munição inteira", () => {
+    it("dispara o Míssil com as modificações da Bazuca e só usa munição que existe", () => {
         const agente = criarAgente({
             itens: [
                 criarItem(ItemEnum.MISSIL),
@@ -474,11 +481,286 @@ describe("ataque e habilidade com os números da ficha", () => {
         expect([medir(1), medir(0)]).toEqual([6, 0]);
     });
 
+    it("a munição Quebrada não conta, e o Dilacerar não vale em arma de fogo", () => {
+        const municao = criarItem(ItemEnum.MUNICAO_9MM, {
+            modificacoes: { PONTA_OCA: 1 }, armaId: ItemEnum.PISTOLA,
+        });
+        const atacar = (quebrado: boolean) => {
+            const agente = criarAgente({
+                classe: ClasseEnum.EXPERIMENTO_BESTIAL, arquetipo: undefined,
+                habilidades: [HabilidadeEnum.DILACERAR],
+                itens: [criarItem(ItemEnum.PISTOLA), { ...municao, quebrado }],
+            });
+            return calcularAtaqueAgente({
+                agente, calculado: calcularAgente(agente), armaId: ItemEnum.PISTOLA,
+            }).condicoes;
+        };
+        expect(atacar(false)).toMatchObject([{ dt: 21, maximoAcumulos: 2 }]);
+        expect(atacar(true)).toEqual([]);
+    });
+
+    it.each<readonly [string, Partial<ItemAgenteDto>]>([
+        ["Quebrada", { quebrado: true }], ["solta", { emUso: false }], ["gasta", { quantidade: 0 }],
+    ])("a arma %s não ataca", (_, estado) => {
+        const agente = criarAgente({ itens: [criarItem(ItemEnum.PISTOLA, estado)] });
+        const calculado = calcularAgente(agente);
+        expect(() => calcularAtaqueAgente({ agente, calculado, armaId: ItemEnum.PISTOLA }))
+            .toThrow(RangeError);
+    });
+
     it("recusa atacar com um item que o agente não tem", () => {
         const agente = criarAgente();
         const calculado = calcularAgente(agente);
         expect(() => calcularAtaqueAgente({ agente, calculado, armaId: "nada" }))
             .toThrow(RangeError);
+    });
+});
+
+describe("ataque — a situação e o estado de quem ataca", () => {
+    /** Força 4 e Vigor 4: a Arma Grande dá 2D8 + 4, e o soco, 1D8. */
+    const atacar = (
+        armaId: ItemEnum | undefined, parcial: Partial<AgenteCalcularDto> = {},
+        situacao: Partial<AtaqueAgenteCalcularDto> = {},
+    ): AtaqueAgenteCalculadoDto => {
+        const agente = criarAgente({ itens: armaId && [criarItem(armaId)], ...parcial });
+        return calcularAtaqueAgente({
+            agente, calculado: calcularAgente(agente), armaId, ...situacao,
+        });
+    };
+    const escrever = (...dto: Parameters<typeof atacar>): string =>
+        escreverFormula(atacar(...dto).dano.formula);
+    const { ARMA_GRANDE, PISTOLA } = ItemEnum;
+
+    it("Flanqueando soma 1 dado da base no corpo a corpo, e o alvo Frágil, em todo golpe", () => {
+        const flanco = { condicoes: [CondicaoEnum.FLANQUEANDO] };
+        expect(escrever(ARMA_GRANDE)).toBe("2D8 + 4");
+        expect(escrever(ARMA_GRANDE, flanco)).toBe("3D8 + 4");
+        expect(escrever(PISTOLA, flanco)).toBe(escrever(PISTOLA));
+        expect(escrever(ARMA_GRANDE, flanco, { alvoFragil: true })).toBe("4D8 + 4");
+        expect(escrever(PISTOLA)).toBe("1D6");
+        expect(escrever(PISTOLA, {}, { alvoFragil: true })).toBe("2D6");
+    });
+
+    it("Braços Pesados tira 1 dado por vez, sem passar de 0", () => {
+        const pesar = (vezes: number): string => escrever(ARMA_GRANDE, {
+            penalidadesEnergia: Array(vezes).fill(PenalidadeEnergiaEnum.BRACOS_PESADOS),
+        });
+        expect([pesar(1), pesar(2), pesar(3)]).toEqual(["1D8 + 4", "4", "4"]);
+    });
+
+    it("a Adrenalina sobe um degrau no corpo a corpo, sem mexer na base nem na arma de fogo", () => {
+        const itensAtivos = [ItemEnum.ADRENALINA];
+        expect(escrever(ARMA_GRANDE, { itensAtivos })).toBe("2D10 + 4");
+        const calibrada = criarItem(ARMA_GRANDE, { modificacoes: { REFORCADA: 1 } });
+        expect(escrever(ARMA_GRANDE, { itensAtivos, itens: [calibrada] }))
+            .toBe("2D10 + 1D8 + 4");
+        expect(escrever(PISTOLA, { itensAtivos })).toBe("1D6");
+        const soco = atacar(undefined).dano.formula.dados[0].faces;
+        expect(atacar(undefined, { itensAtivos }).dano.formula.dados[0].faces).toBe(soco + 2);
+    });
+
+    it("a Torreta dispara sem as habilidades do dono", () => {
+        const usadas = [{ habilidade: HabilidadeEnum.ABRIR_CABECAS }];
+        const habilidades = [HabilidadeEnum.QUEIMA_ROUPA, HabilidadeEnum.INSTINTO_ASSASSINO];
+        const situacao = { usadas, adjacente: true };
+        const torreta = atacar(ItemEnum.TORRETA, { habilidades }, situacao);
+        expect(escreverFormula(torreta.dano.formula)).toBe("1D12");
+        expect(torreta.danoFurtivo.dado).toEqual({ quantidade: 1, faces: 6 });
+        expect(escrever(PISTOLA, { habilidades }, situacao)).toBe("3D6");
+    });
+
+    it("os legados somam 2 no teste e 2 no dano de todo ataque", () => {
+        const { teste, dano } = atacar(ARMA_GRANDE, { legados: [2, 10] });
+        expect(teste.valor.total).toBe(7 + 2);
+        expect(escreverFormula(dano.formula)).toBe("2D8 + 6");
+    });
+
+    it("Ver Sem Olhos devolve 1 dado contra um alvo em até alcance curto", () => {
+        const cego = {
+            condicoes: [CondicaoEnum.CEGO, CondicaoEnum.SURDO],
+            maestria: MaestriaEnum.VER_SEM_OLHOS,
+        };
+        const contar = (parcial: Partial<AgenteCalcularDto>, alvoEmCurto = true): number =>
+            atacar(ARMA_GRANDE, parcial, { alvoEmCurto }).teste.dados.total;
+        expect([contar({}), contar(cego, false), contar(cego)]).toEqual([1, -1, 0]);
+        expect(contar({ ...cego, condicoes: [CondicaoEnum.BREU] })).toBe(1);
+        expect(contar({ ...cego, maestria: undefined })).toBe(-1);
+    });
+
+    it("o explosivo leva as habilidades, o alvo Frágil e os legados", () => {
+        const { GRANADA_DE_FRAGMENTACAO } = ItemEnum;
+        const agente = criarAgente({
+            maestria: MaestriaEnum.TIRO_LIMPO, legados: [10],
+            itens: [criarItem(GRANADA_DE_FRAGMENTACAO, {
+                emUso: false, modificacoes: { POSICIONAVEL: 2 },
+            })],
+        });
+        const calculado = calcularAgente(agente);
+        const arremessar = (situacao: Partial<ExplosivoAgenteCalcularDto> = {}) =>
+            calcularExplosivoAgente({
+                agente, calculado, explosivoId: GRANADA_DE_FRAGMENTACAO, ...situacao,
+            });
+        const simples = arremessar();
+        expect(escreverFormula(simples.explosivo.dano!.formula)).toBe("3D12 + 2");
+        expect(simples).toMatchObject({ margemCritico: 1, dtPerceber: 23 });
+        const { ESTILO_LIVRE, GOLPE_CRITICO, MARCAR_ALVO, REFORCO } = HabilidadeEnum;
+        const { explosivo, teste, margemCritico, danoCritico } = arremessar({
+            usadas: [ESTILO_LIVRE, GOLPE_CRITICO, MARCAR_ALVO, REFORCO]
+                .map((habilidade) => ({ habilidade })),
+            alvoFragil: true,
+        });
+        expect(escreverFormula(explosivo.dano!.formula)).toBe("5D12 + 2");
+        expect(danoCritico[0].dano).toBe(62);
+        expect([teste.atributo, teste.dados.total, margemCritico])
+            .toEqual([AtributoEnum.DESTREZA, 3, 2]);
+        const itens = agente.itens!.map((item) => ({ ...item, quantidade: 0 }));
+        const gasta = { ...agente, itens };
+        expect(() => arremessar({ agente: gasta })).toThrow(RangeError);
+    });
+
+    it("Olho Fixo só põe na mira o alvo à distância", () => {
+        const maestria = MaestriaEnum.OLHO_FIXO;
+        const usadas = [{ habilidade: HabilidadeEnum.TREINAMENTO_AVANCADO }];
+        expect(atacar(PISTOLA, { maestria }, { usadas }).margemCritico).toBe(2);
+        expect(atacar(ARMA_GRANDE, { maestria }, { usadas }).margemCritico).toBe(1);
+        expect(atacar(ARMA_GRANDE, { maestria }, { usadas, naMira: true }).margemCritico).toBe(2);
+    });
+
+    it("Planejamento Tático e Esforço Extra somam no teste", () => {
+        const usar = (uso: UsoHabilidadeDto): readonly number[] => {
+            const { dados, valor } = atacar(ARMA_GRANDE, {}, { usadas: [uso] }).teste;
+            return [dados.total, valor.total];
+        };
+        const { ESFORCO_EXTRA, PLANEJAMENTO_TATICO } = HabilidadeEnum;
+        expect(usar({ habilidade: PLANEJAMENTO_TATICO })).toEqual([2, 7]);
+        expect(usar({ habilidade: PLANEJAMENTO_TATICO, escolha: "VALOR" })).toEqual([1, 10]);
+        expect(usar({ habilidade: ESFORCO_EXTRA, pontos: 3 })).toEqual([1, 10]);
+    });
+});
+
+describe("calcularAgente — efeitos que mudam a ficha por um tempo", () => {
+    it("Furtivo corta o deslocamento, menos com Passos Furtivos, e soma com o Lento", () => {
+        const { FURTIVO, LENTO } = CondicaoEnum;
+        const mover = (
+            condicoes: readonly CondicaoEnum[], ...habilidades: readonly HabilidadeEnum[]
+        ): number => calcularAgente(criarAgente({ condicoes, habilidades })).deslocamento.total;
+        expect([mover([]), mover([FURTIVO]), mover([FURTIVO, LENTO])]).toEqual([9, 4, 2]);
+        expect(mover([FURTIVO], HabilidadeEnum.PASSOS_FURTIVOS)).toBe(9);
+    });
+
+    it("cada penalidade de Energia negativa cai no seu número, e as de valor se acumulam", () => {
+        const {
+            CAIMBRA, FRAGIL, GUARDA_BAIXA, MAOS_TREMENDO, OFEGANTE, VISAO_TURVA, ZONZO,
+        } = PenalidadeEnergiaEnum;
+        const antes = calcularAgente(criarAgente());
+        const cansar = (...penalidadesEnergia: readonly PenalidadeEnergiaEnum[]) => {
+            const depois = calcularAgente(criarAgente({ penalidadesEnergia }));
+            return {
+                dados: Object.fromEntries(ATRIBUTOS.map((atributo) => [
+                    atributo,
+                    depois.testes[atributo].dados.total - antes.testes[atributo].dados.total,
+                ] as const).filter(([, dados]) => dados !== 0)),
+                limite: depois.limiteGasto.total - antes.limiteGasto.total,
+                defesa: depois.defesa.total - antes.defesa.total,
+                condicoes: depois.condicoes.map(({ condicao }) => condicao),
+            };
+        };
+        expect(cansar(CAIMBRA, CAIMBRA).dados).toEqual({ FORCA: -2, LUTA: -2 });
+        expect(cansar(MAOS_TREMENDO).dados).toEqual({ LUTA: -1, PONTARIA: -1, MEDICINA: -1 });
+        expect(cansar(VISAO_TURVA).dados).toEqual({ SENTIDOS: -1, PONTARIA: -1 });
+        expect(cansar(OFEGANTE, OFEGANTE)).toMatchObject({ dados: {}, limite: -2 });
+        expect(cansar(GUARDA_BAIXA)).toMatchObject({
+            defesa: -2, condicoes: [CondicaoEnum.EXPOSTO],
+        });
+        expect(cansar(FRAGIL, ZONZO).condicoes)
+            .toEqual([CondicaoEnum.FRAGIL, CondicaoEnum.ABALADO]);
+    });
+
+    it("Corroído tira da resistência ao tipo do golpe, até 0", () => {
+        const resistir = (acumulos: number): readonly number[] => {
+            const { tipos } = calcularAgente(criarAgente({
+                itens: [criarItem(ItemEnum.COLETE_DE_KEVLAR)], corroido: { FISICO: acumulos },
+            })).resistencias;
+            return [tipos.FISICO.total, tipos.BALISTICO.total];
+        };
+        expect([resistir(0), resistir(2), resistir(5)]).toEqual([[3, 3], [1, 3], [0, 3]]);
+    });
+
+    it("no fim da Carga Vital, 1 dado a menos em Destreza e Força", () => {
+        const contar = (posCargaVital: boolean): readonly number[] => {
+            const { DESTREZA, FORCA, LUTA } = calcularAgente(criarAgente({ posCargaVital })).testes;
+            return [DESTREZA, FORCA, LUTA].map(({ dados }) => dados.total);
+        };
+        expect([contar(false), contar(true)]).toEqual([[2, 3, 1], [1, 2, 1]]);
+    });
+
+    it("o Técnico de Emergência tira o Machucado sem mexer na Vida", () => {
+        const habilidades = [HabilidadeEnum.AUTOPRESERVACAO];
+        const defender = (machucadoRemovido: boolean): readonly unknown[] => {
+            const agente = calcularAgente(criarAgente({
+                habilidades, vidaAtual: 20, machucadoRemovido,
+            }));
+            return [agente.vidaAtual, agente.machucado, agente.defesa.total];
+        };
+        expect([defender(false), defender(true)]).toEqual([[20, true, 19], [20, false, 17]]);
+    });
+
+    it("Amaldiçoado pelo Passado: 1 dado só no Teste de Medo e 2 no limite de Traumas", () => {
+        const antes = calcularAgente(criarAgente());
+        const depois = calcularAgente(criarAgente({ amaldicoado: true }));
+        expect(antes.testeMedo).toEqual(antes.testes.VONTADE);
+        expect(depois.testes.VONTADE).toEqual(antes.testes.VONTADE);
+        expect(depois.testeMedo.dados.total).toBe(antes.testeMedo.dados.total + 1);
+        expect(depois.limiteTraumas.total).toBe(antes.limiteTraumas.total + 2);
+    });
+
+    it("os legados chegam à Defesa, ao limite de gasto e à Iniciativa", () => {
+        const { defesa, limiteGasto, valorIniciativa } = calcularAgente(criarAgente({
+            legados: [3, 6, 9],
+        }));
+        expect([defesa, limiteGasto, valorIniciativa].map(({ total }) => total))
+            .toEqual([19, 11, 3]);
+    });
+
+    it("Ver Sem Olhos percebe em alcance curto mesmo Cego e Surdo", () => {
+        const condicoes = [CondicaoEnum.CEGO, CondicaoEnum.SURDO];
+        const perceber = (maestria?: MaestriaEnum): AlcanceEnum =>
+            calcularAgente(criarAgente({ condicoes, maestria })).percepcao.area;
+        expect(perceber()).toBe(AlcanceEnum.CORPO_A_CORPO);
+        expect(perceber(MaestriaEnum.VER_SEM_OLHOS)).toBe(AlcanceEnum.CURTO);
+    });
+
+    it("o fragmento do Estojo Quebrado volta a custar Energia máxima", () => {
+        const fragmento = {
+            ...criarFragmento({ molde: MoldeDomEnum.FENOMENO }, ModuloFragmentoEnum.IV),
+            uso: UsoFragmentoEnum.NO_ESTOJO, itemId: ItemEnum.ESTOJO_DE_CONTENCAO,
+        };
+        const medir = (quebrado: boolean): number => calcularAgente(criarAgente({
+            fragmentos: [fragmento],
+            itens: [criarItem(ItemEnum.ESTOJO_DE_CONTENCAO, { quebrado })],
+        })).energiaMaxima.total;
+        expect([medir(false), medir(true)]).toEqual([37, 30]);
+    });
+
+    it("com o atributo negativo, um benefício vale 0 e não vira penalidade", () => {
+        const autor = { atributos: criarAtributos({ INTELECTO: -1, VIGOR: -1 }), nivel: 7 };
+        const { INTERFERENCIA_CALCULADA, REFORCO, RESISTIR_A_DOR } = HabilidadeEnum;
+        const { defesa, resistencias } = calcularAgente(criarAgente({
+            efeitos: [
+                { efeito: INTERFERENCIA_CALCULADA, autor }, { efeito: RESISTIR_A_DOR, autor },
+                { efeito: REFORCO, autor, tiposDano: [TipoDanoEnum.FISICO] },
+            ],
+            itens: [criarItem(ItemEnum.COLETE_DE_KEVLAR)],
+        }));
+        expect([defesa.total, resistencias.dano.total, resistencias.tipos.FISICO.total])
+            .toEqual([17, 0, 3]);
+        const hibrido = calcularAgente(criarAgente({
+            classe: ClasseEnum.EXPERIMENTO_HIBRIDO, arquetipo: undefined,
+            habilidades: [HabilidadeEnum.MUTAVEL], atributos: criarAtributos({ VIGOR: -1 }),
+            mutacoes: [{ tipo: "CORPO", ganho: TipoDanoEnum.FISICO, perda: TipoDanoEnum.QUIMICO }],
+        }));
+        expect(hibrido.resistencias.tipos.FISICO.total).toBe(0);
+        expect(hibrido.fraquezas.QUIMICO).toBe(0);
     });
 });
 

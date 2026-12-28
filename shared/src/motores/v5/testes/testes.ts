@@ -115,6 +115,15 @@ export function calcularDadosIniciativa(dto: IniciativaCalcularDto): ContaDto {
     });
 }
 
+/** O que soma no resultado da Iniciativa, depois dos dados. */
+export function calcularValorIniciativa(
+    { bonus, ajustes }: Omit<IniciativaCalcularDto, "destreza">,
+): ContaDto {
+    return montarConta({
+        alvo: { numero: NumeroAgenteEnum.VALOR_INICIATIVA }, base: [], bonus, ajustes,
+    });
+}
+
 /**
  * Ordena a rodada: Destreza 0 ou negativa vai para o fim; depois valem o resultado, a Destreza e,
  * entre um jogador e outro ser, o jogador. Dois jogadores ainda empatados ficam na ordem em que
@@ -133,10 +142,10 @@ export function ordenarIniciativa(
 }
 
 /**
- * Deslocamento por ação de movimento: 8, 9 ou 10 m pela Destreza, mais os bônus; Lento corta pela
- * metade.
+ * Deslocamento por ação de movimento: 8, 9 ou 10 m pela Destreza, mais os bônus. Lento e Furtivo
+ * cortam pela metade, cada um.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Deslocamento".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Deslocamento" e "Entrar em Furtivo".
  */
 export function calcularDeslocamento(dto: DeslocamentoCalcularDto): ContaDto {
     const alvo = { numero: NumeroAgenteEnum.DESLOCAMENTO };
@@ -145,9 +154,14 @@ export function calcularDeslocamento(dto: DeslocamentoCalcularDto): ContaDto {
         alvo, base: [{ origem: "Destreza", valor: metros }], bonus: dto.bonus, minimo: 0,
     });
     const parcelas = [...inteiro.parcelas];
-    if (dto.lento) {
-        parcelas.push({ origem: "Lento", valor: dividirParaBaixo(inteiro.total, 2) - inteiro.total });
-    }
+    let { total } = inteiro;
+    const cortar = (origem: string): void => {
+        const metade = dividirParaBaixo(total, 2);
+        parcelas.push({ origem, valor: metade - total });
+        total = metade;
+    };
+    if (dto.lento) cortar("Lento");
+    if (dto.furtivo) cortar("Furtivo");
     return montarConta({ alvo, base: parcelas, ajustes: dto.ajustes });
 }
 
@@ -161,9 +175,9 @@ export function deslocarAlcance(alcance: AlcanceEnum, niveis: number): AlcanceEn
 
 /**
  * Área de Percepção: a visão cresce com Sentidos, a audição é sempre curta, e vale a maior das
- * duas.
+ * duas. A Maestria Ver Sem Olhos garante o alcance curto.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Área de Percepção".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Área de Percepção" e "Maestrias".
  */
 export function calcularPercepcao(dto: PercepcaoCalcularDto): PercepcaoDto {
     const { sentidos } = dto;
@@ -172,7 +186,8 @@ export function calcularPercepcao(dto: PercepcaoCalcularDto): PercepcaoDto {
             : sentidos <= 4 ? AlcanceEnum.LONGO : AlcanceEnum.LONGINQUO;
     const visao = dto.semVisao ? null : deslocarAlcance(olhos, dto.breu ? -1 : 0);
     const audicao = dto.semAudicao ? null : AlcanceEnum.CURTO;
-    const area = ALCANCES[Math.max(0, ...[visao, audicao].map((alcance) =>
+    const semOlhos = dto.verSemOlhos ? AlcanceEnum.CURTO : null;
+    const area = ALCANCES[Math.max(0, ...[visao, audicao, semOlhos].map((alcance) =>
         (alcance === null ? 0 : ALCANCES.indexOf(alcance))))];
     return { visao, audicao, area };
 }

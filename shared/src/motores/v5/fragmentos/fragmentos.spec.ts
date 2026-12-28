@@ -6,6 +6,7 @@ import {
     AtributoEnum, ClasseEnum, ItemEnum, ModuloFragmentoEnum, MoldeDomEnum, NumeroAgenteEnum,
     PatenteEnum, ReacaoEnum, SubtipoDanoEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
+import type { ItemAgenteDto } from "../equipamento";
 import {
     calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularLimiteGasto, calcularVidaMaxima,
 } from "../saude";
@@ -24,7 +25,8 @@ import {
 import type { DomDto, FragmentoAgenteDto } from "./fragmentos.dtos";
 import {
     calcularCustoFragmento, calcularCustoFragmentos, calcularModuloCriatura, deixaModuloZero,
-    extrairFragmento, podeCarregarFragmento, podeComprarFragmento, validarFragmentos,
+    extrairFragmento, listarFragmentosVigentes, podeCarregarFragmento,
+    podeComprarFragmento, validarFragmentos,
 } from "./modulos";
 
 const { VII, VI, V, IV, III, II, I, ZERO } = ModuloFragmentoEnum;
@@ -192,6 +194,53 @@ describe("listarBonusFragmentos — livro, Dom", () => {
         expect(resistir([...fragmentos].reverse())).toBe(4);
         expect(listarDomsAtivos({ fragmentos: [...fragmentos, criarFragmento(VII, [defesa])] }))
             .toHaveLength(2);
+    });
+
+    it("na cura do Sustento, o maior é o de maior média: V Desperto passa de IV Adormecido", () => {
+        const vida: DomDto = { molde: MoldeDomEnum.SUSTENTO, opcao: "VIDA" };
+        const curar = (...fragmentos: readonly FragmentoAgenteDto[]) =>
+            listarDomsAtivos({ fragmentos }).map((ativo) => obterNumerosDom(ativo).cura);
+        const [quinto, quarto] = [criarFragmento(V, [vida], { desperto: true }),
+            criarFragmento(IV, [vida])];
+        const esperado = [[{ quantidade: 2, faces: 8 }]];
+        expect(curar(quinto, quarto)).toEqual(esperado);
+        expect(curar(quarto, quinto)).toEqual(esperado);
+    });
+
+    it("Percepção, Movimento, Controle e Fenômeno Despertos dão o que o livro diz", () => {
+        const { CONTROLE, FENOMENO, MOVIMENTO, PERCEPCAO } = MoldeDomEnum;
+        const ler = (molde: typeof CONTROLE | typeof FENOMENO | typeof MOVIMENTO | typeof PERCEPCAO,
+            desperto: boolean) => {
+            const fragmentos = [criarFragmento(V, [{ molde }], { desperto })];
+            return obterNumerosDom(listarDomsAtivos({ fragmentos })[0], 13);
+        };
+        expect(ler(PERCEPCAO, false)).toEqual({ metros: 9, dadosSentidos: 0 });
+        expect(ler(PERCEPCAO, true)).toEqual({ metros: 9, dadosSentidos: 1 });
+        expect(ler(MOVIMENTO, false)).toEqual({});
+        expect(ler(MOVIMENTO, true)).toEqual({ metrosNoModo: 4 });
+        expect(ler(CONTROLE, false)).toEqual({ bonusDt: 4, dadosAlvo: 0 });
+        expect(ler(CONTROLE, true)).toEqual({ bonusDt: 4, dadosAlvo: -1 });
+        expect([ler(FENOMENO, false), ler(FENOMENO, true)].map(({ usosPorCena }) => usosPorCena))
+            .toEqual([1, 2]);
+    });
+
+    it("sem um Estojo inteiro só para ele, o fragmento guardado fica solto", () => {
+        const estojo = criarItem(ItemEnum.ESTOJO_DE_CONTENCAO);
+        const guardar = (id: string): FragmentoAgenteDto => ({
+            ...criarFragmento(IV, [vitalidade]), id, uso: UsoFragmentoEnum.NO_ESTOJO,
+            itemId: estojo.id,
+        });
+        const usos = (itens: readonly ItemAgenteDto[], ...ids: readonly string[]) =>
+            listarFragmentosVigentes(ids.map(guardar), itens).map(({ uso }) => uso);
+        const { NO_ESTOJO, SOLTO } = UsoFragmentoEnum;
+        expect(usos([estojo], "a")).toEqual([NO_ESTOJO]);
+        expect(usos([{ ...estojo, quebrado: true }], "a")).toEqual([SOLTO]);
+        expect(usos([], "a")).toEqual([SOLTO]);
+        expect(usos([estojo], "a", "b")).toEqual([NO_ESTOJO, SOLTO]);
+        expect(usos([{ ...estojo, quantidade: 2 }], "a", "b")).toEqual([NO_ESTOJO, NO_ESTOJO]);
+        const semMolde = [{ ...guardar("a"), doms: [vitalidade, defesa].slice(0, 1) }];
+        expect(validarFragmentos(semMolde, [estojo])).toEqual([]);
+        expect(validarFragmentos(semMolde, [])).toHaveLength(1);
     });
 
     it("cada molde cai no número certo, Adormecido e Desperto", () => {

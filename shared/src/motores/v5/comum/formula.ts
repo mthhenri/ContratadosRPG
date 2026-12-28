@@ -37,6 +37,13 @@ export function criarParcelaDados(
     return { origem, dados: quantidade > 0 ? [{ quantidade, faces }] : [], fixo: 0 };
 }
 
+/** Parcela que tira dados. A fórmula não passa de 0 para baixo. */
+export function criarParcelaDadosPerdidos(
+    origem: string, quantidade: number, faces: number,
+): ParcelaFormulaDto {
+    return { origem, dados: [{ quantidade: -quantidade, faces }], fixo: 0 };
+}
+
 /** Parcela de valor fixo. */
 export function criarParcelaFixa(origem: string, fixo: number): ParcelaFormulaDto {
     return { origem, dados: [], fixo };
@@ -54,6 +61,7 @@ export function somarFormulas(parcelas: readonly ParcelaFormulaDto[]): ContaForm
     }
     const dados = [...porFaces]
         .map(([faces, quantidade]) => ({ quantidade, faces }))
+        .filter(({ quantidade }) => quantidade > 0)
         .sort((primeiro, segundo) => segundo.faces - primeiro.faces);
     return { dados, fixo, parcelas };
 }

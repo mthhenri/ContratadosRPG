@@ -76,7 +76,8 @@ export function calcularCura(dto: CuraCalcularDto): ContaFormulaDto {
 
 /**
  * Bônus de quem está sob o efeito de um item tomado: Estimulante Potente, Solução Energizante,
- * Supressor Cognitivo e Carga Vital. O que vale enquanto se usa o item é do equipamento.
+ * Supressor Cognitivo e Carga Vital, com o que ela cobra no fim. A Adrenalina age no ataque, e o
+ * que vale enquanto se usa o item é do equipamento.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Outros Itens Medicinais" e "Itens Operacionais".
  */
@@ -100,5 +101,11 @@ export function listarBonusItensAtivos(dto: BonusItensAtivosListarDto): readonly
             origem: "Carga Vital", valor: 2 + metadeNivel, numero: NumeroAgenteEnum.LIMITE_GASTO,
         },
     };
-    return dto.itens.flatMap((item) => efeitos[item] ?? []);
+    const cansaco = [AtributoEnum.DESTREZA, AtributoEnum.FORCA].map((atributo): BonusDto => ({
+        origem: "Fim da Carga Vital", valor: -1, numero: NumeroAgenteEnum.DADOS_TESTE, atributo,
+    }));
+    return [
+        ...dto.itens.flatMap((item) => efeitos[item] ?? []),
+        ...(dto.posCargaVital ? cansaco : []),
+    ];
 }

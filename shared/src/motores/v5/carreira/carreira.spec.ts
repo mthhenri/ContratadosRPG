@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { calcularDefesa } from "../defesa";
 import {
-    FuncaoBaseEnum, ItemEnum, LimiteCreditoEnum, ModuloFragmentoEnum, NivelAmeacaEnum, PatenteEnum,
-    PesoCenaEnum, SigiloApoioEnum, SituacaoNovoAgenteEnum, TipoMissaoEnum,
+    AtributoEnum, FuncaoBaseEnum, ItemEnum, LimiteCreditoEnum, ModuloFragmentoEnum,
+    NivelAmeacaEnum, NumeroAgenteEnum, PatenteEnum, PesoCenaEnum, SigiloApoioEnum,
+    SituacaoNovoAgenteEnum, TipoMissaoEnum,
 } from "../enums";
 import { validarEquipamentoInicial } from "../equipamento";
 import { calcularLimiteTraumas, LIMITE_LESOES_MORTAIS, PESO_POR_AMEACA } from "../estado";
@@ -186,7 +187,18 @@ describe("a morte — livro, A Morte", () => {
         });
         expect(calcularDefesa({ nivel: 7, bonus: listarBonusLegado(3) }).total).toBe(19);
         expect([4, 5, 6, 9, 11].map((dado) => listarBonusLegado(dado).length))
-            .toEqual([1, 3, 1, 1, 0]);
+            .toEqual([1, 3, 1, 2, 0]);
+        const n = NumeroAgenteEnum;
+        const { INTELECTO, MEDICINA, SENTIDOS, SOCIAL } = AtributoEnum;
+        const listar = (dado: number): readonly unknown[] =>
+            listarBonusLegado(dado).map(({ numero, atributo, valor }) => [numero, atributo, valor]);
+        expect(listar(4)).toEqual([[n.RESISTENCIA_DANO, undefined, 2]]);
+        expect(listar(5)).toEqual([INTELECTO, MEDICINA, SOCIAL]
+            .map((atributo) => [n.VALOR_TESTE, atributo, 2]));
+        expect(listar(6)).toEqual([[n.LIMITE_GASTO, undefined, 2]]);
+        expect(listar(9)).toEqual([
+            [n.VALOR_INICIATIVA, undefined, 3], [n.VALOR_TESTE, SENTIDOS, 2],
+        ]);
         expect(() => listarBonusLegado(13)).toThrow(RangeError);
     });
 

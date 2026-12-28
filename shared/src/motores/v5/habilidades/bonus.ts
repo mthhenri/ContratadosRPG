@@ -24,6 +24,11 @@ function nomear(efeito: HabilidadeEnum | MaestriaEnum): string {
     return HABILIDADES[efeito as HabilidadeEnum]?.nome ?? MAESTRIAS[efeito as MaestriaEnum].nome;
 }
 
+/** Um benefício não vira penalidade com o atributo negativo: o mínimo é 0. */
+function contarBeneficio(valor: number): number {
+    return Math.max(0, valor);
+}
+
 /** O que soma em cada proteção e escudo em uso: hoje, só o Tanque. */
 export function listarResistenciaPorItem(
     habilidades: readonly HabilidadeEnum[],
@@ -40,7 +45,8 @@ function listarBonusMutacoes(
             { origem: "Mutável", valor: -1, numero: DADOS_TESTE, atributo: mutacao.perda },
         ]
         : [{
-            origem: "Mutável", valor: vigor * 2, numero: RESISTENCIA_TIPO, tipoDano: mutacao.ganho,
+            origem: "Mutável", valor: contarBeneficio(vigor * 2), numero: RESISTENCIA_TIPO,
+            tipoDano: mutacao.ganho,
         }]));
 }
 
@@ -50,7 +56,7 @@ export function obterFraquezasMutacoes(
 ): Readonly<Partial<Record<TipoDanoEnum, number>>> {
     return Object.fromEntries(mutacoes
         .filter((mutacao) => mutacao.tipo === "CORPO")
-        .map(({ perda }) => [perda, vigor * 2]));
+        .map(({ perda }) => [perda, contarBeneficio(vigor * 2)]));
 }
 
 /**
@@ -86,16 +92,18 @@ export function listarBonusHabilidades(dto: BonusHabilidadesListarDto): readonly
         bonus.push({ origem: "Tanque", valor: 1, numero: VIDA_POR_NIVEL });
     }
     if (dto.machucado && habilidades.includes(HabilidadeEnum.AUTOPRESERVACAO)) {
-        bonus.push({ origem: "Autopreservação", valor: atributos.VONTADE, numero: DEFESA });
+        const valor = contarBeneficio(atributos.VONTADE);
+        bonus.push({ origem: "Autopreservação", valor, numero: DEFESA });
     }
     if (habilidades.includes(HabilidadeEnum.MUTAVEL)) {
         bonus.push(...listarBonusMutacoes(dto.mutacoes ?? [], atributos.VIGOR));
     }
     if (maestria === MaestriaEnum.CASCA_GROSSA) {
-        bonus.push({ origem: "Casca Grossa", valor: atributos.VIGOR, numero: RESISTENCIA_DANO });
+        const valor = contarBeneficio(atributos.VIGOR);
+        bonus.push({ origem: "Casca Grossa", valor, numero: RESISTENCIA_DANO });
     }
     if (maestria === MaestriaEnum.FORCA_INTERIOR) {
-        const valor = dividirParaBaixo(atributos.VONTADE, 2);
+        const valor = contarBeneficio(dividirParaBaixo(atributos.VONTADE, 2));
         bonus.push({ origem: "Força Interior", valor, numero: LIMITE_GASTO });
     }
     return bonus;
@@ -125,13 +133,18 @@ function listarDoEfeito(dto: EfeitoAtivoDto): readonly BonusSemOrigem[] {
     const { atributos } = dto.autor;
     switch (dto.efeito) {
         case HabilidadeEnum.EXOESQUELETO:
-            return [TipoDanoEnum.FISICO, TipoDanoEnum.BALISTICO].map((tipoDano) =>
-                ({ numero: RESISTENCIA_TIPO, tipoDano, valor: atributos.VIGOR + 2 }));
+            return [TipoDanoEnum.FISICO, TipoDanoEnum.BALISTICO].map((tipoDano) => ({
+                numero: RESISTENCIA_TIPO, tipoDano, valor: contarBeneficio(atributos.VIGOR + 2),
+            }));
         case HabilidadeEnum.RESISTIR_A_DOR:
-            return [{ numero: RESISTENCIA_DANO, valor: atributos.VIGOR * (dto.machucado ? 2 : 1) }];
+            return [{
+                numero: RESISTENCIA_DANO,
+                valor: contarBeneficio(atributos.VIGOR * (dto.machucado ? 2 : 1)),
+            }];
         case HabilidadeEnum.REFORCO:
             return (dto.tiposDano ?? []).map((tipoDano) => ({
-                numero: RESISTENCIA_TIPO, tipoDano, valor: dividirParaBaixo(atributos.INTELECTO, 2),
+                numero: RESISTENCIA_TIPO, tipoDano,
+                valor: contarBeneficio(dividirParaBaixo(atributos.INTELECTO, 2)),
             }));
         case HabilidadeEnum.MUSCULATURA_DE_IMPACTO: return listarFuria(dto);
         case HabilidadeEnum.EXTRAIR_POTENCIAL: return listarPotencial(dto.potencial);
@@ -139,7 +152,9 @@ function listarDoEfeito(dto: EfeitoAtivoDto): readonly BonusSemOrigem[] {
             return [AtributoEnum.SOCIAL, AtributoEnum.VONTADE].map((atributo) =>
                 ({ numero: VALOR_TESTE, atributo, valor: 2 }));
         case HabilidadeEnum.INTERFERENCIA_CALCULADA:
-            return [{ numero: DEFESA, valor: dividirParaBaixo(atributos.INTELECTO, 2) }];
+            return [{
+                numero: DEFESA, valor: contarBeneficio(dividirParaBaixo(atributos.INTELECTO, 2)),
+            }];
         case HabilidadeEnum.MURALHA:
         case MaestriaEnum.FOGO_DE_COBERTURA:
             return [{ numero: DEFESA, valor: 2 }];
@@ -148,7 +163,7 @@ function listarDoEfeito(dto: EfeitoAtivoDto): readonly BonusSemOrigem[] {
         case HabilidadeEnum.GUARDA:
             return dto.reacao ? [{ numero: NUMERO_DA_REACAO[dto.reacao], valor: 2 }] : [];
         case MaestriaEnum.CURATIVO_REFORCADO:
-            return [{ numero: RESISTENCIA_DANO, valor: atributos.MEDICINA }];
+            return [{ numero: RESISTENCIA_DANO, valor: contarBeneficio(atributos.MEDICINA) }];
         default: return [];
     }
 }

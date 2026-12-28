@@ -78,4 +78,6 @@ export interface BonusItensAtivosListarDto {
     readonly nivel: number;
     /** Atributos de quem recebeu o item. */
     readonly atributos: AtributosDto;
+    /** A Carga Vital acabou, e o fim da cena seguinte ainda não chegou. */
+    readonly posCargaVital?: boolean;
 }

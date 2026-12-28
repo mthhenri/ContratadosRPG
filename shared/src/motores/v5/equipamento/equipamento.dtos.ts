@@ -81,7 +81,7 @@ export interface ItemAgenteDto {
     readonly quebrado?: boolean;
     /** Arma que usa esta munição. */
     readonly armaId?: string;
-    /** Itens escolhidos nos Compartimentos Médico e Operacional desta mochila. */
+    /** O item escolhido em cada Compartimento desta mochila: um Medicinal e um Operacional. */
     readonly alvos?: readonly ItemEnum[];
     /** Quantas unidades estão na Pochete, fora do inventário. */
     readonly naPochete?: number;
@@ -91,6 +91,8 @@ export interface ItemAgenteDto {
     readonly subtipo?: SubtipoDanoEnum;
     /** Fragmento Forjado: o item saiu de graça, e as modificações custam o dobro. */
     readonly forjado?: boolean;
+    /** Explosivo montado com sucata: as modificações dele não olham a patente. */
+    readonly montado?: boolean;
     /** Item de herança: fora dos limites da patente. */
     readonly heranca?: boolean;
 }
@@ -99,6 +101,15 @@ export interface ItemAgenteDto {
 export interface ItemValidarDto {
     readonly item: ItemAgenteDto;
     readonly patente: PatenteEnum;
+}
+
+/** Entrada de `validarItensEmUso`. */
+export interface ItensEmUsoValidarDto {
+    readonly itens: readonly ItemAgenteDto[];
+    /** Habilidade Paiol: o peso dos explosivos na Pochete. */
+    readonly paiol?: boolean;
+    /** Maestria Mão Pesada: arma corpo a corpo de duas mãos numa mão só. */
+    readonly maoPesada?: boolean;
 }
 
 /** Entrada de `calcularPesoItem`. */

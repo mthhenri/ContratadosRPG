@@ -1,6 +1,6 @@
 import { dividirParaBaixo, montarContaLivre } from "../comum";
 import {
-    CategoriaItemEnum, ModificacaoEnum, ModuloFragmentoEnum, MoldeDomEnum, PatenteEnum,
+    CategoriaItemEnum, ItemEnum, ModificacaoEnum, ModuloFragmentoEnum, MoldeDomEnum, PatenteEnum,
     UsoFragmentoEnum,
 } from "../enums";
 import { ITENS, type ItemAgenteDto } from "../equipamento";
@@ -41,6 +41,33 @@ export function extrairFragmento(dto: FragmentoExtrairDto): ModuloFragmentoEnum 
     if (dto.critico || folga >= 10) return MODULOS[Math.min(INDICE_I, indice + 1)];
     if (folga >= 0) return MODULOS[indice];
     return folga > -10 ? MODULOS[Math.max(0, indice - 1)] : null;
+}
+
+/** Se o fragmento está contido: cada Estojo inteiro guarda um. */
+function estaContido(
+    { id, itemId }: FragmentoAgenteDto, fragmentos: readonly FragmentoAgenteDto[],
+    itens: readonly ItemAgenteDto[],
+): boolean {
+    const estojo = itens.find((item) => item.id === itemId);
+    if (estojo?.item !== ItemEnum.ESTOJO_DE_CONTENCAO || estojo.quebrado) return false;
+    const guardados = fragmentos.filter((outro) =>
+        outro.uso === UsoFragmentoEnum.NO_ESTOJO && outro.itemId === itemId);
+    return guardados.findIndex((outro) => outro.id === id) < estojo.quantidade;
+}
+
+/**
+ * Os fragmentos como estão agora: o que não tem um Estojo inteiro sai da contenção e fica solto,
+ * com o custo e o peso dele.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Itens Operacionais" (Estojo de Contenção).
+ */
+export function listarFragmentosVigentes(
+    fragmentos: readonly FragmentoAgenteDto[], itens: readonly ItemAgenteDto[],
+): readonly FragmentoAgenteDto[] {
+    return fragmentos.map((fragmento) =>
+        (fragmento.uso === UsoFragmentoEnum.NO_ESTOJO
+            && !estaContido(fragmento, fragmentos, itens)
+            ? { ...fragmento, uso: UsoFragmentoEnum.SOLTO } : fragmento));
 }
 
 /**
@@ -116,6 +143,10 @@ export function validarFragmentos(
         }
     }
     const { ACOPLADO, FORJADO } = UsoFragmentoEnum;
+    if (listarFragmentosVigentes(fragmentos, itens).some(({ uso }, indice) =>
+        uso !== fragmentos[indice].uso)) {
+        problemas.push("Há um fragmento guardado sem um Estojo inteiro só para ele.");
+    }
     for (const { uso, itemId } of fragmentos) {
         if (uso !== ACOPLADO && uso !== FORJADO) continue;
         if (!itens.some(({ id }) => id === itemId)) {

@@ -89,10 +89,11 @@ export function listarModificacoesAceitas(
 
 /**
  * Confere as modificações de um item contra as listas, os bloqueios e a patente. Devolve os
- * problemas em texto. Item de herança só confere a lista: ele fica fora dos limites da patente.
+ * problemas em texto. O item de herança não passa por aqui: as modificações viraram propriedades
+ * dele, e o Mestre as escreve. O explosivo montado com sucata não olha a patente.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Patentes e Limite de Modificações" e "Restrições entre
- * Modificações".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Patentes e Limite de Modificações", "Restrições entre
+ * Modificações", "Herança" e "Montar Explosivo".
  */
 export function validarItem({ item, patente }: ItemValidarDto): readonly string[] {
     const { nome } = ITENS[item.item];
@@ -110,7 +111,7 @@ export function validarItem({ item, patente }: ItemValidarDto): readonly string[
         }
         if (empilhamentos < definicao.inicial || empilhamentos > definicao.maximo) {
             problemas.push(`${titulo} vai de ${definicao.inicial} a ${definicao.maximo}.`);
-        } else if (empilhamentos > teto) {
+        } else if (!item.montado && empilhamentos > teto) {
             problemas.push(`${nomePatente} usa até ${teto} de ${titulo}.`);
         }
         for (const [outra] of lista.slice(indice + 1)) {
@@ -125,7 +126,7 @@ export function validarItem({ item, patente }: ItemValidarDto): readonly string[
         }
     });
     const ocupadas = contarVagas(item.modificacoes);
-    if (ocupadas > vagas) problemas.push(`${nome} usa ${ocupadas} vagas de ${vagas}.`);
+    if (!item.montado && ocupadas > vagas) problemas.push(`${nome} usa ${ocupadas} vagas de ${vagas}.`);
     return problemas;
 }
 

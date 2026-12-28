@@ -223,7 +223,8 @@ function lerFicha({ id, prova, entrada, itens, esperado }: FichaBruta): FichaDeP
         }),
         uso: achar(NOME_USO, bruto.uso),
         formaNatural: bruto.natural,
-        itemId: entrada.itens.find(({ frag }) => frag === indice)?.nome,
+        itemId: bruto.uso === "No Estojo" ? ITENS[ItemEnum.ESTOJO_DE_CONTENCAO].nome
+            : entrada.itens.find(({ frag }) => frag === indice)?.nome,
     }));
     const atributos = Object.fromEntries(ATRIBUTOS.map((atributo) =>
         [atributo, entrada.atributos[SIGLAS[atributo]]])) as AtributosDto;

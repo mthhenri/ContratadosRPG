@@ -449,8 +449,12 @@ function anotarHabilidades(
         }
         const escrita = ESCRITA_HABILIDADE[habilidade];
         if (!escrita) {
-            /** A Autopreservação já é conferida na Defesa de quem está Machucado. */
-            const conferida = habilidade === HabilidadeEnum.AUTOPRESERVACAO;
+            /**
+             * A Autopreservação já é conferida na Defesa de quem está Machucado, e as fichas não
+             * trazem a DT da Carta na Mesa.
+             */
+            const { AUTOPRESERVACAO, CARTA_NA_MESA } = HabilidadeEnum;
+            const conferida = habilidade === AUTOPRESERVACAO || habilidade === CARTA_NA_MESA;
             if (numeros.length > 0 && !conferida) throw new Error(`${nome} tem número, e a ficha não o confere.`);
             continue;
         }

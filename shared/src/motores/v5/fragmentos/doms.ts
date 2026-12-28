@@ -1,5 +1,7 @@
 import { ATRIBUTOS } from "../atributos";
-import { calcularMedia, type BonusDto, type DadoDto, type NumeroAlvoDto } from "../comum";
+import {
+    calcularMedia, dividirParaBaixo, type BonusDto, type DadoDto, type NumeroAlvoDto,
+} from "../comum";
 import {
     AtributoEnum, ModuloFragmentoEnum, MoldeDomEnum, NumeroAgenteEnum, ReacaoEnum, TipoDanoEnum,
     UsoFragmentoEnum,
@@ -52,6 +54,18 @@ function listarDomsLigados(dto: FragmentosContextoDto): readonly DomAtivoDto[] {
     });
 }
 
+/** O que decide entre dois Doms iguais: na cura, a média; nos outros, o Módulo e o Desperto. */
+function medirDom(ativo: DomAtivoDto): number {
+    const { dom, indice, desperto } = ativo;
+    return dom.molde === MoldeDomEnum.SUSTENTO && dom.opcao === "VIDA"
+        ? calcularMedia({ dados: obterCuraSustento(ativo), fixo: 0 })
+        : indice * 2 + Number(desperto);
+}
+
+function obterCuraSustento({ indice, desperto }: DomAtivoDto): readonly DadoDto[] {
+    return SUSTENTO_VIDA[indice][desperto ? "desperto" : "adormecido"];
+}
+
 /**
  * Doms ligados, sem os repetidos: com o mesmo molde e a mesma opção, vale só o maior. O dano fica
  * fora, em `listarDanoFragmentos`, porque depende do ataque.
@@ -64,8 +78,7 @@ export function listarDomsAtivos(dto: FragmentosContextoDto): readonly DomAtivoD
         if (ativo.dom.molde === MoldeDomEnum.DANO) continue;
         const chave = obterChaveDom(ativo);
         const atual = maiores.get(chave);
-        const forca = (item: DomAtivoDto): number => item.indice * 2 + Number(item.desperto);
-        if (!atual || forca(ativo) > forca(atual)) maiores.set(chave, ativo);
+        if (!atual || medirDom(ativo) > medirDom(atual)) maiores.set(chave, ativo);
     }
     return [...maiores.values()];
 }
@@ -151,11 +164,19 @@ export function listarBonusAnomaliaBiologica(): readonly BonusDto[] {
     }));
 }
 
-/** O que o Dom faz fora dos números da ficha: alcance, duração, cura e DT de Controle. */
-export function obterNumerosDom({ dom, indice, desperto }: DomAtivoDto): DomNumerosDto {
+/**
+ * O que o Dom faz fora dos números da ficha: alcance, duração, cura, DT de Controle e o modo de
+ * mover da criatura, que usa um terço do deslocamento.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Dom".
+ */
+export function obterNumerosDom(ativo: DomAtivoDto, deslocamento = 0): DomNumerosDto {
+    const { dom, indice, desperto } = ativo;
     const metros = ALCANCE_DOM[indice];
     switch (dom.molde) {
-        case MoldeDomEnum.PERCEPCAO: return { metros };
+        case MoldeDomEnum.PERCEPCAO: return { metros, dadosSentidos: desperto ? 1 : 0 };
+        case MoldeDomEnum.MOVIMENTO:
+            return desperto ? { metrosNoModo: dividirParaBaixo(deslocamento, 3) } : {};
         case MoldeDomEnum.FENOMENO:
             return {
                 metros,
@@ -164,7 +185,7 @@ export function obterNumerosDom({ dom, indice, desperto }: DomAtivoDto): DomNume
             };
         case MoldeDomEnum.SUSTENTO:
             if (dom.opcao !== "VIDA") return {};
-            return { cura: SUSTENTO_VIDA[indice][desperto ? "desperto" : "adormecido"] };
+            return { cura: obterCuraSustento(ativo) };
         case MoldeDomEnum.CONTROLE:
             return { bonusDt: CONTROLE_DOM[indice], dadosAlvo: desperto ? -1 : 0 };
         case MoldeDomEnum.DOMINIO: return { dadosAlvo: desperto ? -1 : 0 };
