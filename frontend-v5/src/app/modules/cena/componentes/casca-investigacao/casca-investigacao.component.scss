@@ -1,0 +1,247 @@
+@use "tema/breakpoints" as bp;
+
+// Três colunas: documentos (280) | quadro | mesa (320). Em largura menor a esquerda
+// e a direita recolhem em gavetas; no celular viram abas.
+:host {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.investigacao {
+    // `hidden` das abas do celular: os painéis são flex e venceriam o atributo.
+    [hidden] {
+        display: none !important;
+    }
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 0;
+
+    &__atalhos {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-8);
+    }
+
+    &__corpo {
+        position: relative; // a gaveta se contém aqui
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-16);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &[data-modo="LARGO"] &__corpo {
+        grid-template-columns: 280px minmax(0, 1fr) 320px;
+    }
+
+    &[data-modo="LARGO"] &__corpo--sem-documentos {
+        grid-template-columns: 44px minmax(0, 1fr) 320px;
+    }
+
+    &[data-modo="LARGO"] &__corpo--sem-mesa {
+        grid-template-columns: 280px minmax(0, 1fr) 44px;
+    }
+
+    &[data-modo="LARGO"] &__corpo--sem-documentos#{&}__corpo--sem-mesa {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+
+    // Duas colunas de 320 (agentes | rolagens) com o respiro entre elas.
+    &[data-modo="LARGO"] &__corpo--mesa-ao-lado {
+        grid-template-columns: 44px minmax(0, 1fr) 680px;
+    }
+
+    // Caixas só de `hidden`: não entram no layout.
+    &__conteudo {
+        display: contents;
+    }
+
+    &__lateral {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+
+    // Faixa de uma coluna recolhida: o botão de reabrir e o nome do que está ali, de pé.
+    &__lateral--recolhida {
+        align-items: center;
+        padding: var(--space-8) 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+    }
+
+    &__rotulo-vertical {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-mute);
+        writing-mode: vertical-rl;
+    }
+
+    // O ícone de recolher aponta para a esquerda; na coluna da direita ele é espelhado.
+    &__espelhado {
+        transform: scaleX(-1);
+    }
+
+    &__selo {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    // O selo fica sobre a cortiça: precisa de fundo próprio para ser lido.
+    &__selo-botao {
+        background: var(--surface);
+        pointer-events: auto;
+
+        &--ocupado {
+            border-color: var(--accent-border);
+        }
+    }
+
+    &__centro {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    &__quadro {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    // Escondido sem `display:none`: o mural mede o próprio tamanho ao montar e enquadra os itens;
+    // com tamanho zero ele abriria vazio ao voltar para a aba Quadro.
+    &__quadro--escondido {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    // O palco flutua sobre o canto do quadro; não rouba o gesto de quem arrasta o mural.
+    &__palco {
+        position: absolute;
+        top: 52px;
+        right: 12px;
+        z-index: 3;
+        width: min(320px, calc(100% - 24px));
+        pointer-events: none;
+
+        &--painel {
+            position: static;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        &--fechado {
+            display: none !important; // vence o `display:flex` da faixa (`--aviso`)
+        }
+    }
+
+    // Com gavetas (1366 e 960) a barra do quadro pode quebrar em duas linhas e o cartão do palco
+    // cobriria "Ver tudo" e a tela cheia; ele desce para dentro da cortiça.
+    &[data-modo="MEDIO"] &__palco {
+        top: 122px;
+    }
+
+    // O mesmo com a Mesa ao lado abaixo de 1700px: o quadro estreita e a barra dele quebra.
+    @media (max-width: 1699px) {
+        &[data-modo="LARGO"] &__corpo--mesa-ao-lado &__palco {
+            top: 122px;
+        }
+    }
+
+    // No celular, fora da aba Palco, o que foi apresentado vira uma faixa de uma linha acima do
+    // quadro ("● No palco · título · Ver ✕"), no fluxo — não cobre o mural, só custa a altura dela.
+    &__palco--aviso {
+        position: static;
+        order: -1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        width: 100%;
+        margin-bottom: var(--space-8);
+        padding: 2px 4px 2px var(--space-8);
+        background: var(--surface);
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-card);
+        pointer-events: auto;
+
+        // O cartão do palco, por dentro, vira chip + título; o corpo fica para a aba Palco.
+        // Único lugar que desmonta o cartão por fora, porque ele não sabe em que aba está.
+        ::ng-deep app-palco {
+            flex: 1;
+            min-width: 0;
+        }
+
+        ::ng-deep .palco {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            width: auto;
+            max-height: none;
+            padding: 0;
+            background: none;
+            border: 0;
+            box-shadow: none;
+        }
+
+        ::ng-deep .palco__corpo,
+        ::ng-deep .palco__regua,
+        ::ng-deep .palco__cabecalho button,
+        ::ng-deep .palco__quem,
+        ::ng-deep .palco__dica {
+            display: none;
+        }
+
+        ::ng-deep .palco__cabecalho {
+            flex: none;
+        }
+
+        ::ng-deep .palco__titulo {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &__barra-aviso {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-4);
+        order: 3;
+
+        button[app-botao] {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    @include bp.mobile {
+        &__lateral {
+            flex: 1;
+        }
+    }
+}

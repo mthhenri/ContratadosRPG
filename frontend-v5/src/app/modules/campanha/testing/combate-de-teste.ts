@@ -1,8 +1,10 @@
+import type { CenaRecuperadaDto } from "@contratados-rpg/shared/dtos/cena";
 import type {
   CondicaoCombatenteDto, EncontroEventoDto, EncontroRecuperadoDto,
 } from "@contratados-rpg/shared/dtos/encontro";
 import {
-  CadenciaEnum, CombatenteOrigemEnum, EncontroEventoTipoEnum, EncontroStatusEnum, TipoFichaEnum,
+  CadenciaEnum, CenaStatusEnum, CenaTipoEnum, CombatenteOrigemEnum, EncontroEventoTipoEnum,
+  EncontroStatusEnum, TipoFichaEnum,
 } from "@contratados-rpg/shared/enums";
 
 import type { Combatente } from "../ler-combate";
@@ -45,6 +47,16 @@ export function combateDeTeste(
       .map(({ id }) => ({ combatenteId: id, ocorrencia: 1 })),
     ...mudanca,
   };
+}
+
+/** A cena que tem este combate. */
+export function cenaDeTeste(
+  encontro: EncontroRecuperadoDto | null, mudanca: Partial<CenaRecuperadaDto> = {},
+): CenaRecuperadaDto {
+  return {
+    id: 3, campanhaId: 7, nome: "Porão alagado", tipo: CenaTipoEnum.COMBATE,
+    status: CenaStatusEnum.ATIVA, encontro, ...mudanca,
+  } as CenaRecuperadaDto;
 }
 
 export const sangramento = (mudanca: Partial<CondicaoCombatenteDto> = {}): CondicaoCombatenteDto =>

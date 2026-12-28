@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — Primeiro o motor da 5.0.0; telas, gravação e API em pausa
+
+O autor decidiu terminar só o motor da 5.0.0 e ligar as telas depois, com o visual novo; a gravação e a modelagem serão
+repensadas junto. Nada do que existe na branch foi apagado.
+
+- **A m15-07 parou quase pronta** e fica guardada: as telas das cenas, a Investigação e o roteiro da sessão. Falta conferir a
+  volta de uma queda de internet.
+- **`motores/v5/cena`** entra já valendo: na 5.0.0, a Resistência tem Iniciativa.
+- Evidências e pendências: [verificacao.md](../specs/backlog/m15-07-cenas/verificacao.md).
+
 ## 2026-12-28 — m15-06: o dano, com as resistências e a conta à vista
 
 O cartão de cada combatente ganhou Receber dano. O golpe no agente abre a ficha dele; o do inimigo tem janela própria, com

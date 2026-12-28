@@ -8,7 +8,8 @@ import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import {
   CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
-import { agenteEmCombate, combateDeTeste } from "../../testing/combate-de-teste";
+import { agenteEmCombate, cenaDeTeste, combateDeTeste } from "../../testing/combate-de-teste";
+import { usarInvestigacaoFalsa } from "../../../cena/testing/cena-de-teste";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { ProjecaoPage } from "./projecao.page";
@@ -23,7 +24,7 @@ describe("ProjecaoPage", () => {
   const agente = (idFicha: number, nomeFicha: string, usuarioId: number) =>
     ({ ...resumo(idFicha, nomeFicha, usuarioId), defesa: 14, esquiva: 17, bloqueio: 21 });
 
-  function montar(euSou: "MESTRE" | "ESPECTADOR", usuarioAlvoId?: string) {
+  function montar(euSou: "MESTRE" | "ESPECTADOR", usuarioAlvoId?: string, naCena = false) {
     const tempoReal = criarTempoReal();
     TestBed.configureTestingModule({
       providers: [
@@ -33,11 +34,13 @@ describe("ProjecaoPage", () => {
       ],
     });
     usarFichaFalsa(MesaCampanha);
+    usarInvestigacaoFalsa(ProjecaoPage);
     const api = TestBed.inject(HttpTestingController);
     const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
     const tela = TestBed.createComponent(ProjecaoPage);
     tela.componentRef.setInput("id", "7");
     if (usuarioAlvoId) tela.componentRef.setInput("usuarioAlvoId", usuarioAlvoId);
+    tela.componentRef.setInput("naCena", naCena);
     tela.detectChanges();
     const raiz = tela.nativeElement as HTMLElement;
     const pedir = (final: string) => api.expectOne(({ url }) => url.endsWith(final));
@@ -45,11 +48,18 @@ describe("ProjecaoPage", () => {
       pedir(final).flush({ sucesso: true, dados });
       tela.detectChanges();
     };
+    const responderPrevia = (previa: object, cena: object | null = null) => {
+      responder(PREVIA, previa);
+      responder("/campanha/7/cena", cena ? [cena] : []);
+      if (cena) responder("/cena/3", cena);
+    };
     const membros = [
       membro(EU, "Eu", euSou),
       membro(3, "Colega", "JOGADOR", [ficha(30, "Ágata"), ficha(31, "Oculta")]),
     ];
-    return { api, membros, navegar, pedir, raiz, responder, tela, tempoReal };
+    return {
+      api, membros, navegar, pedir, raiz, responder, responderPrevia, tela, tempoReal,
+    };
   }
 
   function montarPainel(euSou: "MESTRE" | "ESPECTADOR") {
@@ -74,26 +84,58 @@ describe("ProjecaoPage", () => {
     expect(raiz.querySelector("app-biblioteca-flutuante")).not.toBeNull();
   });
 
-  it("o combate aparece para quem assiste e na prévia, sem botões", () => {
-    const encontroAtivo = combateDeTeste([agenteEmCombate(3, "Ágata", 12)]);
+  const COMBATE = cenaDeTeste(combateDeTeste([agenteEmCombate(3, "Ágata", 12)]));
+
+  it("a cena aparece para quem assiste e na prévia dela, sem botões", () => {
+    const encontroAtivo = COMBATE.encontro;
     const painel = montar("ESPECTADOR");
     painel.responder(PAINEL, {
       campanha, membros: painel.membros, fichas: [], rolagens: { itens: [], totalItens: 0 },
-      encontroAtivo,
+      cenaAtiva: COMBATE, encontroAtivo,
     });
     const agora = (raiz: HTMLElement) => [...raiz.querySelector(".combate__agora")!.children]
       .map(({ textContent }) => textContent!.trim());
     expect(agora(painel.raiz)).toEqual(
-      ["Age agora", "Ágata", "Você está assistindo a este combate."],
+      ["Age agora", "Ágata", "Você está assistindo a esta cena."],
     );
-    TestBed.resetTestingModule();
-    const previa = montar("MESTRE", "3");
-    previa.responder(PREVIA, {
-      campanha, membros: previa.membros, fichas: [agente(30, "Ágata", 3)], rolagens: [],
-      encontroAtivo,
+    expect(painel.raiz.querySelector(".projecao__campanha")!.textContent)
+      .toContain("Combate · Porão alagado");
+    for (const naCena of [false, true]) {
+      TestBed.resetTestingModule();
+      const previa = montar("MESTRE", "3", naCena);
+      previa.responderPrevia({
+        campanha, membros: previa.membros, fichas: [agente(30, "Ágata", 3)], rolagens: [],
+        encontroAtivo,
+      }, COMBATE);
+      expect(previa.raiz.querySelector("app-combate-jogador button")).toBeNull();
+      if (naCena) expect(agora(previa.raiz)).toEqual(["Sua vez", "Ágata"]);
+      else expect(previa.raiz.querySelector("app-combate-jogador")).toBeNull();
+    }
+  });
+
+  it("a Investigação chega pelo caminho de quem só assiste, também na prévia", () => {
+    const cena = { ...COMBATE, tipo: "INVESTIGACAO", encontro: null };
+    const painel = montar("ESPECTADOR");
+    painel.responder(PAINEL, {
+      campanha, membros: painel.membros, fichas: [], rolagens: { itens: [], totalItens: 0 },
+      cenaAtiva: cena, encontroAtivo: null,
     });
-    expect(agora(previa.raiz)).toEqual(["Sua vez", "Ágata"]);
-    expect(previa.raiz.querySelector("app-combate-jogador button")).toBeNull();
+    expect(painel.raiz.querySelector("app-investigacao")!.textContent)
+      .toBe("investigação 3 ESPECTADOR");
+    TestBed.resetTestingModule();
+    const previa = montar("MESTRE", "3", true);
+    previa.responderPrevia(
+      { campanha, membros: previa.membros, fichas: [], rolagens: [], encontroAtivo: null }, cena,
+    );
+    expect(previa.raiz.querySelector("app-investigacao")!.textContent)
+      .toBe("investigação 3 ESPECTADOR");
+  });
+
+  it("a prévia da cena espera o Mestre abrir uma", () => {
+    const { membros, raiz, responderPrevia } = montar("MESTRE", "3", true);
+    responderPrevia({ campanha, membros, fichas: [], rolagens: [], encontroAtivo: null });
+    expect(raiz.querySelector("app-estado-vazio")!.textContent)
+      .toContain("Nenhuma cena no momento.");
   });
 
   it("um aviso só pede outra leitura: o que ele traz não aparece", async () => {
@@ -125,8 +167,8 @@ describe("ProjecaoPage", () => {
   });
 
   it("na prévia de um jogador, a ficha dele abre só para ler, e a que ele não abre fica no resumo", () => {
-    const { membros, raiz, responder, tela } = montar("MESTRE", "3");
-    responder(PREVIA, {
+    const { membros, raiz, responderPrevia, tela } = montar("MESTRE", "3");
+    responderPrevia({
       campanha, fichas: [agente(30, "Ágata", 3)], rolagens: [rolagem(1, 30)],
       membros: [...membros, membro(4, "Outro", "JOGADOR", [ficha(40, "Vera")])],
     });

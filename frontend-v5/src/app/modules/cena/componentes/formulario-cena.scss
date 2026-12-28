@@ -1,0 +1,40 @@
+@use "tema/breakpoints" as bp;
+
+// O miolo das janelas da cena: o texto de apoio, os campos e as ações.
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+
+    &__apoio {
+        margin: 0;
+        font: 13px/1.5 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__acoes {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-8);
+
+        @include bp.mobile {
+            flex-direction: column-reverse;
+        }
+    }
+
+    &__acao {
+        @include bp.mobile {
+            justify-content: center;
+            min-height: bp.$alvo-toque;
+        }
+
+        // À esquerda, longe das ações que mudam alguma coisa.
+        &--cancelar {
+            margin-right: auto;
+
+            @include bp.mobile {
+                margin-right: 0;
+            }
+        }
+    }
+}

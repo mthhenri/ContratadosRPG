@@ -1,56 +1,25 @@
-import { HttpClient, HttpContext } from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import type {
   EncontroAvulsoDadosDto,
   EncontroCombatenteAdicionarDto,
   EncontroCombatenteCondicaoAtribuirDto,
   EncontroCombatenteVidaAjustarDto,
-  EncontroCriadoDto,
   EncontroRecuperadoDto,
-  EncontroResumoDto,
   EncontroTurnoDto,
 } from "@contratados-rpg/shared/dtos/encontro";
-import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 import type { StandardResponse } from "@contratados-rpg/shared/interfaces";
-import { map, of, switchMap, type Observable } from "rxjs";
+import { map, type Observable } from "rxjs";
 
 import { environment } from "../../../environments/environment";
-import { ERROS_TRATADOS_NA_TELA } from "../../core/interceptors/error-handler.interceptor";
 
 type Combate = EncontroRecuperadoDto;
 
-/** Pedidos do combate. Toda mudança devolve o combate já mudado, no recorte de quem pediu. */
+/** Pedidos do combate de uma cena. Toda mudança o devolve já mudado, no recorte de quem pediu. */
 @Injectable({ providedIn: "root" })
 export class CombateService {
   private readonly http = inject(HttpClient);
   private readonly rota = `${environment.apiBase}/encontro`;
-  private readonly rotaCampanha = `${environment.apiBase}/campanha`;
-  /** Uma leitura que falha deixa na tela o que já estava, e a seguinte tenta de novo. */
-  private readonly emSilencio = {
-    context: new HttpContext().set(
-      ERROS_TRATADOS_NA_TELA, [0, 403, 404, 500, 502, 503, 504],
-    ),
-  };
-
-  /** O combate aberto da campanha, ou `null`. */
-  recuperarAberto(campanhaId: number): Observable<Combate | null> {
-    return this.http.get<StandardResponse<EncontroResumoDto[]>>(
-      `${this.rotaCampanha}/${campanhaId}/encontro`, this.emSilencio,
-    ).pipe(switchMap(({ dados }) => {
-      const aberto = dados?.find(({ status }) => status !== EncontroStatusEnum.ENCERRADO);
-      return aberto
-        ? this.ler(this.http.get<StandardResponse<Combate>>(
-          `${this.rota}/${aberto.id}`, this.emSilencio,
-        ))
-        : of(null);
-    }));
-  }
-
-  criar(campanhaId: number, nome: string): Observable<void> {
-    return this.http.post<StandardResponse<EncontroCriadoDto>>(
-      `${this.rotaCampanha}/${campanhaId}/encontro`, { nome },
-    ).pipe(map(() => undefined));
-  }
 
   adicionar(id: number, dto: EncontroCombatenteAdicionarDto): Observable<Combate> {
     return this.mandar("POST", `${id}/combatente`, dto);
@@ -78,10 +47,6 @@ export class CombateService {
 
   voltar(id: number): Observable<Combate> {
     return this.mandar("POST", `${id}/turno/voltar`);
-  }
-
-  encerrar(id: number): Observable<Combate> {
-    return this.mandar("POST", `${id}/encerrar`);
   }
 
   ordenarEmpate(id: number, combatenteIds: readonly number[]): Observable<Combate> {

@@ -1,4 +1,4 @@
-<app-cartao titulo="Combate" [cabecalhoQuebravel]="true">
+<app-cartao [titulo]="titulo()" [cabecalhoQuebravel]="true">
     <span cartaoIndice>//</span>
     <div cartaoFim class="combate__acoes">
         <button
@@ -36,6 +36,8 @@
         <div class="combate__palco">
             <app-conducao-turno
                 [andando]="andando()"
+                [encontro]="encontro()"
+                [planejada]="planejada()"
                 [nomeDaVez]="nomeDaVez()"
                 [noComeco]="noComeco()"
                 [esperando]="esperando()"
@@ -43,7 +45,6 @@
                 [faltamIniciativas]="semIniciativa() !== ''"
                 (voltou)="voltar()"
                 (passou)="passar()"
-                (encerrou)="encerrar()"
                 (pediu)="pedirIniciativa()"
                 (rolou)="rolarIniciativas()"
                 (comecou)="iniciar()"
@@ -128,7 +129,7 @@
                     <li class="combate__vazio">
                         <app-estado-vazio
                             icone="combate"
-                            titulo="Ninguém no combate ainda."
+                            titulo="Ninguém na ordem ainda."
                             linhaApoio="Ponha os agentes e os inimigos, e depois peça a Iniciativa."
                         />
                     </li>

@@ -115,3 +115,36 @@
         }
     }
 }
+
+// A Investigação cabe na janela: o quadro rola e dá zoom por dentro, e as laterais rolam sozinhas.
+@mixin presa($bloco) {
+    .#{$bloco}--investigacao {
+        height: calc(100dvh - var(--altura-topbar));
+        min-height: 520px;
+
+        .#{$bloco}__conteudo {
+            gap: var(--space-12);
+            min-height: 0;
+        }
+
+        @include bp.mobile {
+            height: calc(100dvh - var(--altura-topbar) - 16px);
+            margin-top: -8px;
+            margin-bottom: -16px;
+
+            .#{$bloco}__conteudo {
+                height: 100%;
+            }
+
+            // Numa linha só, para a altura ficar com o quadro.
+            .#{$bloco}__cabecalho {
+                flex-wrap: nowrap;
+            }
+
+            .#{$bloco}__campanha,
+            .#{$bloco}__regua {
+                display: none;
+            }
+        }
+    }
+}

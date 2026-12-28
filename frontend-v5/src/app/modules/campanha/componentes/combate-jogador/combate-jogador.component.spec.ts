@@ -1,4 +1,4 @@
-import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
+import { CenaTipoEnum, EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 
 import { montarTela } from "../../../ficha/testing/ficha-de-teste";
 import {
@@ -13,7 +13,7 @@ describe("CombateJogador", () => {
 
   function montar(combate: object, entradas: object = {}) {
     const tela = montarTela(CombateJogador, {
-      combate, minhasFichas: new Set([10]), ...entradas,
+      combate, tipo: CenaTipoEnum.COMBATE, minhasFichas: new Set([10]), ...entradas,
     });
     const pedidos: unknown[] = [];
     let passadas = 0;
@@ -30,7 +30,7 @@ describe("CombateJogador", () => {
     ]));
     expect(agora()).toEqual(["Sua vez", "Zeca"]);
     expect(ler("app-aviso-ficha")).toContain("Sangramento causa 2D6 no começo deste turno.");
-    clicar("Rolar o dano de Sangramento no combate");
+    clicar("Rolar o dano de Sangramento na cena");
     expect(pedidos).toEqual([{ fichaId: 10, janela: "CONDICAO", condicao: "SANGRAMENTO" }]);
     clicar("Passar a vez");
     expect(passadas()).toBe(1);
@@ -76,7 +76,7 @@ describe("CombateJogador", () => {
 
   it("quem assiste vê a ordem; na prévia do Mestre, a vez aparece sem botões", () => {
     const { agora, raiz } = montar(combateDeTeste([zeca, guarda]), { minhasFichas: new Set() });
-    expect(agora()).toEqual(["Age agora", "Zeca", "Você está assistindo a este combate."]);
+    expect(agora()).toEqual(["Age agora", "Zeca", "Você está assistindo a esta cena."]);
     expect(raiz.querySelectorAll(".trilha__item")).toHaveLength(2);
     const previa = montar(combateDeTeste([
       { ...zeca, condicoes: [sangramento({ danoPendente: true })] },

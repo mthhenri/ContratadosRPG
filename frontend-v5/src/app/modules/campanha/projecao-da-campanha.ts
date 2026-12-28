@@ -3,16 +3,19 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import type {
   CampanhaIdentidadeSeguraDto, CampanhaMembroResumoDto,
 } from "@contratados-rpg/shared/dtos/campanha";
+import type { CenaRecuperadaDto } from "@contratados-rpg/shared/dtos/cena";
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
 import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type { RolagemResumoDto } from "@contratados-rpg/shared/dtos/rolagem";
 import { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 import {
-  catchError, debounceTime, EMPTY, filter, map, merge, Subject, switchMap, tap, type Observable,
+  catchError, debounceTime, EMPTY, filter, forkJoin, map, merge, Subject, switchMap, tap,
+  type Observable,
 } from "rxjs";
 
 import { SessaoService } from "../../core/services/sessao.service";
 import { TempoRealService } from "../../core/services/tempo-real.service";
+import { CenaService } from "../cena/cena.service";
 import { type AgenteListado, montarAgentesListados } from "../ficha/acervo.service";
 import { juntarAgentes } from "./agentes-da-campanha";
 import { CampanhaProjecaoService, ROLAGENS_POR_VEZ } from "./campanha-projecao.service";
@@ -28,6 +31,8 @@ interface Projecao {
   readonly rolagens: readonly RolagemResumoDto[];
   readonly temMais: boolean;
   readonly encontroAtivo: EncontroRecuperadoDto | null;
+  /** A cena em andamento. O combate dela vem à parte, no recorte de quem a vê. */
+  readonly cena: Pick<CenaRecuperadaDto, "id" | "nome" | "tipo"> | null;
 }
 
 /**
@@ -38,6 +43,7 @@ interface Projecao {
 @Injectable()
 export class ProjecaoDaCampanha {
   private readonly servico = inject(CampanhaProjecaoService);
+  private readonly cenas = inject(CenaService);
   private readonly tempoReal = inject(TempoRealService);
   private readonly usuarioId = inject(SessaoService).usuario()?.id ?? 0;
 
@@ -51,6 +57,8 @@ export class ProjecaoDaCampanha {
 
   readonly falha = this._falha.asReadonly();
   readonly campanha = computed(() => this._projecao()?.campanha ?? null);
+  readonly cena = computed(() => this._projecao()?.cena ?? null);
+  readonly membros = computed(() => this._projecao()?.membros ?? []);
   /** O combate aberto, no recorte da pessoa de quem é a visão. */
   readonly combate = computed(() => this._projecao()?.encontroAtivo ?? null);
   readonly rolagens = computed(() => this._projecao()?.rolagens ?? []);
@@ -124,9 +132,11 @@ export class ProjecaoDaCampanha {
       ? this.servico.recuperarPainelEspectador(id, this.quantas()).pipe(
         map(({ rolagens, ...painel }) => ({
           ...painel, rolagens: rolagens.itens, temMais: rolagens.totalItens > rolagens.itens.length,
+          cena: painel.cenaAtiva ?? null,
         })))
-      : this.servico.recuperarPreviaJogador(id, alvo).pipe(
-        map((previa) => ({ ...previa, temMais: false })));
+      : forkJoin({
+        previa: this.servico.recuperarPreviaJogador(id, alvo), cena: this.cenas.recuperarAtiva(id),
+      }).pipe(map(({ previa, cena }) => ({ ...previa, cena, temMais: false })));
     return leitura.pipe(
       filter(() => id === this._id() && alvo === this._alvo()),
       tap((projecao) => {

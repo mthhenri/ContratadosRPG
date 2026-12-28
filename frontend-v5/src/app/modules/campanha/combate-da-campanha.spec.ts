@@ -1,13 +1,18 @@
+import { HttpErrorResponse } from "@angular/common/http";
 import { TestBed } from "@angular/core/testing";
+import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
 import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
-import { NEVER, of, Subject, throwError, type Observable } from "rxjs";
+import { map, NEVER, of, Subject, throwError, type Observable } from "rxjs";
 
 import { TempoRealService } from "../../core/services/tempo-real.service";
 import { NotificacaoService } from "../../shared/ui/notificacao/notificacao.service";
+import { CenaService } from "../cena/cena.service";
 import { CombateDaCampanha } from "./combate-da-campanha";
 import { CombateService } from "./combate.service";
 import { criarTempoReal } from "./testing/campanha-de-teste";
-import { acabou, agenteEmCombate, combateDeTeste } from "./testing/combate-de-teste";
+import {
+  acabou, agenteEmCombate, cenaDeTeste, combateDeTeste,
+} from "./testing/combate-de-teste";
 
 describe("CombateDaCampanha", () => {
   const combatentes = [agenteEmCombate(1, "Zeca", 15), agenteEmCombate(3, "Vera", null)];
@@ -16,37 +21,40 @@ describe("CombateDaCampanha", () => {
 
   function montar(...leituras: readonly Observable<unknown>[]) {
     const tempoReal = criarTempoReal();
-    const recuperarAberto = vi.fn((): Observable<unknown> => NEVER);
-    leituras.forEach((leitura) => recuperarAberto.mockReturnValueOnce(leitura));
+    const recuperarAtiva = vi.fn((): Observable<unknown> => NEVER);
+    const recuperar = vi.fn((): Observable<unknown> => NEVER);
+    leituras.forEach((leitura) => recuperarAtiva.mockReturnValueOnce(leitura.pipe(
+      map((encontro) => cenaDeTeste(encontro as EncontroRecuperadoDto)),
+    )));
     const servico = {
-      recuperarAberto,
       avancar: vi.fn((): Observable<unknown> => of(noTurno(2))),
       dizerIniciativa: vi.fn(() => of(noTurno(1))),
     };
     const notificar = vi.fn();
     TestBed.configureTestingModule({ providers: [
       CombateDaCampanha,
+      { provide: CenaService, useValue: { recuperar, recuperarAtiva } },
       { provide: CombateService, useValue: servico },
       { provide: TempoRealService, useValue: tempoReal },
       { provide: NotificacaoService, useValue: { notificar } },
     ] });
     const estado = TestBed.inject(CombateDaCampanha);
     estado.abrir(7);
-    return { estado, notificar, servico, tempoReal };
+    return { estado, notificar, recuperar, recuperarAtiva, servico, tempoReal };
   }
 
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   it("um aviso da campanha pede outra leitura, uma só para vários; o de outra não", () => {
-    const { estado, servico, tempoReal } = montar(of(noTurno(1)), of(noTurno(3)));
+    const { estado, recuperarAtiva, tempoReal } = montar(of(noTurno(1)), of(noTurno(3)));
     tempoReal.encontroAlterado$.next({ encontro: { campanhaId: 8 } });
     vi.advanceTimersByTime(500);
-    expect(servico.recuperarAberto).toHaveBeenCalledTimes(1);
+    expect(recuperarAtiva).toHaveBeenCalledTimes(1);
     tempoReal.encontroAlterado$.next({ encontro: noTurno(2, { nome: "do aviso" }) });
     tempoReal.cenaAlterada$.next({ campanhaId: 7 });
     vi.advanceTimersByTime(500);
-    expect(servico.recuperarAberto).toHaveBeenCalledTimes(2);
+    expect(recuperarAtiva).toHaveBeenCalledTimes(2);
     expect(estado.combate()).toMatchObject({ nome: "Combate", rodadaAtual: 3 });
   });
 
@@ -117,5 +125,33 @@ describe("CombateDaCampanha", () => {
     tempoReal.reconexao$.next(undefined);
     vi.advanceTimersByTime(500);
     expect(estado.combate()).toBeNull();
+  });
+
+  it("a cena pedida continua à vista depois de encerrada, já sem combate", () => {
+    const { estado, recuperar, tempoReal } = montar();
+    recuperar.mockReturnValueOnce(of(cenaDeTeste(noTurno(1))))
+      .mockReturnValueOnce(of(cenaDeTeste(noTurno(1, { status: EncontroStatusEnum.ENCERRADO }))));
+    estado.abrir(7, 3);
+    expect(recuperar).toHaveBeenCalledExactlyOnceWith(3);
+    expect(estado.combate()).not.toBeNull();
+    tempoReal.cenaAlterada$.next({ campanhaId: 7 });
+    vi.advanceTimersByTime(500);
+    expect(estado.combate()).toBeNull();
+    expect(estado.cena()?.encontro?.combatentes).toHaveLength(2);
+  });
+
+  it("a cena recusada, ou de outra campanha, sai da tela; sem internet, dá para tentar", () => {
+    const { estado, recuperar } = montar();
+    const falhar = (status: number) => throwError(() => new HttpErrorResponse({ status }));
+    const abrir = (leitura: Observable<unknown>) => {
+      recuperar.mockReturnValueOnce(leitura);
+      estado.abrir(7, 3);
+      return estado.falha();
+    };
+    expect(abrir(falhar(403))).toBe("SEM_ACESSO");
+    expect(abrir(of(cenaDeTeste(null, { campanhaId: 8 })))).toBe("SEM_ACESSO");
+    expect(estado.cena()).toBeNull();
+    expect(abrir(falhar(0))).toBe("SEM_CONEXAO");
+    expect(abrir(of(cenaDeTeste(null)))).toBeNull();
   });
 });

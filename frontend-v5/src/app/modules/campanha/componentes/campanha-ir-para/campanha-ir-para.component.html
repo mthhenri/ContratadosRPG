@@ -19,6 +19,30 @@
     Campanha
 </a>
 
+@if (cena(); as cena) {
+    <a
+        app-coluna-acoes-item
+        [icone]="cena.icone"
+        [appTooltip]="cena.rotulo + ', ao vivo'"
+        [ativo]="atual() === 'cena'"
+        [routerLink]="cena.rota"
+    >
+        {{ cena.rotulo }}
+    </a>
+}
+
+@if (comCenas()) {
+    <a
+        app-coluna-acoes-item
+        icone="cenas"
+        appTooltip="Cenas"
+        [ativo]="atual() === 'cenas'"
+        [routerLink]="['/campanhas', campanhaId(), 'cenas']"
+    >
+        Cenas
+    </a>
+}
+
 @if (previa()?.tipo === "jogador") {
     <button
         app-coluna-acoes-item

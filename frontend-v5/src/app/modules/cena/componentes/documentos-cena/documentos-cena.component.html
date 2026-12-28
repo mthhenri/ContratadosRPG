@@ -1,0 +1,184 @@
+<section class="documentos" aria-label="Documentos da cena">
+    <header class="documentos__cabecalho" [class.documentos__cabecalho--recolhivel]="recolhivel()">
+        <h2 class="documentos__titulo">{{ titulo() }}</h2>
+        <span class="documentos__regua"></span>
+        @if (podeMudar()) {
+            <button
+                app-botao
+                class="documentos__botao"
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                [disabled]="estado.emOperacao()"
+                (click)="anexou.emit()"
+            >
+                + Anexar
+            </button>
+        }
+        @if (recolhivel()) {
+            <button
+                app-botao-icone
+                tamanho="compacto"
+                type="button"
+                [attr.aria-label]="'Recolher ' + titulo()"
+                [appTooltip]="'Recolher ' + titulo()"
+                (click)="recolheu.emit()"
+            >
+                <app-icone nome="barra-lateral-recolher" />
+            </button>
+        }
+    </header>
+
+    @if (estado.documentos(); as documentos) {
+        @if (documentos.length > 0) {
+            <ul class="documentos__lista">
+                @for (documento of documentos; track documento.documentoId) {
+                    <li class="documentos__item" [class.documentos__item--palco]="documento.noPalco">
+                        <div class="documentos__topo">
+                            @if (documento.tipo === IMAGEM && documento.imagemUrl) {
+                                <img
+                                    class="documentos__miniatura"
+                                    [src]="documento.imagemUrl"
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            }
+                            <span class="documentos__nome">{{ documento.titulo }}</span>
+                            @if (podeMudar()) {
+                                <button
+                                    app-botao-icone
+                                    class="documentos__mais"
+                                    tamanho="compacto"
+                                    type="button"
+                                    aria-haspopup="menu"
+                                    [attr.aria-label]="'Mais ações de ' + documento.titulo"
+                                    (click)="abrirMenu(documento, $event)"
+                                >
+                                    <app-icone nome="opcoes" />
+                                </button>
+                            }
+                        </div>
+                        @if (documento.noPalco) {
+                            <app-chip class="documentos__estado" severidade="primario">
+                                No palco
+                            </app-chip>
+                        } @else if (ehMestre()) {
+                            <app-chip
+                                class="documentos__estado"
+                                [severidade]="documento.revelado ? 'sucesso' : 'secundario'"
+                            >
+                                {{ documento.revelado ? "Revelado" : "Oculto" }}
+                            </app-chip>
+                        }
+                        <div class="documentos__acoes">
+                            @if (podeMudar()) {
+                                @if (documento.noPalco) {
+                                    <button
+                                        app-botao
+                                        type="button"
+                                        variante="secundario"
+                                        estilo="contorno"
+                                        tamanho="pequeno"
+                                        class="documentos__botao documentos__principal"
+                                        [attr.aria-label]="'Tirar ' + documento.titulo + ' do palco'"
+                                        [disabled]="estado.emOperacao()"
+                                        (click)="estado.tirarDoPalco()"
+                                    >
+                                        Tirar do palco
+                                    </button>
+                                } @else {
+                                    <button
+                                        app-botao
+                                        type="button"
+                                        [variante]="documento.revelado ? 'primario' : 'secundario'"
+                                        [estilo]="documento.revelado ? 'preenchido' : 'contorno'"
+                                        tamanho="pequeno"
+                                        class="documentos__botao documentos__principal"
+                                        [attr.aria-label]="
+                                            (documento.revelado
+                                                ? 'Apresentar '
+                                                : 'Revelar e apresentar ') + documento.titulo
+                                        "
+                                        [disabled]="estado.emOperacao()"
+                                        (click)="estado.apresentar(documento.documentoId)"
+                                    >
+                                        {{
+                                            documento.revelado
+                                                ? "Apresentar"
+                                                : "Revelar e apresentar"
+                                        }}
+                                    </button>
+                                }
+                            }
+                            @if (podePrender()) {
+                                <button
+                                    app-botao
+                                    type="button"
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    posicaoIcone="esquerda"
+                                    class="documentos__botao"
+                                    [class.documentos__principal]="!podeMudar()"
+                                    [attr.aria-label]="'Prender ' + documento.titulo + ' no quadro'"
+                                    (click)="prendeu.emit(documento.documentoId)"
+                                >
+                                    <app-icone nome="quadro" /> Quadro
+                                </button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+            <p class="documentos__rodape">
+                @if (ehMestre()) {
+                    Os ocultos só aparecem para os jogadores quando você revela. “Quadro” prende no
+                    seu quadro.
+                } @else if (podePrender()) {
+                    O que o Mestre revelou. “Quadro” prende no quadro dos jogadores.
+                } @else {
+                    O que o Mestre revelou.
+                }
+            </p>
+        } @else {
+            <app-estado-vazio
+                tamanho="compacto"
+                [titulo]="ehMestre() ? 'Nenhum documento nesta cena.' : 'Nada revelado ainda.'"
+                [linhaApoio]="
+                    ehMestre()
+                        ? 'Use “Anexar” para trazer documentos da Biblioteca.'
+                        : 'Quando o Mestre revelar um documento, ele aparece aqui.'
+                "
+            />
+        }
+    } @else if (estado.falhou()) {
+        <app-estado-vazio tamanho="compacto" icone="alerta" titulo="Os documentos não abriram.">
+            <button
+                estadoVazioAcao
+                app-botao
+                class="documentos__botao"
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                (click)="estado.reler()"
+            >
+                Tentar de novo
+            </button>
+        </app-estado-vazio>
+    } @else {
+        <div role="status" aria-label="Carregando documentos" class="documentos__lista">
+            @for (i of [0, 1]; track i) {
+                <app-esqueleto class="documentos__esqueleto" />
+            }
+        </div>
+    }
+</section>
+
+<app-menu-acoes
+    rotulo="Ações do documento"
+    [contextual]="true"
+    [itens]="acoes()"
+    (escolheu)="agir($event)"
+/>

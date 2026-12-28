@@ -1,0 +1,73 @@
+@if (aVista()) {
+    <aside class="palco" aria-label="No palco" [class.palco--livre]="!ocupado()">
+        <header class="palco__cabecalho">
+            @if (ocupado()) {
+                <app-chip severidade="primario">● No palco</app-chip>
+            } @else {
+                <app-chip severidade="secundario">○ Palco livre</app-chip>
+            }
+            <span class="palco__regua"></span>
+            @if (ocupado() && podeTirar()) {
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    (click)="tirou.emit()"
+                >
+                    Tirar
+                </button>
+            } @else if (ocupado() && !ehMestre()) {
+                <span class="palco__quem">O Mestre apresentou</span>
+            }
+            @if (minimizavel()) {
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    aria-label="Minimizar palco"
+                    appTooltip="Minimizar palco"
+                    (click)="minimizou.emit()"
+                >
+                    <app-icone nome="janela-minimizar" />
+                </button>
+            }
+        </header>
+
+        @if (!ocupado()) {
+            <p class="palco__dica">
+                {{
+                    ehMestre()
+                        ? "Apresente algo da Biblioteca da cena para mostrar aos jogadores."
+                        : "Quando o Mestre apresentar algo, aparece aqui."
+                }}
+            </p>
+        } @else if (documento(); as documento) {
+            <h2 class="palco__titulo">{{ documento.titulo }}</h2>
+            <div class="palco__corpo">
+                <app-leitor-documento [documento]="documento" />
+            </div>
+        } @else if (falhou()) {
+            <p class="palco__dica" role="alert">
+                O documento não abriu.
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    estilo="link"
+                    tamanho="pequeno"
+                    (click)="tentouDeNovo.emit()"
+                >
+                    Tentar de novo
+                </button>
+            </p>
+        } @else {
+            <app-esqueleto
+                class="palco__esqueleto"
+                role="status"
+                aria-label="Carregando o palco"
+            />
+        }
+    </aside>
+}

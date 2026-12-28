@@ -1,11 +1,13 @@
 import { Component, computed, input, output } from "@angular/core";
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
+import { CenaTipoEnum } from "@contratados-rpg/shared/enums";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import type { CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
+import { nomearEncontro } from "../../../cena/rotulos-cena";
 import type { PedidoAFicha } from "../../../ficha/combate-da-ficha";
 import { AvisoFicha } from "../../../ficha/componentes/aviso-ficha/aviso-ficha.component";
 import {
@@ -16,8 +18,8 @@ import { TrilhaTurnos } from "../trilha-turnos/trilha-turnos.component";
 const SEM_FICHAS: ReadonlySet<number> = new Set();
 
 /**
- * O combate para quem joga ou assiste: a ordem dos turnos e o que falta a pessoa fazer agora. Tudo
- * vem do combate gravado, e não do aviso: quem chega no meio vê o mesmo que os outros.
+ * A cena com Iniciativa para quem joga ou assiste: a ordem dos turnos e o que falta a pessoa fazer
+ * agora. Tudo vem do combate gravado, e não do aviso: quem chega no meio vê o mesmo que os outros.
  */
 @Component({
   selector: "app-combate-jogador",
@@ -27,6 +29,7 @@ const SEM_FICHAS: ReadonlySet<number> = new Set();
 })
 export class CombateJogador {
   readonly combate = input.required<EncontroRecuperadoDto>();
+  readonly tipo = input(CenaTipoEnum.COMBATE);
   /** As fichas de quem está olhando. Sem nenhuma, a pessoa só assiste. */
   readonly minhasFichas = input<ReadonlySet<number>>(SEM_FICHAS);
   /** O Mestre conferindo a visão de um jogador: nada aqui muda. */
@@ -39,6 +42,7 @@ export class CombateJogador {
   private readonly posicoes = computed(() => listarPosicoes(this.combate(), this.minhasFichas()));
   private readonly meus = computed(() => this.posicoes().filter(({ ehMeu }) => ehMeu));
 
+  protected readonly titulo = computed(() => nomearEncontro(this.tipo()));
   protected readonly andando = computed(() => estaEmAndamento(this.combate()));
   protected readonly daVez = computed(() => acharDaVez(this.combate())?.nome ?? "");
   protected readonly minhaVez = computed(() => this.meus().some(({ ehAVez }) => ehAVez));
@@ -52,7 +56,7 @@ export class CombateJogador {
     this.meus().find(({ combatente }) => combatente.iniciativa === null)?.combatente ?? null);
   protected readonly espera = computed(() => {
     const [meu] = this.meus();
-    if (!meu) return "Você está assistindo a este combate.";
+    if (!meu) return "Você está assistindo a esta cena.";
     const { iniciativa } = meu.combatente;
     if (!this.andando()) return `Iniciativa ${iniciativa}. O Mestre começa quando todos rolarem.`;
     const { ordemRodada, turnoIndice } = this.combate();

@@ -7,7 +7,7 @@ import type {
     FichaResumoMotorDto,
     FichaResumoMotorMontarDto,
 } from "../dtos/ficha";
-import { CenaTipoEnum, FormacaoBonusEnum, TipoFichaEnum, TipoMotorEnum } from "../enums";
+import { FormacaoBonusEnum, TipoFichaEnum, TipoMotorEnum } from "../enums";
 import {
     ajusteDadoIniciativaAmplificadores,
     ajusteInventarioAmplificadores,
@@ -51,6 +51,7 @@ import {
     validarFichaNpc,
 } from "./v4/npc";
 import { validarFormula } from "./v4/rolagem";
+import { cenaTemIniciativa as cenaTemIniciativaV5 } from "./v5/cena";
 import { montarCondicaoEmCombate } from "./v5/combate";
 import { ehCondicaoDeDano } from "./v5/dano";
 import { calcularAgente, resumirAgente, resumirAgenteEmJogo } from "./v5/ficha";
@@ -302,8 +303,7 @@ const COMBATE_V5: MotorCombate = {
         ordenados.map(({ id }) => ({ combatenteId: id, ocorrencia: 1 })),
 };
 
-/** Só o combate tem ordem de turnos na 5.0.0 até as outras cenas dela entrarem no site. */
-const CENA_V5: MotorCena = { cenaTemIniciativa: (tipo) => tipo === CenaTipoEnum.COMBATE };
+const CENA_V5: MotorCena = { cenaTemIniciativa: cenaTemIniciativaV5 };
 
 /**
  * A 5.0.0 já calcula o agente inteiro (`motores/v5`), e daqui a API lê os números dele. Os grupos

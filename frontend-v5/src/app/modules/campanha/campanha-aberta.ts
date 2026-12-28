@@ -50,6 +50,8 @@ export class CampanhaAberta {
 
   readonly agentes = computed(() =>
     juntarAgentes(this._membros(), this._agentes(), this.usuarioId));
+  readonly minhasFichas = computed<ReadonlySet<number>>(() => new Set(this.agentes()
+    .filter((agente) => this.ehMeu(agente)).map(({ resumo }) => resumo.id)));
 
   constructor() {
     this.pedidos.pipe(

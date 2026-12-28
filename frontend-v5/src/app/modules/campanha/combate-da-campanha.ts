@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import type { CenaRecuperadaDto } from "@contratados-rpg/shared/dtos/cena";
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
 import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 import {
@@ -9,29 +11,36 @@ import {
 
 import { TempoRealService } from "../../core/services/tempo-real.service";
 import { NotificacaoService } from "../../shared/ui/notificacao/notificacao.service";
+import { CenaService } from "../cena/cena.service";
 import type {
   CombateDaFicha, LugarNoCombate, PedidoAFicha,
 } from "../ficha/combate-da-ficha";
 import { CombateService } from "./combate.service";
 import { acharDaVez, estaEmAndamento, listarAcabadas } from "./ler-combate";
 
+export type FalhaDaCena = "SEM_ACESSO" | "SEM_CONEXAO";
+
 /** Uma mudança costuma gerar mais de um aviso; juntos, eles viram uma leitura só. */
 const ESPERA_DOS_AVISOS = 120;
 
 /**
- * O combate da campanha aberta. Os avisos do tempo real só pedem outra leitura: assim um que chega
- * atrasado não devolve a tela a um turno que já passou, e quem volta da falta de internet lê o ponto
- * em que a mesa está.
+ * O combate de uma cena: a que a página abriu ou, sem uma, a que está em andamento. Os avisos do
+ * tempo real só pedem outra leitura: assim um que chega atrasado não devolve a tela a um turno que
+ * já passou, e quem volta da falta de internet lê o ponto em que a mesa está.
  */
 @Injectable()
 export class CombateDaCampanha implements CombateDaFicha {
   private readonly servico = inject(CombateService);
+  private readonly cenas = inject(CenaService);
   private readonly tempoReal = inject(TempoRealService);
   private readonly notificacoes = inject(NotificacaoService);
 
   private readonly leituras = new Subject<void>();
   private readonly campanhaId = signal(0);
-  private readonly _combate = signal<EncontroRecuperadoDto | null>(null);
+  /** `null` acompanha a cena em andamento, seja qual for. */
+  private readonly cenaId = signal<number | null>(null);
+  private readonly _cena = signal<CenaRecuperadaDto | null>(null);
+  private readonly _falha = signal<FalhaDaCena | null>(null);
   private readonly mudancas = signal(0);
   /** Uma mudança respondeu: a leitura que saiu antes dela já nasceu velha. */
   private readonly mudou = new Subject<void>();
@@ -39,12 +48,18 @@ export class CombateDaCampanha implements CombateDaFicha {
   /** Os eventos até aqui já foram contados à pessoa. */
   private ultimoVisto = { combate: 0, evento: 0 };
 
-  readonly combate = this._combate.asReadonly();
+  readonly cena = this._cena.asReadonly();
+  /** Por que a cena pedida não abriu, ou deixou de estar à vista. */
+  readonly falha = this._falha.asReadonly();
+  readonly combate = computed(() => {
+    const encontro = this._cena()?.encontro ?? null;
+    return encontro?.status === EncontroStatusEnum.ENCERRADO ? null : encontro;
+  });
   /** Há uma mudança a caminho, e os botões esperam por ela. */
   readonly emOperacao = computed(() => this.mudancas() > 0);
   readonly pedido = this._pedido.asReadonly();
   readonly daVez = computed(() => {
-    const combate = this._combate();
+    const combate = this.combate();
     return combate && acharDaVez(combate);
   });
 
@@ -61,12 +76,18 @@ export class CombateDaCampanha implements CombateDaFicha {
     ).pipe(takeUntilDestroyed()).subscribe(() => this.leituras.next());
   }
 
-  /** Quem abre a página da campanha é que entra na sala dela. */
-  abrir(campanhaId: number): void {
+  /** Quem abre a página é que entra na sala da campanha. */
+  abrir(campanhaId: number, cenaId: number | null = null): void {
     this.campanhaId.set(campanhaId);
-    this._combate.set(null);
+    this.cenaId.set(cenaId);
+    this._cena.set(null);
+    this._falha.set(null);
     this._pedido.set(null);
     this.ler().subscribe();
+  }
+
+  reler(): void {
+    this.leituras.next();
   }
 
   /** Manda uma mudança e mostra o combate que ela devolveu. */
@@ -74,16 +95,13 @@ export class CombateDaCampanha implements CombateDaFicha {
     montar: (combate: EncontroRecuperadoDto) => Observable<EncontroRecuperadoDto>,
     depois?: () => void,
   ): void {
-    const combate = this._combate();
+    const combate = this.combate();
     if (!combate) return;
     this.mandar(montar(combate).pipe(tap((mudado) => {
       this.mudou.next();
-      this.mostrar(mudado);
+      const cena = this._cena();
+      if (cena?.encontro?.id === mudado.id) this.mostrar({ ...cena, encontro: mudado });
     })), depois);
-  }
-
-  comecar(nome: string): void {
-    this.mandar(this.servico.criar(this.campanhaId(), nome));
   }
 
   passarVez(): void {
@@ -104,7 +122,7 @@ export class CombateDaCampanha implements CombateDaFicha {
   }
 
   achar(fichaId: number): LugarNoCombate | null {
-    const combate = this._combate();
+    const combate = this.combate();
     const combatente = combate?.combatentes.find((um) => um.fichaId === fichaId);
     return combate && combatente ? {
       semIniciativa: combatente.iniciativa === null,
@@ -133,18 +151,37 @@ export class CombateDaCampanha implements CombateDaFicha {
   }
 
   private ler(): Observable<unknown> {
-    const campanhaId = this.campanhaId();
+    const [campanhaId, cenaId] = [this.campanhaId(), this.cenaId()];
     if (!campanhaId) return EMPTY;
-    return this.servico.recuperarAberto(campanhaId).pipe(
+    const continua = () => campanhaId === this.campanhaId() && cenaId === this.cenaId();
+    return (cenaId === null ? this.cenas.recuperarAtiva(campanhaId)
+      : this.cenas.recuperar(cenaId)).pipe(
       takeUntil(this.mudou),
-      filter(() => this.ehDaqui(campanhaId)),
-      tap((combate) => this.mostrar(combate)),
-      catchError(() => EMPTY),
+      filter(continua),
+      tap((cena) => {
+        if (cena && !this.ehDaqui(cena.campanhaId)) this.recusar();
+        else this.mostrar(cena);
+      }),
+      catchError((erro: unknown) => {
+        if (!continua()) return EMPTY;
+        if (erro instanceof HttpErrorResponse && [403, 404].includes(erro.status)) this.recusar();
+        else if (!this._cena()) this._falha.set("SEM_CONEXAO");
+        return EMPTY;
+      }),
     );
   }
 
-  private mostrar(combate: EncontroRecuperadoDto | null): void {
-    this._combate.set(combate && combate.status !== EncontroStatusEnum.ENCERRADO ? combate : null);
+  /** A cena não é desta pessoa, ou deixou de ser: nada dela continua à vista. */
+  private recusar(): void {
+    this._cena.set(null);
+    // Sem uma cena pedida, a que estava em andamento acabou entre a lista e a leitura.
+    if (this.cenaId() !== null) this._falha.set("SEM_ACESSO");
+  }
+
+  private mostrar(cena: CenaRecuperadaDto | null): void {
+    this._cena.set(cena);
+    this._falha.set(null);
+    const combate = cena?.encontro;
     if (!combate) return;
     const { combate: visto, evento } = this.ultimoVisto;
     if (visto === combate.id) {

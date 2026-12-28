@@ -756,10 +756,10 @@ describe('CenaService', () => {
     });
     const criar = (tipo: CenaTipoEnum) =>
       service.criarCena({ campanhaId: 5, nome: 'Cena', tipo, ativarImediatamente: false }, mestre);
-    // Na 4.1.4 a Furtiva tem ordem de turnos; na 5.0.0, por enquanto, só o combate (m15-05).
-    await criar(CenaTipoEnum.FURTIVA);
+    // Na 4.1.4 a Resistência não tem ordem de turnos; na 5.0.0, tem.
+    await criar(CenaTipoEnum.INVESTIGACAO);
     expect(encontroRepositorio.criarEncontro).not.toHaveBeenCalled();
-    await criar(CenaTipoEnum.COMBATE);
+    await criar(CenaTipoEnum.RESISTENCIA);
     expect(encontroRepositorio.criarEncontro).toHaveBeenCalledTimes(1);
   });
 });

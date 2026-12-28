@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798469330-1de1; sha256 do corpo: ac395dd5b1291b2960c0f4f5628c8b5b4e657d8116421c9cbea294be20a49bf2 -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798489841-399e; sha256 do corpo: e6b68d50cdc8b0a2679b1bda038ddd46ee6ecd72baa2e556d6c32aa9826f05ed -->
 
 # Sistema
 
@@ -3244,7 +3244,7 @@ O Prestígio do sucessor segue a linha **Contenção ou extermínio** de Inician
 
 - +1 dado nos Testes de Medo.
 - +2 no limite de Traumas.
-- +1 Área na Origem, escolhida com o Mestre.
+- Mais uma Área inteira na Origem, com três a quatro assuntos, escolhida com o Mestre. Vale mesmo com a Peculiaridade.
 
 ### Criaturas e Anomalias
 

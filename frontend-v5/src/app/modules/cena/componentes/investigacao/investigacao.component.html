@@ -1,0 +1,51 @@
+<app-casca-investigacao [palcoId]="estado.palcoId()" [rotuloDocumentos]="titulo()">
+    <app-documentos-cena
+        cenaDocumentos
+        [titulo]="titulo()"
+        [ehMestre]="ehMestre()"
+        [podeMudar]="podeMudar()"
+        [podePrender]="!soAssiste()"
+        [recolhivel]="layout.recolhivel()"
+        [noQuadro]="noQuadro()"
+        (recolheu)="layout.recolher('documentos')"
+        (anexou)="anexando.set(true)"
+        (prendeu)="prenderNoQuadro($event)"
+        (revelouNoQuadro)="revelarNoQuadro($event)"
+        (mostrouNoQuadro)="mostrarNoQuadro($event)"
+    />
+    <app-quadro-tela
+        cenaQuadro
+        class="investigacao__quadro"
+        [prenderDocumentoId]="prender()"
+        (documentoPreso)="prender.set(null)"
+        [mostrarDocumentoId]="mostrar()"
+        (documentoMostrado)="mostrar.set(null)"
+        [membros]="membros()"
+    />
+    <app-palco
+        cenaPalco
+        [ocupado]="estado.noPalco() !== null"
+        [documento]="estado.palco()"
+        [falhou]="estado.palcoFalhou()"
+        [ehMestre]="ehMestre()"
+        [podeTirar]="podeMudar()"
+        [minimizavel]="layout.modo() !== 'CELULAR'"
+        (tirou)="estado.tirarDoPalco()"
+        (minimizou)="layout.recolher('palco')"
+        (tentouDeNovo)="estado.tentarPalcoDeNovo()"
+    />
+    <app-mesa-investigacao
+        cenaMesa
+        [campanhaId]="campanhaId()"
+        [agentes]="agentes()"
+        [rolagens]="rolagens()"
+        [carregandoRolagens]="carregandoRolagens()"
+        [soLeitura]="soAssiste()"
+        [fichaAberta]="fichaAberta()"
+        (abriuFicha)="abriuFicha.emit($event)"
+    />
+</app-casca-investigacao>
+
+@if (anexando()) {
+    <app-janela-anexar [campanhaId]="campanhaId()" (fechou)="anexando.set(false)" />
+}

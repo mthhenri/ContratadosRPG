@@ -2,7 +2,7 @@ import {
   Component, computed, inject, input, output, signal, viewChild,
 } from "@angular/core";
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
-import { RolagemVisibilidadeEnum } from "@contratados-rpg/shared/enums";
+import { CenaTipoEnum, RolagemVisibilidadeEnum } from "@contratados-rpg/shared/enums";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import { obterTipoCondicaoDano } from "@contratados-rpg/shared/motores/v5/dano";
 import type { CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
@@ -16,6 +16,7 @@ import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmaca
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { NotificacaoService } from "../../../../shared/ui/notificacao/notificacao.service";
+import { nomearEncontro } from "../../../cena/rotulos-cena";
 import type { PedidoAFicha } from "../../../ficha/combate-da-ficha";
 import { AvisoFicha } from "../../../ficha/componentes/aviso-ficha/aviso-ficha.component";
 import { guardarFormula } from "../../../ficha/resultado-guardado";
@@ -51,7 +52,7 @@ const ALTURA_DO_MENU = 250;
 
 type Janela = "AGENTES" | "AVULSO" | "CONDICOES" | "DANO" | "INICIATIVA" | "MUDAR" | "ROLAR";
 
-/** O combate na mesa do Mestre: a ordem, a vez e quem está nele. */
+/** A cena com Iniciativa na mesa do Mestre: a ordem, a vez e quem está nela. */
 @Component({
   selector: "app-combate-mestre",
   imports: [
@@ -70,9 +71,11 @@ export class CombateMestre {
   private readonly notificacoes = inject(NotificacaoService);
 
   readonly combate = input.required<EncontroRecuperadoDto>();
+  readonly tipo = input(CenaTipoEnum.COMBATE);
+  readonly planejada = input(false);
   readonly agentes = input.required<readonly AgenteDaCampanha[]>();
   readonly abriuFicha = output<number>();
-  /** Uma janela da ficha de um agente que o combate precisa. */
+  /** Uma janela que só a ficha de um agente abre. */
   readonly pediu = output<PedidoAFicha>();
 
   protected readonly estreita = criarTelaEstreita();
@@ -80,6 +83,8 @@ export class CombateMestre {
   protected readonly janela = signal<Janela | null>(null);
   protected readonly escreverFormula = escreverFormula;
 
+  protected readonly titulo = computed(() => nomearEncontro(this.tipo()));
+  protected readonly encontro = computed(() => this.titulo().toLowerCase());
   protected readonly andando = computed(() => estaEmAndamento(this.combate()));
   protected readonly nomeDaVez = computed(() => this.estado.daVez()?.nome ?? "");
   protected readonly noComeco = computed(() => {
@@ -90,7 +95,7 @@ export class CombateMestre {
   protected readonly semIniciativa = computed(() => this.combate().combatentes
     .filter(({ iniciativa }) => iniciativa === null).map(({ nome }) => nome).join(", "));
   protected readonly empates = computed(() => listarEmpates(this.combate()));
-  /** Com o combate andando, o desempate só aparece quando o Mestre pede. */
+  /** Depois de começar, o desempate só aparece quando o Mestre pede. */
   protected readonly comEmpates = signal(false);
   protected readonly danos = computed(() => listarDanosDoTurno(this.combate()));
 
@@ -105,7 +110,7 @@ export class CombateMestre {
       { id: "MUDAR", rotulo: "Mudar inimigo" },
     ] : [{ id: "FICHA", rotulo: "Abrir a ficha" }]),
     { id: "INICIATIVA", rotulo: "Mudar a Iniciativa" },
-    { id: "TIRAR", rotulo: "Tirar do combate", perigo: true },
+    { id: "TIRAR", rotulo: "Tirar da cena", perigo: true },
   ]);
 
   protected abrirMenu(combatente: Combatente, lugar: DOMRect): void {
@@ -165,18 +170,6 @@ export class CombateMestre {
     this.estado.mudar(({ id }) => this.servico.ordenarEmpate(id, ids));
   }
 
-  protected async encerrar(): Promise<void> {
-    const andando = this.andando();
-    const encerra = await this.confirmacao.confirmar({
-      titulo: andando ? "Encerrar combate" : "Desistir do combate",
-      mensagem: andando
-        ? "Encerrar o combate? Os inimigos saem da mesa, e a Vida dos agentes fica como está."
-        : "Desistir deste combate? A montagem se perde.",
-      rotuloConfirmar: andando ? "Encerrar" : "Desistir",
-    });
-    if (encerra) this.estado.mudar(({ id }) => this.servico.encerrar(id));
-  }
-
   /** O dano de uma condição. No agente, a ficha dele tira a resistência e mostra a conta. */
   protected cobrar({ combatente, condicao, formula }: DanoDoTurno): void {
     if (combatente.fichaId !== null) {
@@ -209,7 +202,7 @@ export class CombateMestre {
 
   private async tirar({ id, nome }: Combatente): Promise<void> {
     const tira = await this.confirmacao.confirmar({
-      titulo: "Tirar do combate", mensagem: `Tirar ${nome} do combate?`, entidade: nome,
+      titulo: "Tirar da cena", mensagem: `Tirar ${nome} da cena?`, entidade: nome,
       rotuloConfirmar: "Tirar",
     });
     if (tira) this.estado.mudar(() => this.servico.remover(id));

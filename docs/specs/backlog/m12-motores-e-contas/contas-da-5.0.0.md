@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os textos (página 1798469330-1de1). A linha L é de 28/12.
+[APROVADO em 27/12] O livro já traz os textos (página 1798489841-399e). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |

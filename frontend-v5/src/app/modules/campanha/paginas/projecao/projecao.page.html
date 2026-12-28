@@ -1,4 +1,4 @@
-<section class="projecao">
+<section class="projecao" [class.projecao--investigacao]="investigacao()">
     @if (campanha()) {
         <app-coluna-acoes
             id="projecao"
@@ -6,7 +6,7 @@
         >
             <app-coluna-acoes-regiao tipo="ir-para">
                 <app-campanha-ir-para
-                    atual="campanha"
+                    [atual]="naCena() ? 'cena' : 'campanha'"
                     [papel]="ehDoEspectador() ? 'ESPECTADOR' : 'JOGADOR'"
                     [campanhaId]="id()"
                     [previa]="previa()"
@@ -14,18 +14,20 @@
                     (alternarBiblioteca)="alternarBiblioteca()"
                 />
             </app-coluna-acoes-regiao>
-            <app-coluna-acoes-regiao tipo="nesta-tela">
-                <button
-                    app-coluna-acoes-item
-                    icone="d20"
-                    type="button"
-                    [appTooltip]="tituloRolagens()"
-                    [pressionado]="rolagensAVista()"
-                    (click)="alternarRolagens()"
-                >
-                    Rolagens
-                </button>
-            </app-coluna-acoes-regiao>
+            @if (!investigacao()) {
+                <app-coluna-acoes-regiao tipo="nesta-tela">
+                    <button
+                        app-coluna-acoes-item
+                        icone="d20"
+                        type="button"
+                        [appTooltip]="tituloRolagens()"
+                        [pressionado]="rolagensAVista()"
+                        (click)="alternarRolagens()"
+                    >
+                        Rolagens
+                    </button>
+                </app-coluna-acoes-regiao>
+            }
         </app-coluna-acoes>
     }
 
@@ -45,6 +47,12 @@
             <span class="projecao__indice" aria-hidden="true">//</span>
             @if (campanha(); as campanha) {
                 <h1 class="projecao__titulo">{{ campanha.nome }}</h1>
+                @if (cena(); as cena) {
+                    <span class="projecao__campanha">
+                        <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
+                        {{ rotularTipo(cena.tipo) }} · {{ cena.nome }}
+                    </span>
+                }
                 <app-chip class="projecao__selo" severidade="secundario">
                     <app-icone [nome]="ehDoEspectador() ? 'fantasma' : 'olho'" /> {{ selo() }}
                 </app-chip>
@@ -55,10 +63,28 @@
         </header>
 
         @if (campanha(); as campanha) {
-            @if (campanha.descricao; as descricao) {
+            @if (!cena() && !naCena() && campanha.descricao; as descricao) {
                 <p class="projecao__descricao">{{ descricao }}</p>
             }
-            @if (usuarioAlvoId(); as usuarioId) {
+            @if (investigacao(); as cena) {
+                @for (id of [cena.id]; track id) {
+                    <app-investigacao
+                        [campanhaId]="campanha.id"
+                        [cenaId]="id"
+                        [papel]="ESPECTADOR"
+                        [usuarioAlvoId]="usuarioAlvoId()"
+                        [membros]="membros()"
+                        [agentes]="agentes()"
+                        [rolagens]="rolagens()"
+                    />
+                }
+            } @else if (naCena() && !cena()) {
+                <app-estado-vazio
+                    icone="cenas"
+                    titulo="Nenhuma cena no momento."
+                    linhaApoio="Quando você abrir uma cena, ela aparece aqui como o jogador a vê."
+                />
+            } @else if (usuarioAlvoId(); as usuarioId) {
                 <app-mesa-campanha
                     [campanhaId]="campanha.id"
                     [ehMestre]="false"
@@ -67,18 +93,23 @@
                     [agentes]="agentes()"
                     [rolagens]="rolagens()"
                 >
-                    @if (combate(); as combate) {
+                    @if (cena() && combate(); as combate) {
                         <app-combate-jogador
                             mesaCombate
                             [combate]="combate"
+                            [tipo]="cena()!.tipo"
                             [minhasFichas]="minhasFichas()"
                             [soLeitura]="true"
                         />
                     }
                 </app-mesa-campanha>
             } @else {
-                @if (combate(); as combate) {
-                    <app-combate-jogador [combate]="combate" [soLeitura]="true" />
+                @if (cena() && combate(); as combate) {
+                    <app-combate-jogador
+                        [combate]="combate"
+                        [tipo]="cena()!.tipo"
+                        [soLeitura]="true"
+                    />
                 }
                 <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
                     <app-cartao titulo="Esquadrão">

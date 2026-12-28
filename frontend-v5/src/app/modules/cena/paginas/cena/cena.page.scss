@@ -1,0 +1,43 @@
+@use "tema/breakpoints" as bp;
+@use "../../../campanha/paginas/casca" as casca;
+
+@include casca.casca("cena");
+
+:host {
+    display: block;
+}
+
+.cena {
+    &__status {
+        flex: none;
+    }
+
+    &__encerrada {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+    }
+
+    &__aviso {
+        margin: 0;
+        font: 13px/1.5 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__esqueletos {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+    }
+
+    &__esqueleto {
+        height: 120px;
+    }
+
+    &__esqueleto-titulo {
+        width: 220px;
+        height: 20px;
+    }
+}
+
+@include casca.presa("cena");

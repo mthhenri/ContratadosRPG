@@ -1,0 +1,232 @@
+<section class="hub">
+    @if (campanha() && ehMestre()) {
+        <app-coluna-acoes id="cenas" rotulo="Ações das cenas">
+            <app-coluna-acoes-regiao tipo="ir-para">
+                <app-campanha-ir-para
+                    papel="MESTRE"
+                    atual="cenas"
+                    [campanhaId]="campanhaId()"
+                    [bibliotecaAberta]="janelas()?.bibliotecaAberta() ?? false"
+                    (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
+                />
+            </app-coluna-acoes-regiao>
+            <app-coluna-acoes-regiao tipo="nesta-tela">
+                <button
+                    app-coluna-acoes-item
+                    icone="mais"
+                    appTooltip="Planejar uma cena, ou abrir já para a mesa"
+                    type="button"
+                    [pressionado]="criando()"
+                    (click)="criando.set(true)"
+                >
+                    Nova cena
+                </button>
+            </app-coluna-acoes-regiao>
+            <app-coluna-acoes-regiao tipo="ferramentas">
+                <button
+                    app-coluna-acoes-item
+                    icone="caderno"
+                    appTooltip="Caderno"
+                    type="button"
+                    [pressionado]="janelas()?.cadernoAberto() ?? false"
+                    (click)="janelas()?.alternarCaderno()"
+                >
+                    Caderno
+                </button>
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="hub__conteudo" [class.hub__conteudo--sem-acoes]="!ehMestre()">
+        <header class="hub__cabecalho">
+            <a
+                app-botao-icone
+                class="hub__voltar"
+                aria-label="Voltar à campanha"
+                appTooltip="Voltar à campanha"
+                [routerLink]="['/campanhas', campanhaId()]"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="hub__indice" aria-hidden="true">//</span>
+            <h1 class="hub__titulo">Cenas</h1>
+            @if (campanha(); as campanha) {
+                <span class="hub__campanha">{{ campanha.nome }}</span>
+            }
+            <span class="hub__regua"></span>
+        </header>
+
+        @if (falha(); as falha) {
+            <app-campanha-fechada
+                [falha]="falha"
+                [campanhaId]="campanhaId()"
+                (tentouDeNovo)="tentarDeNovo()"
+            />
+        } @else if (carregando()) {
+            <div class="hub__esqueleto" role="status" aria-label="Carregando as cenas">
+                <app-esqueleto class="hub__esqueleto-ativa" />
+                @for (i of [0, 1, 2]; track i) {
+                    <app-esqueleto class="hub__esqueleto-linha" />
+                }
+            </div>
+        } @else if (!ehMestre()) {
+            <app-estado-vazio
+                icone="cenas"
+                titulo="Nenhuma cena no momento."
+                linhaApoio="Quando o Mestre abrir uma cena, esta tela leva você até ela."
+            />
+        } @else {
+            <section aria-label="Cena em andamento">
+                <header class="hub__secao">
+                    <h2 class="hub__secao-titulo">Em cena</h2>
+                    <span class="hub__secao-regua"></span>
+                </header>
+                @if (estado.ativa(); as cena) {
+                    <div class="hub__item">
+                        <a
+                            class="cena cena--ativa"
+                            [routerLink]="['/campanhas', campanhaId(), 'cenas', cena.id]"
+                        >
+                            <ng-container
+                                *ngTemplateOutlet="cartao; context: { $implicit: cena }"
+                            />
+                        </a>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            tamanho="pequeno"
+                            class="hub__acao hub__acao--so"
+                            type="button"
+                            [disabled]="estado.emOperacao()"
+                            (click)="encerrar(cena)"
+                        >
+                            Encerrar
+                        </button>
+                    </div>
+                } @else {
+                    <app-estado-vazio
+                        tamanho="compacto"
+                        icone="cenas"
+                        titulo="Nenhuma cena em andamento."
+                        linhaApoio="Abra uma cena planejada ou crie uma nova."
+                    />
+                }
+            </section>
+
+            <section aria-label="Cenas planejadas">
+                <header class="hub__secao">
+                    <h2 class="hub__secao-titulo">Planejadas</h2>
+                    <span class="hub__secao-regua"></span>
+                    <span class="hub__secao-meta">{{ estado.planejadas().length }}</span>
+                </header>
+                @if (estado.planejadas().length > 0) {
+                    <ol class="hub__lista">
+                        @for (
+                            cena of estado.planejadas();
+                            track cena.id;
+                            let primeira = $first, ultima = $last
+                        ) {
+                            <li class="hub__item">
+                                <a
+                                    class="cena"
+                                    [routerLink]="['/campanhas', campanhaId(), 'cenas', cena.id]"
+                                >
+                                    <ng-container
+                                        *ngTemplateOutlet="cartao; context: { $implicit: cena }"
+                                    />
+                                </a>
+                                <div class="hub__controles">
+                                    <button
+                                        app-botao-icone
+                                        tamanho="padrao"
+                                        type="button"
+                                        appTooltip="Subir na ordem"
+                                        [attr.aria-label]="'Subir ' + cena.nome"
+                                        [disabled]="primeira || estado.emOperacao()"
+                                        (click)="estado.mover(cena, -1)"
+                                    >
+                                        <app-icone nome="chevron" class="hub__sobe" />
+                                    </button>
+                                    <button
+                                        app-botao-icone
+                                        tamanho="padrao"
+                                        type="button"
+                                        appTooltip="Descer na ordem"
+                                        [attr.aria-label]="'Descer ' + cena.nome"
+                                        [disabled]="ultima || estado.emOperacao()"
+                                        (click)="estado.mover(cena, 1)"
+                                    >
+                                        <app-icone nome="chevron" />
+                                    </button>
+                                    <button
+                                        app-botao
+                                        variante="secundario"
+                                        tamanho="pequeno"
+                                        class="hub__acao"
+                                        type="button"
+                                        [attr.aria-label]="'Abrir ' + cena.nome + ' para a mesa'"
+                                        [disabled]="estado.emOperacao()"
+                                        (click)="abrir(cena)"
+                                    >
+                                        Abrir
+                                    </button>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                } @else {
+                    <app-estado-vazio
+                        tamanho="compacto"
+                        titulo="Nenhuma cena planejada."
+                        linhaApoio="Planeje as próximas para abri-las na hora certa."
+                    />
+                }
+            </section>
+
+            @if (estado.encerradas().length > 0) {
+                <section aria-label="Cenas encerradas">
+                    <header class="hub__secao">
+                        <h2 class="hub__secao-titulo">Encerradas</h2>
+                        <span class="hub__secao-regua"></span>
+                        <span class="hub__secao-meta">{{ estado.encerradas().length }}</span>
+                    </header>
+                    <div class="hub__grade">
+                        @for (cena of estado.encerradas(); track cena.id) {
+                            <a
+                                class="cena"
+                                [routerLink]="['/campanhas', campanhaId(), 'cenas', cena.id]"
+                            >
+                                <ng-container
+                                    *ngTemplateOutlet="cartao; context: { $implicit: cena }"
+                                />
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+        }
+    </div>
+</section>
+
+<ng-template #cartao let-cena>
+    <span class="cena__texto">
+        <span class="cena__nome">{{ cena.nome }}</span>
+        <app-chip variante="sutil">
+            <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
+            {{ rotularTipo(cena.tipo) }}
+        </app-chip>
+    </span>
+    <app-icone nome="chevron" class="cena__seta" />
+</ng-template>
+
+@if (campanha() && ehMestre()) {
+    <app-janelas-mesa />
+    @if (criando()) {
+        <app-janela-cena
+            [campanhaId]="campanhaId()"
+            [emAndamento]="estado.ativa()?.nome ?? null"
+            (criou)="concluir($event)"
+            (fechou)="criando.set(false)"
+        />
+    }
+}

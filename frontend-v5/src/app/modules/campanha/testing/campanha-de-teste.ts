@@ -40,6 +40,7 @@ export function criarTempoReal() {
     campanhaIngressada$: new Subject(),
     documentoAlterado$: new Subject(),
     cenaAlterada$: new Subject(),
+    cenaDocumentoAlterado$: new Subject(),
     encontroAlterado$: new Subject(),
     encontroIniciativaPedido$: new Subject(),
     fichaCriada$: new Subject(),

@@ -26,6 +26,12 @@ export const campanhaRoutes: Routes = [
       import("./paginas/projecao/projecao.page").then((pagina) => pagina.ProjecaoPage),
   },
   {
+    path: ":id/previa/:usuarioAlvoId/cena",
+    data: { naCena: true },
+    loadComponent: () =>
+      import("./paginas/projecao/projecao.page").then((pagina) => pagina.ProjecaoPage),
+  },
+  {
     path: ":id/previa/:usuarioAlvoId",
     loadComponent: () =>
       import("./paginas/projecao/projecao.page").then((pagina) => pagina.ProjecaoPage),

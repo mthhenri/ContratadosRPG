@@ -1,4 +1,4 @@
-<app-cartao titulo="Combate">
+<app-cartao [titulo]="titulo()">
     <span cartaoIndice>//</span>
     <div class="combate">
         <div class="combate__agora" [class.combate__agora--minha]="minhaVez()">
@@ -40,7 +40,7 @@
             } @else {
                 <span class="combate__rotulo">{{ andando() ? "Age agora" : "Aguardando" }}</span>
                 <strong class="combate__nome">{{
-                    andando() ? daVez() : "O combate ainda não começou"
+                    andando() ? daVez() : "Ainda não começou"
                 }}</strong>
                 <span class="combate__texto">{{ espera() }}</span>
             }
@@ -79,7 +79,7 @@
                     tamanho="pequeno"
                     class="combate__botao"
                     type="button"
-                    [attr.aria-label]="'Rolar o dano de ' + dano.condicao.nome + ' no combate'"
+                    [attr.aria-label]="'Rolar o dano de ' + dano.condicao.nome + ' na cena'"
                     (click)="cobrar(dano)"
                 >
                     Rolar o dano

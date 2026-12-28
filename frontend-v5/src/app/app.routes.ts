@@ -52,6 +52,12 @@ export const routes: Routes = [
       import("./modules/quadro/paginas/quadro/quadro.page").then((pagina) => pagina.QuadroPagina),
   },
   {
+    path: "campanhas/:campanhaId/cenas",
+    canActivate: COM_ACESSO,
+    loadChildren: () =>
+      import("./modules/cena/cena.routes").then((modulo) => modulo.cenaRoutes),
+  },
+  {
     path: "campanhas/:id/espectador/documentos",
     canActivate: COM_ACESSO,
     resolve: PAINEL_DO_ESPECTADOR,

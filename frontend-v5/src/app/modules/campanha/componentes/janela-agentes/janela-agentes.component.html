@@ -1,5 +1,5 @@
 <app-modal
-    titulo="Agentes no combate"
+    titulo="Agentes na cena"
     posicao="inferior"
     largura="min(92vw, 560px)"
     [aberto]="true"
@@ -16,7 +16,7 @@
                 [disabled]="emOperacao() || deFora().length === 0"
                 (click)="porTodos()"
             >
-                {{ deFora().length === 0 ? "Todos no combate" : "Pôr todos" }}
+                {{ deFora().length === 0 ? "Todos na cena" : "Pôr todos" }}
             </button>
         }
         <ul class="ligar__lista">
@@ -39,8 +39,8 @@
                         [variante]="linha.combatenteId === null ? 'primario' : 'secundario'"
                         [attr.aria-label]="
                             linha.combatenteId === null
-                                ? 'Pôr ' + linha.nome + ' no combate'
-                                : 'Tirar ' + linha.nome + ' do combate'
+                                ? 'Pôr ' + linha.nome + ' na cena'
+                                : 'Tirar ' + linha.nome + ' da cena'
                         "
                         [disabled]="emOperacao()"
                         (click)="alternar(linha)"

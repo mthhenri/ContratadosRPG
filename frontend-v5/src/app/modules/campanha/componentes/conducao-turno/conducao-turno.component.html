@@ -28,21 +28,17 @@
     >
         <app-icone nome="voltar" class="conducao__passar" />
     </button>
-    <button
-        app-botao
-        variante="perigo"
-        tamanho="medio"
-        class="conducao__acao"
-        type="button"
-        [disabled]="esperando()"
-        (click)="encerrou.emit()"
-    >
-        Encerrar
-    </button>
+} @else if (planejada()) {
+    <div class="conducao__centro">
+        <span class="conducao__rotulo">Cena planejada</span>
+        <span class="conducao__nome conducao__nome--vazio">
+            Monte a ordem à vontade. A Iniciativa começa quando a cena abrir.
+        </span>
+    </div>
 } @else {
     <div class="conducao__centro">
         <span class="conducao__rotulo">Aguardando</span>
-        <span class="conducao__nome conducao__nome--vazio">O combate ainda não começou</span>
+        <span class="conducao__nome conducao__nome--vazio">Ainda não começou</span>
     </div>
     <div class="conducao__acoes">
         <button
@@ -79,18 +75,7 @@
             [disabled]="esperando() || !temCombatentes() || faltamIniciativas()"
             (click)="comecou.emit()"
         >
-            Iniciar combate
-        </button>
-        <button
-            app-botao
-            variante="perigo"
-            tamanho="medio"
-            class="conducao__acao"
-            type="button"
-            [disabled]="esperando()"
-            (click)="encerrou.emit()"
-        >
-            Desistir
+            Iniciar {{ encontro() }}
         </button>
     </div>
 }

@@ -6,8 +6,8 @@
                     atual="campanha"
                     [papel]="papel() ?? 'JOGADOR'"
                     [campanhaId]="id()"
-                    [bibliotecaAberta]="bibliotecaAberta()"
-                    (alternarBiblioteca)="alternarBiblioteca()"
+                    [bibliotecaAberta]="janelas()?.bibliotecaAberta() ?? false"
+                    (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
                 />
             </app-coluna-acoes-regiao>
             <app-coluna-acoes-regiao tipo="nesta-tela">
@@ -39,17 +39,6 @@
                     Membros
                 </button>
                 @if (ehMestre()) {
-                    @if (!combate()) {
-                        <button
-                            app-coluna-acoes-item
-                            icone="combate"
-                            appTooltip="Começar combate"
-                            [disabled]="combateEsperando()"
-                            (click)="comecarCombate()"
-                        >
-                            Começar combate
-                        </button>
-                    }
                     <button
                         app-coluna-acoes-item
                         icone="convite"
@@ -85,8 +74,8 @@
                     icone="caderno"
                     appTooltip="Caderno"
                     type="button"
-                    [pressionado]="cadernoAberto()"
-                    (click)="alternarCaderno()"
+                    [pressionado]="janelas()?.cadernoAberto() ?? false"
+                    (click)="janelas()?.alternarCaderno()"
                 >
                     Caderno
                 </button>
@@ -140,6 +129,9 @@
             @if (campanha.descricao; as descricao) {
                 <p class="campanha__descricao">{{ descricao }}</p>
             }
+            @if (ehMestre()) {
+                <app-roteiro [campanhaId]="campanha.id" />
+            }
             <app-mesa-campanha
                 [campanhaId]="campanha.id"
                 [ehMestre]="ehMestre()"
@@ -148,39 +140,19 @@
                 [rolagens]="historico()"
                 [carregandoRolagens]="historicoCarregando()"
                 [comMenu]="podeMudar"
-                [fichaFlutuante]="fichaFlutuante()"
-                (abriuFicha)="abrirFlutuante($event)"
+                [fichaFlutuante]="janelas()?.ficha() ?? null"
+                (abriuFicha)="janelas()?.abrirFicha($event)"
                 (menu)="abrirMenu($event)"
                 (pediuConvites)="janela.set('CONVITES')"
                 (pediuLigar)="janela.set('LIGAR')"
             >
-                @if (combate(); as combate) {
-                    <div mesaCombate>
-                        @if (ehMestre()) {
-                            <app-combate-mestre
-                                [combate]="combate"
-                                [agentes]="agentes()"
-                                (abriuFicha)="abrirFlutuante($event)"
-                                (pediu)="pedirAFicha($event)"
-                            />
-                        } @else {
-                            <app-combate-jogador
-                                [combate]="combate"
-                                [minhasFichas]="minhasFichas()"
-                                [esperando]="combateEsperando()"
-                                (passou)="passarVez()"
-                                (pediu)="pedirAFicha($event)"
-                            />
-                        }
-                    </div>
-                }
                 @if (ehMestre()) {
                     <app-documentos-e-caderno
                         [campanhaId]="campanha.id"
-                        [cadernoAberto]="cadernoAberto()"
-                        (pediuBiblioteca)="alternarBiblioteca()"
-                        (pediuPagina)="abrirPagina($event)"
-                        (pediuPaginaNova)="abrirPaginaNova()"
+                        [cadernoAberto]="janelas()?.cadernoAberto() ?? false"
+                        (pediuBiblioteca)="janelas()?.alternarBiblioteca()"
+                        (pediuPagina)="janelas()?.abrirPagina($event)"
+                        (pediuPaginaNova)="janelas()?.abrirPaginaNova()"
                     />
                 }
             </app-mesa-campanha>
@@ -247,28 +219,7 @@
     }
 }
 
-@if (campanha(); as campanha) {
-    <app-caderno-flutuante
-        [campanhaId]="campanha.id"
-        [campanhaNome]="campanha.nome"
-        [usuarioAtivoId]="usuarioId"
-        [ehMestre]="ehMestre()"
-        [membros]="membros()"
-        (abrirFicha)="abrirFicha($event)"
-    />
-    <app-biblioteca-flutuante
-        [campanhaId]="campanha.id"
-        [campanhaNome]="campanha.nome"
-        [ehMestre]="ehMestre()"
-    />
-    @if (fichaFlutuante(); as fichaId) {
-        <app-ficha-flutuante
-            [id]="fichaId"
-            [campanhaId]="campanha.id"
-            (fechou)="fecharFlutuante()"
-        />
-    }
-}
+<app-janelas-mesa />
 
 <app-menu-acoes
     rotulo="Ações do agente"

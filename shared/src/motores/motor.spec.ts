@@ -224,10 +224,10 @@ describe("motor V5", () => {
             .toEqual([false, false]);
     });
 
-    it("só a cena de combate tem ordem de turnos", () => {
+    it("só a Investigação não tem ordem de turnos: a Resistência passou a ter", () => {
         const { cenaTemIniciativa } = motor.cena;
-        expect(Object.values(CenaTipoEnum).filter(cenaTemIniciativa))
-            .toEqual([CenaTipoEnum.COMBATE]);
+        expect(Object.values(CenaTipoEnum).filter((tipo) => !cenaTemIniciativa(tipo)))
+            .toEqual([CenaTipoEnum.INVESTIGACAO]);
     });
 
     it("põe o combate na ordem do livro da 5.0.0, com um turno para cada um", () => {

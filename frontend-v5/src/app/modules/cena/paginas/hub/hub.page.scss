@@ -1,0 +1,166 @@
+@use "tema/breakpoints" as bp;
+@use "../../../campanha/paginas/casca" as casca;
+
+@include casca.casca("hub");
+
+:host {
+    display: block;
+}
+
+.hub {
+    // Sem a coluna de ações não há barra embaixo, no celular.
+    &__conteudo--sem-acoes {
+        @include bp.mobile {
+            padding-bottom: 12px;
+        }
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    // Um cartão com os controles dele ao lado; no mobile os controles descem para baixo do cartão.
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+
+        @include bp.mobile {
+            flex-wrap: wrap;
+        }
+
+        .cena {
+            flex: 1;
+            min-width: 0;
+
+            @include bp.mobile {
+                flex-basis: 100%;
+            }
+        }
+    }
+
+    &__controles {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+
+        @include bp.mobile {
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+
+    &__acao {
+        flex: none;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+
+            &--so {
+                margin-left: auto;
+            }
+        }
+    }
+
+    // O `chevron` aponta para baixo.
+    &__sobe {
+        transform: rotate(180deg);
+    }
+
+    &__grade {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: var(--space-12);
+
+        @include bp.mobile {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__esqueleto {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    &__esqueleto-ativa {
+        height: 76px;
+    }
+
+    &__esqueleto-linha {
+        height: 56px;
+    }
+}
+
+.cena {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-12) 14px;
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+
+    &:hover {
+        background: var(--surface-2);
+        border-color: var(--accent-border);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    // A cena em andamento: a mesma borda de destaque, parada, e mais respiro.
+    &--ativa {
+        padding: var(--space-16) 18px;
+        border-color: var(--accent-border);
+
+        .cena__nome {
+            font-size: 15px;
+        }
+    }
+
+    &__texto {
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+    }
+
+    &__nome {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    // Girado, o `chevron` indica "abrir".
+    &__seta {
+        flex: none;
+        color: var(--text-mute);
+        transform: rotate(-90deg);
+    }
+
+    &:hover &__seta {
+        color: var(--accent);
+    }
+}

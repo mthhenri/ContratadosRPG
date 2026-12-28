@@ -1,6 +1,6 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
+import { CenaTipoEnum, EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 import { EMPTY, of, type Observable } from "rxjs";
 
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
@@ -21,7 +21,7 @@ describe("CombateMestre", () => {
   const guarda = inimigoEmCombate(2, "Guarda", 9);
   const MONTANDO = { status: EncontroStatusEnum.MONTAGEM };
 
-  function montar(combatentes: readonly Combatente[], mudanca: object = {}) {
+  function montar(combatentes: readonly Combatente[], mudanca: object = {}, entradas: object = {}) {
     vi.stubGlobal("matchMedia", () => ({
       matches: false, addEventListener: () => undefined, removeEventListener: () => undefined,
     }));
@@ -29,7 +29,7 @@ describe("CombateMestre", () => {
     const pedido = () => vi.fn<(...dados: unknown[]) => Observable<typeof combate>>(() =>
       of(combate));
     const servico = {
-      ajustarVida: pedido(), encerrar: pedido(), iniciar: pedido(), ordenarEmpate: pedido(),
+      ajustarVida: pedido(), iniciar: pedido(), ordenarEmpate: pedido(),
       pedirIniciativa: pedido(), preencherIniciativas: pedido(), remover: pedido(),
       voltar: pedido(), alterarDados: pedido(), adicionar: pedido(), porCondicao: pedido(),
       tirarCondicao: pedido(), dizerIniciativa: pedido(),
@@ -50,12 +50,12 @@ describe("CombateMestre", () => {
       { provide: ConfirmacaoService, useValue: { confirmar } },
       { provide: NotificacaoService, useValue: { notificar } },
     ] });
-    const tela = montarTela(CombateMestre, { combate, agentes: [
+    const tela = montarTela(CombateMestre, { combate, tipo: CenaTipoEnum.COMBATE, agentes: [
       { membro: { nome: "Eu" }, resumo: { id: 10, nome: "Zeca", imagemUrl: null, cor: null } },
       { membro: { nome: "Colega" }, resumo: { id: 30, nome: "Vera", imagemUrl: null, cor: null } },
-    ] });
+    ], ...entradas });
     const menu = (nome: string, acao: string) => {
-      tela.clicar(`Ações de ${nome} no combate`);
+      tela.clicar(`Ações de ${nome} na cena`);
       [...tela.raiz.querySelectorAll<HTMLElement>('[role="menuitem"]')]
         .find(({ textContent }) => textContent!.trim() === acao)!.click();
       tela.tela.detectChanges();
@@ -79,22 +79,31 @@ describe("CombateMestre", () => {
       .toHaveBeenCalledWith(5, { 2: expect.any(Number) as number });
   });
 
-  it("com todos na ordem, começa, passa, volta e encerra", async () => {
+  it("com todos na ordem, começa, passa e volta", () => {
     const montando = montar([zeca, guarda], MONTANDO);
     expect(montando.achar("Pedir Iniciativa")!.disabled).toBe(true);
     montando.clicar("Iniciar combate");
     expect(montando.servico.iniciar).toHaveBeenCalledWith(5);
     TestBed.resetTestingModule();
 
-    const { achar, clicar, confirmar, estado, ler, servico, tela } = montar([zeca, guarda]);
+    const { achar, clicar, estado, ler } = montar([zeca, guarda]);
     expect(ler(".conducao__nome")).toBe("Zeca");
     expect(achar("Voltar ao turno anterior")!.disabled).toBe(true);
     clicar("Passar ao próximo turno");
     expect(estado.passarVez).toHaveBeenCalledOnce();
-    clicar("Encerrar");
-    await tela.whenStable();
-    expect(confirmar).toHaveBeenCalledOnce();
-    expect(servico.encerrar).toHaveBeenCalledWith(5);
+  });
+
+  it("chama a ordem pelo tipo da cena, e a planejada só se monta", () => {
+    const furtiva = montar([zeca, guarda], MONTANDO, { tipo: CenaTipoEnum.FURTIVA });
+    expect(furtiva.raiz.textContent).toContain("Infiltração");
+    expect(furtiva.achar("Iniciar infiltração")).toBeDefined();
+    TestBed.resetTestingModule();
+    const planejada = montar([zeca], MONTANDO, { planejada: true });
+    expect(planejada.raiz.textContent).toContain("A Iniciativa começa quando a cena abrir.");
+    for (const rotulo of ["Iniciar combate", "Pedir Iniciativa", "Rolar as que faltam"]) {
+      expect(planejada.achar(rotulo)).toBeUndefined();
+    }
+    expect(planejada.achar("Agentes")).toBeDefined();
   });
 
   it("o dano de uma condição no inimigo sai rolado; no agente, abre a ficha dele", () => {
@@ -213,7 +222,7 @@ describe("CombateMestre", () => {
     expect(raiz.querySelector("app-janela-avulso")!.textContent).toContain("Guarda");
     clicar("Salvar");
     expect(servico.alterarDados).toHaveBeenCalledWith(2, guarda.dadosAvulso);
-    menu("Guarda", "Tirar do combate");
+    menu("Guarda", "Tirar da cena");
     await tela.whenStable();
     expect(servico.remover).toHaveBeenCalledWith(2);
   });
@@ -221,7 +230,7 @@ describe("CombateMestre", () => {
   it("os agentes da campanha entram um a um ou todos de uma vez", () => {
     const { clicar, servico } = montar([zeca], MONTANDO);
     clicar("Agentes");
-    clicar("Tirar Zeca do combate");
+    clicar("Tirar Zeca da cena");
     expect(servico.remover).toHaveBeenCalledWith(1);
     clicar("Pôr todos");
     expect(servico.adicionar).toHaveBeenCalledExactlyOnceWith(5, {

@@ -1,0 +1,134 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    height: 100%;
+    min-height: 0;
+
+    @include bp.mobile {
+        height: auto;
+    }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.mesa {
+    // Até a metade da coluna; o que não cabe rola, com a borda cortada esmaecida.
+    &__agentes {
+        --fade-topo: 0px;
+        --fade-base: 0px;
+
+        display: flex;
+        flex: 0 1 auto;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-height: 230px;
+        overflow-y: auto;
+        scrollbar-width: none;
+
+        &.overflow-fade--topo {
+            --fade-topo: var(--space-20);
+        }
+
+        &.overflow-fade--base {
+            --fade-base: var(--space-20);
+        }
+
+        &.overflow-fade--topo,
+        &.overflow-fade--base {
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-topo),
+                #000 calc(100% - var(--fade-base)),
+                transparent 100%
+            );
+        }
+
+        &--recolhidos {
+            flex: none;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        @include bp.mobile {
+            flex: none;
+            overflow: visible;
+        }
+    }
+
+    &__secao {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__titulo {
+        margin: 0;
+        font: 700 13px var(--font-mono);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text);
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__meta {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    // O ícone aponta para a esquerda; esta coluna fica à direita.
+    &__recolher {
+        transform: scaleX(-1);
+    }
+
+    &__rolagens {
+        display: flex;
+        flex: 1 1 260px;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-height: 220px;
+
+        &--recolhidas {
+            flex: none;
+            min-height: 0;
+        }
+
+        @include bp.mobile {
+            flex: none;
+            min-height: 60dvh;
+        }
+    }
+
+    // O histórico preenche quem o hospeda e rola por dentro.
+    &__historico {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+    }
+}
+
+// Lado a lado, os dois na altura toda.
+:host(.mesa--ao-lado) {
+    flex-direction: row;
+
+    .mesa__agentes {
+        flex: 0 0 320px;
+        min-height: 0;
+    }
+
+    .mesa__rolagens {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+}

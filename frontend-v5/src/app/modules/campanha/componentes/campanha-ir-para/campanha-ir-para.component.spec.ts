@@ -1,11 +1,22 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { of } from "rxjs";
 
+import { TempoRealService } from "../../../../core/services/tempo-real.service";
+import { CenaService } from "../../../cena/cena.service";
+import { criarTempoReal } from "../../testing/campanha-de-teste";
 import { CampanhaIrPara } from "./campanha-ir-para.component";
 
 describe("CampanhaIrPara", () => {
-  function montar(entradas: Readonly<Record<string, unknown>>) {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const listar = vi.fn();
+  const RESISTENCIA = { id: 3, tipo: "RESISTENCIA", status: "ATIVA", nome: "Porão" };
+
+  function montar(entradas: Readonly<Record<string, unknown>>, cenas: readonly object[] = []) {
+    listar.mockReset().mockReturnValue(of(cenas));
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]), { provide: CenaService, useValue: { listar } },
+      { provide: TempoRealService, useValue: criarTempoReal() },
+    ] });
     const tela = TestBed.createComponent(CampanhaIrPara);
     tela.componentRef.setInput("campanhaId", 8);
     Object.entries(entradas).forEach(([nome, valor]) => tela.componentRef.setInput(nome, valor));
@@ -32,8 +43,8 @@ describe("CampanhaIrPara", () => {
     const { itens, tela } = montar({ papel: "MESTRE", bibliotecaAberta: true });
     const alternou = vi.fn();
     tela.componentInstance.alternarBiblioteca.subscribe(alternou);
-    expect(itens[2].getAttribute("aria-pressed")).toBe("true");
-    itens[2].click();
+    expect(itens[3].getAttribute("aria-pressed")).toBe("true");
+    itens[3].click();
     expect(alternou).toHaveBeenCalledOnce();
   });
 
@@ -62,5 +73,25 @@ describe("CampanhaIrPara", () => {
       ["Campanha", "/campanhas/8/espectador"], ["Quadro", "/campanhas/8/espectador/quadro"],
       ["Biblioteca", null], ["Calendário", null],
     ]);
+  });
+
+  it("a cena em andamento ganha um lugar com o tipo dela, e a lista é só do Mestre", () => {
+    const mestre = montar({ papel: "MESTRE", atual: "cenas" }, [RESISTENCIA]);
+    expect(mestre.lugares.slice(0, 4)).toEqual([
+      ["Campanha", "/campanhas/8"], ["Resistência", "/campanhas/8/cenas/3"],
+      ["Cenas", "/campanhas/8/cenas"], ["Quadro", "/campanhas/8/quadro"],
+    ]);
+    TestBed.resetTestingModule();
+    const jogador = montar({ papel: "JOGADOR" }, [RESISTENCIA]);
+    expect(jogador.lugares.map(([nome]) => nome))
+      .toEqual(["Campanha", "Resistência", "Quadro", "Biblioteca", "Calendário"]);
+    TestBed.resetTestingModule();
+    const previa = montar(
+      { papel: "JOGADOR", previa: { tipo: "jogador", usuarioAlvoId: 3 } }, [RESISTENCIA],
+    );
+    expect(previa.lugares[2]).toEqual(["Resistência", "/campanhas/8/previa/3/cena"]);
+    TestBed.resetTestingModule();
+    montar({ papel: "ESPECTADOR" }, [RESISTENCIA]);
+    expect(listar).not.toHaveBeenCalled();
   });
 });

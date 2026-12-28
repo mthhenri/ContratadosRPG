@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from "@angular/core";
+import { Component, computed, effect, inject, input, output, untracked } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 
@@ -7,8 +7,12 @@ import {
   ColunaAcoesItem,
 } from "../../../../shared/ui/coluna-acoes/coluna-acoes-item.component";
 
+import { CenasDaCampanha } from "../../../cena/cenas-da-campanha";
+import { acharIconeCena, rotularTipoCena } from "../../../cena/rotulos-cena";
+
 /** Onde a pessoa está agora: o item vem marcado (`aria-current="page"`). */
-export type CampanhaIrParaAtual = "campanha" | "quadro" | "biblioteca" | "calendario" | null;
+export type CampanhaIrParaAtual =
+  "campanha" | "cena" | "cenas" | "quadro" | "biblioteca" | "calendario" | null;
 
 /** O Mestre olhando a campanha como um jogador ou como espectador. */
 export interface CampanhaIrParaPrevia {
@@ -29,6 +33,8 @@ export interface CampanhaIrParaPrevia {
   selector: "app-campanha-ir-para",
   imports: [ColunaAcoesItem, RouterLink, Tooltip],
   templateUrl: "./campanha-ir-para.component.html",
+  // Só criado quando a página não acompanha as cenas ela mesma.
+  providers: [CenasDaCampanha],
   host: { style: "display: contents" },
 })
 export class CampanhaIrPara {
@@ -41,10 +47,25 @@ export class CampanhaIrPara {
   readonly previa = input<CampanhaIrParaPrevia | null>(null);
   readonly alternarBiblioteca = output<void>();
 
+  private readonly daPagina = inject(CenasDaCampanha, { optional: true, skipSelf: true });
+  private readonly cenas = this.daPagina ?? inject(CenasDaCampanha, { self: true });
+  private readonly ehEspectador = computed(() =>
+    this.papel() === TipoCampanhaMembroPapelEnum.ESPECTADOR
+      || this.previa()?.tipo === "espectador");
+  protected readonly comCenas = computed(() =>
+    this.papel() === TipoCampanhaMembroPapelEnum.MESTRE && !this.previa());
+  /** A cena em andamento. O espectador a vê na própria página dele. */
+  protected readonly cena = computed(() => {
+    const ativa = this.ehEspectador() ? null : this.cenas.ativa();
+    return ativa && {
+      rotulo: rotularTipoCena(ativa.tipo), icone: acharIconeCena(ativa.tipo),
+      rota: this.previa() ? [...this.rotaCampanha(), "cena"]
+        : ["/campanhas", this.campanhaId(), "cenas", ativa.id],
+    };
+  });
+
   private readonly raiz = computed(() => {
-    const espectador = this.papel() === TipoCampanhaMembroPapelEnum.ESPECTADOR
-      || this.previa()?.tipo === "espectador";
-    return ["/campanhas", this.campanhaId(), ...(espectador ? ["espectador"] : [])];
+    return ["/campanhas", this.campanhaId(), ...(this.ehEspectador() ? ["espectador"] : [])];
   });
   protected readonly rotaCampanha = computed(() => {
     const previa = this.previa();
@@ -54,4 +75,12 @@ export class CampanhaIrPara {
   protected readonly rotaQuadro = computed(() => [...this.raiz(), "quadro"]);
   protected readonly rotaBiblioteca = computed(() => [...this.raiz(), "documentos"]);
   protected readonly rotaCalendario = computed(() => [...this.raiz(), "calendario"]);
+
+  constructor() {
+    effect(() => {
+      const campanhaId = this.campanhaId();
+      if (this.daPagina || this.ehEspectador()) return;
+      untracked(() => this.cenas.abrir(campanhaId));
+    });
+  }
 }

@@ -2,6 +2,7 @@ import {
   afterRenderEffect, Component, computed, input, viewChild, type ElementRef,
 } from "@angular/core";
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
+import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 
 import { Retrato } from "../../../ficha/componentes/retrato/retrato.component";
 import { estaEmAndamento, listarPosicoes } from "../../ler-combate";
@@ -25,6 +26,9 @@ export class TrilhaTurnos {
   private readonly lista = viewChild.required<ElementRef<HTMLElement>>("lista");
 
   protected readonly andando = computed(() => estaEmAndamento(this.combate()));
+  /** Uma cena encerrada ainda mostra a ordem que teve. */
+  protected readonly situacao = computed(() =>
+    (this.combate().status === EncontroStatusEnum.ENCERRADO ? "Encerrada" : "Montando"));
   protected readonly posicoes = computed(() =>
     listarPosicoes(this.combate(), this.minhasFichas()));
 

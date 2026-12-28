@@ -1,0 +1,193 @@
+<!-- Cada encaixe é projetado uma vez e desenhado no lugar que a largura pede. -->
+<ng-template #documentos><ng-content select="[cenaDocumentos]" /></ng-template>
+<ng-template #quadro><ng-content select="[cenaQuadro]" /></ng-template>
+<ng-template #palco><ng-content select="[cenaPalco]" /></ng-template>
+<ng-template #mesa><ng-content select="[cenaMesa]" /></ng-template>
+
+<div class="investigacao" [attr.data-modo]="layout.modo()">
+    @if (layout.modo() === "MEDIO") {
+        <div class="investigacao__atalhos">
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                [attr.aria-expanded]="gavetaDocumentos()"
+                (click)="gavetaDocumentos.set(true)"
+            >
+                {{ rotuloDocumentos() }}
+            </button>
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                [attr.aria-expanded]="gavetaMesa()"
+                (click)="gavetaMesa.set(true)"
+            >
+                {{ rotuloMesa }}
+            </button>
+        </div>
+    } @else if (layout.modo() === "CELULAR") {
+        <app-abas rotulo="Partes da cena" (navegou)="ir($event)">
+            @for (parte of paineis; track parte.valor) {
+                <button
+                    app-aba
+                    type="button"
+                    [valor]="parte.valor"
+                    [ativa]="painel() === parte.valor"
+                    (click)="ir(parte.valor)"
+                >
+                    {{ parte.rotulo }}
+                </button>
+            }
+        </app-abas>
+    }
+
+    <div
+        class="investigacao__corpo"
+        [class.investigacao__corpo--sem-documentos]="layout.documentosRecolhidos()"
+        [class.investigacao__corpo--sem-mesa]="layout.mesaRecolhida()"
+        [class.investigacao__corpo--mesa-ao-lado]="layout.mesaAoLado()"
+    >
+        @if (layout.modo() === "LARGO") {
+            <div
+                class="investigacao__lateral"
+                [class.investigacao__lateral--recolhida]="layout.documentosRecolhidos()"
+            >
+                @if (layout.documentosRecolhidos()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        type="button"
+                        [attr.aria-label]="'Abrir ' + rotuloDocumentos()"
+                        [appTooltip]="'Abrir ' + rotuloDocumentos()"
+                        (click)="layout.abrir('documentos')"
+                    >
+                        <app-icone nome="barra-lateral-expandir" />
+                    </button>
+                    <span class="investigacao__rotulo-vertical">{{ rotuloDocumentos() }}</span>
+                }
+                <div class="investigacao__conteudo" [hidden]="layout.documentosRecolhidos()">
+                    <ng-container [ngTemplateOutlet]="documentos" />
+                </div>
+            </div>
+        } @else if (layout.modo() === "CELULAR") {
+            <div class="investigacao__lateral" [hidden]="painel() !== 'DOCUMENTOS'">
+                <ng-container [ngTemplateOutlet]="documentos" />
+            </div>
+        }
+
+        <div
+            class="investigacao__centro"
+            [hidden]="
+                layout.modo() === 'CELULAR' && painel() !== 'QUADRO' && painel() !== 'PALCO'
+            "
+        >
+            <div
+                class="investigacao__quadro"
+                [class.investigacao__quadro--escondido]="
+                    layout.modo() === 'CELULAR' && painel() === 'PALCO'
+                "
+            >
+                <ng-container [ngTemplateOutlet]="quadro" />
+            </div>
+            <div
+                class="investigacao__palco"
+                [class.investigacao__palco--painel]="
+                    layout.modo() === 'CELULAR' && painel() === 'PALCO'
+                "
+                [class.investigacao__palco--aviso]="
+                    layout.modo() === 'CELULAR' && painel() !== 'PALCO'
+                "
+                [class.investigacao__palco--fechado]="
+                    layout.modo() === 'CELULAR' &&
+                    painel() !== 'PALCO' &&
+                    (avisoFechado() || palcoId() === null)
+                "
+            >
+                @if (layout.modo() === "CELULAR" && painel() !== "PALCO") {
+                    <div class="investigacao__barra-aviso">
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            aria-label="Ver o que está no palco"
+                            (click)="ir('PALCO')"
+                        >
+                            Ver
+                        </button>
+                        <button
+                            app-botao-icone
+                            tamanho="padrao"
+                            type="button"
+                            aria-label="Fechar aviso"
+                            (click)="avisoFechado.set(true)"
+                        >
+                            <app-icone nome="fechar-painel" />
+                        </button>
+                    </div>
+                }
+                @if (layout.palcoMinimizado()) {
+                    <div class="investigacao__selo">
+                        <button
+                            app-botao
+                            type="button"
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            class="investigacao__selo-botao"
+                            [class.investigacao__selo-botao--ocupado]="palcoId() !== null"
+                            (click)="layout.abrir('palco')"
+                        >
+                            {{ palcoId() === null ? "○ Palco" : "● No palco" }}
+                        </button>
+                    </div>
+                }
+                <div class="investigacao__conteudo" [hidden]="layout.palcoMinimizado()">
+                    <ng-container [ngTemplateOutlet]="palco" />
+                </div>
+            </div>
+        </div>
+
+        @if (layout.modo() === "LARGO") {
+            <div
+                class="investigacao__lateral"
+                [class.investigacao__lateral--recolhida]="layout.mesaRecolhida()"
+            >
+                @if (layout.mesaRecolhida()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        type="button"
+                        class="investigacao__espelhado"
+                        [attr.aria-label]="'Abrir ' + rotuloMesa"
+                        [appTooltip]="'Abrir ' + rotuloMesa"
+                        (click)="layout.abrir('agentes', 'rolagens')"
+                    >
+                        <app-icone nome="barra-lateral-expandir" />
+                    </button>
+                    <span class="investigacao__rotulo-vertical">{{ rotuloMesa }}</span>
+                }
+                <div class="investigacao__conteudo" [hidden]="layout.mesaRecolhida()">
+                    <ng-container [ngTemplateOutlet]="mesa" />
+                </div>
+            </div>
+        } @else if (layout.modo() === "CELULAR") {
+            <div class="investigacao__lateral" [hidden]="painel() !== 'MESA'">
+                <ng-container [ngTemplateOutlet]="mesa" />
+            </div>
+        } @else {
+            <app-gaveta [(aberta)]="gavetaDocumentos" lado="inicio" [rotulo]="rotuloDocumentos()">
+                <ng-container [ngTemplateOutlet]="documentos" />
+            </app-gaveta>
+            <app-gaveta [(aberta)]="gavetaMesa" lado="fim" [rotulo]="rotuloMesa">
+                <ng-container [ngTemplateOutlet]="mesa" />
+            </app-gaveta>
+        }
+    </div>
+</div>

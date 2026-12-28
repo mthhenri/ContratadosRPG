@@ -1,0 +1,76 @@
+<section
+    class="mesa__agentes"
+    [class.mesa__agentes--recolhidos]="layout.agentesRecolhidos()"
+    aria-label="Agentes"
+    appOverflowFade
+>
+    <header class="mesa__secao">
+        <h2 class="mesa__titulo">Agentes</h2>
+        <span class="mesa__regua"></span>
+        <span class="mesa__meta">{{ agentes().length }}</span>
+        @if (layout.recolhivel()) {
+            @let recolhidos = layout.agentesRecolhidos();
+            <button
+                app-botao-icone
+                class="mesa__recolher"
+                type="button"
+                [attr.aria-label]="recolhidos ? 'Abrir agentes' : 'Recolher agentes'"
+                [appTooltip]="recolhidos ? 'Abrir agentes' : 'Recolher agentes'"
+                (click)="recolhidos ? layout.abrir('agentes') : layout.recolher('agentes')"
+            >
+                <app-icone
+                    [nome]="recolhidos ? 'barra-lateral-expandir' : 'barra-lateral-recolher'"
+                />
+            </button>
+        }
+    </header>
+    <div [hidden]="layout.agentesRecolhidos()">
+        @if (agentes().length > 0) {
+            <app-esquadrao
+                [agentes]="agentes()"
+                [abrivel]="!soLeitura()"
+                [fichaAberta]="fichaAberta()"
+                (abriu)="abriuFicha.emit($event)"
+            />
+        } @else {
+            <app-estado-vazio tamanho="compacto" titulo="Nenhum agente nesta campanha." />
+        }
+    </div>
+</section>
+
+@if (!emJanela()) {
+    <section
+        class="mesa__rolagens"
+        [class.mesa__rolagens--recolhidas]="layout.rolagensRecolhidas()"
+        aria-label="Rolagens"
+    >
+        @if (layout.recolhivel()) {
+            @let recolhidas = layout.rolagensRecolhidas();
+            <header class="mesa__secao">
+                <h2 class="mesa__titulo">Rolagens</h2>
+                <span class="mesa__regua"></span>
+                <button
+                    app-botao-icone
+                    class="mesa__recolher"
+                    type="button"
+                    [attr.aria-label]="recolhidas ? 'Abrir rolagens' : 'Recolher rolagens'"
+                    [appTooltip]="recolhidas ? 'Abrir rolagens' : 'Recolher rolagens'"
+                    (click)="recolhidas ? layout.abrir('rolagens') : layout.recolher('rolagens')"
+                >
+                    <app-icone
+                        [nome]="recolhidas ? 'barra-lateral-expandir' : 'barra-lateral-recolher'"
+                    />
+                </button>
+            </header>
+        }
+        <div class="mesa__historico" [hidden]="layout.rolagensRecolhidas()">
+            <app-historico-rolagens-sidebar
+                titulo="Histórico"
+                [fixo]="true"
+                [itens]="rolagens()"
+                [carregando]="carregandoRolagens()"
+                [campanhaIdJanela]="soLeitura() ? null : campanhaId()"
+            />
+        </div>
+    </section>
+}

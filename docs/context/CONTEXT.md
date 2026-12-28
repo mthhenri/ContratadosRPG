@@ -46,7 +46,9 @@
 > [m15-03](../specs/done/m15-03-caderno-quadro-e-espectador.spec.md), a
 > [m15-04](../specs/done/m15-04-telas-do-mestre-e-do-jogador.spec.md) a
 > [m15-05](../specs/done/m15-05-iniciativa-e-turno.spec.md) (o combate) e a
-> [m15-06](../specs/done/m15-06-dano.spec.md) (o dano). As outras esperam a aprovação do autor. Nada desta branch vai à `master` sem autorização do autor.
+> [m15-06](../specs/done/m15-06-dano.spec.md) (o dano). **Desde 28/12, por decisão do autor, só o motor anda**
+> (`shared/src/motores/v5`): telas, API, gravação e modelagem da 5.0.0 esperam o visual novo, inclusive a
+> [m15-07](../specs/backlog/m15-07-cenas.spec.md) (cenas), guardada quase pronta. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

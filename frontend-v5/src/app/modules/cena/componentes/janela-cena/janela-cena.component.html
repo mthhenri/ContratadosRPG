@@ -1,0 +1,68 @@
+<app-modal
+    titulo="Nova cena"
+    largura="min(92vw, 480px)"
+    posicao="inferior"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="criar(true)">
+        <p class="formulario__apoio">
+            Dê um nome e um tipo à cena. Planejada, ela fica só com você até ser aberta.
+        </p>
+        <app-campo rotulo="Nome">
+            <input
+                appAutoFocus
+                class="campo__controle"
+                type="text"
+                formControlName="nome"
+                placeholder="Contenção no Setor 12"
+                maxlength="120"
+                autocomplete="off"
+                required
+            />
+        </app-campo>
+        <app-campo rotulo="Tipo">
+            <app-seletor
+                rotulo="Tipo"
+                formControlName="tipo"
+                placeholder="Escolha o tipo"
+                [opcoes]="tipos"
+                [obrigatorio]="true"
+                [desabilitado]="enviando()"
+            />
+        </app-campo>
+        <div class="formulario__acoes">
+            <button
+                app-botao
+                class="formulario__acao formulario__acao--cancelar"
+                variante="secundario"
+                tamanho="medio"
+                type="button"
+                (click)="fechou.emit()"
+            >
+                Cancelar
+            </button>
+            <button
+                app-botao
+                class="formulario__acao"
+                variante="secundario"
+                tamanho="medio"
+                type="button"
+                [disabled]="formulario.invalid || enviando()"
+                (click)="criar(false)"
+            >
+                Planejar
+            </button>
+            <button
+                app-botao
+                class="formulario__acao"
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                [disabled]="formulario.invalid || enviando()"
+            >
+                Abrir agora
+            </button>
+        </div>
+    </form>
+</app-modal>

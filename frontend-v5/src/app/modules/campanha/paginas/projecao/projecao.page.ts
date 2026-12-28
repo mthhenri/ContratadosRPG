@@ -1,8 +1,9 @@
 import {
-  Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal, untracked,
-  viewChild,
+  booleanAttribute, Component, computed, DestroyRef, effect, inject, input, numberAttribute,
+  signal, untracked, viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
+import { CenaTipoEnum, TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import {
@@ -24,6 +25,10 @@ import {
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import {
+  Investigacao,
+} from "../../../cena/componentes/investigacao/investigacao.component";
+import { acharIconeCena, rotularTipoCena } from "../../../cena/rotulos-cena";
+import {
   BibliotecaFlutuante,
 } from "../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component";
 import {
@@ -43,7 +48,7 @@ import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
   imports: [
     BibliotecaFlutuante, BotaoIcone, CampanhaFechada, CampanhaIrPara, Cartao, Chip, ColunaAcoes,
     ColunaAcoesItem, ColunaAcoesRegiao, CombateJogador, Esquadrao, Esqueleto, EstadoVazio,
-    HistoricoRolagensSidebar, Icone, MesaCampanha, RouterLink, Tooltip,
+    HistoricoRolagensSidebar, Icone, Investigacao, MesaCampanha, RouterLink, Tooltip,
   ],
   providers: [ProjecaoDaCampanha],
   templateUrl: "./projecao.page.html",
@@ -59,10 +64,24 @@ export class ProjecaoPage {
     transform: (valor: unknown) => (valor == null ? null : numberAttribute(valor)),
   });
 
+  /** A cena em andamento como o jogador a vê. Sem isto, a prévia é a da página da campanha. */
+  readonly naCena = input(false, { transform: booleanAttribute });
+
   protected readonly campanha = this.projecao.campanha;
   protected readonly agentes = this.projecao.agentes;
   protected readonly rolagens = this.projecao.rolagens;
+  protected readonly membros = this.projecao.membros;
   protected readonly combate = this.projecao.combate;
+  protected readonly ESPECTADOR = TipoCampanhaMembroPapelEnum.ESPECTADOR;
+  protected readonly acharIcone = acharIconeCena;
+  protected readonly rotularTipo = rotularTipoCena;
+  /** O espectador vê a cena na página dele; na prévia de um jogador ela tem página própria. */
+  protected readonly cena = computed(() =>
+    (this.ehDoEspectador() || this.naCena() ? this.projecao.cena() : null));
+  protected readonly investigacao = computed(() => {
+    const cena = this.cena();
+    return cena?.tipo === CenaTipoEnum.INVESTIGACAO ? cena : null;
+  });
   protected readonly minhasFichas = computed(() => new Set(this.agentes()
     .filter(({ membro }) => membro.usuarioId === this.usuarioAlvoId())
     .map(({ resumo }) => resumo.id)));

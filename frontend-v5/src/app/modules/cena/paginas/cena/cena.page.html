@@ -1,0 +1,242 @@
+<section class="cena" [class.cena--investigacao]="campanha() && ehInvestigacao()">
+    @if (campanha()) {
+        <app-coluna-acoes id="cena" rotulo="Ações da cena">
+            <app-coluna-acoes-regiao tipo="ir-para">
+                <app-campanha-ir-para
+                    [papel]="papel()"
+                    [atual]="planejada() || encerrada() ? 'cenas' : 'cena'"
+                    [campanhaId]="campanhaId()"
+                    [bibliotecaAberta]="janelas()?.bibliotecaAberta() ?? false"
+                    (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
+                />
+            </app-coluna-acoes-regiao>
+            @if (ehMestre() && cena() && !encerrada()) {
+                <app-coluna-acoes-regiao tipo="nesta-tela">
+                    @if (planejada()) {
+                        <button
+                            app-coluna-acoes-item
+                            icone="entrar"
+                            appTooltip="Abrir a cena para a mesa"
+                            type="button"
+                            [disabled]="esperando()"
+                            (click)="abrir()"
+                        >
+                            Abrir cena
+                        </button>
+                    } @else {
+                        <button
+                            app-coluna-acoes-item
+                            icone="parar"
+                            appTooltip="Encerrar a cena"
+                            type="button"
+                            [disabled]="esperando()"
+                            (click)="encerrar()"
+                        >
+                            Encerrar cena
+                        </button>
+                    }
+                    <button
+                        app-coluna-acoes-item
+                        icone="trocar"
+                        appTooltip="Trocar o tipo desta cena"
+                        type="button"
+                        [disabled]="esperando()"
+                        [pressionado]="janela() === 'TIPO'"
+                        (click)="janela.set('TIPO')"
+                    >
+                        Trocar tipo
+                    </button>
+                </app-coluna-acoes-regiao>
+            }
+            <app-coluna-acoes-regiao tipo="ferramentas">
+                <button
+                    app-coluna-acoes-item
+                    icone="caderno"
+                    appTooltip="Caderno"
+                    type="button"
+                    [pressionado]="janelas()?.cadernoAberto() ?? false"
+                    (click)="janelas()?.alternarCaderno()"
+                >
+                    Caderno
+                </button>
+                @if (!ehInvestigacao()) {
+                    <button
+                        app-coluna-acoes-item
+                        icone="d20"
+                        appTooltip="Histórico de rolagens"
+                        type="button"
+                        [pressionado]="historicoAVista()"
+                        (click)="alternarHistorico()"
+                    >
+                        Histórico de rolagens
+                    </button>
+                }
+                @if (ehMestre()) {
+                    <button
+                        app-coluna-acoes-item
+                        icone="dados"
+                        appTooltip="Rolar dados"
+                        type="button"
+                        [pressionado]="janela() === 'ROLAR'"
+                        (click)="janela.set('ROLAR')"
+                    >
+                        Rolar dados
+                    </button>
+                }
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="cena__conteudo">
+        <header class="cena__cabecalho">
+            <!-- Quem joga só tem esta cena, e a lista o traria de volta. -->
+            <a
+                app-botao-icone
+                class="cena__voltar"
+                [routerLink]="
+                    ehMestre() ? ['/campanhas', campanhaId(), 'cenas'] : ['/campanhas', campanhaId()]
+                "
+                [attr.aria-label]="ehMestre() ? 'Voltar às cenas' : 'Voltar à campanha'"
+                [appTooltip]="ehMestre() ? 'Voltar às cenas' : 'Voltar à campanha'"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="cena__indice" aria-hidden="true">//</span>
+            @if (cena(); as cena) {
+                <h1 class="cena__titulo">
+                    <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
+                    {{ rotularTipo(cena.tipo) }} · {{ cena.nome }}
+                </h1>
+                @if (campanha(); as campanha) {
+                    <span class="cena__campanha">{{ campanha.nome }}</span>
+                }
+                @if (planejada()) {
+                    <app-chip class="cena__status" severidade="aviso">Cena planejada</app-chip>
+                } @else {
+                    <app-chip class="cena__status" variante="sutil">
+                        {{ rotularStatus(cena.status) }}
+                    </app-chip>
+                }
+            } @else if (!falha() && !falhaDaCena()) {
+                <app-esqueleto class="cena__esqueleto-titulo" />
+            }
+            <span class="cena__regua"></span>
+        </header>
+
+        @if (falha(); as falha) {
+            <app-campanha-fechada
+                [falha]="falha"
+                [campanhaId]="campanhaId()"
+                (tentouDeNovo)="tentarDeNovo()"
+            />
+        } @else if (campanha() && cena(); as cena) {
+            @if (ehInvestigacao()) {
+                @for (id of [cena.id]; track id) {
+                    <app-investigacao
+                        [campanhaId]="campanhaId()"
+                        [cenaId]="id"
+                        [papel]="papel()"
+                        [encerrada]="encerrada()"
+                        [membros]="membros()"
+                        [agentes]="agentes()"
+                        [rolagens]="historico()"
+                        [carregandoRolagens]="historicoCarregando()"
+                        [fichaAberta]="janelas()?.ficha() ?? null"
+                        (abriuFicha)="abrirFicha($event)"
+                    />
+                }
+            } @else {
+                <app-mesa-campanha
+                    [campanhaId]="campanhaId()"
+                    [ehMestre]="ehMestre()"
+                    [usuarioId]="usuarioId"
+                    [agentes]="agentes()"
+                    [rolagens]="historico()"
+                    [carregandoRolagens]="historicoCarregando()"
+                    [fichaFlutuante]="janelas()?.ficha() ?? null"
+                    (abriuFicha)="abrirFicha($event)"
+                    (pediuConvites)="irParaCampanha()"
+                    (pediuLigar)="irParaCampanha()"
+                >
+                    <div mesaCombate>
+                        @if (combate(); as combate) {
+                            @if (ehMestre()) {
+                                <app-combate-mestre
+                                    [combate]="combate"
+                                    [tipo]="cena.tipo"
+                                    [planejada]="planejada()"
+                                    [agentes]="agentes()"
+                                    (abriuFicha)="abrirFicha($event)"
+                                    (pediu)="pedirAFicha($event)"
+                                />
+                            } @else {
+                                <app-combate-jogador
+                                    [combate]="combate"
+                                    [tipo]="cena.tipo"
+                                    [minhasFichas]="minhasFichas()"
+                                    [esperando]="esperando()"
+                                    (passou)="passarVez()"
+                                    (pediu)="pedirAFicha($event)"
+                                />
+                            }
+                        } @else {
+                            <app-cartao [titulo]="nomearEncontro(cena.tipo)">
+                                <span cartaoIndice>//</span>
+                                <div class="cena__encerrada">
+                                    <p class="cena__aviso">
+                                        Esta cena está encerrada e fica só para consulta.
+                                    </p>
+                                    @if (cena.encontro; as encontro) {
+                                        <app-trilha-turnos [combate]="encontro" [faixa]="true" />
+                                    }
+                                </div>
+                            </app-cartao>
+                        }
+                    </div>
+                </app-mesa-campanha>
+            }
+        } @else if (falhaDaCena() === "SEM_CONEXAO") {
+            <app-estado-vazio
+                icone="alerta"
+                titulo="A cena não abriu."
+                linhaApoio="Confira a sua internet e tente de novo."
+            >
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="tentarDeNovo()"
+                >
+                    Tentar de novo
+                </button>
+            </app-estado-vazio>
+        } @else {
+            <div class="cena__esqueletos" role="status" aria-label="Carregando a cena">
+                @for (i of [0, 1, 2]; track i) {
+                    <app-esqueleto class="cena__esqueleto" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<app-janelas-mesa />
+@switch (janela()) {
+    @case ("ROLAR") {
+        <app-janela-rolar [campanhaId]="campanhaId()" (fechou)="janela.set(null)" />
+    }
+    @case ("TIPO") {
+        @if (cena(); as cena) {
+            <app-janela-tipo-cena
+                [nome]="cena.nome"
+                [atual]="cena.tipo"
+                [comCombatentes]="(combate()?.combatentes?.length ?? 0) > 0"
+                (escolheu)="trocarTipo($event)"
+                (fechou)="janela.set(null)"
+            />
+        }
+    }
+}
