@@ -110,6 +110,15 @@ describe("CampanhaAberta", () => {
     expect(aberta.falha()).toBe("SEM_ACESSO");
   });
 
+  it("reconhece uma campanha da outra versão das regras (m15-02)", async () => {
+    const { aberta, api, tempoReal } = montarPronta();
+    tempoReal.campanhaAcessoAlterado$.next({ campanhaId: 7 });
+    await dorme();
+    api.expectOne(({ url }) => url.endsWith("/campanha/7"))
+      .flush(null, { status: 409, statusText: "Conflict" });
+    expect(aberta.falha()).toBe("OUTRA_VERSAO");
+  });
+
   it("troca de campanha sai da sala antiga e descarta a resposta atrasada", () => {
     const { aberta, api, responder, tempoReal } = montar();
     aberta.abrir(7);

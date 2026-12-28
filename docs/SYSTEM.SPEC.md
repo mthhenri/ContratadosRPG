@@ -291,6 +291,10 @@ Acervo e lista de campanhas trazem só a versão do site que pediu. Além do sel
 `motores/trazer-ficha.ts` conhece os dois motores: ele copia uma ficha da 4.1.4 para a 5.0.0 (m14-02).
 `motores/ler-ficha-antiga.ts` usa só a 4.1.4: escreve a ficha antiga em texto, na API, para o site novo mostrar (m14-03).
 
+**Cada campanha só abre no site dela (m15-02).** O `CampanhaVersaoGuard` vale em toda rota `campanha/:id/…`, de
+qualquer módulo: uma campanha 5.0.0 não existe para o site da 4.1.4 (404), e o membro de uma 4.1.4 recebe um conflito (409)
+no site novo, que mostra o caminho até o outro.
+
 **Quem alcança a 5.0.0 (m13-03).** Até o lançamento, só testers e admins, conferidos no banco a cada vez: no
 pedido com cabeçalho `V5` (`AutorizacaoGuard`), na ficha (as duas permissões da `FichaService`) e no vínculo da
 campanha (`CampanhaRepository.recuperarMembro`), o que inclui as salas do tempo real. Os tipos liberados moram

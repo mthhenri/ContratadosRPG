@@ -24,6 +24,12 @@ export interface AgenteDaCampanha {
   readonly aberto: AgenteListado | null;
 }
 
+/** Por que a campanha não abriu. O 409 é a resposta da API a quem é membro de uma campanha 4.1.4. */
+export type FalhaDaCampanha = "SEM_ACESSO" | "OUTRA_VERSAO" | "SEM_CONEXAO";
+const FALHAS_POR_STATUS: Readonly<Record<number, FalhaDaCampanha>> = {
+  403: "SEM_ACESSO", 404: "SEM_ACESSO", 409: "OUTRA_VERSAO",
+};
+
 export type ParteDaCampanha = "CAMPANHA" | "MEMBROS" | "AGENTES";
 const TUDO: readonly ParteDaCampanha[] = ["CAMPANHA", "MEMBROS", "AGENTES"];
 /** Uma mudança costuma gerar mais de um aviso; juntos, eles viram uma leitura só. */
@@ -41,7 +47,7 @@ export class CampanhaAberta {
   private readonly _campanha = signal<CampanhaRecuperadaDto | null>(null);
   private readonly _membros = signal<readonly CampanhaMembroResumoDto[]>([]);
   private readonly _agentes = signal<readonly AgenteListado[]>([]);
-  private readonly _falha = signal<"SEM_ACESSO" | "SEM_CONEXAO" | null>(null);
+  private readonly _falha = signal<FalhaDaCampanha | null>(null);
 
   readonly id = this._id.asReadonly();
   readonly campanha = this._campanha.asReadonly();
@@ -139,12 +145,10 @@ export class CampanhaAberta {
       catchError((erro: unknown) => {
         if (id !== this._id()) return EMPTY;
         const status = erro instanceof HttpErrorResponse ? erro.status : 0;
-        const semAcesso = status === 403 || status === 404;
+        const recusa = FALHAS_POR_STATUS[status];
         // Uma leitura que falhou no meio não apaga o que já está na tela.
-        if (semAcesso) this._campanha.set(null);
-        if (semAcesso || !this._campanha()) {
-          this._falha.set(semAcesso ? "SEM_ACESSO" : "SEM_CONEXAO");
-        }
+        if (recusa) this._campanha.set(null);
+        if (recusa || !this._campanha()) this._falha.set(recusa ?? "SEM_CONEXAO");
         return EMPTY;
       }),
     );

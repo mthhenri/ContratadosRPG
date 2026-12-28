@@ -11,4 +11,6 @@ export const environment = {
   /** Versão das regras deste site, informada à API em todo pedido (`motor-regras.interceptor`). */
   motorRegras: TipoMotorEnum.V5,
   versaoRegras: "5.0.0",
+  /** Endereço do site da 4.1.4 (m15-02). Vazio, o botão para ele não aparece. */
+  enderecoSiteV4: "http://localhost:4300",
 };

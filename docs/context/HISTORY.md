@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-02: o link de uma campanha da outra versão
+
+No site novo, o link de uma campanha 4.1.4 avisa e leva ao outro site. No atual, uma 5.0.0 não existe, e nenhuma linha dele
+mudou.
+
+- **`CampanhaVersaoGuard`** vale em toda rota `campanha/:id/…`: 404 no site atual, 409 no novo para quem é membro.
+- **`CampanhaFechada`** (site novo) junta os três motivos de uma campanha não abrir, para as próximas páginas dela.
+- Evidências: [verificacao.md](../specs/done/m15-02-link-da-outra-versao/verificacao.md).
+
 ## 2026-12-28 — m15-01: campanhas 5.0.0, do convite à ficha ligada
 
 O site novo cria campanhas, convida, recebe quem entra e liga a ficha de cada um. Quem está com a campanha aberta vê

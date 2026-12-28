@@ -1,0 +1,10 @@
+@use "tema/breakpoints" as bp;
+
+// Tamanho e forma vêm do primitivo; aqui, só o alvo de toque no celular.
+.campanha-fechada__acao {
+    text-decoration: none;
+
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

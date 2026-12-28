@@ -28,6 +28,7 @@ import type {
   CampanhaMembroInternoResumoDto,
   CampanhaMembrosInternoListarDto,
   CampanhaMestreInternoTransferirDto,
+  CampanhaVersaoInternoRecuperadaDto,
   CampanhaRecuperadaDto,
   CampanhaRecuperarDto,
   CampanhaInternoResumoDto,
@@ -357,6 +358,28 @@ export class CampanhaRepository extends BaseRepository {
         { campanhaId: dto.campanhaId, usuarioId: dto.usuarioId },
       );
     return membroEncontrado ?? null;
+  }
+
+  /**
+   * De qual versão das regras é uma campanha ativa e se o usuário é membro dela, para o
+   * `CampanhaVersaoGuard` (m15-02). `null` se ela não existir.
+   */
+  async recuperarVersao(
+    dto: CampanhaMembroInternoRecuperarDto,
+  ): Promise<CampanhaVersaoInternoRecuperadaDto | null> {
+    const [versaoEncontrada] = await this.executarConsulta<CampanhaVersaoInternoRecuperadaDto>(
+      `SELECT ${colunaMotor("campanha")},
+              EXISTS (
+                SELECT 1 FROM campanha_membro
+                WHERE campanha_membro.campanha_id = campanha.id
+                  AND campanha_membro.usuario_id = :usuarioId
+                  AND campanha_membro.is_deleted = false
+              ) AS "ehMembro"
+       FROM campanha
+       WHERE campanha.id = :campanhaId AND campanha.is_deleted = false`,
+      { campanhaId: dto.campanhaId, usuarioId: dto.usuarioId },
+    );
+    return versaoEncontrada ?? null;
   }
 
   /**

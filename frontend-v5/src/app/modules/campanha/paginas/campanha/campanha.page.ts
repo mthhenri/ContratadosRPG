@@ -27,6 +27,9 @@ import {
   type AgenteDaCampanha, CampanhaAberta, type ParteDaCampanha,
 } from "../../campanha-aberta";
 import { CampanhaService } from "../../campanha.service";
+import {
+  CampanhaFechada,
+} from "../../componentes/campanha-fechada/campanha-fechada.component";
 import { Carteirinha } from "../../componentes/carteirinha/carteirinha.component";
 import { JanelaCampanha } from "../../componentes/janela-campanha/janela-campanha.component";
 import { JanelaConvites } from "../../componentes/janela-convites/janela-convites.component";
@@ -41,7 +44,7 @@ type Janela = "MEMBROS" | "CONVITES" | "EDITAR" | "LIGAR";
 @Component({
   selector: "app-campanha-page",
   imports: [
-    Botao, BotaoIcone, Cartao, CartaoAgente, Carteirinha, ColunaAcoes, ColunaAcoesItem,
+    Botao, BotaoIcone, CampanhaFechada, Cartao, CartaoAgente, Carteirinha, ColunaAcoes, ColunaAcoesItem,
     ColunaAcoesRegiao, Esqueleto, EstadoVazio, Icone, JanelaCampanha, JanelaConvites,
     JanelaLigarFicha, JanelaMembros, MenuAcoes, RouterLink, Tooltip,
   ],

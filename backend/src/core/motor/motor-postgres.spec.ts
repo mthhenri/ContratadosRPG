@@ -147,6 +147,23 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
         });
     });
 
+    it("a versão de uma campanha vem com quem é membro, e some com ela (m15-02)", async () => {
+        await comBancoDesfeito(async (transacao, conexao) => {
+            const usuario = await primeiroRegistro(transacao, "usuario");
+            const campanhas = new CampanhaRepository(conexao);
+            const { id: campanhaId } = await campanhas.criarCampanha({
+                nome: "Campanha de prova", codigoConvite: "PROVA152", codigoConviteEspectador: "PROVA153",
+                motor: TipoMotorEnum.V5,
+            });
+            const vinculo = { campanhaId, usuarioId: usuario.id };
+            expect(await campanhas.recuperarVersao(vinculo)).toEqual({ motor: "V5", ehMembro: false });
+            await campanhas.criarMembro({ ...vinculo, papel: TipoCampanhaMembroPapelEnum.JOGADOR });
+            expect(await campanhas.recuperarVersao(vinculo)).toEqual({ motor: "V5", ehMembro: true });
+            await campanhas.excluirCampanha({ id: campanhaId });
+            expect(await campanhas.recuperarVersao(vinculo)).toBeNull();
+        });
+    });
+
     it("só tester e admin alcançam a 5.0.0, e a mudança de tipo vale na consulta seguinte", async () => {
         await comBancoDesfeito(async (transacao, conexao) => {
             const campanhas = new CampanhaRepository(conexao);

@@ -22,7 +22,7 @@ import { ERROS_TRATADOS_NA_TELA } from "../../core/interceptors/error-handler.in
 import { type AgenteListado, montarAgentesListados } from "../ficha/acervo.service";
 
 /** Falhas que a própria página da campanha mostra no lugar do conteúdo. */
-const FALHAS_DA_PAGINA = [0, 403, 404, 500, 502, 503, 504];
+const FALHAS_DA_PAGINA = [0, 403, 404, 409, 500, 502, 503, 504];
 
 /** Os dois papéis que o Mestre pode dar a um membro sem passar a campanha adiante. */
 export type PapelDeMembro =

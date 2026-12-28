@@ -120,41 +120,12 @@
                     </app-estado-vazio>
                 }
             </app-cartao>
-        } @else if (falha() === "SEM_ACESSO") {
-            <app-estado-vazio
-                icone="campanhas"
-                titulo="Esta campanha não está aberta para você."
-                linhaApoio="Ela pode ter sido excluída, ou o Mestre ainda não chamou você."
-            >
-                <a
-                    estadoVazioAcao
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="medio"
-                    routerLink="/campanhas"
-                >
-                    Ver as suas campanhas
-                </a>
-            </app-estado-vazio>
-        } @else if (falha()) {
-            <app-estado-vazio
-                icone="alerta"
-                titulo="A campanha não abriu."
-                linhaApoio="Confira a sua internet e tente de novo."
-            >
-                <button
-                    estadoVazioAcao
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="medio"
-                    type="button"
-                    (click)="tentarDeNovo()"
-                >
-                    Tentar de novo
-                </button>
-            </app-estado-vazio>
+        } @else if (falha(); as falha) {
+            <app-campanha-fechada
+                [falha]="falha"
+                [campanhaId]="id()"
+                (tentouDeNovo)="tentarDeNovo()"
+            />
         } @else {
             <div class="campanha__agentes" role="status" aria-label="Carregando a campanha">
                 @for (i of [0, 1, 2]; track i) {

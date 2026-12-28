@@ -225,6 +225,12 @@ export interface CampanhaMembroInternoRecuperadoDto {
   readonly motor?: TipoMotorEnum;
 }
 
+/** Saída interna: a versão das regras de uma campanha e se o usuário é membro dela (m15-02). */
+export interface CampanhaVersaoInternoRecuperadaDto {
+  readonly motor: TipoMotorEnum;
+  readonly ehMembro: boolean;
+}
+
 /*
  * ── m2-05: entrada por convite, regeneração do código e listagem de membros ──────────────
  */

@@ -1,0 +1,72 @@
+@switch (falha()) {
+    @case ("OUTRA_VERSAO") {
+        <app-estado-vazio
+            icone="campanhas"
+            titulo="Esta campanha é das regras 4.1.4."
+            linhaApoio="Ela continua no site da 4.1.4, do jeito que estava."
+        >
+            @if (noOutroSite(); as endereco) {
+                <a
+                    estadoVazioAcao
+                    app-botao
+                    class="campanha-fechada__acao"
+                    variante="primario"
+                    tamanho="medio"
+                    [href]="endereco"
+                >
+                    Abrir no site da 4.1.4
+                </a>
+            }
+            <a
+                estadoVazioAcao
+                app-botao
+                class="campanha-fechada__acao"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                routerLink="/campanhas"
+            >
+                Ver as suas campanhas
+            </a>
+        </app-estado-vazio>
+    }
+    @case ("SEM_ACESSO") {
+        <app-estado-vazio
+            icone="campanhas"
+            titulo="Esta campanha não está aberta para você."
+            linhaApoio="Ela pode ter sido excluída, ou o Mestre ainda não chamou você."
+        >
+            <a
+                estadoVazioAcao
+                app-botao
+                class="campanha-fechada__acao"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                routerLink="/campanhas"
+            >
+                Ver as suas campanhas
+            </a>
+        </app-estado-vazio>
+    }
+    @default {
+        <app-estado-vazio
+            icone="alerta"
+            titulo="A campanha não abriu."
+            linhaApoio="Confira a sua internet e tente de novo."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                class="campanha-fechada__acao"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="tentouDeNovo.emit()"
+            >
+                Tentar de novo
+            </button>
+        </app-estado-vazio>
+    }
+}

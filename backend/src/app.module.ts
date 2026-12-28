@@ -11,6 +11,7 @@ import { AutenticacaoModule } from './modules/autenticacao/autenticacao.module';
 import { JwtAuthGuard } from './modules/autenticacao/autenticacao.guard';
 import { UsuarioModule } from './modules/usuario/usuario.module';
 import { AutorizacaoGuard } from './modules/usuario/autorizacao.guard';
+import { CampanhaVersaoGuard } from './modules/campanha/campanha-versao.guard';
 import { CampanhaModule } from './modules/campanha/campanha.module';
 import { CampanhaProjecaoModule } from './modules/campanha-projecao/campanha-projecao.module';
 import { FichaModule } from './modules/ficha/ficha.module';
@@ -62,6 +63,7 @@ import { LivroModule } from './modules/livro/livro.module';
     { provide: APP_INTERCEPTOR, useClass: ResponseFormatInterceptor },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: AutorizacaoGuard },
+    { provide: APP_GUARD, useClass: CampanhaVersaoGuard },
   ],
 })
 export class AppModule implements NestModule {

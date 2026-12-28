@@ -10,4 +10,6 @@ export const environment = {
   apiBase: "",
   motorRegras: TipoMotorEnum.V5,
   versaoRegras: "5.0.0",
+  /** Vazio até a publicação deste site (m13-15): sem endereço, o botão não aparece. */
+  enderecoSiteV4: "",
 };
