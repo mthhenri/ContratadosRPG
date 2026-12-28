@@ -83,8 +83,9 @@ export interface TesteAgenteDto {
 
 /** Os números da ficha, cada um com a conta aberta. */
 export interface AgenteCalculadoDto {
-    /** Atributos já com as lesões Mortais. */
+    /** Atributos já com as lesões Mortais e o ajuste na mão. */
     readonly atributos: AtributosDto;
+    readonly contasAtributos: Readonly<Record<AtributoEnum, ContaDto>>;
     /** Todas as habilidades, com a inicial. */
     readonly habilidades: readonly HabilidadeEnum[];
     /** Todos os bônus em vigor, com a origem. */

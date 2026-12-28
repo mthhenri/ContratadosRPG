@@ -56,7 +56,8 @@ describe("calcularVidaMaxima — livro, Vida", () => {
         const bonus = [{ numero: NumeroAgenteEnum.VIDA_POR_NIVEL, origem: "Tanque", valor: 1 }];
         const conta = calcularVidaMaxima({ classe: COMBATENTE, nivel: 7, vigor: 4, bonus });
         expect(conta.total).toBe(104);
-        expect(conta.parcelas.at(-1)).toEqual({ origem: "Tanque", valor: 7 });
+        expect(conta.parcelas.at(-1))
+            .toEqual({ origem: "Tanque", valor: 7, detalhe: "7 Níveis × 1" });
     });
 });
 

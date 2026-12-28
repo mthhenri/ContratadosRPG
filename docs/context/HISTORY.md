@@ -2,10 +2,10 @@
 
 ## 2026-12-28 — As dúvidas de regra da 5.0.0, respondidas
 
-O autor respondeu as 17 dúvidas da conferência das contas. Sete mudam a regra e seis delas mudaram o motor (a sétima já
-estava assim). As fichas de prova não mudaram de número. A lista está no fim da
-[verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md) da m12-15. O texto do livro muda na Oficina, e a
-cópia nova vem depois.
+O autor respondeu as 17 dúvidas da conferência das contas. Sete mudam a regra, e as
+sete estão no motor. As fichas de prova não mudaram de número. A lista está no fim da
+[verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md) da m12-15. O texto do livro
+já foi copiado de novo (página 1798458070-34d2) e diz o mesmo que o motor.
 
 ## 2026-12-28 — m13-06: a ficha 5.0.0 muda na tela de todo mundo, e a internet pode cair
 

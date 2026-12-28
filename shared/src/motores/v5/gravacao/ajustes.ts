@@ -2,7 +2,8 @@ import type { NumeroAlvoDto } from "../comum";
 import { NumeroAgenteEnum } from "../enums";
 
 const POR_ATRIBUTO: ReadonlySet<NumeroAgenteEnum> = new Set([
-    NumeroAgenteEnum.DADOS_TESTE, NumeroAgenteEnum.VALOR_TESTE, NumeroAgenteEnum.DT_ATRIBUTO,
+    NumeroAgenteEnum.ATRIBUTO, NumeroAgenteEnum.DADOS_TESTE,
+    NumeroAgenteEnum.VALOR_TESTE, NumeroAgenteEnum.DT_ATRIBUTO,
 ]);
 
 /** Código do ajuste de um número: há um por número, e quem ajusta de novo troca o anterior. */

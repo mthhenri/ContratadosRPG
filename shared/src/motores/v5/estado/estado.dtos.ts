@@ -1,4 +1,4 @@
-import type { AtributosDto } from "../atributos";
+import type { ModificadoresDto } from "../comum";
 import type {
     AtributoEnum, CondicaoEnum, DesvantagemProteseEnum, GrauLesaoEnum, MagnitudeMorteEnum,
     ModificadorMorteEnum, PesoCenaEnum, ReacaoEnum, TipoProteseEnum,
@@ -70,9 +70,11 @@ export interface LesaoGolpeCalcularDto {
     readonly vidaMaxima: number;
 }
 
-/** Entrada de `aplicarLesoesAtributos`. */
-export interface LesoesAtributosAplicarDto {
-    readonly atributos: AtributosDto;
+/** Entrada de `calcularAtributo`. */
+export interface AtributoCalcularDto extends ModificadoresDto {
+    readonly atributo: AtributoEnum;
+    /** Pontos do agente, sem lesões nem ajuste. */
+    readonly pontos: number;
     readonly lesoes: readonly LesaoDto[];
 }
 

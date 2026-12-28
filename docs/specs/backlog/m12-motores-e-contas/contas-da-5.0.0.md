@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os textos (página 1798432503-0928). A linha L é de 28/12.
+[APROVADO em 27/12] O livro já traz os textos (página 1798458070-34d2). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |
@@ -102,3 +102,27 @@
 | Prestígio do novo agente | Média − média ÷ 7, 10, 5 ou 3, conforme o caso | Não cai abaixo da patente da média, salvo com Experimentos |
 | Bônus monetário | Prestígio × 500 × multiplicador da patente | O multiplicador vai de 1 a 4,5, de meio em meio |
 | Venda à Fundação | Metade do preço | Fragmentos e Amplificadores têm preço próprio |
+
+## As 17 dúvidas do código, respondidas em 28/12
+
+A coluna "Muda" compara com o que o motor fazia antes da resposta.
+
+| Ponto | Resposta | Muda |
+| --- | --- | --- |
+| Dons iguais de Teste ou Vitalidade | Um Desperto vence o Adormecido do Módulo seguinte. De dois Módulos para cima, vence o Módulo | sim |
+| Dons de Dano com subtipos diferentes | Corte e Impacto são opções diferentes e se somam | não |
+| Dom de Dano na carne | Não vale em Explosivos nem no Míssil | não |
+| Forjado em par com a Anomalia | O par arredonda antes de dobrar: no Módulo V, 7 e depois 14 | não |
+| Torreta | O teste usa o atributo Pontaria e a Proficiência do dono, sem nenhum outro bônus | sim |
+| Refeição Proteica no descanso curto | 1× de Vida, salvo se for insalubre ou interrompido | sim |
+| Conexão Bizarra | Só a resistência a dano reduz a metade. Se o dano for Mental, vale a resistência Mental no lugar dela | sim |
+| Prótese de Reparo | O efeito desce um grau, mas a lesão continua do mesmo grau. Uma Leve não se junta a uma Grave reparada; outra Grave se junta, vira Mortal, e a prótese se perde | conferir |
+| Bônus de habilidade com atributo negativo | Para em 0 | não |
+| Queima-Roupa | Não vale em arma arremessada | sim |
+| Ignorar resistência em golpe de dois tipos | Vale inteiro em cada parte | não |
+| Escudo Combativo com Veloz, arremessado | Testa Destreza | não |
+| Acessório de Combate sem dado no Corpo | O dano é Acessório + Corpo, e um dado a mais não soma nada | não |
+| Blindada e Revestida | Só sobre a resistência da base. Toda modificação calcula sobre a base, e só o Akimbo a muda | não |
+| −1 dado em DES da armadura e do escudo | Não vale na Iniciativa, que usa o atributo | não |
+| Fones de Ruído Branco | Fora do limite de um equipamento com resistência | não |
+| Prestígio com média negativa | Novo agente com 0, e o Experimento com −1 | sim |

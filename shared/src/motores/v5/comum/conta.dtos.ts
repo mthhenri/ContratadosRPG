@@ -4,6 +4,8 @@ import type { AtributoEnum, NumeroAgenteEnum, TipoDanoEnum } from "../enums";
 export interface ParcelaDto {
     readonly origem: string;
     readonly valor: number;
+    /** Como se chegou ao valor, quando ele não é direto: "5 × 3". */
+    readonly detalhe?: string;
 }
 
 /** Um número da ficha com a conta aberta. As parcelas somam o total. */
@@ -15,14 +17,14 @@ export interface ContaDto {
 /** Qual número da ficha: alguns existem uma vez por atributo ou por tipo de dano. */
 export interface NumeroAlvoDto {
     readonly numero: NumeroAgenteEnum;
-    /** Obrigatório em `DADOS_TESTE`, `VALOR_TESTE` e `DT_ATRIBUTO`. */
+    /** Obrigatório em `ATRIBUTO`, `DADOS_TESTE`, `VALOR_TESTE` e `DT_ATRIBUTO`. */
     readonly atributo?: AtributoEnum;
     /** Obrigatório em `RESISTENCIA_TIPO`. */
     readonly tipoDano?: TipoDanoEnum;
 }
 
 /** Bônus ou penalidade num número da ficha. Sai junto com a origem. */
-export interface BonusDto extends NumeroAlvoDto, ParcelaDto {}
+export interface BonusDto extends NumeroAlvoDto, Omit<ParcelaDto, "detalhe"> {}
 
 /** Ajuste feito na mão: guarda só a diferença para a conta da regra. */
 export interface AjusteDto extends NumeroAlvoDto {

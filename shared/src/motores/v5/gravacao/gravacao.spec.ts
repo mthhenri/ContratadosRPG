@@ -111,8 +111,13 @@ describe("formato da ficha guardada", () => {
         }), /"MACHUCADO" não existe/],
         ["ajuste sem o atributo", (ficha) => ({
             ...ficha,
-            ajustes: [{ id: "VALOR_TESTE", numero: NumeroAgenteEnum.VALOR_TESTE, diferenca: 1 }],
+            ajustes: [{ id: "DT_ATRIBUTO", numero: NumeroAgenteEnum.DT_ATRIBUTO, diferenca: 1 }],
         }), /precisa de um atributo/],
+        ["ajuste num número que não aceita", (ficha) => ({
+            ...ficha, ajustes: [{
+                id: "LIMITE_TRAUMAS", numero: NumeroAgenteEnum.LIMITE_TRAUMAS, diferenca: 1,
+            }],
+        }), /"LIMITE_TRAUMAS" não existe/],
         ["ajuste com outro código", (ficha) => ({
             ...ficha, ajustes: [{ id: "x", numero: NumeroAgenteEnum.DEFESA, diferenca: 1 }],
         }), /código não é o do número/],
@@ -250,9 +255,9 @@ describe("mudanças", () => {
     });
 
     it("mudar classe, Nível, item ou condição não apaga ajuste", () => {
-        const { DEFESA, VALOR_TESTE } = NumeroAgenteEnum;
+        const { DEFESA, ATRIBUTO } = NumeroAgenteEnum;
         const ajustada = aplicarMudancas(CHEIA, [
-            criarAjuste(DEFESA, -2), criarAjuste(VALOR_TESTE, 1, AtributoEnum.LUTA),
+            criarAjuste(DEFESA, -2), criarAjuste(ATRIBUTO, 1, AtributoEnum.LUTA),
         ]);
         const mudada = aplicarMudancas(ajustada, [
             { tipo: "DEFINIR", parte: "escolhas.nivel", valor: 3 },

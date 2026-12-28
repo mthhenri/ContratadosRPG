@@ -17,10 +17,11 @@ import { calcularDadosVerSemOlhos } from "../estado";
 import { listarDanoFragmentos } from "../fragmentos";
 import { calcularEfeitosAtaque, type EfeitosAtaqueCalcularDto } from "../habilidades";
 import { contarPenalidade } from "../saude";
+import { calcularDadosTeste, calcularValorTeste } from "../testes";
 import type {
     AgenteCalculadoDto, AgenteCalcularDto, AtaqueAgenteCalculadoDto, AtaqueAgenteCalcularDto,
     CondicaoAtaqueAgenteDto, ExplosivoAgenteCalculadoDto, ExplosivoAgenteCalcularDto,
-    SituacaoAtaqueDto, TesteAtaqueAgenteDto,
+    SituacaoAtaqueDto, TesteAgenteDto, TesteAtaqueAgenteDto,
 } from "./ficha.dtos";
 
 function obterItem({ itens = [] }: AgenteCalcularDto, id: string): ItemAgenteDto {
@@ -87,14 +88,21 @@ function somarNaConta(conta: ContaDto, ...parcelas: readonly ParcelaDto[]): Cont
     return parcelas.length > 0 ? montarContaLivre([...conta.parcelas, ...parcelas]) : conta;
 }
 
+function calcularTesteSemBonus(
+    nivel: number, { atributos }: AgenteCalculadoDto, atributo: AtributoEnum,
+): TesteAgenteDto {
+    const dto = { nivel, atributos, atributo };
+    return { dados: calcularDadosTeste(dto), valor: calcularValorTeste(dto) };
+}
+
 function montarTeste(
-    { testes }: AgenteCalculadoDto, atributo: AtributoEnum,
+    teste: TesteAgenteDto, atributo: AtributoEnum,
     dados: readonly ParcelaDto[], valor: readonly ParcelaDto[],
 ): TesteAtaqueAgenteDto {
     return {
         atributo,
-        dados: somarNaConta(testes[atributo].dados, ...dados),
-        valor: somarNaConta(testes[atributo].valor, ...valor),
+        dados: somarNaConta(teste.dados, ...dados),
+        valor: somarNaConta(teste.valor, ...valor),
     };
 }
 
@@ -144,9 +152,12 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
     };
     const corpoACorpo = ehCorpoACorpo(montado);
     const ataque = montado && { ...montado, degraus: corpoACorpo ? degraus : 0 };
-    /** A Torreta dispara sem as habilidades, a Maestria e o Dom na carne do dono. */
+    /**
+     * A Torreta usa o atributo Pontaria e a Proficiência do dono, e nenhum bônus dele (autor,
+     * 28/12/2026): nem habilidade, Maestria, legado ou Dom.
+     */
     const ehTorreta = ataque?.arma.item === ItemEnum.TORRETA;
-    const dono = ehTorreta ? { ...agente, maestria: undefined } : agente;
+    const dono = ehTorreta ? { ...agente, maestria: undefined, legados: [] } : agente;
     const contexto = montarContextoAtaque({ ...dto, agente: dono });
     const efeitos = calcularEfeitosAtaque({
         ...contexto,
@@ -157,7 +168,7 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
     });
     const parcelasDano = [
         ...efeitos.parcelasDano,
-        ...listarLegados(agente, "danoAtaque").map(({ origem, valor }) =>
+        ...listarLegados(dono, "danoAtaque").map(({ origem, valor }) =>
             criarParcelaFixa(origem, valor)),
     ];
     const dano = ataque
@@ -179,14 +190,16 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
 
     return {
         teste: montarTeste(
-            calculado, efeitos.atributoTeste,
+            ehTorreta ? calcularTesteSemBonus(agente.nivel, calculado, efeitos.atributoTeste)
+                : calculado.testes[efeitos.atributoTeste],
+            efeitos.atributoTeste,
             [
                 ...daArma.dados, ...efeitos.dadosTeste,
                 ...listarDadosVerSemOlhos(
                     dono, calculado, efeitos.atributoTeste, dto.alvoEmCurto,
                 ),
             ],
-            [...daArma.valor, ...efeitos.valorTeste, ...listarLegados(agente, "testeAtaque")],
+            [...daArma.valor, ...efeitos.valorTeste, ...listarLegados(dono, "testeAtaque")],
         ),
         margemCritico: efeitos.margemCritico,
         alcance: ataque ? calcularAlcanceAtaque(ataque) : AlcanceEnum.CORPO_A_CORPO,
@@ -244,7 +257,7 @@ export function calcularExplosivoAgente(
     return {
         explosivo: pronto,
         teste: montarTeste(
-            calculado, efeitos.atributoTeste,
+            calculado.testes[efeitos.atributoTeste], efeitos.atributoTeste,
             [
                 ...dados, ...efeitos.dadosTeste,
                 ...listarDadosVerSemOlhos(

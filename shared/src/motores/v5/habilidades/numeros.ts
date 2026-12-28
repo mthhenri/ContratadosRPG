@@ -177,9 +177,10 @@ export function calcularDtArremessoBrutal(dto: DtArremessoBrutalCalcularDto): nu
 export interface DanoConexaoDividirDto {
     /** Dano que passou das resistências do aliado conectado. */
     readonly dano: number;
-    /** Só a resistência a dano de quem recebe a metade conta. */
+    /** De quem recebe a metade. As resistências aos outros tipos não valem aqui. */
     readonly resistenciaDano: number;
-    /** A resistência a dano não reduz dano Mental. */
+    readonly resistenciaMental: number;
+    /** Contra Mental, vale a resistência Mental, e não a resistência a dano. */
     readonly danoMental?: boolean;
 }
 
@@ -189,10 +190,11 @@ export interface DanoConexaoDividirDto {
  * Fonte: docs/core/sistema-v5.0.0.md — "Experimento Híbrido" e "Resistências".
  */
 export function dividirDanoConexao(
-    { dano, resistenciaDano, danoMental }: DanoConexaoDividirDto,
+    { dano, resistenciaDano, resistenciaMental, danoMental }: DanoConexaoDividirDto,
 ): { readonly aliado: number; readonly conectado: number } {
     const metade = Math.ceil(dano / 2);
-    return { aliado: dano - metade, conectado: Math.max(0, metade - (danoMental ? 0 : resistenciaDano)) };
+    const resistencia = danoMental ? resistenciaMental : resistenciaDano;
+    return { aliado: dano - metade, conectado: Math.max(0, metade - resistencia) };
 }
 
 /** O que falta de uma condição. */

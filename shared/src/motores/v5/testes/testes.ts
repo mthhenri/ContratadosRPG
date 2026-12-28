@@ -1,4 +1,4 @@
-import { converterAtributoEmDados } from "../atributos";
+import { converterAtributoEmDados, NOME_ATRIBUTO } from "../atributos";
 import { dividirParaBaixo, montarConta, type ContaDto } from "../comum";
 import { AlcanceEnum, CriterioRolagemEnum, NumeroAgenteEnum } from "../enums";
 import type {
@@ -18,7 +18,10 @@ const DT_POR_EMPILHAMENTO = [0, 2, 5];
 export function calcularDadosTeste(dto: TesteCalcularDto): ContaDto {
     return montarConta({
         alvo: { numero: NumeroAgenteEnum.DADOS_TESTE, atributo: dto.atributo },
-        base: [{ origem: "Atributo", valor: converterAtributoEmDados(dto.atributos[dto.atributo]) }],
+        base: [{
+            origem: NOME_ATRIBUTO[dto.atributo],
+            valor: converterAtributoEmDados(dto.atributos[dto.atributo]),
+        }],
         bonus: dto.bonus,
         ajustes: dto.ajustes,
     });
@@ -70,7 +73,10 @@ export function calcularDtAtributo(dto: DtAtributoCalcularDto): ContaDto {
         base: [
             { origem: "Base", valor: 10 },
             { origem: "Nível", valor: dto.nivel },
-            { origem: "Atributo", valor: dto.atributos[dto.atributo] * 2 },
+            {
+                origem: NOME_ATRIBUTO[dto.atributo], valor: dto.atributos[dto.atributo] * 2,
+                detalhe: `${dto.atributos[dto.atributo]} × 2`,
+            },
         ],
         bonus: dto.bonus,
         ajustes: dto.ajustes,
@@ -83,7 +89,10 @@ export function calcularDtPersonagem(dto: DtPersonagemCalcularDto): ContaDto {
         alvo: { numero: NumeroAgenteEnum.DT_PERSONAGEM },
         base: [
             { origem: "Base", valor: 10 },
-            { origem: "Nível", valor: dividirParaBaixo(dto.nivel * 3, 2) },
+            {
+                origem: "Nível", valor: dividirParaBaixo(dto.nivel * 3, 2),
+                detalhe: `${dto.nivel} × 1,5`,
+            },
         ],
         bonus: dto.bonus,
         ajustes: dto.ajustes,

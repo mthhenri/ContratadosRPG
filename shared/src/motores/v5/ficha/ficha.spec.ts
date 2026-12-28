@@ -569,12 +569,15 @@ describe("ataque — a situação e o estado de quem ataca", () => {
         expect(escrever(PISTOLA, { habilidades }, situacao)).toBe("3D6");
     });
 
-    it("a Torreta não recebe a Maestria nem o Dom na carne do dono", () => {
+    it("a Torreta usa a Pontaria e a Proficiência do dono, e nenhum bônus dele", () => {
         const naCarne: Partial<AgenteCalcularDto> = {
-            maestria: MaestriaEnum.TIRO_LIMPO,
+            maestria: MaestriaEnum.TIRO_LIMPO, legados: [2, 10],
             fragmentos: [{
                 id: "f", modulo: ModuloFragmentoEnum.V, uso: UsoFragmentoEnum.NA_CARNE,
-                doms: [{ molde: MoldeDomEnum.DANO, tipo: { tipo: TipoDanoEnum.FISICO } }],
+                doms: [
+                    { molde: MoldeDomEnum.DANO, tipo: { tipo: TipoDanoEnum.FISICO } },
+                    { molde: MoldeDomEnum.TESTE, atributo: AtributoEnum.PONTARIA },
+                ],
             }],
         };
         const listar = (item: ItemEnum) => {
@@ -583,6 +586,10 @@ describe("ataque — a situação e o estado de quem ataca", () => {
                 .filter(({ origem }) => origem === "Tiro Limpo").length];
         };
         expect([listar(PISTOLA), listar(ItemEnum.TORRETA)]).toEqual([[1, 1], [0, 0]]);
+        const { teste, dano } = atacar(ItemEnum.TORRETA, naCarne);
+        expect(teste).toEqual(atacar(ItemEnum.TORRETA).teste);
+        expect(atacar(PISTOLA, naCarne).teste.valor.total).toBeGreaterThan(teste.valor.total);
+        expect(escreverFormula(dano.formula)).toBe("1D12");
     });
 
     it("os legados somam 2 no teste e 2 no dano de todo ataque", () => {

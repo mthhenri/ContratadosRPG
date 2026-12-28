@@ -3,7 +3,9 @@ import { ATRIBUTOS } from "../atributos";
 import { BONUS_AMALDICOADO, DADOS_MEDO_AMALDICOADO, listarBonusLegado } from "../carreira";
 import { ehExperimento } from "../classes";
 import { montarContaLivre, normalizarPeso, type BonusDto } from "../comum";
-import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
+import {
+    calcularDefesa, calcularReacao, calcularResistencias, listarParcelasDefesa,
+} from "../defesa";
 import {
     AtributoEnum, CicatrizEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
     NumeroAgenteEnum, PenalidadeEnergiaEnum, ReacaoEnum, TipoDanoEnum, UsoFragmentoEnum,
@@ -13,7 +15,7 @@ import {
     listarBonusEquipamento,
 } from "../equipamento";
 import {
-    aplicarLesoesAtributos, calcularEfeitoSanidade, calcularLimiteTraumas, calcularPesoProteses,
+    calcularAtributo, calcularEfeitoSanidade, calcularLimiteTraumas, calcularPesoProteses,
     listarBonusCondicoes, listarBonusLesoes, listarBonusSanidade, listarCondicoesVigentes,
     obterRestricoes,
 } from "../estado";
@@ -79,7 +81,7 @@ function listarBonusCorroido({ corroido = {} }: AgenteCalcularDto): readonly Bon
 
 /**
  * Calcula a ficha inteira de um agente. É sempre a conta toda, a partir das escolhas e do estado:
- * lesões Mortais nos atributos, bônus de cada fonte, Vida (que diz se ele está Machucado),
+ * lesões Mortais e ajustes nos atributos, bônus de cada fonte, Vida (que diz se ele está Machucado),
  * inventário (que diz se está Sobrecarregado), condições e, por fim, os números. O ajuste na mão
  * entra por cima de cada um, sem se perder quando o resto muda.
  *
@@ -93,7 +95,10 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
     const penalidades = dto.penalidadesEnergia ?? [];
     const lesoes = dto.lesoes ?? [];
     const mutacoes = dto.mutacoes ?? [];
-    const atributos = aplicarLesoesAtributos({ atributos: dto.atributos, lesoes });
+    const contasAtributos = montarRegistro(ATRIBUTOS, (atributo) => calcularAtributo({
+        atributo, pontos: dto.atributos[atributo], lesoes, bonus: dto.bonusAvulsos, ajustes,
+    }));
+    const atributos = montarRegistro(ATRIBUTOS, (atributo) => contasAtributos[atributo].total);
     const habilidades = [obterHabilidadeInicial(dto), ...dto.habilidades];
     const anomalia = habilidades.includes(HabilidadeEnum.ANOMALIA);
     const experimento = ehExperimento(classe);
@@ -181,6 +186,7 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
 
     return {
         atributos,
+        contasAtributos,
         habilidades,
         bonus,
         vidaMaxima,
@@ -210,7 +216,7 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         reacoes: montarRegistro(Object.values(ReacaoEnum), (reacao) =>
             calcularReacao({ ...base, reacao })),
         aparar: maestria === MaestriaEnum.APARAR
-            ? montarContaLivre([...defesa.parcelas, { origem: "Luta", valor: atributos.LUTA }])
+            ? montarContaLivre([...listarParcelasDefesa(defesa), { origem: "Luta", valor: atributos.LUTA }])
             : null,
         resistencias: calcularResistencias(base),
         fraquezas: habilidades.includes(HabilidadeEnum.MUTAVEL)

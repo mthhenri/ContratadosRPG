@@ -16,7 +16,7 @@ import {
 } from "./condicoes";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
-    adicionarLesao, aplicarLesoesAtributos, calcularCustoProtese, calcularLesaoGolpe,
+    adicionarLesao, calcularAtributo, calcularCustoProtese, calcularLesaoGolpe,
     calcularPesoProteses, contarMortaisAtivas, GRAUS_LESAO, listarAtributosLesao, listarBonusLesoes,
     LIMITE_LESOES_MORTAIS, obterEfeitoLesao,
 } from "./lesoes";
@@ -149,6 +149,9 @@ describe("lesões — livro, Lesões", () => {
     }
     const converter = (desvantagem: DesvantagemProteseEnum, quebrada = false): ProteseDto =>
         ({ tipo: TipoProteseEnum.CONVERSAO, desvantagem, quebrada });
+    const calcularVigor = (lesoes: readonly LesaoDto[]): number => calcularAtributo({
+        atributo: AtributoEnum.VIGOR, pontos: atributos.VIGOR, lesoes,
+    }).total;
     const reparo: ProteseDto = { tipo: TipoProteseEnum.REPARO };
 
     it("segue o exemplo do livro: 170 de dano contra 110 de Vida é Grave", () => {
@@ -171,13 +174,13 @@ describe("lesões — livro, Lesões", () => {
         const teste = { atributo: AtributoEnum.VIGOR, atributos, nivel: 7, bonus };
         expect(calcularDadosTeste(teste).total).toBe(2);
         expect(calcularValorTeste(teste).total).toBe(4);
-        expect(aplicarLesoesAtributos({ atributos, lesoes: [criarLesao(GRAVE)] }).VIGOR).toBe(4);
+        expect(calcularVigor([criarLesao(GRAVE)])).toBe(4);
     });
 
     it("a Mortal tira 2 pontos e refaz tudo o que usa o atributo", () => {
         const vida = (lesoes: readonly LesaoDto[]): number => calcularVidaMaxima({
             classe: ClasseEnum.COMBATENTE, nivel: 7,
-            vigor: aplicarLesoesAtributos({ atributos, lesoes }).VIGOR,
+            vigor: calcularVigor(lesoes),
         }).total;
         expect(vida([])).toBe(97);
         expect(vida([criarLesao(MORTAL)])).toBe(84);
@@ -224,9 +227,10 @@ describe("lesões — livro, Lesões", () => {
         const comProtese = criarLesao(LEVE, converter(DesvantagemProteseEnum.PESADA));
         const [evoluida] = receber([comProtese], LEVE);
         expect(evoluida).toEqual({ id: "n0", atributo: AtributoEnum.VIGOR, grau: GRAVE });
-        /** A Grave com Reparo conta como Leve: outra Leve a junta, e a prótese se perde. */
-        const reparada = criarLesao(GRAVE, { tipo: TipoProteseEnum.REPARO });
-        expect(receber([reparada], LEVE)).toEqual([evoluida]);
+        /** A Grave com Reparo tem o efeito de Leve, mas segue Grave: só outra Grave se junta. */
+        const reparada = criarLesao(GRAVE, reparo);
+        expect(graus(receber([reparada], LEVE))).toEqual([GRAVE, LEVE]);
+        expect(receber([reparada], GRAVE)).toEqual([{ ...evoluida, grau: MORTAL }]);
     });
 
     it("conta as Mortais ativas: Reparo conta, Conversão não, até a Quebradiça quebrar", () => {

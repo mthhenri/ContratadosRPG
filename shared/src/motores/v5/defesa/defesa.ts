@@ -1,4 +1,7 @@
-import { dividirParaBaixo, montarConta, type ContaDto, type ModificadoresDto } from "../comum";
+import {
+    dividirParaBaixo, montarConta, ORIGEM_AJUSTE, type ContaDto, type ModificadoresDto,
+    type ParcelaDto,
+} from "../comum";
 import { AtributoEnum, NumeroAgenteEnum, ReacaoEnum, TipoDanoEnum } from "../enums";
 import type {
     DanoRecebidoCalcularDto, DanoRecebidoDto, DefesaCalcularDto, GolpeParteDto, ReacaoCalcularDto,
@@ -33,6 +36,12 @@ export function calcularDefesa(dto: DefesaCalcularDto): ContaDto {
     });
 }
 
+/** As partes da Defesa dentro de outra conta: o ajuste dela não se confunde com o da outra. */
+export function listarParcelasDefesa({ parcelas }: ContaDto): readonly ParcelaDto[] {
+    return parcelas.map((parcela) =>
+        (parcela.origem === ORIGEM_AJUSTE ? { ...parcela, origem: "Ajuste na Defesa" } : parcela));
+}
+
 /**
  * Reação = Defesa + atributo. Ela parte das parcelas da própria Defesa: tudo que sobe a Defesa,
  * inclusive o ajuste na mão, sobe as três reações, venha de onde vier.
@@ -43,7 +52,7 @@ export function calcularReacao(dto: ReacaoCalcularDto): ContaDto {
     const { atributo, origem, numero } = REACOES[dto.reacao];
     return montarConta({
         alvo: { numero },
-        base: [...calcularDefesa(dto).parcelas, { origem, valor: dto.atributos[atributo] }],
+        base: [...listarParcelasDefesa(calcularDefesa(dto)), { origem, valor: dto.atributos[atributo] }],
         bonus: dto.bonus,
         ajustes: dto.ajustes,
     });

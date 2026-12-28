@@ -203,10 +203,11 @@ describe("custos com conta própria", () => {
     it("Arremesso Brutal, Conexão Bizarra e Enxerto", () => {
         expect([-2, 0, 1, 3].map((portesAcima) =>
             calcularDtArremessoBrutal({ dtForca: 27, portesAcima }))).toEqual([33, 27, 27, 21]);
-        expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3 }))
+        expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3, resistenciaMental: 2 }))
             .toEqual({ aliado: 7, conectado: 5 });
-        expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3, danoMental: true }))
-            .toEqual({ aliado: 7, conectado: 8 });
+        expect(dividirDanoConexao({
+            dano: 15, resistenciaDano: 3, resistenciaMental: 2, danoMental: true,
+        })).toEqual({ aliado: 7, conectado: 6 });
         expect(dividirCondicaoEnxerto({ turnos: 3, acumulos: 5 }))
             .toEqual({ turnos: 1, acumulos: 2 });
         expect(dividirCondicaoEnxerto({ turnos: 1, acumulos: 5 })).toBeNull();

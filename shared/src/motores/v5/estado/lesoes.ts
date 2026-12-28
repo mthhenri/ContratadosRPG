@@ -1,11 +1,10 @@
-import { ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS, type AtributosDto } from "../atributos";
-import type { BonusDto } from "../comum";
+import { ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS } from "../atributos";
+import { montarConta, type BonusDto, type ContaDto } from "../comum";
 import {
     type AtributoEnum, DesvantagemProteseEnum, GrauLesaoEnum, NumeroAgenteEnum, TipoProteseEnum,
 } from "../enums";
 import type {
-    EfeitoLesaoDto, LesaoDto, LesaoGolpeCalcularDto, LesoesAtributosAplicarDto,
-    ProteseCustoCalcularDto,
+    AtributoCalcularDto, EfeitoLesaoDto, LesaoDto, LesaoGolpeCalcularDto, ProteseCustoCalcularDto,
 } from "./estado.dtos";
 
 const { LEVE, GRAVE, MORTAL } = GrauLesaoEnum;
@@ -77,21 +76,31 @@ export function obterEfeitoLesao(lesao: LesaoDto): EfeitoLesaoDto {
     return { ...efeito, perda: efeito.perda && lesao.protese?.tipo !== REPARO };
 }
 
-/**
- * Atributos com os −2 de cada Mortal. Tudo o que usa o atributo parte daqui: Vida, Energia,
- * inventário, deslocamento e habilidades.
- */
-export function aplicarLesoesAtributos(
-    { atributos, lesoes }: LesoesAtributosAplicarDto,
-): AtributosDto {
-    const finais = { ...atributos };
-    for (const lesao of lesoes) finais[lesao.atributo] += obterEfeitoLesao(lesao).pontos;
-    return finais;
-}
-
 const NOME_GRAU: Readonly<Record<GrauLesaoEnum, string>> = {
     [LEVE]: "Lesão Leve", [GRAVE]: "Lesão Grave", [MORTAL]: "Lesão Mortal",
 };
+
+/**
+ * Um atributo: os pontos, os −2 de cada Mortal e o ajuste na mão. Tudo o que usa o atributo parte
+ * daqui: Vida, Energia, reações, inventário, deslocamento e habilidades.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Atributos" e "Lesões".
+ */
+export function calcularAtributo(
+    { atributo, pontos, lesoes, bonus, ajustes }: AtributoCalcularDto,
+): ContaDto {
+    return montarConta({
+        alvo: { numero: NumeroAgenteEnum.ATRIBUTO, atributo },
+        base: [
+            { origem: "Pontos", valor: pontos },
+            ...lesoes.filter((lesao) => lesao.atributo === atributo)
+                .map((lesao) => ({ origem: NOME_GRAU[lesao.grau], valor: obterEfeitoLesao(lesao).pontos }))
+                .filter(({ valor }) => valor !== 0),
+        ],
+        bonus,
+        ajustes,
+    });
+}
 
 /** O que as lesões e as próteses mudam nos testes e no limite de gasto. */
 export function listarBonusLesoes(lesoes: readonly LesaoDto[]): readonly BonusDto[] {
@@ -126,7 +135,8 @@ export function calcularPesoProteses(lesoes: readonly LesaoDto[]): number {
 
 /**
  * Junta uma lesão nova às que o agente já tem. Duas do mesmo grau no mesmo atributo viram uma do
- * grau seguinte, e a prótese da antiga se perde. A Mortal não sobe mais.
+ * grau seguinte, e a prótese da antiga se perde. A Mortal não sobe mais. O Reparo muda o efeito da
+ * lesão, e não o grau: outra Leve não se junta à Grave com ele (autor, 28/12/2026).
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Lesões", Evolução.
  */
@@ -134,7 +144,7 @@ export function adicionarLesao(
     lesoes: readonly LesaoDto[], nova: LesaoDto,
 ): readonly LesaoDto[] {
     const igual = nova.grau === MORTAL ? undefined : lesoes.find((lesao) =>
-        lesao.atributo === nova.atributo && obterGrauVigente(lesao) === nova.grau);
+        lesao.atributo === nova.atributo && lesao.grau === nova.grau);
     if (!igual) return [...lesoes, nova];
     const grau = GRAUS_LESAO[GRAUS_LESAO.indexOf(nova.grau) + 1];
     return adicionarLesao(

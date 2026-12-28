@@ -1,6 +1,6 @@
 /**
- * Números da ficha que recebem bônus e ajuste na mão. Os três últimos grupos pedem o atributo ou o
- * tipo.
+ * Números da ficha que recebem bônus. Os cinco últimos pedem o atributo ou o tipo. Os que aceitam
+ * ajuste na mão estão em `NUMEROS_AJUSTAVEIS`.
  */
 export enum NumeroAgenteEnum {
     VIDA_MAXIMA = "VIDA_MAXIMA",
@@ -20,6 +20,7 @@ export enum NumeroAgenteEnum {
     VALOR_INICIATIVA = "VALOR_INICIATIVA",
     LIMITE_AMPLIFICADORES = "LIMITE_AMPLIFICADORES",
     LIMITE_TRAUMAS = "LIMITE_TRAUMAS",
+    ATRIBUTO = "ATRIBUTO",
     DADOS_TESTE = "DADOS_TESTE",
     VALOR_TESTE = "VALOR_TESTE",
     DT_ATRIBUTO = "DT_ATRIBUTO",

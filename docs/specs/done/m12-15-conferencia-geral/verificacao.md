@@ -70,7 +70,7 @@ antes e batem depois: o que elas acharam está fora do que as fichas exercitam. 
 - O bônus de uma habilidade não fica abaixo de 0 com o atributo negativo.
 - Lento e Furtivo cortam o deslocamento pela metade, um depois do outro.
 - Arremessar um explosivo é um ataque e aceita as habilidades de ataque.
-- A Torreta dispara sem as habilidades do dono. A Maestria e o Dom na carne também não valem (nº 16, abaixo).
+- A Torreta dispara sem bônus nenhum do dono (nº 16, abaixo).
 - A Adrenalina sobe só o dado da arma. Os Braços Pesados tiram um dado atual dela.
 - Fragmento guardado sem um Estojo inteiro só para ele conta como solto.
 
@@ -122,10 +122,31 @@ Mudaram no motor, com teste, e nenhuma das 24 fichas de prova mudou de número:
 | --- | --- |
 | 2 | Em Dons iguais de Teste ou Vitalidade, vence o Desperto sobre um Módulo acima. De dois Módulos para cima, vence o Módulo |
 | 5 | A Refeição Proteica não dá Vida no descanso curto insalubre ou interrompido |
+| 6 | Na Conexão Bizarra, contra dano Mental vale a resistência Mental de quem recebe a metade, e não a resistência a dano |
+| 7 | A Grave com Reparo tem o efeito de Leve e segue sendo Grave: outra Leve não se junta a ela. Outra Grave se junta, vira Mortal, e a prótese se perde |
+| 8 | Com média de Prestígio negativa, com quanto entra um novo agente? E um Experimento? | 0, nos dois casos |
+| 9 | Queima-Roupa vale no escudo arremessado contra alvo adjacente? | vale |
+| 10 | A resistência ignorada num golpe de dois tipos vale inteira em cada parte? | vale |
+| 11 | Escudo Combativo com Veloz, arremessado, testa Destreza ou Força? | Destreza |
+| 12 | "Cada resistência do item" inclui a própria do Hazmat e do Antibombas? | não |
+| 13 | No Acessório de quem não tem dado no Corpo, qual dado a habilidade soma? | nenhum |
+| 14 | O "−1 dado em Destreza" da Armadura Pesada tira da Iniciativa? | não |
+| 15 | Os Fones contam no limite de um equipamento por vez? | não |
+| 16 | A Torreta recebe a Maestria e o Dom na carne do dono? | recebe |
+| 17 | O bônus de uma habilidade pode ficar negativo com o atributo negativo? | não, para em 0 |
+
+### Respostas do autor, em 28/12/2026
+
+Mudaram no motor, com teste, e nenhuma das 24 fichas de prova mudou de número:
+
+| # | Regra |
+| --- | --- |
+| 2 | Em Dons iguais de Teste ou Vitalidade, vence o Desperto sobre um Módulo acima. De dois Módulos para cima, vence o Módulo |
+| 5 | A Refeição Proteica não dá Vida no descanso curto insalubre ou interrompido |
 | 6 | Na Conexão Bizarra, a resistência a dano não reduz dano Mental |
 | 7 | A Grave com Reparo conta como Leve: outra Leve se junta a ela, vira Grave, e a prótese se perde. O motor já fazia isso, e ganhou teste |
 | 8 | Com média negativa, o Experimento entra com −1, e os outros com 0 |
 | 9 | Queima-Roupa só ao disparar: não vale no escudo arremessado, nem em outra arma arremessada |
-| 16 | A Torreta não recebe a Maestria nem o dano do Dom na carne do dono |
+| 16 | A Torreta usa o atributo Pontaria e a Proficiência do dono, e nenhum bônus dele: nem habilidade, Maestria, legado ou Dom |
 
 As outras ficam como estão: 3, 4, 10, 11, 12, 13, 14, 15, 17 e o arredondamento antes de dobrar da nº 1.

@@ -9,6 +9,7 @@ import {
 } from "../enums";
 import type { TipoDanoCompletoDto } from "../equipamento";
 import type { ProteseDto } from "../estado";
+import { NUMEROS_AJUSTAVEIS } from "../ficha";
 import type { DomDto } from "../fragmentos";
 import type { AutorHabilidadeDto, MutacaoDto, PotencialExtraidoDto } from "../habilidades";
 import { montarIdAjuste, validarAlvo } from "./ajustes";
@@ -289,6 +290,7 @@ const TEXTOS: { readonly [T in keyof AgenteTextosDto]: Conferencia<AgenteTextosD
 
 const ajustes = lista(objeto<AgenteAjusteDto>({
     ...camposAlvo,
+    numero: umDe(NUMEROS_AJUSTAVEIS),
     id: CODIGO,
     diferenca: inteiro(-9999, 9999),
     motivo: opcional(texto(200)),

@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798432503-0928; sha256 do corpo: 0e07295315ef3695701739361f38f1bc627a00b7df0529d405099188f905e2ee -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798458070-34d2; sha256 do corpo: 77132c1d0c22ba6e7dd55a7b726f116d5e7faa29bca31d6ae84627554c9c0a6e -->
 
 # Sistema
 
@@ -798,7 +798,7 @@ Se a classe é a divisão maior, a subclasse é uma **modificação** em seu fun
 
 - **Vida e Energia:** a Base da classe de origem, com **+1 na Progressão de Vida** e **+1 na Progressão de Energia**.
 - **Habilidades:** o Experimento tem acesso às habilidades da sua classe. Nos Níveis 5, 10, 15 e 20, também pode escolher habilidades dos arquétipos da sua classe ou habilidades de classe de outra classe, como um agente com arquétipo; nunca de outra subclasse (ver Níveis e Melhorias de Agente). Cada Experimento tem **1 habilidade inicial**, **5 habilidades de subclasse** e a **Peculiaridade**.
-- **Penalidades:** diante do gatilho de um Medo ou Trauma, sofre **−2 dados** em vez de −1 (−3 com dois ou mais gatilhos; o corte no limite de gasto é o normal); o limite de Traumas cai para Vontade − 1; se a média de Prestígio do esquadrão for 0, inicia com **−1 de Prestígio**, e ainda é considerado da patente Agente. Com média acima de 0, vale a redução de Iniciando um Novo Agente.
+- **Penalidades:** diante do gatilho de um Medo ou Trauma, sofre **−2 dados** em vez de −1 (−3 com dois ou mais gatilhos; o corte no limite de gasto é o normal); o limite de Traumas cai para Vontade − 1; se a média de Prestígio do esquadrão for 0 ou menos, inicia com **−1 de Prestígio**, e ainda é considerado da patente Agente. Com média acima de 0, vale a redução de Iniciando um Novo Agente.
 
 #### Experimento Bestial
 
@@ -916,7 +916,7 @@ HABILIDADE INICIAL
 
 HABILIDADES DE SUBCLASSE
 
-**◆ Conexão Bizarra** [2 E] Usa a sua ação de movimento. Conecte-se a um aliado em alcance médio até o fim da cena. Enquanto a conexão durar, metade do dano que ele receber (arredondado para cima, depois das resistências dele) vai para você. Das suas resistências, só a **resistência a dano** reduz essa metade; as resistências a tipos não valem. A conexão acaba se um dos dois chegar a 0 de Vida. Você pode desfazer a conexão a qualquer momento, como ação livre. Uma conexão por vez.
+**◆ Conexão Bizarra** [2 E] Usa a sua ação de movimento. Conecte-se a um aliado em alcance médio até o fim da cena. Enquanto a conexão durar, metade do dano que ele receber (arredondado para cima, depois das resistências dele) vai para você. Das suas resistências, só a **resistência a dano** reduz essa metade. Se o dano for Mental, vale a sua resistência Mental no lugar dela. As outras resistências a tipos não valem. A conexão acaba se um dos dois chegar a 0 de Vida. Você pode desfazer a conexão a qualquer momento, como ação livre. Uma conexão por vez.
 
 **◆ Enxerto** [2 E] Usa a sua ação de movimento. Toque um aliado adjacente: tire dele uma condição e passe-a para você com metade da duração e metade dos acúmulos que faltavam, arredondados para baixo. Se algum dos dois chegar a 0, a condição some. Uma condição sem duração em turnos passa inteira. Inconsciente, Machucado e Sobrecarregado não podem ser passados.
 Se o aliado estiver **Morrendo**, vocês trocam de lugar: ele sai da condição com 1 de Vida, e você cai a 0 de Vida e fica Morrendo, na DT em que ele estava. Com **Enlouquecido** é igual: ele sai com 1 de Vida, e você cai a 0 e fica Enlouquecido, com a mesma DT.
@@ -1208,7 +1208,7 @@ Agentes de nível 4, 4, 5 e 7: média 5,0. Subtraindo 1, o novo agente inicia no
 
 #### Prestígio Inicial
 
-Parte da **média de prestígio do esquadrão** (de novo sem o membro que está saindo; se todos morreram, use as médias de antes das mortes), com uma redução que cresce com a média. O resultado não pode ficar abaixo do mínimo da patente correspondente à média do grupo, exceto nos casos de Experimento.
+Parte da **média de prestígio do esquadrão** (de novo sem o membro que está saindo; se todos morreram, use as médias de antes das mortes), com uma redução que cresce com a média. O resultado não pode ficar abaixo do mínimo da patente correspondente à média do grupo, exceto nos casos de Experimento. Se a média for negativa, o novo agente inicia com 0, e o Experimento, com −1.
 
 | Situação | Redução | Exemplo (média 28) |
 | --- | --- | --- |
@@ -1430,7 +1430,7 @@ A arma Corpo a Corpo tem **2 dados de base** e soma o **atributo inteiro** (FOR,
 | **Grande** | D$ 1.250 | 3 | 2D8 + FOR [Físico] | Duas mãos |
 | **Pesada** | D$ 1.500 | 5 | 2D10 + FOR [Físico] | Duas mãos |
 
-O Acessório de Combate é exceção à regra da base: as modificações dele usam o dado do Corpo como base. Ele não aceita Letal nem Akimbo.
+O Acessório de Combate é exceção à regra da base: as modificações dele usam o dado do Corpo como base. Se o seu Corpo não tem dado, um dado a mais não soma nada. Ele não aceita Letal nem Akimbo.
 
 **Pesada**
 
@@ -1835,7 +1835,7 @@ Conta só uma Proteção de Corpo, um Escudo e um equipamento (como uma mochila 
 
 ■■□
 
-+3 em cada resistência do item; +6 com o 3º empilhamento. +0,5 de peso por empilhamento.
++3 em cada resistência da base do item; +6 com o 3º empilhamento. +0,5 de peso por empilhamento.
 
 *Bloqueia:* Revestida, Camuflada e Ajustada
 
@@ -1843,7 +1843,7 @@ Conta só uma Proteção de Corpo, um Escudo e um equipamento (como uma mochila 
 
 ■□□
 
-+1 em cada resistência do item por empilhamento. Não se combina com a Blindada.
++1 em cada resistência da base do item por empilhamento. Não se combina com a Blindada.
 
 *Bloqueia:* Blindada e Camuflada
 
@@ -1899,7 +1899,7 @@ EXEMPLO
 
 Armadura Pesada com Blindada 2 (9) e Escudo-Barreira (5): 14 de resistência Física e Balística. O tiro de pistola do mesmo patamar (1D8 + 2D6 + 12, média 23,5) passa com 9,5 em média, cerca de 40%.
 
-**Penalidades:** Armadura Pesada, −1 dado em DES e −2 na Esquiva. Escudo-Barreira Móvel, −1 dado em DES.
+**Penalidades:** Armadura Pesada, −1 dado em DES (não vale na Iniciativa) e −2 na Esquiva. Escudo-Barreira Móvel, −1 dado em DES (não vale na Iniciativa).
 
 **Equipamento:** a modificação Camadas Extras, na mochila, dá +1 de resistência Física e Balística por empilhamento.
 
@@ -1930,7 +1930,7 @@ Escudo Leve e Médio. Dobra a resistência da base (Leve 2; Médio 4). O peso do
 
 ■■□
 
-+3 em cada resistência do escudo; +6 com o 3º empilhamento. +0,5 de peso por empilhamento.
++3 em cada resistência da base do escudo; +6 com o 3º empilhamento. +0,5 de peso por empilhamento.
 
 *Bloqueia:* Revestida, Disfarçada e Ajustada
 
@@ -1938,7 +1938,7 @@ Escudo Leve e Médio. Dobra a resistência da base (Leve 2; Médio 4). O peso do
 
 ■□□
 
-+1 em cada resistência do escudo por empilhamento. Não se combina com a Blindada.
++1 em cada resistência da base do escudo por empilhamento. Não se combina com a Blindada.
 
 *Bloqueia:* Blindada e Disfarçada
 
@@ -2006,7 +2006,7 @@ Cada exótica é uma **arma de referência com uma propriedade própria**. Ela f
 | --- | --- | --- | --- | --- | --- |
 | **Quebra-Átomos** | D$ 3.500 | 4 | Arma de Fogo | 2D8 Químico[Fogo] | Alcance médio, Células de Plasma. A Instável também é de fogo. |
 | **Lança-Chamas** | D$ 3.000 | 4 | Arma de Fogo | 2D6 Químico[Fogo] | Alvo único, alcance curto, Propano. Em Chamas de fábrica (1D6 por acúmulo). |
-| **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono, com a Pontaria dele e sem habilidades. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
+| **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono. O teste usa o atributo Pontaria e a Proficiência dele, sem nenhum outro bônus. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
 | **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (aceita as modificações de Munição). Sangramento de fábrica (1D8 por acúmulo). |
 | **Bazuca** | D$ 3.000 | 7 | Lançador | Míssil: 4D12 [Explosão] | Raio 7 m. O Míssil segue as regras dos Explosivos e recebe as modificações deles, compradas por míssil. A Bazuca aceita só Mira Laser, Mira Dot, Alcance e Tática. Custa D$ 3.000. |
 
@@ -2085,7 +2085,7 @@ Gastos ao usar.
 | --- | --- | --- | --- | --- |
 | **Refeição** | D$ 50 | Duas Mãos | 0,5 | No descanso: **+1×** na Energia e **+1×** na Vida, onde o descanso recupera (ver Descanso). Cada agente come uma refeição, de qualquer tipo, a cada descanso. |
 | **Ração Energética** | D$ 50 | Uma Mão | 0,3 | No descanso: **+2×** na Energia. Cada agente come uma refeição, de qualquer tipo, a cada descanso. |
-| **Refeição Proteica** | D$ 50 | Duas Mãos | 0,5 | No descanso: **+2×** na Vida. Num descanso que não recupera Vida (curto), dá **1×** de Vida. Cada agente come uma refeição, de qualquer tipo, a cada descanso. |
+| **Refeição Proteica** | D$ 50 | Duas Mãos | 0,5 | No descanso: **+2×** na Vida. Num descanso que não recupera Vida (curto), dá **1×** de Vida, salvo se ele for insalubre ou interrompido. Cada agente come uma refeição, de qualquer tipo, a cada descanso. |
 | **Refeição Completa** | D$ 200 | Duas Mãos | 1 | No descanso médio ou longo: **+2×** na Energia e **+2×** na Vida. Cada agente come uma refeição, de qualquer tipo, a cada descanso. |
 | **Energético Simples** | D$ 50 | Uma Mão | 0,5 | Usa a sua ação de movimento. Recupera **2 + Nível** de Energia. Os três Energéticos dividem um limite de **3 usos por dia**. |
 | **Energético Reforçado** | D$ 125 | Uma Mão | 0,5 | Usa a sua ação de movimento. Recupera **2 × (2 + Nível)** de Energia. Os três Energéticos dividem um limite de **3 usos por dia**. |
@@ -2131,7 +2131,7 @@ Vestidos ou portados, com efeito contínuo.
 | **Ponto de Comunicação** | D$ 250 | Corpo | 0,2 | Fala com outros Pontos até 500 m, de mãos livres. |
 | **Rádio Comunicador** | D$ 100 | Uma Mão | 0,5 | Fala com outros Rádios até 5 km, sem depender de sinal de celular. É a comunicação do esquadrão onde o Ponto não alcança. Ocupa a mão enquanto fala. |
 | **Âncora Mnemônica** | D$ 500 | Uma Mão | 0,2 | Um objeto pessoal tratado pela Fundação. Enquanto segura, **+2 na reação Resistir**. |
-| **Fones de Ruído Branco** | D$ 300 | Corpo | 0,2 | Enquanto usa, **resistência Mental 2**. Você fica Surdo. |
+| **Fones de Ruído Branco** | D$ 300 | Corpo | 0,2 | Enquanto usa, **resistência Mental 2**. Não contam no limite de um equipamento com resistência. Você fica Surdo. |
 | **Estojo de Contenção** | D$ 400 | — | 1 | Guarda um fragmento. Com ele dentro, o conjunto pesa 1 e o fragmento fica **inerte**: não reduz a Energia Máxima e não pode despertar. Tirar ou guardar é uma ação de movimento. Se o Estojo ficar Quebrado, o fragmento sai da contenção na hora. |
 
 ### Itens Medicinais
@@ -2264,7 +2264,7 @@ Dano sem tipo é chamado apenas de **dano**. Ele não é reduzido por resistênc
 
 ### Resistências
 
-Existem resistências a cinco tipos: **Físico**, **Balístico**, **Explosão**, **Químico** e **Mental**. A **resistência a dano** vale contra qualquer dano, **exceto Mental**. Ao receber dano de um tipo, **some** a sua resistência a dano com a sua resistência àquele tipo e subtraia o total. Em um golpe com dois tipos, faça essa conta para **cada parte**: a resistência a dano desconta das duas. O dano sem tipo é reduzido só pela resistência a dano. Resistências a dano de fontes diferentes se somam.
+Existem resistências a cinco tipos: **Físico**, **Balístico**, **Explosão**, **Químico** e **Mental**. A **resistência a dano** vale contra qualquer dano, **exceto Mental**. Ao receber dano de um tipo, **some** a sua resistência a dano com a sua resistência àquele tipo e subtraia o total. Em um golpe com dois tipos, faça essa conta para **cada parte**: a resistência a dano desconta das duas. O que ignora resistência vale inteiro em cada parte. O dano sem tipo é reduzido só pela resistência a dano. Resistências a dano de fontes diferentes se somam.
 
 A resistência é **fixa**: subtrai seu valor de cada golpe (nas condições de dano, uma vez sobre o total do turno). A escala dos equipamentos está em Proteções; somam no máximo uma Proteção de Corpo, um Escudo e um equipamento.
 
@@ -2466,7 +2466,7 @@ Combatente nível 7, DES 3, VIG 3 (unidades de 9 de Energia e 16 de Vida). Num d
 
 ### Cálculos
 
-**Arredondamento:** sempre para baixo, inclusive com número negativo (−0,5 vira −1), salvo quando o texto diz outra coisa ou dá um mínimo.
+**Arredondamento:** sempre para baixo, inclusive com número negativo (−0,5 vira −1), salvo quando o texto diz outra coisa ou dá um mínimo. O bônus de uma habilidade que usa um atributo para em 0.
 
 **Ordem do dano:** primeiro o que corta pela metade, depois as resistências e as reduções fixas, como a Couro Grosso.
 
@@ -2931,7 +2931,7 @@ A **Mortal é o ponto final**: não sobe mais, e cada Mortal é separada (−2 p
 
 Na Base, a Fundação pode instalar uma **prótese** (corpo) ou uma **neuroprótese** (mente) para uma lesão. As regras são as mesmas.
 
-- **Reparo:** a lesão desce um grau. Grave vira Leve. Na Mortal, a capacidade perdida volta, mas os −2 pontos ficam. A Leve não tem reparo.
+- **Reparo:** a lesão passa a ter o efeito de um grau abaixo, mas continua sendo do mesmo grau: uma Grave pesa como Leve e segue Grave. Outra Leve não se junta a ela. Outra Grave se junta, vira Mortal, e a prótese se perde. Na Mortal, a capacidade perdida volta, mas os −2 pontos ficam. A Leve não tem reparo.
 - **Conversão:** o efeito da lesão some, em troca de uma desvantagem escolhida: **Pesada** (ocupa inventário: 1 na Leve, 2 na Grave e 3 na Mortal), **Ruidosa** (−1 dado em testes de Destreza para entrar em furtivo ou voltar a ele, e 1 de Ruído por rodada na Cena Furtiva), **Exigente** (−1 no limite de gasto) ou **Quebradiça** (pode ser Quebrada). Na Mortal, devolve a capacidade e os pontos.
 
 | Prótese | Leve | Grave | Mortal |
@@ -3327,7 +3327,7 @@ Uma criatura de Nível 7 deixa Módulo V, com DT 22. Quem tira de 22 a 31 fica c
 - **Acoplado:** o fragmento vai num item e o Dom vale quando você usa o item (ataca com a arma, veste a proteção). Um fragmento por item. No Akimbo, cada arma do par aceita um fragmento, e o Dano dos dois se soma. Tirá-lo é uma ação completa, e ele pode ir para outro item ou outro agente. Se o item fica **Quebrado**, o Dom para até o reparo.
 - **Forjado:** o fragmento **vira o item**: uma arma ou Proteção da loja, à escolha, com o Dom embutido. O item sai de graça, não aceita fragmento Acoplado, aceita modificações pelo **dobro do preço** e não se perde: Quebrado, ele se refaz no próximo descanso.
 
-**Forjado em par.** Um Forjado que aceita Akimbo vira par sem custar dinheiro: em troca, o custo dele em **Energia Máxima** aumenta em 50% (para baixo). Um Módulo IV passa de 7 para 10. O Dom vale **uma vez por ataque**, não uma por arma. As outras modificações custam D$ 1.500 cada. O par só volta a ser um item em um **descanso longo**, e aí o custo volta ao normal.
+**Forjado em par.** Um Forjado que aceita Akimbo vira par sem custar dinheiro: em troca, o custo dele em **Energia Máxima** aumenta em 50% (para baixo). Um Módulo IV passa de 7 para 10. A Anomalia dobra o custo já arredondado: no Módulo V, 7 vira 14. O Dom vale **uma vez por ataque**, não uma por arma. As outras modificações custam D$ 1.500 cada. O par só volta a ser um item em um **descanso longo**, e aí o custo volta ao normal.
 
 **Item de herança.** Um fragmento acoplado num item de herança passa a ter a Fome e a Exigência do **agente que morreu**, no lugar das da criatura. O Dom e o custo não mudam.
 
@@ -3359,9 +3359,9 @@ O Mestre escreve a Fome e a Exigência a partir da criatura. A Fome pede algo qu
 
 Todo Dom segue um de dez **moldes**. O molde dá os números; a criatura dá o gatilho, o tipo e o jeito do efeito. O Módulo define o tamanho; despertar o faz crescer. Só os fragmentos causam dano em D20.
 
-**Dons iguais não se somam:** se dois fragmentos seus têm o mesmo molde e a mesma opção, vale só o maior.
+**Dons iguais não se somam:** se dois fragmentos seus têm o mesmo molde e a mesma opção, vale só o maior. Corte e Impacto são opções diferentes e se somam. Em Teste e em Vitalidade, um Desperto vence o Adormecido do Módulo seguinte: o VII Desperto vence o VI Adormecido.
 
-**Dano.** Soma dados ao dano, do tipo e no momento que a criatura definir. A partir do Módulo **I**, quem extrai pode escolher que esse dano **não tenha tipo**: só a resistência a dano (RD) o reduz.
+**Dano.** Soma dados ao dano, do tipo e no momento que a criatura definir. A partir do Módulo **I**, quem extrai pode escolher que esse dano **não tenha tipo**: só a resistência a dano (RD) o reduz. Na carne, não vale em Explosivos nem no Míssil.
 
 | Módulo | Adormecido | Desperto |
 | --- | --- | --- |

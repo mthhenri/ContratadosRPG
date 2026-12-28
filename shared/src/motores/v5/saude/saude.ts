@@ -11,6 +11,10 @@ const LIMITE_GASTO_MINIMO_SANIDADE = 2;
 /** O Ofegante, da Energia negativa, tem mínimo próprio. */
 const LIMITE_GASTO_MINIMO_OFEGANTE = 1;
 
+function montarPorNivel(origem: string, nivel: number, porNivel: number): ParcelaDto {
+    return { origem, valor: nivel * porNivel, detalhe: `${nivel} Níveis × ${porNivel}` };
+}
+
 /**
  * Vida máxima = Base + VIG × 3 + Nível × (Progressão + VIG ÷ 2). A divisão vai para baixo dentro
  * do ganho por Nível, antes de multiplicar. Bônus por Nível, como o do Tanque, valem para todos os
@@ -25,10 +29,10 @@ export function calcularVidaMaxima(dto: VidaMaximaCalcularDto): ContaDto {
         alvo: { numero: NumeroAgenteEnum.VIDA_MAXIMA },
         base: [
             { origem: "Base da classe", valor: vidaBase },
-            { origem: "Vigor", valor: dto.vigor * 3 },
-            { origem: "Progressão da classe", valor: dto.nivel * vidaProgressao },
-            { origem: "Vigor por Nível", valor: dto.nivel * dividirParaBaixo(dto.vigor, 2) },
-            ...porNivel.map(({ origem, valor }) => ({ origem, valor: dto.nivel * valor })),
+            { origem: "Vigor", valor: dto.vigor * 3, detalhe: `${dto.vigor} × 3` },
+            montarPorNivel("Progressão da classe", dto.nivel, vidaProgressao),
+            montarPorNivel("Vigor por Nível", dto.nivel, dividirParaBaixo(dto.vigor, 2)),
+            ...porNivel.map(({ origem, valor }) => montarPorNivel(origem, dto.nivel, valor)),
         ],
         bonus: dto.bonus,
         ajustes: dto.ajustes,
@@ -48,9 +52,9 @@ function montarEnergiaDaRegra(dto: EnergiaMaximaCalcularDto): ParcelaDto[] {
     const { energiaBase, energiaProgressao } = SAUDE_POR_CLASSE[dto.classe];
     return [
         { origem: "Base da classe", valor: energiaBase },
-        { origem: "Destreza", valor: dto.destreza * 2 },
-        { origem: "Progressão da classe", valor: dto.nivel * energiaProgressao },
-        { origem: "Destreza por Nível", valor: dto.nivel * dividirParaBaixo(dto.destreza, 3) },
+        { origem: "Destreza", valor: dto.destreza * 2, detalhe: `${dto.destreza} × 2` },
+        montarPorNivel("Progressão da classe", dto.nivel, energiaProgressao),
+        montarPorNivel("Destreza por Nível", dto.nivel, dividirParaBaixo(dto.destreza, 3)),
     ];
 }
 

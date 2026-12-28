@@ -17597,6 +17597,7 @@ export const schemasContratosPublicos = {
                     "VALOR_INICIATIVA",
                     "LIMITE_AMPLIFICADORES",
                     "LIMITE_TRAUMAS",
+                    "ATRIBUTO",
                     "DADOS_TESTE",
                     "VALOR_TESTE",
                     "DT_ATRIBUTO",
@@ -17617,7 +17618,7 @@ export const schemasContratosPublicos = {
                     "VIGOR",
                     "VONTADE"
                 ],
-                "description": "Obrigatório em `DADOS_TESTE`, `VALOR_TESTE` e `DT_ATRIBUTO`."
+                "description": "Obrigatório em `ATRIBUTO`, `DADOS_TESTE`, `VALOR_TESTE` e `DT_ATRIBUTO`."
             },
             "tipoDano": {
                 "type": "string",
