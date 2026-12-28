@@ -1,0 +1,9 @@
+/** Classes e Experimentos da 5.0.0. O Civil jogável fica para o suplemento. */
+export enum ClasseEnum {
+    COMBATENTE = "COMBATENTE",
+    ESPECIALISTA = "ESPECIALISTA",
+    SUPORTE = "SUPORTE",
+    EXPERIMENTO_BESTIAL = "EXPERIMENTO_BESTIAL",
+    EXPERIMENTO_ARTIFICIAL = "EXPERIMENTO_ARTIFICIAL",
+    EXPERIMENTO_HIBRIDO = "EXPERIMENTO_HIBRIDO",
+}

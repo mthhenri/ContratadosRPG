@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+
+import { AtributoEnum, MelhoriaNivelEnum } from "../enums";
+import { criarAtributos } from "../_livro/atributos";
+import { lerSecao, lerTabelas } from "../_livro/livro";
+import {
+    calcularPontosAtributo, contarMelhorias, converterAtributoEmDados, validarAtributosCriacao,
+    validarAtributosNivel,
+} from "./atributos";
+import { NIVEIS_AGENTE, NIVEL_MAXIMO } from "./niveis.dados";
+
+describe("converterAtributoEmDados — livro, Atributos", () => {
+    it.each([[-2, -2], [-1, -1], [0, 0], [1, 1], [2, 2], [3, 2], [4, 3], [5, 3], [6, 4]])(
+        "atributo %i dá %i dados", (atributo, dados) => {
+            expect(converterAtributoEmDados(atributo)).toBe(dados);
+        });
+});
+
+describe("NIVEIS_AGENTE — livro, Níveis e Melhorias de Agente", () => {
+    const TEXTO: Readonly<Record<MelhoriaNivelEnum, RegExp>> = {
+        [MelhoriaNivelEnum.INICIAL]: /Habilidades Iniciais/,
+        [MelhoriaNivelEnum.CLASSE_OU_ARQUETIPO]: /^1 habilidade de Classe ou Arquétipo/,
+        [MelhoriaNivelEnum.GERAL]: /^1 habilidade Geral$/,
+        [MelhoriaNivelEnum.OUTRA_CLASSE_OU_ARQUETIPO]: /^1 habilidade de Outra classe/,
+        [MelhoriaNivelEnum.FORTIFICACAO]: /^Fortificação de Personalidade$/,
+    };
+
+    it("tem os 21 Níveis da tabela, com os mesmos pontos e melhorias", () => {
+        const [tabela] = lerTabelas(lerSecao("Níveis e Melhorias de Agente"));
+        const linhas = tabela.slice(1).flatMap((celulas) => [celulas.slice(0, 3), celulas.slice(3)])
+            .filter(([nivel]) => nivel !== "");
+        expect(linhas).toHaveLength(NIVEL_MAXIMO + 1);
+        for (const [nivel, pontos, melhoria] of linhas) {
+            const linha = NIVEIS_AGENTE[Number(nivel)];
+            expect(linha.nivel).toBe(Number(nivel));
+            expect(linha.pontosAtributo).toBe(Number(/\+(\d)/.exec(pontos)?.[1] ?? 0));
+            expect(melhoria).toMatch(TEXTO[linha.melhoria]);
+        }
+    });
+
+    it("soma 30 pontos de atributo até o Nível 20 e nenhum no Nível 0", () => {
+        expect([0, 1, 2, 7, 20].map(calcularPontosAtributo)).toEqual([0, 1, 3, 10, 30]);
+    });
+
+    it("conta 8 de classe, 6 gerais, 4 de outra classe e 2 Fortificações até o Nível 20", () => {
+        expect(contarMelhorias(20, MelhoriaNivelEnum.CLASSE_OU_ARQUETIPO)).toBe(8);
+        expect(contarMelhorias(20, MelhoriaNivelEnum.GERAL)).toBe(6);
+        expect(contarMelhorias(20, MelhoriaNivelEnum.OUTRA_CLASSE_OU_ARQUETIPO)).toBe(4);
+        expect(contarMelhorias(20, MelhoriaNivelEnum.FORTIFICACAO)).toBe(2);
+        expect(contarMelhorias(0, MelhoriaNivelEnum.GERAL)).toBe(0);
+    });
+});
+
+describe("validarAtributosCriacao — livro, Atributos", () => {
+    const bonus = [AtributoEnum.LUTA, AtributoEnum.VIGOR];
+
+    it("aceita 4 pontos livres e 2 do arquétipo, com um atributo em 3 e os demais até 2", () => {
+        const atributos = criarAtributos({ LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2 });
+        expect(validarAtributosCriacao({ atributos, bonus })).toEqual([]);
+    });
+
+    it("aceita zerar um atributo para ganhar mais 1 ponto, e só um", () => {
+        const um = criarAtributos({
+            LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2, VONTADE: 2, SOCIAL: 0,
+        });
+        expect(validarAtributosCriacao({ atributos: um, bonus })).toEqual([]);
+        const dois = { ...um, MEDICINA: 0, PONTARIA: 2 };
+        expect(validarAtributosCriacao({ atributos: dois, bonus })).toHaveLength(1);
+    });
+
+    it("acusa soma errada e dois atributos em 3", () => {
+        const atributos = criarAtributos({ LUTA: 3, VIGOR: 3, FORCA: 2, DESTREZA: 2, SENTIDOS: 2 });
+        expect(validarAtributosCriacao({ atributos, bonus })).toHaveLength(2);
+    });
+
+    it("conta os pontos extras do sucessor", () => {
+        const atributos = criarAtributos({
+            LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2, VONTADE: 2,
+        });
+        expect(validarAtributosCriacao({ atributos, bonus, pontosExtras: 1 })).toEqual([]);
+    });
+});
+
+describe("validarAtributosNivel", () => {
+    const criacao = criarAtributos({ LUTA: 3 });
+
+    it("fecha os pontos do Nível, com a Maestria valendo 2", () => {
+        const atributos = { ...criacao, LUTA: 6 };
+        expect(validarAtributosNivel({ criacao, atributos, nivel: 2, temMaestria: false }))
+            .toEqual([]);
+        expect(validarAtributosNivel({ criacao, atributos, nivel: 3, temMaestria: false }))
+            .toHaveLength(1);
+        const comMaestria = { ...atributos, VIGOR: 2 };
+        expect(validarAtributosNivel({
+            criacao, atributos: comMaestria, nivel: 4, temMaestria: true,
+        })).toEqual([]);
+    });
+
+    it("acusa atributo acima de 6 e abaixo da criação", () => {
+        const atributos = { ...criacao, LUTA: 7, VIGOR: 0 };
+        expect(validarAtributosNivel({ criacao, atributos, nivel: 2, temMaestria: false }))
+            .toHaveLength(2);
+    });
+});

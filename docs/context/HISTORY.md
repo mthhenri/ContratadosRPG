@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-09: base do agente na 5.0.0
+
+Primeiras contas da 5.0.0, em `shared/src/motores/v5`: atributos, testes, DTs, Vida, Energia, limite de gasto,
+Defesa, reações, resistências e dano recebido. Nada as usa ainda.
+
+- **Todo número sai com a conta aberta:** total e parcelas com a origem. Bônus vem de fora e o ajuste na mão é a
+  última parcela, só com a diferença. A reação parte das parcelas da Defesa, então nenhum bônus se perde.
+- **O livro é lido pelos testes** (`motores/v5/_livro`, fora do build), que comparam as tabelas do motor com ele.
+- `shared` 1.534. Evidências: [verificacao.md](../specs/done/m12-09-base-do-agente/verificacao.md).
+
 ## 2026-12-28 — m12-07: API com os dois motores
 
 A API calcula cada ficha e combatente com o motor da ficha, e rodada, cena e médias com o da campanha. O site

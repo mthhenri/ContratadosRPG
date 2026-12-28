@@ -11,7 +11,9 @@
 > [m12-06](../specs/done/m12-06-marca-no-banco.spec.md) (migration `0048`: campanha e ficha guardam o motor,
 > campo `motor` nas respostas; aplicada só no banco local) e a
 > [m12-07](../specs/done/m12-07-api-com-dois-motores.spec.md) (a API calcula com o motor da marca, lê a versão do
-> site em `X-Motor-Regras` e recusa misturar). Próxima: m12-08, a publicação do banco e da API, que só anda com
+> site em `X-Motor-Regras` e recusa misturar). As contas da 5.0.0 nascem em `shared/src/motores/v5`, conferidas
+> com o [livro](../core/sistema-v5.0.0.md): pronta a [m12-09](../specs/done/m12-09-base-do-agente.spec.md) (base
+> do agente); o autor já aprovou até a m12-15. A m12-08, a publicação do banco e da API, só anda com
 > autorização do autor na hora. Nada desta
 > branch vai à `master` sem autorização do autor.
 
