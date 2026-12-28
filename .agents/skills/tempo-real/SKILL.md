@@ -50,7 +50,7 @@ description: >
 | Estado ou inventário de campanha | `campanha:estado-alterado` / `campanha:inventario-alterado` → `campanha:<id>` | `campanha/detalhe` atualiza estado ou refaz inventário |
 | `RolagemService.registrarRolagem` pública | `rolagem:registrada` → `campanha:<id>`; ficha solta → `ficha:<id>` | detalhe, ficha, criatura e painel de encontro acrescentam ao feed |
 | `RolagemService.excluirRolagem` (só ADMIN) | `rolagem:excluida` → mesma sala do registro (privada só `campanha:<id>:mestre`); payload sem conteúdo | detalhe, prévia, espectador, painel de encontro e visualizar/criatura removem a rolagem da lista |
-| `EncontroService` | `encontro:alterado` / `encontro:iniciativa-pedido` → `campanha:<id>` | `painel-encontro` e `campanha/detalhe` atualizam o estado/chamado |
+| `EncontroService` | `encontro:alterado` / `encontro:iniciativa-pedido` → `campanha:<id>` | `painel-encontro` e `campanha/detalhe` atualizam o estado/chamado; `frontend-v5/`: `combate-da-campanha.ts` e `projecao-da-campanha.ts` só leem de novo |
 
 `CampanhaGateway.emitirFichaAlterada` tem uma ponte deliberada: após transmitir, chama
 `EncontroService.sincronizarFichaAlterada(ficha.id, ficha.campanhaId)`. A service retorna sem ação
