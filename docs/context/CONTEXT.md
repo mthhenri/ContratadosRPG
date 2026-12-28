@@ -23,10 +23,11 @@
 > ensaiada e só anda com autorização do autor na hora. Da [M13](../specs/backlog/m13-site-v5-e-ficha.spec.md), site
 > novo e ficha, estão prontas a [m13-01](../specs/done/m13-01-site-novo.spec.md) (`frontend-v5/`, com login, perfil,
 > gestão e as demais áreas desligadas), a [m13-02](../specs/done/m13-02-enderecos-na-api.spec.md) (a API aceita os
-> dois endereços) e a [m13-03](../specs/done/m13-03-trava-de-tester.spec.md) (só tester e admin alcançam a 5.0.0, cada
+> dois endereços), a [m13-03](../specs/done/m13-03-trava-de-tester.spec.md) (só tester e admin alcançam a 5.0.0, cada
 > site lista a sua versão, e as listas e o combate aceitam ficha 5.0.0) e a
-> [m13-04](../specs/done/m13-04-passagem-entre-os-sites.spec.md) (passar de um site ao outro já logado). Criar ficha
-> 5.0.0 segue fechado até a m13-05. Nada desta branch vai à `master` sem autorização do
+> [m13-04](../specs/done/m13-04-passagem-entre-os-sites.spec.md) (passar de um site ao outro já logado) e a
+> [m13-05](../specs/done/m13-05-formato-e-gravacao.spec.md) (a ficha 5.0.0 tem formato, muda aos pedaços por
+> `ficha/agente`, guarda cada mudança e volta a um ponto anterior; ainda sem tela). Nada desta branch vai à `master` sem autorização do
 > autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)

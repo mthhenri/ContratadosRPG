@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-05: a ficha 5.0.0 tem formato, muda aos pedaços e volta atrás
+
+A ficha guarda só escolhas, estado, ajustes e textos, e nunca um total. A tela manda o que mudou ("tirou 12 de Vida"),
+a API segura a ficha no banco, aplica, registra em `ficha_mudanca` e devolve o que mudou desde a revisão de quem pediu.
+
+- **O registro guarda como desfazer**, e não uma cópia da ficha. Voltar a um ponto é uma revisão nova, que também se
+  desfaz.
+- **O mesmo envio repetido vale uma vez**, pelo código dele, até com três cópias ao mesmo tempo.
+- **O resumo das listas não é guardado**, diferente do que a spec geral previa: a API o calcula na leitura desde a
+  m13-03, e ele nunca fica velho.
+- **As rotas da 4.1.4 recusam a ficha 5.0.0, até pelo site dela.** Uma gravação por fora do registro o quebraria.
+- **Os contratos moram em `motores/v5/gravacao`**, junto das listas que usam, e o gerador do OpenAPI passou a lê-los.
+- Evidências: [verificacao.md](../specs/done/m13-05-formato-e-gravacao/verificacao.md).
+
 ## 2026-12-28 — m13-04: do site de hoje para o novo sem digitar a senha
 
 Tester e admin têm "Contratados 5" no menu do perfil. O site atual pede à API um código que vale 1 minuto e uma vez, e

@@ -1,0 +1,301 @@
+import type { AmplificadorAgenteDto } from "../amplificadores";
+import type { AtributosDto } from "../atributos";
+import type { AjusteDto, BonusDto, FormulaDto } from "../comum";
+import type {
+    AlcanceEnum, ArquetipoEnum, AtributoEnum, CicatrizEnum, ClasseEnum, CondicaoEnum,
+    HabilidadeEnum, ItemEnum, MaestriaEnum, MomentoHabilidadeEnum, PatenteEnum,
+    PenalidadeEnergiaEnum, TipoDanoEnum,
+} from "../enums";
+import type { ItemAgenteDto, TipoDanoCompletoDto } from "../equipamento";
+import type { LesaoDto, MarcaSanidadeDto } from "../estado";
+import type { AgenteResumoDto } from "../ficha";
+import type { FragmentoAgenteDto } from "../fragmentos";
+import type { EfeitoAtivoDto, MutacaoDto } from "../habilidades";
+
+/** Tudo que mora numa lista da ficha tem código próprio, criado por quem o pôs. */
+export interface ComCodigoDto {
+    readonly id: string;
+}
+
+export interface AgenteFormacaoDto {
+    readonly classe: ClasseEnum;
+    /** `null` nos Experimentos, que abdicam do arquétipo. */
+    readonly arquetipo: ArquetipoEnum | null;
+}
+
+/** A palavra e a habilidade que a mesa escreve para ela, com um estágio por Fortificação. */
+export interface AgentePersonalidadeDto {
+    readonly palavra: string;
+    readonly habilidade: string;
+    readonly estagios: readonly { readonly custo: number; readonly texto: string }[];
+}
+
+export interface AgenteOrigemDto {
+    readonly nome: string;
+    /** Os assuntos da Área. */
+    readonly area: readonly string[];
+    readonly cicatriz: { readonly tipo: CicatrizEnum; readonly texto: string } | null;
+}
+
+/** Bônus de um conteúdo inventado na mesa. A origem é o nome dele. */
+export type BonusPersonalizadoDto = Omit<BonusDto, "origem">;
+
+/** Habilidade inventada na mesa: o texto e os números moram na ficha. */
+export interface HabilidadePersonalizadaDto {
+    readonly nome: string;
+    readonly texto: string;
+    readonly custo: number | null;
+    readonly momento: MomentoHabilidadeEnum | null;
+    readonly bonus: readonly BonusPersonalizadoDto[];
+}
+
+/** Uma habilidade da ficha: do livro, só pelo código, ou inventada. */
+export interface AgenteHabilidadeDto extends ComCodigoDto {
+    readonly habilidade?: HabilidadeEnum;
+    readonly personalizado?: HabilidadePersonalizadaDto;
+    /** Nível da melhoria com que ela veio; ausente em quem a ganhou de outro jeito. */
+    readonly nivel?: number;
+}
+
+export interface ItemPersonalizadoDto {
+    readonly nome: string;
+    readonly texto: string;
+    readonly peso: number;
+    readonly custo: number;
+    /** Valem só com o item em uso e inteiro. */
+    readonly bonus: readonly BonusPersonalizadoDto[];
+    /** Só em quem ataca. */
+    readonly ataque?: {
+        readonly atributo: AtributoEnum;
+        readonly dano: FormulaDto;
+        readonly tipo: TipoDanoCompletoDto | null;
+        readonly alcance: AlcanceEnum;
+    };
+}
+
+/** Um item da ficha: do livro, só pelo código, ou inventado. */
+export interface AgenteItemDto extends Omit<ItemAgenteDto, "item"> {
+    readonly item?: ItemEnum;
+    readonly personalizado?: ItemPersonalizadoDto;
+}
+
+/** Uma condição sofrida. Machucado e Sobrecarregado são contas, e não entram aqui. */
+export interface AgenteCondicaoDto extends ComCodigoDto {
+    readonly condicao: Exclude<
+        CondicaoEnum, CondicaoEnum.MACHUCADO | CondicaoEnum.SOBRECARREGADO
+    >;
+    /** Nas condições de dano e no Corroído. */
+    readonly acumulos?: number;
+    /** Corroído: o tipo do golpe que o aplicou. */
+    readonly tipoDano?: TipoDanoEnum;
+    /** Condição de dano: as faces do dado de cada acúmulo. */
+    readonly faces?: number;
+    /** DT para sair dela. */
+    readonly dt?: number;
+}
+
+/** O que o jogador decidiu. */
+export interface AgenteEscolhasDto {
+    readonly formacao: AgenteFormacaoDto;
+    readonly nivel: number;
+    /** Pontos do agente, sem lesões nem ajustes. */
+    readonly atributos: AtributosDto;
+    readonly maestria: MaestriaEnum | null;
+    readonly personalidade: AgentePersonalidadeDto | null;
+    readonly origem: AgenteOrigemDto | null;
+    readonly habilidades: readonly AgenteHabilidadeDto[];
+    readonly mutacoes: readonly (ComCodigoDto & MutacaoDto)[];
+    readonly itens: readonly AgenteItemDto[];
+    readonly fragmentos: readonly FragmentoAgenteDto[];
+    readonly amplificadores: readonly (ComCodigoDto & AmplificadorAgenteDto)[];
+}
+
+/** O que muda no jogo. */
+export interface AgenteEstadoDto {
+    readonly vidaAtual: number;
+    readonly energiaAtual: number;
+    /** Energia já gasta no turno, contra o limite de gasto. */
+    readonly gastoTurno: number;
+    readonly dinheiro: number;
+    readonly divida: number;
+    readonly prestigio: number;
+    /** A patente que o agente tem hoje, que não cai na hora em que o Prestígio cai. */
+    readonly patente: PatenteEnum;
+    readonly segundaChanceUsada: boolean;
+    readonly condicoes: readonly AgenteCondicaoDto[];
+    /** Em Morrendo, depois de um crítico no teste. */
+    readonly acordado: boolean;
+    /** DT do próximo teste de Morrendo; `null` fora dele. */
+    readonly dtMorrendo: number | null;
+    readonly lesoes: readonly LesaoDto[];
+    readonly marcasSanidade: readonly MarcaSanidadeDto[];
+    readonly fobiaPresente: boolean;
+    readonly habitoPendente: boolean;
+    readonly penalidadesEnergia: readonly (ComCodigoDto & {
+        readonly penalidade: PenalidadeEnergiaEnum;
+    })[];
+    readonly emAnomaliaBiologica: boolean;
+    readonly sustentoMentalAtivo: boolean;
+    readonly machucadoRemovido: boolean;
+    readonly amaldicoado: boolean;
+    readonly posCargaVital: boolean;
+    readonly efeitos: readonly (ComCodigoDto & EfeitoAtivoDto)[];
+    readonly itensAtivos: readonly (ComCodigoDto & { readonly item: ItemEnum })[];
+    readonly legados: readonly (ComCodigoDto & { readonly resultado: number })[];
+}
+
+/** Um ajuste na mão. O código é o do número: há no máximo um por número. */
+export interface AgenteAjusteDto extends ComCodigoDto, AjusteDto {
+    readonly motivo?: string;
+    /** Postos pela API, com quem pediu e a hora em que ela recebeu. */
+    readonly autorId?: number;
+    readonly autorNome?: string;
+    readonly data?: string;
+}
+
+/** `historia` e `anotacoes` são só do dono e do mestre. */
+export interface AgenteTextosDto {
+    readonly aparencia: string;
+    readonly historia: string;
+    readonly anotacoes: string;
+}
+
+/**
+ * A ficha 5.0.0 inteira. Guarda escolhas, estado e ajustes, nunca um total: os números saem de
+ * `montarAgente` e `calcularAgente` a cada leitura.
+ */
+export interface AgenteFichaDto {
+    readonly nome: string;
+    readonly cor: string | null;
+    readonly escolhas: AgenteEscolhasDto;
+    readonly estado: AgenteEstadoDto;
+    readonly ajustes: readonly AgenteAjusteDto[];
+    readonly textos: AgenteTextosDto;
+}
+
+/** O que vai no JSONB: a ficha sem o que tem coluna própria. */
+export type AgenteDadosDto = Omit<AgenteFichaDto, "nome" | "cor">;
+
+/** Troca o valor de uma parte única. */
+export interface MudancaDefinirDto {
+    readonly tipo: "DEFINIR";
+    readonly parte: string;
+    readonly valor: unknown;
+}
+
+/** Soma uma diferença: "tirou 12", e não "ficou 40". */
+export interface MudancaSomarDto {
+    readonly tipo: "SOMAR";
+    readonly parte: string;
+    /** Numa lista, o elemento e o campo dele. */
+    readonly id?: string;
+    readonly campo?: string;
+    readonly diferenca: number;
+}
+
+/** Põe um elemento no fim da lista, ou no lugar do que tem o mesmo código. */
+export interface MudancaPorDto {
+    readonly tipo: "POR";
+    readonly parte: string;
+    readonly elemento: ComCodigoDto;
+}
+
+/** Troca campos de um elemento. `null` apaga o campo. */
+export interface MudancaAlterarDto {
+    readonly tipo: "ALTERAR";
+    readonly parte: string;
+    readonly id: string;
+    readonly campos: Readonly<Record<string, unknown>>;
+}
+
+export interface MudancaTirarDto {
+    readonly tipo: "TIRAR";
+    readonly parte: string;
+    readonly id: string;
+}
+
+/** Nova ordem da lista. Quem não está em `ids` fica no fim. */
+export interface MudancaOrdenarDto {
+    readonly tipo: "ORDENAR";
+    readonly parte: string;
+    readonly ids: readonly string[];
+}
+
+export type MudancaDto =
+    | MudancaDefinirDto | MudancaSomarDto | MudancaPorDto | MudancaAlterarDto | MudancaTirarDto
+    | MudancaOrdenarDto;
+
+/** Entrada de `assinarMudancas`. */
+export interface MudancasAssinarDto {
+    readonly mudancas: readonly MudancaDto[];
+    readonly autorId: number;
+    readonly autorNome: string;
+    readonly data: string;
+}
+
+export interface FichaAgenteCriarDto {
+    readonly ficha: AgenteFichaDto;
+}
+
+export interface FichaAgenteRecuperadaDto {
+    readonly id: number;
+    readonly usuarioId: number;
+    readonly campanhaId: number | null;
+    readonly imagemUrl: string | null;
+    readonly podeEditar: boolean;
+    readonly revisao: number;
+    readonly resumo: AgenteResumoDto;
+    readonly ficha: AgenteFichaDto;
+}
+
+/** Uma gravação pedida: as mudanças e a revisão que a tela tinha. */
+export interface FichaAgenteAlterarDto {
+    readonly id: number;
+    /** Criado na tela: o mesmo envio repetido vale uma vez. */
+    readonly codigo: string;
+    readonly revisao: number;
+    readonly mudancas: readonly MudancaDto[];
+}
+
+/** Uma gravação feita. */
+export interface FichaAgenteRevisaoDto {
+    readonly revisao: number;
+    /** A revisão que a tela de quem mudou tinha. */
+    readonly revisaoBase: number;
+    readonly codigo: string;
+    readonly autorId: number;
+    readonly autorNome: string;
+    readonly data: string;
+    readonly mudancas: readonly MudancaDto[];
+    /** A revisão a que a ficha voltou, quando a gravação foi uma volta. */
+    readonly revisaoRestaurada?: number;
+}
+
+/** O que mudou desde a revisão de quem pediu. */
+export interface FichaAgenteRevisoesDto {
+    readonly id: number;
+    /** A revisão da ficha depois de tudo que está em `revisoes`. */
+    readonly revisao: number;
+    /** Os números da API nessa revisão, para a tela conferir os seus. */
+    readonly resumo: AgenteResumoDto;
+    /** `null` quando faltam revisões demais: a tela abre a ficha de novo. */
+    readonly revisoes: readonly FichaAgenteRevisaoDto[] | null;
+}
+
+export interface FichaAgenteRevisoesListarDto {
+    readonly id: number;
+    readonly depoisDe: number;
+}
+
+export interface FichaAgenteHistoricoListarDto {
+    readonly id: number;
+    /** Só as revisões anteriores a esta; ausente, das mais novas. */
+    readonly antesDe?: number;
+}
+
+export interface FichaAgenteRestaurarDto {
+    readonly id: number;
+    readonly codigo: string;
+    /** O ponto a que a ficha volta. */
+    readonly revisao: number;
+}

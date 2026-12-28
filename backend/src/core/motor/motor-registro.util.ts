@@ -29,6 +29,19 @@ export function validarMotorDaFicha(ficha: RegistroComMotor): void {
     }
 }
 
+/**
+ * Recusa ler ou gravar de uma vez o documento de uma ficha 5.0.0, mesmo pelo site dela: ele muda aos
+ * pedaços e com registro, pelas rotas de `ficha/agente` (m13-05). Chamar depois da permissão.
+ */
+export function validarDocumentoInteiro(ficha: RegistroComMotor): void {
+    const motor = obterMotorDoRegistro(ficha);
+    if (motor.codigo === TipoMotorEnum.V5) {
+        throw new BusinessException(
+            `Esta ficha é das regras ${motor.versaoRegras}. Abra o site dessa versão para usá-la.`,
+        );
+    }
+}
+
 /** Recusa entrar numa campanha pelo site de outra versão, que nem a listaria depois (m13-03). */
 export function validarMotorDoConvite(campanha: RegistroComMotor): void {
     const motor = obterMotorDoRegistro(campanha);

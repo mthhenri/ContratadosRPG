@@ -180,7 +180,7 @@ export class FichaController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<FichaRecuperadaDto> {
-    return this.fichaService.recuperarFicha({ id }, usuarioAtivo);
+    return this.fichaService.recuperarFichaInteira({ id }, usuarioAtivo);
   }
 
   @Put(':id')

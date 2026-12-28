@@ -28,6 +28,10 @@ import type {
   FichaVisiveisInternoListarDto,
 } from '@contratados-rpg/shared/dtos/ficha';
 import { TipoFichaEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
+import type {
+  FichaAgenteInternoAlterarDto,
+  FichaAgenteInternoRecuperadaDto,
+} from '@contratados-rpg/shared/motores/v5/gravacao';
 import { BaseRepository } from '../../core/base/base.repository';
 import {
   colunaMotor,
@@ -399,6 +403,42 @@ export class FichaRepository extends BaseRepository {
       },
     );
     return fichaAlterada;
+  }
+
+  /** Nome, cor, documento e revisão de uma ficha 5.0.0 (m13-05). */
+  async recuperarAgente(
+    dto: FichaRecuperarDto,
+  ): Promise<FichaAgenteInternoRecuperadaDto | null> {
+    const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
+      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao
+       FROM ficha
+       WHERE ficha.id = :id AND ficha.is_deleted = false`,
+      { id: dto.id },
+    );
+    return ficha ?? null;
+  }
+
+  /** O mesmo, segurando a ficha até o fim da transação: a segunda gravação espera a primeira. */
+  async recuperarAgenteParaAlterar(
+    dto: FichaRecuperarDto,
+  ): Promise<FichaAgenteInternoRecuperadaDto | null> {
+    const [ficha] = await this.executarConsulta<FichaAgenteInternoRecuperadaDto>(
+      `SELECT ficha.nome, ficha.cor, ficha.dados, COALESCE(ficha.revisao, 0) AS revisao
+       FROM ficha
+       WHERE ficha.id = :id AND ficha.is_deleted = false
+       FOR UPDATE`,
+      { id: dto.id },
+    );
+    return ficha ?? null;
+  }
+
+  async alterarAgente(dto: FichaAgenteInternoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE ficha
+       SET nome = :nome, cor = :cor, dados = :dados::jsonb, revisao = :revisao, updated_date = NOW()
+       WHERE id = :id AND is_deleted = false`,
+      { ...dto, dados: JSON.stringify(dto.dados) },
+    );
   }
 
   /** Altera apenas os valores informados de `dados.estado`, sem regravar a ficha inteira. */

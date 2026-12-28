@@ -123,6 +123,7 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         ...listarBonusCorroido(dto),
         ...(dto.amaldicoado ? BONUS_AMALDICOADO : []),
         ...(dto.legados ?? []).flatMap(listarBonusLegado),
+        ...(dto.bonusAvulsos ?? []),
     ];
     const listarPassivas = (machucado: boolean): readonly BonusDto[] =>
         listarBonusHabilidades({ atributos, habilidades, maestria, mutacoes, machucado });
@@ -142,7 +143,7 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         itens,
         paiol: habilidades.includes(HabilidadeEnum.PAIOL),
         fragmentosSoltos: fragmentos.filter(({ uso }) => uso === UsoFragmentoEnum.SOLTO).length,
-    }) + calcularPesoProteses(lesoes));
+    }) + calcularPesoProteses(lesoes) + (dto.pesoAvulso ?? 0));
     const sobrecarregado = estaSobrecarregado(pesoCarregado, inventarioMaximo.total);
 
     const estado = {

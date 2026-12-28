@@ -87,6 +87,7 @@ import {
   obterMotorDoRegistro,
   obterMotorParaCriacao,
   recuperarMotorDaRequisicao,
+  validarDocumentoInteiro,
   validarMotorDaCampanha,
   validarMotorDaFicha,
 } from '../../core/motor';
@@ -466,8 +467,8 @@ export class FichaService {
       : undefined;
     return {
       id, campanhaId, campanhaNome, usuarioId, nome, cor, imagemUrl, tipo, motor,
-      classe: dados.classe,
-      arquetipo: dados.arquetipo ?? null,
+      classe: (agente ?? dados).classe,
+      arquetipo: agente?.arquetipo ?? null,
       nivel: agente?.nivel ?? 0,
       vidaAtual: agente?.vidaAtual ?? 0,
       vidaMaxima: agente?.vidaMaxima,
@@ -480,6 +481,9 @@ export class FichaService {
       machucado: agente?.machucado ?? false,
       inconsciente: agente?.inconsciente ?? false,
       sobrecarregado: agente?.sobrecarregado,
+      prestigio: agente?.prestigio,
+      personalidade: agente?.personalidade,
+      origemNome: agente?.origemNome,
     };
   }
 
@@ -525,16 +529,29 @@ export class FichaService {
     dto: FichaRecuperarDto,
     usuarioAtivo: JwtPayload,
   ): Promise<FichaRecuperadaDto> {
-    const fichaEncontrada = await this.fichaRepositorio.recuperarPorId(dto);
-    if (!fichaEncontrada) {
-      throw new ResourceNotFoundException('Ficha');
-    }
+    const { ficha, podeEditar } = await this.recuperarFichaComPermissao(dto, usuarioAtivo);
+    return podeEditar ? ficha : { ...ficha, dados: omitirCamposPrivados(ficha.dados) };
+  }
 
-    const ehSoVisualizador = await this.validarPermissaoVisualizacao(fichaEncontrada, usuarioAtivo);
-    if (ehSoVisualizador) {
-      return { ...fichaEncontrada, dados: omitirCamposPrivados(fichaEncontrada.dados) };
-    }
-    return fichaEncontrada;
+  /** A ficha inteira para a tela da 4.1.4, que não entende o documento de outra versão (m13-05). */
+  async recuperarFichaInteira(
+    dto: FichaRecuperarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<FichaRecuperadaDto> {
+    const ficha = await this.recuperarFicha(dto, usuarioAtivo);
+    validarDocumentoInteiro(ficha);
+    return ficha;
+  }
+
+  /** A ficha e se quem pediu a edita, com as permissões de `recuperarFicha` (m13-05). */
+  async recuperarFichaComPermissao(
+    dto: FichaRecuperarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<{ readonly ficha: FichaRecuperadaDto; readonly podeEditar: boolean }> {
+    const ficha = await this.fichaRepositorio.recuperarPorId(dto);
+    if (!ficha) throw new ResourceNotFoundException('Ficha');
+    const ehSoVisualizador = await this.validarPermissaoVisualizacao(ficha, usuarioAtivo);
+    return { ficha, podeEditar: !ehSoVisualizador };
   }
 
   /**
@@ -560,6 +577,7 @@ export class FichaService {
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
     validarMotorDaFicha(fichaEncontrada);
+    validarDocumentoInteiro(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     this.validarDadosContraRegras(dto.dados, obterMotorDoRegistro(fichaEncontrada).ficha);
     this.validarCor(dto.cor);
@@ -615,6 +633,7 @@ export class FichaService {
       throw new UnauthorizedAccessException();
     }
     validarMotorDaFicha(fichaEncontrada);
+    validarDocumentoInteiro(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     if (fichaEncontrada.campanhaId === null) {
       throw new BusinessException('Ficha sem campanha não tem inventário de esquadrão');
@@ -704,6 +723,7 @@ export class FichaService {
       throw new UnauthorizedAccessException();
     }
     validarMotorDaFicha(fichaEncontrada);
+    validarDocumentoInteiro(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     if (fichaEncontrada.campanhaId === null) {
       throw new BusinessException('Ficha sem campanha não tem inventário de esquadrão');
@@ -784,6 +804,7 @@ export class FichaService {
 
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
     validarMotorDaFicha(fichaEncontrada);
+    validarDocumentoInteiro(fichaEncontrada);
     this.validarTipoFicha(fichaEncontrada, TipoFichaEnum.JOGADOR);
     const estado = this.extrairVitalidade(dto.estado);
     this.validarVitalidade(estado);

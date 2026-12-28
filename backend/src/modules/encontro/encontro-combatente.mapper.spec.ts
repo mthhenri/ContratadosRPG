@@ -10,16 +10,18 @@ import { montarCombatenteResumo } from './encontro-combatente.mapper';
 describe('montarCombatenteResumo — stats efetivos de agente', () => {
     it("calcula com o motor da ficha do combatente (m12-07)", () => {
         const fichaDados = {
-            classe: "COMBATENTE", arquetipo: "VANGUARDA", nivel: 7,
-            atributos: {
-                DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1,
-                VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+            escolhas: {
+                formacao: { classe: "COMBATENTE", arquetipo: "VANGUARDA" }, nivel: 7,
+                atributos: {
+                    DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1,
+                    SENTIDOS: 1, VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+                },
+                itens: [{
+                    id: "colete", item: "COLETE_TATICO", quantidade: 1,
+                    modificacoes: { AJUSTADA: 2 }, emUso: true,
+                }],
             },
-            habilidades: [], vidaAtual: 500, energiaAtual: 12,
-            itens: [{
-                id: "colete", item: "COLETE_TATICO", quantidade: 1, modificacoes: { AJUSTADA: 2 },
-                emUso: true,
-            }],
+            estado: { vidaAtual: 500, energiaAtual: 12 },
         };
         const linha = {
             id: 1, encontroId: 2, fichaId: 3, fichaNome: "Agente", fichaDados,

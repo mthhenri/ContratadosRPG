@@ -1160,11 +1160,13 @@ describe('EncontroService', () => {
     const criarAgente = (id: number, iniciativa: number, DESTREZA: number) => criarCombatenteLinha({
       id, iniciativa, fichaId: id, fichaMotor: TipoMotorEnum.V5, tipoFicha: TipoFichaEnum.JOGADOR,
       fichaDados: {
-        classe: 'COMBATENTE', arquetipo: 'GUERREIRO', nivel: 1, habilidades: [], vidaAtual: 5, energiaAtual: 5,
-        atributos: {
-          DESTREZA, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1, VIGOR: 1,
-          VONTADE: 1, SOCIAL: 1,
+        escolhas: {
+          atributos: {
+            DESTREZA, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1, VIGOR: 1,
+            VONTADE: 1, SOCIAL: 1,
+          },
         },
+        estado: { vidaAtual: 5, energiaAtual: 5 },
       } as never,
     });
     encontroRepositorio.listarCombatentes.mockResolvedValue([

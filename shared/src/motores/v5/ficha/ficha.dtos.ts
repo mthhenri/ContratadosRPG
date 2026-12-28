@@ -68,6 +68,10 @@ export interface AgenteCalcularDto extends FormacaoDto {
     readonly itensAtivos?: readonly ItemEnum[];
     /** A Carga Vital acabou, e o fim da cena seguinte ainda não chegou. */
     readonly posCargaVital?: boolean;
+    /** Peso do que não está em `itens`, como um item inventado na mesa. */
+    readonly pesoAvulso?: number;
+    /** Bônus do que a mesa inventou, já com a origem. */
+    readonly bonusAvulsos?: readonly BonusDto[];
     readonly ajustes?: readonly AjusteDto[];
 }
 

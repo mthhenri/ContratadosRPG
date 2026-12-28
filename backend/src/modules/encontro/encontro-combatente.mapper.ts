@@ -38,6 +38,9 @@ interface EstadoDoCombatente {
   readonly morrendo: boolean | null;
   readonly machucado: boolean | null;
   readonly inconsciente: boolean | null;
+  /** Só do motor que entrega o agente pronto; na 4.1.4 os dois são lidos do documento. */
+  readonly classe?: FichaJogadorDadosDto['classe'];
+  readonly arquetipo?: FichaJogadorDadosDto['arquetipo'] | null;
 }
 
 /** Ficha de uma versão que ainda não calcula criatura nem NPC (5.0.0, até a M17): sem números. */
@@ -275,11 +278,11 @@ export function montarCombatenteResumo(
     donoNome: linha.tipoFicha === TipoFichaEnum.JOGADOR ? linha.fichaDonoNome : null,
     classe:
       linha.tipoFicha === TipoFichaEnum.JOGADOR
-        ? (linha.fichaDados as FichaJogadorDadosDto).classe
+        ? (estado.classe ?? (linha.fichaDados as FichaJogadorDadosDto).classe)
         : null,
     arquetipo:
       linha.tipoFicha === TipoFichaEnum.JOGADOR
-        ? (linha.fichaDados as FichaJogadorDadosDto).arquetipo
+        ? (estado.arquetipo ?? (linha.fichaDados as FichaJogadorDadosDto).arquetipo ?? null)
         : null,
     resistencias: resolverResistencias(linha, motor),
     // O mapper monta sempre a visão **completa** (a do mestre). O recorte por permissão é uma

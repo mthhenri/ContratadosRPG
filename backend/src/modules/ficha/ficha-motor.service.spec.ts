@@ -202,6 +202,24 @@ describe("FichaService: versão das regras", () => {
         }
     });
 
+    it("nem o site da 5.0.0 lê ou grava a ficha dela de uma vez só (m13-05)", async () => {
+        leituras.recuperarPorId.mockResolvedValue(criarFicha(V5));
+        const inteiras: (() => Promise<unknown>)[] = [
+            () => service.recuperarFichaInteira({ id }, dono),
+            () => service.alterarFicha({ id, nome: "x", dados }, dono),
+            () => service.alterarVitalidade({ id, estado: { vidaAtual: 1 } }, dono),
+            () => service.pegarItemInventario({ fichaId: id, campanhaItemId: "a" }, dono),
+            () => service.mandarItemInventarioParaBase({ fichaId: id, indice: 0 }, dono),
+        ];
+        for (const operar of inteiras) {
+            expect(await contextoMotor.run(V5, () => avisoDe(operar())))
+                .toBe("Esta ficha é das regras 5.0.0. Abra o site dessa versão para usá-la.");
+        }
+        esperarNadaGravado();
+        leituras.recuperarPorId.mockResolvedValue(criarFicha(V4));
+        await expect(service.recuperarFichaInteira({ id }, dono)).resolves.toMatchObject({ id });
+    });
+
     it("as médias usam o motor da campanha", async () => {
         leituras.listarPorCampanha.mockResolvedValue([]);
         await expect(service.calcularMediasEsquadrao({ campanhaId: CAMPANHA }, dono)).resolves.toBeDefined();
@@ -239,16 +257,19 @@ describe("FichaService: versão das regras", () => {
 
     describe("listas com ficha 5.0.0 (m13-03)", () => {
         const dadosMotor = {
-            classe: "COMBATENTE", arquetipo: "VANGUARDA", nivel: 7,
-            atributos: {
-                DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1,
-                VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+            escolhas: {
+                formacao: { classe: "COMBATENTE", arquetipo: "VANGUARDA" }, nivel: 7,
+                atributos: {
+                    DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1,
+                    SENTIDOS: 1, VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+                },
+                personalidade: { palavra: "Calmo", habilidade: "", estagios: [] },
+                itens: [{
+                    id: "colete", item: "COLETE_TATICO", quantidade: 1,
+                    modificacoes: { AJUSTADA: 2 }, emUso: true,
+                }],
             },
-            habilidades: [], vidaAtual: 500, energiaAtual: 12,
-            itens: [{
-                id: "colete", item: "COLETE_TATICO", quantidade: 1, modificacoes: { AJUSTADA: 2 },
-                emUso: true,
-            }],
+            estado: { vidaAtual: 500, energiaAtual: 12, prestigio: 9 },
         };
         const linha = {
             id: 7, campanhaId: null, campanhaNome: null, usuarioId: 10, nome: "Agente", cor: null,
@@ -269,7 +290,8 @@ describe("FichaService: versão das regras", () => {
                 imagemUrl: null, tipo: AGENTE, motor: V5, classe: "COMBATENTE", arquetipo: "VANGUARDA",
                 nivel: 7, vidaAtual: 104, vidaMaxima: 104, energiaAtual: 12, energiaMaxima: 50,
                 defesa: 18, esquiva: 24, bloqueio: 22, morrendo: false, machucado: false,
-                inconsciente: false, sobrecarregado: false,
+                inconsciente: false, sobrecarregado: false, prestigio: 9, personalidade: "Calmo",
+                origemNome: null,
             });
         });
 

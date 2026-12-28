@@ -19,7 +19,9 @@ import { criarItem } from "./v5/_livro/itens";
 import {
     ArquetipoEnum, ClasseEnum as ClasseV5Enum, CondicaoEnum, ItemEnum,
 } from "./v5/enums";
-import type { AgenteCalcularDto } from "./v5/ficha";
+import {
+    criarFichaVazia, separarDados, type AgenteDadosDto, type AgenteEstadoDto,
+} from "./v5/gravacao";
 
 /** O que o combate da 5.0.0 já faz. O resto dos grupos avisa que ainda não existe. */
 const CONTAS_PRONTAS_V5 = new Set(["ordenarIniciativa", "intercalarCadencia"]);
@@ -133,16 +135,27 @@ describe("motor V4", () => {
     });
 });
 
+/** Um Combatente Vanguarda de Nível 7 com colete, como a API o grava. */
+function criarDadosV5(estado: Partial<AgenteEstadoDto>): AgenteDadosDto {
+    const vazia = criarFichaVazia("Agente de teste");
+    return separarDados({
+        ...vazia,
+        escolhas: {
+            ...vazia.escolhas,
+            formacao: { classe: ClasseV5Enum.COMBATENTE, arquetipo: ArquetipoEnum.VANGUARDA },
+            nivel: 7,
+            atributos: criarAtributos({ VIGOR: 4, DESTREZA: 6 }),
+            itens: [criarItem(ItemEnum.COLETE_TATICO, { modificacoes: { AJUSTADA: 2 } })],
+        },
+        estado: { ...vazia.estado, energiaAtual: 12, ...estado },
+    });
+}
+
 describe("motor V5", () => {
     const motor = obterMotor(TipoMotorEnum.V5);
 
     it("resume o agente pelas contas da 5.0.0", () => {
-        const dados: AgenteCalcularDto = {
-            classe: ClasseV5Enum.COMBATENTE, arquetipo: ArquetipoEnum.VANGUARDA, nivel: 7,
-            atributos: criarAtributos({ VIGOR: 4, DESTREZA: 6 }), habilidades: [],
-            vidaAtual: 500, energiaAtual: 12,
-            itens: [criarItem(ItemEnum.COLETE_TATICO, { modificacoes: { AJUSTADA: 2 } })],
-        };
+        const dados = criarDadosV5({ vidaAtual: 500 });
         // Vida 97 do exemplo do livro, mais 7 do Tanque; a atual não passa da máxima.
         expect(motor.resumirFicha({
             tipo: TipoFichaEnum.JOGADOR, nome: "Agente de teste", dados: dados as never,
@@ -169,12 +182,9 @@ describe("motor V5", () => {
     });
 
     it("mostra o agente em jogo com reações, Iniciativa e condições", () => {
-        const dados: AgenteCalcularDto = {
-            classe: ClasseV5Enum.COMBATENTE, arquetipo: ArquetipoEnum.VANGUARDA, nivel: 7,
-            atributos: criarAtributos({ VIGOR: 4, DESTREZA: 6 }), habilidades: [],
-            vidaAtual: 0, energiaAtual: 12, condicoes: [CondicaoEnum.MORRENDO],
-            itens: [criarItem(ItemEnum.COLETE_TATICO, { modificacoes: { AJUSTADA: 2 } })],
-        };
+        const dados = criarDadosV5({
+            vidaAtual: 0, condicoes: [{ id: "a", condicao: CondicaoEnum.MORRENDO }],
+        });
         // Morrendo deixa Inconsciente, que deixa Vulnerável: a Defesa e as reações já vêm com isso.
         const { defesa, ...agente } = motor.resumirAgenteEmJogo!(dados as never);
         expect(agente).toEqual({
@@ -182,6 +192,8 @@ describe("motor V5", () => {
             esquiva: defesa + 6, bloqueio: defesa + 4, destreza: 6,
             dadoExtraIniciativa: 0, iniciativaBonus: 0,
             morrendo: true, machucado: true, inconsciente: true, sobrecarregado: false,
+            classe: "COMBATENTE", arquetipo: "VANGUARDA", prestigio: 0, personalidade: null,
+            origemNome: null,
         });
     });
 

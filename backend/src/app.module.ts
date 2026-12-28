@@ -14,6 +14,7 @@ import { AutorizacaoGuard } from './modules/usuario/autorizacao.guard';
 import { CampanhaModule } from './modules/campanha/campanha.module';
 import { CampanhaProjecaoModule } from './modules/campanha-projecao/campanha-projecao.module';
 import { FichaModule } from './modules/ficha/ficha.module';
+import { FichaAgenteModule } from './modules/ficha-agente/ficha-agente.module';
 import { EncontroModule } from './modules/encontro/encontro.module';
 import { CenaModule } from './modules/cena/cena.module';
 import { RolagemModule } from './modules/rolagem/rolagem.module';
@@ -43,6 +44,7 @@ import { LivroModule } from './modules/livro/livro.module';
     CampanhaModule,
     CampanhaProjecaoModule,
     FichaModule,
+    FichaAgenteModule,
     RolagemModule,
     EncontroModule,
     CenaModule,

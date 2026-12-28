@@ -230,7 +230,8 @@ CREATE TABLE ficha (
   tipo_ficha_id  INTEGER NOT NULL,   -- fk_ficha_tipo_ficha
   tipo_motor_id  INTEGER,            -- fk_ficha_tipo_motor (m12-06, ver nota em campanha)
   nome           VARCHAR NOT NULL,
-  dados          JSONB   NOT NULL    -- conteúdo de jogo — forma abaixo
+  dados          JSONB   NOT NULL,   -- conteúdo de jogo — forma abaixo
+  revisao        INTEGER             -- só na 5.0.0 (m13-05): sobe a cada gravação; NULL = 0
 );
 -- ix_ficha_campanha: (campanha_id)
 -- ix_ficha_usuario:  (usuario_id)
@@ -244,6 +245,27 @@ campanha-scoped). Cardinalidade **1:N** — no máximo **uma** campanha por vez;
 (`/painel/:campanhaId/ficha/*`) continuam existindo em paralelo até a m3-26 aposentá-las —
 dívida de rota assumida na m3-28, não no componente (`FichaVisualizar` é o mesmo nas duas
 rotas, resolvendo `campanhaId` do payload quando a URL não o traz).
+
+## ficha_mudanca (M13)
+
+Cada gravação de uma ficha 5.0.0 (migration `0050`, m13-05). Dá a ordem das mudanças, impede que o mesmo envio valha
+duas vezes e leva a ficha de volta a qualquer ponto. Nada é apagado: voltar atrás é uma linha nova.
+
+```sql
+CREATE TABLE ficha_mudanca (
+  -- BaseEntity...
+  ficha_id           INTEGER NOT NULL,   -- fk_ficha_mudanca_ficha
+  usuario_id         INTEGER NOT NULL,   -- fk_ficha_mudanca_usuario (quem mudou)
+  codigo             VARCHAR NOT NULL,   -- criado na tela, um por envio
+  revisao            INTEGER NOT NULL,   -- a da ficha depois desta gravação
+  revisao_base       INTEGER NOT NULL,   -- a que a tela de quem mudou tinha
+  revisao_restaurada INTEGER,            -- preenchida quando a gravação foi uma volta
+  mudancas           JSONB   NOT NULL,   -- MudancaDto[]
+  mudancas_desfazer  JSONB   NOT NULL    -- MudancaDto[] que levam ao ponto anterior
+);
+-- uix_ficha_mudanca_revisao: UNIQUE (ficha_id, revisao)
+-- uix_ficha_mudanca_codigo:  UNIQUE (ficha_id, codigo)
+```
 
 ## usuario_ficha_acesso (M3)
 
@@ -785,6 +807,10 @@ chave BYOK ou resultado de inferência é armazenado por esta migration.
 > O backend valida a coerência de domínio via `shared/regras` e a estrutura nos
 > recortes implementados; `ValidationPipe` genérico permanece adiado (P-003).
 > Campos de jogo nunca viram colunas — listagens usam `dados->>'campo'`.
+
+**Ficha 5.0.0:** `dados` é um `AgenteDadosDto` (`escolhas`, `estado`, `ajustes`, `textos`), de
+`shared/src/motores/v5/gravacao/`. Não guarda nenhum total, e parte ausente vale a de uma ficha vazia. As formas
+abaixo são as da 4.1.x.
 
 ### FichaJogadorDadosDto (final — m3-01)
 

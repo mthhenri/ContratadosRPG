@@ -50,7 +50,10 @@ import {
     validarFichaNpc,
 } from "./v4/npc";
 import { validarFormula } from "./v4/rolagem";
-import { resumirAgente, resumirAgenteEmJogo, type AgenteCalcularDto } from "./v5/ficha";
+import { resumirAgente, resumirAgenteEmJogo } from "./v5/ficha";
+import {
+    lerFicha, montarAgente, type AgenteDadosDto, type AgenteFichaDto,
+} from "./v5/gravacao";
 import { ordenarIniciativa as ordenarIniciativaV5 } from "./v5/testes";
 
 /**
@@ -215,6 +218,25 @@ function semContas<TGrupo extends object>(grupo: TGrupo): TGrupo {
     return Object.fromEntries(avisos) as TGrupo;
 }
 
+/** O documento gravado, no formato de `motores/v5/gravacao`. */
+function lerFichaV5(dados: unknown): AgenteFichaDto {
+    return lerFicha("", null, dados as Partial<AgenteDadosDto>);
+}
+
+/** O agente 5.0.0 nas listas e no combate. As classes têm os mesmos códigos nas duas versões. */
+function resumirAgenteEmJogoV5(dados: unknown): AgenteEmJogoMotorDto {
+    const ficha = lerFichaV5(dados);
+    const { formacao, personalidade, origem } = ficha.escolhas;
+    return {
+        ...resumirAgenteEmJogo(montarAgente(ficha)),
+        classe: formacao.classe,
+        arquetipo: formacao.arquetipo as unknown as AgenteEmJogoMotorDto["arquetipo"],
+        prestigio: ficha.estado.prestigio,
+        personalidade: personalidade?.palavra ?? null,
+        origemNome: origem?.nome ?? null,
+    };
+}
+
 /**
  * Resumo de uma ficha 5.0.0. O formato de `dados` é o da própria V5, e a coluna `motor` da ficha é
  * quem garante isso. Criaturas e NPCs esperam a M17.
@@ -223,7 +245,7 @@ function resumirFichaV5(dto: FichaResumoMotorMontarDto): FichaResumoMotorDto {
     if (dto.tipo !== TipoFichaEnum.JOGADOR) {
         throw new MotorSemContaErro(VERSAO_REGRAS_V5, `resumirFicha (${dto.tipo})`);
     }
-    return { nome: dto.nome, ...resumirAgente(dto.dados as unknown as AgenteCalcularDto) };
+    return { nome: dto.nome, ...resumirAgente(montarAgente(lerFichaV5(dto.dados))) };
 }
 
 /** A ordem da rodada na 5.0.0, com a entrada que o combate da API já monta. */
@@ -258,7 +280,7 @@ const MOTOR_V5: Motor = {
     codigo: TipoMotorEnum.V5,
     versaoRegras: VERSAO_REGRAS_V5,
     resumirFicha: resumirFichaV5,
-    resumirAgenteEmJogo: (dados) => resumirAgenteEmJogo(dados as unknown as AgenteCalcularDto),
+    resumirAgenteEmJogo: resumirAgenteEmJogoV5,
     ficha: semContas(FICHA_V4),
     combate: COMBATE_V5,
     cena: semContas(CENA_V4),

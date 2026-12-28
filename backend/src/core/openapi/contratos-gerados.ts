@@ -6984,6 +6984,42 @@ export const schemasContratosPublicos = {
             },
             "sobrecarregado": {
                 "type": "boolean"
+            },
+            "classe": {
+                "type": "string",
+                "enum": [
+                    "COMBATENTE",
+                    "ESPECIALISTA",
+                    "SUPORTE",
+                    "EXPERIMENTO_BESTIAL",
+                    "EXPERIMENTO_ARTIFICIAL",
+                    "EXPERIMENTO_HIBRIDO",
+                    "CIVIL"
+                ],
+                "description": "O que as listas mostram e não é conta."
+            },
+            "arquetipo": {
+                "type": "string",
+                "enum": [
+                    "LUTADOR",
+                    "MERCENARIO",
+                    "VANGUARDA",
+                    "ENGENHEIRO",
+                    "ASSASSINO",
+                    "ACADEMICO",
+                    "PARAMEDICO",
+                    "DIPLOMATA",
+                    "COMANDANTE"
+                ]
+            },
+            "prestigio": {
+                "type": "number"
+            },
+            "personalidade": {
+                "type": "string"
+            },
+            "origemNome": {
+                "type": "string"
             }
         },
         "required": [
@@ -7001,7 +7037,12 @@ export const schemasContratosPublicos = {
             "morrendo",
             "machucado",
             "inconsciente",
-            "sobrecarregado"
+            "sobrecarregado",
+            "classe",
+            "arquetipo",
+            "prestigio",
+            "personalidade",
+            "origemNome"
         ],
         "additionalProperties": false,
         "description": "O agente como as listas e o combate o mostram, já com a conta inteira feita pelo motor\n(`Motor.resumirAgenteEmJogo`, m13-03)."
@@ -16566,6 +16607,1532 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da troca do código por uma sessão própria do site que o recebeu."
+    },
+    "ComCodigoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Tudo que mora numa lista da ficha tem código próprio, criado por quem o pôs."
+    },
+    "AgenteFormacaoDto": {
+        "type": "object",
+        "properties": {
+            "classe": {
+                "type": "string",
+                "enum": [
+                    "COMBATENTE",
+                    "ESPECIALISTA",
+                    "SUPORTE",
+                    "EXPERIMENTO_BESTIAL",
+                    "EXPERIMENTO_ARTIFICIAL",
+                    "EXPERIMENTO_HIBRIDO"
+                ]
+            },
+            "arquetipo": {
+                "type": "string",
+                "enum": [
+                    "GUERREIRO",
+                    "ARTILHEIRO",
+                    "VANGUARDA",
+                    "ENGENHEIRO",
+                    "ASSASSINO",
+                    "ANALISTA",
+                    "PARAMEDICO",
+                    "DIPLOMATA",
+                    "COMANDANTE"
+                ],
+                "description": "`null` nos Experimentos, que abdicam do arquétipo."
+            }
+        },
+        "required": [
+            "classe",
+            "arquetipo"
+        ],
+        "additionalProperties": false
+    },
+    "AgentePersonalidadeDto": {
+        "type": "object",
+        "properties": {
+            "palavra": {
+                "type": "string"
+            },
+            "habilidade": {
+                "type": "string"
+            },
+            "estagios": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
+        "required": [
+            "palavra",
+            "habilidade",
+            "estagios"
+        ],
+        "additionalProperties": false,
+        "description": "A palavra e a habilidade que a mesa escreve para ela, com um estágio por Fortificação."
+    },
+    "AgenteOrigemDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "area": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Os assuntos da Área."
+            },
+            "cicatriz": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "nome",
+            "area",
+            "cicatriz"
+        ],
+        "additionalProperties": false
+    },
+    "HabilidadePersonalizadaDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "texto": {
+                "type": "string"
+            },
+            "custo": {
+                "type": "number"
+            },
+            "momento": {
+                "type": "string",
+                "enum": [
+                    "PREPARACAO",
+                    "INTENSIFICACAO",
+                    "REFINAMENTO",
+                    "REACAO",
+                    "PASSIVA"
+                ]
+            },
+            "bonus": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
+        "required": [
+            "nome",
+            "texto",
+            "custo",
+            "momento",
+            "bonus"
+        ],
+        "additionalProperties": false,
+        "description": "Habilidade inventada na mesa: o texto e os números moram na ficha."
+    },
+    "AgenteHabilidadeDto": {
+        "type": "object",
+        "properties": {
+            "habilidade": {
+                "type": "string",
+                "enum": [
+                    "ABRIR_CABECAS",
+                    "COURO_GROSSO",
+                    "ESCUDO_HUMANO",
+                    "ESTILO_LIVRE",
+                    "GOLPE_ESMAGADOR",
+                    "NA_BASE_DO_ODIO",
+                    "RUPTURA",
+                    "SACUDIR",
+                    "VEM_PRA_CIMA",
+                    "FORCA_BRUTA",
+                    "COLADO",
+                    "CONTRA_ATAQUE",
+                    "EMENDAR",
+                    "GOLPE_CERTEIRO",
+                    "MUNICAO_EFICIENTE",
+                    "PISTOLEIRO",
+                    "RICOCHETE",
+                    "TREINAMENTO_AVANCADO",
+                    "VIGILIA",
+                    "TANQUE",
+                    "JOGO_DE_CORPO",
+                    "MURALHA",
+                    "NAO_VOU_CAIR",
+                    "PELE_DE_FERRO",
+                    "ANALISE_DE_CAMPO",
+                    "CAMUFLAGEM_RAPIDA",
+                    "DEDUCAO",
+                    "ECLETICO",
+                    "ENGENHOSIDADE",
+                    "FISICA_APLICADA",
+                    "INTERFERENCIA_CALCULADA",
+                    "INVESTIGADOR_NATO",
+                    "SEGUNDA_CHANCE",
+                    "MODIFICACAO_IMPROVISADA",
+                    "EXPLOSIVO_CASEIRO",
+                    "PAIOL",
+                    "REFORCO",
+                    "SOBRECARREGAR",
+                    "INSTINTO_ASSASSINO",
+                    "GATUNO",
+                    "PREDADOR_INVISIVEL",
+                    "PRESSENTIMENTO",
+                    "SOMBRA",
+                    "MENTE_AFIADA",
+                    "CLASSIFICACAO_DE_CAMPO",
+                    "CONTROLE_DE_VARIAVEIS",
+                    "ENCICLOPEDIA_VIVA",
+                    "OLHO_CLINICO",
+                    "COMPETENTE",
+                    "ELOQUENCIA_PERSUASIVA",
+                    "INCENTIVO",
+                    "INSPIRADOR_NATO",
+                    "MARCAR_ALVO",
+                    "MOTIVACAO",
+                    "PLANEJAMENTO_TATICO",
+                    "SEMPRE_PREPARADO",
+                    "SOCORRO_IMEDIATO",
+                    "CURANDEIRO",
+                    "AUTOPRESERVACAO",
+                    "ESTANCAR",
+                    "RESPOSTA_RAPIDA",
+                    "TECNICO_DE_EMERGENCIA",
+                    "TOM_CERTO",
+                    "ACESSO_PRIVILEGIADO",
+                    "CARTA_NA_MESA",
+                    "INTERVENCAO",
+                    "QUEBRAR_A_VONTADE",
+                    "COMANDO",
+                    "ANALISE_TATICA",
+                    "EXTRAIR_POTENCIAL",
+                    "FORMACAO_TATICA",
+                    "RECUAR",
+                    "MUSCULATURA_DE_IMPACTO",
+                    "ARREMESSO_BRUTAL",
+                    "CARAPACA_EXCESSIVA",
+                    "DILACERAR",
+                    "REGENERACAO",
+                    "SALTO_BESTIAL",
+                    "MEMORIA_PERFEITA",
+                    "ANOMALIA",
+                    "COLAPSO",
+                    "DESCARGA_ELETRICA",
+                    "PANE",
+                    "ESTATICA",
+                    "TRANSFUSAO",
+                    "CONEXAO_BIZARRA",
+                    "ENXERTO",
+                    "EXOESQUELETO",
+                    "FLUIDO_MEDICINAL",
+                    "MUTAVEL",
+                    "ADAPTAR_SE",
+                    "ATAQUE_CALCULADO",
+                    "ATAQUE_DUPLO",
+                    "CARREGAR_FERIDO",
+                    "COMBATER_COM_DUAS_ARMAS",
+                    "DESENGAJAR",
+                    "ESFORCO_EXTRA",
+                    "EVASAO",
+                    "FINTAR",
+                    "GOLPE_CRITICO",
+                    "GOLPE_DE_OPORTUNIDADE",
+                    "GUARDA",
+                    "INABALAVEL",
+                    "LABIA",
+                    "MAOS_RAPIDAS",
+                    "MIRA_RELAMPAGO",
+                    "MIMADO",
+                    "PASSOS_FURTIVOS",
+                    "PRIMEIROS_SOCORROS",
+                    "QUEIMA_ROUPA",
+                    "REDE_DE_CONEXOES",
+                    "REPOSICIONAR",
+                    "RESISTIR_A_DOR",
+                    "SANGUE_FRIO",
+                    "TOMAR_INICIATIVA",
+                    "ULTIMO_ESFORCO"
+                ]
+            },
+            "personalizado": {
+                "$ref": "#/components/schemas/HabilidadePersonalizadaDto"
+            },
+            "nivel": {
+                "type": "number",
+                "description": "Nível da melhoria com que ela veio; ausente em quem a ganhou de outro jeito."
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma habilidade da ficha: do livro, só pelo código, ou inventada."
+    },
+    "ItemPersonalizadoDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "texto": {
+                "type": "string"
+            },
+            "peso": {
+                "type": "number"
+            },
+            "custo": {
+                "type": "number"
+            },
+            "bonus": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "description": "Valem só com o item em uso e inteiro."
+            },
+            "ataque": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Só em quem ataca."
+            }
+        },
+        "required": [
+            "nome",
+            "texto",
+            "peso",
+            "custo",
+            "bonus"
+        ],
+        "additionalProperties": false
+    },
+    "AgenteItemDto": {
+        "type": "object",
+        "properties": {
+            "item": {
+                "type": "string",
+                "enum": [
+                    "ACESSORIO_DE_COMBATE",
+                    "ARMA_LEVE",
+                    "ARMA_MEDIANA",
+                    "ARMA_GRANDE",
+                    "ARMA_PESADA",
+                    "GRANADA_DE_MAO",
+                    "GRANADA_DE_FRAGMENTACAO",
+                    "GRANADA_DE_IMPACTO",
+                    "GRANADA_INCENDIARIA",
+                    "MOLOTOV",
+                    "GRANADA_DE_CONGELAMENTO",
+                    "GRANADA_DE_FUMACA",
+                    "SUCATA_DE_EXPLOSIVOS",
+                    "PISTOLA",
+                    "SUBMETRALHADORA",
+                    "ESCOPETA",
+                    "FUZIL_DE_ASSALTO",
+                    "BALESTRA",
+                    "RIFLE_DE_PRECISAO",
+                    "METRALHADORA",
+                    "MUNICAO_9MM",
+                    "MUNICAO_10MM",
+                    "CARTUCHOS_12GA",
+                    "MUNICAO_5_56MM",
+                    "MUNICAO_7_62MM",
+                    "MUNICAO_12_7MM",
+                    "VIROTES",
+                    "CELULAS_DE_PLASMA",
+                    "TANQUE_DE_PROPANO",
+                    "GASOLINA",
+                    "MISSIL",
+                    "COLETE_LEVE",
+                    "COLETE_TATICO",
+                    "COLETE_DE_KEVLAR",
+                    "ROUPA_ANTI_QUIMICO",
+                    "ARMADURA_PESADA",
+                    "ESCUDO_LEVE",
+                    "ESCUDO_MEDIO",
+                    "ESCUDO_PESADO",
+                    "ESCUDO_BARREIRA_MOVEL",
+                    "QUEBRA_ATOMOS",
+                    "LANCA_CHAMAS",
+                    "TORRETA",
+                    "MOTOSSERRA",
+                    "BAZUCA",
+                    "POCHETE",
+                    "MOCHILA_PEQUENA",
+                    "MOCHILA_MEDIANA",
+                    "MOCHILA_CARGUEIRA",
+                    "REFEICAO",
+                    "RACAO_ENERGETICA",
+                    "REFEICAO_PROTEICA",
+                    "REFEICAO_COMPLETA",
+                    "ENERGETICO_SIMPLES",
+                    "ENERGETICO_REFORCADO",
+                    "ENERGETICO_CONCENTRADO",
+                    "PILULA_DE_ADRENALINA",
+                    "ADESIVO_DE_LIBERACAO_LENTA",
+                    "CARGA_VITAL",
+                    "CONFORTO_PESSOAL",
+                    "TANQUE_DE_OXIGENIO",
+                    "SINALIZADOR",
+                    "ALGEMAS",
+                    "CONTINGENCIA_VIVA",
+                    "CORDA_COM_GANCHO",
+                    "DISPOSITIVO_DE_DISTRACAO",
+                    "EQUIPAMENTO_DE_DESCANSO",
+                    "KIT_DE_REPARO",
+                    "LOCKPICK",
+                    "SENSOR_DE_MOVIMENTO",
+                    "TRAVA_DE_PORTA",
+                    "BANDOLEIRA",
+                    "BINOCULOS",
+                    "KIT_DE_TRANSMISSAO_DE_RADIO",
+                    "LANTERNA",
+                    "LANTERNA_TATICA",
+                    "MASCARA_DE_RESPIRACAO",
+                    "MEDIDOR_DE_CAMPO",
+                    "OCULOS_DE_VISAO_NOTURNA",
+                    "OCULOS_DE_VISAO_TERMICA",
+                    "PONTO_DE_COMUNICACAO",
+                    "RADIO_COMUNICADOR",
+                    "ANCORA_MNEMONICA",
+                    "FONES_DE_RUIDO_BRANCO",
+                    "ESTOJO_DE_CONTENCAO",
+                    "BANDAGEM",
+                    "SPRAY_MEDICINAL",
+                    "GEL_CICATRIZANTE",
+                    "POMADA_MEDICA",
+                    "KIT_MEDICO",
+                    "REANIMADOR",
+                    "MALHA_REGENERATIVA",
+                    "UNIDADE_MEDICA_PORTATIL",
+                    "ADRENALINA",
+                    "AMPOLA_DE_ESTIMULO_NEUROLOGICO",
+                    "ANALGESICO",
+                    "ANESTESIA",
+                    "CALMANTE",
+                    "COMPRESSOR_DE_FERIDA",
+                    "DESFIBRILADOR",
+                    "ESTABILIZADOR_DE_LESAO",
+                    "ESTERILIZANTE_MEDICINAL",
+                    "ESTIMULANTE_POTENTE",
+                    "INALADOR_MEDICINAL",
+                    "KIT_DE_TRATAMENTO",
+                    "MORFINA",
+                    "SUPRESSOR_COGNITIVO",
+                    "SOLUCAO_ENERGIZANTE"
+                ]
+            },
+            "personalizado": {
+                "$ref": "#/components/schemas/ItemPersonalizadoDto"
+            },
+            "id": {
+                "type": "string"
+            },
+            "quantidade": {
+                "type": "number"
+            },
+            "modificacoes": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "emUso": {
+                "type": "boolean",
+                "description": "Em mãos, vestido ou ativo. Fora de uso, ele só pesa."
+            },
+            "quebrado": {
+                "type": "boolean",
+                "description": "Quebrado não tem efeito nenhum até o reparo."
+            },
+            "armaId": {
+                "type": "string",
+                "description": "Arma que usa esta munição."
+            },
+            "alvos": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "enum": [
+                        "ACESSORIO_DE_COMBATE",
+                        "ARMA_LEVE",
+                        "ARMA_MEDIANA",
+                        "ARMA_GRANDE",
+                        "ARMA_PESADA",
+                        "GRANADA_DE_MAO",
+                        "GRANADA_DE_FRAGMENTACAO",
+                        "GRANADA_DE_IMPACTO",
+                        "GRANADA_INCENDIARIA",
+                        "MOLOTOV",
+                        "GRANADA_DE_CONGELAMENTO",
+                        "GRANADA_DE_FUMACA",
+                        "SUCATA_DE_EXPLOSIVOS",
+                        "PISTOLA",
+                        "SUBMETRALHADORA",
+                        "ESCOPETA",
+                        "FUZIL_DE_ASSALTO",
+                        "BALESTRA",
+                        "RIFLE_DE_PRECISAO",
+                        "METRALHADORA",
+                        "MUNICAO_9MM",
+                        "MUNICAO_10MM",
+                        "CARTUCHOS_12GA",
+                        "MUNICAO_5_56MM",
+                        "MUNICAO_7_62MM",
+                        "MUNICAO_12_7MM",
+                        "VIROTES",
+                        "CELULAS_DE_PLASMA",
+                        "TANQUE_DE_PROPANO",
+                        "GASOLINA",
+                        "MISSIL",
+                        "COLETE_LEVE",
+                        "COLETE_TATICO",
+                        "COLETE_DE_KEVLAR",
+                        "ROUPA_ANTI_QUIMICO",
+                        "ARMADURA_PESADA",
+                        "ESCUDO_LEVE",
+                        "ESCUDO_MEDIO",
+                        "ESCUDO_PESADO",
+                        "ESCUDO_BARREIRA_MOVEL",
+                        "QUEBRA_ATOMOS",
+                        "LANCA_CHAMAS",
+                        "TORRETA",
+                        "MOTOSSERRA",
+                        "BAZUCA",
+                        "POCHETE",
+                        "MOCHILA_PEQUENA",
+                        "MOCHILA_MEDIANA",
+                        "MOCHILA_CARGUEIRA",
+                        "REFEICAO",
+                        "RACAO_ENERGETICA",
+                        "REFEICAO_PROTEICA",
+                        "REFEICAO_COMPLETA",
+                        "ENERGETICO_SIMPLES",
+                        "ENERGETICO_REFORCADO",
+                        "ENERGETICO_CONCENTRADO",
+                        "PILULA_DE_ADRENALINA",
+                        "ADESIVO_DE_LIBERACAO_LENTA",
+                        "CARGA_VITAL",
+                        "CONFORTO_PESSOAL",
+                        "TANQUE_DE_OXIGENIO",
+                        "SINALIZADOR",
+                        "ALGEMAS",
+                        "CONTINGENCIA_VIVA",
+                        "CORDA_COM_GANCHO",
+                        "DISPOSITIVO_DE_DISTRACAO",
+                        "EQUIPAMENTO_DE_DESCANSO",
+                        "KIT_DE_REPARO",
+                        "LOCKPICK",
+                        "SENSOR_DE_MOVIMENTO",
+                        "TRAVA_DE_PORTA",
+                        "BANDOLEIRA",
+                        "BINOCULOS",
+                        "KIT_DE_TRANSMISSAO_DE_RADIO",
+                        "LANTERNA",
+                        "LANTERNA_TATICA",
+                        "MASCARA_DE_RESPIRACAO",
+                        "MEDIDOR_DE_CAMPO",
+                        "OCULOS_DE_VISAO_NOTURNA",
+                        "OCULOS_DE_VISAO_TERMICA",
+                        "PONTO_DE_COMUNICACAO",
+                        "RADIO_COMUNICADOR",
+                        "ANCORA_MNEMONICA",
+                        "FONES_DE_RUIDO_BRANCO",
+                        "ESTOJO_DE_CONTENCAO",
+                        "BANDAGEM",
+                        "SPRAY_MEDICINAL",
+                        "GEL_CICATRIZANTE",
+                        "POMADA_MEDICA",
+                        "KIT_MEDICO",
+                        "REANIMADOR",
+                        "MALHA_REGENERATIVA",
+                        "UNIDADE_MEDICA_PORTATIL",
+                        "ADRENALINA",
+                        "AMPOLA_DE_ESTIMULO_NEUROLOGICO",
+                        "ANALGESICO",
+                        "ANESTESIA",
+                        "CALMANTE",
+                        "COMPRESSOR_DE_FERIDA",
+                        "DESFIBRILADOR",
+                        "ESTABILIZADOR_DE_LESAO",
+                        "ESTERILIZANTE_MEDICINAL",
+                        "ESTIMULANTE_POTENTE",
+                        "INALADOR_MEDICINAL",
+                        "KIT_DE_TRATAMENTO",
+                        "MORFINA",
+                        "SUPRESSOR_COGNITIVO",
+                        "SOLUCAO_ENERGIZANTE"
+                    ]
+                },
+                "description": "O item escolhido em cada Compartimento desta mochila: um Medicinal e um Operacional."
+            },
+            "naPochete": {
+                "type": "number",
+                "description": "Quantas unidades estão na Pochete, fora do inventário."
+            },
+            "duasMaos": {
+                "type": "boolean",
+                "description": "O Acessório de Combate usado com as duas mãos."
+            },
+            "subtipo": {
+                "type": "string",
+                "enum": [
+                    "CORTE",
+                    "IMPACTO",
+                    "PERFURACAO",
+                    "FOGO",
+                    "FRIO",
+                    "ELETRICO",
+                    "ACIDO",
+                    "TOXICO"
+                ],
+                "description": "Subtipo Físico escolhido na compra da arma corpo a corpo."
+            },
+            "forjado": {
+                "type": "boolean",
+                "description": "Fragmento Forjado: o item saiu de graça, e as modificações custam o dobro."
+            },
+            "montado": {
+                "type": "boolean",
+                "description": "Explosivo montado com sucata: as modificações dele não olham a patente."
+            },
+            "heranca": {
+                "type": "boolean",
+                "description": "Item de herança: fora dos limites da patente."
+            }
+        },
+        "required": [
+            "id",
+            "quantidade",
+            "modificacoes",
+            "emUso"
+        ],
+        "additionalProperties": false,
+        "description": "Um item da ficha: do livro, só pelo código, ou inventado."
+    },
+    "AgenteCondicaoDto": {
+        "type": "object",
+        "properties": {
+            "condicao": {
+                "type": "string",
+                "enum": [
+                    "SANGRAMENTO",
+                    "EM_CHAMAS",
+                    "ENVENENADO",
+                    "CORROIDO",
+                    "ATORDOADO",
+                    "ELETRIFICADO",
+                    "ENRIJECIDO",
+                    "IMOBILIZADO",
+                    "VULNERAVEL",
+                    "EXPOSTO",
+                    "FLANQUEANDO",
+                    "FRAGIL",
+                    "ABALADO",
+                    "AGARRADO",
+                    "BREU",
+                    "CAIDO",
+                    "CANSADO",
+                    "ENLOUQUECIDO",
+                    "ESCURIDAO",
+                    "CEGO",
+                    "FURTIVO",
+                    "HESITANTE",
+                    "INCONSCIENTE",
+                    "LENTO",
+                    "SURDO",
+                    "MORRENDO"
+                ]
+            },
+            "acumulos": {
+                "type": "number",
+                "description": "Nas condições de dano e no Corroído."
+            },
+            "tipoDano": {
+                "type": "string",
+                "enum": [
+                    "FISICO",
+                    "BALISTICO",
+                    "EXPLOSAO",
+                    "QUIMICO",
+                    "MENTAL"
+                ],
+                "description": "Corroído: o tipo do golpe que o aplicou."
+            },
+            "faces": {
+                "type": "number",
+                "description": "Condição de dano: as faces do dado de cada acúmulo."
+            },
+            "dt": {
+                "type": "number",
+                "description": "DT para sair dela."
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "condicao",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma condição sofrida. Machucado e Sobrecarregado são contas, e não entram aqui."
+    },
+    "AgenteEscolhasDto": {
+        "type": "object",
+        "properties": {
+            "formacao": {
+                "$ref": "#/components/schemas/AgenteFormacaoDto"
+            },
+            "nivel": {
+                "type": "number"
+            },
+            "atributos": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Pontos do agente, sem lesões nem ajustes."
+            },
+            "maestria": {
+                "type": "string",
+                "enum": [
+                    "LIGEIRO",
+                    "REFLEXO",
+                    "MAOS_VELOZES",
+                    "PESO_DO_CORPO",
+                    "MAO_PESADA",
+                    "QUEBRA_GUARDA",
+                    "PONTO_FRACO",
+                    "DOSE_CERTA",
+                    "CALCULO_PERFEITO",
+                    "INSISTENCIA",
+                    "APARAR",
+                    "MARCACAO_CERRADA",
+                    "MAOS_FIRMES",
+                    "CURATIVO_REFORCADO",
+                    "NADA_SE_PERDE",
+                    "OLHO_FIXO",
+                    "TIRO_LIMPO",
+                    "FOGO_DE_COBERTURA",
+                    "SEXTO_SENTIDO",
+                    "ANTECIPAR",
+                    "VER_SEM_OLHOS",
+                    "PALAVRA_CERTA",
+                    "PRESENCA",
+                    "BOA_IMPRESSAO",
+                    "CASCA_GROSSA",
+                    "DE_PE",
+                    "ORGANISMO_TEIMOSO",
+                    "MENTE_BLINDADA",
+                    "FORCA_INTERIOR",
+                    "VONTADE_DE_FERRO"
+                ]
+            },
+            "personalidade": {
+                "$ref": "#/components/schemas/AgentePersonalidadeDto"
+            },
+            "origem": {
+                "$ref": "#/components/schemas/AgenteOrigemDto"
+            },
+            "habilidades": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteHabilidadeDto"
+                }
+            },
+            "mutacoes": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    ]
+                }
+            },
+            "itens": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteItemDto"
+                }
+            },
+            "fragmentos": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "amplificadores": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
+        "required": [
+            "formacao",
+            "nivel",
+            "atributos",
+            "maestria",
+            "personalidade",
+            "origem",
+            "habilidades",
+            "mutacoes",
+            "itens",
+            "fragmentos",
+            "amplificadores"
+        ],
+        "additionalProperties": false,
+        "description": "O que o jogador decidiu."
+    },
+    "AgenteEstadoDto": {
+        "type": "object",
+        "properties": {
+            "vidaAtual": {
+                "type": "number"
+            },
+            "energiaAtual": {
+                "type": "number"
+            },
+            "gastoTurno": {
+                "type": "number",
+                "description": "Energia já gasta no turno, contra o limite de gasto."
+            },
+            "dinheiro": {
+                "type": "number"
+            },
+            "divida": {
+                "type": "number"
+            },
+            "prestigio": {
+                "type": "number"
+            },
+            "patente": {
+                "type": "string",
+                "enum": [
+                    "AGENTE",
+                    "OPERADOR",
+                    "EXPERIENTE",
+                    "VETERANO",
+                    "FORCA_TAREFA",
+                    "FORCA_TAREFA_ESPECIAL",
+                    "OPERACOES_ESPECIAIS",
+                    "LIDER_OPERACIONAL"
+                ],
+                "description": "A patente que o agente tem hoje, que não cai na hora em que o Prestígio cai."
+            },
+            "segundaChanceUsada": {
+                "type": "boolean"
+            },
+            "condicoes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteCondicaoDto"
+                }
+            },
+            "acordado": {
+                "type": "boolean",
+                "description": "Em Morrendo, depois de um crítico no teste."
+            },
+            "dtMorrendo": {
+                "type": "number",
+                "description": "DT do próximo teste de Morrendo; `null` fora dele."
+            },
+            "lesoes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "marcasSanidade": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "fobiaPresente": {
+                "type": "boolean"
+            },
+            "habitoPendente": {
+                "type": "boolean"
+            },
+            "penalidadesEnergia": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "emAnomaliaBiologica": {
+                "type": "boolean"
+            },
+            "sustentoMentalAtivo": {
+                "type": "boolean"
+            },
+            "machucadoRemovido": {
+                "type": "boolean"
+            },
+            "amaldicoado": {
+                "type": "boolean"
+            },
+            "posCargaVital": {
+                "type": "boolean"
+            },
+            "efeitos": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "itensAtivos": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "legados": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
+        "required": [
+            "vidaAtual",
+            "energiaAtual",
+            "gastoTurno",
+            "dinheiro",
+            "divida",
+            "prestigio",
+            "patente",
+            "segundaChanceUsada",
+            "condicoes",
+            "acordado",
+            "dtMorrendo",
+            "lesoes",
+            "marcasSanidade",
+            "fobiaPresente",
+            "habitoPendente",
+            "penalidadesEnergia",
+            "emAnomaliaBiologica",
+            "sustentoMentalAtivo",
+            "machucadoRemovido",
+            "amaldicoado",
+            "posCargaVital",
+            "efeitos",
+            "itensAtivos",
+            "legados"
+        ],
+        "additionalProperties": false,
+        "description": "O que muda no jogo."
+    },
+    "AgenteAjusteDto": {
+        "type": "object",
+        "properties": {
+            "motivo": {
+                "type": "string"
+            },
+            "autorId": {
+                "type": "number",
+                "description": "Postos pela API, com quem pediu e a hora em que ela recebeu."
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "data": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            },
+            "diferenca": {
+                "type": "number"
+            },
+            "numero": {
+                "type": "string",
+                "enum": [
+                    "VIDA_MAXIMA",
+                    "VIDA_POR_NIVEL",
+                    "ENERGIA_MAXIMA",
+                    "LIMITE_GASTO",
+                    "UNIDADE_ENERGIA",
+                    "DEFESA",
+                    "ESQUIVAR",
+                    "BLOQUEAR",
+                    "RESISTIR",
+                    "RESISTENCIA_DANO",
+                    "DT_PERSONAGEM",
+                    "DESLOCAMENTO",
+                    "INVENTARIO",
+                    "DADOS_INICIATIVA",
+                    "VALOR_INICIATIVA",
+                    "LIMITE_AMPLIFICADORES",
+                    "LIMITE_TRAUMAS",
+                    "DADOS_TESTE",
+                    "VALOR_TESTE",
+                    "DT_ATRIBUTO",
+                    "RESISTENCIA_TIPO"
+                ]
+            },
+            "atributo": {
+                "type": "string",
+                "enum": [
+                    "DESTREZA",
+                    "INTELECTO",
+                    "FORCA",
+                    "MEDICINA",
+                    "LUTA",
+                    "SENTIDOS",
+                    "PONTARIA",
+                    "SOCIAL",
+                    "VIGOR",
+                    "VONTADE"
+                ],
+                "description": "Obrigatório em `DADOS_TESTE`, `VALOR_TESTE` e `DT_ATRIBUTO`."
+            },
+            "tipoDano": {
+                "type": "string",
+                "enum": [
+                    "FISICO",
+                    "BALISTICO",
+                    "EXPLOSAO",
+                    "QUIMICO",
+                    "MENTAL"
+                ],
+                "description": "Obrigatório em `RESISTENCIA_TIPO`."
+            }
+        },
+        "required": [
+            "id",
+            "diferenca",
+            "numero"
+        ],
+        "additionalProperties": false,
+        "description": "Um ajuste na mão. O código é o do número: há no máximo um por número."
+    },
+    "AgenteTextosDto": {
+        "type": "object",
+        "properties": {
+            "aparencia": {
+                "type": "string"
+            },
+            "historia": {
+                "type": "string"
+            },
+            "anotacoes": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "aparencia",
+            "historia",
+            "anotacoes"
+        ],
+        "additionalProperties": false,
+        "description": "`historia` e `anotacoes` são só do dono e do mestre."
+    },
+    "AgenteFichaDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            },
+            "escolhas": {
+                "$ref": "#/components/schemas/AgenteEscolhasDto"
+            },
+            "estado": {
+                "$ref": "#/components/schemas/AgenteEstadoDto"
+            },
+            "ajustes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteAjusteDto"
+                }
+            },
+            "textos": {
+                "$ref": "#/components/schemas/AgenteTextosDto"
+            }
+        },
+        "required": [
+            "nome",
+            "cor",
+            "escolhas",
+            "estado",
+            "ajustes",
+            "textos"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha 5.0.0 inteira. Guarda escolhas, estado e ajustes, nunca um total: os números saem de\n`montarAgente` e `calcularAgente` a cada leitura."
+    },
+    "MudancaDefinirDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "valor": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "valor"
+        ],
+        "additionalProperties": false,
+        "description": "Troca o valor de uma parte única."
+    },
+    "MudancaSomarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string",
+                "description": "Numa lista, o elemento e o campo dele."
+            },
+            "campo": {
+                "type": "string"
+            },
+            "diferenca": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "diferenca"
+        ],
+        "additionalProperties": false,
+        "description": "Soma uma diferença: \"tirou 12\", e não \"ficou 40\"."
+    },
+    "MudancaPorDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "elemento": {
+                "$ref": "#/components/schemas/ComCodigoDto"
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "elemento"
+        ],
+        "additionalProperties": false,
+        "description": "Põe um elemento no fim da lista, ou no lugar do que tem o mesmo código."
+    },
+    "MudancaAlterarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            },
+            "campos": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "id",
+            "campos"
+        ],
+        "additionalProperties": false,
+        "description": "Troca campos de um elemento. `null` apaga o campo."
+    },
+    "MudancaTirarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "MudancaOrdenarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "parte": {
+                "type": "string"
+            },
+            "ids": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        },
+        "required": [
+            "tipo",
+            "parte",
+            "ids"
+        ],
+        "additionalProperties": false,
+        "description": "Nova ordem da lista. Quem não está em `ids` fica no fim."
+    },
+    "MudancasAssinarDto": {
+        "type": "object",
+        "properties": {
+            "mudancas": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/MudancaDefinirDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaSomarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaPorDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaAlterarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaTirarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaOrdenarDto"
+                        }
+                    ]
+                }
+            },
+            "autorId": {
+                "type": "number"
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "data": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "mudancas",
+            "autorId",
+            "autorNome",
+            "data"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de `assinarMudancas`."
+    },
+    "FichaAgenteCriarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/AgenteFichaDto"
+            }
+        },
+        "required": [
+            "ficha"
+        ],
+        "additionalProperties": false
+    },
+    "FichaAgenteRecuperadaDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "imagemUrl": {
+                "type": "string"
+            },
+            "podeEditar": {
+                "type": "boolean"
+            },
+            "revisao": {
+                "type": "number"
+            },
+            "resumo": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "ficha": {
+                "$ref": "#/components/schemas/AgenteFichaDto"
+            }
+        },
+        "required": [
+            "id",
+            "usuarioId",
+            "campanhaId",
+            "imagemUrl",
+            "podeEditar",
+            "revisao",
+            "resumo",
+            "ficha"
+        ],
+        "additionalProperties": false
+    },
+    "FichaAgenteAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "codigo": {
+                "type": "string",
+                "description": "Criado na tela: o mesmo envio repetido vale uma vez."
+            },
+            "revisao": {
+                "type": "number"
+            },
+            "mudancas": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/MudancaDefinirDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaSomarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaPorDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaAlterarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaTirarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaOrdenarDto"
+                        }
+                    ]
+                }
+            }
+        },
+        "required": [
+            "id",
+            "codigo",
+            "revisao",
+            "mudancas"
+        ],
+        "additionalProperties": false,
+        "description": "Uma gravação pedida: as mudanças e a revisão que a tela tinha."
+    },
+    "FichaAgenteRevisaoDto": {
+        "type": "object",
+        "properties": {
+            "revisao": {
+                "type": "number"
+            },
+            "revisaoBase": {
+                "type": "number",
+                "description": "A revisão que a tela de quem mudou tinha."
+            },
+            "codigo": {
+                "type": "string"
+            },
+            "autorId": {
+                "type": "number"
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "data": {
+                "type": "string"
+            },
+            "mudancas": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/MudancaDefinirDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaSomarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaPorDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaAlterarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaTirarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaOrdenarDto"
+                        }
+                    ]
+                }
+            },
+            "revisaoRestaurada": {
+                "type": "number",
+                "description": "A revisão a que a ficha voltou, quando a gravação foi uma volta."
+            }
+        },
+        "required": [
+            "revisao",
+            "revisaoBase",
+            "codigo",
+            "autorId",
+            "autorNome",
+            "data",
+            "mudancas"
+        ],
+        "additionalProperties": false,
+        "description": "Uma gravação feita."
+    },
+    "FichaAgenteRevisoesDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "revisao": {
+                "type": "number",
+                "description": "A revisão da ficha depois de tudo que está em `revisoes`."
+            },
+            "resumo": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Os números da API nessa revisão, para a tela conferir os seus."
+            },
+            "revisoes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FichaAgenteRevisaoDto"
+                },
+                "description": "`null` quando faltam revisões demais: a tela abre a ficha de novo."
+            }
+        },
+        "required": [
+            "id",
+            "revisao",
+            "resumo",
+            "revisoes"
+        ],
+        "additionalProperties": false,
+        "description": "O que mudou desde a revisão de quem pediu."
+    },
+    "FichaAgenteRevisoesListarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "depoisDe": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "depoisDe"
+        ],
+        "additionalProperties": false
+    },
+    "FichaAgenteHistoricoListarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "antesDe": {
+                "type": "number",
+                "description": "Só as revisões anteriores a esta; ausente, das mais novas."
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "FichaAgenteRestaurarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "codigo": {
+                "type": "string"
+            },
+            "revisao": {
+                "type": "number",
+                "description": "O ponto a que a ficha volta."
+            }
+        },
+        "required": [
+            "id",
+            "codigo",
+            "revisao"
+        ],
+        "additionalProperties": false
     }
 } as const;
 
@@ -17412,6 +18979,57 @@ export const operacoesContratosPublicos = {
         "tag": "Fichas",
         "publica": false,
         "responseSchema": "FichaAcessoRevogadoDto"
+    },
+    "FichaAgenteController_criar": {
+        "controller": "FichaAgenteController",
+        "metodo": "post",
+        "caminho": "/ficha/agente",
+        "tag": "Fichas",
+        "publica": false,
+        "requestSchema": "FichaAgenteCriarDto",
+        "responseSchema": "FichaAgenteRecuperadaDto"
+    },
+    "FichaAgenteController_recuperar": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/:id",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "FichaAgenteRecuperadaDto"
+    },
+    "FichaAgenteController_alterar": {
+        "controller": "FichaAgenteController",
+        "metodo": "post",
+        "caminho": "/ficha/agente/:id/mudancas",
+        "tag": "Fichas",
+        "publica": false,
+        "requestSchema": "FichaAgenteAlterarDto",
+        "responseSchema": "FichaAgenteRevisoesDto"
+    },
+    "FichaAgenteController_listarRevisoes": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/:id/mudancas",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "FichaAgenteRevisoesDto"
+    },
+    "FichaAgenteController_listarHistorico": {
+        "controller": "FichaAgenteController",
+        "metodo": "get",
+        "caminho": "/ficha/agente/:id/historico",
+        "tag": "Fichas",
+        "publica": false,
+        "responseSchema": "FichaAgenteRevisaoDto[]"
+    },
+    "FichaAgenteController_restaurar": {
+        "controller": "FichaAgenteController",
+        "metodo": "post",
+        "caminho": "/ficha/agente/:id/restaurar",
+        "tag": "Fichas",
+        "publica": false,
+        "requestSchema": "FichaAgenteRestaurarDto",
+        "responseSchema": "FichaAgenteRevisoesDto"
     },
     "LivroPacoteController_exportarPublicados": {
         "controller": "LivroPacoteController",

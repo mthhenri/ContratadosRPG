@@ -1,4 +1,4 @@
-import type { TipoFichaEnum } from "../../enums";
+import type { ArquetipoEnum, ClasseEnum, TipoFichaEnum } from "../../enums";
 import type { FichaCriaturaDadosDto } from "./ficha-criatura.dtos";
 import type { FichaNpcDadosDto } from "./ficha-npc.dtos";
 import type { FichaJogadorDadosDto } from "./ficha.dtos";
@@ -32,6 +32,12 @@ export interface AgenteEmJogoMotorDto {
     readonly machucado: boolean;
     readonly inconsciente: boolean;
     readonly sobrecarregado: boolean;
+    /** O que as listas mostram e não é conta. */
+    readonly classe: ClasseEnum;
+    readonly arquetipo: ArquetipoEnum | null;
+    readonly prestigio: number;
+    readonly personalidade: string | null;
+    readonly origemNome: string | null;
 }
 
 /**

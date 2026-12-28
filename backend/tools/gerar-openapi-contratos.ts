@@ -19,7 +19,11 @@ interface ResultadoGeracao {
 
 const DIRETORIO_RAIZ = resolve(__dirname, "..", "..");
 const DIRETORIO_SHARED = join(DIRETORIO_RAIZ, "shared", "src");
-const DIRETORIO_DTO = join(DIRETORIO_SHARED, "dtos");
+const DIRETORIOS_DTO = [
+    join(DIRETORIO_SHARED, "dtos"),
+    // Os contratos da ficha 5.0.0 usam as listas do motor dela e por isso moram junto dele (m13-05).
+    join(DIRETORIO_SHARED, "motores", "v5", "gravacao"),
+];
 const DIRETORIO_BACKEND = join(DIRETORIO_RAIZ, "backend", "src");
 const ARQUIVO_SAIDA = join(
     DIRETORIO_BACKEND,
@@ -35,6 +39,7 @@ const TAGS_POR_CONTROLLER: Readonly<Record<string, string>> = {
     CampanhaController: "Campanhas",
     CampanhaProjecaoController: "Campanhas",
     FichaController: "Fichas",
+    FichaAgenteController: "Fichas",
     RolagemController: "Rolagens",
     PaginaCadernoController: "Caderno",
     EncontroController: "Encontros",
@@ -156,7 +161,7 @@ function schemaParaTipo(
 
 function gerarSchemasPublicos(programa: ts.Program): Record<string, unknown> {
     const checker = programa.getTypeChecker();
-    const arquivosDto = listarArquivosTypescript(DIRETORIO_DTO);
+    const arquivosDto = DIRETORIOS_DTO.flatMap(listarArquivosTypescript);
     const declaracoes = arquivosDto.flatMap((arquivo) => {
         const sourceFile = programa.getSourceFile(arquivo);
         return sourceFile?.statements.filter(
