@@ -110,7 +110,8 @@ export interface FragmentoExtrairDto {
 }
 
 /** Entrada de `calcularCustoFragmentos`. */
-export type CustoFragmentosCalcularDto = Pick<FragmentosContextoDto, "fragmentos" | "anomalia">;
+export type CustoFragmentosCalcularDto =
+    Pick<FragmentosContextoDto, "fragmentos" | "itens" | "anomalia">;
 
 /** Entrada de `podeCarregarFragmento`. */
 export interface FragmentoCarregarDto extends CustoFragmentosCalcularDto {

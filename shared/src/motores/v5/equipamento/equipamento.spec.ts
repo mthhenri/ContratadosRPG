@@ -114,7 +114,8 @@ describe("calcularPrecoItem — livro, Custo, Peso e Aplicação em Campo", () =
 
     it("o Forjado sai de graça, com as modificações pelo dobro; a venda é a metade", () => {
         expect(calcular(ItemEnum.ARMA_GRANDE, { REFORCADA: 1 }, true)).toBe(1000);
-        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 }, true)).toBe(1000 + 3000);
+        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1 }, true)).toBe(0);
+        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 }, true)).toBe(2 * 1500);
         expect(calcularVendaItem(1500)).toBe(750);
     });
 });

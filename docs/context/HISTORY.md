@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — 5.0.0: o par Akimbo de um fragmento Forjado custa Energia máxima
+
+Decisão do autor: em vez de dinheiro, o par custa 50% a mais da Energia máxima do Módulo, para baixo. O livro ainda não
+traz a regra. Mudaram `calcularCustoFragmento` (que agora olha o item do fragmento) e `calcularPrecoItem`.
+
+- **O descanso longo para desfazer o par** é da tela, na M13: a conta só olha se o item é um par.
+- As 24 fichas de prova seguem iguais; nenhuma tem um par Forjado. Testes do `shared`: 1925 de 1925.
+- Evidências: [verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md), em "Dúvidas de regra".
+
 ## 2026-12-28 — m12-15: a ficha inteira da 5.0.0, igual às 24 fichas de prova
 
 `shared/src/motores/v5/ficha` junta todas as contas: entra o que o agente é e carrega, saem os números. Os 1.406
@@ -12,8 +21,7 @@ resultados das fichas de prova bateram, sem diferença. O seletor já resume o a
 - **A revisão independente achou o que as fichas não exercitam:** a situação do ataque (Flanqueando, Frágil,
   Adrenalina), as penalidades de Energia negativa, os legados, a Pochete e o Estojo Quebrados e as mãos ocupadas, entre
   outros. Tudo corrigido, com um teste para cada.
-- **Aberto:** 17 dúvidas de regra para o autor, listadas na verificação com o que o código faz hoje. A primeira é o
-  preço do Forjado num par Akimbo.
+- **Aberto:** 17 dúvidas de regra para o autor, listadas na verificação com o que o código faz hoje.
 - Evidências: [verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md).
 
 ## 2026-12-28 — m12-14: carreira na 5.0.0

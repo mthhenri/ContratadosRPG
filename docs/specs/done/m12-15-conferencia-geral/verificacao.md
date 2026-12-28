@@ -16,7 +16,7 @@
 | O teste pega erro? | oito erros plantados numa cópia, um por vez (Vida, reação, Anomalia, cura, prótese, munição, Machucado, furtivo): os oito foram acusados |
 | Pacote compilado e API local | o seletor resume o agente 5.0.0 e avisa em criatura, NPC e combate; as fichas 4.1.4 abrem como antes, e criar campanha 5.0.0 segue recusado |
 | Correções da revisão | um teste para cada; mais 27 erros plantados, um por vez, todos acusados |
-| `shared` | 1923 de 1923 testes. Lint da pasta sem aviso, build ok |
+| `shared` | 1925 de 1925 testes. Lint da pasta sem aviso, build ok |
 | API | 1627 passaram, 107 pulados (pedem banco), nenhum falhou |
 | Site atual | 4144 de 4144, em três partes, mais 89 de 89 da conversão do livro. Na suíte inteira, um teste passou do limite de 5 s e o contêiner ficou sem memória no fim; em partes, tudo passa |
 
@@ -87,11 +87,16 @@ Pé", "Ninguém Mais Morre Hoje" e as penalidades de um turno só (Pressão Baix
 
 ## Dúvidas de regra para o autor
 
+**Decidida em 28/12/2026 (era a nº 1):** o fragmento Forjado num par Akimbo não paga o par em dinheiro. Ele custa 50% a
+mais de Energia máxima, arredondado para baixo (3, 4, 7, 10, 15, 19, 27 e 37, do VII ao Zero). O Dom vale uma vez por
+ataque, e as outras modificações seguem pagas, a D$ 1.500 cada no par. O par só se desfaz num descanso longo, e aí a
+Energia máxima volta: essa trava é da tela, na M13, porque a conta só olha se o item é um par. Com a passiva Anomalia, o
+arredondamento vem antes de dobrar. O texto do livro ainda vai mudar.
+
 O livro não diz, ou diz de dois jeitos. O código faz o que está em "hoje" até o autor decidir.
 
 | # | Dúvida | Hoje |
 | --- | --- | --- |
-| 1 | O Forjado num par Akimbo tira o preço das duas armas? | o par é pago |
 | 2 | Em Dons iguais de Teste ou Vitalidade, vence o VII Desperto ou o VI Adormecido? | o VI Adormecido |
 | 3 | Dom de Dano de Físico[Corte] e de Físico[Impacto] são a mesma opção? | não, somam |
 | 4 | O Dom de Dano na carne vale em explosivo? | não |

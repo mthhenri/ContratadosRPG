@@ -141,6 +141,23 @@ describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológi
         expect(calcularCustoFragmento({ modulo: V, uso: SOLTO })).toBe(5);
     });
 
+    it("o Forjado num par Akimbo custa 50% a mais de Energia máxima, para baixo", () => {
+        const par = criarItem(ItemEnum.PISTOLA, { forjado: true, modificacoes: { AKIMBO: 1 } });
+        const uma = { ...par, modificacoes: {} };
+        const custar = (
+            fragmento: Partial<FragmentoAgenteDto>, item = par, anomalia = false,
+        ): number => calcularCustoFragmentos({
+            fragmentos: [criarFragmento(V, [], { uso: FORJADO, itemId: par.id, ...fragmento })],
+            itens: [item], anomalia, energiaSemFragmentos: 100,
+        }).conta.total;
+        expect(MODULOS.map((modulo) => custar({ modulo }))).toEqual([3, 4, 7, 10, 15, 19, 27, 37]);
+        expect(MODULOS.map((modulo) => custar({ modulo }, uma))).toEqual(CUSTO_MODULO);
+        expect(custar({ uso: ACOPLADO })).toBe(5);
+        expect(custar({ itemId: "outro" })).toBe(5);
+        /** O arredondamento vem antes de a Anomalia dobrar. */
+        expect(custar({}, par, true)).toBe(14);
+    });
+
     it("compara com a Energia sem fragmentos: metade exata já permite", () => {
         const avaliar = (energiaSemFragmentos: number) => calcularCustoFragmentos({
             fragmentos: [criarFragmento(IV, []), criarFragmento(VI, [])], energiaSemFragmentos,
@@ -345,6 +362,8 @@ describe("listarDanoFragmentos — livro, Usos e Dom", () => {
         const dois = [V, VI].map((modulo) => criarFragmento(modulo, [danoFisico], noPar));
         expect(rolar(dois, par.id)).toEqual(["1D10", "1D8"]);
         expect(rolar([...dois, naCarne], par.id)).toEqual(["1D10", "1D8"]);
+        const forjado = criarFragmento(V, [danoFisico], { ...noPar, uso: FORJADO });
+        expect(rolar([forjado], par.id)).toEqual(["1D10"]);
     });
 
     it("compara o dano, não o Módulo: um VII Desperto passa de um VI Adormecido", () => {

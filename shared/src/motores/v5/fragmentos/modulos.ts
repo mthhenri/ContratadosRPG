@@ -70,19 +70,29 @@ export function listarFragmentosVigentes(
             ? { ...fragmento, uso: UsoFragmentoEnum.SOLTO } : fragmento));
 }
 
+function ehParForjado(
+    { uso, itemId }: FragmentoAgenteDto, itens: readonly ItemAgenteDto[] = [],
+): boolean {
+    return uso === UsoFragmentoEnum.FORJADO
+        && itens.some(({ id, modificacoes }) => id === itemId && Boolean(modificacoes.AKIMBO));
+}
+
 /**
- * Energia máxima que um fragmento tira. A forma natural usa o Módulo anterior, e a Anomalia dobra o
- * que sobrar. No Estojo, ele é inerte.
+ * Energia máxima que um fragmento tira. A forma natural usa o Módulo anterior, o Forjado num par
+ * Akimbo custa 50% a mais, e a Anomalia dobra o que sobrar. No Estojo, ele é inerte.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Custo" e "Experimento Artificial".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Custo" e "Experimento Artificial". O par é decisão do autor
+ * de 28/12/2026, ainda fora do livro.
  */
 export function calcularCustoFragmento(
     fragmento: Pick<FragmentoAgenteDto, "modulo" | "uso" | "formaNatural">, anomalia = false,
+    parForjado = false,
 ): number {
     if (fragmento.uso === UsoFragmentoEnum.NO_ESTOJO) return 0;
     const indice = MODULOS.indexOf(fragmento.modulo);
-    const custo = !fragmento.formaNatural ? CUSTO_MODULO[indice]
+    const umaArma = !fragmento.formaNatural ? CUSTO_MODULO[indice]
         : indice === 0 ? CUSTO_NATURAL_VII : CUSTO_MODULO[indice - 1];
+    const custo = parForjado ? dividirParaBaixo(umaArma * 3, 2) : umaArma;
     return anomalia ? custo * 2 : custo;
 }
 
@@ -99,7 +109,9 @@ export function calcularCustoFragmentos(
         .filter(({ uso }) => uso !== UsoFragmentoEnum.NO_ESTOJO)
         .map((fragmento) => ({
             origem: nomearModulo(fragmento.modulo),
-            valor: calcularCustoFragmento(fragmento, dto.anomalia),
+            valor: calcularCustoFragmento(
+                fragmento, dto.anomalia, ehParForjado(fragmento, dto.itens),
+            ),
         })));
     return {
         conta,
@@ -111,7 +123,9 @@ export function calcularCustoFragmentos(
 export function podeCarregarFragmento(dto: FragmentoCarregarDto): boolean {
     const fragmentos = [...dto.fragmentos.filter(({ id }) => id !== dto.novo.id), dto.novo];
     const { conta } = calcularCustoFragmentos({ ...dto, fragmentos });
-    return calcularCustoFragmento(dto.novo, dto.anomalia) === 0
+    return calcularCustoFragmento(
+        dto.novo, dto.anomalia, ehParForjado(dto.novo, dto.itens),
+    ) === 0
         || dto.energiaSemFragmentos - conta.total >= calcularPisoEnergia(dto.nivel);
 }
 

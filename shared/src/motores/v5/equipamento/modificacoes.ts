@@ -133,9 +133,10 @@ export function validarItem({ item, patente }: ItemValidarDto): readonly string[
 /**
  * Preço de uma unidade: o item e as modificações. Quem já começa com 2 empilhamentos paga uma vez
  * por eles. O Akimbo custa o preço do próprio item e encarece as outras em 50%; no Forjado, o item
- * sai de graça e as modificações custam o dobro.
+ * sai de graça, as modificações custam o dobro e o par se paga em Energia máxima.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Custo, Peso e Aplicação em Campo", "Akimbo" e "Usos".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Custo, Peso e Aplicação em Campo", "Akimbo" e "Usos". O par
+ * Forjado é decisão do autor de 28/12/2026, ainda fora do livro.
  */
 export function calcularPrecoItem(
     { item, modificacoes, forjado }: Pick<ItemAgenteDto, "item" | "modificacoes" | "forjado">,
@@ -144,8 +145,7 @@ export function calcularPrecoItem(
     const par = Boolean(modificacoes.AKIMBO);
     const aceitas = listarModificacoesAceitas(item, modificacoes);
     const parcelas: ParcelaDto[] = [{ origem: nome, valor: forjado ? 0 : custo }];
-    /** [ABERTO] No Forjado, o Akimbo é uma modificação como as outras: paga o dobro. */
-    if (par) parcelas.push({ origem: "Akimbo", valor: custo * (forjado ? 2 : 1) });
+    if (par && !forjado) parcelas.push({ origem: "Akimbo", valor: custo });
     const preco = (PRECO_MODIFICACAO[categoria] ?? 0) * (par ? 1.5 : 1) * (forjado ? 2 : 1);
     for (const [modificacao, empilhamentos] of listarModificacoes(modificacoes)) {
         if (modificacao === ModificacaoEnum.AKIMBO) continue;

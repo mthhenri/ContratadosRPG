@@ -165,7 +165,9 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
 
     const energia = { classe, nivel, destreza: atributos.DESTREZA };
     const energiaSemFragmentos = calcularEnergiaSemFragmentos(energia);
-    const custoFragmentos = calcularCustoFragmentos({ fragmentos, anomalia, energiaSemFragmentos });
+    const custoFragmentos = calcularCustoFragmentos({
+        fragmentos, itens, anomalia, energiaSemFragmentos,
+    });
     const energiaMaxima = calcularEnergiaMaxima({
         ...energia, custoFragmentos: custoFragmentos.conta.total, bonus, ajustes,
     });

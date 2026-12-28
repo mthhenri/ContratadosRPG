@@ -742,6 +742,19 @@ describe("calcularAgente — efeitos que mudam a ficha por um tempo", () => {
         expect([medir(false), medir(true)]).toEqual([37, 30]);
     });
 
+    it("o fragmento Forjado em par tira mais Energia máxima e volta quando o par se desfaz", () => {
+        const fragmento = {
+            ...criarFragmento({ molde: MoldeDomEnum.FENOMENO }, ModuloFragmentoEnum.IV),
+            uso: UsoFragmentoEnum.FORJADO, itemId: ItemEnum.PISTOLA,
+        };
+        const medir = (modificacoes: ItemAgenteDto["modificacoes"]): number =>
+            calcularAgente(criarAgente({
+                fragmentos: [fragmento],
+                itens: [criarItem(ItemEnum.PISTOLA, { forjado: true, modificacoes })],
+            })).energiaMaxima.total;
+        expect([medir({}), medir({ AKIMBO: 1 })]).toEqual([30, 27]);
+    });
+
     it("com o atributo negativo, um benefício vale 0 e não vira penalidade", () => {
         const autor = { atributos: criarAtributos({ INTELECTO: -1, VIGOR: -1 }), nivel: 7 };
         const { INTERFERENCIA_CALCULADA, REFORCO, RESISTIR_A_DOR } = HabilidadeEnum;
