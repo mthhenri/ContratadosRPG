@@ -135,6 +135,7 @@ Intelecto 0 e equipamento inicial dentro de D$ 2.500 e 5 de peso.
 | DT de Social | 10 + 0 + 1 × 2 | 12 |
 | Pontuação Corporal e soco | 3 + 2 = 5 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 2 | 2D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 2 dados | 2 |
 | Deslocamento | Destreza 2: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 14 | 4, 8, 14 |
@@ -253,6 +254,7 @@ Par Akimbo com munição modificada, fragmento na arma, mochila com Camadas Extr
 | DT de Social | 10 + 7 + 1 × 2 | 19 |
 | Pontuação Corporal e soco | 2 + 3 = 5 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 5 + 1 da Tática | 6D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 3, com 6 dados | 3 |
 | Deslocamento | Destreza 5: 10 m | 10 m |
 | Área de Percepção | Sentidos 3 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 36 | 18, 36, 36 |
@@ -381,6 +383,7 @@ Tanque com armadura e escudo, resistência a dano pela Maestria e −1 dado em D
 | DT de Social | 10 + 14 + 2 × 2 | 28 |
 | Pontuação Corporal e soco | 6 + 6 = 12 | 1D12 Físico[Impacto] |
 | Iniciativa | Destreza 2 | 2D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 4, com 2 dados | 2 |
 | Deslocamento | Destreza 2: 9 m | 9 m |
 | Área de Percepção | Sentidos 4 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 42 | 32, 42, 42 |
@@ -497,6 +500,7 @@ Duas armas modificadas até o teto, soco somado no ataque, troca de tipo complet
 | DT de Social | 10 + 20 + 4 × 2 | 38 |
 | Pontuação Corporal e soco | 6 + 6 = 12 | 1D12 Físico[Impacto] |
 | Iniciativa | Destreza 4 | 4D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 6, com 4 dados | 4 |
 | Deslocamento | Destreza 4: 9 m + 5 do fragmento | 14 m |
 | Área de Percepção | Sentidos 6 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 71 | 44, 71, 71 |
@@ -622,6 +626,7 @@ Quatro habilidades gerais no lugar das de classe, dano furtivo em D8 e Social 0.
 | DT de Social | 10 + 0 + 0 × 2 | 10 |
 | Pontuação Corporal e soco | 1 + 2 = 3 | 1D3 Físico[Impacto] |
 | Iniciativa | Destreza 3 | 3D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 3 dados | 2 |
 | Deslocamento | Destreza 3: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 26 | 4, 8, 16 |
@@ -739,6 +744,7 @@ Destreza 0, granadas pela metade do peso, explosivo com metade do dano em outro 
 | DT de Social | 10 + 7 + 1 × 2 | 19 |
 | Pontuação Corporal e soco | 4 + 3 = 7 | 1D6 Físico[Impacto] |
 | Iniciativa | Destreza 0: não rola dados de Destreza | sempre por último |
+| Iniciativa, dados que pode rerolar | Sentidos 3, com 0 dados | 0 |
 | Deslocamento | Destreza 0: 8 m | 8 m |
 | Área de Percepção | Sentidos 3 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 41 | 18, 36, 41 |
@@ -859,6 +865,7 @@ Fragmento que soma na DT, lesões Leve e Grave e um Trauma com o gatilho present
 | DT de Social | 10 + 14 + 3 × 2 | 30 |
 | Pontuação Corporal e soco | 1 + 4 = 5 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 4 | 4D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 6, com 4 dados | 4 |
 | Deslocamento | Destreza 4: 9 m | 9 m |
 | Área de Percepção | Sentidos 6 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 74 | 32, 64, 74 |
@@ -982,6 +989,7 @@ Dano furtivo no máximo, troca de tipo pela metade, metade do dano antes das red
 | DT de Social | 10 + 20 + 4 × 2 | 38 |
 | Pontuação Corporal e soco | 2 + 6 = 8 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 6 + 1 da Tática | 7D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 6, com 7 dados | 6 |
 | Deslocamento | Destreza 6: 10 m + 6 do fragmento | 16 m |
 | Área de Percepção | Sentidos 6 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 101 | 44, 88, 101 |
@@ -1101,6 +1109,7 @@ Cura com habilidades somadas e dinheiro inicial máximo.
 | DT de Social | 10 + 0 + 2 × 2 | 14 |
 | Pontuação Corporal e soco | 1 + 2 = 3 | 1D3 Físico[Impacto] |
 | Iniciativa | Destreza 2 | 2D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 1, com 2 dados | 1 |
 | Deslocamento | Destreza 2: 9 m | 9 m |
 | Área de Percepção | Sentidos 1 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 19 | 4, 8, 16 |
@@ -1217,6 +1226,7 @@ Vigor −1 por uma lesão Mortal: a divisão negativa vai para baixo. Par de esc
 | DT de Social | 10 + 7 + 3 × 2 | 23 |
 | Pontuação Corporal e soco | 2 − 1 = 1 | 1 Físico[Impacto] |
 | Iniciativa | Destreza 4 | 4D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 4 dados | 2 |
 | Deslocamento | Destreza 4: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 39 | 18, 36, 39 |
@@ -1339,6 +1349,7 @@ Dois Dons iguais: vale só o maior. A Força Interior sobe o limite de gasto sem
 | DT de Social | 10 + 14 + 6 × 2 | 36 |
 | Pontuação Corporal e soco | 2 + 3 = 5 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 3 | 3D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 4, com 3 dados | 3 |
 | Deslocamento | Destreza 3: 9 m | 9 m |
 | Área de Percepção | Sentidos 4 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 46 | 32, 46, 46 |
@@ -1462,6 +1473,7 @@ Vida somada por fragmento, itens médicos pela metade do peso, arma exótica com
 | DT de Social | 10 + 20 + 6 × 2 | 42 |
 | Pontuação Corporal e soco | 3 + 6 = 9 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 5 | 5D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 4, com 5 dados | 4 |
 | Deslocamento | Destreza 5: 10 m | 10 m |
 | Área de Percepção | Sentidos 4 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 54 | 44, 54, 54 |
@@ -1586,6 +1598,7 @@ Equipamento inicial no limite exato: D$ 2.500 e 5 de peso.
 | DT de Social | 10 + 0 + 1 × 2 | 12 |
 | Pontuação Corporal e soco | 3 + 2 = 5 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 1 | 1D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 1 dado | 1 |
 | Deslocamento | Destreza 1: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 12 | 4, 8, 12 |
@@ -1700,6 +1713,7 @@ Sangramento de fábrica com a DT trocada para Força e fragmento Módulo VII na 
 | DT de Social | 10 + 7 + 1 × 2 | 19 |
 | Pontuação Corporal e soco | 6 + 5 = 11 | 1D10 Físico[Impacto] |
 | Iniciativa | Destreza 3 | 3D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 3 dados | 2 |
 | Deslocamento | Destreza 3: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 43 | 18, 36, 43 |
@@ -1821,6 +1835,7 @@ Fragmentos consumindo mais da metade da Energia: pode ativar a Anomalia Biológi
 | DT de Social | 10 + 14 + 2 × 2 | 28 |
 | Pontuação Corporal e soco | 6 + 6 = 12 | 1D12 Físico[Impacto] |
 | Iniciativa | Destreza 5 | 5D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 3, com 5 dados | 3 |
 | Deslocamento | Destreza 5: 10 m + 6 do fragmento | 16 m |
 | Área de Percepção | Sentidos 3 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 37 | 32, 37, 37 |
@@ -1965,6 +1980,7 @@ Arma de duas mãos junto com escudo, e 0,1 de peso acima do limite: fica Sobreca
 | DT de Social | 10 + 20 + 4 × 2 | 38 |
 | Pontuação Corporal e soco | 6 + 6 = 12 | 1D12 Físico[Impacto] |
 | Iniciativa | Destreza 5 | 5D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 5, com 5 dados | 5 |
 | Deslocamento | Destreza 5: 10 m; Lento corta pela metade | 5 m |
 | Área de Percepção | Sentidos 5 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 100 | 44, 88, 100 |
@@ -2081,6 +2097,7 @@ Arma à distância de dano Físico e habilidades contra a DT de Intelecto.
 | DT de Social | 10 + 0 + 1 × 2 | 12 |
 | Pontuação Corporal e soco | 1 + 1 = 2 | 1D3 Físico[Impacto] |
 | Iniciativa | Destreza 2 | 2D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 2 dados | 2 |
 | Deslocamento | Destreza 2: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 24 | 4, 8, 16 |
@@ -2191,6 +2208,7 @@ Anomalia: custo dobrado e números do Módulo acima. Fragmento inerte no Estojo 
 | DT do Dom de Controle | 20 + 6 | 26 |
 | Pontuação Corporal e soco | 1 + 2 = 3 | 1D3 Físico[Impacto] |
 | Iniciativa | Destreza 5 | 5D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 4, com 5 dados | 4 |
 | Deslocamento | Destreza 5: 10 m | 10 m |
 | Área de Percepção | Sentidos 4 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 47 | 18, 36, 47 |
@@ -2311,6 +2329,7 @@ Força 1 com inventário vindo da mochila, troca de tipo completa em arma de fog
 | DT de Social | 10 + 14 + 1 × 2 | 26 |
 | Pontuação Corporal e soco | 1 + 3 = 4 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 6 | 6D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 6, com 6 dados | 6 |
 | Deslocamento | Destreza 6: 10 m | 10 m |
 | Área de Percepção | Sentidos 6 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 116 | 32, 64, 116 |
@@ -2429,6 +2448,7 @@ Fragmentos dobrados pela Anomalia, com o Módulo I usando os números do Módulo
 | DT do Dom de Controle | 40 + 10 | 50 |
 | Pontuação Corporal e soco | 3 + 6 = 9 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 6 | 6D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 6, com 6 dados | 6 |
 | Deslocamento | Destreza 6: 10 m | 10 m |
 | Área de Percepção | Sentidos 6 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 70 | 44, 70, 70 |
@@ -2565,6 +2585,7 @@ Escudo que soma com o colete e Transfusão no Nível 0.
 | DT de Social | 10 + 0 + 1 × 2 | 12 |
 | Pontuação Corporal e soco | 1 + 3 = 4 | 1D4 Físico[Impacto] |
 | Iniciativa | Destreza 2 | 2D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 2, com 2 dados | 2 |
 | Deslocamento | Destreza 2: 9 m | 9 m |
 | Área de Percepção | Sentidos 2 | alcance médio |
 | Descanso: Energia curto, médio, longo | unidade 2 + 0 = 2; × 2, 4 e 8, até o máximo de 19 | 4, 8, 16 |
@@ -2680,6 +2701,7 @@ Maestria no Nível 7, par de Leves com metade do dano em outro tipo e proteção
 | DT de Social | 10 + 7 + 2 × 2 | 21 |
 | Pontuação Corporal e soco | 2 + 6 = 8 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 3 + 1 da Tática | 4D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 3, com 4 dados | 3 |
 | Deslocamento | Destreza 3: 9 m | 9 m |
 | Área de Percepção | Sentidos 3 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 7 = 9; × 2, 4 e 8, até o máximo de 49 | 18, 36, 49 |
@@ -2798,6 +2820,7 @@ Colete forjado: sai de graça e paga o dobro nas modificações. Exótica com co
 | DT de Social | 10 + 14 + 4 × 2 | 32 |
 | Pontuação Corporal e soco | 3 + 6 = 9 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 6 | 6D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 4, com 6 dados | 4 |
 | Deslocamento | Destreza 6: 10 m | 10 m |
 | Área de Percepção | Sentidos 4 | alcance longo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 14 = 16; × 2, 4 e 8, até o máximo de 90 | 32, 64, 90 |
@@ -2928,6 +2951,7 @@ Resistência a dano de duas fontes, armadura e barreira juntas (−2 dados em De
 | DT de Social | 10 + 20 + 6 × 2 | 42 |
 | Pontuação Corporal e soco | 3 + 6 = 9 | 1D8 Físico[Impacto] |
 | Iniciativa | Destreza 6 | 6D6 |
+| Iniciativa, dados que pode rerolar | Sentidos 5, com 6 dados | 5 |
 | Deslocamento | Destreza 6: 10 m | 10 m |
 | Área de Percepção | Sentidos 5 | alcance longínquo |
 | Descanso: Energia curto, médio, longo | unidade 2 + 20 = 22; × 2, 4 e 8, até o máximo de 124 | 44, 88, 124 |

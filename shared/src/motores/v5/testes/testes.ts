@@ -124,6 +124,16 @@ export function calcularDadosIniciativa(dto: IniciativaCalcularDto): ContaDto {
     });
 }
 
+/**
+ * Quantos dados da Iniciativa o agente pode rerolar: até os Sentidos, uma vez cada dado, seja da
+ * Destreza ou de fora. Vale o novo resultado, mesmo se for pior.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
+ */
+export function calcularRerolagensIniciativa(dados: number, sentidos: number): number {
+    return Math.max(0, Math.min(dados, sentidos));
+}
+
 /** O que soma no resultado da Iniciativa, depois dos dados. */
 export function calcularValorIniciativa(
     { bonus, ajustes }: Omit<IniciativaCalcularDto, "destreza">,

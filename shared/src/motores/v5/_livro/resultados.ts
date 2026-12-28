@@ -254,6 +254,7 @@ function anotarDtsECorpo(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar
         + (pontuacao >= 0 ? " Físico[Impacto]" : ""));
     anotar(grupo, "Iniciativa", agente.agePorUltimo
         ? "sempre por último" : `${agente.dadosIniciativa.total}D6`);
+    anotar(grupo, "Iniciativa, dados que pode rerolar", agente.rerolagensIniciativa);
     anotar(grupo, "Deslocamento", `${agente.deslocamento.total} m`);
     anotar(grupo, "Área de Percepção", `alcance ${NOME_ALCANCE[agente.percepcao.area]}`);
     const descansar = (barra: "energia" | "vida", tipo: DescansoEnum): number =>

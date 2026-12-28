@@ -5,10 +5,10 @@ import { calcularPesoItem, calcularPrecoItem, contarVagas, ITENS } from "../equi
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
 import { montarResultados } from "../_livro/resultados";
 
-const TOTAL_DE_RESULTADOS = 1406;
+const TOTAL_DE_RESULTADOS = 1430;
 
 describe("fichas de prova — m12-02", () => {
-    it("são 24, com 1.406 resultados", () => {
+    it("são 24, com 1.430 resultados", () => {
         expect(FICHAS_DE_PROVA).toHaveLength(24);
         const total = FICHAS_DE_PROVA.reduce((soma, { esperado }) => soma + esperado.length, 0);
         expect(total).toBe(TOTAL_DE_RESULTADOS);

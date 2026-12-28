@@ -325,6 +325,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 2 dados",
+    "resultado": "2",
+    "valor": 2
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 2: 9 m",
     "resultado": "9 m",
@@ -872,6 +879,13 @@
     "conta": "Destreza 5 + 1 da Tática",
     "resultado": "6D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 3, com 6 dados",
+    "resultado": "3",
+    "valor": 3
    },
    {
     "grupo": "DTs e corpo",
@@ -1444,6 +1458,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 4, com 2 dados",
+    "resultado": "2",
+    "valor": 2
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 2: 9 m",
     "resultado": "9 m",
@@ -2013,6 +2034,13 @@
     "conta": "Destreza 4",
     "resultado": "4D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 6, com 4 dados",
+    "resultado": "4",
+    "valor": 4
    },
    {
     "grupo": "DTs e corpo",
@@ -2607,6 +2635,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 3 dados",
+    "resultado": "2",
+    "valor": 2
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 3: 9 m",
     "resultado": "9 m",
@@ -3154,6 +3189,13 @@
     "conta": "Destreza 0: não rola dados de Destreza",
     "resultado": "sempre por último",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 3, com 0 dados",
+    "resultado": "0",
+    "valor": 0
    },
    {
     "grupo": "DTs e corpo",
@@ -3753,6 +3795,13 @@
     "conta": "Destreza 4",
     "resultado": "4D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 6, com 4 dados",
+    "resultado": "4",
+    "valor": 4
    },
    {
     "grupo": "DTs e corpo",
@@ -4360,6 +4409,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 6, com 7 dados",
+    "resultado": "6",
+    "valor": 6
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 6: 10 m + 6 do fragmento",
     "resultado": "16 m",
@@ -4898,6 +4954,13 @@
     "conta": "Destreza 2",
     "resultado": "2D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 1, com 2 dados",
+    "resultado": "1",
+    "valor": 1
    },
    {
     "grupo": "DTs e corpo",
@@ -5450,6 +5513,13 @@
     "conta": "Destreza 4",
     "resultado": "4D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 4 dados",
+    "resultado": "2",
+    "valor": 2
    },
    {
     "grupo": "DTs e corpo",
@@ -6036,6 +6106,13 @@
     "conta": "Destreza 3",
     "resultado": "3D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 4, com 3 dados",
+    "resultado": "3",
+    "valor": 3
    },
    {
     "grupo": "DTs e corpo",
@@ -6645,6 +6722,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 4, com 5 dados",
+    "resultado": "4",
+    "valor": 4
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 5: 10 m",
     "resultado": "10 m",
@@ -7169,6 +7253,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 1 dado",
+    "resultado": "1",
+    "valor": 1
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 1: 9 m",
     "resultado": "9 m",
@@ -7667,6 +7758,13 @@
     "conta": "Destreza 3",
     "resultado": "3D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 3 dados",
+    "resultado": "2",
+    "valor": 2
    },
    {
     "grupo": "DTs e corpo",
@@ -8254,6 +8352,13 @@
     "conta": "Destreza 5",
     "resultado": "5D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 3, com 5 dados",
+    "resultado": "3",
+    "valor": 3
    },
    {
     "grupo": "DTs e corpo",
@@ -8960,6 +9065,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 5, com 5 dados",
+    "resultado": "5",
+    "valor": 5
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 5: 10 m; Lento corta pela metade",
     "resultado": "5 m",
@@ -9506,6 +9618,13 @@
     "conta": "Destreza 2",
     "resultado": "2D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 2 dados",
+    "resultado": "2",
+    "valor": 2
    },
    {
     "grupo": "DTs e corpo",
@@ -10060,6 +10179,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 4, com 5 dados",
+    "resultado": "4",
+    "valor": 4
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 5: 10 m",
     "resultado": "10 m",
@@ -10601,6 +10727,13 @@
     "conta": "Destreza 6",
     "resultado": "6D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 6, com 6 dados",
+    "resultado": "6",
+    "valor": 6
    },
    {
     "grupo": "DTs e corpo",
@@ -11208,6 +11341,13 @@
     "conta": "Destreza 6",
     "resultado": "6D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 6, com 6 dados",
+    "resultado": "6",
+    "valor": 6
    },
    {
     "grupo": "DTs e corpo",
@@ -11826,6 +11966,13 @@
    },
    {
     "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 2, com 2 dados",
+    "resultado": "2",
+    "valor": 2
+   },
+   {
+    "grupo": "DTs e corpo",
     "numero": "Deslocamento",
     "conta": "Destreza 2: 9 m",
     "resultado": "9 m",
@@ -12320,6 +12467,13 @@
     "conta": "Destreza 3 + 1 da Tática",
     "resultado": "4D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 3, com 4 dados",
+    "resultado": "3",
+    "valor": 3
    },
    {
     "grupo": "DTs e corpo",
@@ -12866,6 +13020,13 @@
     "conta": "Destreza 6",
     "resultado": "6D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 4, com 6 dados",
+    "resultado": "4",
+    "valor": 4
    },
    {
     "grupo": "DTs e corpo",
@@ -13452,6 +13613,13 @@
     "conta": "Destreza 6",
     "resultado": "6D6",
     "valor": null
+   },
+   {
+    "grupo": "DTs e corpo",
+    "numero": "Iniciativa, dados que pode rerolar",
+    "conta": "Sentidos 5, com 6 dados",
+    "resultado": "5",
+    "valor": 5
    },
    {
     "grupo": "DTs e corpo",

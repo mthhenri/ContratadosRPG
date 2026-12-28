@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os textos (página 1798458070-34d2). A linha L é de 28/12.
+[APROVADO em 27/12] O livro já traz os textos (página 1798458263-8333). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |
@@ -53,7 +53,9 @@
 | Crítico em teste | +2 no resultado | Valor fixo, depois da rolagem |
 | DT de atributo | 10 + Nível + Atributo × 2 | O 2º empilhamento da modificação de condição soma +2, e o 3º, +5 |
 | DT de personagem | 10 + Nível × 1,5 | Nível 7 dá 20 |
-| Iniciativa e dados de descanso | Usam o valor do atributo | Não passam pela conversão em dados. Com Destreza 0 ou negativa, age sempre por último |
+| Iniciativa | Destreza em D6, mais os dados de outras fontes, como a Tática | Usa o valor do atributo, sem a conversão em dados. Com Destreza 0 ou negativa, age sempre por último |
+| Rerolagem da Iniciativa [APROVADO em 28/12] | Até tantos dados quanto os Sentidos, uma vez cada | Vale o novo resultado, mesmo se for pior. Os dados da Tática também podem ser rerolados. Com Sentidos 0 ou negativos, nenhum |
+| Dados de descanso | Usam o valor do atributo | Não passam pela conversão em dados |
 
 ## Vida, Energia e Defesa
 

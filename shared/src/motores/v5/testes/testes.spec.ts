@@ -4,8 +4,8 @@ import { AlcanceEnum, AtributoEnum, CriterioRolagemEnum, NumeroAgenteEnum } from
 import { criarAtributos } from "../_livro/atributos";
 import {
     calcularDadosIniciativa, calcularDadosTeste, calcularDeslocamento, calcularDtAtributo,
-    calcularDtPersonagem, calcularPercepcao, calcularValorTeste, deslocarAlcance, lerTeste,
-    montarRolagemTeste, obterBonusDtEmpilhamento, ordenarIniciativa,
+    calcularDtPersonagem, calcularPercepcao, calcularRerolagensIniciativa, calcularValorTeste,
+    deslocarAlcance, lerTeste, montarRolagemTeste, obterBonusDtEmpilhamento, ordenarIniciativa,
 } from "./testes";
 
 const { MAIOR, PIOR } = CriterioRolagemEnum;
@@ -74,6 +74,11 @@ describe("Iniciativa — livro, Combate: Iniciativa e Reações", () => {
         expect(calcularDadosIniciativa({ destreza: 0 }).total).toBe(0);
         expect(calcularDadosIniciativa({ destreza: -1, bonus }).total).toBe(2);
     });
+
+    it.each([[4, 2, 2], [2, 5, 2], [3, 0, 0], [3, -1, 0], [0, 3, 0], [-1, 3, 0]])(
+        "com %i dados e Sentidos %i, rerola até %i", (dados, sentidos, esperado) => {
+            expect(calcularRerolagensIniciativa(dados, sentidos)).toBe(esperado);
+        });
 
     it("põe Destreza 0 no fim, desempata pela Destreza e dá a vez ao jogador", () => {
         const ordem = ordenarIniciativa([

@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798458070-34d2; sha256 do corpo: 77132c1d0c22ba6e7dd55a7b726f116d5e7faa29bca31d6ae84627554c9c0a6e -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798458263-8333; sha256 do corpo: a7e72a5f177bf225eac02fbb15c15bd3b5e28ab9dd48c77d50ac392761d4682d -->
 
 # Sistema
 
@@ -2557,7 +2557,13 @@ Vai de 0 a 10 e mede o quanto a pessoa está disposta a ajudar. O Mestre define 
 
 ### Combate: Iniciativa e Reações
 
-A **Iniciativa** define a sua posição na rodada: role Destreza em D6 e some os dados. No empate, vem primeiro quem tem mais Destreza; se a Destreza também empatar, dois jogadores decidem entre si, e entre um jogador e outro ser, o jogador vem primeiro.
+A **Iniciativa** define a sua posição na rodada: role Destreza em D6. Você pode rerolar até tantos dados quanto os seus **Sentidos**, uma vez cada, e fica com o novo resultado. Depois, some os dados. Os dados de outras fontes, como a Tática, também podem ser rerolados.
+
+EXEMPLO
+
+Com Destreza 4 e Sentidos 2, você rola 4D6 e tira 1, 2, 4 e 6. Rerola o 1 e o 2, tira 5 e 3, e a sua Iniciativa é **18**.
+
+No empate, vem primeiro quem tem mais Destreza; se a Destreza também empatar, dois jogadores decidem entre si, e entre um jogador e outro ser, o jogador vem primeiro.
 
 Com **Destreza 0 ou negativa**, você não rola dados de Destreza e age sempre por último na rodada. Se mais alguém estiver assim, a ordem entre vocês segue os dados de outras fontes, como a Tática, e depois o desempate normal.
 

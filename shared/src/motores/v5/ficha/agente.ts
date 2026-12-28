@@ -36,7 +36,8 @@ import {
 } from "../saude";
 import {
     calcularDadosIniciativa, calcularDadosTeste, calcularDeslocamento, calcularDtAtributo,
-    calcularDtPersonagem, calcularPercepcao, calcularValorIniciativa, calcularValorTeste,
+    calcularDtPersonagem, calcularPercepcao, calcularRerolagensIniciativa,
+    calcularValorIniciativa, calcularValorTeste,
 } from "../testes";
 import type {
     AgenteCalculadoDto, AgenteCalcularDto, AgenteEmJogoDto, AgenteResumoDto, TesteAgenteDto,
@@ -183,6 +184,7 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         valor: calcularValorTeste({ ...base, atributo }),
     });
     const medo = testar(AtributoEnum.VONTADE);
+    const dadosIniciativa = calcularDadosIniciativa({ ...base, destreza: atributos.DESTREZA });
 
     return {
         atributos,
@@ -221,7 +223,10 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
         resistencias: calcularResistencias(base),
         fraquezas: habilidades.includes(HabilidadeEnum.MUTAVEL)
             ? obterFraquezasMutacoes(mutacoes, atributos.VIGOR) : {},
-        dadosIniciativa: calcularDadosIniciativa({ ...base, destreza: atributos.DESTREZA }),
+        dadosIniciativa,
+        rerolagensIniciativa: calcularRerolagensIniciativa(
+            dadosIniciativa.total, atributos.SENTIDOS,
+        ),
         valorIniciativa: calcularValorIniciativa(base),
         agePorUltimo: atributos.DESTREZA <= 0,
         deslocamento: calcularDeslocamento({

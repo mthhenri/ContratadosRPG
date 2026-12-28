@@ -1,6 +1,6 @@
 # O que muda da 4.1.4 para a 5.0.0
 
-[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798458070-34d2). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
+[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798458263-8333). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
 
 ## Como ler
 
@@ -96,7 +96,7 @@ O Civil jogável sai do livro: ele terá regras no Suplemento de Civil. O motor 
 | --- | --- | --- |
 | Investigação | Igual | As mesmas ações e penalidades em combate. A Varredura agora se chama Reconhecimento |
 | Interação Social | Regra nova | Os níveis de Cooperação são os mesmos, mas agora o teste diz quanto ela sobe ou desce |
-| Combate: Iniciativa e Reações | Regra nova | Iniciativa igual, menos com Destreza 0 ou negativa: age sempre por último. Entram Resistir (Defesa + Vontade), o ataque simples e o ataque surpresa. O Contra-ataque agora é habilidade do Guerreiro |
+| Combate: Iniciativa e Reações | Regra nova | A Iniciativa segue em Destreza D6, e agora o agente pode rerolar até tantos dados quanto os Sentidos, uma vez cada. Com Destreza 0 ou negativa, age sempre por último. Entram Resistir (Defesa + Vontade), o ataque simples e o ataque surpresa. O Contra-ataque agora é habilidade do Guerreiro |
 | Alcances | Muda número | Curto até 10 m, médio até 20, longo até 30 e longínquo até 50. Um nível além do alcance da arma dá −1 dado. A diagonal conta 2 m |
 | Combate Furtivo | Regra nova | Dano furtivo fixo de 1D6, sem crescer com o Nível. Só o Assassino cresce. O alvo fica Vulnerável |
 | Cena Furtiva | Regra nova | Furtividade em 1D100, Ruído e Busca |

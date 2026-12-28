@@ -118,6 +118,8 @@ export interface AgenteCalculadoDto {
     readonly testeMedo: TesteAgenteDto;
 
     readonly dadosIniciativa: ContaDto;
+    /** Quantos desses dados o agente pode rerolar, uma vez cada, se quiser. */
+    readonly rerolagensIniciativa: number;
     /** Soma no resultado, depois dos dados. */
     readonly valorIniciativa: ContaDto;
     /** Destreza 0 ou negativa: fim da rodada, com qualquer resultado. */
