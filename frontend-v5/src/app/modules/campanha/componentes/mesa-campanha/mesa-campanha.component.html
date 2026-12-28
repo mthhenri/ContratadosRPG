@@ -54,6 +54,12 @@
     }
 </ng-template>
 
+<ng-template #combate><ng-content select="[mesaCombate]" /></ng-template>
+
+@if (!ehMestre()) {
+    <!-- Acima das partes: a vez do jogador aparece em qualquer uma delas. -->
+    <ng-container [ngTemplateOutlet]="combate" />
+}
 @if (estreita()) {
     <ng-container [ngTemplateOutlet]="seletor" />
 }
@@ -61,6 +67,7 @@
     <!-- Fora da vista, mas montada: trocar de seção não perde o que estava aberto na ficha. -->
     <div class="mesa__principal" [hidden]="!comPrincipal()">
         @if (ehMestre()) {
+            <ng-container [ngTemplateOutlet]="combate" />
             <app-cartao titulo="Esquadrão">
                 <span cartaoIndice>//</span>
                 <ng-container [ngTemplateOutlet]="esquadrao" />

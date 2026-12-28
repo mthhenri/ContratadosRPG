@@ -244,7 +244,7 @@ describe('CenaService', () => {
       );
 
       expect(transacaoService.executar).toHaveBeenCalledTimes(1);
-      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 40 });
+      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 40 }, mestre);
       expect(chamadas).toEqual({ encerrarEncontro: [true] });
       expect(cenaRepositorio.alterarStatus).toHaveBeenCalledWith({ id: 800, status: CenaStatusEnum.ENCERRADA });
       // Nunca duas ativas: a antiga fecha antes de a nova nascer ATIVA.
@@ -367,7 +367,7 @@ describe('CenaService', () => {
 
       await service.encerrarCena({ id: 900 }, mestre);
 
-      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 50 });
+      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 50 }, mestre);
       expect(cenaRepositorio.alterarStatus).toHaveBeenCalledWith({ id: 900, status: CenaStatusEnum.ENCERRADA });
       expect(chamadas).toEqual({ encontro: [true], cena: [true] });
       expect(encontroService.emitirEncontroAlterado).toHaveBeenCalledWith({ id: 50 });
@@ -384,7 +384,7 @@ describe('CenaService', () => {
       await service.encerrarCenaDoEncontro({ id: 50 }, mestre);
 
       expect(cenaRepositorio.recuperarPorId).toHaveBeenCalledWith({ id: 900 });
-      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 50 });
+      expect(encontroService.encerrarEncontroDaCena).toHaveBeenCalledWith({ id: 50 }, mestre);
       expect(cenaRepositorio.alterarStatus).toHaveBeenCalledWith({ id: 900, status: CenaStatusEnum.ENCERRADA });
       expect(encontroService.recuperarEncontro).toHaveBeenCalledWith({ id: 50 }, mestre);
     });
@@ -754,10 +754,12 @@ describe('CenaService', () => {
     campanhaRepositorio.recuperarMembro.mockResolvedValue({
       papel: TipoCampanhaMembroPapelEnum.MESTRE, motor: TipoMotorEnum.V5,
     });
-    const criacao = service.criarCena(
-      { campanhaId: 5, nome: 'Cena', tipo: CenaTipoEnum.COMBATE, ativarImediatamente: false },
-      mestre,
-    );
-    await expect(criacao).rejects.toThrow('O motor 5.0.0 ainda não calcula "cenaTemIniciativa"');
+    const criar = (tipo: CenaTipoEnum) =>
+      service.criarCena({ campanhaId: 5, nome: 'Cena', tipo, ativarImediatamente: false }, mestre);
+    // Na 4.1.4 a Furtiva tem ordem de turnos; na 5.0.0, por enquanto, só o combate (m15-05).
+    await criar(CenaTipoEnum.FURTIVA);
+    expect(encontroRepositorio.criarEncontro).not.toHaveBeenCalled();
+    await criar(CenaTipoEnum.COMBATE);
+    expect(encontroRepositorio.criarEncontro).toHaveBeenCalledTimes(1);
   });
 });

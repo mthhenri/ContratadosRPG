@@ -10,6 +10,7 @@ import { rolarFormula } from "@contratados-rpg/shared/motores/v5/rolagem";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
+import { COMBATE_DA_FICHA } from "../../combate-da-ficha";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { criarCodigo, JogoAgente } from "../../jogo-agente";
 import { nomearEfeito } from "../../nomear-efeito";
@@ -36,6 +37,7 @@ const CICATRIZ = "CICATRIZ";
 export class Turno {
   private readonly store = inject(FichaAgenteStore);
   private readonly jogo = inject(JogoAgente);
+  private readonly combate = inject(COMBATE_DA_FICHA, { optional: true });
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly recado = signal("");
@@ -49,6 +51,23 @@ export class Turno {
     const { total } = agente.limiteGasto;
     return `${estado.emTurno ? "No turno do agente" : "Fora do turno do agente"}. Resta `
       + `${Math.max(0, total - estado.gastoTurno)} de ${total} E no limite de gasto.`;
+  });
+  /** No combate, quem começa e termina o turno é a ordem da mesa. */
+  private readonly noCombate = computed(() => {
+    const ficha = this.store.aberta();
+    const lugar = ficha && this.combate?.achar(ficha.id);
+    return lugar?.emAndamento ? lugar : null;
+  });
+  /** O que o botão do turno faz agora; `null` enquanto outro age no combate. */
+  protected readonly botao = computed(() => {
+    const lugar = this.noCombate();
+    if (lugar) {
+      return lugar.ehAVez
+        ? { rotulo: "Passar a vez", fazer: () => this.combate!.passarVez() } : null;
+    }
+    return this.emTurno()
+      ? { rotulo: "Terminar meu turno", fazer: () => this.terminar() }
+      : { rotulo: "Começar meu turno", fazer: () => this.comecar() };
   });
   protected readonly acaoPerdida = computed(() => {
     const perdida = this.jogo.estado()?.acaoPadraoPerdida;
@@ -103,12 +122,12 @@ export class Turno {
     ];
   });
 
-  protected comecar(): void {
+  private comecar(): void {
     this.recado.set("");
     this.jogo.comecarTurno();
   }
 
-  protected terminar(): void {
+  private terminar(): void {
     this.recado.set("");
     this.jogo.terminarTurno();
   }

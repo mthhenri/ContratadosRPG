@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FichaResumoMotorMontarDto } from "../dtos/ficha";
 import {
-    CadenciaEnum, ClasseEnum, FormacaoBonusEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum,
+    CadenciaEnum, CenaTipoEnum, ClasseEnum, FormacaoBonusEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum,
     TipoFichaEnum, TipoMotorEnum,
 } from "../enums";
 import { MotorSemContaErro, obterMotor, type Motor } from "./motor";
@@ -24,7 +24,9 @@ import {
 } from "./v5/gravacao";
 
 /** O que o combate da 5.0.0 já faz. O resto dos grupos avisa que ainda não existe. */
-const CONTAS_PRONTAS_V5 = new Set(["ordenarIniciativa", "intercalarCadencia"]);
+const CONTAS_PRONTAS_V5 = new Set([
+    "ordenarIniciativa", "intercalarCadencia", "cenaTemIniciativa",
+]);
 
 const GRUPOS = ["ficha", "combate", "cena"] as const;
 
@@ -195,6 +197,37 @@ describe("motor V5", () => {
             classe: "COMBATENTE", arquetipo: "VANGUARDA", prestigio: 0, personalidade: null,
             origemNome: null,
         });
+    });
+
+    it("no combate, junta as condições da ficha e a rerolagem dos Sentidos", () => {
+        const dados = criarDadosV5({ condicoes: [
+            { id: "a", condicao: CondicaoEnum.SANGRAMENTO, turnos: 3, acumulos: 2, faces: 6 },
+        ] });
+        expect(motor.resumirAgenteEmCombate!(dados)).toMatchObject({
+            nivel: 7, destreza: 6, rerolagensIniciativa: 1,
+            condicoes: [{ nome: "Sangramento", rodadasRestantes: 3, acumulos: 2, faces: 6 }],
+        });
+        expect(obterMotor(TipoMotorEnum.V4).resumirAgenteEmCombate).toBeNull();
+    });
+
+    it("marca o dano que falta só no turno do agente, e até ele ser cobrado", () => {
+        const condicoes = [
+            { id: "a", condicao: CondicaoEnum.SANGRAMENTO, acumulos: 2, faces: 6 },
+            { id: "b", condicao: CondicaoEnum.LENTO },
+        ];
+        const pendentes = (estado: object) => motor.resumirAgenteEmCombate!(
+            criarDadosV5({ condicoes, ...estado }),
+        ).condicoes.map(({ danoPendente }) => danoPendente ?? false);
+        expect(pendentes({})).toEqual([false, false]);
+        expect(pendentes({ emTurno: true })).toEqual([true, false]);
+        expect(pendentes({ emTurno: true, usos: [{ id: "a", turno: 1, cena: 0, missao: 0 }] }))
+            .toEqual([false, false]);
+    });
+
+    it("só a cena de combate tem ordem de turnos", () => {
+        const { cenaTemIniciativa } = motor.cena;
+        expect(Object.values(CenaTipoEnum).filter(cenaTemIniciativa))
+            .toEqual([CenaTipoEnum.COMBATE]);
     });
 
     it("põe o combate na ordem do livro da 5.0.0, com um turno para cada um", () => {

@@ -2,12 +2,15 @@ import { TestBed } from "@angular/core/testing";
 import { of, throwError, type Observable } from "rxjs";
 
 import { RolagemService } from "../../../ficha/rolagem.service";
+import { inimigoEmCombate } from "../../testing/combate-de-teste";
 import { JanelaRolar } from "./janela-rolar.component";
 
 describe("JanelaRolar", () => {
   function montar(registrar = vi.fn<(...dados: unknown[]) => Observable<object>>(() => of({}))) {
     TestBed.configureTestingModule({
-      providers: [{ provide: RolagemService, useValue: { registrarAvulsaDaCampanha: registrar } }],
+      providers: [{ provide: RolagemService, useValue: {
+        registrarAvulsaDaCampanha: registrar, registrarAvulso: registrar,
+      } }],
     });
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const tela = TestBed.createComponent(JanelaRolar);
@@ -57,6 +60,15 @@ describe("JanelaRolar", () => {
     expect(resultado.dados[0].faces).toBe(6);
     expect(resultado.total)
       .toBe(3 + resultado.dados[0].valores.reduce((soma, valor) => soma + valor, 0));
+  });
+
+  it("por um inimigo, a rolagem sai com o nome dele", () => {
+    const { raiz, registrar, tela, tocar } = montar();
+    tela.componentRef.setInput("combatente", inimigoEmCombate(2, "Guarda", 9));
+    tela.detectChanges();
+    expect(raiz.textContent).toContain("Rolar por Guarda");
+    tocar("Rolar");
+    expect(registrar).toHaveBeenCalledExactlyOnceWith(5, 2, expect.anything());
   });
 
   it("sem conexão, mostra o resultado e avisa que ele não entrou no histórico", () => {

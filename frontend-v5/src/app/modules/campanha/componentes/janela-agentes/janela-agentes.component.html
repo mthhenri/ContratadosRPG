@@ -1,0 +1,60 @@
+<app-modal
+    titulo="Agentes no combate"
+    posicao="inferior"
+    largura="min(92vw, 560px)"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <div class="ligar">
+        @if (linhas().length > 0) {
+            <button
+                app-botao
+                variante="secundario"
+                tamanho="medio"
+                class="ligar__botao"
+                type="button"
+                [disabled]="emOperacao() || deFora().length === 0"
+                (click)="porTodos()"
+            >
+                {{ deFora().length === 0 ? "Todos no combate" : "Pôr todos" }}
+            </button>
+        }
+        <ul class="ligar__lista">
+            @for (linha of linhas(); track linha.id) {
+                <li class="ligar__item">
+                    <app-retrato
+                        class="ligar__retrato"
+                        [imagemUrl]="linha.imagemUrl"
+                        [cor]="linha.cor"
+                    />
+                    <div class="ligar__textos">
+                        <span class="ligar__nome">{{ linha.nome }}</span>
+                        <span class="ligar__meta">{{ linha.jogador }}</span>
+                    </div>
+                    <button
+                        app-botao
+                        tamanho="medio"
+                        class="ligar__botao"
+                        type="button"
+                        [variante]="linha.combatenteId === null ? 'primario' : 'secundario'"
+                        [attr.aria-label]="
+                            linha.combatenteId === null
+                                ? 'Pôr ' + linha.nome + ' no combate'
+                                : 'Tirar ' + linha.nome + ' do combate'
+                        "
+                        [disabled]="emOperacao()"
+                        (click)="alternar(linha)"
+                    >
+                        {{ linha.combatenteId === null ? "Pôr" : "Tirar" }}
+                    </button>
+                </li>
+            } @empty {
+                <app-estado-vazio
+                    icone="agente"
+                    titulo="Nenhum agente nesta campanha."
+                    linhaApoio="Os agentes ligados à campanha aparecem aqui."
+                />
+            }
+        </ul>
+    </div>
+</app-modal>

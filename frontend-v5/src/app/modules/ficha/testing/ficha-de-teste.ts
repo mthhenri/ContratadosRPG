@@ -14,6 +14,7 @@ import { vi } from "vitest";
 
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
 import { AmplificadoresAgente } from "../amplificadores-agente";
+import { COMBATE_DA_FICHA, type LugarNoCombate } from "../combate-da-ficha";
 import { FichaAgenteStore } from "../ficha-agente.store";
 import { FragmentosAgente } from "../fragmentos-agente";
 import { HabilidadesAgente } from "../habilidades-agente";
@@ -25,6 +26,8 @@ export interface FichaDeTeste {
   readonly estado?: Partial<AgenteFichaDto["estado"]>;
   readonly podeEditar?: boolean;
   readonly copiaDe?: FichaCopiaOrigemDto;
+  /** Onde a ficha está no combate da campanha. */
+  readonly lugar?: LugarNoCombate;
 }
 
 /** Desenha uma parte já configurada, com jeitos curtos de ler e mexer nela. */
@@ -86,12 +89,15 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
     trocarImagem: vi.fn(() => Promise.resolve()),
     restaurar: vi.fn(() => Promise.resolve()),
   };
+  const { lugar } = dados;
+  const combate = { achar: () => lugar ?? null, dizerIniciativa: vi.fn(), passarVez: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       AmplificadoresAgente, ContasAbertasService, FragmentosAgente, HabilidadesAgente,
       InventarioAgente, JogoAgente,
       { provide: FichaAgenteStore, useValue: store },
+      ...(lugar ? [{ provide: COMBATE_DA_FICHA, useValue: combate }] : []),
     ],
   });
-  return { ficha, store, mudar, ...montarTela(parte) };
+  return { combate, ficha, store, mudar, ...montarTela(parte) };
 }

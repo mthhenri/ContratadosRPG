@@ -1,3 +1,4 @@
+import type { CondicaoCombatenteDto } from "../dtos/encontro";
 import type {
     AgenteEmJogoMotorDto,
     FichaCriaturaDadosDto,
@@ -6,7 +7,7 @@ import type {
     FichaResumoMotorDto,
     FichaResumoMotorMontarDto,
 } from "../dtos/ficha";
-import { FormacaoBonusEnum, TipoFichaEnum, TipoMotorEnum } from "../enums";
+import { CenaTipoEnum, FormacaoBonusEnum, TipoFichaEnum, TipoMotorEnum } from "../enums";
 import {
     ajusteDadoIniciativaAmplificadores,
     ajusteInventarioAmplificadores,
@@ -50,7 +51,9 @@ import {
     validarFichaNpc,
 } from "./v4/npc";
 import { validarFormula } from "./v4/rolagem";
-import { resumirAgente, resumirAgenteEmJogo } from "./v5/ficha";
+import { montarCondicaoEmCombate } from "./v5/combate";
+import { ehCondicaoDeDano } from "./v5/dano";
+import { calcularAgente, resumirAgente, resumirAgenteEmJogo } from "./v5/ficha";
 import {
     lerFicha, montarAgente, type AgenteDadosDto, type AgenteFichaDto,
 } from "./v5/gravacao";
@@ -107,6 +110,12 @@ const COMBATE_V4 = {
     validarFormula,
 };
 
+/** O agente no cartão do combate: os números das listas, as condições e a rerolagem. */
+export interface AgenteEmCombateMotorDto extends AgenteEmJogoMotorDto {
+    readonly condicoes: readonly CondicaoCombatenteDto[];
+    readonly rerolagensIniciativa: number;
+}
+
 /** O que a cena usa. */
 const CENA_V4 = { cenaTemIniciativa };
 
@@ -125,6 +134,8 @@ export interface Motor {
      * que a API junta o que a ficha guarda pronto com as contas dos grupos `ficha` e `combate`.
      */
     readonly resumirAgenteEmJogo: ((dados: FichaJogadorDadosDto) => AgenteEmJogoMotorDto) | null;
+    /** O mesmo agente com o que só o combate mostra (m15-05). `null` na 4.1.4. */
+    readonly resumirAgenteEmCombate: ((dados: unknown) => AgenteEmCombateMotorDto) | null;
     readonly ficha: MotorFicha;
     readonly combate: MotorCombate;
     readonly cena: MotorCena;
@@ -200,6 +211,7 @@ const MOTOR_V4: Motor = {
     versaoRegras: "4.1.4",
     resumirFicha: resumirFichaV4,
     resumirAgenteEmJogo: null,
+    resumirAgenteEmCombate: null,
     ficha: FICHA_V4,
     combate: COMBATE_V4,
     cena: CENA_V4,
@@ -237,6 +249,23 @@ function resumirAgenteEmJogoV5(dados: unknown): AgenteEmJogoMotorDto {
     };
 }
 
+/** As condições moram na ficha do agente, e o combate as lê de lá. */
+function resumirAgenteEmCombateV5(dados: unknown): AgenteEmCombateMotorDto {
+    const ficha = lerFichaV5(dados);
+    const { condicoes, emTurno, usos } = ficha.estado;
+    // O mesmo registro que a ficha usa para não cobrar o dano duas vezes no turno.
+    const cobradas = new Set(usos.filter(({ turno }) => turno > 0).map(({ id }) => id));
+    return {
+        ...resumirAgenteEmJogoV5(dados),
+        condicoes: condicoes.map((condicao) => ({
+            ...montarCondicaoEmCombate(condicao),
+            ...(emTurno && ehCondicaoDeDano(condicao.condicao) && !cobradas.has(condicao.id)
+                ? { danoPendente: true } : {}),
+        })),
+        rerolagensIniciativa: calcularAgente(montarAgente(ficha)).rerolagensIniciativa,
+    };
+}
+
 /**
  * Resumo de uma ficha 5.0.0. O formato de `dados` é o da própria V5, e a coluna `motor` da ficha é
  * quem garante isso. Criaturas e NPCs esperam a M17.
@@ -262,8 +291,9 @@ function ordenarCombatentesV5(
 }
 
 /**
- * O que o combate da 5.0.0 já faz: pôr cada um na ordem, com um turno por rodada. Os turnos extras
- * de criatura chegam com as criaturas (M17), e as condições e resistências, com as campanhas (M15).
+ * O que o combate da 5.0.0 já faz por este grupo: pôr cada um na ordem, com um turno por rodada. Os
+ * turnos extras de criatura chegam com as criaturas (M17). O tempo das condições dela conta no fim
+ * do turno de cada um (`motores/v5/combate`), e não na virada da rodada.
  */
 const COMBATE_V5: MotorCombate = {
     ...semContas(COMBATE_V4),
@@ -271,6 +301,9 @@ const COMBATE_V5: MotorCombate = {
     intercalarCadencia: (ordenados) =>
         ordenados.map(({ id }) => ({ combatenteId: id, ocorrencia: 1 })),
 };
+
+/** Só o combate tem ordem de turnos na 5.0.0 até as outras cenas dela entrarem no site. */
+const CENA_V5: MotorCena = { cenaTemIniciativa: (tipo) => tipo === CenaTipoEnum.COMBATE };
 
 /**
  * A 5.0.0 já calcula o agente inteiro (`motores/v5`), e daqui a API lê os números dele. Os grupos
@@ -281,9 +314,10 @@ const MOTOR_V5: Motor = {
     versaoRegras: VERSAO_REGRAS_V5,
     resumirFicha: resumirFichaV5,
     resumirAgenteEmJogo: resumirAgenteEmJogoV5,
+    resumirAgenteEmCombate: resumirAgenteEmCombateV5,
     ficha: semContas(FICHA_V4),
     combate: COMBATE_V5,
-    cena: semContas(CENA_V4),
+    cena: CENA_V5,
 };
 
 /** `Map`, e não objeto: um código como `constructor` não pode achar nada por herança. */

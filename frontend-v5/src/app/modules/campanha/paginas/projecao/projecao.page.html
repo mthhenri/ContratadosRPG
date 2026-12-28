@@ -66,8 +66,20 @@
                     [usuarioId]="usuarioId"
                     [agentes]="agentes()"
                     [rolagens]="rolagens()"
-                />
+                >
+                    @if (combate(); as combate) {
+                        <app-combate-jogador
+                            mesaCombate
+                            [combate]="combate"
+                            [minhasFichas]="minhasFichas()"
+                            [soLeitura]="true"
+                        />
+                    }
+                </app-mesa-campanha>
             } @else {
+                @if (combate(); as combate) {
+                    <app-combate-jogador [combate]="combate" [soLeitura]="true" />
+                }
                 <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
                     <app-cartao titulo="Esquadrão">
                         <span cartaoIndice>//</span>

@@ -129,6 +129,11 @@ export class MesaCampanha {
     this.janelaHistorico.abrirCampanha(this.campanhaId());
   }
 
+  /** Põe à vista a ficha de um agente da pessoa. */
+  mostrarFicha(fichaId: number): void {
+    this.abrir(fichaId);
+  }
+
   protected abrir(fichaId: number): void {
     if (this.ehMestre()) {
       this.abriuFicha.emit(fichaId);

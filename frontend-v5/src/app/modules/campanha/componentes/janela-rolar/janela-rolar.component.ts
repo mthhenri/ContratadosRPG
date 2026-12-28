@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from "@angular/core";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import type { RolagemRegistrarDto } from "@contratados-rpg/shared/dtos/rolagem";
 import { RolagemVisibilidadeEnum } from "@contratados-rpg/shared/enums";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import {
@@ -17,6 +18,7 @@ import { Escolha } from "../../../ficha/componentes/escolha/escolha.component";
 import { Passo } from "../../../ficha/componentes/passo/passo.component";
 import { guardarFormula, guardarTeste } from "../../../ficha/resultado-guardado";
 import { RolagemService } from "../../../ficha/rolagem.service";
+import type { Combatente } from "../../ler-combate";
 
 const TESTE = "TESTE";
 const FACES = [3, 4, 6, 8, 10, 12, 20, 100];
@@ -28,7 +30,7 @@ interface Rolada {
   readonly critico: boolean;
 }
 
-/** Dados do Mestre, sem ficha: um teste, em que vale um D20, ou dados que se somam. */
+/** Dados do Mestre, por ele ou por um inimigo do combate: um teste, em que vale um D20, ou dados que se somam. */
 @Component({
   selector: "app-janela-rolar",
   imports: [Botao, Campo, DadosRolados, Escolha, Icone, Modal, Passo, ReactiveFormsModule],
@@ -39,6 +41,8 @@ export class JanelaRolar {
   private readonly servico = inject(RolagemService);
 
   readonly campanhaId = input.required<number>();
+  /** Por quem rolar. `null` é o próprio Mestre. */
+  readonly combatente = input<Combatente | null>(null);
   readonly fechou = output<void>();
 
   protected readonly nome = new FormControl("", { nonNullable: true });
@@ -52,6 +56,10 @@ export class JanelaRolar {
   protected readonly privada = signal(false);
   protected readonly rolada = signal<Rolada | null>(null);
   protected readonly semHistorico = signal(false);
+  protected readonly titulo = computed(() => {
+    const combatente = this.combatente();
+    return combatente ? `Rolar por ${combatente.nome}` : "Rolar dados";
+  });
   protected readonly ehTeste = computed(() => this.escolha() === TESTE);
   /** Um teste com 0 dados ou menos ainda se rola: valem dois, e o pior deles. */
   protected readonly minimo = computed(() => (this.ehTeste() ? -9 : 1));
@@ -94,10 +102,15 @@ export class JanelaRolar {
     padrao: string, formula: string, resultado: ReturnType<typeof guardarTeste>,
   ): void {
     this.semHistorico.set(false);
-    this.servico.registrarAvulsaDaCampanha(this.campanhaId(), {
+    const combatente = this.combatente();
+    const rolagem: RolagemRegistrarDto = {
       rotulo: this.nome.value.trim() || padrao, formula, resultado,
       visibilidade: this.privada()
         ? RolagemVisibilidadeEnum.PRIVADA : RolagemVisibilidadeEnum.PUBLICA,
-    }).subscribe({ error: () => this.semHistorico.set(true) });
+    };
+    (combatente
+      ? this.servico.registrarAvulso(combatente.encontroId, combatente.id, rolagem)
+      : this.servico.registrarAvulsaDaCampanha(this.campanhaId(), rolagem)
+    ).subscribe({ error: () => this.semHistorico.set(true) });
   }
 }

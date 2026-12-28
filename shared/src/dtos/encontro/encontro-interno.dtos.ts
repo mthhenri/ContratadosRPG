@@ -10,7 +10,7 @@ import type {
   TipoFichaEnum,
   TipoMotorEnum,
 } from '../../enums';
-import type { CondicaoCombatenteDto } from './encontro.dtos';
+import type { CondicaoCombatenteDto, EncontroAvulsoDadosDto } from './encontro.dtos';
 
 /**
  * DTOs **internos** do módulo `encontro` — trafegam só entre `EncontroService` e
@@ -72,6 +72,8 @@ export interface EncontroCombatenteLinhaDto {
   readonly fichaDonoNome: string | null;
   readonly corAvulso: string | null;
   readonly imagemUrlAvulso: string | null;
+  /** Destreza, Sentidos e Nível de Ameaça do avulso da 5.0.0 (m15-05), sempre; vazio na 4.1.4. */
+  readonly dadosAvulso?: EncontroAvulsoDadosDto | null;
 }
 
 /**
@@ -114,6 +116,19 @@ export interface EncontroCombatenteInternoAdicionarDto {
   readonly turnosPorRodada: number;
   readonly ordem: number;
   readonly corAvulso: string | null;
+  readonly dadosAvulso?: EncontroAvulsoDadosDto | null;
+}
+
+/** Entrada interna da troca dos dados do avulso da 5.0.0. */
+export interface EncontroCombatenteDadosInternoAlterarDto {
+  readonly id: number;
+  readonly dados: EncontroAvulsoDadosDto;
+}
+
+/** Entrada interna da posição de um combatente entre os empatados com ele. */
+export interface EncontroCombatenteOrdemInternoAlterarDto {
+  readonly id: number;
+  readonly ordem: number;
 }
 
 /** Entrada interna da troca de cor/imagem próprias do combatente avulso. */

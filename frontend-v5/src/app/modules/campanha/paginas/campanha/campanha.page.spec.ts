@@ -2,16 +2,20 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
+import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 
 import { SessaoService } from "../../../../core/services/sessao.service";
 import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { NotificacaoService } from "../../../../shared/ui/notificacao/notificacao.service";
 import {
   FichaFlutuante,
 } from "../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component";
 import {
   CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
+import { agenteEmCombate, combateDeTeste } from "../../testing/combate-de-teste";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { CampanhaPage } from "./campanha.page";
@@ -23,11 +27,15 @@ describe("CampanhaPage", () => {
   });
   const dorme = (ms = ESPERA) => new Promise((resolver) => setTimeout(resolver, ms));
 
-  function montar(papel: "MESTRE" | "JOGADOR", minhas: object[] = [ficha(10, "Zeca")]) {
+  function montar(
+    papel: "MESTRE" | "JOGADOR", minhas: object[] = [ficha(10, "Zeca")],
+    combate: EncontroRecuperadoDto | null = null,
+  ) {
+    const tempoReal = criarTempoReal();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
-        { provide: TempoRealService, useValue: criarTempoReal() },
+        { provide: TempoRealService, useValue: tempoReal },
         { provide: SessaoService, useValue: { usuario: () => ({ id: EU }) } },
         { provide: ConfirmacaoService, useValue: { confirmar } },
       ],
@@ -57,6 +65,8 @@ describe("CampanhaPage", () => {
     ]);
     pedir("/ficha").responder(minhas.length ? [resumo(10, "Zeca", EU)] : []);
     pedir("/campanha/7/rolagem").responder([rolagem(1, 10)]);
+    pedir("/campanha/7/encontro").responder(combate ? [combate] : []);
+    if (combate) pedir(`/encontro/${combate.id}`).responder(combate);
     if (papel === "MESTRE") {
       pedir("/campanha/7/documento").responder([]);
       for (const pedido of api.match(({ url }) => url.endsWith("/caderno/paginas"))) {
@@ -72,7 +82,7 @@ describe("CampanhaPage", () => {
       botao(rotulo)!.click();
       tela.detectChanges();
     };
-    return { api, botao, pedir, raiz, tela, tocar };
+    return { api, botao, pedir, raiz, tela, tempoReal, tocar };
   }
 
   beforeEach(() => vi.clearAllMocks());
@@ -196,6 +206,43 @@ describe("CampanhaPage", () => {
     papel.responder();
     tocar("Passar a campanha para Colega");
     expect(pedir("/campanha/7/mestre/transferir", "POST").corpo).toEqual({ novoMestreUsuarioId: 3 });
+  });
+
+  it("o Mestre começa o combate pela coluna de ações, e ele entra no meio da mesa", async () => {
+    const { botao, pedir, raiz, tocar } = montar("MESTRE");
+    expect(raiz.querySelector("app-combate-mestre")).toBeNull();
+    tocar("Começar combate");
+    const pedido = pedir("/campanha/7/encontro", "POST");
+    expect(pedido.corpo).toEqual({ nome: "Combate" });
+    pedido.responder({ id: 5 });
+    await dorme();
+    pedir("/campanha/7/encontro").responder([{ id: 5, status: "MONTAGEM" }]);
+    pedir("/encontro/5").responder(combateDeTeste([], { status: EncontroStatusEnum.MONTAGEM }));
+    expect(raiz.querySelector(".mesa__principal app-combate-mestre")).not.toBeNull();
+    expect(botao("Começar combate")).toBeNull();
+  });
+
+  it("o jogador recebe o pedido da Iniciativa só enquanto falta a dele", () => {
+    const montando = { status: EncontroStatusEnum.MONTAGEM };
+    const { botao, raiz, tempoReal } = montar(
+      "JOGADOR", undefined, combateDeTeste([agenteEmCombate(1, "Zeca", null)], montando),
+    );
+    const notificar = vi.spyOn(TestBed.inject(NotificacaoService), "notificar");
+    tempoReal.encontroIniciativaPedido$.next({ campanhaId: 8 });
+    expect(notificar).not.toHaveBeenCalled();
+    tempoReal.encontroIniciativaPedido$.next({ campanhaId: 7 });
+    expect(notificar).toHaveBeenCalledOnce();
+    expect(botao("Começar combate")).toBeNull();
+    expect(raiz.querySelector("app-combate-jogador")!.textContent).toContain("Rolar Iniciativa");
+  });
+
+  it("quem já rolou não é chamado de novo", () => {
+    const { tempoReal } = montar(
+      "JOGADOR", undefined, combateDeTeste([agenteEmCombate(1, "Zeca", 9)]),
+    );
+    const notificar = vi.spyOn(TestBed.inject(NotificacaoService), "notificar");
+    tempoReal.encontroIniciativaPedido$.next({ campanhaId: 7 });
+    expect(notificar).not.toHaveBeenCalled();
   });
 
   it("edita o nome e a descrição a partir dos atuais", () => {

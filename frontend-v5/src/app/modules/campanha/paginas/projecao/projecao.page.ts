@@ -32,6 +32,7 @@ import {
 import {
   CampanhaIrPara, type CampanhaIrParaPrevia,
 } from "../../componentes/campanha-ir-para/campanha-ir-para.component";
+import { CombateJogador } from "../../componentes/combate-jogador/combate-jogador.component";
 import { Esquadrao } from "../../componentes/esquadrao/esquadrao.component";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
@@ -41,7 +42,7 @@ import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
   selector: "app-projecao-page",
   imports: [
     BibliotecaFlutuante, BotaoIcone, CampanhaFechada, CampanhaIrPara, Cartao, Chip, ColunaAcoes,
-    ColunaAcoesItem, ColunaAcoesRegiao, Esquadrao, Esqueleto, EstadoVazio,
+    ColunaAcoesItem, ColunaAcoesRegiao, CombateJogador, Esquadrao, Esqueleto, EstadoVazio,
     HistoricoRolagensSidebar, Icone, MesaCampanha, RouterLink, Tooltip,
   ],
   providers: [ProjecaoDaCampanha],
@@ -61,6 +62,10 @@ export class ProjecaoPage {
   protected readonly campanha = this.projecao.campanha;
   protected readonly agentes = this.projecao.agentes;
   protected readonly rolagens = this.projecao.rolagens;
+  protected readonly combate = this.projecao.combate;
+  protected readonly minhasFichas = computed(() => new Set(this.agentes()
+    .filter(({ membro }) => membro.usuarioId === this.usuarioAlvoId())
+    .map(({ resumo }) => resumo.id)));
   protected readonly temMais = this.projecao.temMais;
   protected readonly falha = this.projecao.falha;
   private readonly comRolagens = signal(true);

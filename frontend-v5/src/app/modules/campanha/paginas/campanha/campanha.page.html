@@ -39,6 +39,17 @@
                     Membros
                 </button>
                 @if (ehMestre()) {
+                    @if (!combate()) {
+                        <button
+                            app-coluna-acoes-item
+                            icone="combate"
+                            appTooltip="Começar combate"
+                            [disabled]="combateEsperando()"
+                            (click)="comecarCombate()"
+                        >
+                            Começar combate
+                        </button>
+                    }
                     <button
                         app-coluna-acoes-item
                         icone="convite"
@@ -143,6 +154,26 @@
                 (pediuConvites)="janela.set('CONVITES')"
                 (pediuLigar)="janela.set('LIGAR')"
             >
+                @if (combate(); as combate) {
+                    <div mesaCombate>
+                        @if (ehMestre()) {
+                            <app-combate-mestre
+                                [combate]="combate"
+                                [agentes]="agentes()"
+                                (abriuFicha)="abrirFlutuante($event)"
+                                (pediu)="pedirAFicha($event)"
+                            />
+                        } @else {
+                            <app-combate-jogador
+                                [combate]="combate"
+                                [minhasFichas]="minhasFichas()"
+                                [esperando]="combateEsperando()"
+                                (passou)="passarVez()"
+                                (pediu)="pedirAFicha($event)"
+                            />
+                        }
+                    </div>
+                }
                 @if (ehMestre()) {
                     <app-documentos-e-caderno
                         [campanhaId]="campanha.id"

@@ -1,0 +1,58 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.combate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+
+    &--em-pe {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    &__trilha {
+        min-width: 0;
+    }
+
+    &__palco {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+    }
+
+    &__cartoes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: var(--gap-grid);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__vazio {
+        grid-column: 1 / -1;
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+    }
+
+    &__empates {
+        align-self: flex-start;
+    }
+
+    &__acao,
+    &__empates {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

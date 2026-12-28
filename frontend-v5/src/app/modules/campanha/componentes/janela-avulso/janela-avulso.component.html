@@ -1,0 +1,109 @@
+<app-modal
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [titulo]="combatente() ? 'Mudar inimigo' : 'Pôr inimigo'"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="salvar()">
+        @if (combatente(); as combatente) {
+            <strong>{{ combatente.nome }}</strong>
+        } @else {
+            <div class="formulario__dupla">
+                <app-campo rotulo="Nome">
+                    <input
+                        class="campo__controle"
+                        type="text"
+                        autocomplete="off"
+                        maxlength="80"
+                        placeholder="Segurança armado"
+                        formControlName="nome"
+                    />
+                </app-campo>
+                <app-campo rotulo="Vida">
+                    <input
+                        class="campo__controle"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="9999"
+                        formControlName="vida"
+                    />
+                </app-campo>
+            </div>
+        }
+        <div class="formulario__dupla">
+            <app-passo
+                rotulo="Destreza"
+                [min]="-9"
+                [max]="30"
+                [valor]="dados().destreza"
+                (mudou)="preencher({ destreza: $event })"
+            />
+            <app-passo
+                rotulo="Sentidos"
+                [min]="-9"
+                [max]="30"
+                [valor]="dados().sentidos"
+                (mudou)="preencher({ sentidos: $event })"
+            />
+        </div>
+        <div class="formulario__dupla">
+            <app-escolha
+                rotulo="Nível de Ameaça"
+                [opcoes]="opcoes"
+                [valor]="dados().nivelAmeaca ?? ''"
+                (escolheu)="escolherAmeaca($event)"
+            />
+            <app-seletor-cor rotulo="Cor" formControlName="cor" />
+        </div>
+        <div class="convite">
+            <input
+                #arquivo
+                hidden
+                type="file"
+                aria-label="Escolher imagem"
+                [accept]="tipos"
+                (change)="escolherImagem($event)"
+            />
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                posicaoIcone="esquerda"
+                type="button"
+                (click)="arquivo.click()"
+            >
+                <app-icone nome="imagem" />
+                {{ imagem() || combatente()?.imagemUrl ? "Trocar imagem" : "Pôr imagem" }}
+            </button>
+            @if (combatente()?.imagemUrl && imagem() === undefined) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="medio"
+                    type="button"
+                    (click)="imagem.set(null)"
+                >
+                    Tirar imagem
+                </button>
+            }
+            <span class="resumo" role="status">{{ erroImagem() || imagem()?.name }}</span>
+        </div>
+        <p class="formulario__nota">
+            Os jogadores veem só o nome, a imagem e o Nível de Ameaça.
+        </p>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="submit"
+            class="formulario__salvar"
+            [disabled]="emOperacao()"
+        >
+            {{ combatente() ? "Salvar" : "Pôr no combate" }}
+        </button>
+    </form>
+</app-modal>

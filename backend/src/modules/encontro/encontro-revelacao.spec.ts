@@ -11,6 +11,7 @@ import {
   CombatenteOrigemEnum,
   EncontroEventoTipoEnum,
   EncontroStatusEnum,
+  NivelAmeacaEnum,
   TipoFichaEnum,
 } from '@contratados-rpg/shared/enums';
 
@@ -343,5 +344,23 @@ describe('ocultarNaoRevelados', () => {
       expect(recortado.combatentes.map((item) => item.id)).toEqual([1]);
       expect(recortado.ordemRodada).toEqual([]);
     });
+  });
+
+  it('do inimigo avulso da 5.0.0, a mesa vê a foto e o Nível de Ameaça, e nenhum número (m15-05)', () => {
+    const avulso = combatente(5, {
+      origem: CombatenteOrigemEnum.AVULSO,
+      fichaId: null,
+      tipoFicha: null,
+      imagemUrl: '/imagens/inimigo.webp',
+      nivelAmeaca: NivelAmeacaEnum.ALTA,
+      dadosAvulso: { destreza: 4, sentidos: 2, nivelAmeaca: NivelAmeacaEnum.ALTA },
+    });
+    const [recortado] = ocultarNaoRevelados(estado([avulso]), new Set(), new Set()).combatentes;
+
+    expect(recortado).toMatchObject({
+      nome: 'Combatente 5', imagemUrl: '/imagens/inimigo.webp', nivelAmeaca: NivelAmeacaEnum.ALTA,
+      vidaAtual: 0, vidaMaxima: 0, destreza: 0, condicoes: [], revelado: false,
+    });
+    expect(recortado).not.toHaveProperty('dadosAvulso');
   });
 });

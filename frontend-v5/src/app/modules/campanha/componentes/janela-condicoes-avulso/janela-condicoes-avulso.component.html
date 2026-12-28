@@ -1,0 +1,69 @@
+<app-modal
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [titulo]="'Condições de ' + combatente().nome"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <div class="formulario">
+        @if (linhas().length > 0) {
+            <ul class="condicoes">
+                @for (linha of linhas(); track linha.nome) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [descricao]="linha.efeito"
+                        [podeEditar]="true"
+                        [editavel]="false"
+                        (tirar)="tirar(linha.nome)"
+                    ></li>
+                }
+            </ul>
+        }
+        <app-escolha
+            rotulo="Pôr uma condição"
+            [opcoes]="OPCOES"
+            [valor]="escolhida() ?? ''"
+            (escolheu)="escolher($event)"
+        />
+        @if (escolhida()) {
+            <p class="formulario__nota">{{ efeito() }}</p>
+            <div class="formulario__dupla">
+                @if (deDano()) {
+                    <app-escolha
+                        rotulo="Dado por acúmulo"
+                        [opcoes]="FACES"
+                        [valor]="'' + faces()"
+                        (escolheu)="lerFaces($event)"
+                    />
+                    <app-passo
+                        rotulo="Acúmulos"
+                        [min]="1"
+                        [max]="99"
+                        [valor]="acumulos()"
+                        (mudou)="acumulos.set($event)"
+                    />
+                }
+                <app-passo
+                    rotulo="Turnos (0 é até alguém tirar)"
+                    [min]="0"
+                    [max]="99"
+                    [valor]="turnos()"
+                    (mudou)="turnos.set($event)"
+                />
+            </div>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                class="formulario__salvar"
+                [disabled]="emOperacao()"
+                (click)="por()"
+            >
+                Pôr condição
+            </button>
+        }
+    </div>
+</app-modal>

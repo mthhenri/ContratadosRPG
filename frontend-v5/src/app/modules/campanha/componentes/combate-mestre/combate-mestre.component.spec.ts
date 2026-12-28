@@ -1,0 +1,178 @@
+import { signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { EncontroStatusEnum } from "@contratados-rpg/shared/enums";
+import { EMPTY, of, type Observable } from "rxjs";
+
+import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { NotificacaoService } from "../../../../shared/ui/notificacao/notificacao.service";
+import { RolagemService } from "../../../ficha/rolagem.service";
+import { marcarDados } from "../../../ficha/testing/dados-marcados";
+import { montarTela } from "../../../ficha/testing/ficha-de-teste";
+import { CombateDaCampanha } from "../../combate-da-campanha";
+import { CombateService } from "../../combate.service";
+import { acharDaVez, type Combatente } from "../../ler-combate";
+import {
+  agenteEmCombate, combateDeTeste, inimigoEmCombate, sangramento,
+} from "../../testing/combate-de-teste";
+import { CombateMestre } from "./combate-mestre.component";
+
+describe("CombateMestre", () => {
+  const zeca = agenteEmCombate(1, "Zeca", 15);
+  const guarda = inimigoEmCombate(2, "Guarda", 9);
+  const MONTANDO = { status: EncontroStatusEnum.MONTAGEM };
+
+  function montar(combatentes: readonly Combatente[], mudanca: object = {}) {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false, addEventListener: () => undefined, removeEventListener: () => undefined,
+    }));
+    const combate = combateDeTeste(combatentes, mudanca);
+    const pedido = () => vi.fn<(...dados: unknown[]) => Observable<typeof combate>>(() =>
+      of(combate));
+    const servico = {
+      ajustarVida: pedido(), encerrar: pedido(), iniciar: pedido(), ordenarEmpate: pedido(),
+      pedirIniciativa: pedido(), preencherIniciativas: pedido(), remover: pedido(),
+      voltar: pedido(), alterarDados: pedido(), adicionar: pedido(), porCondicao: pedido(),
+      tirarCondicao: pedido(), dizerIniciativa: pedido(),
+    };
+    const estado = {
+      combate: signal(combate), emOperacao: signal(false), passarVez: vi.fn(),
+      daVez: () => acharDaVez(combate),
+      mudar: (fazer: (atual: typeof combate) => Observable<unknown>, depois?: () => void) =>
+        void fazer(combate).subscribe({ complete: () => depois?.() }),
+    };
+    const registrarAvulso = vi.fn(() => EMPTY);
+    const confirmar = vi.fn(async () => true);
+    const notificar = vi.fn();
+    TestBed.configureTestingModule({ providers: [
+      { provide: CombateService, useValue: servico },
+      { provide: CombateDaCampanha, useValue: estado },
+      { provide: RolagemService, useValue: { registrarAvulso } },
+      { provide: ConfirmacaoService, useValue: { confirmar } },
+      { provide: NotificacaoService, useValue: { notificar } },
+    ] });
+    const tela = montarTela(CombateMestre, { combate, agentes: [
+      { membro: { nome: "Eu" }, resumo: { id: 10, nome: "Zeca", imagemUrl: null, cor: null } },
+      { membro: { nome: "Colega" }, resumo: { id: 30, nome: "Vera", imagemUrl: null, cor: null } },
+    ] });
+    const menu = (nome: string, acao: string) => {
+      tela.clicar(`Ações de ${nome} no combate`);
+      [...tela.raiz.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        .find(({ textContent }) => textContent!.trim() === acao)!.click();
+      tela.tela.detectChanges();
+    };
+    return { ...tela, confirmar, estado, menu, notificar, registrarAvulso, servico };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("na montagem, só começa com a Iniciativa de todos", () => {
+    const falta = montar([zeca, { ...guarda, iniciativa: null }], MONTANDO);
+    expect(falta.achar("Iniciar combate")!.disabled).toBe(true);
+    falta.clicar("Pedir Iniciativa");
+    expect(falta.servico.pedirIniciativa).toHaveBeenCalledWith(5);
+    expect(falta.notificar).toHaveBeenCalledOnce();
+    falta.clicar("Rolar as que faltam");
+    expect(falta.servico.preencherIniciativas)
+      .toHaveBeenCalledWith(5, { 2: expect.any(Number) as number });
+  });
+
+  it("com todos na ordem, começa, passa, volta e encerra", async () => {
+    const montando = montar([zeca, guarda], MONTANDO);
+    expect(montando.achar("Pedir Iniciativa")!.disabled).toBe(true);
+    montando.clicar("Iniciar combate");
+    expect(montando.servico.iniciar).toHaveBeenCalledWith(5);
+    TestBed.resetTestingModule();
+
+    const { achar, clicar, confirmar, estado, ler, servico, tela } = montar([zeca, guarda]);
+    expect(ler(".conducao__nome")).toBe("Zeca");
+    expect(achar("Voltar ao turno anterior")!.disabled).toBe(true);
+    clicar("Passar ao próximo turno");
+    expect(estado.passarVez).toHaveBeenCalledOnce();
+    clicar("Encerrar");
+    await tela.whenStable();
+    expect(confirmar).toHaveBeenCalledOnce();
+    expect(servico.encerrar).toHaveBeenCalledWith(5);
+  });
+
+  it("o dano de uma condição no inimigo sai rolado; no agente, abre a ficha dele", () => {
+    const ferido = { ...guarda, condicoes: [sangramento()] };
+    const { clicar, notificar, registrarAvulso, servico } = montar([zeca, ferido], {
+      turnoIndice: 1,
+    });
+    marcarDados([4, 6], [5, 6]);
+    clicar("Rolar o dano de Sangramento");
+    expect(servico.ajustarVida).toHaveBeenCalledWith(2, {
+      delta: -9, origemTexto: "Sangramento", condicaoDoDano: "SANGRAMENTO",
+    });
+    expect(registrarAvulso).toHaveBeenCalledWith(5, 2, expect.objectContaining({
+      rotulo: "Sangramento", visibilidade: "PRIVADA",
+    }));
+    expect(notificar).toHaveBeenCalledWith(expect.objectContaining({
+      resumo: "Guarda perdeu 9 de Vida", detalhe: "Sangramento: 4 + 5.",
+    }));
+    TestBed.resetTestingModule();
+
+    const agente = montar([{ ...zeca, condicoes: [sangramento({ danoPendente: true })] }]);
+    const pedidos: unknown[] = [];
+    agente.tela.componentInstance.pediu.subscribe((pedido) => pedidos.push(pedido));
+    agente.clicar("Rolar o dano de Sangramento");
+    expect(pedidos).toEqual([{ fichaId: 10, janela: "CONDICAO", condicao: "SANGRAMENTO" }]);
+    expect(agente.servico.ajustarVida).not.toHaveBeenCalled();
+  });
+
+  it("quem empatou em tudo muda de lugar pelas setas", () => {
+    const { achar, clicar, servico } = montar(
+      [zeca, agenteEmCombate(3, "Vera", 15), guarda], MONTANDO,
+    );
+    expect(achar("Zeca age antes")!.disabled).toBe(true);
+    clicar("Vera age antes");
+    expect(servico.ordenarEmpate).toHaveBeenCalledWith(5, [3, 1]);
+  });
+
+  it("no combate, o desempate espera o Mestre pedir", () => {
+    const { achar, clicar } = montar([zeca, agenteEmCombate(3, "Vera", 15)]);
+    expect(achar("Vera age antes")).toBeUndefined();
+    clicar("Mudar a ordem dos empates");
+    expect(achar("Vera age antes")).toBeDefined();
+  });
+
+  it("cada um tem as ações dele: o agente abre a ficha, o inimigo muda ali", async () => {
+    const { clicar, menu, raiz, servico, tela } = montar([zeca, guarda]);
+    const abertas: number[] = [];
+    tela.componentInstance.abriuFicha.subscribe((id) => abertas.push(id));
+    menu("Zeca", "Abrir a ficha");
+    expect(abertas).toEqual([10]);
+    menu("Guarda", "Mudar inimigo");
+    expect(raiz.querySelector("app-janela-avulso")!.textContent).toContain("Guarda");
+    clicar("Salvar");
+    expect(servico.alterarDados).toHaveBeenCalledWith(2, guarda.dadosAvulso);
+    menu("Guarda", "Tirar do combate");
+    await tela.whenStable();
+    expect(servico.remover).toHaveBeenCalledWith(2);
+  });
+
+  it("os agentes da campanha entram um a um ou todos de uma vez", () => {
+    const { clicar, servico } = montar([zeca], MONTANDO);
+    clicar("Agentes");
+    clicar("Tirar Zeca do combate");
+    expect(servico.remover).toHaveBeenCalledWith(1);
+    clicar("Pôr todos");
+    expect(servico.adicionar).toHaveBeenCalledExactlyOnceWith(5, {
+      fichaId: 30, nomeAvulso: null, vidaMaximaAvulso: null, cadencia: null,
+    });
+  });
+
+  it("põe no inimigo uma condição do livro, com os dados dela", () => {
+    const { clicar, escolher, menu, servico } = montar([zeca, guarda]);
+    menu("Guarda", "Condições");
+    escolher("Pôr uma condição", "SANGRAMENTO");
+    clicar("Pôr condição");
+    expect(servico.porCondicao).toHaveBeenCalledWith(2, {
+      nome: "Sangramento", condicao: "SANGRAMENTO", perdeTurno: false, rodadasRestantes: 3,
+      acumulos: 1, faces: 6,
+    });
+  });
+});

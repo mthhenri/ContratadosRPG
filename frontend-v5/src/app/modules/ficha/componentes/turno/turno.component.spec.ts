@@ -66,6 +66,21 @@ describe("Turno", () => {
     expect(ficha().estado.vidaAtual).toBe(23);
   });
 
+  it("no combate da campanha, a ordem da mesa conduz: só quem está na vez passa", () => {
+    const lugar = { semIniciativa: false, emAndamento: true, ehAVez: true };
+    const { clicar, combate, mudar } = montarParte(Turno, { lugar, estado: { emTurno: true } });
+    clicar("Passar a vez");
+    expect(combate.passarVez).toHaveBeenCalledOnce();
+    expect(mudar).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const { achar } = montarParte(Turno, { lugar: { ...lugar, ehAVez: false } });
+    expect(achar("Passar a vez")).toBeUndefined();
+    expect(achar("Começar meu turno")).toBeUndefined();
+    TestBed.resetTestingModule();
+    const montando = montarParte(Turno, { lugar: { ...lugar, emAndamento: false } });
+    expect(montando.achar("Começar meu turno")).toBeDefined();
+  });
+
   it("quem só lê vê o turno, sem botões", () => {
     const { achar, ler } = montarParte(Turno, { podeEditar: false });
     expect(ler(".resumo")).toContain("limite de gasto");

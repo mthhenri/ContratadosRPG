@@ -643,7 +643,8 @@ CREATE TABLE encontro_combatente (
   ordem              INTEGER NOT NULL,  -- desempate estável definido pelo mestre
   vida_maxima_avulso INTEGER,           -- só avulso; ficha lê da própria ficha
   vida_atual_avulso  INTEGER,           -- só avulso
-  condicoes          JSONB   NOT NULL   -- CondicaoCombatenteDto[] (nome, rodadasRestantes, perdeTurno)
+  condicoes          JSONB   NOT NULL,  -- CondicaoCombatenteDto[] (nome, rodadasRestantes, perdeTurno)
+  dados_avulso       JSONB              -- EncontroAvulsoDadosDto, só no avulso da 5.0.0 (0052)
 );
 -- ix_encontro_combatente_encontro: (encontro_id)
 -- ix_encontro_combatente_ficha: (ficha_id)
@@ -651,6 +652,11 @@ CREATE TABLE encontro_combatente (
 --   UNIQUE (encontro_id, ficha_id) WHERE is_deleted = false AND ficha_id IS NOT NULL
 --   → a mesma ficha não entra duas vezes no mesmo encontro
 ```
+
+**Na 5.0.0 (m15-05).** `dados_avulso` guarda a Destreza, os Sentidos e o Nível de Ameaça que o mestre informa; quem não é
+mestre só recebe o Nível de Ameaça. `ordem` é regravada quando o combate começa e quando alguém muda de lugar, porque ela
+guarda também o desempate que a mesa decidiu. Em `condicoes` do avulso entram `condicao`, `acumulos`, `faces`,
+`rodadaDoDano` e `rodadaContada`; as do agente ficam na ficha dele, e o encontro só as lê.
 
 `condicoes` guarda os **marcadores** do encontro (`Sangramento · 2 rodadas`, `Inconsciente · perde
 o turno`), com duração em rodadas e expiração automática na virada. Não confundir com as três

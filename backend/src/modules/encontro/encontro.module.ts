@@ -3,9 +3,11 @@ import { GatewayModule } from '../../core/gateway/gateway.module';
 import { ArmazenamentoModule } from '../../core/armazenamento';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { FichaModule } from '../ficha/ficha.module';
+import { FichaAgenteModule } from '../ficha-agente/ficha-agente.module';
 import { EncontroController } from './encontro.controller';
 import { EncontroRepository } from './encontro.repository';
 import { EncontroService } from './encontro.service';
+import { EncontroV5Service } from './encontro-v5.service';
 
 /**
  * Módulo `encontro` (m7) — o Encontro de Combate; dono das queries de `encontro`,
@@ -15,9 +17,12 @@ import { EncontroService } from './encontro.service';
  * dona dessa regra, em vez de serem reimplementadas aqui (proibição #28).
  */
 @Module({
-  imports: [ArmazenamentoModule, CampanhaModule, FichaModule, forwardRef(() => GatewayModule)],
+  imports: [
+    ArmazenamentoModule, CampanhaModule, FichaModule, forwardRef(() => FichaAgenteModule),
+    forwardRef(() => GatewayModule),
+  ],
   controllers: [EncontroController],
-  providers: [EncontroRepository, EncontroService],
+  providers: [EncontroRepository, EncontroService, EncontroV5Service],
   exports: [EncontroRepository, EncontroService],
 })
 export class EncontroModule {}

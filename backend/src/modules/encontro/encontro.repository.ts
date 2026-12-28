@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Knex } from 'knex';
 import type {
+  EncontroCombatenteDadosInternoAlterarDto,
   EncontroCombatenteInternoAdicionarDto,
   EncontroCombatenteIdentidadeInternoAlterarDto,
   EncontroCombatenteInternoAlterarCondicoesDto,
@@ -8,6 +9,7 @@ import type {
   EncontroCombatenteInternoAlterarIniciativaDto,
   EncontroCombatenteInternoAlterarVidaAvulsoDto,
   EncontroCombatenteLinhaDto,
+  EncontroCombatenteOrdemInternoAlterarDto,
   EncontroEventoDto,
   EncontroEventoInternoRegistrarDto,
   EncontroInternoAlterarStatusDto,
@@ -95,6 +97,17 @@ export class EncontroRepository extends BaseRepository {
       { id: dto.id },
     );
     return encontroEncontrado ?? null;
+  }
+
+  /** O mesmo encontro, segurado até o fim da transação (m15-05): duas vezes passadas juntas esperam. */
+  async recuperarPorIdParaAlterar(dto: { id: number }): Promise<EncontroLinhaDto | null> {
+    await this.executarConsulta(
+      `SELECT encontro.id FROM encontro
+       WHERE encontro.id = :id AND encontro.is_deleted = false
+       FOR UPDATE`,
+      { id: dto.id },
+    );
+    return this.recuperarPorId(dto);
   }
 
   /**
@@ -246,7 +259,8 @@ export class EncontroRepository extends BaseRepository {
             ${colunaMotor("ficha", "fichaMotor")},
             COALESCE(ficha.oculta, false) AS "fichaOculta", ficha_dono.nome AS "fichaDonoNome",
             encontro_combatente.cor_avulso AS "corAvulso",
-            encontro_combatente.imagem_url_avulso AS "imagemUrlAvulso"`;
+            encontro_combatente.imagem_url_avulso AS "imagemUrlAvulso",
+            encontro_combatente.dados_avulso AS "dadosAvulso"`;
   }
 
   /** `JOIN`s de `colunasCombatente()` — `LEFT`, porque avulso não tem ficha. */
@@ -316,9 +330,10 @@ export class EncontroRepository extends BaseRepository {
       `INSERT INTO encontro_combatente
          (encontro_id, ficha_id, nome_avulso, iniciativa, cadencia, turnos_por_rodada,
           ordem, vida_maxima_avulso, vida_atual_avulso, cor_avulso, imagem_url_avulso,
-          condicoes, iniciativa_formula_custom, created_date, updated_date, is_deleted)
+          dados_avulso, condicoes, iniciativa_formula_custom, created_date, updated_date, is_deleted)
        SELECT :encontroId, :fichaId, :nomeAvulso, NULL, :cadencia, :turnosPorRodada, :ordem,
-              :vidaMaximaAvulso, :vidaAtualAvulso, :corAvulso, NULL, :condicoes::jsonb, NULL, NOW(), NOW(), false
+              :vidaMaximaAvulso, :vidaAtualAvulso, :corAvulso, NULL,
+              :dadosAvulso::jsonb, :condicoes::jsonb, NULL, NOW(), NOW(), false
        RETURNING id`,
       {
         encontroId: dto.encontroId,
@@ -330,6 +345,7 @@ export class EncontroRepository extends BaseRepository {
         vidaMaximaAvulso: dto.vidaMaximaAvulso,
         vidaAtualAvulso: dto.vidaAtualAvulso,
         corAvulso: dto.corAvulso,
+        dadosAvulso: dto.dadosAvulso ? JSON.stringify(dto.dadosAvulso) : null,
         condicoes: JSON.stringify([]),
       },
     );
@@ -350,6 +366,26 @@ export class EncontroRepository extends BaseRepository {
       { id: dto.id, corAvulso: dto.corAvulso, imagemUrlAvulso: dto.imagemUrlAvulso },
     );
     return this.recuperarCombatentePorId({ id: dto.id }) as Promise<EncontroCombatenteLinhaDto>;
+  }
+
+  /** Troca Destreza, Sentidos e Nível de Ameaça de um avulso da 5.0.0. */
+  async alterarDadosAvulso(dto: EncontroCombatenteDadosInternoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE encontro_combatente
+       SET dados_avulso = :dados::jsonb
+       WHERE id = :id AND ficha_id IS NULL AND is_deleted = false`,
+      { id: dto.id, dados: JSON.stringify(dto.dados) },
+    );
+  }
+
+  /** Posição na ordem de entrada, que decide entre empatados. */
+  async alterarOrdem(dto: EncontroCombatenteOrdemInternoAlterarDto): Promise<void> {
+    await this.executarComando(
+      `UPDATE encontro_combatente
+       SET ordem = :ordem
+       WHERE id = :id AND is_deleted = false`,
+      { id: dto.id, ordem: dto.ordem },
+    );
   }
 
   /** Soft delete de um combatente — a tabela não é a do `BaseRepository`, então o UPDATE é local. */

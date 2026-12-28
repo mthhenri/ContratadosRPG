@@ -1,4 +1,5 @@
 import type {
+  CondicaoCombatenteDto,
   EncontroCombatenteLinhaDto,
   EncontroCombatenteResumoDto,
 } from '@contratados-rpg/shared/dtos/encontro';
@@ -41,6 +42,10 @@ interface EstadoDoCombatente {
   /** Só do motor que entrega o agente pronto; na 4.1.4 os dois são lidos do documento. */
   readonly classe?: FichaJogadorDadosDto['classe'];
   readonly arquetipo?: FichaJogadorDadosDto['arquetipo'] | null;
+  readonly dadoExtraIniciativa?: number;
+  /** Só na 5.0.0 (m15-05): as condições do agente moram na ficha dele. */
+  readonly condicoes?: readonly CondicaoCombatenteDto[];
+  readonly rerolagensIniciativa?: number;
 }
 
 /** Ficha de uma versão que ainda não calcula criatura nem NPC (5.0.0, até a M17): sem números. */
@@ -63,7 +68,7 @@ const ESTADO_SEM_CONTA: EstadoDoCombatente = {
 /** Agente: vida/energia e as três condições vêm de `estado`; as defesas, de `derivados`. */
 function resolverEstadoDoAgente(dados: FichaJogadorDadosDto, motor: Motor): EstadoDoCombatente {
   // 5.0.0 (m13-03): o motor dela entrega o agente pronto, e Contra-Ataque não é uma reação dela.
-  const agente = motor.resumirAgenteEmJogo?.(dados);
+  const agente = motor.resumirAgenteEmCombate?.(dados);
   if (agente) return { ...agente, contraAtaque: null };
   const statsEfetivos = motor.combate.calcularStatsEfetivos({
     classe: dados.classe,
@@ -126,7 +131,7 @@ function resolverResistencias(
   if (linha.fichaId === null || linha.fichaDados === null) {
     return null;
   }
-  // As resistências da 5.0.0 têm outros tipos e entram com o combate dela (M15).
+  // As resistências da 5.0.0 têm outros tipos e entram com a janela de dano dela (m15-06).
   if (resumirAgenteEmJogo) return null;
   if (linha.tipoFicha === TipoFichaEnum.JOGADOR) {
     const dados = linha.fichaDados as FichaJogadorDadosDto;
@@ -164,13 +169,12 @@ function resolverResistencias(
  */
 function resolverDadoExtraIniciativa(
   linha: EncontroCombatenteLinhaDto,
-  { combate, resumirAgenteEmJogo }: Motor,
+  { combate }: Motor,
 ): number {
   if (linha.fichaId === null || linha.fichaDados === null || linha.tipoFicha !== TipoFichaEnum.JOGADOR) {
     return 0;
   }
   const dados = linha.fichaDados as FichaJogadorDadosDto;
-  if (resumirAgenteEmJogo) return resumirAgenteEmJogo(dados).dadoExtraIniciativa;
   return (
     combate.ajusteDadoIniciativaAmplificadores(dados.inventario?.amplificadores ?? []) +
     combate.obterDadoExtraIniciativaFormacao(dados.identidade?.origem?.formacao ?? [])
@@ -191,7 +195,8 @@ function resolverEstadoDoAvulso(linha: EncontroCombatenteLinhaDto): EstadoDoComb
     esquiva: null,
     bloqueio: null,
     contraAtaque: null,
-    destreza: 0,
+    // Na 4.1.4 o avulso não informa Destreza; na 5.0.0, sem ela, ele agiria sempre por último.
+    destreza: linha.dadosAvulso?.destreza ?? 0,
     iniciativaBonus: 0,
     morrendo: null,
     machucado: null,
@@ -264,13 +269,19 @@ export function montarCombatenteResumo(
     esquiva: estado.esquiva,
     bloqueio: estado.bloqueio,
     contraAtaque: estado.contraAtaque,
-    condicoes: linha.condicoes ?? [],
+    condicoes: estado.condicoes ?? linha.condicoes ?? [],
     morrendo: estado.morrendo,
     machucado: estado.machucado,
     inconsciente: estado.inconsciente,
     destreza: estado.destreza,
     iniciativaBonus: estado.iniciativaBonus,
-    dadoExtraIniciativa: resolverDadoExtraIniciativa(linha, motor),
+    dadoExtraIniciativa: estado.dadoExtraIniciativa ?? resolverDadoExtraIniciativa(linha, motor),
+    ...(estado.rerolagensIniciativa === undefined
+      ? {}
+      : { rerolagensIniciativa: estado.rerolagensIniciativa }),
+    ...(linha.dadosAvulso
+      ? { dadosAvulso: linha.dadosAvulso, nivelAmeaca: linha.dadosAvulso.nivelAmeaca }
+      : {}),
     iniciativaFormulaCustom: linha.iniciativaFormulaCustom,
     corFicha: linha.fichaId === null ? linha.corAvulso : linha.fichaCor,
     imagemUrl: linha.fichaId === null ? linha.imagemUrlAvulso : linha.fichaImagemUrl,

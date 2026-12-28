@@ -1,0 +1,46 @@
+<div class="trilha__contadores">
+    @if (andando()) {
+        <span class="trilha__contador">
+            <span class="trilha__rotulo">Rodada</span>
+            <strong class="trilha__numero">{{ combate().rodadaAtual }}</strong>
+        </span>
+        <span class="trilha__contador">
+            <span class="trilha__rotulo">Turno</span>
+            <strong class="trilha__numero trilha__numero--destaque">
+                {{ combate().turnoIndice + 1
+                }}<span class="trilha__fracao">/{{ combate().ordemRodada.length }}</span>
+            </strong>
+        </span>
+    } @else {
+        <span class="trilha__contador">
+            <span class="trilha__rotulo">Situação</span>
+            <strong class="trilha__numero trilha__numero--texto">Montando</strong>
+        </span>
+    }
+</div>
+
+<ol #lista class="trilha__lista" aria-label="Ordem dos turnos">
+    @for (posicao of posicoes(); track posicao.combatente.id) {
+        <li
+            class="trilha__item"
+            [class.trilha__item--ativo]="posicao.ehAVez"
+            [class.trilha__item--agiu]="posicao.jaAgiu"
+            [class.trilha__item--meu]="posicao.ehMeu"
+            [attr.aria-current]="posicao.ehAVez ? 'step' : null"
+        >
+            <app-retrato
+                class="trilha__retrato"
+                [imagemUrl]="posicao.combatente.imagemUrl"
+                [cor]="posicao.combatente.corFicha"
+            />
+            <span class="trilha__textos">
+                <span class="trilha__nome">{{ posicao.combatente.nome }}</span>
+                <span class="trilha__legenda">{{ posicao.ehMeu ? "Você" : posicao.legenda }}</span>
+            </span>
+            <span class="trilha__iniciativa">
+                <span class="trilha__oculto">Iniciativa </span
+                >{{ posicao.combatente.iniciativa ?? "—" }}
+            </span>
+        </li>
+    }
+</ol>

@@ -37,6 +37,19 @@ describe('montarCombatenteResumo — stats efetivos de agente', () => {
         });
     });
 
+    it("o avulso da 5.0.0 entra com a Destreza e o Nível de Ameaça informados (m15-05)", () => {
+        const linha = {
+            fichaId: null, nomeAvulso: "Alvo", vidaMaximaAvulso: 30, vidaAtualAvulso: 12,
+            dadosAvulso: { destreza: 4, sentidos: 2, nivelAmeaca: null },
+        } as unknown as EncontroCombatenteLinhaDto;
+        expect(montarCombatenteResumo(linha)).toMatchObject({
+            nome: "Alvo", vidaAtual: 12, destreza: 4, nivelAmeaca: null,
+            dadosAvulso: linha.dadosAvulso,
+        });
+        expect(montarCombatenteResumo({ ...linha, dadosAvulso: null }))
+            .not.toHaveProperty("nivelAmeaca");
+    });
+
     it.each([TipoFichaEnum.CRIATURA, TipoFichaEnum.NPC])(
         "%s da 5.0.0 entra sem números, em vez de derrubar o encontro (m13-03)",
         (tipoFicha) => {

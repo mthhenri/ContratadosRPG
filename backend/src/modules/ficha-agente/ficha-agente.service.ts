@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import type { FichaRecuperarDto, FichaRecuperadaDto } from "@contratados-rpg/shared/dtos/ficha";
 import { TipoFichaEnum, TipoMotorEnum } from "@contratados-rpg/shared/enums";
+import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { resumirAgente } from "@contratados-rpg/shared/motores/v5/ficha";
 import {
     aplicarMudancas,
     assinarMudancas,
+    comecarTurno,
     compararFichas,
     conferirEnvio,
     conferirFicha,
@@ -15,6 +18,8 @@ import {
     ocultarPrivado,
     ocultarPrivadoDaRevisao,
     separarDados,
+    terminarTurno,
+    type AgenteCondicaoDto,
     type AgenteFichaDto,
     type FichaAgenteAlterarDto,
     type FichaAgenteCriarDto,
@@ -57,6 +62,28 @@ interface Gravacao {
     readonly montarMudancas: (
         ficha: AgenteFichaDto, revisao: number,
     ) => Promise<readonly MudancaDto[]>;
+    /** O combate já vai avisar a mesa desta mudança, junto com o que mais mudou nele. */
+    readonly combateAvisa?: boolean;
+}
+
+/** O começo ou o fim do turno de um agente, pedido pelo combate (m15-05). */
+export interface AgenteTurnoPassarDto {
+    readonly id: number;
+    readonly momento: "COMECO" | "FIM";
+    /** Um por turno do combate: voltar e avançar de novo não conta o tempo duas vezes. */
+    readonly codigo: string;
+}
+
+/** Uma revisão nova, com o que é preciso para avisar quem está com a ficha ou a campanha aberta. */
+interface GravacaoFeita {
+    readonly revisao: FichaAgenteRevisoesDto;
+    readonly campanhaId: number | null;
+    readonly antes: AgenteFichaDto;
+    readonly depois: AgenteFichaDto;
+}
+
+function definirTurno(emTurno: boolean): MudancaDto {
+    return { tipo: "DEFINIR", parte: "estado.emTurno", valor: emTurno };
 }
 
 /**
@@ -189,6 +216,57 @@ export class FichaAgenteService {
         return mudancas.map((mudanca) => this.montarRevisao(mudanca));
     }
 
+    /**
+     * Passa o tempo na ficha quando o combate chega ao turno do agente ou sai dele, e devolve as
+     * condições que acabaram. Quem chama já conferiu que a pessoa pode passar a vez: o jogador que
+     * termina o turno começa o do próximo, mesmo sem poder abrir a ficha dele.
+     *
+     * Quem já marcou o turno na própria ficha não conta duas vezes. Se o tempo deste turno já passou,
+     * porque o Mestre voltou e avançou de novo, só a marca do turno muda.
+     */
+    async passarTurno(
+        { id, momento, codigo }: AgenteTurnoPassarDto, usuarioAtivo: JwtPayload,
+    ): Promise<readonly AgenteCondicaoDto[]> {
+        const comeca = momento === "COMECO";
+        const jaPassou = await this.mudancaRepositorio.avaliarCodigoGravado({
+            fichaId: id, codigo,
+        });
+        let acabaram: readonly AgenteCondicaoDto[] = [];
+        await this.marcarTurno({ id, codigo: jaPassou ? randomUUID() : codigo }, (ficha) => {
+            if (Boolean(ficha.estado.emTurno) === comeca) return [];
+            if (jaPassou) return [definirTurno(comeca)];
+            const mudancas = (comeca ? comecarTurno : terminarTurno)(
+                { ficha, criarCodigo: randomUUID },
+            );
+            const tiradas = new Set(mudancas.flatMap((mudanca) =>
+                (mudanca.tipo === "TIRAR" && mudanca.parte === "estado.condicoes"
+                    ? [mudanca.id] : [])));
+            acabaram = ficha.estado.condicoes.filter((condicao) => tiradas.has(condicao.id));
+            return mudancas;
+        }, usuarioAtivo);
+        return acabaram;
+    }
+
+    /** O combate começou ou acabou: ninguém está no turno, e o tempo não passa. */
+    async limparTurno({ id }: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<void> {
+        await this.marcarTurno({ id, codigo: randomUUID() }, ({ estado }) =>
+            (estado.emTurno ? [definirTurno(false)] : []), usuarioAtivo);
+    }
+
+    private async marcarTurno(
+        { id, codigo }: { readonly id: number; readonly codigo: string },
+        montar: (ficha: AgenteFichaDto) => readonly MudancaDto[],
+        usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const registro = await this.fichaRepositorio.recuperarPorId({ id });
+        if (!registro) return;
+        const { revisao } = this.exigirFicha(await this.fichaRepositorio.recuperarAgente({ id }));
+        await this.gravar({
+            registro, codigo, revisaoBase: revisao, revisaoRestaurada: null, combateAvisa: true,
+            montarMudancas: (ficha) => Promise.resolve(montar(ficha)),
+        }, usuarioAtivo);
+    }
+
     /** A ficha, com a permissão conferida e a versão certa. */
     private async abrirRegistro(
         { id }: FichaRecuperarDto, usuarioAtivo: JwtPayload,
@@ -219,16 +297,13 @@ export class FichaAgenteService {
     private async gravar(
         gravacao: Gravacao, usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
-        const { registro, codigo, revisaoBase, revisaoRestaurada, montarMudancas } = gravacao;
+        const {
+            registro, codigo, combateAvisa, revisaoBase, revisaoRestaurada, montarMudancas,
+        } = gravacao;
         const { id } = registro;
         const { revisoes, nova } = await this.transacaoService.executar(async (): Promise<{
             readonly revisoes: FichaAgenteRevisoesDto;
-            readonly nova?: {
-                readonly revisao: FichaAgenteRevisoesDto;
-                readonly campanhaId: number | null;
-                readonly antes: AgenteFichaDto;
-                readonly depois: AgenteFichaDto;
-            };
+            readonly nova?: GravacaoFeita;
         }> => {
             const gravada = this.exigirFicha(
                 await this.fichaRepositorio.recuperarAgenteParaAlterar({ id }),
@@ -267,14 +342,27 @@ export class FichaAgenteService {
             };
         });
         if (nova) {
-            this.gateway.emitirMudanca(nova.revisao);
-            const montar = (ficha: AgenteFichaDto): FichaRecuperadaDto => ({
-                ...registro, campanhaId: nova.campanhaId, nome: ficha.nome, cor: ficha.cor,
-                dados: separarDados(ficha) as never,
-            });
-            this.fichaService.emitirRecortesAlterados(montar(nova.antes), montar(nova.depois));
+            this.transacaoService.aposConfirmar(() => this.avisar(registro, nova, combateAvisa));
         }
         return revisoes;
+    }
+
+    private avisar(
+        registro: FichaRecuperadaDto, nova: GravacaoFeita, combateAvisa = false,
+    ): void {
+        this.gateway.emitirMudanca(nova.revisao);
+        const montar = (ficha: AgenteFichaDto): FichaRecuperadaDto => ({
+            ...registro, campanhaId: nova.campanhaId, nome: ficha.nome, cor: ficha.cor,
+            dados: separarDados(ficha) as never,
+        });
+        const [antes, depois] = [montar(nova.antes), montar(nova.depois)];
+        this.fichaService.emitirRecortesAlterados(antes, depois);
+        if (combateAvisa || nova.campanhaId === null) return;
+        const resumir = ({ nome, cor, dados }: FichaRecuperadaDto): string => JSON.stringify([
+            nome, cor, obterMotor(TipoMotorEnum.V5).resumirAgenteEmCombate?.(dados),
+        ]);
+        if (resumir(antes) === resumir(depois)) return;
+        this.fichaService.sincronizarCombate({ id: registro.id, campanhaId: nova.campanhaId });
     }
 
     private aplicar(ficha: AgenteFichaDto, mudancas: readonly MudancaDto[]): AgenteFichaDto {

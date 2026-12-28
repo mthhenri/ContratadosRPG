@@ -20,6 +20,7 @@ import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { FichaService } from '../ficha/ficha.service';
 import type { EncontroRepository } from './encontro.repository';
 import { EncontroService } from './encontro.service';
+import type { EncontroV5Service } from './encontro-v5.service';
 
 const mestre: JwtPayload = {
   sub: 1,
@@ -155,6 +156,7 @@ describe('EncontroService — condução (m7-04)', () => {
       fichaService as unknown as FichaService,
       campanhaGateway as unknown as CampanhaGateway,
       { salvarImagem: vi.fn(), excluirImagem: vi.fn() } as unknown as ArmazenamentoProvedor,
+      {} as EncontroV5Service,
     );
   });
 
@@ -597,7 +599,7 @@ describe('EncontroService — condução (m7-04)', () => {
         criarEncontroLinha({ rodadaAtual: 3, turnoIndice: 2 }),
       );
 
-      await service.encerrarEncontroDaCena({ id: 50 });
+      await service.encerrarEncontroDaCena({ id: 50 }, mestre);
 
       expect(encontroRepositorio.alterarStatus).toHaveBeenCalledWith({
         id: 50,
@@ -614,7 +616,7 @@ describe('EncontroService — condução (m7-04)', () => {
         criarEncontroLinha({ status: EncontroStatusEnum.ENCERRADO }),
       );
 
-      await service.encerrarEncontroDaCena({ id: 50 });
+      await service.encerrarEncontroDaCena({ id: 50 }, mestre);
 
       expect(encontroRepositorio.alterarStatus).not.toHaveBeenCalled();
     });

@@ -23,6 +23,7 @@ import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { FichaService } from '../ficha/ficha.service';
 import type { EncontroRepository } from './encontro.repository';
 import { EncontroService } from './encontro.service';
+import type { EncontroV5Service } from './encontro-v5.service';
 
 interface EncontroRepositorioDublado {
   recuperarPorId: ReturnType<typeof vi.fn>;
@@ -150,6 +151,7 @@ describe('EncontroService', () => {
       fichaService as unknown as FichaService,
       campanhaGateway as unknown as CampanhaGateway,
       armazenamentoProvedor as unknown as ArmazenamentoProvedor,
+      {} as EncontroV5Service,
     );
   });
 

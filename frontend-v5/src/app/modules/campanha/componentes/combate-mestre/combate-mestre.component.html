@@ -1,0 +1,174 @@
+<app-cartao titulo="Combate" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    <div cartaoFim class="combate__acoes">
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="pequeno"
+            posicaoIcone="esquerda"
+            class="combate__acao"
+            type="button"
+            (click)="janela.set('AGENTES')"
+        >
+            <app-icone nome="agente" /> Agentes
+        </button>
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="pequeno"
+            posicaoIcone="esquerda"
+            class="combate__acao"
+            type="button"
+            (click)="janela.set('AVULSO')"
+        >
+            <app-icone nome="mais" /> Inimigo
+        </button>
+    </div>
+
+    <div class="combate" [class.combate--em-pe]="!estreita() && posicoes().length > 0">
+        @if (posicoes().length > 0) {
+            <app-trilha-turnos
+                class="combate__trilha"
+                [combate]="combate()"
+                [faixa]="estreita()"
+            />
+        }
+        <div class="combate__palco">
+            <app-conducao-turno
+                [andando]="andando()"
+                [nomeDaVez]="nomeDaVez()"
+                [noComeco]="noComeco()"
+                [esperando]="esperando()"
+                [temCombatentes]="posicoes().length > 0"
+                [faltamIniciativas]="semIniciativa() !== ''"
+                (voltou)="voltar()"
+                (passou)="passar()"
+                (encerrou)="encerrar()"
+                (pediu)="pedirIniciativa()"
+                (rolou)="rolarIniciativas()"
+                (comecou)="iniciar()"
+            />
+            @for (dano of danos(); track dano.condicao.nome) {
+                <app-aviso-ficha tom="vida">
+                    {{ dano.condicao.nome }} causa {{ escreverFormula(dano.formula) }} em
+                    {{ dano.combatente.nome }} no começo deste turno.
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        class="combate__acao"
+                        type="button"
+                        [disabled]="esperando()"
+                        [attr.aria-label]="'Rolar o dano de ' + dano.condicao.nome"
+                        (click)="cobrar(dano)"
+                    >
+                        Rolar o dano
+                    </button>
+                </app-aviso-ficha>
+            }
+            @if (andando() && semIniciativa()) {
+                <app-aviso-ficha>
+                    Falta a Iniciativa de {{ semIniciativa() }}. Quem não tem fica fora da ordem.
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        class="combate__acao"
+                        type="button"
+                        [disabled]="esperando()"
+                        (click)="rolarIniciativas()"
+                    >
+                        Rolar as que faltam
+                    </button>
+                </app-aviso-ficha>
+            }
+            @if (empates().length > 0) {
+                @if (andando()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="pequeno"
+                        class="combate__empates"
+                        type="button"
+                        [attr.aria-expanded]="comEmpates()"
+                        (click)="comEmpates.set(!comEmpates())"
+                    >
+                        {{ comEmpates() ? "Esconder os empates" : "Mudar a ordem dos empates" }}
+                    </button>
+                }
+                @if (!andando() || comEmpates()) {
+                    @for (empatados of empates(); track empatados[0].iniciativa) {
+                        <app-desempate
+                            [empatados]="empatados"
+                            [esperando]="esperando()"
+                            (ordenou)="ordenar($event)"
+                        />
+                    }
+                }
+            }
+            <ul class="combate__cartoes">
+                @for (posicao of posicoes(); track posicao.combatente.id) {
+                    <li>
+                        <app-cartao-combatente
+                            [combatente]="posicao.combatente"
+                            [ehAVez]="posicao.ehAVez"
+                            [jaAgiu]="posicao.jaAgiu"
+                            (abriuFicha)="abriuFicha.emit(posicao.combatente.fichaId!)"
+                            (mudouVida)="mudarVida(posicao.combatente, $event)"
+                            (menu)="abrirMenu(posicao.combatente, $event)"
+                        />
+                    </li>
+                } @empty {
+                    <li class="combate__vazio">
+                        <app-estado-vazio
+                            icone="combate"
+                            titulo="Ninguém no combate ainda."
+                            linhaApoio="Ponha os agentes e os inimigos, e depois peça a Iniciativa."
+                        />
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</app-cartao>
+
+@switch (janela()) {
+    @case ("AGENTES") {
+        <app-janela-agentes [agentes]="agentes()" (fechou)="janela.set(null)" />
+    }
+    @case ("AVULSO") {
+        <app-janela-avulso (fechou)="janela.set(null)" />
+    }
+}
+@if (alvo(); as alvo) {
+    @switch (janela()) {
+        @case ("MUDAR") {
+            <app-janela-avulso [combatente]="alvo" (fechou)="janela.set(null)" />
+        }
+        @case ("CONDICOES") {
+            <app-janela-condicoes-avulso [combatente]="alvo" (fechou)="janela.set(null)" />
+        }
+        @case ("INICIATIVA") {
+            <app-janela-iniciativa-combatente [combatente]="alvo" (fechou)="janela.set(null)" />
+        }
+        @case ("ROLAR") {
+            <app-janela-rolar
+                [campanhaId]="combate().campanhaId"
+                [combatente]="alvo"
+                (fechou)="janela.set(null)"
+            />
+        }
+    }
+}
+
+<app-menu-acoes
+    rotulo="Ações do combatente"
+    [contextual]="true"
+    [itens]="acoes()"
+    (escolheu)="agir($event)"
+/>

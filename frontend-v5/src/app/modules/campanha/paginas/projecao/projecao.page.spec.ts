@@ -8,6 +8,7 @@ import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import {
   CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
+import { agenteEmCombate, combateDeTeste } from "../../testing/combate-de-teste";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { ProjecaoPage } from "./projecao.page";
@@ -71,6 +72,28 @@ describe("ProjecaoPage", () => {
     expect(raiz.textContent).not.toContain("Oculta");
     expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Modo espectador");
     expect(raiz.querySelector("app-biblioteca-flutuante")).not.toBeNull();
+  });
+
+  it("o combate aparece para quem assiste e na prévia, sem botões", () => {
+    const encontroAtivo = combateDeTeste([agenteEmCombate(3, "Ágata", 12)]);
+    const painel = montar("ESPECTADOR");
+    painel.responder(PAINEL, {
+      campanha, membros: painel.membros, fichas: [], rolagens: { itens: [], totalItens: 0 },
+      encontroAtivo,
+    });
+    const agora = (raiz: HTMLElement) => [...raiz.querySelector(".combate__agora")!.children]
+      .map(({ textContent }) => textContent!.trim());
+    expect(agora(painel.raiz)).toEqual(
+      ["Age agora", "Ágata", "Você está assistindo a este combate."],
+    );
+    TestBed.resetTestingModule();
+    const previa = montar("MESTRE", "3");
+    previa.responder(PREVIA, {
+      campanha, membros: previa.membros, fichas: [agente(30, "Ágata", 3)], rolagens: [],
+      encontroAtivo,
+    });
+    expect(agora(previa.raiz)).toEqual(["Sua vez", "Ágata"]);
+    expect(previa.raiz.querySelector("app-combate-jogador button")).toBeNull();
   });
 
   it("um aviso só pede outra leitura: o que ele traz não aparece", async () => {

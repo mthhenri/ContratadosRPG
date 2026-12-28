@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TipoFichaEnum, TipoMotorEnum, TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
-import { NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CondicaoEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
     criarFichaVazia, separarDados, type AgenteFichaDto, type FichaMudancaInternoResumoDto,
     type MudancaDto,
@@ -29,17 +29,21 @@ describe("FichaAgenteService", () => {
     };
     const fichaService = {
         recuperarFichaComPermissao: vi.fn(), emitirRecortesAlterados: vi.fn(),
+        sincronizarCombate: vi.fn(),
     };
     const fichas = {
         criarFicha: vi.fn(), recuperarAgente: vi.fn(), recuperarAgenteParaAlterar: vi.fn(),
-        alterarAgente: vi.fn(),
+        alterarAgente: vi.fn(), recuperarPorId: vi.fn(),
     };
     const mudancas = {
         criarMudanca: vi.fn(), avaliarCodigoGravado: vi.fn(), listarMudancas: vi.fn(),
         listarHistorico: vi.fn(), listarMudancasDesfazer: vi.fn(),
     };
     const usuarios = { recuperarPorId: vi.fn() };
-    const transacao = { executar: vi.fn((operacao: () => Promise<unknown>) => operacao()) };
+    const transacao = {
+        executar: vi.fn((operacao: () => Promise<unknown>) => operacao()),
+        aposConfirmar: vi.fn((avisar: () => void) => avisar()),
+    };
     const gateway = { emitirMudanca: vi.fn() };
     const service = new FichaAgenteService(
         fichaService as never, fichas as never, mudancas as never, usuarios as never,
@@ -185,6 +189,72 @@ describe("FichaAgenteService", () => {
         await expect(alterar()).rejects.toThrow(UnauthorizedAccessException);
         await expect(noSite(() => service.listarHistorico({ id }, usuario)))
             .rejects.toThrow(UnauthorizedAccessException);
+    });
+
+    it("avisa o combate só do que ele mostra", async () => {
+        await alterar();
+        expect(fichaService.sincronizarCombate).toHaveBeenCalledWith({ id, campanhaId: 3 });
+        fichaService.sincronizarCombate.mockClear();
+        await alterar({
+            codigo: "b", mudancas: [{ tipo: "DEFINIR", parte: "textos.historia", valor: "Nada" }],
+        });
+        expect(gateway.emitirMudanca).toHaveBeenCalledTimes(2);
+        expect(fichaService.sincronizarCombate).not.toHaveBeenCalled();
+    });
+
+    describe("o turno que o combate passa", () => {
+        const comEstado = (estado: Partial<AgenteFichaDto["estado"]>) => {
+            const gravada = {
+                campanhaId: 3, nome: "Agente", cor: null, revisao: 4, ...semOrigem,
+                dados: separarDados({ ...ficha, estado: { ...ficha.estado, ...estado } }),
+            };
+            fichas.recuperarAgente.mockResolvedValue(gravada);
+            fichas.recuperarAgenteParaAlterar.mockResolvedValue(gravada);
+            fichas.recuperarPorId.mockResolvedValue({ ...registro, campanhaId: 3 });
+        };
+        const passar = (momento: "COMECO" | "FIM") =>
+            service.passarTurno({ id, momento, codigo: "combate:1:1:1:X" }, usuario);
+        const gravado = () => (fichas.alterarAgente.mock.calls.at(-1)?.[0] as
+            { dados: AgenteFichaDto } | undefined)?.dados.estado;
+
+        it("no começo renova o limite, e no fim a condição que acaba é devolvida", async () => {
+            comEstado({ gastoTurno: 5 });
+            await passar("COMECO");
+            expect(gravado()).toMatchObject({ emTurno: true, gastoTurno: 0 });
+            comEstado({ emTurno: true, condicoes: [
+                { id: "a", condicao: CondicaoEnum.LENTO, turnos: 1 },
+                { id: "b", condicao: CondicaoEnum.CANSADO, turnos: 2 },
+            ] });
+            expect(await passar("FIM")).toMatchObject([{ condicao: CondicaoEnum.LENTO }]);
+            expect(gravado()).toMatchObject({ emTurno: false, condicoes: [{ id: "b", turnos: 1 }] });
+            expect(fichaService.sincronizarCombate).not.toHaveBeenCalled();
+        });
+
+        it("quem já marcou o turno na ficha não conta duas vezes", async () => {
+            comEstado({ emTurno: true, gastoTurno: 5 });
+            await passar("COMECO");
+            comEstado({ condicoes: [{ id: "a", condicao: CondicaoEnum.LENTO, turnos: 1 }] });
+            expect(await passar("FIM")).toEqual([]);
+            expect(fichas.alterarAgente).not.toHaveBeenCalled();
+        });
+
+        it("passar de novo pelo mesmo turno só mexe na marca", async () => {
+            mudancas.avaliarCodigoGravado.mockImplementation(({ codigo }: { codigo: string }) =>
+                Promise.resolve(codigo === "combate:1:1:1:X"));
+            comEstado({
+                emTurno: true, condicoes: [{ id: "a", condicao: CondicaoEnum.LENTO, turnos: 2 }],
+            });
+            expect(await passar("FIM")).toEqual([]);
+            expect(gravado()).toMatchObject({ emTurno: false, condicoes: [{ turnos: 2 }] });
+        });
+
+        it("limpar o turno não passa o tempo", async () => {
+            comEstado({
+                emTurno: true, condicoes: [{ id: "a", condicao: CondicaoEnum.LENTO, turnos: 1 }],
+            });
+            await service.limparTurno({ id }, usuario);
+            expect(gravado()).toMatchObject({ emTurno: false, condicoes: [{ turnos: 1 }] });
+        });
     });
 
     it("não volta para o ponto de agora nem para a frente", async () => {

@@ -1,0 +1,105 @@
+<article
+    class="combatente"
+    [class.combatente--ativo]="ehAVez()"
+    [class.combatente--agiu]="jaAgiu()"
+    [class.combatente--critico]="combatente().morrendo"
+>
+    <div class="combatente__lado">
+        <app-retrato
+            class="combatente__retrato"
+            [imagemUrl]="combatente().imagemUrl"
+            [cor]="combatente().corFicha"
+        />
+        <span class="combatente__iniciativa">
+            <strong>{{ combatente().iniciativa ?? "—" }}</strong> inic
+        </span>
+    </div>
+    <div class="combatente__corpo">
+        <div class="combatente__topo">
+            <div class="combatente__nomes">
+                <span class="combatente__legenda">{{ legenda() }}</span>
+                @if (ehAvulso()) {
+                    <span class="combatente__nome">{{ combatente().nome }}</span>
+                } @else {
+                    <button
+                        app-botao
+                        class="combatente__nome combatente__abrir"
+                        variante="secundario"
+                        estilo="texto"
+                        type="button"
+                        [attr.aria-label]="'Abrir a ficha de ' + combatente().nome"
+                        (click)="abriuFicha.emit()"
+                    >
+                        {{ combatente().nome }}
+                    </button>
+                }
+            </div>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="combatente__menu"
+                type="button"
+                aria-haspopup="menu"
+                [attr.aria-label]="'Ações de ' + combatente().nome + ' no combate'"
+                (click)="abrirMenu($event)"
+            >
+                <app-icone nome="menu-acoes" />
+            </button>
+        </div>
+        <div class="combatente__recursos">
+            <div class="combatente__recurso">
+                <app-barra-recurso
+                    class="combatente__barra"
+                    rotulo="Vida"
+                    recurso="vida"
+                    tamanho="compacto"
+                    [atual]="combatente().vidaAtual"
+                    [maximo]="combatente().vidaMaxima"
+                />
+                @if (ehAvulso()) {
+                    <app-step-input
+                        class="combatente__vida"
+                        tamanho="compacto"
+                        [ariaRotulo]="'Vida de ' + combatente().nome"
+                        [min]="0"
+                        [max]="combatente().vidaMaxima"
+                        [valorExterno]="combatente().vidaAtual"
+                        (valorAlterado)="vidas.next($event)"
+                    />
+                }
+            </div>
+            @if (combatente().energiaMaxima; as energiaMaxima) {
+                <app-barra-recurso
+                    class="combatente__recurso"
+                    rotulo="Energia"
+                    recurso="energia"
+                    tamanho="compacto"
+                    [atual]="combatente().energiaAtual ?? 0"
+                    [maximo]="energiaMaxima"
+                />
+            }
+        </div>
+        @if (reacoes().length > 0) {
+            <div class="combatente__reacoes">
+                @for (reacao of reacoes(); track reacao.nome) {
+                    <span>
+                        <app-icone [nome]="reacao.icone" [appTooltip]="reacao.nome" />
+                        {{ reacao.nome }} <strong>{{ reacao.valor }}</strong>
+                    </span>
+                }
+            </div>
+        }
+        @if (estado() || condicoes().length > 0) {
+            <div class="combatente__condicoes">
+                @if (estado(); as estado) {
+                    <app-chip severidade="perigo">{{ estado }}</app-chip>
+                }
+                @for (condicao of condicoes(); track $index) {
+                    <app-chip severidade="aviso" [quebravel]="true">{{
+                        descreverCondicao(condicao)
+                    }}</app-chip>
+                }
+            </div>
+        }
+    </div>
+</article>

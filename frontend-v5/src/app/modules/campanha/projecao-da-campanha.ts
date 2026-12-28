@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import type {
   CampanhaIdentidadeSeguraDto, CampanhaMembroResumoDto,
 } from "@contratados-rpg/shared/dtos/campanha";
+import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
 import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type { RolagemResumoDto } from "@contratados-rpg/shared/dtos/rolagem";
 import { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
@@ -26,6 +27,7 @@ interface Projecao {
   readonly fichas: readonly FichaResumoDto[];
   readonly rolagens: readonly RolagemResumoDto[];
   readonly temMais: boolean;
+  readonly encontroAtivo: EncontroRecuperadoDto | null;
 }
 
 /**
@@ -49,6 +51,8 @@ export class ProjecaoDaCampanha {
 
   readonly falha = this._falha.asReadonly();
   readonly campanha = computed(() => this._projecao()?.campanha ?? null);
+  /** O combate aberto, no recorte da pessoa de quem é a visão. */
+  readonly combate = computed(() => this._projecao()?.encontroAtivo ?? null);
   readonly rolagens = computed(() => this._projecao()?.rolagens ?? []);
   readonly temMais = computed(() => this._projecao()?.temMais ?? false);
   /** Quem olha é o Mestre, conferindo o que os outros veem. */
@@ -99,11 +103,15 @@ export class ProjecaoDaCampanha {
     const { tempoReal } = this;
     merge(
       merge(
-        tempoReal.campanhaAcessoAlterado$, tempoReal.fichaCriada$, tempoReal.fichaRecortesAlterados$,
+        tempoReal.campanhaAcessoAlterado$, tempoReal.cenaAlterada$, tempoReal.fichaCriada$,
+        tempoReal.fichaRecortesAlterados$,
         tempoReal.fichaRemovidaDaCampanha$, tempoReal.fichaVisibilidadeAlterada$,
         tempoReal.membroEntrou$, tempoReal.rolagemExcluida$, tempoReal.rolagemRecortesAlterados$,
         tempoReal.rolagemRegistrada$,
       ).pipe(filter(({ campanhaId }) => campanhaId === this._id())),
+      tempoReal.encontroAlterado$.pipe(
+        filter(({ encontro }) => encontro.campanhaId === this._id()),
+      ),
       tempoReal.campanhaIngressada$.pipe(filter((id) => id === this._id())),
       tempoReal.reconexao$,
     ).pipe(takeUntilDestroyed()).subscribe(() => this.pedidos.next());

@@ -29,6 +29,10 @@ import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
  * mecanismo de concessão para ele. O padrão seguro é o segredo: um "Sujeito Contido" digitado pelo
  * mestre entra na ordem com nome e iniciativa, sem entregar a Vida que o mestre acabou de definir.
  *
+ * **Na 5.0.0 a mesa vê a foto e o Nível de Ameaça do avulso (m15-05).** É a decisão do autor para os
+ * inimigos até a M17: o cartão deles tem nome, foto e Nível de Ameaça, e mais nada. Só o avulso dela
+ * tem `nivelAmeaca`, e por isso o campo decide o recorte; o da 4.1.4 continua como sempre foi.
+ *
  * **Agente oculto de terceiro some (fix-ficha-oculta-identidade-encontro).** O que sobra sempre
  * não vale para a ficha de `JOGADOR` marcada `oculta` que o observador não pode abrir (§14: a
  * ocultação some para todo terceiro, inclusive identidade e marcadores). O combatente sai de
@@ -54,6 +58,8 @@ function ocultarCombatente(
   identidadeVisivel: boolean,
 ): EncontroCombatenteResumoDto {
   const carteirinhaVisivel = identidadeVisivel && combatente.tipoFicha === TipoFichaEnum.JOGADOR;
+  const { nivelAmeaca } = combatente;
+  const fotoVisivel = carteirinhaVisivel || nivelAmeaca !== undefined;
   return {
     id: combatente.id,
     encontroId: combatente.encontroId,
@@ -88,11 +94,12 @@ function ocultarCombatente(
     corFicha: combatente.corFicha,
     // Avatar e "carteirinha": só sobrevivem pro agente de ficha não oculta (m7-16) — criatura/NPC
     // seguem sem nada disso (o agente oculto de terceiro nem chega aqui: sai do estado inteiro).
-    imagemUrl: carteirinhaVisivel ? combatente.imagemUrl : null,
-    imagemFoco: carteirinhaVisivel ? combatente.imagemFoco : null,
+    imagemUrl: fotoVisivel ? combatente.imagemUrl : null,
+    imagemFoco: fotoVisivel ? combatente.imagemFoco : null,
     donoNome: carteirinhaVisivel ? combatente.donoNome : null,
     classe: carteirinhaVisivel ? combatente.classe : null,
     arquetipo: carteirinhaVisivel ? combatente.arquetipo : null,
+    ...(nivelAmeaca === undefined ? {} : { nivelAmeaca }),
     revelado: false,
   };
 }

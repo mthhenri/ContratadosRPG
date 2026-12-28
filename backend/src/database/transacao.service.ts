@@ -10,6 +10,9 @@ import { KNEX_CONNECTION } from './database.provider';
  */
 export const contextoTransacao = new AsyncLocalStorage<Knex.Transaction>();
 
+/** O que esperar a transação corrente ser confirmada para rodar. */
+const contextoDepois = new AsyncLocalStorage<(() => void)[]>();
+
 /**
  * Unidade de trabalho em runtime (m7-22). A service envolve numa chamada as escritas que precisam
  * ser atômicas — trocar a cena ativa, criar a cena com o seu encontro — e qualquer repositório
@@ -26,6 +29,27 @@ export class TransacaoService {
     if (contextoTransacao.getStore()) {
       return operacao();
     }
-    return this.conexao.transaction((transacao) => contextoTransacao.run(transacao, operacao));
+    const depois: (() => void)[] = [];
+    const resultado = await this.conexao.transaction((transacao) =>
+      contextoTransacao.run(transacao, () => contextoDepois.run(depois, operacao)),
+    );
+    for (const avisar of depois) {
+      avisar();
+    }
+    return resultado;
+  }
+
+  /**
+   * Roda depois de a transação corrente ser confirmada, ou já, quando não há uma aberta. É para a
+   * emissão de tempo real de quem grava dentro da transação de outra service; se ela for desfeita,
+   * nada roda.
+   */
+  aposConfirmar(avisar: () => void): void {
+    const depois = contextoDepois.getStore();
+    if (depois) {
+      depois.push(avisar);
+      return;
+    }
+    avisar();
   }
 }

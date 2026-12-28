@@ -1,0 +1,96 @@
+@if (andando()) {
+    <button
+        app-botao-icone
+        tamanho="padrao"
+        class="conducao__passo"
+        type="button"
+        aria-label="Voltar ao turno anterior"
+        appTooltip="Voltar ao turno anterior"
+        [disabled]="esperando() || noComeco()"
+        (click)="voltou.emit()"
+    >
+        <app-icone nome="voltar" />
+    </button>
+    <div class="conducao__centro" aria-live="polite">
+        <span class="conducao__rotulo">Age agora</span>
+        <span class="conducao__nome">{{ nomeDaVez() }}</span>
+    </div>
+    <button
+        app-botao-icone
+        tamanho="padrao"
+        variante="primario"
+        class="conducao__passo"
+        type="button"
+        aria-label="Passar ao próximo turno"
+        appTooltip="Passar ao próximo turno"
+        [disabled]="esperando()"
+        (click)="passou.emit()"
+    >
+        <app-icone nome="voltar" class="conducao__passar" />
+    </button>
+    <button
+        app-botao
+        variante="perigo"
+        tamanho="medio"
+        class="conducao__acao"
+        type="button"
+        [disabled]="esperando()"
+        (click)="encerrou.emit()"
+    >
+        Encerrar
+    </button>
+} @else {
+    <div class="conducao__centro">
+        <span class="conducao__rotulo">Aguardando</span>
+        <span class="conducao__nome conducao__nome--vazio">O combate ainda não começou</span>
+    </div>
+    <div class="conducao__acoes">
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="medio"
+            class="conducao__acao"
+            type="button"
+            appTooltip="Chamar cada jogador para rolar a sua"
+            [disabled]="esperando() || !faltamIniciativas()"
+            (click)="pediu.emit()"
+        >
+            Pedir Iniciativa
+        </button>
+        <button
+            app-botao
+            variante="secundario"
+            tamanho="medio"
+            posicaoIcone="esquerda"
+            class="conducao__acao"
+            type="button"
+            appTooltip="Rolar por quem ainda não tem"
+            [disabled]="esperando() || !faltamIniciativas()"
+            (click)="rolou.emit()"
+        >
+            <app-icone nome="dados" /> Rolar as que faltam
+        </button>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            class="conducao__acao"
+            type="button"
+            [disabled]="esperando() || !temCombatentes() || faltamIniciativas()"
+            (click)="comecou.emit()"
+        >
+            Iniciar combate
+        </button>
+        <button
+            app-botao
+            variante="perigo"
+            tamanho="medio"
+            class="conducao__acao"
+            type="button"
+            [disabled]="esperando()"
+            (click)="encerrou.emit()"
+        >
+            Desistir
+        </button>
+    </div>
+}

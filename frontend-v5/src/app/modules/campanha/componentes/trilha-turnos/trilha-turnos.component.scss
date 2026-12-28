@@ -1,0 +1,173 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+}
+
+.trilha {
+    &__contadores {
+        display: flex;
+        flex: none;
+        justify-content: space-around;
+        gap: var(--space-8);
+        padding-bottom: var(--space-12);
+        border-bottom: 1px solid var(--border);
+    }
+
+    &__contador {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-4);
+    }
+
+    &__rotulo {
+        font: 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__numero {
+        font: 700 22px/1 var(--font-mono);
+        color: var(--text);
+
+        &--destaque {
+            color: var(--accent);
+        }
+
+        &--texto {
+            font-size: 15px;
+        }
+    }
+
+    &__fracao {
+        font-size: 13px;
+        color: var(--text-mute);
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        max-height: 560px;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+    }
+
+    &__item {
+        position: relative; // O texto só para leitor de tela rola junto com a lista.
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-8);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+
+        &--meu {
+            border-color: var(--border-strong);
+        }
+
+        &--ativo {
+            background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+            border-color: var(--accent);
+        }
+    }
+
+    &__retrato {
+        flex: none;
+        width: 36px;
+        height: 36px;
+
+        .trilha__item--agiu & {
+            opacity: 0.55;
+        }
+    }
+
+    &__textos {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    // Um nome muito longo para em duas linhas.
+    &__nome {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        font: 700 12px/1.25 var(--font-mono);
+        color: var(--text);
+    }
+
+    &__legenda {
+        font: 10px var(--font-mono);
+        color: var(--text-mute);
+
+        .trilha__item--meu & {
+            font-weight: 700;
+            color: var(--accent);
+        }
+    }
+
+    &__iniciativa {
+        flex: none;
+        font: 700 15px var(--font-mono);
+        color: var(--text-dim);
+
+        .trilha__item--ativo & {
+            color: var(--accent);
+        }
+    }
+
+    &__oculto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+:host(.trilha--faixa) {
+    flex-direction: row;
+    align-items: stretch;
+
+    .trilha__contadores {
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--space-12);
+        padding: 0 var(--space-12) 0 0;
+        border-right: 1px solid var(--border);
+        border-bottom: 0;
+    }
+
+    .trilha__lista {
+        flex: 1;
+        flex-direction: row;
+        min-width: 0;
+        padding-bottom: var(--space-4);
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .trilha__item {
+        flex-direction: column;
+        gap: var(--space-4);
+        width: 104px;
+        text-align: center;
+    }
+
+    .trilha__textos {
+        width: 100%;
+    }
+}

@@ -54,6 +54,34 @@ describe('TransacaoService', () => {
     expect(transacao.raw).toHaveBeenCalledTimes(2);
   });
 
+  it('o aviso de quem grava dentro da transação só sai depois de ela ser confirmada', async () => {
+    const { servico } = montar();
+    const passos: string[] = [];
+
+    await servico.executar(async () => {
+      await servico.executar(() =>
+        Promise.resolve(servico.aposConfirmar(() => passos.push('aviso'))));
+      passos.push('gravação');
+    });
+    servico.aposConfirmar(() => passos.push('sem transação'));
+
+    expect(passos).toEqual(['gravação', 'aviso', 'sem transação']);
+  });
+
+  it('transação desfeita não avisa ninguém', async () => {
+    const { servico } = montar();
+    const avisar = vi.fn();
+
+    await expect(
+      servico.executar(() => {
+        servico.aposConfirmar(avisar);
+        return Promise.reject(new Error('desfeita'));
+      }),
+    ).rejects.toThrow('desfeita');
+
+    expect(avisar).not.toHaveBeenCalled();
+  });
+
   it('chamada aninhada reaproveita a transação aberta em vez de abrir outra', async () => {
     const { conexao, transacao, repositorio, servico } = montar();
 

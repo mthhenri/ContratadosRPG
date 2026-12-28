@@ -4,14 +4,17 @@ import type {
   EncontroCombatenteAdicionarDto,
   EncontroCombatenteCondicaoAtribuirDto,
   EncontroCombatenteCondicaoRemoverDto,
+  EncontroCombatenteDadosAlterarDto,
   EncontroCombatenteEnergiaAjustarDto,
   EncontroCombatenteIniciativaAtribuirDto,
   EncontroCombatenteIniciativaFormulaAlterarDto,
   EncontroCombatenteIdentidadeAlterarDto,
   EncontroCombatenteVidaAjustarDto,
+  EncontroEmpateOrdenarDto,
   EncontroIniciativaRolarDto,
   EncontroRecuperadoDto,
   EncontroResumoDto,
+  EncontroTurnoAvancarDto,
 } from '@contratados-rpg/shared/dtos/encontro';
 import { montarArquivoImagem } from '../../core/armazenamento';
 import { ActiveUser } from '../../core/decorators';
@@ -74,6 +77,24 @@ export class EncontroController {
     return this.encontroService.alterarIdentidadeAvulso({ ...dto, id }, usuarioAtivo);
   }
 
+  @Put('encontro/combatente/:id/dados')
+  alterarDadosAvulso(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EncontroCombatenteDadosAlterarDto,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<EncontroRecuperadoDto> {
+    return this.encontroService.alterarDadosAvulso({ ...dto, id }, usuarioAtivo);
+  }
+
+  @Put('encontro/:id/empate')
+  ordenarEmpate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EncontroEmpateOrdenarDto,
+    @ActiveUser() usuarioAtivo: JwtPayload,
+  ): Promise<EncontroRecuperadoDto> {
+    return this.encontroService.ordenarEmpate({ ...dto, encontroId: id }, usuarioAtivo);
+  }
+
   @Post('encontro/combatente/:id/imagem')
   @UseInterceptors(FileInterceptor('arquivo'))
   alterarImagemAvulso(
@@ -121,9 +142,10 @@ export class EncontroController {
   @Post('encontro/:id/turno/avancar')
   avancarTurno(
     @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EncontroTurnoAvancarDto,
     @ActiveUser() usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.avancarTurno({ id }, usuarioAtivo);
+    return this.encontroService.avancarTurno({ ...dto, id }, usuarioAtivo);
   }
 
   @Post('encontro/:id/turno/voltar')

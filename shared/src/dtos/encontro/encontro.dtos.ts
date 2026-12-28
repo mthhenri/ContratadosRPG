@@ -5,6 +5,7 @@ import type {
   CombatenteOrigemEnum,
   EncontroEventoTipoEnum,
   EncontroStatusEnum,
+  NivelAmeacaEnum,
   TipoDanoEnum,
   TipoFichaEnum,
 } from '../../enums';
@@ -52,6 +53,30 @@ export interface CondicaoCombatenteDto {
   readonly nome: string;
   readonly rodadasRestantes: number | null;
   readonly perdeTurno: boolean;
+  /**
+   * Só na 5.0.0 (m15-05), em que a duração conta fins de turno do próprio combatente: o código da
+   * condição do livro e, nas de dano, os acúmulos e as faces do dado de cada um.
+   */
+  readonly condicao?: string;
+  readonly acumulos?: number;
+  readonly faces?: number;
+  /** Só na 5.0.0, no agente que está no turno: o dano dela neste turno ainda não entrou. */
+  readonly danoPendente?: boolean;
+  /** Só na 5.0.0, no avulso: a última rodada em que o dano dela já entrou. */
+  readonly rodadaDoDano?: number;
+  /** Só na 5.0.0, no avulso: a última rodada em que o tempo dela já contou. */
+  readonly rodadaContada?: number;
+}
+
+/**
+ * O que o mestre informa de um avulso da 5.0.0 (m15-05), até as criaturas dela chegarem (M17):
+ * Destreza e Sentidos, para a Iniciativa, e o Nível de Ameaça. Dos três, o jogador só recebe o
+ * Nível de Ameaça; `null` é Desconhecido.
+ */
+export interface EncontroAvulsoDadosDto {
+  readonly destreza: number;
+  readonly sentidos: number;
+  readonly nivelAmeaca: NivelAmeacaEnum | null;
 }
 
 /**
@@ -131,6 +156,15 @@ export interface EncontroCombatenteResumoDto {
    * amplificador/Formação; criatura, NPC e avulso saem sempre `0`.
    */
   readonly dadoExtraIniciativa: number;
+  /** Só no agente da 5.0.0: quantos dados da Iniciativa ele pode rolar de novo. */
+  readonly rerolagensIniciativa?: number;
+  /** Só na 5.0.0: o que o mestre informou do avulso. Quem não é mestre não o recebe. */
+  readonly dadosAvulso?: EncontroAvulsoDadosDto;
+  /**
+   * Só no avulso da 5.0.0, e para a mesa inteira: ela sabe o nome, a foto e o Nível de Ameaça de um
+   * inimigo. `null` é Desconhecido.
+   */
+  readonly nivelAmeaca?: NivelAmeacaEnum | null;
   /**
    * Expressão de dados que **sobrescreve** o cálculo padrão de Iniciativa deste combatente **neste
    * encontro** (m7-19) — cobre efeito temporário de cena, condição homebrew ou ajuste pontual sem
@@ -193,6 +227,14 @@ export interface EncontroCombatenteAdicionarDto {
   readonly turnosPorRodada?: number | null;
   /** Obrigatória para avulso; nula/ignorada quando a origem é uma ficha. */
   readonly corAvulso?: string | null;
+  /** Só no avulso da 5.0.0. */
+  readonly dadosAvulso?: EncontroAvulsoDadosDto | null;
+}
+
+/** Entrada da troca dos dados de um avulso da 5.0.0, como o Nível de Ameaça que a mesa descobriu. */
+export interface EncontroCombatenteDadosAlterarDto {
+  readonly id: number;
+  readonly dados: EncontroAvulsoDadosDto;
 }
 
 /** Entrada da troca da cor de identidade de um combatente avulso. */
@@ -252,6 +294,10 @@ export interface EncontroCombatenteCondicaoAtribuirDto {
   readonly nome: string;
   readonly rodadasRestantes: number | null;
   readonly perdeTurno: boolean;
+  /** Só na 5.0.0: os mesmos campos de `CondicaoCombatenteDto`. */
+  readonly condicao?: string;
+  readonly acumulos?: number;
+  readonly faces?: number;
 }
 
 /** Entrada da remoção manual de uma condição (antes de expirar sozinha). */
@@ -343,6 +389,26 @@ export interface EncontroEncerrarDto {
  */
 export interface EncontroTurnoAvancarDto {
   readonly id: number;
+  /**
+   * De quem é o turno que está acabando, na tela de quem pediu (m15-05). Se o combate já passou
+   * dele, porque duas pessoas passaram a vez juntas, o pedido não avança de novo.
+   */
+  readonly turnoDe?: EncontroTurnoDto;
+}
+
+/** Um turno do combate: a rodada e quem age. */
+export interface EncontroTurnoDto {
+  readonly rodada: number;
+  readonly combatenteId: number;
+}
+
+/**
+ * Entrada da ordem entre combatentes empatados (m15-05), que a regra da 5.0.0 deixa para a mesa. Os
+ * ids chegam na ordem escolhida.
+ */
+export interface EncontroEmpateOrdenarDto {
+  readonly encontroId: number;
+  readonly combatenteIds: readonly number[];
 }
 
 /**
@@ -373,6 +439,8 @@ export interface EncontroCombatenteVidaAjustarDto {
   readonly id: number;
   readonly delta: number;
   readonly origemTexto: string | null;
+  /** Só no avulso da 5.0.0: a condição que causou o dano, para não cobrar duas vezes na rodada. */
+  readonly condicaoDoDano?: string;
 }
 
 /**

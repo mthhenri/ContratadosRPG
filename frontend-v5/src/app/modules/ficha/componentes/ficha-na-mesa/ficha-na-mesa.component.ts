@@ -1,11 +1,15 @@
-import { Component, computed, effect, inject, input, output } from "@angular/core";
+import {
+  Component, computed, effect, inject, input, output, untracked,
+} from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
+import { COMBATE_DA_FICHA } from "../../combate-da-ficha";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { JogoAgente } from "../../jogo-agente";
 import { PROVEDORES_FICHA } from "../../provedores-ficha";
 import { PartesFicha } from "../partes-ficha/partes-ficha.component";
 import { SituacaoFicha } from "../situacao-ficha/situacao-ficha.component";
@@ -63,6 +67,8 @@ import { SituacaoFicha } from "../situacao-ficha/situacao-ficha.component";
 })
 export class FichaNaMesa {
   private readonly store = inject(FichaAgenteStore);
+  private readonly jogo = inject(JogoAgente);
+  private readonly combate = inject(COMBATE_DA_FICHA, { optional: true });
 
   readonly id = input.required<number>();
   readonly campanhaId = input.required<number>();
@@ -83,6 +89,25 @@ export class FichaNaMesa {
     effect(() => {
       if (this.nome()) this.abriu.emit(this.nome());
     });
+    effect(() => {
+      if (this.ficha() && this.combate?.pedido()?.fichaId === this.id()) {
+        untracked(() => this.atenderCombate());
+      }
+    });
+  }
+
+  /** Abre a janela que o combate pediu a esta ficha: a da Iniciativa ou a do dano no turno. */
+  private atenderCombate(): void {
+    const pedido = this.combate!.pedido()!;
+    this.combate!.atender();
+    if (this.soLeitura()) return;
+    if (pedido.janela === "INICIATIVA") {
+      this.jogo.abrir({ janela: "INICIATIVA" });
+      return;
+    }
+    const sofrida = this.ficha()!.estado.condicoes
+      .find(({ condicao }) => condicao === pedido.condicao);
+    if (sofrida) this.jogo.abrir({ janela: "CONDICAO", id: sofrida.id });
   }
 
   protected abrir(): void {

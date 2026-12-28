@@ -1,0 +1,42 @@
+<p class="desempate__texto">
+    Empate em <strong>{{ empatados()[0].iniciativa }}</strong
+    >: combinem quem age antes.
+</p>
+<ol
+    cdkDropList
+    class="desempate__lista"
+    aria-label="Ordem entre os empatados"
+    [cdkDropListDisabled]="esperando()"
+    (cdkDropListDropped)="mover($event.previousIndex, $event.currentIndex)"
+>
+    @for (combatente of empatados(); track combatente.id; let indice = $index) {
+        <li cdkDrag cdkDragLockAxis="y" class="desempate__item">
+            <span cdkDragHandle class="desempate__alca" aria-hidden="true">
+                <app-icone nome="alca-arrastar" />
+            </span>
+            <span class="desempate__nome">{{ combatente.nome }}</span>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="desempate__seta"
+                type="button"
+                [attr.aria-label]="combatente.nome + ' age antes'"
+                [disabled]="esperando() || indice === 0"
+                (click)="mover(indice, indice - 1)"
+            >
+                <app-icone nome="mover-acima" />
+            </button>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="desempate__seta"
+                type="button"
+                [attr.aria-label]="combatente.nome + ' age depois'"
+                [disabled]="esperando() || indice === empatados().length - 1"
+                (click)="mover(indice, indice + 1)"
+            >
+                <app-icone nome="mover-abaixo" />
+            </button>
+        </li>
+    }
+</ol>

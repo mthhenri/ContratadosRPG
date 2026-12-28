@@ -1,0 +1,81 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+}
+
+.desempate {
+    &__texto {
+        margin: 0;
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        padding: var(--space-4) var(--space-8);
+        font: 700 12px var(--font-mono);
+        color: var(--text);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+
+        // O lugar de quem está sendo arrastado.
+        &.cdk-drag-placeholder {
+            opacity: 0.4;
+        }
+    }
+
+    &__alca {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        color: var(--text-mute);
+        cursor: grab;
+        touch-action: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__nome {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__seta {
+        flex: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+}
+
+.desempate__lista.cdk-drop-list-dragging .desempate__item:not(.cdk-drag-placeholder) {
+    transition: transform 0.15s;
+}

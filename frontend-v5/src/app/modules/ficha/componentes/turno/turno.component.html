@@ -1,15 +1,15 @@
 <app-cartao titulo="Turno" [cabecalhoQuebravel]="true">
     <span cartaoIndice>//</span>
-    @if (podeEditar()) {
+    @if (podeEditar() && botao(); as botao) {
         <button
             cartaoFim
             app-botao
             variante="primario"
             tamanho="pequeno"
             type="button"
-            (click)="emTurno() ? terminar() : comecar()"
+            (click)="botao.fazer()"
         >
-            {{ emTurno() ? "Terminar meu turno" : "Começar meu turno" }}
+            {{ botao.rotulo }}
         </button>
     }
 

@@ -95,7 +95,7 @@ export class CenaService {
 
     const { cenaCriada, cenaEncerrada } = await this.transacaoService.executar(async () => {
       const cenaEncerradaNaTroca = ativarImediatamente
-        ? await this.encerrarCenaAtivaDaCampanha(dto.campanhaId)
+        ? await this.encerrarCenaAtivaDaCampanha(dto.campanhaId, usuarioAtivo)
         : null;
       const maiorOrdem = await this.cenaRepositorio.recuperarMaiorOrdem({ campanhaId: dto.campanhaId });
       const cenaInserida = await this.cenaRepositorio.criarCena({
@@ -171,7 +171,7 @@ export class CenaService {
     }
 
     const { cenaAberta, cenaEncerrada } = await this.transacaoService.executar(async () => ({
-      cenaEncerrada: await this.encerrarCenaAtivaDaCampanha(cenaEncontrada.campanhaId),
+      cenaEncerrada: await this.encerrarCenaAtivaDaCampanha(cenaEncontrada.campanhaId, usuarioAtivo),
       cenaAberta: this.linhaNoTipo(
         await this.cenaRepositorio.alterarStatus({
           id: cenaEncontrada.id,
@@ -202,7 +202,7 @@ export class CenaService {
       if (cenaTravada.status !== CenaStatusEnum.ATIVA) {
         throw new BusinessException('Só a cena em andamento pode ser encerrada');
       }
-      return this.encerrarCenaComEncontro(cenaTravada);
+      return this.encerrarCenaComEncontro(cenaTravada, usuarioAtivo);
     });
 
     await this.emitirAlteracoes([cenaEncerrada]);
@@ -248,7 +248,7 @@ export class CenaService {
         if (descartarMontagem) {
           await this.encontroRepositorio.excluirEncontro({ id: encontroAbertoId });
         } else {
-          await this.encontroService.encerrarEncontroDaCena({ id: encontroAbertoId });
+          await this.encontroService.encerrarEncontroDaCena({ id: encontroAbertoId }, usuarioAtivo);
         }
       }
       const cenaComTipoNovo = await this.cenaRepositorio.alterarTipo({ id: cenaEncontrada.id, tipo: dto.tipo });
@@ -397,15 +397,23 @@ export class CenaService {
    * Encerra a cena ativa da campanha, se houver, com o encontro dela — o primeiro passo de abrir ou
    * criar outra já ativa. Só chamado dentro de uma transação.
    */
-  private async encerrarCenaAtivaDaCampanha(campanhaId: number): Promise<CenaLinhaDto | null> {
+  private async encerrarCenaAtivaDaCampanha(
+    campanhaId: number,
+    usuarioAtivo: JwtPayload,
+  ): Promise<CenaLinhaDto | null> {
     const cenaAtiva = await this.cenaRepositorio.recuperarAtivaPorCampanha({ campanhaId });
-    return cenaAtiva ? this.encerrarCenaComEncontro(await this.travarERecuperarCena(cenaAtiva.id)) : null;
+    return cenaAtiva
+      ? this.encerrarCenaComEncontro(await this.travarERecuperarCena(cenaAtiva.id), usuarioAtivo)
+      : null;
   }
 
   /** `→ ENCERRADA` e, junto, o encontro da cena (regra de encerramento do `EncontroService`). */
-  private async encerrarCenaComEncontro(cena: CenaLinhaDto): Promise<CenaLinhaDto> {
+  private async encerrarCenaComEncontro(
+    cena: CenaLinhaDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<CenaLinhaDto> {
     if (cena.encontroId !== null) {
-      await this.encontroService.encerrarEncontroDaCena({ id: cena.encontroId });
+      await this.encontroService.encerrarEncontroDaCena({ id: cena.encontroId }, usuarioAtivo);
     }
     return this.linhaNoTipo(
       await this.cenaRepositorio.alterarStatus({ id: cena.id, status: CenaStatusEnum.ENCERRADA }),

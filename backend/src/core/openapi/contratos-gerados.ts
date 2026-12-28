@@ -3216,6 +3216,10 @@ export const schemasContratosPublicos = {
             },
             "imagemUrlAvulso": {
                 "type": "string"
+            },
+            "dadosAvulso": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto",
+                "description": "Destreza, Sentidos e Nível de Ameaça do avulso da 5.0.0 (m15-05), sempre; vazio na 4.1.4."
             }
         },
         "required": [
@@ -3272,6 +3276,28 @@ export const schemasContratosPublicos = {
             },
             "perdeTurno": {
                 "type": "boolean"
+            },
+            "condicao": {
+                "type": "string",
+                "description": "Só na 5.0.0 (m15-05), em que a duração conta fins de turno do próprio combatente: o código da\ncondição do livro e, nas de dano, os acúmulos e as faces do dado de cada um."
+            },
+            "acumulos": {
+                "type": "number"
+            },
+            "faces": {
+                "type": "number"
+            },
+            "danoPendente": {
+                "type": "boolean",
+                "description": "Só na 5.0.0, no agente que está no turno: o dano dela neste turno ainda não entrou."
+            },
+            "rodadaDoDano": {
+                "type": "number",
+                "description": "Só na 5.0.0, no avulso: a última rodada em que o dano dela já entrou."
+            },
+            "rodadaContada": {
+                "type": "number",
+                "description": "Só na 5.0.0, no avulso: a última rodada em que o tempo dela já contou."
             }
         },
         "required": [
@@ -3281,6 +3307,36 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Marcador de condição sobre um combatente, com duração em rodadas (mockup: `Sangramento ·\n2 rodadas`). `rodadasRestantes: null` = permanente até remoção manual; `perdeTurno` marca a\ncondição que **consome** o próximo turno do combatente (ex.: `Inconsciente`, `Insolação` —\n`sistema-v4.1.3.md`, \"Condições\").\n\nDistinto das três condições da ficha (`morrendo`/`machucado`/`inconsciente`, em\n`FichaEstadoDto`), que são **flags alternadas manualmente** por quem joga — o motor nunca as\nrecalcula a partir de `vidaAtual` (m3-10). O encontro as **lê** da ficha; não as grava aqui."
+    },
+    "EncontroAvulsoDadosDto": {
+        "type": "object",
+        "properties": {
+            "destreza": {
+                "type": "number"
+            },
+            "sentidos": {
+                "type": "number"
+            },
+            "nivelAmeaca": {
+                "type": "string",
+                "enum": [
+                    "NULA",
+                    "BAIXA",
+                    "MEDIA",
+                    "ALTA",
+                    "EXTREMA",
+                    "CATASTROFICA",
+                    "APOCALIPTICA"
+                ]
+            }
+        },
+        "required": [
+            "destreza",
+            "sentidos",
+            "nivelAmeaca"
+        ],
+        "additionalProperties": false,
+        "description": "O que o mestre informa de um avulso da 5.0.0 (m15-05), até as criaturas dela chegarem (M17):\nDestreza e Sentidos, para a Iniciativa, e o Nível de Ameaça. Dos três, o jogador só recebe o\nNível de Ameaça; `null` é Desconhecido."
     },
     "EncontroEventoDto": {
         "type": "object",
@@ -3431,6 +3487,27 @@ export const schemasContratosPublicos = {
                 "type": "number",
                 "description": "Dado extra de Iniciativa: amplificador `Atento` (`ajusteDadoIniciativaAmplificadores`) +\nFormação da Origem (`PERICIA_DADO_INICIATIVA`, `obterDadoExtraIniciativaFormacao`) — soma à\nquantidade de D6 do atalho **Rolar tudo** do mestre, ao lado da Destreza; mesma soma que\n`dadoExtraIniciativaDaFicha` já faz para o caminho do jogador. Só o agente pode ter\namplificador/Formação; criatura, NPC e avulso saem sempre `0`."
             },
+            "rerolagensIniciativa": {
+                "type": "number",
+                "description": "Só no agente da 5.0.0: quantos dados da Iniciativa ele pode rolar de novo."
+            },
+            "dadosAvulso": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto",
+                "description": "Só na 5.0.0: o que o mestre informou do avulso. Quem não é mestre não o recebe."
+            },
+            "nivelAmeaca": {
+                "type": "string",
+                "enum": [
+                    "NULA",
+                    "BAIXA",
+                    "MEDIA",
+                    "ALTA",
+                    "EXTREMA",
+                    "CATASTROFICA",
+                    "APOCALIPTICA"
+                ],
+                "description": "Só no avulso da 5.0.0, e para a mesa inteira: ela sabe o nome, a foto e o Nível de Ameaça de um\ninimigo. `null` é Desconhecido."
+            },
             "iniciativaFormulaCustom": {
                 "type": "string",
                 "description": "Expressão de dados que **sobrescreve** o cálculo padrão de Iniciativa deste combatente **neste\nencontro** (m7-19) — cobre efeito temporário de cena, condição homebrew ou ajuste pontual sem\nprecisar de sequela/Formação permanente na ficha. `null` usa o cálculo padrão (Destreza em D6 +\n`dadoExtraIniciativa` + `iniciativaBonus`). Quando presente, tem prioridade **total** sobre esse\ncálculo — o mestre sobrescreve a fórmula inteira, não soma a ela. Mestre-only para editar;\nsujeita à mesma regra de `revelado` acima (zerada junto dos demais números)."
@@ -3552,6 +3629,10 @@ export const schemasContratosPublicos = {
             "corAvulso": {
                 "type": "string",
                 "description": "Obrigatória para avulso; nula/ignorada quando a origem é uma ficha."
+            },
+            "dadosAvulso": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto",
+                "description": "Só no avulso da 5.0.0."
             }
         },
         "required": [
@@ -3562,6 +3643,23 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da adição de um combatente — o `encontroId` vem da rota (`@Param`, injetado no DTO pela\ncontroller). Para `FICHA`, basta `fichaId` (nome, vida, defesas e cadência são resolvidos da\nficha). Para `AVULSO`, o mestre informa `nomeAvulso`, `vidaMaximaAvulso` e a `cadencia`."
+    },
+    "EncontroCombatenteDadosAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "dados": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto"
+            }
+        },
+        "required": [
+            "id",
+            "dados"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da troca dos dados de um avulso da 5.0.0, como o Nível de Ameaça que a mesa descobriu."
     },
     "EncontroCombatenteIdentidadeAlterarDto": {
         "type": "object",
@@ -3697,6 +3795,16 @@ export const schemasContratosPublicos = {
             },
             "perdeTurno": {
                 "type": "boolean"
+            },
+            "condicao": {
+                "type": "string",
+                "description": "Só na 5.0.0: os mesmos campos de `CondicaoCombatenteDto`."
+            },
+            "acumulos": {
+                "type": "number"
+            },
+            "faces": {
+                "type": "number"
             }
         },
         "required": [
@@ -3934,6 +4042,10 @@ export const schemasContratosPublicos = {
         "properties": {
             "id": {
                 "type": "number"
+            },
+            "turnoDe": {
+                "$ref": "#/components/schemas/EncontroTurnoDto",
+                "description": "De quem é o turno que está acabando, na tela de quem pediu (m15-05). Se o combate já passou\ndele, porque duas pessoas passaram a vez juntas, o pedido não avança de novo."
             }
         },
         "required": [
@@ -3941,6 +4053,43 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada do avanço de turno. Ao passar do último slot da rodada, a rodada **incrementa**, as\ncondições expiram e a ordem é recalculada a partir do estado atual."
+    },
+    "EncontroTurnoDto": {
+        "type": "object",
+        "properties": {
+            "rodada": {
+                "type": "number"
+            },
+            "combatenteId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "rodada",
+            "combatenteId"
+        ],
+        "additionalProperties": false,
+        "description": "Um turno do combate: a rodada e quem age."
+    },
+    "EncontroEmpateOrdenarDto": {
+        "type": "object",
+        "properties": {
+            "encontroId": {
+                "type": "number"
+            },
+            "combatenteIds": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            }
+        },
+        "required": [
+            "encontroId",
+            "combatenteIds"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da ordem entre combatentes empatados (m15-05), que a regra da 5.0.0 deixa para a mesa. Os\nids chegam na ordem escolhida."
     },
     "EncontroTurnoVoltarDto": {
         "type": "object",
@@ -3979,6 +4128,10 @@ export const schemasContratosPublicos = {
             },
             "origemTexto": {
                 "type": "string"
+            },
+            "condicaoDoDano": {
+                "type": "string",
+                "description": "Só no avulso da 5.0.0: a condição que causou o dano, para não cobrar duas vezes na rodada."
             }
         },
         "required": [
@@ -19887,6 +20040,24 @@ export const operacoesContratosPublicos = {
         "requestSchema": "EncontroCombatenteIdentidadeAlterarDto",
         "responseSchema": "EncontroRecuperadoDto"
     },
+    "EncontroController_alterarDadosAvulso": {
+        "controller": "EncontroController",
+        "metodo": "put",
+        "caminho": "/encontro/combatente/:id/dados",
+        "tag": "Encontros",
+        "publica": false,
+        "requestSchema": "EncontroCombatenteDadosAlterarDto",
+        "responseSchema": "EncontroRecuperadoDto"
+    },
+    "EncontroController_ordenarEmpate": {
+        "controller": "EncontroController",
+        "metodo": "put",
+        "caminho": "/encontro/:id/empate",
+        "tag": "Encontros",
+        "publica": false,
+        "requestSchema": "EncontroEmpateOrdenarDto",
+        "responseSchema": "EncontroRecuperadoDto"
+    },
     "EncontroController_alterarImagemAvulso": {
         "controller": "EncontroController",
         "metodo": "post",
@@ -19935,6 +20106,7 @@ export const operacoesContratosPublicos = {
         "caminho": "/encontro/:id/turno/avancar",
         "tag": "Encontros",
         "publica": false,
+        "requestSchema": "EncontroTurnoAvancarDto",
         "responseSchema": "EncontroRecuperadoDto"
     },
     "EncontroController_voltarTurno": {

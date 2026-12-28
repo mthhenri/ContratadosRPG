@@ -1328,6 +1328,11 @@ export class FichaService {
     }
   }
 
+  /** Um agente 5.0.0 mudou: o combate aberto que o tem mostra os números novos (m15-05). */
+  sincronizarCombate(dto: { readonly id: number; readonly campanhaId: number }): void {
+    this.campanhaGateway.sincronizarEncontroDaFicha(dto);
+  }
+
   private recorteListaMembros(ficha: FichaRecuperadaDto): unknown {
     const agente = obterMotorDoRegistro(ficha).resumirAgenteEmJogo?.(ficha.dados);
     if (agente) {

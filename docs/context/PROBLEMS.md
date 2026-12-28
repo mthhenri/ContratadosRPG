@@ -29,6 +29,12 @@
 
 ## Ativos
 
+### P-153 — Na 4.1.4, a duração das condições do combate não desce · `ABERTO` · backend/encontro
+- **Sintoma:** uma condição de 2 ou mais rodadas nunca acaba sozinha; a de 1 rodada acaba. **Causa:**
+  `EncontroService.virarRodada` só grava as condições de um combatente quando alguma expira, e a contagem das outras se
+  perde. **Contorno:** o Mestre tira a condição à mão. **Correção:** gravar também quando a contagem só desceu. Muda o
+  combate do site no ar, e por isso espera o autor. **Desde:** visto na m15-05 (2026-12-28), já existia na `master`.
+
 ### P-152 — `typecheck` do `shared` acusa nove erros nos testes do livro · `ABERTO` · testes/shared
 - **Sintoma:** `npm run typecheck --workspace=shared` falha em arquivos `*.spec.ts` de `shared/src/livro`. **Causa:** os
   testes nunca passaram pela checagem de tipos; o Vitest não a faz. **Contorno:** o build e os testes não são afetados.

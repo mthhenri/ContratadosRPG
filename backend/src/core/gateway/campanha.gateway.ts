@@ -464,6 +464,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     // Best-effort: uma falha aqui (ex.: encontro apagado entre a alteração e este ponto) não pode
     // derrubar o broadcast de `ficha:alterada` que já aconteceu — mesmo espírito do `catch` por
     // socket em `emitirEncontroAlterado` logo abaixo.
+    this.sincronizarEncontroDaFicha(ficha);
+  }
+
+  /** O mesmo encaminhamento para a ficha 5.0.0, que tem o próprio aviso (`ficha-agente:mudou`). */
+  sincronizarEncontroDaFicha(ficha: { readonly id: number; readonly campanhaId: number | null }): void {
     void this.encontroService.sincronizarFichaAlterada(ficha.id, ficha.campanhaId).catch(() => undefined);
   }
 

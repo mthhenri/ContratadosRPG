@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-05: a Iniciativa e o turno no combate da 5.0.0
+
+O Mestre monta o combate, pede a Iniciativa e passa a vez; cada jogador rola a sua, com a rerolagem dos Sentidos, e vê
+quando age. O começo do turno renova o limite de gasto e lembra o dano das condições; o fim faz a duração delas descer.
+
+- **`EncontroV5Service`** conduz o combate da 5.0.0 à parte. O da 4.1.4 segue no mesmo código de antes.
+- **O começo e o fim do turno mudam a própria ficha**, na mesma transação do combate. Duas pessoas tocando em passar a vez
+  no mesmo instante passam um turno só.
+- **Migration `0052`:** Destreza, Sentidos e Nível de Ameaça do inimigo avulso. O jogador só recebe o último.
+- **`CombateDaCampanha`** (site novo) nunca mostra o que veio no aviso: ele só pede outra leitura.
+- **`@angular/cdk`** entrou no `frontend-v5`, para arrastar os empatados, como no site atual.
+- **Achado:** no combate da 4.1.4, a duração das condições não desce (P-153). Não mudamos o site no ar.
+- Evidências: [verificacao.md](../specs/done/m15-05-iniciativa-e-turno/verificacao.md).
+
 ## 2026-12-28 — m15-04: as telas do Mestre e do jogador
 
 A campanha 5.0.0 virou tela de jogo. O jogador usa a própria ficha dentro dela, com as rolagens ou o Esquadrão ao lado; o

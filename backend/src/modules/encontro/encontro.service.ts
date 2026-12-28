@@ -2,6 +2,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { IMAGEM_EXTENSAO_POR_MIME } from '@contratados-rpg/shared/validators';
 import type {
   EncontroCombatenteAdicionarDto,
+  EncontroCombatenteDadosAlterarDto,
   EncontroCombatenteIdentidadeAlterarDto,
   EncontroCombatenteImagemAlterarDto,
   EncontroCombatenteImagemExcluirDto,
@@ -12,6 +13,7 @@ import type {
   EncontroCombatenteIniciativaAtribuirDto,
   EncontroCombatenteIniciativaFormulaAlterarDto,
   EncontroCombatenteLinhaDto,
+  EncontroEmpateOrdenarDto,
   EncontroEncerrarDto,
   EncontroIniciarDto,
   EncontroIniciativaPedidoDto,
@@ -47,7 +49,9 @@ import { FichaService } from '../ficha/ficha.service';
 import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from '../cena/cena-visibilidade';
 import { EncontroRepository } from './encontro.repository';
 import { montarCombatenteResumo } from './encontro-combatente.mapper';
+import { calcularOrdemRodada, ehDaV5 } from './encontro-ordem';
 import { ocultarNaoRevelados } from './encontro-revelacao';
+import { EncontroV5Service } from './encontro-v5.service';
 
 /**
  * O estado completo do encontro mais o que o recorte por usuário precisa saber para redigi-lo:
@@ -86,6 +90,7 @@ export class EncontroService {
     private readonly campanhaGateway: CampanhaGateway,
     @Inject(ARMAZENAMENTO_PROVEDOR)
     private readonly armazenamentoProvedor: ArmazenamentoProvedor,
+    private readonly encontroV5: EncontroV5Service,
   ) {}
 
   // A criação do encontro saiu daqui na m7-22: o encontro só nasce dentro de uma cena, pela
@@ -174,7 +179,10 @@ export class EncontroService {
         throw new BusinessException('Combatente avulso exige nome, vida máxima e cor');
       }
       this.validarCorAvulso(dto.corAvulso);
-      const cadencia = dto.cadencia ?? CadenciaEnum.SINGULAR;
+      // Na 5.0.0, só a criatura (M17) age mais de uma vez na rodada.
+      const cadencia = ehDaV5(encontroEncontrado)
+        ? CadenciaEnum.SINGULAR
+        : (dto.cadencia ?? CadenciaEnum.SINGULAR);
       await this.encontroRepositorio.adicionarCombatente({
         encontroId: dto.encontroId,
         fichaId: null,
@@ -185,6 +193,9 @@ export class EncontroService {
         turnosPorRodada: this.resolverTurnosPorRodada(cadencia, dto.turnosPorRodada),
         ordem: maiorOrdem + 1,
         corAvulso: dto.corAvulso,
+        ...(ehDaV5(encontroEncontrado)
+          ? { dadosAvulso: this.encontroV5.conferirDados(dto.dadosAvulso) }
+          : {}),
       });
     }
 
@@ -204,8 +215,39 @@ export class EncontroService {
     if (combatenteEncontrado.imagemUrlAvulso) {
       await this.armazenamentoProvedor.excluirImagem({ caminho: combatenteEncontrado.imagemUrlAvulso });
     }
-    await this.encontroRepositorio.removerCombatente({ id: dto.id });
-    return this.emitirEstado(encontroEncontrado, usuarioAtivo);
+    const remover = () => this.encontroRepositorio.removerCombatente({ id: dto.id });
+    return this.emitirEstado(
+      await this.mudarOrdem(encontroEncontrado, remover, usuarioAtivo),
+      usuarioAtivo,
+    );
+  }
+
+  /** Troca Destreza, Sentidos e Nível de Ameaça de um avulso da 5.0.0 (m15-05). Só o mestre. */
+  async alterarDadosAvulso(
+    dto: EncontroCombatenteDadosAlterarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<EncontroRecuperadoDto> {
+    const { encontro } = await this.recuperarContextoMutavel(dto.id, usuarioAtivo);
+    this.validarSoDaV5(encontro);
+    await this.encontroV5.recuperarAvulso(dto.id);
+    const dados = this.encontroV5.conferirDados(dto.dados);
+    const alterar = () => this.encontroRepositorio.alterarDadosAvulso({ id: dto.id, dados });
+    return this.emitirEstado(
+      await this.mudarOrdem(encontro, alterar, usuarioAtivo),
+      usuarioAtivo,
+    );
+  }
+
+  /** Quem age antes entre os empatados da 5.0.0, em que a mesa decide (m15-05). Só o mestre. */
+  async ordenarEmpate(
+    dto: EncontroEmpateOrdenarDto,
+    usuarioAtivo: JwtPayload,
+  ): Promise<EncontroRecuperadoDto> {
+    const encontroEncontrado = await this.recuperarEncontroObrigatorio(dto.encontroId);
+    await this.validarMestre(encontroEncontrado.campanhaId, usuarioAtivo);
+    this.validarEncontroMutavel(encontroEncontrado);
+    this.validarSoDaV5(encontroEncontrado);
+    return this.emitirEstado(await this.encontroV5.ordenarEmpate(dto, usuarioAtivo), usuarioAtivo);
   }
 
   /** Troca a cor de identidade de um avulso, preservando a imagem atual. */
@@ -295,8 +337,13 @@ export class EncontroService {
       await this.validarCombatenteDoJogador(combatenteEncontrado, usuarioAtivo);
     }
 
-    await this.encontroRepositorio.alterarIniciativa({ id: dto.id, iniciativa: dto.iniciativa });
-    return this.emitirEstado(encontroEncontrado, usuarioAtivo);
+    const alterar = async () => {
+      await this.encontroRepositorio.alterarIniciativa({ id: dto.id, iniciativa: dto.iniciativa });
+    };
+    return this.emitirEstado(
+      await this.mudarOrdem(encontroEncontrado, alterar, usuarioAtivo),
+      usuarioAtivo,
+    );
   }
 
   /**
@@ -342,17 +389,22 @@ export class EncontroService {
     const combatentes = await this.encontroRepositorio.listarCombatentes({
       encontroId: dto.encontroId,
     });
-    for (const combatente of combatentes) {
-      const iniciativaSorteada = dto.iniciativaPorCombatente[combatente.id];
-      if (combatente.iniciativa === null && iniciativaSorteada !== undefined) {
-        await this.encontroRepositorio.alterarIniciativa({
-          id: combatente.id,
-          iniciativa: iniciativaSorteada,
-        });
+    const preencher = async () => {
+      for (const combatente of combatentes) {
+        const iniciativaSorteada = dto.iniciativaPorCombatente[combatente.id];
+        if (combatente.iniciativa === null && iniciativaSorteada !== undefined) {
+          await this.encontroRepositorio.alterarIniciativa({
+            id: combatente.id,
+            iniciativa: iniciativaSorteada,
+          });
+        }
       }
-    }
+    };
 
-    return this.emitirEstado(encontroEncontrado, usuarioAtivo);
+    return this.emitirEstado(
+      await this.mudarOrdem(encontroEncontrado, preencher, usuarioAtivo),
+      usuarioAtivo,
+    );
   }
 
   // ── Condução (m7-04) ───────────────────────────────────────────────────────
@@ -385,6 +437,12 @@ export class EncontroService {
     if (combatentes.some((combatente) => combatente.iniciativa === null)) {
       throw new BusinessException('Todos os combatentes precisam de iniciativa para começar');
     }
+    if (ehDaV5(encontroEncontrado)) {
+      return this.emitirEstado(
+        await this.encontroV5.iniciar(encontroEncontrado, usuarioAtivo),
+        usuarioAtivo,
+      );
+    }
 
     const encontroIniciado = await this.encontroRepositorio.alterarStatus({
       id: encontroEncontrado.id,
@@ -414,6 +472,16 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const encontroEncontrado = await this.recuperarEncontroObrigatorio(dto.id);
+    if (ehDaV5(encontroEncontrado)) {
+      // Antes de segurar o combate no banco: quem não é da mesa não o alcança.
+      await this.validarMembro(encontroEncontrado.campanhaId, usuarioAtivo);
+      const encontroAvancado = await this.encontroV5.avancar(
+        dto,
+        (encontro, ordem) => this.validarAvancoDeTurno(encontro, ordem, usuarioAtivo),
+        usuarioAtivo,
+      );
+      return this.emitirEstado(encontroAvancado, usuarioAtivo);
+    }
     if (encontroEncontrado.status !== EncontroStatusEnum.ATIVO) {
       throw new BusinessException('O combate não está em andamento');
     }
@@ -443,6 +511,9 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const encontroEncontrado = await this.recuperarEncontroAtivo(dto.id, usuarioAtivo);
+    if (ehDaV5(encontroEncontrado)) {
+      return this.emitirEstado(await this.encontroV5.voltar(dto.id, usuarioAtivo), usuarioAtivo);
+    }
 
     if (encontroEncontrado.turnoIndice > 0) {
       const encontroVoltado = await this.encontroRepositorio.alterarTurno({
@@ -475,7 +546,7 @@ export class EncontroService {
    * transmite o estado com {@link emitirEncontroAlterado} **depois** de confirmar — por isso aqui
    * não há validação de papel nem emissão. Encontro já encerrado é no-op.
    */
-  async encerrarEncontroDaCena(dto: EncontroEncerrarDto): Promise<void> {
+  async encerrarEncontroDaCena(dto: EncontroEncerrarDto, usuarioAtivo: JwtPayload): Promise<void> {
     const encontroEncontrado = await this.recuperarEncontroObrigatorio(dto.id);
     if (encontroEncontrado.status === EncontroStatusEnum.ENCERRADO) {
       return;
@@ -486,6 +557,9 @@ export class EncontroService {
       rodadaAtual: encontroEncontrado.rodadaAtual,
       turnoIndice: encontroEncontrado.turnoIndice,
     });
+    if (ehDaV5(encontroEncontrado)) {
+      await this.encontroV5.encerrar(encontroEncontrado, usuarioAtivo);
+    }
   }
 
   /**
@@ -522,7 +596,9 @@ export class EncontroService {
     const resumo = montarCombatenteResumo(combatente);
     const vidaResultante = resumo.vidaAtual + dto.delta;
 
-    if (combatente.fichaId === null) {
+    if (ehDaV5(encontro)) {
+      await this.encontroV5.ajustarVida(dto, encontro);
+    } else if (combatente.fichaId === null) {
       await this.encontroRepositorio.alterarVidaAvulso({
         id: combatente.id,
         vidaAtualAvulso: vidaResultante,
@@ -608,6 +684,15 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const { encontro, combatente } = await this.recuperarContextoMutavel(dto.id, usuarioAtivo);
+    if (ehDaV5(encontro)) {
+      const nome = await this.encontroV5.aplicarCondicao(dto);
+      await this.registrarEventoDoTurno(encontro, {
+        combatenteId: combatente.id,
+        tipo: EncontroEventoTipoEnum.CONDICAO_APLICADA,
+        texto: `${nome} em ${montarCombatenteResumo(combatente).nome}`,
+      });
+      return this.emitirEstado(encontro, usuarioAtivo);
+    }
     if (!dto.nome.trim()) {
       throw new BusinessException('A condição precisa de um nome');
     }
@@ -638,6 +723,9 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const { encontro, combatente } = await this.recuperarContextoMutavel(dto.id, usuarioAtivo);
+    if (ehDaV5(encontro)) {
+      await this.encontroV5.recuperarAvulso(dto.id);
+    }
 
     const condicoesResultantes = (combatente.condicoes ?? []).filter(
       (condicao) => condicao.nome !== dto.nome,
@@ -754,22 +842,8 @@ export class EncontroService {
 
   /** A ordem de turnos corrente, calculada pelo motor puro a partir de quem tem iniciativa. */
   private async calcularOrdemRodada(encontro: EncontroLinhaDto): Promise<readonly OrdemTurnoDto[]> {
-    const { combate } = obterMotorDoRegistro(encontro);
     const linhas = await this.encontroRepositorio.listarCombatentes({ encontroId: encontro.id });
-    const ordenaveis = linhas
-      .filter((linha) => linha.iniciativa !== null)
-      .map((linha) => ({
-        id: linha.id,
-        iniciativa: linha.iniciativa as number,
-        destreza: montarCombatenteResumo(linha).destreza,
-        cadencia: linha.cadencia,
-        turnosPorRodada:
-          linha.tipoFicha === TipoFichaEnum.CRIATURA
-            ? ((linha.fichaDados as FichaCriaturaDadosDto).turnosPorRodada ?? linha.turnosPorRodada)
-            : linha.turnosPorRodada,
-        ehJogador: linha.tipoFicha === TipoFichaEnum.JOGADOR,
-      }));
-    return combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));
+    return calcularOrdemRodada(encontro, linhas.map((linha) => montarCombatenteResumo(linha)));
   }
 
   /** Mestre conduz livremente; jogador só pode encerrar o turno da ficha que possui. */
@@ -981,6 +1055,28 @@ export class EncontroService {
     }
   }
 
+  /**
+   * Faz uma mudança que pode mexer na ordem. Na 5.0.0 a vez continua com quem estava agindo (m15-05);
+   * na 4.1.4, só a mudança, como sempre foi.
+   */
+  private async mudarOrdem(
+    encontro: EncontroLinhaDto,
+    mudar: () => Promise<void>,
+    usuarioAtivo: JwtPayload,
+  ): Promise<EncontroLinhaDto> {
+    if (ehDaV5(encontro)) {
+      return this.encontroV5.reordenarDepois(encontro, mudar, usuarioAtivo);
+    }
+    await mudar();
+    return encontro;
+  }
+
+  private validarSoDaV5(encontro: EncontroLinhaDto): void {
+    if (!ehDaV5(encontro)) {
+      throw new BusinessException('Isto é só dos combates das regras 5.0.0.');
+    }
+  }
+
   /** Encontro encerrado é histórico imutável. */
   private validarEncontroMutavel(encontro: EncontroLinhaDto): void {
     if (encontro.status === EncontroStatusEnum.ENCERRADO) {
@@ -1055,19 +1151,7 @@ export class EncontroService {
     });
     const combatentes = linhasCombatentes.map((linha) => montarCombatenteResumo(linha));
     const eventos = await this.encontroRepositorio.listarEventos({ encontroId: encontro.id });
-
-    const ordenaveis = combatentes
-      .filter((combatente) => combatente.iniciativa !== null)
-      .map((combatente) => ({
-        id: combatente.id,
-        iniciativa: combatente.iniciativa as number,
-        destreza: combatente.destreza,
-        cadencia: combatente.cadencia,
-        turnosPorRodada: combatente.turnosPorRodada,
-        ehJogador: combatente.tipoFicha === TipoFichaEnum.JOGADOR,
-      }));
-    const { combate } = obterMotorDoRegistro(encontro);
-    const ordemRodada = combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));
+    const ordemRodada = calcularOrdemRodada(encontro, combatentes);
 
     const fichaIdsIdentidadeVisivel = new Set(
       linhasCombatentes

@@ -1,0 +1,75 @@
+<app-cartao titulo="Combate">
+    <span cartaoIndice>//</span>
+    <div class="combate">
+        <div class="combate__agora" [class.combate__agora--minha]="minhaVez()">
+            @if (minhaVez()) {
+                <span class="combate__rotulo">Sua vez</span>
+                <strong class="combate__nome">{{ daVez() }}</strong>
+                @if (!soLeitura()) {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        posicaoIcone="esquerda"
+                        class="combate__botao"
+                        type="button"
+                        [disabled]="esperando()"
+                        (click)="passou.emit()"
+                    >
+                        <app-icone nome="check" /> Passar a vez
+                    </button>
+                }
+            } @else if (semIniciativa(); as agente) {
+                <span class="combate__rotulo">Sua Iniciativa</span>
+                <strong class="combate__nome">{{ agente.nome }}</strong>
+                <span class="combate__texto">Role para entrar na ordem.</span>
+                @if (!soLeitura()) {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        posicaoIcone="esquerda"
+                        class="combate__botao"
+                        type="button"
+                        [disabled]="esperando()"
+                        (click)="rolar()"
+                    >
+                        <app-icone nome="dado" /> Rolar Iniciativa
+                    </button>
+                }
+            } @else {
+                <span class="combate__rotulo">{{ andando() ? "Age agora" : "Aguardando" }}</span>
+                <strong class="combate__nome">{{
+                    andando() ? daVez() : "O combate ainda não começou"
+                }}</strong>
+                <span class="combate__texto">{{ espera() }}</span>
+            }
+        </div>
+        <app-trilha-turnos
+            class="combate__trilha"
+            [combate]="combate()"
+            [minhasFichas]="minhasFichas()"
+            [faixa]="true"
+        />
+    </div>
+    @for (dano of danos(); track dano.condicao.nome) {
+        <app-aviso-ficha tom="vida" class="combate__dano">
+            {{ dano.condicao.nome }} causa {{ escreverFormula(dano.formula) }} no começo deste turno.
+            @if (!soLeitura()) {
+                <button
+                    avisoAcoes
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    class="combate__botao"
+                    type="button"
+                    [attr.aria-label]="'Rolar o dano de ' + dano.condicao.nome + ' no combate'"
+                    (click)="cobrar(dano)"
+                >
+                    Rolar o dano
+                </button>
+            }
+        </app-aviso-ficha>
+    }
+</app-cartao>

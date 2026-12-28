@@ -2,11 +2,13 @@ import {
   Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal, untracked,
   viewChild,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 import type { CampanhaMembroFichaResumoDto } from "@contratados-rpg/shared/dtos/campanha";
-import { firstValueFrom } from "rxjs";
+import { filter, firstValueFrom } from "rxjs";
 
 import { SessaoService } from "../../../../core/services/sessao.service";
+import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
@@ -19,11 +21,13 @@ import {
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
+import { NotificacaoService } from "../../../../shared/ui/notificacao/notificacao.service";
 import {
   BibliotecaFlutuante,
 } from "../../../documento/componentes/biblioteca-flutuante/biblioteca-flutuante.component";
 import { abrirFichaEmAba } from "../../../ficha/abrir-ficha";
 import { AcoesFichaService } from "../../../ficha/acoes-ficha.service";
+import { COMBATE_DA_FICHA, type PedidoAFicha } from "../../../ficha/combate-da-ficha";
 import {
   FichaFlutuante,
 } from "../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component";
@@ -31,12 +35,15 @@ import { CadernoFlutuante } from "../../../pagina-caderno/caderno-flutuante.comp
 import type { AgenteDaCampanha } from "../../agentes-da-campanha";
 import { CampanhaAberta, type ParteDaCampanha } from "../../campanha-aberta";
 import { CampanhaService } from "../../campanha.service";
+import { CombateDaCampanha } from "../../combate-da-campanha";
 import {
   CampanhaFechada,
 } from "../../componentes/campanha-fechada/campanha-fechada.component";
 import {
   CampanhaIrPara,
 } from "../../componentes/campanha-ir-para/campanha-ir-para.component";
+import { CombateJogador } from "../../componentes/combate-jogador/combate-jogador.component";
+import { CombateMestre } from "../../componentes/combate-mestre/combate-mestre.component";
 import {
   DocumentosECaderno,
 } from "../../componentes/documentos-e-caderno/documentos-e-caderno.component";
@@ -62,11 +69,14 @@ type Janela = "ACESSO" | "CONVITES" | "EDITAR" | "LIGAR" | "MEMBROS" | "ROLAR";
   selector: "app-campanha-page",
   imports: [
     BibliotecaFlutuante, BotaoIcone, CadernoFlutuante, CampanhaFechada, CampanhaIrPara, ColunaAcoes,
-    ColunaAcoesItem, ColunaAcoesRegiao, DocumentosECaderno, Esqueleto, FichaFlutuante, Icone,
-    JanelaAcesso, JanelaCampanha, JanelaConvites, JanelaLigarFicha, JanelaMembros, JanelaRolar,
-    MenuAcoes, MesaCampanha, RouterLink, Tooltip,
+    ColunaAcoesItem, ColunaAcoesRegiao, CombateJogador, CombateMestre, DocumentosECaderno, Esqueleto,
+    FichaFlutuante, Icone, JanelaAcesso, JanelaCampanha, JanelaConvites, JanelaLigarFicha,
+    JanelaMembros, JanelaRolar, MenuAcoes, MesaCampanha, RouterLink, Tooltip,
   ],
-  providers: [CampanhaAberta, RolagensDaCampanha],
+  providers: [
+    CampanhaAberta, CombateDaCampanha, RolagensDaCampanha,
+    { provide: COMBATE_DA_FICHA, useExisting: CombateDaCampanha },
+  ],
   templateUrl: "./campanha.page.html",
   styleUrl: "./campanha.page.scss",
 })
@@ -76,8 +86,10 @@ export class CampanhaPage {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly acoesFicha = inject(AcoesFichaService);
   private readonly router = inject(Router);
+  private readonly notificacoes = inject(NotificacaoService);
 
   private readonly rolagens = inject(RolagensDaCampanha);
+  private readonly estadoDoCombate = inject(CombateDaCampanha);
   protected readonly usuarioId = inject(SessaoService).usuario()?.id ?? 0;
 
   readonly id = input.required({ transform: numberAttribute });
@@ -88,6 +100,10 @@ export class CampanhaPage {
   protected readonly ehMestre = this.aberta.ehMestre;
   protected readonly papel = this.aberta.papel;
   protected readonly falha = this.aberta.falha;
+  protected readonly combate = this.estadoDoCombate.combate;
+  protected readonly combateEsperando = this.estadoDoCombate.emOperacao;
+  protected readonly minhasFichas = computed(() => new Set(this.agentes()
+    .filter((agente) => this.aberta.ehMeu(agente)).map(({ resumo }) => resumo.id)));
   protected readonly janela = signal<Janela | null>(null);
 
   protected readonly historico = this.rolagens.itens;
@@ -126,6 +142,7 @@ export class CampanhaPage {
       untracked(() => {
         this.aberta.abrir(id);
         this.rolagens.abrir(id);
+        this.estadoDoCombate.abrir(id);
       });
     });
     effect(() => {
@@ -133,6 +150,9 @@ export class CampanhaPage {
       void this.router.navigate(["/campanhas", this.id(), "espectador"], { replaceUrl: true });
     });
     effect(() => topbar.definir(this.campanha()?.nome ?? null));
+    inject(TempoRealService).encontroIniciativaPedido$.pipe(
+      filter(({ campanhaId }) => campanhaId === this.id()), takeUntilDestroyed(),
+    ).subscribe(() => this.avisarIniciativa());
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 
@@ -146,6 +166,21 @@ export class CampanhaPage {
 
   protected alternarBiblioteca(): void {
     this.biblioteca()?.alternar();
+  }
+
+  protected comecarCombate(): void {
+    this.estadoDoCombate.comecar("Combate");
+  }
+
+  protected passarVez(): void {
+    this.estadoDoCombate.passarVez();
+  }
+
+  /** Mostra a ficha do agente, que abre a janela pedida assim que estiver pronta. */
+  protected pedirAFicha(pedido: PedidoAFicha): void {
+    this.estadoDoCombate.pedir(pedido);
+    if (this.ehMestre()) this.abrirFlutuante(pedido.fichaId);
+    else this.mesa()?.mostrarFicha(pedido.fichaId);
   }
 
   protected alternarHistorico(): void {
@@ -219,6 +254,17 @@ export class CampanhaPage {
       aoConfirmar: () => firstValueFrom(this.servico.excluir(this.id())),
     });
     if (excluiu) void this.router.navigate(["/campanhas"]);
+  }
+
+  /** O pedido chega à mesa inteira; o aviso é só para quem tem agente sem Iniciativa. */
+  private avisarIniciativa(): void {
+    const falta = [...this.minhasFichas()]
+      .some((fichaId) => this.estadoDoCombate.achar(fichaId)?.semIniciativa);
+    if (this.ehMestre() || !falta) return;
+    this.notificacoes.notificar({
+      severidade: "informacao", resumo: "O Mestre pediu a Iniciativa",
+      detalhe: "Role a do seu agente em Combate.",
+    });
   }
 
   private async duplicar({ id, nome }: CampanhaMembroFichaResumoDto): Promise<void> {
