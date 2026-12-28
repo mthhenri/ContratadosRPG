@@ -5,6 +5,7 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Chip } from "../../../../shared/ui/chip/chip.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { JogoAgente } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { EnergiaNegativa } from "../energia-negativa/energia-negativa.component";
 import { LinhaVital } from "../linha-vital/linha-vital.component";
@@ -19,10 +20,13 @@ import { Morrendo } from "../morrendo/morrendo.component";
 })
 export class Saude {
   private readonly store = inject(FichaAgenteStore);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly agente = this.store.agente;
   protected readonly gasto = computed(() => this.store.ficha()?.estado.gastoTurno ?? 0);
+  protected readonly emTurno = computed(() => this.jogo.estado()?.emTurno ?? false);
+  protected readonly vidaExtra = computed(() => this.jogo.estado()?.vidaExtra ?? 0);
   protected readonly excesso = computed(
     () => this.gasto() - (this.agente()?.limiteGasto.total ?? 0),
   );
@@ -57,7 +61,12 @@ export class Saude {
     );
   }
 
-  protected renovarTurno(): void {
-    this.store.mudar({ tipo: "DEFINIR", parte: "estado.gastoTurno", valor: 0 });
+  protected virarTurno(): void {
+    if (this.emTurno()) this.jogo.terminarTurno();
+    else this.jogo.comecarTurno();
+  }
+
+  protected descansar(): void {
+    this.jogo.abrir({ janela: "DESCANSO" });
   }
 }

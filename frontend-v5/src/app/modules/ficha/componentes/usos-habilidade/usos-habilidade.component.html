@@ -1,0 +1,39 @@
+@if (!vazio()) {
+    <div class="formulario__grupo" role="group" [attr.aria-label]="rotulo()">
+        <span class="formulario__rotulo">{{ rotulo() }}</span>
+        <div class="usos">
+            @for (botao of botoes(); track botao.chave) {
+                <button
+                    app-botao
+                    tamanho="pequeno"
+                    type="button"
+                    [variante]="botao.ligado ? 'primario' : 'secundario'"
+                    [estilo]="botao.ligado ? undefined : 'contorno'"
+                    [attr.aria-pressed]="botao.ligado"
+                    (click)="alternar(botao.usavel, botao.escolha)"
+                >
+                    {{ botao.texto }}
+                </button>
+            }
+        </div>
+        @for (contador of contadores(); track contador.usavel.codigo) {
+            <div class="usos__contador">
+                <span>{{ contador.texto }}</span>
+                <app-step-input
+                    tamanho="compacto"
+                    [ariaRotulo]="contador.usavel.nome"
+                    [min]="0"
+                    [max]="contador.maximo"
+                    [valorExterno]="contador.pontos"
+                    (valorAlterado)="contar(contador.usavel, $event)"
+                />
+            </div>
+        }
+        @if (conta()) {
+            <p class="formulario__nota" role="status">{{ conta() }}</p>
+        }
+        @if (avisos()) {
+            <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+        }
+    </div>
+}

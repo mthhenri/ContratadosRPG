@@ -21,6 +21,7 @@ import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { AcervoService } from "../../acervo.service";
 import { Amplificadores } from "../../componentes/amplificadores/amplificadores.component";
+import { Ataques } from "../../componentes/ataques/ataques.component";
 import { Atributos } from "../../componentes/atributos/atributos.component";
 import { Condicoes } from "../../componentes/condicoes/condicoes.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
@@ -32,6 +33,7 @@ import { Historia } from "../../componentes/historia/historia.component";
 import { HistoricoFicha } from "../../componentes/historico-ficha/historico-ficha.component";
 import { Identidade } from "../../componentes/identidade/identidade.component";
 import { Inventario } from "../../componentes/inventario/inventario.component";
+import { JanelasJogo } from "../../componentes/janelas-jogo/janelas-jogo.component";
 import { Lesoes } from "../../componentes/lesoes/lesoes.component";
 import {
   NiveisHabilidades,
@@ -40,11 +42,17 @@ import { NumerosJogo } from "../../componentes/numeros-jogo/numeros-jogo.compone
 import { Origem } from "../../componentes/origem/origem.component";
 import { Sanidade } from "../../componentes/sanidade/sanidade.component";
 import { Saude } from "../../componentes/saude/saude.component";
+import { Testes } from "../../componentes/testes/testes.component";
+import { Turno } from "../../componentes/turno/turno.component";
+import {
+  UltimasRolagens,
+} from "../../componentes/ultimas-rolagens/ultimas-rolagens.component";
 import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { FragmentosAgente } from "../../fragmentos-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
+import { JogoAgente } from "../../jogo-agente";
 import { criarTelaEstreita } from "../../tela-estreita";
 
 const GRAVACAO = {
@@ -53,7 +61,7 @@ const GRAVACAO = {
   SEM_CONEXAO: { texto: "Sem conexão. Guardado aqui", classe: "agente__gravacao--erro" },
 } as const;
 
-type AbaFicha = "AGENTE" | "EM_JOGO" | "INVENTARIO" | "HABILIDADES" | "HISTORIA";
+type AbaFicha = "AGENTE" | "EM_JOGO" | "ROLAGENS" | "INVENTARIO" | "HABILIDADES" | "HISTORIA";
 
 interface OpcaoAba {
   readonly valor: AbaFicha;
@@ -64,6 +72,7 @@ interface OpcaoAba {
 const ABAS: readonly OpcaoAba[] = [
   { valor: "AGENTE", rotulo: "Agente", icone: "agente" },
   { valor: "EM_JOGO", rotulo: "Em jogo", icone: "visao-geral" },
+  { valor: "ROLAGENS", rotulo: "Rolagens", icone: "dados" },
   { valor: "INVENTARIO", rotulo: "Inventário", icone: "inventario" },
   { valor: "HABILIDADES", rotulo: "Habilidades", icone: "habilidades" },
   { valor: "HISTORIA", rotulo: "História", icone: "anotacoes" },
@@ -73,15 +82,15 @@ const ABAS: readonly OpcaoAba[] = [
 @Component({
   selector: "app-agente-page",
   imports: [
-    Aba, AbaPainel, Abas, Amplificadores, Atributos, Botao, BotaoIcone, ColunaAcoes,
+    Aba, AbaPainel, Abas, Amplificadores, Ataques, Atributos, Botao, BotaoIcone, ColunaAcoes,
     ColunaAcoesItem, ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio,
-    Fragmentos, Habilidades, Historia, HistoricoFicha, Icone, Identidade, Inventario, Lesoes,
-    NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude,
-    Tooltip,
+    Fragmentos, Habilidades, Historia, HistoricoFicha, Icone, Identidade, Inventario, JanelasJogo,
+    Lesoes, NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude,
+    Testes, Tooltip, Turno, UltimasRolagens,
   ],
   providers: [
     AmplificadoresAgente, ContasAbertasService, FichaAgenteStore, FragmentosAgente,
-    HabilidadesAgente, InventarioAgente,
+    HabilidadesAgente, InventarioAgente, JogoAgente,
   ],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",

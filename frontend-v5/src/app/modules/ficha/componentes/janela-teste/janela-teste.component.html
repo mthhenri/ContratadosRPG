@@ -1,0 +1,134 @@
+<div class="formulario">
+    @if (pedido().nota; as nota) {
+        <p class="formulario__nota">{{ nota }}</p>
+    }
+    @if (feito(); as feito) {
+        <app-dados-rolados
+            [dados]="dados()"
+            [fixo]="feito.teste.valorFixo + (feito.teste.critico ? 2 : 0)"
+            [total]="feito.teste.total"
+            [critico]="feito.teste.critico"
+            [tocaveis]="tocaveis()"
+            acao="Rerolar com Mimado, 1 E,"
+            (tocou)="rerolar($event)"
+        />
+        <p class="formulario__nota" role="status">
+            <strong>{{ situacao() }}</strong>
+            {{ desfecho()?.texto }}
+            @if (tocaveis()) {
+                Mimado: toque num dado para rerolar, por 1 E.
+            }
+        </p>
+        @if (recado()) {
+            <app-aviso-ficha icone="amplificador">{{ recado() }}</app-aviso-ficha>
+        }
+        <app-acoes-jogo rotulo="Mudar o resultado" [acoes]="remedios()" />
+        <div class="formulario__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="deNovo()"
+            >
+                Rolar de novo
+            </button>
+            @for (acao of desfecho()?.acoes; track acao.rotulo) {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="concluir(acao.fazer)"
+                >
+                    {{ acao.rotulo }}
+                </button>
+            } @empty {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="fechar()"
+                >
+                    Pronto
+                </button>
+            }
+        </div>
+    } @else if (conta(); as conta) {
+        <p class="formulario__nota">
+            {{ conta.atributo }}:&ngsp;<app-numero-avulso
+                [conta]="conta.dados"
+                titulo="Dados do teste"
+            />&ngsp;{{ conta.dados.total === 1 ? "dado" : "dados" }}&ngsp;<app-numero-avulso
+                [conta]="conta.valor"
+                titulo="Valor do teste"
+                [comSinal]="true"
+            />
+        </p>
+        <app-usos-habilidade
+            rotulo="Antes de rolar"
+            [opcoes]="opcoes()"
+            [marcados]="marcados()"
+            (mudou)="marcados.set($event)"
+        />
+        @if (area()) {
+            <div class="convite">
+                <button
+                    app-botao
+                    tamanho="pequeno"
+                    type="button"
+                    [variante]="daArea() ? 'primario' : 'secundario'"
+                    [estilo]="daArea() ? undefined : 'contorno'"
+                    [attr.aria-pressed]="daArea()"
+                    (click)="daArea.set(!daArea())"
+                >
+                    É da Área: +1 dado
+                </button>
+                <span class="resumo">{{ area() }}</span>
+            </div>
+        }
+        <div class="formulario__dupla">
+            <app-passo
+                rotulo="DT, se souber"
+                [min]="0"
+                [max]="999"
+                [valor]="dt()"
+                (mudou)="dt.set($event)"
+            />
+            <app-passo
+                rotulo="Dados a mais"
+                [min]="-9"
+                [max]="9"
+                [valor]="maisDados()"
+                (mudou)="maisDados.set($event)"
+            />
+            <app-passo
+                rotulo="Valor a mais"
+                [min]="-99"
+                [max]="99"
+                [valor]="maisValor()"
+                (mudou)="maisValor.set($event)"
+            />
+        </div>
+        @if (guardados().length > 0) {
+            <app-escolha
+                rotulo="Memória Perfeita"
+                [opcoes]="guardados()"
+                [valor]="guardado()"
+                (escolheu)="guardado.set($event)"
+            />
+        }
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="rolar()"
+        >
+            Rolar
+        </button>
+    }
+</div>

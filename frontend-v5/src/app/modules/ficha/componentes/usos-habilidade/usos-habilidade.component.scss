@@ -1,0 +1,19 @@
+.usos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-12);
+
+    &:empty {
+        display: none;
+    }
+
+    &__contador {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4) var(--space-12);
+        font: 13px var(--font-sans);
+        color: var(--text-dim);
+    }
+}

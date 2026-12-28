@@ -1,0 +1,88 @@
+<app-cartao titulo="Turno" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <button
+            cartaoFim
+            app-botao
+            variante="primario"
+            tamanho="pequeno"
+            type="button"
+            (click)="emTurno() ? terminar() : comecar()"
+        >
+            {{ emTurno() ? "Terminar meu turno" : "Começar meu turno" }}
+        </button>
+    }
+
+    <div class="rolagens">
+        <p class="resumo">{{ resumo() }}</p>
+        @if (acaoPerdida()) {
+            <app-aviso-ficha>{{ acaoPerdida() }}</app-aviso-ficha>
+        }
+        @for (cobranca of cobrancas(); track cobranca.id) {
+            <app-aviso-ficha>
+                {{ cobranca.nome }} causa {{ cobranca.dados }} no começo deste turno.
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        [attr.aria-label]="'Rolar o dano de ' + cobranca.nome"
+                        (click)="cobrar(cobranca.id)"
+                    >
+                        Rolar o dano
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+        @if (podeEditar()) {
+            <app-acoes-jogo rotulo="Em jogo" [acoes]="acoes()" />
+        }
+        @if (recado()) {
+            <p class="resumo" role="status">{{ recado() }}</p>
+        }
+        @if (temFuria() || vidaExtra() > 0) {
+            <div class="formulario__dupla">
+                @if (temFuria()) {
+                    <app-passo
+                        rotulo="Fúria"
+                        [max]="podeEditar() ? maximoFuria() : furia()"
+                        [min]="podeEditar() ? 0 : furia()"
+                        [valor]="furia()"
+                        (mudou)="mudarFuria($event)"
+                    />
+                }
+                @if (vidaExtra() > 0) {
+                    <app-passo
+                        rotulo="Vida extra"
+                        [max]="podeEditar() ? 999 : vidaExtra()"
+                        [min]="podeEditar() ? 0 : vidaExtra()"
+                        [valor]="vidaExtra()"
+                        (mudou)="mudarVidaExtra($event)"
+                    />
+                }
+            </div>
+        }
+        @if (guardados()) {
+            <p class="resumo">Memória Perfeita, dados guardados: {{ guardados() }}.</p>
+        }
+        @if (emVigor().length > 0) {
+            <app-grupo-lista titulo="Em vigor" marca="positiva" [contagem]="'' + emVigor().length">
+                @for (linha of emVigor(); track linha.id) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [descricao]="linha.descricao"
+                        [editavel]="false"
+                        [podeEditar]="podeEditar()"
+                        (tirar)="linha.tirar()"
+                    ></li>
+                }
+            </app-grupo-lista>
+        }
+        <app-fim-da-cena />
+    </div>
+</app-cartao>

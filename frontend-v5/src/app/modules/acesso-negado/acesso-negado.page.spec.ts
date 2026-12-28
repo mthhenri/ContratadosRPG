@@ -17,6 +17,8 @@ describe('AcessoNegadoPage', () => {
   let raiz: HTMLElement;
 
   beforeEach(async () => {
+    /** Uma sessão deixada por outro arquivo mudaria a mensagem. */
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [AcessoNegadoPage],
       providers: [provideRouter([]), provideHttpClient()],

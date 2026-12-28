@@ -141,6 +141,13 @@ describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológi
         expect(calcularCustoFragmento({ modulo: V, uso: SOLTO })).toBe(5);
     });
 
+    it("a forma natural só dá desconto imposto: solto, ele custa o do próprio Módulo", () => {
+        const custo = (uso: UsoFragmentoEnum, modulo = V) =>
+            calcularCustoFragmento({ modulo, uso, formaNatural: true });
+        expect([NA_CARNE, ACOPLADO, FORJADO].map((uso) => custo(uso))).toEqual([3, 3, 3]);
+        expect([custo(SOLTO), custo(SOLTO, VII), custo(NO_ESTOJO)]).toEqual([5, 2, 0]);
+    });
+
     it("o Forjado num par Akimbo custa 50% a mais de Energia máxima, para baixo", () => {
         const par = criarItem(ItemEnum.PISTOLA, { forjado: true, modificacoes: { AKIMBO: 1 } });
         const uma = { ...par, modificacoes: {} };

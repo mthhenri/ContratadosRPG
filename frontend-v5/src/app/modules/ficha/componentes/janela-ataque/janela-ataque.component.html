@@ -1,0 +1,220 @@
+<div class="formulario">
+    @if (ataque(); as ataque) {
+        <div class="golpe">
+            <strong class="golpe__titulo">{{ ataque.nome }}</strong>
+            <span class="resumo">{{ ataque.notas.join(" · ") }}</span>
+        </div>
+        @if (passo() === "ANTES") {
+            @if (conta(); as conta) {
+                <p class="formulario__nota">
+                    {{ conta.atributo }}:&ngsp;<app-numero-avulso
+                        [conta]="conta.dados"
+                        titulo="Dados do ataque"
+                    />&ngsp;{{ conta.dados.total === 1 ? "dado" : "dados" }}&ngsp;<app-numero-avulso
+                        [conta]="conta.valor"
+                        titulo="Valor do ataque"
+                        [comSinal]="true"
+                    />&ngsp;· crítico no {{ margem(ataque.margemCritico) }}
+                </p>
+            }
+            <app-marcas
+                rotulo="Situação"
+                [opcoes]="situacoes()"
+                (alternou)="alternar($event)"
+            />
+            <app-usos-habilidade
+                rotulo="Antes de rolar"
+                [opcoes]="opcoesAntes()"
+                [marcados]="antes()"
+                (mudou)="antes.set($event)"
+            />
+            <app-usos-habilidade
+                rotulo="Dado pelo esquadrão"
+                [opcoes]="opcoesVantagem()"
+                [marcados]="vantagens()"
+                [semCusto]="true"
+                (mudou)="vantagens.set($event)"
+            />
+            <div class="formulario__dupla">
+                <app-passo
+                    rotulo="Dados a mais"
+                    [min]="-9"
+                    [max]="9"
+                    [valor]="maisDados()"
+                    (mudou)="maisDados.set($event)"
+                />
+                <app-passo
+                    rotulo="Valor a mais"
+                    [min]="-99"
+                    [max]="99"
+                    [valor]="maisValor()"
+                    (mudou)="maisValor.set($event)"
+                />
+                <app-passo
+                    rotulo="Ponto Fraco: Intelecto de quem marcou"
+                    [min]="0"
+                    [max]="20"
+                    [valor]="pontoFraco()"
+                    (mudou)="pontoFraco.set($event)"
+                />
+            </div>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                class="formulario__salvar"
+                (click)="rolar()"
+            >
+                Rolar o ataque
+            </button>
+        } @else {
+            @if (teste(); as teste) {
+                <app-dados-rolados
+                    [dados]="dadosTeste()"
+                    [fixo]="teste.valorFixo + (teste.critico ? 2 : 0)"
+                    [total]="teste.total"
+                    [critico]="critico()"
+                    [tocaveis]="tocaveisTeste()"
+                    acao="Rerolar com Mimado, 1 E,"
+                    (tocou)="rerolarTeste($event)"
+                />
+            }
+            @if (recado()) {
+                <app-aviso-ficha icone="info">{{ recado() }}</app-aviso-ficha>
+            }
+        }
+        @switch (passo()) {
+            @case ("TESTE") {
+                <p class="formulario__nota" role="status">
+                    Diga o total ao Mestre: o ataque acerta se igualar ou superar a defesa do alvo.
+                    @if (tocaveisTeste()) {
+                        Mimado: toque num dado para rerolar, por 1 E.
+                    }
+                </p>
+                <app-acoes-jogo rotulo="Se errou" [acoes]="remedios()" />
+                <div class="formulario__acoes">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="errar()"
+                    >
+                        Errou
+                    </button>
+                    @if (letalidade()) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="acertar(true)"
+                        >
+                            Acertou, com Letalidade
+                        </button>
+                    }
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="acertar()"
+                    >
+                        Acertou
+                    </button>
+                </div>
+            }
+            @case ("DANO") {
+                @if (previa(); as previa) {
+                    <p class="formulario__nota">
+                        Dano:&ngsp;<app-numero-avulso
+                            [conta]="previa.formula"
+                            titulo="Dano do ataque"
+                        />
+                        @for (extra of previa.extras; track $index) {
+                            <span>&ngsp;+ {{ extra }}</span>
+                        }
+                    </p>
+                }
+                <app-usos-habilidade
+                    rotulo="Antes do dano"
+                    [opcoes]="opcoesIntensificacao()"
+                    [marcados]="intensificacao()"
+                    (mudou)="intensificacao.set($event)"
+                />
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    class="formulario__salvar"
+                    (click)="rolarDano()"
+                >
+                    {{ previa() ? "Rolar o dano" : "Aplicar" }}
+                </button>
+            }
+            @case ("FIM") {
+                @for (parte of rolados(); track $index; let indice = $index) {
+                    <div class="golpe">
+                        <span class="formulario__rotulo">Dano: {{ parte.nome }}</span>
+                        <app-dados-rolados
+                            [dados]="parte.rolada.dados"
+                            [fixo]="parte.rolada.fixo"
+                            [total]="parte.rolada.total"
+                            [critico]="critico()"
+                            [tocaveis]="parte.tocaveis"
+                            [acao]="
+                                modo() === 'MIMADO' ? 'Rerolar com Mimado, 1 E,' : 'Rerolar dado'
+                            "
+                            (tocou)="tocarDado(indice, $event)"
+                        />
+                    </div>
+                }
+                @if (rolados().length > 0) {
+                    <p class="formulario__nota" role="status">
+                        <strong>Dano total: {{ total() }}</strong> ({{ porTipo().join(" + ") }})
+                    </p>
+                }
+                @if (acertou()) {
+                    @if (condicoes().length > 0) {
+                        <ul class="golpe__lista" aria-label="Condições no alvo">
+                            @for (condicao of condicoes(); track $index) {
+                                <li>{{ condicao }}</li>
+                            }
+                        </ul>
+                    }
+                    @if (ataque.resistenciaIgnorada.total > 0) {
+                        <p class="formulario__nota">
+                            Ignora&ngsp;<app-numero-avulso
+                                [conta]="ataque.resistenciaIgnorada"
+                                titulo="Resistência ignorada"
+                            />&ngsp;de resistência.
+                        </p>
+                    }
+                    <app-acoes-jogo rotulo="Depois do dano" [acoes]="refinamentos()" />
+                    <app-marcas
+                        rotulo="Trocar um dado"
+                        [opcoes]="mimado()"
+                        (alternou)="alternarMimado()"
+                    />
+                }
+                <app-acoes-jogo rotulo="Atacar de novo" [acoes]="proximos()" />
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    class="formulario__salvar"
+                    (click)="fechar()"
+                >
+                    Pronto
+                </button>
+            }
+        }
+    } @else {
+        <p class="formulario__nota">Este item saiu da ficha ou não ataca mais.</p>
+    }
+</div>

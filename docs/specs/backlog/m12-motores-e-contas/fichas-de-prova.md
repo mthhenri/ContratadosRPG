@@ -269,7 +269,7 @@ Par Akimbo com munição modificada, fragmento na arma, mochila com Camadas Extr
 | Inventário máximo | 2 × 5 + 6 da mochila + 2 dos Compartimentos Extras | 18 |
 | Peso usado | soma da tabela de itens | 12,2 |
 | Custo dos itens | soma da tabela de itens | D$ 13400 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -398,7 +398,7 @@ Tanque com armadura e escudo, resistência a dano pela Maestria e −1 dado em D
 | Inventário máximo | 6 × 5 | 30 |
 | Peso usado | soma da tabela de itens | 13,9 |
 | Custo dos itens | soma da tabela de itens | D$ 16100 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -515,7 +515,7 @@ Duas armas modificadas até o teto, soco somado no ataque, troca de tipo complet
 | Inventário máximo | 6 × 5 + 12 da mochila | 42 |
 | Peso usado | soma da tabela de itens | 17,8 |
 | Custo dos itens | soma da tabela de itens | D$ 25650 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques
@@ -759,7 +759,7 @@ Destreza 0, granadas pela metade do peso, explosivo com metade do dano em outro 
 | Inventário máximo | 4 × 5 + 6 da mochila | 26 |
 | Peso usado | soma da tabela de itens | 19,4 |
 | Custo dos itens | soma da tabela de itens | D$ 22800 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -880,7 +880,7 @@ Fragmento que soma na DT, lesões Leve e Grave e um Trauma com o gatilho present
 | Inventário máximo | 1 × 5 + 3 da mochila + 6 dos Compartimentos Extras | 14 |
 | Peso usado | soma da tabela de itens | 13,1 |
 | Custo dos itens | soma da tabela de itens | D$ 13400 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -1004,7 +1004,7 @@ Dano furtivo no máximo, troca de tipo pela metade, metade do dano antes das red
 | Inventário máximo | 2 × 5 + 6 da mochila | 16 |
 | Peso usado | soma da tabela de itens | 13,2 |
 | Custo dos itens | soma da tabela de itens | D$ 22060 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques
@@ -1241,7 +1241,7 @@ Vigor −1 por uma lesão Mortal: a divisão negativa vai para baixo. Par de esc
 | Inventário máximo | 2 × 5 + 3 da mochila + 4 dos Compartimentos Extras | 17 |
 | Peso usado | soma da tabela de itens | 9,9 |
 | Custo dos itens | soma da tabela de itens | D$ 7230 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -1364,7 +1364,7 @@ Dois Dons iguais: vale só o maior. A Força Interior sobe o limite de gasto sem
 | Inventário máximo | 2 × 5 | 10 |
 | Peso usado | soma da tabela de itens | 7,9 |
 | Custo dos itens | soma da tabela de itens | D$ 10750 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -1488,7 +1488,7 @@ Vida somada por fragmento, itens médicos pela metade do peso, arma exótica com
 | Inventário máximo | 3 × 5 + 6 da mochila | 21 |
 | Peso usado | soma da tabela de itens | 19,6 |
 | Custo dos itens | soma da tabela de itens | D$ 22650 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques
@@ -1728,7 +1728,7 @@ Sangramento de fábrica com a DT trocada para Força e fragmento Módulo VII na 
 | Inventário máximo | 6 × 5 | 30 |
 | Peso usado | soma da tabela de itens | 12 |
 | Custo dos itens | soma da tabela de itens | D$ 9600 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -1850,7 +1850,7 @@ Fragmentos consumindo mais da metade da Energia: pode ativar a Anomalia Biológi
 | Inventário máximo | 6 × 5 | 30 |
 | Peso usado | soma da tabela de itens | 11,7 |
 | Custo dos itens | soma da tabela de itens | D$ 10000 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -1995,7 +1995,7 @@ Arma de duas mãos junto com escudo, e 0,1 de peso acima do limite: fica Sobreca
 | Inventário máximo | 6 × 5 | 30 |
 | Peso usado | soma da tabela de itens | 30,1, Sobrecarregado |
 | Custo dos itens | soma da tabela de itens | D$ 24550 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques
@@ -2223,7 +2223,7 @@ Anomalia: custo dobrado e números do Módulo acima. Fragmento inerte no Estojo 
 | Inventário máximo | 1 × 5 + 6 da mochila | 11 |
 | Peso usado | soma da tabela de itens | 7,1 |
 | Custo dos itens | soma da tabela de itens | D$ 6400 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -2344,7 +2344,7 @@ Força 1 com inventário vindo da mochila, troca de tipo completa em arma de fog
 | Inventário máximo | 1 × 5 + 12 da mochila + 4 dos Compartimentos Extras | 21 |
 | Peso usado | soma da tabela de itens | 15,4 |
 | Custo dos itens | soma da tabela de itens | D$ 15900 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -2463,7 +2463,7 @@ Fragmentos dobrados pela Anomalia, com o Módulo I usando os números do Módulo
 | Inventário máximo | 3 × 5 + 6 da mochila | 21 |
 | Peso usado | soma da tabela de itens | 11,8 |
 | Custo dos itens | soma da tabela de itens | D$ 10460 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques
@@ -2716,7 +2716,7 @@ Maestria no Nível 7, par de Leves com metade do dano em outro tipo e proteção
 | Inventário máximo | 2 × 5 | 10 |
 | Peso usado | soma da tabela de itens | 8,4 |
 | Custo dos itens | soma da tabela de itens | D$ 11300 |
-| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 4500, crédito Elevado |
+| Patente | Prestígio 24 | Força Tarefa: 2 empilhamentos, 8 vagas, salário D$ 3600, crédito Elevado |
 | Bônus monetário se entrasse agora | 24 × 500 × 3 | D$ 36000 |
 
 ### Ataques
@@ -2835,7 +2835,7 @@ Colete forjado: sai de graça e paga o dobro nas modificações. Exótica com co
 | Inventário máximo | 3 × 5 | 15 |
 | Peso usado | soma da tabela de itens | 12,4 |
 | Custo dos itens | soma da tabela de itens | D$ 13450 |
-| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 6250, crédito Exclusivo |
+| Patente | Prestígio 50 | Operações Especiais: 3 empilhamentos, 10 vagas, salário D$ 5000, crédito Exclusivo |
 | Bônus monetário se entrasse agora | 50 × 500 × 4 | D$ 100000 |
 
 ### Ataques
@@ -2966,7 +2966,7 @@ Resistência a dano de duas fontes, armadura e barreira juntas (−2 dados em De
 | Inventário máximo | 3 × 5 + 3 da mochila | 18 |
 | Peso usado | soma da tabela de itens | 16,4 |
 | Custo dos itens | soma da tabela de itens | D$ 16550 |
-| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 7500, crédito Irrestrito |
+| Patente | Prestígio 70 | Líder Operacional: 3 empilhamentos, 12 vagas, salário D$ 6000, crédito Irrestrito |
 | Bônus monetário se entrasse agora | 70 × 500 × 4,5 | D$ 157500 |
 
 ### Ataques

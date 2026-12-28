@@ -16,14 +16,25 @@
                         : "Faltam " + vista.faltam + ": role 1D12 para cada."
                 }}
                 @if (podeEditar()) {
-                    <app-escolha
-                        avisoAcoes
-                        rotulo="Saiu no 1D12"
-                        placeholder="Escolha a penalidade"
-                        valor=""
-                        [opcoes]="opcoes()"
-                        (escolheu)="por($event)"
-                    />
+                    <ng-container ngProjectAs="[avisoAcoes]">
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="sortear()"
+                        >
+                            Rolar 1D12
+                        </button>
+                        <app-escolha
+                            rotulo="Ou o que saiu no 1D12"
+                            placeholder="Escolha a penalidade"
+                            valor=""
+                            [opcoes]="opcoes()"
+                            (escolheu)="por($event)"
+                        />
+                    </ng-container>
                 }
             </app-aviso-ficha>
         }
@@ -44,6 +55,9 @@
                     </button>
                 }
             </app-aviso-ficha>
+        }
+        @if (recado()) {
+            <app-aviso-ficha icone="info">{{ recado() }}</app-aviso-ficha>
         }
         @for (item of vista.itens; track item.id) {
             <li

@@ -91,7 +91,8 @@ export const TEXTOS_HABILIDADES: Readonly<Record<HabilidadeEnum, string>> = {
         + "ou ser.",
     [HabilidadeEnum.SEGUNDA_CHANCE]:
         "Ao falhar em um teste (exceto ataques) por 5 ou menos, rola mais 1D20, como se ele "
-        + "estivesse no teste desde o início.",
+        + "estivesse no teste desde o início. Com 0 dados ou menos, em vez de rolar mais um, "
+        + "você descarta o pior dado.",
     [HabilidadeEnum.MODIFICACAO_IMPROVISADA]:
         "Usa a sua ação padrão. Uma vez por cena, adiciona uma modificação a um equipamento "
         + "seu ou de um aliado até o fim da cena.",
@@ -109,11 +110,11 @@ export const TEXTOS_HABILIDADES: Readonly<Record<HabilidadeEnum, string>> = {
         "Usa a sua ação padrão. Uma vez por item, durante uma cena, uma modificação escolhida "
         + "de uma arma ou de um Explosivo tem seu efeito dobrado, mesmo que passe do limite de "
         + "empilhamentos da sua patente. Não é possível dobrar mais de uma modificação do mesmo "
-        + "item. Ao final da cena, essa modificação fica desativada até que alguém passe em um "
-        + "teste de Intelecto para reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. "
-        + "Cada agente pode tentar reativar a modificação até Intelecto vezes por item a cada "
-        + "descanso. Num Explosivo, o efeito vale para o próximo arremesso dele, e não há "
-        + "reativação.",
+        + "item. Só vale em modificação com um número para dobrar. Ao final da cena, essa "
+        + "modificação fica desativada até que alguém passe em um teste de Intelecto para "
+        + "reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. Cada agente pode tentar "
+        + "reativar a modificação até Intelecto vezes por item a cada descanso. Num Explosivo, o "
+        + "efeito vale para o próximo arremesso dele, e não há reativação.",
     [HabilidadeEnum.INSTINTO_ASSASSINO]:
         "Seu dano furtivo usa D8 no lugar de D6 (1D8 no nível 0) e aumenta em +1D8 nos níveis "
         + "5, 10, 15 e 20 (até 5D8 no nível 20).",

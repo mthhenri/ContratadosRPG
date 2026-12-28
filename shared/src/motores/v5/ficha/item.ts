@@ -15,7 +15,7 @@ const SEM_ATAQUE = { alcance: null, raio: null } as const;
 
 /** Os tipos de um dano: dois quando a troca é pela metade. */
 function listarTipos({ tipo, troca }: DanoAtaqueDto): readonly TipoDanoCompletoDto[] {
-    return troca && !troca.inteira ? [tipo, troca.tipo] : [tipo];
+    return [...(tipo ? [tipo] : []), ...(troca && !troca.inteira ? [troca.tipo] : [])];
 }
 
 function montarNumeroDano(dano: DanoAtaqueDto): NumeroItemDto {

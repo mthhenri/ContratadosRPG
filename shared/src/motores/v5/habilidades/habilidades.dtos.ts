@@ -131,12 +131,22 @@ export interface UsoHabilidadeDto {
     readonly pontos?: number;
 }
 
+/** O que as habilidades precisam saber de um ataque que não é de um item do livro. */
+export interface AtaqueAvulsoDto {
+    /** Faces do dado que as habilidades somam; ausente em quem só tem valor fixo. */
+    readonly faces?: number;
+    readonly corpoACorpo: boolean;
+    readonly atributo: AtributoEnum;
+}
+
 /** Entrada de `calcularEfeitosAtaque`. */
 export interface EfeitosAtaqueCalcularDto {
     /** Ausente no soco e no explosivo. */
     readonly ataque?: AtaqueMontarDto;
     /** Explosivo arremessado ou disparado, no lugar de uma arma. */
     readonly explosivo?: ExplosivoCalculadoDto;
+    /** Item inventado na mesa, no lugar de uma arma. */
+    readonly avulso?: AtaqueAvulsoDto;
     /** Degraus que o dado do soco sobe (Adrenalina). O da arma vai em `ataque`. */
     readonly degrausSoco?: number;
     readonly atributos: AtributosDto;
@@ -168,4 +178,55 @@ export interface EfeitosAtaqueDto {
     /** Entram em `parcelasDano` do ataque. */
     readonly parcelasDano: readonly ParcelaFormulaDto[];
     readonly resistenciaIgnorada: readonly ParcelaDto[];
+}
+
+/** Entrada de `avaliarUso`. */
+export interface UsoAvaliarDto {
+    /** Ausente na habilidade de Personalidade e na inventada na mesa. */
+    readonly habilidade?: HabilidadeEnum;
+    readonly custo: number;
+    /** Quantas vezes já saiu neste turno e nesta cena. */
+    readonly uso?: { readonly turno: number; readonly cena: number };
+    readonly gastoTurno: number;
+    readonly limiteGasto: number;
+    /** Personalidade: gasta Energia e não conta no limite. */
+    readonly foraDoLimite?: boolean;
+}
+
+export interface UsoAvaliadoDto {
+    readonly repetidaNoTurno: boolean;
+    readonly repetidaNaCena: boolean;
+    readonly excesso: number;
+}
+
+export interface DuracaoEfeitoDto {
+    /** `null` até o fim da cena. */
+    readonly turnos: number | null;
+    /** Turnos de Cansado quando ele acaba. */
+    readonly cansado: number;
+}
+
+/** O que decide se uma habilidade serve num ataque. */
+export interface ContextoAtaqueDto {
+    /** O atributo da arma, antes de qualquer troca. */
+    readonly atributo: AtributoEnum;
+    readonly corpoACorpo: boolean;
+    readonly armaDeFogo: boolean;
+    readonly akimbo: boolean;
+    readonly furtivo: boolean;
+    readonly critico: boolean;
+}
+
+/** Entrada de `calcularEfeitosTeste`. */
+export interface EfeitosTesteCalcularDto {
+    readonly atributo: AtributoEnum;
+    readonly usadas: readonly UsoHabilidadeDto[];
+}
+
+/** O que as habilidades mudam num teste que não é de ataque. */
+export interface EfeitosTesteDto {
+    /** O atributo que o teste usa, já com a troca. */
+    readonly atributo: AtributoEnum;
+    readonly dados: readonly ParcelaDto[];
+    readonly valor: readonly ParcelaDto[];
 }

@@ -1,5 +1,5 @@
 import type { AtributosDto } from "../atributos";
-import type { ContaDto, DadoDto, ModificadoresDto } from "../comum";
+import type { ContaDto, DadoDto, FormulaDto, ModificadoresDto } from "../comum";
 import type { DescansoEnum, HabilidadeEnum, ItemEnum, LocalDescansoEnum } from "../enums";
 
 /** Entrada de `calcularUnidadesDescanso`. */
@@ -80,4 +80,14 @@ export interface BonusItensAtivosListarDto {
     readonly atributos: AtributosDto;
     /** A Carga Vital acabou, e o fim da cena seguinte ainda não chegou. */
     readonly posCargaVital?: boolean;
+}
+
+/** Um item tomado, que age por alguns turnos. */
+export interface ItemTomadoDto {
+    /** Turnos que ele dura: rolados ou, sem dados, fixos. */
+    readonly duracao: FormulaDto;
+    /** Turnos de Cansado quando ele acaba. */
+    readonly cansado: number;
+    /** Conta no fim do turno do agente, e não no começo. */
+    readonly noFimDoTurno?: boolean;
 }

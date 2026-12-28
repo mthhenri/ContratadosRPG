@@ -1,6 +1,6 @@
 # O que muda da 4.1.4 para a 5.0.0
 
-[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798459492-86f6). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
+[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798469330-1de1). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
 
 ## Como ler
 
@@ -44,7 +44,7 @@ São 64 tópicos no livro novo: 5 iguais, 10 com números novos e 49 com regra n
 | Tópico | Situação | O que muda |
 | --- | --- | --- |
 | Patentes e Limite de Modificações | Muda número | Mesmas 8 patentes e mesmo Prestígio. Empilhamentos vão de 1 a 3 (eram 1 a 5), e vagas, de 2 a 12 (eram 2 a 20) |
-| Salário e Limite de Crédito | Regra nova | Salários iguais. O Limite de Crédito ganha regras próprias, e a última faixa agora se chama Irrestrito |
+| Salário e Limite de Crédito | Regra nova | O salário cai 20% do Experiente em diante: D$ 2.000, 2.800, 3.600, 4.200, 5.000 e 6.000. Agente e Operador ficam iguais. O Limite de Crédito ganha regras próprias, e a última faixa agora se chama Irrestrito |
 | Caindo de Patente | Igual | Os mesmos dois caminhos |
 | Defesa | Muda número | 10 + Nível + bônus, como antes. As fontes de bônus são outras |
 | Corpo e Pontuação Corporal | Muda número | A tabela termina em 1D12 + 3 (era 4D6 + 7) |
@@ -112,7 +112,7 @@ Condições que saem: Amedrontado, Debilitado, Fascinado, Insano, Paralisado e P
 | Tópico | Situação | O que muda |
 | --- | --- | --- |
 | Base da Fundação | Regra nova | O fim da missão ainda recupera tudo. São novos os bônus de descanso por local, os descontos do Refeitório e o Arsenal |
-| Missões | Muda número | A Missão Direta paga 1 salário e 1 de Prestígio, como antes. Na Campanha, cada dia pago vale 1 de Prestígio e, depois do primeiro, meio salário. A conferência no fim continua com 75%, −1 de Prestígio e 25% |
+| Missões | Muda número | A Missão Direta paga 1 salário e 1 de Prestígio, como antes. Na Campanha, cada dia pago vale 1 salário e 1 de Prestígio. A conferência no fim continua com 75%, −1 de Prestígio e 25% |
 | A Morte | Regra nova | Última Cena, corpo, lembranças, D12 de Vontade no lugar do 1D4 e Metamorfose |
 | Aposentadoria | Regra nova | Limite de 3 lesões Mortais no lugar de 10 pontos perdidos. Funções com valores novos |
 | Criaturas e Anomalias | Igual | Os mesmos 8 Níveis de Ameaça. Os números das criaturas são da M17 |

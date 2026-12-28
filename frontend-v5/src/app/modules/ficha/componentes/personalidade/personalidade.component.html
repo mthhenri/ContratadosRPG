@@ -19,6 +19,21 @@
                 <app-texto-regra [texto]="atual.texto" [nome]="atual.palavra" />
             }
             <p class="resumo personalidade__limite">Não conta no limite de gasto.</p>
+            @if (podeEditar() && usavel()) {
+                <div class="linha-extra">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        [attr.aria-label]="'Usar ' + atual.palavra"
+                        (click)="usar()"
+                    >
+                        Usar
+                    </button>
+                </div>
+            }
         </li>
     } @else {
         <p class="resumo convite">

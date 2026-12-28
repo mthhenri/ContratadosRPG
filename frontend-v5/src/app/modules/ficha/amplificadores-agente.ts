@@ -1,10 +1,15 @@
 import { computed, inject, Injectable } from "@angular/core";
 import {
-  PRECO_AMPLIFICADOR, VENDA_AMPLIFICADOR,
+  obterCondicaoRepeticao, PRECO_AMPLIFICADOR, VENDA_AMPLIFICADOR,
 } from "@contratados-rpg/shared/motores/v5/amplificadores";
-import type { AmplificadorEnum, CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
-import type {
-  AgenteAmplificadorDto, AgenteCondicaoDto, MudancaDto,
+import { sortearDado } from "@contratados-rpg/shared/motores/v5/comum";
+import { CondicaoEnum, type AmplificadorEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
+import {
+  contarAteFimDoProximoTurno,
+  type AgenteAmplificadorDto,
+  type AgenteCondicaoDto,
+  type MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 
 import { FichaAgenteStore } from "./ficha-agente.store";
@@ -38,10 +43,30 @@ export class AmplificadoresAgente {
     this.store.mudar({ tipo: "ALTERAR", parte: PARTE, id, campos: { usosCena: usosCena + 1 } });
   }
 
-  /** A condição de quem repetiu na cena. Sai com o fim dela. */
+  /** Usa no meio de uma rolagem. Se for repetido na cena, já rola o 1D6 e diz o que ele cobrou. */
+  usarRolando(instalado: AgenteAmplificadorDto): string {
+    this.usar(instalado);
+    if (!instalado.usosCena) return "";
+    for (;;) {
+      const lado = sortearDado(6);
+      const condicao = obterCondicaoRepeticao(lado);
+      if (condicao === null) return `Repetido na cena: ${lado} no 1D6, sem efeito.`;
+      if (this.condicoes().has(condicao)) continue;
+      this.sofrer(condicao as AgenteCondicaoDto["condicao"]);
+      return `Repetido na cena: ${lado} no 1D6, ${CONDICOES[condicao].nome}.`;
+    }
+  }
+
+  /**
+   * A condição de quem repetiu na cena. O Inconsciente vai até o fim do próximo turno; as outras,
+   * até o fim da cena.
+   */
   sofrer(condicao: AgenteCondicaoDto["condicao"]): void {
+    const { emTurno } = this.store.ficha()!.estado;
     const elemento: AgenteCondicaoDto = {
-      id: crypto.randomUUID(), condicao, ateFimDaCena: true,
+      id: crypto.randomUUID(), condicao,
+      ...(condicao === CondicaoEnum.INCONSCIENTE
+        ? { turnos: contarAteFimDoProximoTurno({ emTurno }) } : { ateFimDaCena: true }),
     };
     this.store.mudar({ tipo: "POR", parte: "estado.condicoes", elemento });
   }

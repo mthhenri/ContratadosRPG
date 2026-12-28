@@ -113,6 +113,12 @@
                                             <app-sanidade />
                                         </div>
                                     }
+                                    @case ("ROLAGENS") {
+                                        <app-turno />
+                                        <app-ataques />
+                                        <app-testes />
+                                        <app-ultimas-rolagens />
+                                    }
                                     @case ("INVENTARIO") {
                                         <app-inventario />
                                         <app-fragmentos />
@@ -138,6 +144,7 @@
             </div>
             <app-conta-aberta />
             @if (podeEditar()) {
+                <app-janelas-jogo />
                 <app-historico-ficha
                     [aberto]="historicoAberto()"
                     (fechou)="historicoAberto.set(false)"

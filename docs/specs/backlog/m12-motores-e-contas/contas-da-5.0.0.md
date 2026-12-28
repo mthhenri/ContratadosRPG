@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os textos (página 1798459492-86f6). A linha L é de 28/12.
+[APROVADO em 27/12] O livro já traz os textos (página 1798469330-1de1). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |
@@ -62,7 +62,7 @@
 | Conta | Regra | Atenção |
 | --- | --- | --- |
 | Vida máxima | Base + VIG × 3 + Nível × (Progressão + VIG ÷ 2) | Subir o Vigor vale para todos os Níveis. O Tanque soma 1 por Nível, em qualquer momento que for pego |
-| Energia máxima | Base + DES × 2 + Nível × (Progressão + DES ÷ 3) | Depois saem os fragmentos, até o piso |
+| Energia máxima | Base + DES × 2 + Nível × (Progressão + DES ÷ 3) | Depois saem os fragmentos, até o piso. O desconto da forma natural não vale para fragmento solto |
 | Piso da Energia máxima | Nível ÷ 2 + 1 | Vale só para o que os fragmentos tiram |
 | Limite de gasto | 2 + Nível, mais os bônus | Renova no início do turno |
 | Faixa de Energia negativa | 2 + Nível | Uma penalidade por faixa completa |
@@ -79,7 +79,7 @@
 | Resistência | Dano − (resistência ao tipo + resistência a dano) | Em um golpe com dois tipos, a conta inteira vale para cada parte. Contra Mental, só a resistência Mental |
 | Perfurante e parecidos | Agem só na resistência ao tipo | Nunca na resistência a dano |
 | Crítico em dano | Maximiza os dados | Os valores fixos não mudam |
-| Explosivo em quem passou no teste | Metade antes das resistências | [APROVADO em 27/12] O Reflexo e o Resistente seguem a mesma ordem |
+| Explosivo em quem passou no teste | Metade antes das resistências | [APROVADO em 27/12] O Reflexo e o Resistente seguem a mesma ordem. Duas fontes de metade no mesmo golpe valem as duas: 20 vira 5 |
 | Condição de dano por turno | A resistência desconta uma vez, do total do turno | Não uma vez por acúmulo |
 | Troca de Tipo ■■ | Metade do dano, para baixo, no tipo novo | A outra parte fica com o resto, e o total não muda |
 
@@ -103,7 +103,7 @@
 | Nível do novo agente | Média do esquadrão, arredondada ao mais próximo, − 1 | Nunca abaixo de 0 |
 | Prestígio do novo agente | Média − média ÷ 7, 10, 5 ou 3, conforme o caso | Não cai abaixo da patente da média, salvo com Experimentos |
 | Bônus monetário | Prestígio × 500 × multiplicador da patente | O multiplicador vai de 1 a 4,5, de meio em meio |
-| Venda à Fundação | Metade do preço | Fragmentos e Amplificadores têm preço próprio |
+| Venda à Fundação | Metade do preço | Fragmentos e Amplificadores têm preço próprio. Munição já começada vale como cheia |
 
 ## As 17 dúvidas do código, respondidas em 28/12
 

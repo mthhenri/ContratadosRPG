@@ -1,0 +1,56 @@
+<div class="formulario">
+    <div class="formulario__dupla">
+        <app-escolha
+            rotulo="Tipo de descanso"
+            [opcoes]="TIPOS"
+            [valor]="tipo()"
+            (escolheu)="tipo.set($event)"
+        />
+        <app-escolha
+            rotulo="Onde"
+            [opcoes]="LUGARES"
+            [valor]="lugar()"
+            (escolheu)="lugar.set($event)"
+        />
+    </div>
+    <app-escolha
+        rotulo="Refeição"
+        [opcoes]="refeicoes()"
+        [valor]="refeicao()"
+        (escolheu)="refeicao.set($event)"
+    />
+    <app-marcas
+        rotulo="Como foi"
+        [opcoes]="situacoes()"
+        (alternou)="alternarSituacao($event)"
+    />
+    @if (longo()) {
+        <app-marcas
+            rotulo="Pares Forjados que voltam a ser um item"
+            [opcoes]="pares()"
+            (alternou)="alternarPar($event)"
+        />
+    }
+    <p class="formulario__nota" role="status">
+        <strong>{{ ganho() }}</strong>
+        Termina a cena e refaz o Forjado Quebrado.
+        @if (longo()) {
+            Os Energéticos do dia voltam a zero, e os fragmentos Despertos adormecem.
+        }
+    </p>
+    @if (morrendo()) {
+        <app-aviso-ficha>
+            O agente está em Morrendo, ou caiu nesta cena. O descanso termina a cena.
+        </app-aviso-ficha>
+    }
+    <button
+        app-botao
+        variante="primario"
+        tamanho="medio"
+        type="button"
+        class="formulario__salvar"
+        (click)="descansar()"
+    >
+        Descansar
+    </button>
+</div>

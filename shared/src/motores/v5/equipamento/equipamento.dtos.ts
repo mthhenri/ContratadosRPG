@@ -95,7 +95,16 @@ export interface ItemAgenteDto {
     readonly montado?: boolean;
     /** Item de herança: fora dos limites da patente. */
     readonly heranca?: boolean;
+    /** Sobrecarregar: a modificação com o efeito dobrado até o fim da cena. */
+    readonly sobrecarregada?: ModificacaoEnum;
+    /** A que foi sobrecarregada e espera o teste de Intelecto: até lá, ela não faz nada. */
+    readonly desativada?: ModificacaoEnum;
+    /** Reforço: +1 dado de dano até o fim da cena. */
+    readonly reforcado?: boolean;
 }
+
+/** Entrada de `calcularReativacao`. */
+export type ReativacaoCalcularDto = ReparoCampoCalcularDto;
 
 /** Entrada de `validarItem`. */
 export interface ItemValidarDto {

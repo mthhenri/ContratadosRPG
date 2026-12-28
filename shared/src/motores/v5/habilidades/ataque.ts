@@ -49,7 +49,8 @@ function contarDados({ habilidade, escolha, pontos }: UsoHabilidadeDto): number 
  * ou do soco.
  */
 function montarBase(dto: EfeitosAtaqueCalcularDto) {
-    const { ataque, explosivo, atributos } = dto;
+    const { ataque, avulso, explosivo, atributos } = dto;
+    if (avulso) return { ...avulso, facesBase: avulso.faces };
     if (explosivo) {
         const faces = explosivo.dano?.base.faces;
         return { faces, facesBase: faces, corpoACorpo: false, atributo: explosivo.teste.atributo };
@@ -151,7 +152,7 @@ export function calcularEfeitosAtaque(dto: EfeitosAtaqueCalcularDto): EfeitosAta
         }
     }
     /** Só ao disparar: arremessar o escudo ou outra arma não conta (autor, 28/12/2026). */
-    const dispara = dto.ataque && !dto.ataque.arremesso && !corpoACorpo;
+    const dispara = (dto.ataque || dto.avulso) && !dto.ataque?.arremesso && !corpoACorpo;
     if (dto.adjacente && dispara && temQueimaRoupa) {
         somarDados("Queima-Roupa", 1);
     }

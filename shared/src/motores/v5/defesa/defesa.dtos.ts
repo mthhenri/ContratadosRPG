@@ -35,8 +35,8 @@ export interface DanoRecebidoCalcularDto {
     readonly fraquezas?: Readonly<Partial<Record<TipoDanoEnum, number>>>;
     /** Quanto o ataque ignora da resistência ao tipo (Perfurante, Lacerante, Tiro Limpo). */
     readonly resistenciaIgnorada?: number;
-    /** Reflexo, Resistente ou teste contra explosivo. */
-    readonly metade?: boolean;
+    /** Quantas fontes cortam pela metade: Reflexo, Resistente ou o teste contra um explosivo. */
+    readonly metades?: number;
     /** Reduções fixas do golpe, como Couro Grosso e Evasão. */
     readonly reducoes?: number;
 }

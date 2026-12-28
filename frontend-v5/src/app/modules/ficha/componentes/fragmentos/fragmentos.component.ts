@@ -17,9 +17,10 @@ import {
   FragmentosAgente, NOME_FORMA, nomearDom, nomearFragmento,
 } from "../../fragmentos-agente";
 import { chamarItem, InventarioAgente } from "../../inventario-agente";
+import { JogoAgente } from "../../jogo-agente";
+import { escreverTipoDano } from "../../tipos-dano";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosDom } from "../dados-dom/dados-dom.component";
-import { DescansoFragmentos } from "../descanso-fragmentos/descanso-fragmentos.component";
 import {
   criarRascunhoFragmento, EditarFragmento, type RascunhoFragmento,
 } from "../editar-fragmento/editar-fragmento.component";
@@ -44,7 +45,7 @@ interface Acao {
 @Component({
   selector: "app-fragmentos",
   imports: [
-    AvisoFicha, Botao, Cartao, DadosDom, DescansoFragmentos, EditarFragmento, Escolha, EstadoVazio,
+    AvisoFicha, Botao, Cartao, DadosDom, EditarFragmento, Escolha, EstadoVazio,
     FimDaCena, GrupoLista, ItemLista, Modal, NumeroAvulso, TextoRegra, TirarFragmento,
   ],
   templateUrl: "./fragmentos.component.html",
@@ -54,12 +55,12 @@ export class Fragmentos {
   private readonly store = inject(FichaAgenteStore);
   private readonly fragmentos = inject(FragmentosAgente);
   private readonly inventario = inject(InventarioAgente);
+  private readonly jogo = inject(JogoAgente);
   private readonly confirmacao = inject(ConfirmacaoService);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly criarRascunhoFragmento = criarRascunhoFragmento;
   protected readonly rascunho = signal<RascunhoFragmento | null>(null);
-  protected readonly descansando = signal(false);
   private readonly aberto = signal<{ readonly id: string; readonly janela: Janela } | null>(null);
   protected readonly acoplando = computed(() => this.obterAberto("ACOPLAR"));
   protected readonly tirando = computed(() => this.obterAberto("TIRAR"));
@@ -227,9 +228,27 @@ export class Fragmentos {
           && { nome: "Quebrou a Exigência", fazer: () => fragmentos.quebrarExigencia(fragmento) },
       ]),
       ...doms.filter(({ situacao }) => situacao === "VALE")
-        .map((dados) => this.criarAcaoDom(fragmento, dados)),
+        .flatMap((dados) => [
+          ...this.rolarDom(dados), this.criarAcaoDom(fragmento, dados),
+        ]),
     ];
     return acoes.filter((acao): acao is Acao => acao !== false);
+  }
+
+  /** O dano e a cura do Dom que têm dados. */
+  private rolarDom({ dom, numeros }: NumerosDomDto): readonly Acao[] {
+    return numeros.flatMap(({ rotulo, tipos, valor }) => {
+      if (!("dados" in valor)) return [];
+      const cura = rotulo === "Cura";
+      const formula = { dados: valor.dados, fixo: valor.fixo };
+      return [{
+        nome: cura ? "Rolar a cura" : "Rolar o dano",
+        fazer: () => this.jogo.abrir({
+          janela: "FORMULA", titulo: nomearDom(dom), formula, cura,
+          nota: cura ? "" : `Dano ${tipos.map(escreverTipoDano).join(" e ")}.`,
+        }),
+      }];
+    });
   }
 
   /** O que o jogador dispara no próprio Dom: o Fenômeno e o gatilho do Sustento Mental. */

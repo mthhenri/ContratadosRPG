@@ -234,7 +234,7 @@ function anotarDefesa(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar: A
     }, 0);
     const nomes = [corte, ...fixas.map((habilidade) => HABILIDADES[habilidade].nome)];
     anotar(grupo, `O mesmo golpe com ${nomes.join(" e ")}`,
-        calcularDanoRecebido({ ...golpe, metade: true, reducoes }).total);
+        calcularDanoRecebido({ ...golpe, metades: 1, reducoes }).total);
 }
 
 function anotarDtsECorpo(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar: Anotar): void {

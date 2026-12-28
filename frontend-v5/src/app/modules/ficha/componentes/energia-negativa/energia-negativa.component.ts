@@ -1,13 +1,19 @@
-import { Component, computed, inject } from "@angular/core";
-import { PenalidadeEnergiaEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { Component, computed, inject, signal } from "@angular/core";
+import { sortearDado } from "@contratados-rpg/shared/motores/v5/comum";
+import { CondicaoEnum, PenalidadeEnergiaEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  contarAteFimDoProximoTurno, type AgenteCondicaoDto, type MudancaDto,
+} from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
   contarFaixasNegativas,
   listarCondicoesPenalidades,
+  obterPenalidadeEnergia,
   PENALIDADES_ENERGIA,
 } from "@contratados-rpg/shared/motores/v5/saude";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { criarCodigo, JogoAgente } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -24,6 +30,7 @@ const PENALIDADES = Object.values(PenalidadeEnergiaEnum);
 })
 export class EnergiaNegativa {
   private readonly store = inject(FichaAgenteStore);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   private readonly penalidades = computed(
@@ -65,6 +72,25 @@ export class EnergiaNegativa {
     });
   });
 
+  /** O que saiu no último sorteio. */
+  protected readonly recado = signal("");
+
+  /** Rola 1D12. Uma que é condição e o agente já tem pede outra rolagem. */
+  protected sortear(): void {
+    const tem = new Set(this.penalidades().map(({ penalidade }) => penalidade));
+    const rolados: number[] = [];
+    let penalidade: PenalidadeEnergiaEnum;
+    do {
+      rolados.push(sortearDado(12));
+      penalidade = obterPenalidadeEnergia(rolados.at(-1)!);
+    } while (tem.has(penalidade) && listarCondicoesPenalidades([penalidade]).length > 0);
+    this.recado.set(`Saiu ${rolados.join(", de novo ")}: ${this.nomear(penalidade)}.`);
+    this.jogo.registrar({
+      titulo: "Energia negativa", detalhe: this.nomear(penalidade), total: String(rolados.at(-1)),
+    });
+    this.por(penalidade);
+  }
+
   protected nomear(penalidade: PenalidadeEnergiaEnum): string {
     return PENALIDADES_ENERGIA[penalidade].nome;
   }
@@ -73,10 +99,25 @@ export class EnergiaNegativa {
     this.store.mudar({
       tipo: "POR", parte: "estado.penalidadesEnergia",
       elemento: { id: crypto.randomUUID(), penalidade } as { id: string },
-    });
+    }, ...this.listarMudancasDoTurno(penalidade as PenalidadeEnergiaEnum));
   }
 
   protected tirar(id: string): void {
     this.store.mudar({ tipo: "TIRAR", parte: "estado.penalidadesEnergia", id });
+  }
+
+  /** Duas penalidades pesam num turno só: a ação padrão perdida e o desmaio. */
+  private listarMudancasDoTurno(penalidade: PenalidadeEnergiaEnum): readonly MudancaDto[] {
+    const estado = this.jogo.estado();
+    if (penalidade === PenalidadeEnergiaEnum.INSOLACAO) {
+      return [{ tipo: "DEFINIR", parte: "estado.acaoPadraoPerdida", valor: "PROXIMO" }];
+    }
+    if (penalidade !== PenalidadeEnergiaEnum.PRESSAO_BAIXA || !estado) return [];
+    const elemento: AgenteCondicaoDto = {
+      id: criarCodigo(), condicao: CondicaoEnum.INCONSCIENTE,
+      turnos: contarAteFimDoProximoTurno(estado),
+    };
+    const jaEsta = estado.condicoes.some(({ condicao }) => condicao === CondicaoEnum.INCONSCIENTE);
+    return jaEsta ? [] : [{ tipo: "POR", parte: "estado.condicoes", elemento }];
   }
 }

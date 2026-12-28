@@ -1,0 +1,52 @@
+<div class="formulario">
+    @if (testado()) {
+        <p class="formulario__nota" role="status">
+            <strong>{{ nome() }}.</strong>
+            {{ resultado() }}
+        </p>
+        <div class="formulario__dupla">
+            @for (linha of linhas(); track linha.codigo) {
+                <app-passo
+                    [rotulo]="linha.nome"
+                    [max]="linha.maximo"
+                    [valor]="linha.quantos"
+                    (mudou)="mudar(linha.codigo, $event)"
+                />
+            }
+        </div>
+        @if (aviso()) {
+            <app-aviso-ficha>{{ aviso() }}</app-aviso-ficha>
+        }
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="guardar()"
+        >
+            Pôr no inventário
+        </button>
+    } @else {
+        <app-escolha
+            rotulo="Explosivo"
+            [opcoes]="opcoes"
+            [valor]="explosivo()"
+            (escolheu)="explosivo.set($event)"
+        />
+        <p class="formulario__nota">
+            Durante um descanso curto. Gasta 1 Sucata mesmo se o teste falhar. Cada 5 pontos acima
+            da DT dão um empilhamento de modificação.
+        </p>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="testar()"
+        >
+            Testar Intelecto, DT {{ montagem()?.dt }}
+        </button>
+    }
+</div>

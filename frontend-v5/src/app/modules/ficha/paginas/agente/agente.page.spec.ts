@@ -14,6 +14,8 @@ import {
 import { FichaAgenteService } from "../../ficha-agente.service";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
+import { InventarioAgente } from "../../inventario-agente";
+import { JogoAgente } from "../../jogo-agente";
 import { AgentePage } from "./agente.page";
 
 describe("AgentePage", () => {
@@ -25,6 +27,10 @@ describe("AgentePage", () => {
       agente: () => {
         const atual = ficha();
         return atual && calcularAgente(montarAgente(atual));
+      },
+      entrada: () => {
+        const atual = ficha();
+        return atual && montarAgente(atual);
       },
       aberta: () => null,
       imagemUrl: () => null,
@@ -42,7 +48,8 @@ describe("AgentePage", () => {
     TestBed.overrideComponent(AgentePage, {
       set: {
         providers: [
-          ContasAbertasService, HabilidadesAgente, { provide: FichaAgenteStore, useValue: store },
+          ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente,
+          { provide: FichaAgenteStore, useValue: store },
         ],
       },
     });
@@ -62,6 +69,11 @@ describe("AgentePage", () => {
       "identidade", "saude", "defesas", "atributos", "numeros-jogo", "condicoes", "lesoes",
       "sanidade", "conta-aberta", "historico-ficha",
     ]) expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
+    raiz.querySelector<HTMLButtonElement>("#aba-ROLAGENS")!.click();
+    tela.detectChanges();
+    for (const parte of ["turno", "ataques", "testes", "ultimas-rolagens"]) {
+      expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
+    }
     expect(TestBed.inject(TopbarContextoService).contexto()).toBe("Agente");
     tela.destroy();
     expect(TestBed.inject(TopbarContextoService).contexto()).toBeNull();
@@ -73,14 +85,14 @@ describe("AgentePage", () => {
     tela.detectChanges();
     const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     expect(abas.map(({ textContent }) => textContent!.trim()))
-      .toEqual(["Em jogo", "Inventário", "Habilidades", "História"]);
+      .toEqual(["Em jogo", "Rolagens", "Inventário", "Habilidades", "História"]);
     expect(raiz.querySelector("app-habilidades")).toBeNull();
-    abas[2].click();
+    abas[3].click();
     tela.detectChanges();
     expect(raiz.querySelector("app-habilidades")).not.toBeNull();
     expect(raiz.querySelector("#painel-EM_JOGO")!.hasAttribute("hidden")).toBe(true);
-    abas[2].focus();
-    abas[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    abas[3].focus();
+    abas[3].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     tela.detectChanges();
     expect(raiz.querySelectorAll("app-historia")).toHaveLength(3);
     expect(raiz.querySelector("app-habilidades")).not.toBeNull();

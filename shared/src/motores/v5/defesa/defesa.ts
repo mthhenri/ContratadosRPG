@@ -99,6 +99,7 @@ function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParte
  * fixas, que valem uma vez no golpe inteiro.
  *
  * - Num golpe de dois tipos, a resistência a dano desconta em cada parte (autor, 28/12/2026).
+ * - Duas fontes de metade valem as duas, cada uma para baixo (autor, 28/12/2026).
  * - Contra Mental, só a resistência Mental reduz.
  * - Ignorar resistência age só na resistência ao tipo, nunca na resistência a dano.
  * - A Fraqueza soma o valor dela a cada golpe daquele tipo.
@@ -108,8 +109,8 @@ function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParte
 export function calcularDanoRecebido(dto: DanoRecebidoCalcularDto): DanoRecebidoDto {
     let reducoes = dto.reducoes ?? 0;
     const juntas = juntarPorTipo(dto.partes);
-    const inteiras = dto.metade ? cortarPelaMetade(juntas) : juntas;
-    const partes = inteiras.map(({ dano, tipo }): GolpeParteDto => {
+    const cortadas = Array.from({ length: dto.metades ?? 0 }).reduce(cortarPelaMetade, juntas);
+    const partes = cortadas.map(({ dano, tipo }): GolpeParteDto => {
         const doTipo = tipo
             ? Math.max(0, (dto.resistencias[tipo] ?? 0) - (dto.resistenciaIgnorada ?? 0))
             : 0;

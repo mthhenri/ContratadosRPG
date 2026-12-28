@@ -11,7 +11,9 @@ import type { TipoDanoCompletoDto } from "../equipamento";
 import type { ProteseDto } from "../estado";
 import { NUMEROS_AJUSTAVEIS } from "../ficha";
 import type { DomDto } from "../fragmentos";
-import type { AutorHabilidadeDto, MutacaoDto, PotencialExtraidoDto } from "../habilidades";
+import type {
+    AutorHabilidadeDto, MutacaoDto, PotencialExtraidoDto, UsoHabilidadeDto,
+} from "../habilidades";
 import { CONDICOES_ORGANISMO_TEIMOSO } from "../maestrias";
 import { montarIdAjuste, validarAlvo } from "./ajustes";
 import {
@@ -19,9 +21,10 @@ import {
     texto, umDe, type Conferencia,
 } from "./conferencia";
 import type {
-    AgenteAjusteDto, AgenteCondicaoDto, AgenteEscolhasDto, AgenteEstadoDto, AgenteFichaDto,
-    AgenteFormacaoDto, AgenteHabilidadeDto, AgenteItemDto, AgenteOrigemDto, AgentePersonalidadeDto,
-    AgenteTextosDto, BonusPersonalizadoDto, FormaFragmentoDto, HabilidadePersonalizadaDto,
+    AgenteAjusteDto, AgenteComboDto, AgenteCondicaoDto, AgenteEfeitoDto, AgenteEscolhasDto,
+    AgenteEstadoDto, AgenteFichaDto, AgenteFormacaoDto, AgenteGolpeDto, AgenteHabilidadeDto,
+    AgenteItemAtivoDto, AgenteItemDto, AgenteOrigemDto, AgentePersonalidadeDto, AgenteTextosDto,
+    AgenteUsoDto, BonusPersonalizadoDto, FormaFragmentoDto, HabilidadePersonalizadaDto,
     ItemPersonalizadoDto,
 } from "./gravacao.dtos";
 
@@ -108,6 +111,9 @@ const mutacao = conforme<MutacaoDto & { readonly id: string }>("tipo", {
     }),
 });
 
+const modificacao = umDe(Object.values(ModificacaoEnum));
+const turnos = opcional(inteiro(1, 99));
+
 const doItem = objeto<AgenteItemDto>({
     id: CODIGO,
     item: opcional(item),
@@ -128,7 +134,24 @@ const doItem = objeto<AgenteItemDto>({
     gastos: opcional(inteiro(0, 99)),
     inicial: opcional(booleano),
     irregular: opcional(booleano),
+    sobrecarregada: opcional(modificacao),
+    desativada: opcional(modificacao),
+    reforcado: opcional(booleano),
+    improvisada: opcional(objeto<NonNullable<AgenteItemDto["improvisada"]>>({
+        modificacao, empilhamentos: inteiro(1, 20),
+    })),
 }, regraOrigem("item"));
+
+const golpe = objeto<AgenteGolpeDto>({
+    id: CODIGO,
+    itemId: opcional(CODIGO),
+    arremesso: opcional(booleano),
+    habilidades: lista(objeto<UsoHabilidadeDto>({
+        habilidade: umDe(Object.values(HabilidadeEnum)),
+        escolha: opcional(umDe(["DADO", "VALOR"])),
+        pontos: opcional(inteiro(0, 99)),
+    }), 30),
+});
 
 const molde = <TMolde extends MoldeDomEnum>(valor: TMolde): Conferencia<TMolde> => umDe([valor]);
 const domSemOpcao = (valor: MoldeDomEnum): Conferencia<never> =>
@@ -234,12 +257,26 @@ const ESCOLHAS: { readonly [T in keyof AgenteEscolhasDto]: Conferencia<AgenteEsc
         desligado: opcional(booleano),
         usosCena: opcional(inteiro(0, 99)),
     }), 40),
+    combos: lista(objeto<AgenteComboDto>({
+        id: CODIGO, nome: texto(MAXIMO_NOME, 1), golpes: lista(golpe, 10, 1),
+    }), 30),
 };
 
 const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoDto[T]> } = {
     vidaAtual: inteiro(0, 99999),
     energiaAtual: NUMERO,
     gastoTurno: inteiro(0, 9999),
+    emTurno: booleano,
+    acaoPadraoPerdida: ouNulo(umDe(["PROXIMO", "AGORA"])),
+    furia: inteiro(0, 99),
+    vidaExtra: inteiro(0, 9999),
+    dadosGuardados: lista(objeto<AgenteEstadoDto["dadosGuardados"][number]>({
+        id: CODIGO, valor: inteiro(1, 20),
+    }), 20),
+    usos: lista(objeto<AgenteUsoDto>({
+        id: CODIGO, turno: inteiro(0, 99), cena: inteiro(0, 999),
+    }), 200),
+    energeticosDia: inteiro(0, 99),
     dinheiro: DINHEIRO,
     divida: inteiro(0, 99999999),
     prestigio: NUMERO,
@@ -252,6 +289,7 @@ const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoD
         tipoDano: opcional(tipoDano),
         faces: opcional(inteiro(2, 20)),
         dt: opcional(inteiro(0, 999)),
+        turnos,
         ateFimDaCena: opcional(booleano),
     }), 60),
     acordado: booleano,
@@ -287,7 +325,8 @@ const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoD
     machucadoRemovido: booleano,
     amaldicoado: booleano,
     posCargaVital: booleano,
-    efeitos: lista(objeto<AgenteEstadoDto["efeitos"][number]>({
+    cargaVitalNestaCena: booleano,
+    efeitos: lista(objeto<AgenteEfeitoDto>({
         id: CODIGO,
         efeito: umDe([...Object.values(HabilidadeEnum), ...Object.values(MaestriaEnum)]),
         autor: objeto<AutorHabilidadeDto>({ atributos, nivel: inteiro(0, NIVEL_MAXIMO) }),
@@ -297,8 +336,11 @@ const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoD
         reacao: opcional(reacao),
         rolado: opcional(NUMERO),
         potencial: opcional(potencial),
+        turnos,
     }), 60),
-    itensAtivos: lista(objeto<AgenteEstadoDto["itensAtivos"][number]>({ id: CODIGO, item }), 60),
+    itensAtivos: lista(objeto<AgenteItemAtivoDto>({
+        id: CODIGO, item, turnos, dano: opcional(inteiro(0, 99999)), lesaoId: opcional(CODIGO),
+    }), 60),
     legados: lista(objeto<AgenteEstadoDto["legados"][number]>({
         id: CODIGO, resultado: inteiro(1, 12),
     }), 20),

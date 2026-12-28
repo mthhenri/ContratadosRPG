@@ -9,6 +9,11 @@
     grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
     gap: var(--space-8);
 
+    // O Nível tem os botões do tamanho do dedo: a coluna dele precisa de mais espaço.
+    @include bp.mobile {
+        grid-template-columns: 1.4fr 1fr;
+    }
+
     &__patente,
     &__aviso {
         grid-column: 1 / -1;

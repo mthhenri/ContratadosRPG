@@ -16,7 +16,6 @@ import {
   type DomDto,
 } from "@contratados-rpg/shared/motores/v5/fragmentos";
 import {
-  descansar,
   type AgenteFragmentoDto,
   type AgenteItemDto,
   type FormaFragmentoDto,
@@ -200,12 +199,6 @@ export class FragmentosAgente {
       ...(venda > 0
         ? [{ tipo: "SOMAR", parte: "estado.dinheiro", diferenca: venda } as const] : []),
     );
-  }
-
-  descansar(longo: boolean, separar: readonly string[]): void {
-    const ficha = this.store.ficha();
-    const mudancas = ficha ? descansar({ ficha, longo, separar }) : [];
-    if (mudancas.length > 0) this.store.mudar(...mudancas);
   }
 
   private contarNoItem(item: string): number {

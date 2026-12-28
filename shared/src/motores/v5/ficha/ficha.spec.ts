@@ -15,7 +15,9 @@ import { criarAtributos } from "../_livro/atributos";
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
 import { criarItem } from "../_livro/itens";
 import { calcularAgente, resumirAgente } from "./agente";
-import { calcularAtaqueAgente, calcularExplosivoAgente } from "./ataque";
+import {
+    calcularAtaqueAgente, calcularAtaquePersonalizado, calcularExplosivoAgente,
+} from "./ataque";
 import type {
     AgenteCalculadoDto, AgenteCalcularDto, AtaqueAgenteCalculadoDto, AtaqueAgenteCalcularDto,
     ExplosivoAgenteCalcularDto,
@@ -823,5 +825,41 @@ describe("calcularAgente — tempo", () => {
         for (const { agente } of FICHAS_DE_PROVA) medir(agente, 50);
         const maisPesada = Math.max(...FICHAS_DE_PROVA.map(({ agente }) => medir(agente, 101)));
         expect(maisPesada).toBeLessThanOrEqual(1);
+    });
+});
+
+describe("calcularAtaquePersonalizado — item inventado na mesa", () => {
+    const { FISICO } = TipoDanoEnum;
+    const ataque = {
+        atributo: AtributoEnum.LUTA, alcance: AlcanceEnum.CORPO_A_CORPO,
+        dano: { dados: [{ quantidade: 2, faces: 6 }], fixo: 3 }, tipo: { tipo: FISICO },
+    };
+    const atacar = (parcial: Partial<AgenteCalcularDto> = {}, usadas: UsoHabilidadeDto[] = []) => {
+        const agente = criarAgente(parcial);
+        const calculado = calcularAgente(agente);
+        return {
+            calculado,
+            pronto: calcularAtaquePersonalizado({ agente, calculado, nome: "Garra", ataque, usadas }),
+        };
+    };
+
+    it("usa o que a mesa escreveu e soma as habilidades com o dado dele", () => {
+        const { calculado, pronto } = atacar({}, [
+            { habilidade: HabilidadeEnum.ABRIR_CABECAS }, { habilidade: HabilidadeEnum.FORCA_BRUTA },
+        ]);
+        expect(escreverFormula(pronto.dano.formula)).toBe("3D6 + 11");
+        expect(pronto.teste.dados.total).toBe(calculado.testes.LUTA.dados.total);
+        expect(pronto.danoCritico).toEqual([{ dano: 29, tipo: { tipo: FISICO } }]);
+    });
+
+    it("sem dado escrito, a habilidade que soma dado não inventa um", () => {
+        const agente = criarAgente();
+        const pronto = calcularAtaquePersonalizado({
+            agente, calculado: calcularAgente(agente), nome: "Garra",
+            ataque: { ...ataque, dano: { dados: [], fixo: 4 }, tipo: null },
+            usadas: [{ habilidade: HabilidadeEnum.ABRIR_CABECAS }],
+        });
+        expect(escreverFormula(pronto.dano.formula)).toBe("4");
+        expect(pronto.dano.tipo).toBeNull();
     });
 });

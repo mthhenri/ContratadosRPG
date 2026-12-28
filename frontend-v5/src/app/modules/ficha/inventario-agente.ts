@@ -178,16 +178,23 @@ export class InventarioAgente {
     this.store.mudar({ tipo: "ALTERAR", parte: PARTE, id, campos: { emUso: !emUso } });
   }
 
-  /** Uma unidade, uma cena de munição ou um uso. No fim da última, o item sai. */
   gastar(item: AgenteItemDto & ItemAgenteDto): void {
+    const mudancas = this.listarMudancasGastar(item);
+    if (mudancas.length > 0) this.store.mudar(...mudancas);
+  }
+
+  /** Uma unidade, uma cena de munição ou um uso. No fim da última, o item sai. */
+  listarMudancasGastar(
+    item: AgenteItemDto & ItemAgenteDto, campos: CamposItem = {},
+  ): readonly MudancaDto[] {
     const usos = contarUsosItem(item);
-    if (usos === null) return;
+    if (usos === null) return [];
     const arma = this.doLivro().find(({ id }) => id === item.armaId);
     const { quantidade, gastos } = gastarUso({
       quantidade: item.quantidade, gastos: item.gastos ?? 0, usos,
       gasto: arma ? calcularGastoMunicao(arma) : 1,
     });
-    this.store.mudar(...this.ficarCom(item, quantidade, { gastos: gastos || null }));
+    return this.ficarCom(item, quantidade, { ...campos, gastos: gastos || null });
   }
 
   /** Muda o que o formulário mudou. A arma só usa uma munição: a outra sai dela. */
@@ -199,15 +206,23 @@ export class InventarioAgente {
     );
   }
 
-  /** Tira uma unidade da linha, para modificar ou usar só ela. */
-  separar(item: AgenteItemDto): void {
+  /** Muda uma unidade só: numa linha com mais de uma, ela sai para uma linha própria. */
+  listarMudancasUma(item: AgenteItemDto, campos: Partial<AgenteItemDto>): readonly MudancaDto[] {
+    if (item.quantidade <= 1) {
+      return [{ tipo: "ALTERAR", parte: PARTE, id: item.id, campos: { ...campos } }];
+    }
     const elemento: AgenteItemDto = {
-      ...item, id: crypto.randomUUID(), quantidade: 1, emUso: false,
+      ...item, ...campos, id: crypto.randomUUID(), quantidade: 1, emUso: false,
       armaId: undefined, gastos: undefined, naPochete: undefined,
     };
-    this.store.mudar(
+    return [
       ...this.ficarCom(item, item.quantidade - 1), { tipo: "POR", parte: PARTE, elemento },
-    );
+    ];
+  }
+
+  /** Tira uma unidade da linha, para modificar ou usar só ela. */
+  separar(item: AgenteItemDto): void {
+    this.store.mudar(...this.listarMudancasUma(item, {}));
   }
 
   /** Troca as modificações da linha inteira e acerta o dinheiro do que entrou e do que saiu. */

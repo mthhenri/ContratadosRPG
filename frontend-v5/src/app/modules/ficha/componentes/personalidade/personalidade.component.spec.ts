@@ -1,5 +1,7 @@
+import { TestBed } from "@angular/core/testing";
 import { HabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
 
+import { JogoAgente, PERSONALIDADE } from "../../jogo-agente";
 import { montarParte } from "../../testing/ficha-de-teste";
 import { Personalidade } from "./personalidade.component";
 
@@ -53,5 +55,13 @@ describe("Personalidade", () => {
     });
     expect(ler("app-aviso-ficha")).toContain("única palavra");
     expect(ler("app-aviso-ficha")).toContain("custa até 6 E");
+  });
+
+  it("usar abre a janela que cobra o estágio", () => {
+    montarParte(Personalidade, { escolhas: { personalidade: {
+      palavra: "Valente", significado: "", estagios: [estagio(2, "Avança.")],
+    } } }).clicar("Usar Valente");
+    expect(TestBed.inject(JogoAgente).pedido())
+      .toEqual({ janela: "HABILIDADE", codigo: PERSONALIDADE });
   });
 });

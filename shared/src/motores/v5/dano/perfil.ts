@@ -1,7 +1,8 @@
 import type { AtributosDto } from "../atributos";
 import type { DadoDto } from "../comum";
 import {
-    ARMAS, ESCUDOS, FISICO_IMPACTO, ITENS, type ModificacoesItemDto, type TipoDanoCompletoDto,
+    ARMAS, ESCUDOS, FISICO_IMPACTO, ITENS, listarModificacoesVigentes, type ModificacoesItemDto,
+    type TipoDanoCompletoDto,
 } from "../equipamento";
 import { AlcanceEnum, AtributoEnum, CategoriaItemEnum, ItemEnum } from "../enums";
 import { calcularDanoCorpo } from "./corpo";
@@ -43,7 +44,7 @@ export function obterReferenciaArma(item: ItemEnum): PerfilArmaDto["referencia"]
  */
 function montarPerfilEscudo({ arma, arremesso }: AtaqueMontarDto): PerfilArmaDto {
     const { golpe, base } = ESCUDOS[arma.item]!;
-    const { modificacoes } = arma;
+    const modificacoes = listarModificacoesVigentes(arma);
     const inteiro = Boolean(modificacoes.COMBATIVO || (arremesso && modificacoes.ARREMESSO));
     return {
         referencia: CORPO_A_CORPO,
@@ -65,7 +66,7 @@ function montarPerfilAcessorio({ arma, atributos }: AtaqueMontarDto): PerfilArma
         tipo: FISICO_IMPACTO,
         atributoDano: null,
         atributoTeste: AtributoEnum.LUTA,
-        modificacoes: arma.modificacoes,
+        modificacoes: listarModificacoesVigentes(arma),
         alcance: AlcanceEnum.CORPO_A_CORPO,
     };
 }
@@ -77,7 +78,8 @@ function montarPerfilAcessorio({ arma, atributos }: AtaqueMontarDto): PerfilArma
  * Fonte: docs/core/sistema-v5.0.0.md — "Akimbo", "Corpo a Corpo", "Escudos" e "Exóticos".
  */
 export function montarPerfilArma(dto: AtaqueMontarDto): PerfilArmaDto {
-    const { item, modificacoes, subtipo } = dto.arma;
+    const { item, subtipo } = dto.arma;
+    const modificacoes = listarModificacoesVigentes(dto.arma);
     let perfil: PerfilArmaDto;
     if (item in ESCUDOS) perfil = montarPerfilEscudo(dto);
     else if (item === ItemEnum.ACESSORIO_DE_COMBATE) perfil = montarPerfilAcessorio(dto);

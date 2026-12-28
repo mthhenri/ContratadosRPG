@@ -11,6 +11,7 @@ import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
+import { JogoAgente, PERSONALIDADE } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -33,6 +34,7 @@ function nomearEstagio(indice: number): string {
 export class Personalidade {
   private readonly store = inject(FichaAgenteStore);
   private readonly habilidades = inject(HabilidadesAgente);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly CUSTO_MAXIMO = CUSTO_MAXIMO_PERSONALIDADE;
@@ -59,6 +61,9 @@ export class Personalidade {
       ? listarAvisos(personalidade, this.habilidades.fortificacoes()).join(" ") : "";
   });
 
+  protected readonly usavel = computed(() =>
+    this.jogo.usaveis().some(({ codigo }) => codigo === PERSONALIDADE));
+
   protected readonly rascunho = signal<AgentePersonalidadeDto | null>(null);
   protected readonly campos = computed(() => {
     const estagios = this.rascunho()?.estagios ?? [];
@@ -68,6 +73,10 @@ export class Personalidade {
       sobra: indice > this.habilidades.fortificacoes(),
     }));
   });
+
+  protected usar(): void {
+    this.jogo.abrir({ janela: "HABILIDADE", codigo: PERSONALIDADE });
+  }
 
   protected abrir(): void {
     const atual = this.store.ficha()?.escolhas.personalidade

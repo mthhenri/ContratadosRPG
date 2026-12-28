@@ -1,9 +1,11 @@
+import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import {
-  AtributoEnum, ItemEnum, NumeroAgenteEnum, PatenteEnum, SubtipoDanoEnum,
+  AtributoEnum, HabilidadeEnum, ItemEnum, NumeroAgenteEnum, PatenteEnum, SubtipoDanoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import { criarFichaVazia, type AgenteItemDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { JogoAgente } from "../../jogo-agente";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
 import { Inventario } from "./inventario.component";
 
@@ -243,5 +245,24 @@ describe("Inventario", () => {
     salvar();
     expect(ficha().escolhas.itens).toHaveLength(1);
     expect(ficha().escolhas.itens[0].personalizado!.ataque).toBeUndefined();
+  });
+
+  it("cada item abre a janela do que ele faz em jogo", () => {
+    const { clicar, tela } = montar([
+      criar("a", ItemEnum.ARMA_LEVE, { emUso: true, modificacoes: { POTENCIA: 1 } }),
+      criar("b", ItemEnum.ANESTESIA),
+      criar("s", ItemEnum.SUCATA_DE_EXPLOSIVOS),
+    ], { escolhas: { habilidades: [{ id: "h", habilidade: HabilidadeEnum.SOBRECARREGAR }] } });
+    const jogo = TestBed.inject(JogoAgente);
+    for (const [botao, pedido] of [
+      ["Usar: Anestesia", { janela: "ITEM", id: "b", item: ItemEnum.ANESTESIA }],
+      ["Montar Explosivo: Sucata de Explosivos", { janela: "MONTAR", id: "s" }],
+      ["Sobrecarregar: Leve", { janela: "ITEM_NA_CENA", id: "a" }],
+    ] as const) {
+      clicar(botao);
+      expect(jogo.pedido()).toEqual(pedido);
+      jogo.fechar();
+      tela.detectChanges();
+    }
   });
 });

@@ -48,7 +48,7 @@ export class Condicoes {
 
   private readonly sofridas = computed(() => this.store.ficha()?.estado.condicoes ?? []);
   protected readonly linhas = computed(() => this.sofridas().map((sofrida) => {
-    const { ateFimDaCena, condicao, faces, dt, tipoDano } = sofrida;
+    const { ateFimDaCena, condicao, dt, faces, tipoDano, turnos } = sofrida;
     const { nome, efeito } = CONDICOES[condicao];
     return {
       sofrida,
@@ -57,11 +57,12 @@ export class Condicoes {
       deDano: ehCondicaoDeDano(condicao),
       acumulos: sofrida.acumulos ?? 1,
       etiqueta: [
-        faces && `1D${faces} por acúmulo`, dt && `DT ${dt}`, ateFimDaCena
-          && `até o fim ${condicao === CondicaoEnum.INCONSCIENTE ? "do próximo turno" : "da cena"}`,
+        faces && `1D${faces} por acúmulo`, dt && `DT ${dt}`,
+        turnos && (turnos === 1 ? "até o fim do turno" : `mais ${turnos} turnos`),
+        ateFimDaCena && "até o fim da cena",
       ].filter(Boolean).join(", "),
       daSaude: condicao === CondicaoEnum.MORRENDO,
-      editavel: this.temCampos(condicao),
+      editavel: true,
     };
   }));
   protected readonly derivadas = computed(() => {
@@ -117,7 +118,7 @@ export class Condicoes {
   protected escolher(condicao: string): void {
     this.rascunho.set({
       condicao: condicao as CondicaoSofrida,
-      ...(ehCondicaoDeDano(condicao as CondicaoEnum) && { acumulos: 1, faces: 6 }),
+      ...(ehCondicaoDeDano(condicao as CondicaoEnum) && { acumulos: 1, faces: 6, turnos: 3 }),
     });
   }
 
@@ -130,18 +131,26 @@ export class Condicoes {
     this.preencher({ dt: valor > 0 ? Math.min(valor, 999) : undefined });
   }
 
+  /** Vazio, ela fica até alguém tirar. */
+  protected lerTurnos(evento: Event): void {
+    const valor = Math.trunc(Number((evento.target as HTMLInputElement).value));
+    this.preencher({ turnos: valor > 0 ? Math.min(valor, 99) : undefined });
+  }
+
   protected salvar(evento: Event): void {
     evento.preventDefault();
     const rascunho = this.rascunho();
     if (!rascunho?.condicao) return;
-    const { id, condicao, acumulos, tipoDano, faces, dt } = rascunho;
+    const { id, condicao, acumulos, tipoDano, faces, dt, turnos } = rascunho;
     if (id) {
       // O acúmulo muda na linha, como diferença.
       this.store.mudar({
         tipo: "ALTERAR",
         parte: "estado.condicoes",
         id,
-        campos: { tipoDano: tipoDano ?? null, faces: faces ?? null, dt: dt ?? null },
+        campos: {
+          tipoDano: tipoDano ?? null, faces: faces ?? null, dt: dt ?? null, turnos: turnos ?? null,
+        },
       });
     } else {
       const elemento: AgenteCondicaoDto = {
@@ -151,6 +160,7 @@ export class Condicoes {
         ...(tipoDano !== undefined && { tipoDano }),
         ...(faces !== undefined && { faces }),
         ...(dt !== undefined && { dt }),
+        ...(turnos !== undefined && { turnos }),
       };
       this.store.mudar({ tipo: "POR", parte: "estado.condicoes", elemento });
     }
@@ -174,9 +184,5 @@ export class Condicoes {
 
   protected comoTipo(tipo: string): TipoDanoEnum {
     return tipo as TipoDanoEnum;
-  }
-
-  private temCampos(condicao: CondicaoEnum): boolean {
-    return ehCondicaoDeDano(condicao) || CONDICOES[condicao].resiste.length > 0;
   }
 }

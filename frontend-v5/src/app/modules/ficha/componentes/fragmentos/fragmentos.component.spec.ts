@@ -9,6 +9,7 @@ import type {
 import { vi } from "vitest";
 
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { JogoAgente } from "../../jogo-agente";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
 import { Fragmentos } from "./fragmentos.component";
 
@@ -46,7 +47,6 @@ describe("Fragmentos", () => {
     const { achar, texto } = montar();
     expect(texto()).toContain("O agente não tem Fragmentos.");
     expect(achar("+ Fragmento")).toBeDefined();
-    expect(achar("Descanso")).toBeUndefined();
   });
 
   it("mostra o custo e o que o Dom faz, e muda ao despertar", () => {
@@ -155,8 +155,15 @@ describe("Fragmentos", () => {
 
   it("quem só lê não tem botão de mudar", () => {
     const { achar } = montar([criar("a", { uso: SOLTO })], [], { podeEditar: false });
-    for (const nome of ["+ Fragmento", "Descanso", `Editar ${NOME}`, `Impor na carne: ${NOME}`]) {
+    for (const nome of ["+ Fragmento", `Editar ${NOME}`, `Impor na carne: ${NOME}`]) {
       expect(achar(nome)).toBeUndefined();
     }
+  });
+
+  it("o Dom de dano abre a rolagem dele", () => {
+    const { clicar } = montar([criar("a", { doms: [DANO] })]);
+    clicar(`Rolar o dano: ${NOME}`);
+    expect(TestBed.inject(JogoAgente).pedido())
+      .toMatchObject({ janela: "FORMULA", formula: { dados: [{ quantidade: 1 }] } });
   });
 });

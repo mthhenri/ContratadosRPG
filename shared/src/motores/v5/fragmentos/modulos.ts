@@ -97,8 +97,9 @@ export function ehParForjado(
 }
 
 /**
- * Energia máxima que um fragmento tira. A forma natural usa o Módulo anterior, o Forjado num par
- * Akimbo custa 50% a mais, e a Anomalia dobra o que sobrar. No Estojo, ele é inerte.
+ * Energia máxima que um fragmento tira. Imposto na forma natural, usa o Módulo anterior;
+ * solto, custa o do próprio Módulo (autor, 28/12/2026). O Forjado num par Akimbo custa 50% a mais, e
+ * a Anomalia dobra o que sobrar. No Estojo, ele é inerte.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Custo", "Forjado em par" e "Experimento Artificial".
  */
@@ -108,7 +109,8 @@ export function calcularCustoFragmento(
 ): number {
     if (fragmento.uso === UsoFragmentoEnum.NO_ESTOJO) return 0;
     const indice = MODULOS.indexOf(fragmento.modulo);
-    const umaArma = !fragmento.formaNatural ? CUSTO_MODULO[indice]
+    const natural = fragmento.formaNatural && fragmento.uso !== UsoFragmentoEnum.SOLTO;
+    const umaArma = !natural ? CUSTO_MODULO[indice]
         : indice === 0 ? CUSTO_NATURAL_VII : CUSTO_MODULO[indice - 1];
     const custo = parForjado ? dividirParaBaixo(umaArma * 3, 2) : umaArma;
     return anomalia ? custo * 2 : custo;

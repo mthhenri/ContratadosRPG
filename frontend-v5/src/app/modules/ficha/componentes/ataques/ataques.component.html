@@ -1,0 +1,86 @@
+<app-cartao titulo="Ataques" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <button
+            cartaoFim
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            (click)="rascunho.set({ id: null, nome: '', golpes: [] })"
+        >
+            + Combo
+        </button>
+    }
+
+    <div class="rolagens">
+        @if (impedido()) {
+            <app-aviso-ficha>Uma condição do agente impede ataques.</app-aviso-ficha>
+        }
+        @for (grupo of grupos(); track grupo.titulo) {
+            <app-grupo-lista
+                [titulo]="grupo.titulo"
+                [marca]="grupo.marca"
+                [contagem]="'' + grupo.linhas.length"
+            >
+                @for (linha of grupo.linhas; track $index) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.opcao.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [descricao]="linha.dano"
+                        [editavel]="false"
+                        [tiravel]="false"
+                        [podeEditar]="podeEditar()"
+                    >
+                        <button
+                            itemAcao
+                            app-botao
+                            variante="primario"
+                            tamanho="pequeno"
+                            type="button"
+                            [attr.aria-label]="'Atacar: ' + linha.opcao.nome"
+                            (click)="atacar(linha.opcao)"
+                        >
+                            Atacar
+                        </button>
+                    </li>
+                }
+            </app-grupo-lista>
+        }
+        @if (combos().length > 0) {
+            <app-grupo-lista titulo="Combos" marca="energia" [contagem]="'' + combos().length">
+                @for (linha of combos(); track linha.combo.id) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.combo.nome"
+                        [descricao]="linha.texto"
+                        [podeEditar]="podeEditar()"
+                        (editar)="rascunho.set(linha.combo)"
+                        (tirar)="tirar(linha.combo)"
+                    >
+                        <button
+                            itemAcao
+                            app-botao
+                            variante="primario"
+                            tamanho="pequeno"
+                            type="button"
+                            [disabled]="!linha.pode"
+                            [attr.aria-label]="'Começar o combo ' + linha.combo.nome"
+                            (click)="usar(linha.combo)"
+                        >
+                            Começar
+                        </button>
+                        @if (linha.falta) {
+                            <app-aviso-ficha>{{ linha.falta }}</app-aviso-ficha>
+                        }
+                    </li>
+                }
+            </app-grupo-lista>
+        }
+    </div>
+</app-cartao>
+@if (podeEditar()) {
+    <app-editar-combo [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
+}

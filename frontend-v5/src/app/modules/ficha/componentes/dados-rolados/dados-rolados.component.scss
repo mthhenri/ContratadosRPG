@@ -1,0 +1,130 @@
+@use "tema/breakpoints" as bp;
+@use "tema/glow" as glow;
+
+// O mesmo desenho do resultado de rolagem da 4.1.4: a silhueta do dado com o número por cima.
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-20);
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+}
+
+.rolados {
+    &__total {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 64px;
+        font: 700 40px/1 var(--font-mono);
+        color: var(--accent);
+
+        &--critico strong {
+            @include glow.duplo(var(--accent));
+        }
+    }
+
+    &__rotulo {
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__critico {
+        font: 700 11px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--accent);
+    }
+
+    &__dados {
+        display: flex;
+        flex: 1 1 160px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    &__dado {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        font: 700 16px var(--font-mono);
+        color: var(--text);
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        &--descartado {
+            color: var(--text-mute);
+            opacity: 0.6;
+
+            &::after {
+                position: absolute;
+                inset: 0;
+                content: "";
+                background: linear-gradient(
+                    to top right,
+                    transparent calc(50% - 1px),
+                    currentColor calc(50% - 1px),
+                    currentColor calc(50% + 1px),
+                    transparent calc(50% + 1px)
+                );
+            }
+        }
+
+        &--rerolado .rolados__silhueta {
+            color: var(--energy);
+        }
+    }
+
+    // O ícone se mede pela letra: a caixa dele é 1,15 vez o tamanho dela.
+    &__silhueta {
+        font-size: calc(34px / 1.15);
+        color: var(--accent);
+        opacity: 0.4;
+    }
+
+    &__valor {
+        z-index: 0;
+        line-height: 1;
+        text-shadow: 0 0 3px var(--surface-2), 0 0 3px var(--surface-2);
+    }
+
+    &__oculto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    &__toque {
+        padding: 2px;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-control);
+
+        &--marcado {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+        }
+
+        @include bp.mobile {
+            min-width: bp.$alvo-toque;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__fixo {
+        font: 700 16px var(--font-mono);
+        color: var(--text-dim);
+    }
+}

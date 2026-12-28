@@ -115,6 +115,18 @@
                                 Quebrado, não tem efeito até o conserto. {{ conserto.campo }}
                                 @if (podeEditar()) {
                                     <ng-container ngProjectAs="[avisoAcoes]">
+                                        @if (conserto.noTeste) {
+                                            <button
+                                                app-botao
+                                                variante="secundario"
+                                                estilo="contorno"
+                                                tamanho="pequeno"
+                                                type="button"
+                                                (click)="testarConserto(linha.item)"
+                                            >
+                                                Testar em campo
+                                            </button>
+                                        }
                                         <button
                                             app-botao
                                             variante="secundario"
@@ -139,8 +151,17 @@
                                 }
                             </app-aviso-ficha>
                         }
-                        @if (linha.usos || (podeEditar() && linha.modificavel)) {
+                        @if (
+                            linha.usos ||
+                            (podeEditar() && (linha.modificavel || linha.acoes.length > 0))
+                        ) {
                             <div class="linha-extra">
+                                @if (podeEditar()) {
+                                    <app-acoes-jogo
+                                        [rotulo]="'Usar em jogo: ' + linha.nome"
+                                        [acoes]="linha.acoes"
+                                    />
+                                }
                                 @if (linha.usos; as usos) {
                                     @if (usos.texto) {
                                         <strong>{{ usos.texto }}</strong>

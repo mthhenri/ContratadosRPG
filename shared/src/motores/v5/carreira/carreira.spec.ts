@@ -52,14 +52,14 @@ describe("patente — livro, Prestígio, Patentes e Agente", () => {
 describe("missão — livro, Recompensas e Pedir Apoio à Fundação", () => {
     const { DIRETA, CAMPANHA } = TipoMissaoEnum;
 
-    it("a Campanha de 3 dias paga D$ 9.000 e 3 de Prestígio na Força Tarefa", () => {
+    it("a Campanha de 3 dias paga D$ 10.800 e 3 de Prestígio na Força Tarefa", () => {
         const base = { patente: FORCA_TAREFA, cumprida: true };
         expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 3 }))
-            .toEqual({ salario: 9000, prestigio: 3 });
+            .toEqual({ salario: 10800, prestigio: 3 });
         expect(calcularRecompensa({ ...base, tipo: DIRETA }))
-            .toEqual({ salario: 4500, prestigio: 1 });
+            .toEqual({ salario: 3600, prestigio: 1 });
         expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 2, cumprida: false }))
-            .toEqual({ salario: 6750, prestigio: 0 });
+            .toEqual({ salario: 7200, prestigio: 0 });
         expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 0 }).salario).toBe(0);
     });
 
@@ -77,9 +77,9 @@ describe("missão — livro, Recompensas e Pedir Apoio à Fundação", () => {
             avaliarPedidoApoio({ patente: EXPERIENTE, sigilo, dinheiro: valor, divida });
         expect(pedir(CONFIDENCIAL, 1000)).toEqual({ aceito: true, pago: 600, divida: 0 });
         expect(pedir(CONFIDENCIAL, 100)).toEqual({ aceito: true, pago: 100, divida: 500 });
-        expect(pedir(CONFIDENCIAL, 0, 1900)).toEqual({ aceito: true, pago: 0, divida: 2500 });
-        expect(pedir(CONFIDENCIAL, 0, 1901)).toEqual({ aceito: false, motivo: "DIVIDA" });
-        expect(pedir(PUBLICO, 100, 2500)).toEqual({ aceito: true, pago: 100, divida: 2500 });
+        expect(pedir(CONFIDENCIAL, 0, 1400)).toEqual({ aceito: true, pago: 0, divida: 2000 });
+        expect(pedir(CONFIDENCIAL, 0, 1401)).toEqual({ aceito: false, motivo: "DIVIDA" });
+        expect(pedir(PUBLICO, 100, 2000)).toEqual({ aceito: true, pago: 100, divida: 2000 });
         expect(pedir(SECRETO, 9999)).toEqual({ aceito: false, motivo: "PATENTE" });
     });
 

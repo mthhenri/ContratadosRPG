@@ -1,0 +1,77 @@
+<div class="formulario">
+    @if (resolvendo()) {
+        @if (rolada(); as rolada) {
+            <app-dados-rolados
+                [dados]="rolada.dados"
+                [fixo]="rolada.fixo"
+                [total]="rolada.total"
+                [critico]="!!rolada.maximizada"
+                [rotulo]="cura() ? 'Vida' : 'Total'"
+            />
+        }
+        <p class="formulario__nota" role="status">{{ desfecho() }}</p>
+        @if (lesoes().length > 0) {
+            <app-escolha
+                rotulo="Lesão que ele cobre"
+                [opcoes]="lesoes()"
+                [valor]="lesao()"
+                (escolheu)="lesao.set($event)"
+            />
+        }
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="concluir()"
+        >
+            {{ emAliado() || (falhou() && !cura()) ? "Pronto" : "Aplicar" }}
+        </button>
+    } @else {
+        @if (!soEmAliado()) {
+            <app-escolha
+                rotulo="Em quem"
+                [opcoes]="ALVOS"
+                [valor]="alvo()"
+                (escolheu)="alvo.set($event)"
+            />
+        }
+        @if (escrita()) {
+            <p class="formulario__nota">{{ escrita() }}</p>
+        }
+        <app-usos-habilidade
+            rotulo="Junto com o item"
+            [opcoes]="opcoes()"
+            [marcados]="marcadas()"
+            (mudou)="marcadas.set($event)"
+        />
+        <app-marcas rotulo="O item" [opcoes]="extras()" (alternou)="alternar($event)" />
+        @if (avisos()) {
+            <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+        }
+        <div class="formulario__acoes">
+            @if (ajudaMorrendo()) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="ajudarMorrendo()"
+                >
+                    {{ ajudaMorrendo() }}
+                </button>
+            }
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                (click)="usar()"
+            >
+                {{ rotuloUsar() }}
+            </button>
+        </div>
+    }
+</div>

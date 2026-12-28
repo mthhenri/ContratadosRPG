@@ -1,5 +1,30 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-12: rolagens e reações na ficha 5.0.0
+
+A ficha ganhou a aba Rolagens e passou a jogar o turno inteiro: testes, ataques, combos, golpe recebido, Iniciativa,
+descanso, habilidades e itens. Cada janela cobra a Energia, o limite de gasto e os usos junto com o efeito.
+
+- **`JogoAgente` abre todas as janelas e cobra tudo.** Quem quer rolar pede a ele, e ele grava numa mudança só.
+- **O motor ganhou as contas da hora de jogar:** `rolagem/`, `habilidades/usos.ts` e `duracao.ts`, e em `gravacao/` o
+  turno, o golpe, a cobrança e o descanso.
+- **Rolar não grava nada.** As últimas 20 rolagens ficam só na tela.
+- **Respostas do autor em 28/12:** efeito sem duração escrita vale 1 turno; duas fontes de metade valem as duas; com 0
+  dados ou menos, a Segunda Chance descarta o pior dado; e Sobrecarregar só vale em modificação com número. As frases
+  estão na cópia nova do livro (página 1798469330-1de1).
+- **Achado só ao usar:** a Sucata aparecia como ataque e derrubava a aba.
+- **Teste que falhava conforme a ordem:** o do acesso negado herdava a sessão de outro arquivo. Agora limpa antes.
+- Evidências: [verificacao.md](../specs/done/m13-12-rolagens-e-reacoes/verificacao.md).
+
+## 2026-12-28 — Regras da 5.0.0: salários novos e fragmento solto
+
+Decisões do autor em 28/12, com a cópia nova do livro e as fichas de prova refeitas.
+
+- **O salário cai 20% do Experiente em diante**, e a Campanha paga 1 salário por dia pago.
+- **O fragmento solto custa o valor do próprio Módulo.** O desconto da forma natural só vale imposto.
+- **Munição já começada vende como cheia.** O motor já fazia assim.
+- As 24 fichas de prova batem com o motor, com 1.430 números.
+
 ## 2026-12-28 — m13-11: Fragmentos e Amplificadores na ficha 5.0.0
 
 Dois cartões novos na aba Inventário. Fragmentos entram extraídos ou comprados, vão para a carne, um item ou o Estojo,

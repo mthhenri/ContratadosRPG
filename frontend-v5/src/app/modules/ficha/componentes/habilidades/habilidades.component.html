@@ -101,6 +101,21 @@
                                 }
                             </div>
                         }
+                        @if (podeEditar() && linha.uso) {
+                            <div class="linha-extra">
+                                <button
+                                    app-botao
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    type="button"
+                                    [attr.aria-label]="'Usar ' + linha.nome"
+                                    (click)="usar(linha.uso)"
+                                >
+                                    Usar
+                                </button>
+                            </div>
+                        }
                         @if (linha.mutavel) {
                             <app-mutacoes />
                         }

@@ -61,6 +61,15 @@
                 <ng-container ngProjectAs="[avisoAcoes]">
                     <button
                         app-botao
+                        variante="perigo"
+                        tamanho="medio"
+                        type="button"
+                        (click)="testar()"
+                    >
+                        Rolar o teste
+                    </button>
+                    <button
+                        app-botao
                         variante="secundario"
                         estilo="contorno"
                         tamanho="medio"

@@ -23,6 +23,7 @@ import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { escreverCusto } from "../../escrever-custo";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
+import { JogoAgente } from "../../jogo-agente";
 import { escreverNivel, lerNivel, listarOpcoesNivel } from "../../melhorias-nivel";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { CatalogoHabilidades } from "../catalogo-habilidades/catalogo-habilidades.component";
@@ -40,6 +41,11 @@ import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { Personalidade } from "../personalidade/personalidade.component";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
 
+/** Estas pedem quanto gastar dentro da rolagem: usadas soltas, não fazem nada. */
+const SO_AO_ROLAR: ReadonlySet<string> = new Set([
+  HabilidadeEnum.ESFORCO_EXTRA, HabilidadeEnum.MUSCULATURA_DE_IMPACTO,
+]);
+
 interface LinhaHabilidade {
   /** Como está na ficha; `null` na inicial, que a formação dá. */
   readonly entrada: AgenteHabilidadeDto | null;
@@ -51,6 +57,8 @@ interface LinhaHabilidade {
   readonly texto: string;
   readonly numeros: readonly NumeroHabilidadeDto[];
   readonly mutavel: boolean;
+  /** O código para usar; vazio nas Passivas. */
+  readonly uso: string;
 }
 
 interface Grupo {
@@ -79,6 +87,7 @@ const CAMADAS: Readonly<Record<CamadaHabilidade, Pick<Grupo, "titulo" | "marca">
 export class Habilidades {
   private readonly store = inject(FichaAgenteStore);
   private readonly habilidades = inject(HabilidadesAgente);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly catalogoAberto = signal(false);
@@ -153,6 +162,10 @@ export class Habilidades {
     this.escolhido.set(this.filtro() === momento ? null : momento);
   }
 
+  protected usar(codigo: string): void {
+    this.jogo.abrir({ janela: "HABILIDADE", codigo });
+  }
+
   protected editar(linha: LinhaHabilidade): void {
     const { entrada } = linha;
     if (!entrada?.personalizado) {
@@ -200,6 +213,7 @@ export class Habilidades {
         bonus: agente.bonus, ajustes,
       }),
       mutavel: habilidade === HabilidadeEnum.MUTAVEL,
+      uso: this.usaveis().has(habilidade) ? habilidade : "",
     };
   }
 
@@ -214,9 +228,13 @@ export class Habilidades {
       custo: total === null ? "No texto" : total > 0 ? `${total} E` : "",
       numeros: [],
       mutavel: false,
+      uso: this.usaveis().has(entrada.id) ? entrada.id : "",
     };
   }
 
+  private readonly usaveis = computed(() =>
+    new Set(this.jogo.usaveis().map(({ codigo }) => codigo)
+      .filter((codigo) => !SO_AO_ROLAR.has(codigo))));
   private readonly foraDeRitmo = computed(() =>
     (this.store.ficha()?.estado.penalidadesEnergia ?? [])
       .filter(({ penalidade }) => penalidade === PenalidadeEnergiaEnum.FORA_DE_RITMO).length);

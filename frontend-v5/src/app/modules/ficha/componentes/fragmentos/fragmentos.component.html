@@ -11,18 +11,6 @@
             >
                 + Fragmento
             </button>
-            @if (temFragmentos()) {
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="pequeno"
-                    type="button"
-                    (click)="descansando.set(true)"
-                >
-                    Descanso
-                </button>
-            }
         </div>
     }
 
@@ -153,7 +141,6 @@
 @if (podeEditar()) {
     <app-editar-fragmento [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
     <app-tirar-fragmento [fragmento]="tirando()" (fechou)="fechar()" />
-    <app-descanso-fragmentos [aberto]="descansando()" (fechou)="descansando.set(false)" />
     <app-modal
         largura="min(92vw, 420px)"
         posicao="inferior"

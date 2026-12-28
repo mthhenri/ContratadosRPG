@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798459492-86f6; sha256 do corpo: 21bf7780697b36a77614facc41c77b7290681bc34e872361e193a670fd209ff6 -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798469330-1de1; sha256 do corpo: ac395dd5b1291b2960c0f4f5628c8b5b4e657d8116421c9cbea294be20a49bf2 -->
 
 # Sistema
 
@@ -618,7 +618,7 @@ HABILIDADES DE CLASSE
 
 **◆ Investigador Nato** [Preparação · 2 E] Durante uma cena de investigação, recebe +1 dado em um teste para investigar uma área ou ser.
 
-**◆ Segunda Chance** [Reação · 2 E] Ao falhar em um teste (exceto ataques) por 5 ou menos, rola mais 1D20, como se ele estivesse no teste desde o início.
+**◆ Segunda Chance** [Reação · 2 E] Ao falhar em um teste (exceto ataques) por 5 ou menos, rola mais 1D20, como se ele estivesse no teste desde o início. Com 0 dados ou menos, em vez de rolar mais um, você descarta o pior dado.
 
 ARQUÉTIPOS
 
@@ -642,7 +642,7 @@ HABILIDADES DE ARQUÉTIPO
 
 **◆ Reforço** [3 E] Usa a sua ação de movimento. Escolha um equipamento que não seja medicinal: ele ganha +1 dado de dano ou de efeito até o fim da cena. Numa Proteção, dá metade do seu Intelecto como resistência a mais até o fim da cena. Um item só recebe um Reforço por vez.
 
-**◆ Sobrecarregar** [3 E] Usa a sua ação padrão. Uma vez por item, durante uma cena, uma modificação escolhida de uma arma ou de um Explosivo tem seu efeito dobrado, **mesmo que passe do limite de empilhamentos da sua patente**. Não é possível dobrar mais de uma modificação do mesmo item. Ao final da cena, essa modificação fica desativada até que alguém passe em um teste de **Intelecto** para reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. Cada agente pode tentar reativar a modificação até Intelecto vezes por item a cada descanso. Num Explosivo, o efeito vale para o próximo arremesso dele, e não há reativação.
+**◆ Sobrecarregar** [3 E] Usa a sua ação padrão. Uma vez por item, durante uma cena, uma modificação escolhida de uma arma ou de um Explosivo tem seu efeito dobrado, **mesmo que passe do limite de empilhamentos da sua patente**. Não é possível dobrar mais de uma modificação do mesmo item. Só vale em modificação com um número para dobrar. Ao final da cena, essa modificação fica desativada até que alguém passe em um teste de **Intelecto** para reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. Cada agente pode tentar reativar a modificação até Intelecto vezes por item a cada descanso. Num Explosivo, o efeito vale para o próximo arremesso dele, e não há reativação.
 
 ##### Assassino
 
@@ -1089,12 +1089,12 @@ O **Salário** recebido por missão depende da sua patente. Quanto mais você re
 | --- | --- | --- |
 | 1º | **Agente** | D$ 1.000 |
 | 2º | **Operador** | D$ 1.500 |
-| 3º | **Experiente** | D$ 2.500 |
-| 4º | **Veterano** | D$ 3.500 |
-| 5º | **Força Tarefa** | D$ 4.500 |
-| 6º | **Força Tarefa Especial** | D$ 5.250 |
-| 7º | **Operações Especiais** | D$ 6.250 |
-| 8º | **Líder Operacional** | D$ 7.500 |
+| 3º | **Experiente** | D$ 2.000 |
+| 4º | **Veterano** | D$ 2.800 |
+| 5º | **Força Tarefa** | D$ 3.600 |
+| 6º | **Força Tarefa Especial** | D$ 4.200 |
+| 7º | **Operações Especiais** | D$ 5.000 |
+| 8º | **Líder Operacional** | D$ 6.000 |
 
 Fora da Fundação SCP, o **dinheiro comum** é tratado à parte. Toda patente tem um **Limite de Crédito**: o padrão de gasto civil que a Fundação cobre, sem custo para você, enquanto você estiver a serviço.
 
@@ -1192,7 +1192,7 @@ Você começa com duas coisas separadas:
 
 Dinheiro Inicial = **1000** + ( 4D4 × 250 )
 
-**Vender.** A Fundação compra os itens da loja pela **metade do preço**. Só os Fragmentos e os Amplificadores têm preço de venda próprio. O equipamento inicial só pode ser vendido a partir da patente de Operador.
+**Vender.** A Fundação compra os itens da loja pela **metade do preço**. Uma munição já começada vale o mesmo que uma cheia. Só os Fragmentos e os Amplificadores têm preço de venda próprio. O equipamento inicial só pode ser vendido a partir da patente de Operador.
 
 ### Iniciando um Novo Agente
 
@@ -2468,7 +2468,9 @@ Combatente nível 7, DES 3, VIG 3 (unidades de 9 de Energia e 16 de Vida). Num d
 
 **Arredondamento:** sempre para baixo, inclusive com número negativo (−0,5 vira −1), salvo quando o texto diz outra coisa ou dá um mínimo. O bônus de uma habilidade que usa um atributo para em 0.
 
-**Ordem do dano:** primeiro o que corta pela metade, depois as resistências e as reduções fixas, como a Couro Grosso.
+**Ordem do dano:** primeiro o que corta pela metade, depois as resistências e as reduções fixas, como a Couro Grosso. Se duas fontes cortam o dano pela metade, as duas valem.
+
+**Duração:** um efeito que não diz quanto dura vale por 1 turno. Um benefício de vários turnos conta no início do seu turno; uma condição, no fim do turno de quem a sofre.
 
 **Ordem de bônus nos testes:** atributo (com lesões Mortais) → dados → dados ganhos e perdidos → rolagem → valores fixos. **Ordem de bônus nos itens:** toda modificação calcula sobre a base do item; só o Akimbo e os Fragmentos mudam a base.
 
@@ -3029,7 +3031,7 @@ O Mestre diz quando um dia começa e termina.
 
 |  | Missão Direta | Campanha |
 | --- | --- | --- |
-| **Salário** | 1 salário | 1 salário no primeiro dia pago e meio salário em cada um dos outros |
+| **Salário** | 1 salário | 1 salário por dia pago |
 | **Prestígio** | 1 | 1 por dia pago |
 
 - **Pagamento:** o salário é entregue no fim da missão. Na Campanha, o agente pode pedir adiantado o que já acumulou, inteiro ou em parte.
@@ -3038,7 +3040,7 @@ O Mestre diz quando um dia começa e termina.
 
 EXEMPLO
 
-Um agente da Força Tarefa (salário de D$ 4.500) cumpre uma Campanha com 3 dias pagos. Ele recebe 4.500 + 2.250 + 2.250 = D$ 9.000 e 3 de Prestígio.
+Um agente da Força Tarefa (salário de D$ 3.600) cumpre uma Campanha com 3 dias pagos. Ele recebe 3 × 3.600 = D$ 10.800 e 3 de Prestígio.
 
 #### Retornando após uma Missão
 
@@ -3347,7 +3349,7 @@ Todo fragmento que está com você, imposto, acoplado, forjado ou solto no inven
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Energia Máxima** | 2 | 3 | 5 | 7 | 10 | 13 | 18 | 25 |
 
-**Forma natural.** Usado na forma natural da criatura, o fragmento custa o valor do Módulo anterior (o VII custa 1; o Módulo Zero custa 18).
+**Forma natural.** Usado na forma natural da criatura, o fragmento custa o valor do Módulo anterior (o VII custa 1; o Módulo Zero custa 18). Solto no inventário, ele custa o valor normal do seu Módulo.
 
 Dentro de um **Estojo de Contenção** (ver Itens Operacionais), o fragmento fica **inerte**: não reduz a Energia Máxima e não pode despertar.
 

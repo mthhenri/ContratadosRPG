@@ -1,6 +1,8 @@
+import { TestBed } from "@angular/core/testing";
 import { AtributoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { criarFichaVazia } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { JogoAgente } from "../../jogo-agente";
 import { montarParte } from "../../testing/ficha-de-teste";
 import { Atributos } from "./atributos.component";
 
@@ -17,7 +19,8 @@ describe("Atributos", () => {
     const { raiz } = montarParte(Atributos, {
       escolhas: { atributos: { ...atributos, DESTREZA: 0, FORCA: 4 } },
     });
-    expect([...raiz.querySelectorAll(".atributos__pior")].map(({ textContent }) => textContent!.trim()))
+    expect([...raiz.querySelectorAll(".atributos__pior")]
+      .map(({ textContent }) => textContent!.trim()))
       .toEqual(["Rola 2D20, o pior"]);
   });
 
@@ -34,5 +37,11 @@ describe("Atributos", () => {
 
   it("não oferece a troca a quem só visualiza", () => {
     expect(montarParte(Atributos, { podeEditar: false }).achar("Mudar os pontos")).toBeUndefined();
+  });
+
+  it("tocar num atributo rola o teste dele", () => {
+    montarParte(Atributos).clicar("Rolar Vigor");
+    expect(TestBed.inject(JogoAgente).pedido())
+      .toMatchObject({ janela: "TESTE", titulo: "Teste de Vigor", atributo: AtributoEnum.VIGOR });
   });
 });

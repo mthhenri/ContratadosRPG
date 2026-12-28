@@ -3,14 +3,14 @@ import type { AtributosDto } from "../atributos";
 import type { AjusteDto, BonusDto, FormulaDto } from "../comum";
 import type {
     AlcanceEnum, ArquetipoEnum, AtributoEnum, CicatrizEnum, ClasseEnum, CondicaoEnum,
-    HabilidadeEnum, ItemEnum, MaestriaEnum, MomentoHabilidadeEnum, PatenteEnum,
+    HabilidadeEnum, ItemEnum, MaestriaEnum, ModificacaoEnum, MomentoHabilidadeEnum, PatenteEnum,
     PenalidadeEnergiaEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
 import type { ItemAgenteDto, TipoDanoCompletoDto } from "../equipamento";
 import type { LesaoDto, MarcaSanidadeDto } from "../estado";
 import type { AgenteResumoDto } from "../ficha";
 import type { FragmentoAgenteDto } from "../fragmentos";
-import type { EfeitoAtivoDto, MutacaoDto } from "../habilidades";
+import type { EfeitoAtivoDto, MutacaoDto, UsoHabilidadeDto } from "../habilidades";
 
 /** Tudo que mora numa lista da ficha tem código próprio, criado por quem o pôs. */
 export interface ComCodigoDto {
@@ -85,6 +85,10 @@ export interface AgenteItemDto extends Omit<ItemAgenteDto, "item"> {
     readonly gastos?: number;
     /** Veio no equipamento inicial. */
     readonly inicial?: boolean;
+    /** Modificação Improvisada: sai no fim da cena. */
+    readonly improvisada?: {
+        readonly modificacao: ModificacaoEnum; readonly empilhamentos: number;
+    };
     /** Passou do limite da Patente no fim da missão, e o agente ficou com ele. */
     readonly irregular?: boolean;
 }
@@ -126,8 +130,46 @@ export interface AgenteCondicaoDto extends ComCodigoDto {
     readonly faces?: number;
     /** DT para sair dela. */
     readonly dt?: number;
+    /** Quantos fins de turno do agente faltam para ela sair sozinha. */
+    readonly turnos?: number;
     /** Sai sozinha no fim da cena. */
     readonly ateFimDaCena?: boolean;
+}
+
+/** Um efeito em vigor. Sem `turnos`, ele dura até o fim da cena. */
+export interface AgenteEfeitoDto extends ComCodigoDto, EfeitoAtivoDto {
+    /** Quantos inícios de turno do agente faltam. */
+    readonly turnos?: number;
+}
+
+/** Um item tomado, com o efeito em vigor. */
+export interface AgenteItemAtivoDto extends ComCodigoDto {
+    readonly item: ItemEnum;
+    readonly turnos?: number;
+    /** Anestesia: o dano que espera o fim dela. */
+    readonly dano?: number;
+    /** Analgésico: a lesão que ele suprime. */
+    readonly lesaoId?: string;
+}
+
+/** Quantas vezes algo já foi usado. O código é o da habilidade, do livro ou da ficha. */
+export interface AgenteUsoDto extends ComCodigoDto {
+    readonly turno: number;
+    readonly cena: number;
+}
+
+/** Um golpe de um combo. Sem item, é o soco. */
+export interface AgenteGolpeDto extends ComCodigoDto {
+    readonly itemId?: string;
+    /** Escudo arremessado no lugar de golpear. */
+    readonly arremesso?: boolean;
+    readonly habilidades: readonly UsoHabilidadeDto[];
+}
+
+/** Uma sequência de golpes guardada para usar de novo. */
+export interface AgenteComboDto extends ComCodigoDto {
+    readonly nome: string;
+    readonly golpes: readonly AgenteGolpeDto[];
 }
 
 /** O que o jogador decidiu. */
@@ -146,6 +188,7 @@ export interface AgenteEscolhasDto {
     readonly itens: readonly AgenteItemDto[];
     readonly fragmentos: readonly AgenteFragmentoDto[];
     readonly amplificadores: readonly AgenteAmplificadorDto[];
+    readonly combos: readonly AgenteComboDto[];
 }
 
 /** O que muda no jogo. */
@@ -154,6 +197,19 @@ export interface AgenteEstadoDto {
     readonly energiaAtual: number;
     /** Energia já gasta no turno, contra o limite de gasto. */
     readonly gastoTurno: number;
+    /** O turno do agente está em andamento. */
+    readonly emTurno: boolean;
+    /** Insolação: a ação padrão do próximo turno, ou a deste, está perdida. */
+    readonly acaoPadraoPerdida: "PROXIMO" | "AGORA" | null;
+    /** Pontos de Fúria (Musculatura de Impacto). */
+    readonly furia: number;
+    /** Carapaça Excessiva: sai antes da Vida e some no fim da cena. */
+    readonly vidaExtra: number;
+    /** Memória Perfeita: os D20 guardados. */
+    readonly dadosGuardados: readonly (ComCodigoDto & { readonly valor: number })[];
+    readonly usos: readonly AgenteUsoDto[];
+    /** Energéticos usados desde o último descanso longo. */
+    readonly energeticosDia: number;
     readonly dinheiro: number;
     readonly divida: number;
     readonly prestigio: number;
@@ -179,8 +235,10 @@ export interface AgenteEstadoDto {
     readonly machucadoRemovido: boolean;
     readonly amaldicoado: boolean;
     readonly posCargaVital: boolean;
-    readonly efeitos: readonly (ComCodigoDto & EfeitoAtivoDto)[];
-    readonly itensAtivos: readonly (ComCodigoDto & { readonly item: ItemEnum })[];
+    /** A Carga Vital acabou nesta cena: o cansaço dela vai até o fim da próxima. */
+    readonly cargaVitalNestaCena: boolean;
+    readonly efeitos: readonly AgenteEfeitoDto[];
+    readonly itensAtivos: readonly AgenteItemAtivoDto[];
     readonly legados: readonly (ComCodigoDto & { readonly resultado: number })[];
 }
 

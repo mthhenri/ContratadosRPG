@@ -1,6 +1,7 @@
 import { LEGADOS } from "../carreira";
 import {
-    calcularMaximo, criarParcelaFixa, montarContaLivre, type ContaDto, type ParcelaDto,
+    calcularMaximo, criarParcelaFixa, montarContaLivre, somarFormulas, type ContaDto,
+    type ParcelaDto,
 } from "../comum";
 import {
     calcularAlcanceAtaque, calcularDanoAtaque, calcularDanoCritico, calcularDanoFurtivo,
@@ -15,11 +16,14 @@ import {
 import { estaFuncionando, ITENS, type ItemAgenteDto } from "../equipamento";
 import { calcularDadosVerSemOlhos } from "../estado";
 import { listarDanoFragmentos } from "../fragmentos";
-import { calcularEfeitosAtaque, type EfeitosAtaqueCalcularDto } from "../habilidades";
+import {
+    calcularEfeitosAtaque, type EfeitosAtaqueCalcularDto, type UsoHabilidadeDto,
+} from "../habilidades";
 import { contarPenalidade } from "../saude";
 import { calcularDadosTeste, calcularValorTeste } from "../testes";
 import type {
     AgenteCalculadoDto, AgenteCalcularDto, AtaqueAgenteCalculadoDto, AtaqueAgenteCalcularDto,
+    AtaquePersonalizadoCalcularDto,
     CondicaoAtaqueAgenteDto, ExplosivoAgenteCalculadoDto, ExplosivoAgenteCalcularDto,
     SituacaoAtaqueDto, TesteAgenteDto, TesteAtaqueAgenteDto,
 } from "./ficha.dtos";
@@ -55,6 +59,8 @@ function montarContextoAtaque(
         atributos: calculado.atributos,
         conhecidas: calculado.habilidades,
         usadas: situacao.usadas ?? [],
+        flanqueando: situacao.flanqueando ?? calculado.condicoes.some(({ condicao }) =>
+            condicao === CondicaoEnum.FLANQUEANDO),
         maestria: agente.maestria,
         naMira: situacao.naMira,
         alvoFragil: situacao.alvoFragil,
@@ -63,6 +69,15 @@ function montarContextoAtaque(
             agente.penalidadesEnergia ?? [], PenalidadeEnergiaEnum.BRACOS_PESADOS,
         ),
     };
+}
+
+/** O Reforço já está no item: quem ataca com ele não paga de novo. */
+function somarReforco(
+    usadas: readonly UsoHabilidadeDto[] = [], item?: ItemAgenteDto,
+): readonly UsoHabilidadeDto[] {
+    const { REFORCO } = HabilidadeEnum;
+    return item?.reforcado && !usadas.some(({ habilidade }) => habilidade === REFORCO)
+        ? [...usadas, { habilidade: REFORCO }] : usadas;
 }
 
 /** Os legados que só agem no ataque: +2 no teste e +2 de dano. */
@@ -159,13 +174,13 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
     const ehTorreta = ataque?.arma.item === ItemEnum.TORRETA;
     const dono = ehTorreta
         ? { ...agente, maestria: undefined, legados: [], penalidadesEnergia: [] } : agente;
-    const contexto = montarContextoAtaque({ ...dto, agente: dono });
+    const contexto = montarContextoAtaque({
+        ...dto, agente: dono, usadas: somarReforco(dto.usadas, ataque?.arma),
+    });
     const efeitos = calcularEfeitosAtaque({
         ...contexto,
-        ...(ehTorreta && { conhecidas: [], usadas: [] }),
+        ...(ehTorreta && { conhecidas: [], usadas: somarReforco([], ataque?.arma) }),
         ataque, adjacente: dto.adjacente, degrausSoco: degraus,
-        flanqueando: calculado.condicoes.some(({ condicao }) =>
-            condicao === CondicaoEnum.FLANQUEANDO),
     });
     const parcelasDano = [
         ...efeitos.parcelasDano,
@@ -226,6 +241,65 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
 }
 
 /**
+ * Um ataque com um item inventado na mesa: o atributo, o dano e o alcance são os que ela escreveu, e
+ * as habilidades, a Maestria, os legados e o Dom na carne entram como nos outros.
+ */
+export function calcularAtaquePersonalizado(
+    dto: AtaquePersonalizadoCalcularDto,
+): AtaqueAgenteCalculadoDto {
+    const { agente, calculado, nome, ataque } = dto;
+    const [base] = ataque.dano.dados;
+    const corpoACorpo = ataque.alcance === AlcanceEnum.CORPO_A_CORPO;
+    const efeitos = calcularEfeitosAtaque({
+        ...montarContextoAtaque(dto), adjacente: dto.adjacente,
+        avulso: { faces: base?.faces, corpoACorpo, atributo: ataque.atributo },
+    });
+    const formula = somarFormulas([
+        { origem: nome, ...ataque.dano },
+        ...efeitos.parcelasDano,
+        ...listarLegados(agente, "danoAtaque").map(({ origem, valor }) =>
+            criarParcelaFixa(origem, valor)),
+    ]);
+    const dano = {
+        formula, tipo: ataque.tipo, troca: null, base: base ?? { quantidade: 0, faces: 0 },
+    };
+    const danoFragmentos = listarDanoFragmentos({
+        fragmentos: agente.fragmentos ?? [], itens: agente.itens ?? [],
+        anomalia: calculado.habilidades.includes(HabilidadeEnum.ANOMALIA),
+        emAnomaliaBiologica: agente.emAnomaliaBiologica,
+    });
+    return {
+        teste: montarTeste(
+            calculado.testes[efeitos.atributoTeste], efeitos.atributoTeste,
+            [
+                ...efeitos.dadosTeste,
+                ...listarDadosVerSemOlhos(
+                    agente, calculado, efeitos.atributoTeste, dto.alvoEmCurto,
+                ),
+            ],
+            [...efeitos.valorTeste, ...listarLegados(agente, "testeAtaque")],
+        ),
+        margemCritico: efeitos.margemCritico,
+        alcance: ataque.alcance,
+        dano,
+        danoFragmentos,
+        danoCritico: [
+            { dano: calcularMaximo(formula), tipo: ataque.tipo },
+            ...danoFragmentos.map(({ dados, tipo }) =>
+                ({ dano: calcularMaximo({ dados, fixo: 0 }), tipo })),
+        ],
+        danoFurtivo: {
+            dado: calcularDanoFurtivo(
+                agente.nivel, calculado.habilidades.includes(HabilidadeEnum.INSTINTO_ASSASSINO),
+            ),
+            tipo: ataque.tipo,
+        },
+        resistenciaIgnorada: montarContaLivre(efeitos.resistenciaIgnorada),
+        condicoes: [],
+    };
+}
+
+/**
  * Um explosivo arremessado pelo agente, ou o Míssil disparado pela Bazuca. É um ataque como os
  * outros: as habilidades usadas entram nele.
  *
@@ -241,7 +315,8 @@ export function calcularExplosivoAgente(
     }, explosivoId);
     const lancador = lancadorId === undefined ? undefined : empunharItem(agente, lancadorId);
     const efeitos = calcularEfeitosAtaque({
-        ...montarContextoAtaque(dto), explosivo: calcularExplosivo({ explosivo, lancador }),
+        ...montarContextoAtaque({ ...dto, usadas: somarReforco(dto.usadas, explosivo) }),
+        explosivo: calcularExplosivo({ explosivo, lancador }),
     });
     const pronto = calcularExplosivo({
         explosivo, lancador,

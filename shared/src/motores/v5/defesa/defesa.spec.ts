@@ -89,14 +89,21 @@ describe("calcularDanoRecebido — livro, Resistências", () => {
     it("corta pela metade antes das resistências e das reduções fixas: 40 com 7 dá 13", () => {
         expect(calcularDanoRecebido({
             partes: [golpe(40, FISICO)], resistenciaDano: 0, resistencias: {},
-            metade: true, reducoes: 7,
+            metades: 1, reducoes: 7,
         }).total).toBe(13);
+    });
+
+    it("duas fontes de metade valem as duas, cada uma para baixo: 20 vira 5, e 23 também", () => {
+        const cortar = (dano: number) => calcularDanoRecebido({
+            partes: [golpe(dano, FISICO)], resistenciaDano: 0, resistencias: {}, metades: 2,
+        }).total;
+        expect([cortar(20), cortar(23)]).toEqual([5, 5]);
     });
 
     it("a metade de um golpe de dois tipos é a do golpe inteiro", () => {
         const { total, partes } = calcularDanoRecebido({
             partes: [golpe(5, FISICO), golpe(5, QUIMICO)], resistenciaDano: 0, resistencias: {},
-            metade: true,
+            metades: 1,
         });
         expect(total).toBe(5);
         expect(partes.map(({ dano }) => dano)).toEqual([2, 3]);

@@ -19,6 +19,7 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { JogoAgente } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 
@@ -35,6 +36,7 @@ const PONTOS_MAXIMOS = 20;
 })
 export class Atributos {
   private readonly store = inject(FichaAgenteStore);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly editando = signal(false);
@@ -89,6 +91,10 @@ export class Atributos {
       ].filter(Boolean).join(" "),
     };
   });
+
+  protected testar(atributo: AtributoEnum, nome: string): void {
+    this.jogo.abrir({ janela: "TESTE", titulo: `Teste de ${nome}`, atributo });
+  }
 
   protected definir(atributo: AtributoEnum, valor: number): void {
     if (valor === this.pontos()?.[atributo]) return;

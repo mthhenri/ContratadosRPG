@@ -115,6 +115,17 @@
                             />
                         </app-campo>
                     }
+                    <app-campo rotulo="Turnos que dura (opcional)">
+                        <input
+                            class="campo__controle"
+                            type="number"
+                            inputmode="numeric"
+                            min="1"
+                            max="99"
+                            [value]="atual.turnos ?? ''"
+                            (input)="lerTurnos($event)"
+                        />
+                    </app-campo>
                 </div>
             }
             <button

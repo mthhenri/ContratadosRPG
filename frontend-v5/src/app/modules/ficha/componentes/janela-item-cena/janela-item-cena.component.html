@@ -1,0 +1,69 @@
+<div class="formulario">
+    @if (reativacao(); as reativacao) {
+        <app-aviso-ficha>
+            {{ reativacao.modificacao }} está desativada desde a última sobrecarga.
+            <button
+                avisoAcoes
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="reativar()"
+            >
+                Testar Intelecto, DT {{ reativacao.dt }}
+            </button>
+        </app-aviso-ficha>
+    }
+    @if (!fixa()) {
+        <app-escolha
+            rotulo="Habilidade"
+            [opcoes]="HABILIDADES"
+            [valor]="habilidade()"
+            (escolheu)="habilidade.set($event)"
+        />
+    }
+    <app-texto-regra [texto]="texto()" [nome]="nome()" />
+    @if (itens().length > 0) {
+        <app-escolha
+            rotulo="Item"
+            placeholder="Escolha o item"
+            [opcoes]="itens()"
+            [valor]="itemId()"
+            (escolheu)="itemId.set($event)"
+        />
+    } @else {
+        <p class="formulario__nota">Nenhum item da ficha aceita esta habilidade.</p>
+    }
+    @if (item() && pedeModificacao()) {
+        @if (modificacoes().length > 0) {
+            <app-escolha
+                rotulo="Modificação"
+                placeholder="Escolha a modificação"
+                [opcoes]="modificacoes()"
+                [valor]="modificacao()"
+                (escolheu)="modificacao.set($event)"
+            />
+        } @else {
+            <p class="formulario__nota">Este item não tem uma modificação para isso.</p>
+        }
+    }
+    <app-marcas rotulo="Energia" [opcoes]="cobranca()" (alternou)="alternarCobranca()" />
+    @if (aviso()) {
+        <app-aviso-ficha>{{ aviso() }}</app-aviso-ficha>
+    }
+    <p class="formulario__nota">
+        No item de um aliado, quem é dono dele marca na própria ficha, sem cobrar Energia.
+    </p>
+    <button
+        app-botao
+        variante="primario"
+        tamanho="medio"
+        type="button"
+        class="formulario__salvar"
+        [disabled]="!pronto()"
+        (click)="aplicar()"
+    >
+        Pôr no item
+    </button>
+</div>

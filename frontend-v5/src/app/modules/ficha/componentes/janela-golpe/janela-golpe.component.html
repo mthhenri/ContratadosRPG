@@ -1,0 +1,179 @@
+<div class="formulario">
+    @if (sofrido(); as sofrido) {
+        <p class="formulario__nota" role="status">
+            <strong>{{ sofrido.texto }}</strong>
+        </p>
+        @if (recado()) {
+            <app-aviso-ficha icone="amplificador">{{ recado() }}</app-aviso-ficha>
+        }
+        @if (sofrido.lesao; as lesao) {
+            <p class="formulario__nota">
+                O golpe causa uma lesão {{ nomearLesao(lesao) }}. O Mestre escolhe o atributo.
+            </p>
+            <app-escolha
+                rotulo="Atributo da lesão"
+                [opcoes]="atributosLesao()"
+                [valor]="atributoLesao()"
+                (escolheu)="atributoLesao.set($event)"
+            />
+        }
+        <div class="formulario__acoes">
+            <button
+                app-botao
+                tamanho="medio"
+                type="button"
+                [variante]="sofrido.lesao ? 'secundario' : 'primario'"
+                [estilo]="sofrido.lesao ? 'contorno' : undefined"
+                (click)="fechar()"
+            >
+                {{ sofrido.lesao ? "Agora não" : "Pronto" }}
+            </button>
+            @if (sofrido.lesao; as lesao) {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    [disabled]="!atributoLesao()"
+                    (click)="anotarLesao(lesao)"
+                >
+                    Anotar a lesão
+                </button>
+            }
+        </div>
+    } @else {
+        <app-escolha
+            rotulo="Reação"
+            [opcoes]="reacoes()"
+            [valor]="reacao()"
+            (escolheu)="reacao.set($event)"
+        />
+        @if (defesa(); as defesa) {
+            <p class="formulario__nota">
+                O ataque precisa de&ngsp;<app-numero-avulso
+                    [conta]="defesa"
+                    titulo="Contra este ataque"
+                />&ngsp;ou mais.
+            </p>
+        }
+        @if (avisoReacao()) {
+            <app-aviso-ficha>{{ avisoReacao() }}</app-aviso-ficha>
+        }
+        <app-marcas
+            rotulo="Na defesa"
+            [opcoes]="opcoesReacao()"
+            (alternou)="alternar($event)"
+        />
+        <div class="formulario__dupla">
+            <app-passo
+                rotulo="Somar à defesa"
+                [min]="-99"
+                [max]="99"
+                [valor]="somaDefesa()"
+                (mudou)="somaDefesa.set($event)"
+            />
+            @if (recuar(); as recuar) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="rolarRecuar(recuar.faces)"
+                >
+                    Recuar!: somar 1D{{ recuar.faces }}
+                </button>
+            }
+        </div>
+
+        @for (parte of partes(); track $index; let indice = $index) {
+            <div class="formulario__dupla">
+                <app-passo
+                    rotulo="Dano que o Mestre disse"
+                    [max]="9999"
+                    [valor]="parte.dano"
+                    (mudou)="mudarParte(indice, { dano: $event })"
+                />
+                <app-escolha
+                    rotulo="Tipo"
+                    [opcoes]="TIPOS"
+                    [valor]="parte.tipo"
+                    (escolheu)="mudarParte(indice, { tipo: $event })"
+                />
+            </div>
+        }
+        <div class="convite">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="somarParte()"
+            >
+                + Outro tipo de dano
+            </button>
+            @if (partes().length > 1) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="tirarParte()"
+                >
+                    Tirar o último
+                </button>
+            }
+        </div>
+        <app-marcas rotulo="No dano" [opcoes]="opcoesDano()" (alternou)="alternar($event)" />
+        <div class="formulario__dupla">
+            <app-passo
+                rotulo="Resistência que o golpe ignora"
+                [valor]="ignorada()"
+                (mudou)="ignorada.set($event)"
+            />
+            @if (furia() > 0) {
+                <app-passo
+                    rotulo="Fúria na resistência (+3 por ponto)"
+                    [max]="furiaLivre()"
+                    [valor]="furiaResistencia()"
+                    (mudou)="furiaResistencia.set($event)"
+                />
+            }
+        </div>
+        <app-marcas
+            rotulo="Para não cair"
+            [opcoes]="opcoesQueda()"
+            (alternou)="alternar($event)"
+        />
+        @if (avisos().length > 0) {
+            <app-aviso-ficha>{{ avisos().join(" ") }}</app-aviso-ficha>
+        }
+        <p class="formulario__nota" role="status">
+            <strong>{{ previa() }}</strong>
+        </p>
+        <div class="formulario__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="evitar()"
+            >
+                Não acertou
+            </button>
+            <button
+                app-botao
+                variante="perigo"
+                tamanho="medio"
+                type="button"
+                [disabled]="bruto() === 0"
+                (click)="sofrer()"
+            >
+                Levar {{ passa() }} de dano
+            </button>
+        </div>
+    }
+</div>

@@ -1,6 +1,12 @@
 @use "tema/breakpoints" as bp;
 
 // O miolo das listas da ficha e os formulários curtos que elas abrem num modal.
+// Uma parte sem nada a mostrar não ocupa o espaço entre as outras.
+.formulario > :empty,
+.linha-extra > :empty {
+    display: none;
+}
+
 .formulario {
     display: flex;
     flex-direction: column;

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, linkedSignal } from "@angular/core";
 import {
   AtributoEnum,
   CondicaoEnum,
@@ -6,6 +6,7 @@ import {
   NumeroAgenteEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import {
+  avaliarTesteMorrendo,
   calcularDtInicialMorrendo,
   calcularDtMorrendo,
   GRAUS_LESAO,
@@ -14,6 +15,7 @@ import {
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { JogoAgente, type TesteFeito } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
@@ -21,6 +23,7 @@ import { NumeroDigitado } from "../numero-digitado/numero-digitado.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 
 const SEM_LESAO = "";
+const LEGADO_NINGUEM_MAIS_MORRE = 7;
 
 /**
  * Vida em 0: entrar em Morrendo ou ficar Enlouquecido, a DT de cada teste e como sair. A DT fica na
@@ -34,9 +37,11 @@ const SEM_LESAO = "";
 })
 export class Morrendo {
   private readonly store = inject(FichaAgenteStore);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
-  protected readonly lesao = signal<string>(SEM_LESAO);
+  /** Começa na do último golpe recebido pela ficha. */
+  protected readonly lesao = linkedSignal<string>(() => this.jogo.lesaoDoGolpe() ?? SEM_LESAO);
   protected readonly opcoesLesao = [
     { valor: SEM_LESAO, rotulo: "Nenhuma" },
     ...GRAUS_LESAO.map((grau) => ({ valor: grau, rotulo: NOME_LESAO[grau] })),
@@ -78,11 +83,45 @@ export class Morrendo {
       { tipo: "DEFINIR", parte: "estado.dtMorrendo", valor },
       { tipo: "DEFINIR", parte: "estado.acordado", valor: false },
     );
+    this.jogo.lesaoDoGolpe.set(null);
     this.lesao.set(SEM_LESAO);
   }
 
   protected enlouquecer(): void {
     this.store.mudar(this.por(CondicaoEnum.ENLOUQUECIDO));
+  }
+
+  /** O Último Esforço tira um dado do primeiro teste; o legado de quem salvou outros dá um. */
+  protected testar(): void {
+    const dt = this.dt();
+    const legado = this.estado()?.legados.some(({ resultado }) =>
+      resultado === LEGADO_NINGUEM_MAIS_MORRE);
+    this.jogo.abrir({
+      janela: "TESTE", titulo: "Teste de Morrendo", atributo: AtributoEnum.VIGOR, dt,
+      semArea: true,
+      nota: "Falhar é morrer. Um crítico que alcança a DT também acorda o agente.",
+      ...(legado && { dados: [{ origem: "Ninguém Mais Morre Hoje", valor: 1 }] }),
+      desfecho: (feito) => this.lerTeste(feito, dt),
+    });
+  }
+
+  private lerTeste({ passou, teste }: TesteFeito, dt: number) {
+    const resultado = passou && teste.total < dt ? "RESISTE"
+      : avaliarTesteMorrendo({ total: teste.total, critico: teste.critico, dt });
+    if (resultado === "MORRE") {
+      return { texto: "O agente não resistiu. Antes de fechar, veja se algo ainda muda o teste." };
+    }
+    const acorda = resultado === "ACORDA";
+    return {
+      texto: acorda ? "Resistiu e acordou, ainda em Morrendo." : "Resistiu até o próximo turno.",
+      acoes: [{
+        rotulo: `Anotar: a DT sobe para ${calcularDtMorrendo(dt, 2)}`,
+        fazer: () => {
+          this.passar(acorda);
+          this.jogo.fechar();
+        },
+      }],
+    };
   }
 
   /** Passou no teste do turno: a DT sobe; com crítico, o agente também acorda. */

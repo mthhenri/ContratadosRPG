@@ -27,7 +27,21 @@
                     <div class="atributos__grade">
                         @for (item of grupo.atributos; track item.atributo) {
                             <div class="atributos__ladrilho">
-                                <span class="atributos__nome">{{ item.nome }}</span>
+                                <span class="atributos__nome">
+                                    {{ item.nome }}
+                                    @if (podeEditar() && !editando()) {
+                                        <button
+                                            app-botao-icone
+                                            tamanho="compacto"
+                                            type="button"
+                                            class="atributos__rolar"
+                                            [attr.aria-label]="'Rolar ' + item.nome"
+                                            (click)="testar(item.atributo, item.nome)"
+                                        >
+                                            <app-icone nome="dado" />
+                                        </button>
+                                    }
+                                </span>
                                 @if (editando()) {
                                     <app-step-input
                                         tamanho="compacto"

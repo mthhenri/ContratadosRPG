@@ -1,0 +1,85 @@
+@if (usavel(); as usavel) {
+    <div class="formulario">
+        @if (texto()) {
+            <app-texto-regra [texto]="texto()" [nome]="usavel.nome" />
+        }
+        @if (numeros().length > 0) {
+            <div class="linha-extra">
+                @for (numero of numeros(); track numero.rotulo) {
+                    <span>
+                        {{ numero.rotulo }}&ngsp;<app-numero-avulso
+                            [conta]="numero.valor"
+                            [titulo]="usavel.nome + ': ' + numero.rotulo"
+                        />
+                    </span>
+                }
+            </div>
+        }
+        @if (custoLivre()) {
+            <app-passo
+                rotulo="Quanto de Energia custa agora"
+                [max]="99"
+                [valor]="custoDito()"
+                (mudou)="custoDito.set($event)"
+            />
+        }
+        @if (quantia(); as quantia) {
+            <app-passo
+                [rotulo]="quantia.rotulo"
+                [max]="quantia.maximo"
+                [valor]="quanto()"
+                (mudou)="quanto.set($event)"
+            />
+        }
+        @if (condicoes(); as condicoes) {
+            @if (condicoes.length > 0) {
+                <app-escolha
+                    rotulo="Condição que sai"
+                    [opcoes]="condicoes"
+                    [valor]="condicao()"
+                    (escolheu)="condicao.set($event)"
+                />
+            } @else {
+                <p class="formulario__nota">
+                    Nenhuma condição anotada que ela tire. Se a condição ainda não entrou na ficha,
+                    basta usar.
+                </p>
+            }
+        }
+        @if (memoria(); as memoria) {
+            <app-dados-rolados
+                [dados]="memoria.dados"
+                [tocaveis]="tocaveis()"
+                acao="Rerolar por 1 E,"
+                (tocou)="rerolar($event)"
+            />
+            <p class="formulario__nota">
+                Toque num dado para rerolar, uma vez cada, por 1 E. Ao usar, eles ficam guardados
+                para os testes.
+            </p>
+        }
+        <app-marcas
+            rotulo="Custo"
+            [opcoes]="conservador()"
+            (alternou)="semCusto.set(!semCusto())"
+        />
+        @if (nota()) {
+            <p class="formulario__nota">{{ nota() }}</p>
+        }
+        @if (avisos()) {
+            <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+        }
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="usar()"
+        >
+            {{ rotuloUsar() }}
+        </button>
+    </div>
+} @else {
+    <p class="formulario__nota">Esta habilidade saiu da ficha.</p>
+}

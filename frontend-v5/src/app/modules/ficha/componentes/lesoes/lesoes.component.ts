@@ -26,6 +26,7 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarNumero } from "../../formatar-numero";
+import { listarMudancasLesao } from "../../lesoes-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -119,15 +120,7 @@ export class Lesoes {
     evento.preventDefault();
     const nova = this.nova();
     if (!nova) return;
-    const [antes, id] = [this.lesoes(), crypto.randomUUID()];
-    const depois = adicionarLesao(antes, { id, ...nova });
-    const elemento = depois.find((lesao) => lesao.id === id);
-    if (!elemento) return;
-    this.store.mudar(
-      ...antes.filter((lesao) => !depois.includes(lesao))
-        .map((lesao) => ({ tipo: "TIRAR", parte: "estado.lesoes", id: lesao.id }) as const),
-      { tipo: "POR", parte: "estado.lesoes", elemento },
-    );
+    this.store.mudar(...listarMudancasLesao(this.lesoes(), nova));
     this.nova.set(null);
   }
 

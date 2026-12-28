@@ -1,0 +1,12 @@
+// O miolo dos cartões da aba Rolagens.
+.rolagens {
+    --lista-alinhar: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    // Um contador sozinho não estica pela largura do cartão.
+    > .formulario__dupla {
+        max-width: 420px;
+    }
+}

@@ -8,12 +8,13 @@ import {
 import { ITENS } from "../equipamento";
 import { calcularLimiteGasto } from "../saude";
 import { criarAtributos } from "../_livro/atributos";
-import { lerSecao, lerTabelas } from "../_livro/livro";
+import { lerLivro, lerSecao, lerTabelas } from "../_livro/livro";
 import { calcularCura, ITENS_CURA, listarBonusItensAtivos } from "./cura";
 import {
     calcularMultiplicadoresDescanso, calcularRecuperacao, calcularUnidadesDescanso,
     DESCANSO_NA_BASE, DESCANSOS, ENERGETICOS, REFEICOES,
 } from "./descanso";
+import { DT_MEDICINA, ITENS_TOMADOS } from "./tomados";
 
 const { CURTO, MEDIO, LONGO } = DescansoEnum;
 
@@ -171,5 +172,24 @@ describe("listarBonusItensAtivos — livro, Outros Itens Medicinais", () => {
             itens: [ItemEnum.SUPRESSOR_COGNITIVO], nivel: 0,
             atributos: criarAtributos({ VONTADE: -1 }),
         })[0].valor).toBe(0);
+    });
+});
+
+describe("itens tomados — livro, Outros Itens Medicinais e Consumíveis", () => {
+    const obterLinha = (item: ItemEnum): string => lerLivro()
+        .find((linha) => linha.startsWith(`| **${ITENS[item].nome}**`)) ?? "";
+
+    it("a DT de Medicina é a do livro", () => {
+        for (const [item, dt] of Object.entries(DT_MEDICINA)) {
+            expect(obterLinha(item as ItemEnum), item).toContain(`DT ${dt}`);
+        }
+    });
+
+    it("a duração e o Cansado do fim são os do livro", () => {
+        for (const [item, { cansado, duracao }] of Object.entries(ITENS_TOMADOS)) {
+            const linha = obterLinha(item as ItemEnum);
+            if (duracao.dados.length > 0) expect(linha, item).toContain(escreverFormula(duracao));
+            if (cansado > 0) expect(linha, item).toMatch(new RegExp(`Cansado.*${cansado} turno`));
+        }
     });
 });

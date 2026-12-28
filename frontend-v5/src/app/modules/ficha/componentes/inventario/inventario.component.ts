@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
 import {
-  CategoriaItemEnum, NumeroAgenteEnum, UsoFragmentoEnum,
+  AtributoEnum, CategoriaItemEnum, ItemEnum, NumeroAgenteEnum, UsoFragmentoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   calcularReparoCampo,
+  FALHA_GRAVE_CAMPO,
   contarUsosItem,
   ITENS,
   listarModificacoes,
@@ -29,6 +30,11 @@ import { nomearFragmento } from "../../fragmentos-agente";
 import {
   chamarItem, ehItemDoLivro, InventarioAgente, nomearItem, podeUsarItem,
 } from "../../inventario-agente";
+import { cabeNaCena, HABILIDADES_NA_CENA } from "../../itens-na-cena";
+import { podeTomar } from "../../itens-tomaveis";
+import { JogoAgente } from "../../jogo-agente";
+import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
+import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosItem } from "../dados-item/dados-item.component";
 import { EditarItem } from "../editar-item/editar-item.component";
@@ -50,9 +56,9 @@ type Janela = "EDITAR" | "MODIFICAR" | "TIRAR";
 @Component({
   selector: "app-inventario",
   imports: [
-    AvisoFicha, Botao, BotaoIcone, Cartao, DadosItem, EditarItem, Empilhamento, EstadoVazio,
-    GrupoLista, Icone, ItemLista, ItemMesa, Loja, ModificarItem, NumeroFicha, TextoRegra,
-    VenderItem,
+    AcoesJogo, AvisoFicha, Botao, BotaoIcone, Cartao, DadosItem, EditarItem, Empilhamento,
+    EstadoVazio, GrupoLista, Icone, ItemLista, ItemMesa, Loja, ModificarItem, NumeroFicha,
+    TextoRegra, VenderItem,
   ],
   templateUrl: "./inventario.component.html",
   styleUrls: ["../formulario-ficha.scss", "./inventario.component.scss"],
@@ -60,6 +66,7 @@ type Janela = "EDITAR" | "MODIFICAR" | "TIRAR";
 export class Inventario {
   private readonly store = inject(FichaAgenteStore);
   private readonly inventario = inject(InventarioAgente);
+  private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly lojaAberta = signal(false);
@@ -130,6 +137,39 @@ export class Inventario {
     if (ehItemDoLivro(item)) this.inventario.gastar(item);
   }
 
+  /** Com o Kit, em campo. Quem falha por muito estraga uma modificação, que o Mestre escolhe. */
+  protected testarConserto(item: AgenteItemDto): void {
+    if (!ehItemDoLivro(item)) return;
+    const { dt, tentativas } = calcularReparoCampo({
+      item, intelecto: this.inventario.intelecto(),
+    });
+    this.jogo.abrir({
+      janela: "TESTE", titulo: `Consertar ${chamarItem(item)}`, dt,
+      atributo: AtributoEnum.INTELECTO,
+      nota: `Precisa de um Kit de Reparo. Até ${tentativas} neste item por descanso.`,
+      desfecho: ({ passou, teste }) => {
+        if (passou) {
+          return {
+            texto: "O item volta a funcionar.",
+            acoes: [{
+              rotulo: "Marcar como consertado",
+              fazer: () => {
+                this.inventario.consertar(item, false);
+                this.jogo.fechar();
+              },
+            }],
+          };
+        }
+        const grave = dt - teste.total >= FALHA_GRAVE_CAMPO
+          && Object.keys(item.modificacoes).length > 0;
+        return {
+          texto: grave ? "Continua Quebrado, e uma modificação se perde. O Mestre escolhe qual: "
+            + "tire-a em Modificar." : "Continua Quebrado.",
+        };
+      },
+    });
+  }
+
   protected consertar(item: AgenteItemDto, pagar: boolean): void {
     this.inventario.consertar(item, pagar);
   }
@@ -162,9 +202,14 @@ export class Inventario {
         item.heranca && "herança",
         item.montado && "montado com sucata",
         item.forjado && "Forjado",
+        item.sobrecarregada && `${NOME_MODIFICACAO[item.sobrecarregada]} sobrecarregada`,
+        item.desativada && `${NOME_MODIFICACAO[item.desativada]} desativada`,
+        item.reforcado && "com Reforço",
+        item.improvisada && `${NOME_MODIFICACAO[item.improvisada.modificacao]} improvisada`,
         dentro.length > 0 && `com ${dentro.join(" e ")}`,
       ].filter(Boolean).join(", "),
       podeUsar: podeUsarItem(item),
+      acoes: doLivro && !item.quebrado ? this.listarAcoes(doLivro) : [],
       usos: doLivro && this.descreverUsos(doLivro),
       modificacoes: doLivro ? this.descreverModificacoes(doLivro) : [],
       modificavel: doLivro !== null
@@ -176,6 +221,28 @@ export class Inventario {
       conserto: item.quebrado && !item.forjado ? this.descreverConserto(item) : null,
       texto: item.item ? TEXTOS_ITENS[item.item] ?? "" : item.personalizado!.texto,
     };
+  }
+
+  /** O que se faz com o item em jogo: tomar, montar, reforçar ou reativar. */
+  private listarAcoes(item: ItemAgenteDto & AgenteItemDto): readonly AcaoJogo[] {
+    const { desativada, id } = item;
+    const nome = chamarItem(item);
+    const naCena = HABILIDADES_NA_CENA.filter((habilidade) =>
+      this.jogo.conhecidas().has(habilidade) && cabeNaCena(habilidade, item));
+    return [
+      ...(podeTomar(item.item) ? [{
+        rotulo: "Usar", nome,
+        fazer: () => this.jogo.abrir({ janela: "ITEM", id, item: item.item }),
+      }] : []),
+      ...(item.item === ItemEnum.SUCATA_DE_EXPLOSIVOS ? [{
+        rotulo: "Montar Explosivo", nome, fazer: () => this.jogo.abrir({ janela: "MONTAR", id }),
+      }] : []),
+      ...(desativada || naCena.length > 0 ? [{
+        rotulo: desativada ? `Reativar ${NOME_MODIFICACAO[desativada]}`
+          : naCena.length === 1 ? HABILIDADES[naCena[0]].nome : "Até o fim da cena",
+        nome, fazer: () => this.jogo.abrir({ janela: "ITEM_NA_CENA", id }),
+      }] : []),
+    ];
   }
 
   /** O que falta gastar da unidade aberta e o nome do gasto. */
@@ -210,6 +277,7 @@ export class Inventario {
       item: item as ItemAgenteDto, intelecto: this.inventario.intelecto(),
     });
     return {
+      noTeste: tentativas > 0 && ehItemDoLivro(item),
       preco: formatarDinheiro(this.inventario.calcularConserto(item)),
       campo: tentativas === 0
         ? "Em campo, com Intelecto 0 ou menos, o agente não conserta."

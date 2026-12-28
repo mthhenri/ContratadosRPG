@@ -1,6 +1,7 @@
 import type { BonusDto, ParcelaDto } from "../comum";
 import {
-    AtributoEnum, CategoriaItemEnum, ItemEnum, NumeroAgenteEnum, PorteEnum, TipoDanoEnum,
+    AtributoEnum, CategoriaItemEnum, ItemEnum, ModificacaoEnum, NumeroAgenteEnum, PorteEnum,
+    TipoDanoEnum,
 } from "../enums";
 import { ESCUDOS, INVENTARIO_MOCHILA, PROTECOES } from "./armas.dados";
 import type {
@@ -8,6 +9,7 @@ import type {
 } from "./equipamento.dtos";
 import { ITENS } from "./itens.dados";
 import { calcularPesoItem, estaFuncionando } from "./peso";
+import { contarVezes } from "./sobrecarga";
 
 const { FISICO, BALISTICO, EXPLOSAO, QUIMICO, MENTAL } = TipoDanoEnum;
 const CORRENTES: readonly TipoDanoEnum[] = [FISICO, BALISTICO];
@@ -152,8 +154,10 @@ export function listarBonusEquipamento(dto: BonusEquipamentoListarDto): readonly
             .map((item) => listarBonusProtecao(item, porItem))),
         ...escolherMaior(daCategoria(CategoriaItemEnum.ARMAZENAMENTO).map(listarBonusMochila)),
     ];
-    if (inteiros.some(({ modificacoes }) => modificacoes.TATICA)) {
-        lista.push({ numero: NumeroAgenteEnum.DADOS_INICIATIVA, origem: "Tática", valor: 1 });
+    const tatica = Math.max(0, ...inteiros.filter(({ modificacoes }) => modificacoes.TATICA)
+        .map((item) => contarVezes(item, ModificacaoEnum.TATICA)));
+    if (tatica > 0) {
+        lista.push({ numero: NumeroAgenteEnum.DADOS_INICIATIVA, origem: "Tática", valor: tatica });
     }
     if (emUso.some(({ item }) => item === ItemEnum.ANCORA_MNEMONICA)) {
         lista.push({ numero: NumeroAgenteEnum.RESISTIR, origem: "Âncora Mnemônica", valor: 2 });

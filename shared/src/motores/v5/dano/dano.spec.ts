@@ -13,7 +13,7 @@ import {
 } from "./ataque";
 import {
     calcularDanoCondicao, calcularGastoMunicao, listarCondicoesAtaque, listarCondicoesExplosivo,
-    obterEfeitoMunicao,
+    obterEfeitoMunicao, obterTipoCondicaoDano,
 } from "./condicoes";
 import { calcularDanoCorpo } from "./corpo";
 import type { AtaqueMontarDto } from "./dano.dtos";
@@ -145,7 +145,7 @@ describe("escudos — livro, Escudos", () => {
 describe("troca de tipo — livro, Troca de Tipo", () => {
     it("a compra divide o dano, com a metade para baixo no tipo novo e o mesmo total", () => {
         const ataque = calcularDanoAtaque(montar(ItemEnum.ARMA_GRANDE, { PLASMA: 2 }));
-        expect(ataque.tipo.tipo).toBe(TipoDanoEnum.FISICO);
+        expect(ataque.tipo?.tipo).toBe(TipoDanoEnum.FISICO);
         expect(repartirDano(15, ataque)).toEqual([
             { dano: 7, tipo: { tipo: "QUIMICO", subtipo: "FOGO" } },
             { dano: 8, tipo: { tipo: "FISICO" } },
@@ -281,5 +281,12 @@ describe("calcularExplosivo — livro, Explosivos e Exóticos", () => {
             .toMatchObject({ dt: 25, dadoPorAcumulo: { quantidade: 1, faces: 10 } });
         expect(listar(ItemEnum.GRANADA_DE_CONGELAMENTO)[0])
             .toMatchObject({ condicao: CondicaoEnum.IMOBILIZADO, turnos: 2, dadoPorAcumulo: null });
+    });
+
+    it("o Sangramento é Físico, e as outras condições de dano são Químicas", () => {
+        expect(obterTipoCondicaoDano(CondicaoEnum.SANGRAMENTO)).toBe(TipoDanoEnum.FISICO);
+        for (const condicao of [
+            CondicaoEnum.EM_CHAMAS, CondicaoEnum.ENVENENADO, CondicaoEnum.CORROIDO,
+        ]) expect(obterTipoCondicaoDano(condicao)).toBe(TipoDanoEnum.QUIMICO);
     });
 });

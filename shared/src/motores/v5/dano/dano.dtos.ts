@@ -18,8 +18,8 @@ export interface TrocaTipoDto {
 /** Dano de um ataque: a fórmula aberta, o tipo da base e a troca. */
 export interface DanoAtaqueDto {
     readonly formula: ContaFormulaDto;
-    /** Tipo do dano que não foi trocado; com a troca inteira, já é o novo. */
-    readonly tipo: TipoDanoCompletoDto;
+    /** Tipo do dano que não foi trocado; com a troca inteira, já é o novo. `null` sem tipo. */
+    readonly tipo: TipoDanoCompletoDto | null;
     readonly troca: TrocaTipoDto | null;
     /** Base da arma, com o par, antes da Potência e da Pesada: é o que as modificações olham. */
     readonly base: DadoDto;

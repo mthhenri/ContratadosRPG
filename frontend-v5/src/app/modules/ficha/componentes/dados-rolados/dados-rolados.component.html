@@ -1,0 +1,56 @@
+@if (textoTotal()) {
+    <div class="rolados__total" [class.rolados__total--critico]="critico()">
+        <span class="rolados__rotulo">{{ rotulo() }}</span>
+        <strong>{{ textoTotal() }}</strong>
+        @if (critico()) {
+            <span class="rolados__critico">Crítico</span>
+        }
+    </div>
+}
+<div class="rolados__dados">
+    @for (dado of linhas(); track dado.indice) {
+        @if (dado.tocavel) {
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                type="button"
+                class="rolados__toque"
+                [class.rolados__toque--marcado]="dado.marcado"
+                [attr.aria-pressed]="dado.marcado"
+                [attr.aria-label]="acao() + ' o ' + dado.valor + ' do D' + dado.faces"
+                (click)="tocou.emit(dado.indice)"
+            >
+                <span
+                    class="rolados__dado"
+                    [class.rolados__dado--descartado]="dado.descartado"
+                    [class.rolados__dado--rerolado]="dado.rerolado"
+                >
+                    @if (dado.icone) {
+                        <app-icone class="rolados__silhueta" [nome]="dado.icone" />
+                    }
+                    <span class="rolados__valor">{{ dado.valor }}</span>
+                </span>
+            </button>
+        } @else {
+            <span
+                class="rolados__dado"
+                [class.rolados__dado--descartado]="dado.descartado"
+                [class.rolados__dado--rerolado]="dado.rerolado"
+            >
+                @if (dado.icone) {
+                    <app-icone class="rolados__silhueta" [nome]="dado.icone" />
+                }
+                <span class="rolados__valor">
+                    {{ dado.valor
+                    }}<span class="rolados__oculto">{{
+                        dado.descartado ? " (não vale)" : ""
+                    }}</span>
+                </span>
+            </span>
+        }
+    }
+    @if (textoFixo()) {
+        <span class="rolados__fixo">{{ textoFixo() }}</span>
+    }
+</div>

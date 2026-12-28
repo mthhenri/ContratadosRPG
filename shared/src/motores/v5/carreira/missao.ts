@@ -6,8 +6,8 @@ import { obterOrdemPatente } from "./patentes";
 import { obterPatente } from "./patentes.dados";
 
 /**
- * Salário e Prestígio de uma missão. A Campanha paga 1 salário no primeiro dia pago e meio em cada
- * um dos outros. Na falha, o salário é o mesmo e não há Prestígio.
+ * Salário e Prestígio de uma missão. A Campanha paga 1 salário por dia pago. Na falha, o salário é
+ * o mesmo e não há Prestígio.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Recompensas".
  */
@@ -15,7 +15,7 @@ export function calcularRecompensa(dto: RecompensaCalcularDto): RecompensaDto {
     const { salario } = obterPatente(dto.patente);
     const dias = dto.tipo === TipoMissaoEnum.DIRETA ? 1 : Math.max(0, dto.diasPagos ?? 0);
     return {
-        salario: dias > 0 ? salario + (dias - 1) * salario / 2 : 0,
+        salario: dias * salario,
         prestigio: dto.cumprida ? dias : 0,
     };
 }

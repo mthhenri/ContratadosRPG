@@ -5,7 +5,8 @@ import {
     type ParcelaFormulaDto,
 } from "../comum";
 import {
-    estaFuncionando, ITENS, NOME_MODIFICACAO, type ModificacoesItemDto, type TipoDanoCompletoDto,
+    contarVezes, estaFuncionando, ITENS, NOME_MODIFICACAO, type ItemAgenteDto,
+    type ModificacoesItemDto, type TipoDanoCompletoDto,
 } from "../equipamento";
 import {
     AtributoEnum, ItemEnum, ModificacaoEnum, SubtipoDanoEnum, TipoDanoEnum,
@@ -30,6 +31,8 @@ const TIPO_DA_TROCA: Readonly<Partial<Record<ModificacaoEnum, TipoDanoCompletoDt
     [ModificacaoEnum.ESTILHACOS]: { tipo: FISICO, subtipo: SubtipoDanoEnum.PERFURACAO },
 };
 
+type Sobrecarga = Pick<ItemAgenteDto, "sobrecarregada">;
+
 /** Troca de tipo de um conjunto de modificações; o item só aceita uma. */
 export function obterTrocaTipo(modificacoes: ModificacoesItemDto): TrocaTipoDto | null {
     for (const [modificacao, tipo] of Object.entries(TIPO_DA_TROCA)) {
@@ -50,10 +53,15 @@ export function calcularMetadeMaximo({ quantidade, faces }: DadoDto): number {
  * dado.
  */
 function trocarPelasModificacoes(
-    { quantidade, faces }: DadoDto, modificacoes: ModificacoesItemDto,
+    { quantidade, faces }: DadoDto, modificacoes: ModificacoesItemDto, sobrecarga: Sobrecarga,
 ): DadoDto {
     const empilhamentos = modificacoes.POTENCIA ?? modificacoes.PESADA ?? 0;
-    if (empilhamentos > 0) return { quantidade, faces: subirDegraus(faces, empilhamentos - 1) };
+    if (empilhamentos > 0) {
+        const vezes = contarVezes(
+            sobrecarga, modificacoes.POTENCIA ? ModificacaoEnum.POTENCIA : ModificacaoEnum.PESADA,
+        );
+        return { quantidade, faces: subirDegraus(faces, (empilhamentos - 1) * vezes) };
+    }
     if (modificacoes.VELOZ !== 1) return { quantidade, faces };
     if (faces === 3) return { quantidade: quantidade - 1, faces };
     return { quantidade, faces: subirDegraus(faces, -1) };
@@ -61,9 +69,9 @@ function trocarPelasModificacoes(
 
 /** O dado que a arma rola agora, com os degraus que vêm de fora dela. */
 function trocarDadoArma(
-    dado: DadoDto, modificacoes: ModificacoesItemDto, degraus = 0,
+    dado: DadoDto, modificacoes: ModificacoesItemDto, degraus = 0, sobrecarga: Sobrecarga = {},
 ): DadoDto {
-    const { quantidade, faces } = trocarPelasModificacoes(dado, modificacoes);
+    const { quantidade, faces } = trocarPelasModificacoes(dado, modificacoes, sobrecarga);
     return { quantidade, faces: subirDegraus(faces, degraus) };
 }
 
@@ -75,7 +83,7 @@ export function obterDadoAtual(dto: AtaqueMontarDto): DadoDto | null {
     const { base, modificacoes } = montarPerfilArma(dto);
     const semDado = dto.arma.item === ItemEnum.ACESSORIO_DE_COMBATE
         && calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos)).dados.length === 0;
-    return semDado ? null : trocarDadoArma(base, modificacoes, dto.degraus);
+    return semDado ? null : trocarDadoArma(base, modificacoes, dto.degraus, dto.arma);
 }
 
 /** Dado do próprio item: a base da arma ou, no Acessório, 1D3 ou 1D4 mais o dano do Corpo. */
@@ -84,14 +92,14 @@ function montarParcelasBase(dto: AtaqueMontarDto, perfil: PerfilArmaDto): Parcel
     const { nome } = ITENS[item];
     if (item !== ItemEnum.ACESSORIO_DE_COMBATE) {
         const { quantidade, faces } = trocarDadoArma(
-            perfil.base, perfil.modificacoes, dto.degraus,
+            perfil.base, perfil.modificacoes, dto.degraus, dto.arma,
         );
         return [criarParcelaDados(nome, quantidade, faces)];
     }
     const { dados, fixo } = calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos));
     /** [ABERTO] Com Pesada ou Veloz, quem muda de degrau é o dado do Corpo, que é a base dele. */
     const doCorpo = dados
-        .map((dado) => trocarDadoArma(dado, perfil.modificacoes, dto.degraus))
+        .map((dado) => trocarDadoArma(dado, perfil.modificacoes, dto.degraus, dto.arma))
         .filter(({ quantidade }) => quantidade > 0);
     return [
         criarParcelaDados(nome, 1, duasMaos ? 4 : 3),
@@ -116,11 +124,13 @@ export function calcularDanoAtaque(dto: AtaqueMontarDto): DanoAtaqueDto {
 
     const somarDados = (modificacao: ModificacaoEnum, empilhamentos = 0): void => {
         if (empilhamentos === 0) return;
-        parcelas.push(criarParcelaDados(NOME_MODIFICACAO[modificacao], empilhamentos, base.faces));
+        const quantidade = empilhamentos * contarVezes(dto.arma, modificacao);
+        parcelas.push(criarParcelaDados(NOME_MODIFICACAO[modificacao], quantidade, base.faces));
     };
     const somarFixo = (modificacao: ModificacaoEnum, cada: number, empilhamentos = 0): void => {
         if (empilhamentos === 0) return;
-        parcelas.push(criarParcelaFixa(NOME_MODIFICACAO[modificacao], empilhamentos * cada));
+        const valor = empilhamentos * cada * contarVezes(dto.arma, modificacao);
+        parcelas.push(criarParcelaFixa(NOME_MODIFICACAO[modificacao], valor));
     };
     somarDados(ModificacaoEnum.CALIBRE, modificacoes.CALIBRE);
     somarDados(ModificacaoEnum.REFORCADA, modificacoes.REFORCADA);
@@ -187,12 +197,14 @@ export function calcularTesteAtaque(dto: AtaqueMontarDto): BonusTesteAtaqueDto {
     const valor: ParcelaDto[] = [];
     for (const modificacao of [ModificacaoEnum.BALANCEADA, ModificacaoEnum.MIRA_LASER]) {
         if (!modificacoes[modificacao]) continue;
-        dados.push({ origem: NOME_MODIFICACAO[modificacao], valor: 1 });
+        const vezes = contarVezes(dto.arma, modificacao);
+        dados.push({ origem: NOME_MODIFICACAO[modificacao], valor: vezes });
     }
     for (const modificacao of [ModificacaoEnum.EMPUNHADURA_SOFISTICADA, ModificacaoEnum.MIRA_DOT]) {
         const empilhamentos = modificacoes[modificacao] ?? 0;
         if (empilhamentos === 0) continue;
-        valor.push({ origem: NOME_MODIFICACAO[modificacao], valor: 2 * empilhamentos });
+        const soma = 2 * empilhamentos * contarVezes(dto.arma, modificacao);
+        valor.push({ origem: NOME_MODIFICACAO[modificacao], valor: soma });
     }
     return { atributo: atributoTeste, dados, valor };
 }
@@ -200,7 +212,9 @@ export function calcularTesteAtaque(dto: AtaqueMontarDto): BonusTesteAtaqueDto {
 /** Alcance em que a arma ataca sem penalidade. O alvo pode estar um nível além, com −1 dado. */
 export function calcularAlcanceAtaque(dto: AtaqueMontarDto): AlcanceEnum {
     const { alcance, modificacoes } = montarPerfilArma(dto);
-    return deslocarAlcance(alcance, modificacoes.ALCANCE ? 1 : 0);
+    return deslocarAlcance(
+        alcance, modificacoes.ALCANCE ? contarVezes(dto.arma, ModificacaoEnum.ALCANCE) : 0,
+    );
 }
 
 /**
@@ -215,7 +229,10 @@ export function calcularResistenciaIgnorada(
     const { base, modificacoes } = montarPerfilArma(dto);
     const metade = calcularMetadeMaximo(base);
     const empilhamentos: readonly (readonly [ModificacaoEnum, number])[] = [
-        [ModificacaoEnum.LACERANTE, modificacoes.LACERANTE ?? 0],
+        [
+            ModificacaoEnum.LACERANTE,
+            (modificacoes.LACERANTE ?? 0) * contarVezes(dto.arma, ModificacaoEnum.LACERANTE),
+        ],
         [ModificacaoEnum.PERFURANTE, dto.municao?.modificacoes.PERFURANTE ?? 0],
     ];
     return montarContaLivre([

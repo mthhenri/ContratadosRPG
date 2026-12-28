@@ -1,6 +1,8 @@
 import type { AtributosDto } from "../atributos";
 import type { FormacaoDto } from "../classes";
-import type { AjusteDto, BonusDto, ContaDto, ContaFormulaDto, DadoDto } from "../comum";
+import type {
+    AjusteDto, BonusDto, ContaDto, ContaFormulaDto, DadoDto, FormulaDto,
+} from "../comum";
 import type {
     CondicaoAtaqueDto, DanoAtaqueDto, DanoTipadoDto, ExplosivoCalculadoDto,
 } from "../dano";
@@ -144,6 +146,8 @@ export interface AgenteCalculadoDto {
 /** O que muda um ataque e não está na ficha: as habilidades usadas e a situação do alvo. */
 export interface SituacaoAtaqueDto {
     readonly usadas?: readonly UsoHabilidadeDto[];
+    /** Quem ataca está Flanqueando este alvo; sem dizer, vale a condição da ficha. */
+    readonly flanqueando?: boolean;
     /** Alvo na mira (Treinamento Avançado). */
     readonly naMira?: boolean;
     /** O alvo está Frágil. */
@@ -163,6 +167,23 @@ export interface AtaqueAgenteCalcularDto extends SituacaoAtaqueDto {
     readonly armaId?: string;
     /** Escudo arremessado no lugar de golpear. */
     readonly arremesso?: boolean;
+    /** Alvo adjacente (Queima-Roupa). */
+    readonly adjacente?: boolean;
+}
+
+/** Entrada de `calcularAtaquePersonalizado`. */
+export interface AtaquePersonalizadoCalcularDto extends SituacaoAtaqueDto {
+    readonly agente: AgenteCalcularDto;
+    /** O `calcularAgente` do mesmo agente. */
+    readonly calculado: AgenteCalculadoDto;
+    /** O que a mesa escreveu do ataque de um item dela. */
+    readonly nome: string;
+    readonly ataque: {
+        readonly atributo: AtributoEnum;
+        readonly dano: FormulaDto;
+        readonly tipo: TipoDanoCompletoDto | null;
+        readonly alcance: AlcanceEnum;
+    };
     /** Alvo adjacente (Queima-Roupa). */
     readonly adjacente?: boolean;
 }
@@ -194,7 +215,9 @@ export interface AtaqueAgenteCalculadoDto {
     /** O crítico inteiro, já repartido pelos tipos. */
     readonly danoCritico: readonly DanoTipadoDto[];
     /** O que um ataque furtivo soma. */
-    readonly danoFurtivo: { readonly dado: DadoDto; readonly tipo: TipoDanoCompletoDto };
+    readonly danoFurtivo: {
+        readonly dado: DadoDto; readonly tipo: TipoDanoCompletoDto | null;
+    };
     readonly resistenciaIgnorada: ContaDto;
     readonly condicoes: readonly CondicaoAtaqueAgenteDto[];
 }

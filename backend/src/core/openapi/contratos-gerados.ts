@@ -16608,6 +16608,86 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da troca do código por uma sessão própria do site que o recebeu."
     },
+    "VidaMudarDto": {
+        "type": "object",
+        "properties": {
+            "estado": {
+                "$ref": "#/components/schemas/AgenteEstadoDto"
+            },
+            "calculado": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "valor": {
+                "type": "number",
+                "description": "Já com as resistências e as reduções."
+            }
+        },
+        "required": [
+            "estado",
+            "calculado",
+            "valor"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de `aplicarGolpe` e de `aplicarCura`."
+    },
+    "GolpeAplicadoDto": {
+        "type": "object",
+        "properties": {
+            "mudancas": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/MudancaDefinirDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaSomarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaPorDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaAlterarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaTirarDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/MudancaOrdenarDto"
+                        }
+                    ]
+                }
+            },
+            "daVidaExtra": {
+                "type": "number",
+                "description": "Quanto a Vida extra segurou."
+            },
+            "anestesiado": {
+                "type": "boolean",
+                "description": "A Anestesia segura o dano até o fim dela."
+            },
+            "lesao": {
+                "type": "string",
+                "enum": [
+                    "LEVE",
+                    "GRAVE",
+                    "MORTAL"
+                ]
+            },
+            "vidaDepois": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "mudancas",
+            "daVidaExtra",
+            "anestesiado",
+            "lesao",
+            "vidaDepois"
+        ],
+        "additionalProperties": false
+    },
     "ComCodigoDto": {
         "type": "object",
         "properties": {
@@ -16663,7 +16743,7 @@ export const schemasContratosPublicos = {
             "palavra": {
                 "type": "string"
             },
-            "habilidade": {
+            "significado": {
                 "type": "string"
             },
             "estagios": {
@@ -16676,11 +16756,11 @@ export const schemasContratosPublicos = {
         },
         "required": [
             "palavra",
-            "habilidade",
+            "significado",
             "estagios"
         ],
         "additionalProperties": false,
-        "description": "A palavra e a habilidade que a mesa escreve para ela, com um estágio por Fortificação."
+        "description": "A palavra, a frase que a explica e a habilidade dela, com um estágio por Fortificação."
     },
     "AgenteOrigemDto": {
         "type": "object",
@@ -16735,6 +16815,10 @@ export const schemasContratosPublicos = {
                     "type": "object",
                     "additionalProperties": true
                 }
+            },
+            "peculiaridade": {
+                "type": "boolean",
+                "description": "A Peculiaridade do Experimento."
             }
         },
         "required": [
@@ -17045,6 +17129,27 @@ export const schemasContratosPublicos = {
             "personalizado": {
                 "$ref": "#/components/schemas/ItemPersonalizadoDto"
             },
+            "apelido": {
+                "type": "string",
+                "description": "O nome que o agente dá a ele."
+            },
+            "gastos": {
+                "type": "number",
+                "description": "Cenas da munição, ou usos do item, já gastos da unidade aberta."
+            },
+            "inicial": {
+                "type": "boolean",
+                "description": "Veio no equipamento inicial."
+            },
+            "improvisada": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Modificação Improvisada: sai no fim da cena."
+            },
+            "irregular": {
+                "type": "boolean",
+                "description": "Passou do limite da Patente no fim da missão, e o agente ficou com ele."
+            },
             "id": {
                 "type": "string"
             },
@@ -17217,6 +17322,152 @@ export const schemasContratosPublicos = {
             "heranca": {
                 "type": "boolean",
                 "description": "Item de herança: fora dos limites da patente."
+            },
+            "sobrecarregada": {
+                "type": "string",
+                "enum": [
+                    "PESADA",
+                    "REFORCADA",
+                    "LETAL",
+                    "PLASMA",
+                    "EXPLOSIVA",
+                    "ACIDA",
+                    "CRIOGENICA",
+                    "GALVANICA",
+                    "SANGRAMENTO",
+                    "VENENOSA",
+                    "FERVENTE",
+                    "CAUSTICA",
+                    "ATORDOANTE",
+                    "ELETRIFICADA",
+                    "AKIMBO",
+                    "BALANCEADA",
+                    "EMPUNHADURA_SOFISTICADA",
+                    "LACERANTE",
+                    "TATICA",
+                    "VELOZ",
+                    "FURTIVA",
+                    "POTENTE",
+                    "DETONANTE",
+                    "ESTILHACOS",
+                    "ATORDOAMENTO",
+                    "ADESIVA",
+                    "AERODINAMICA",
+                    "ESTABILIZADA",
+                    "PERSISTENTE",
+                    "POSICIONAVEL",
+                    "POTENCIA",
+                    "CALIBRE",
+                    "MIRA_LASER",
+                    "MIRA_DOT",
+                    "ALCANCE",
+                    "SILENCIADA",
+                    "INSTAVEL",
+                    "POLVORA_DENSA",
+                    "MUNICAO_EXTRA",
+                    "INCENDIARIA",
+                    "PONTA_OCA",
+                    "TOXICA",
+                    "CONGELANTE",
+                    "SUPRESSORA",
+                    "SELANTE",
+                    "PERFURANTE",
+                    "BLINDADA",
+                    "REVESTIDA",
+                    "HAZMAT",
+                    "ANTIBOMBAS",
+                    "AJUSTADA",
+                    "REVESTIMENTO_COGNITIVO",
+                    "SINTONIZADOR_NEURAL",
+                    "CAMUFLADA",
+                    "ISOLANTE",
+                    "DISFARCADA",
+                    "COMBATIVO",
+                    "ARREMESSO",
+                    "ESPINHOS",
+                    "FAZ_PARTE",
+                    "COMPARTIMENTOS_EXTRAS",
+                    "CAMADAS_EXTRAS",
+                    "BOLSO_TATICO",
+                    "COMPARTIMENTO_MEDICO",
+                    "COMPARTIMENTO_OPERACIONAL"
+                ],
+                "description": "Sobrecarregar: a modificação com o efeito dobrado até o fim da cena."
+            },
+            "desativada": {
+                "type": "string",
+                "enum": [
+                    "PESADA",
+                    "REFORCADA",
+                    "LETAL",
+                    "PLASMA",
+                    "EXPLOSIVA",
+                    "ACIDA",
+                    "CRIOGENICA",
+                    "GALVANICA",
+                    "SANGRAMENTO",
+                    "VENENOSA",
+                    "FERVENTE",
+                    "CAUSTICA",
+                    "ATORDOANTE",
+                    "ELETRIFICADA",
+                    "AKIMBO",
+                    "BALANCEADA",
+                    "EMPUNHADURA_SOFISTICADA",
+                    "LACERANTE",
+                    "TATICA",
+                    "VELOZ",
+                    "FURTIVA",
+                    "POTENTE",
+                    "DETONANTE",
+                    "ESTILHACOS",
+                    "ATORDOAMENTO",
+                    "ADESIVA",
+                    "AERODINAMICA",
+                    "ESTABILIZADA",
+                    "PERSISTENTE",
+                    "POSICIONAVEL",
+                    "POTENCIA",
+                    "CALIBRE",
+                    "MIRA_LASER",
+                    "MIRA_DOT",
+                    "ALCANCE",
+                    "SILENCIADA",
+                    "INSTAVEL",
+                    "POLVORA_DENSA",
+                    "MUNICAO_EXTRA",
+                    "INCENDIARIA",
+                    "PONTA_OCA",
+                    "TOXICA",
+                    "CONGELANTE",
+                    "SUPRESSORA",
+                    "SELANTE",
+                    "PERFURANTE",
+                    "BLINDADA",
+                    "REVESTIDA",
+                    "HAZMAT",
+                    "ANTIBOMBAS",
+                    "AJUSTADA",
+                    "REVESTIMENTO_COGNITIVO",
+                    "SINTONIZADOR_NEURAL",
+                    "CAMUFLADA",
+                    "ISOLANTE",
+                    "DISFARCADA",
+                    "COMBATIVO",
+                    "ARREMESSO",
+                    "ESPINHOS",
+                    "FAZ_PARTE",
+                    "COMPARTIMENTOS_EXTRAS",
+                    "CAMADAS_EXTRAS",
+                    "BOLSO_TATICO",
+                    "COMPARTIMENTO_MEDICO",
+                    "COMPARTIMENTO_OPERACIONAL"
+                ],
+                "description": "A que foi sobrecarregada e espera o teste de Intelecto: até lá, ela não faz nada."
+            },
+            "reforcado": {
+                "type": "boolean",
+                "description": "Reforço: +1 dado de dano até o fim da cena."
             }
         },
         "required": [
@@ -17227,6 +17478,156 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Um item da ficha: do livro, só pelo código, ou inventado."
+    },
+    "AgenteFragmentoDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "forma": {
+                "type": "string",
+                "enum": [
+                    "NA_CARNE",
+                    "ACOPLADO",
+                    "FORJADO"
+                ],
+                "description": "Escolhida na extração: é o único uso em que o Dom dele vale."
+            },
+            "efeito": {
+                "type": "string",
+                "description": "O gatilho e o jeito do Dom, escritos a partir da criatura."
+            },
+            "fome": {
+                "type": "string"
+            },
+            "exigencia": {
+                "type": "string"
+            },
+            "exigenciaQuebrada": {
+                "type": "boolean",
+                "description": "Só volta a aceitar a Fome depois do próximo descanso longo."
+            },
+            "usosCena": {
+                "type": "number",
+                "description": "Usos do Fenômeno nesta cena."
+            },
+            "id": {
+                "type": "string"
+            },
+            "modulo": {
+                "type": "string",
+                "enum": [
+                    "VII",
+                    "VI",
+                    "V",
+                    "IV",
+                    "III",
+                    "II",
+                    "I",
+                    "ZERO"
+                ]
+            },
+            "doms": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    ]
+                }
+            },
+            "uso": {
+                "type": "string",
+                "enum": [
+                    "NA_CARNE",
+                    "ACOPLADO",
+                    "FORJADO",
+                    "SOLTO",
+                    "NO_ESTOJO"
+                ]
+            },
+            "formaNatural": {
+                "type": "boolean",
+                "description": "Usado do jeito que a criatura preferia: custa o Módulo anterior."
+            },
+            "desperto": {
+                "type": "boolean",
+                "description": "Fome cumprida e Exigência mantida."
+            },
+            "itemId": {
+                "type": "string",
+                "description": "Item em que está acoplado, que ele virou ou, no Estojo, o próprio Estojo."
+            }
+        },
+        "required": [
+            "id",
+            "modulo",
+            "doms",
+            "uso"
+        ],
+        "additionalProperties": false,
+        "description": "O que o jogador escreve e marca num fragmento. As contas só usam o que vem de fora daqui."
+    },
+    "AgenteAmplificadorDto": {
+        "type": "object",
+        "properties": {
+            "usosCena": {
+                "type": "number",
+                "description": "Do segundo em diante, cada uso na cena pede o 1D6."
+            },
+            "id": {
+                "type": "string"
+            },
+            "amplificador": {
+                "type": "string",
+                "enum": [
+                    "CONDICIONAMENTO",
+                    "CONSERVADOR",
+                    "DEFESA",
+                    "INTERPESSOAL",
+                    "INVENTARIO",
+                    "LETALIDADE",
+                    "MUSCULAR",
+                    "PRECISAO",
+                    "REFLEXOS",
+                    "RESILIENCIA",
+                    "RESISTENTE",
+                    "SINAPSES",
+                    "VIDA"
+                ]
+            },
+            "desligado": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "amplificador"
+        ],
+        "additionalProperties": false
     },
     "AgenteCondicaoDto": {
         "type": "object",
@@ -17285,6 +17686,14 @@ export const schemasContratosPublicos = {
                 "type": "number",
                 "description": "DT para sair dela."
             },
+            "turnos": {
+                "type": "number",
+                "description": "Quantos fins de turno do agente faltam para ela sair sozinha."
+            },
+            "ateFimDaCena": {
+                "type": "boolean",
+                "description": "Sai sozinha no fim da cena."
+            },
             "id": {
                 "type": "string"
             }
@@ -17295,6 +17704,440 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Uma condição sofrida. Machucado e Sobrecarregado são contas, e não entram aqui."
+    },
+    "AgenteEfeitoDto": {
+        "type": "object",
+        "properties": {
+            "turnos": {
+                "type": "number",
+                "description": "Quantos inícios de turno do agente faltam."
+            },
+            "id": {
+                "type": "string"
+            },
+            "efeito": {
+                "type": "string",
+                "enum": [
+                    "ABRIR_CABECAS",
+                    "COURO_GROSSO",
+                    "ESCUDO_HUMANO",
+                    "ESTILO_LIVRE",
+                    "GOLPE_ESMAGADOR",
+                    "NA_BASE_DO_ODIO",
+                    "RUPTURA",
+                    "SACUDIR",
+                    "VEM_PRA_CIMA",
+                    "FORCA_BRUTA",
+                    "COLADO",
+                    "CONTRA_ATAQUE",
+                    "EMENDAR",
+                    "GOLPE_CERTEIRO",
+                    "MUNICAO_EFICIENTE",
+                    "PISTOLEIRO",
+                    "RICOCHETE",
+                    "TREINAMENTO_AVANCADO",
+                    "VIGILIA",
+                    "TANQUE",
+                    "JOGO_DE_CORPO",
+                    "MURALHA",
+                    "NAO_VOU_CAIR",
+                    "PELE_DE_FERRO",
+                    "ANALISE_DE_CAMPO",
+                    "CAMUFLAGEM_RAPIDA",
+                    "DEDUCAO",
+                    "ECLETICO",
+                    "ENGENHOSIDADE",
+                    "FISICA_APLICADA",
+                    "INTERFERENCIA_CALCULADA",
+                    "INVESTIGADOR_NATO",
+                    "SEGUNDA_CHANCE",
+                    "MODIFICACAO_IMPROVISADA",
+                    "EXPLOSIVO_CASEIRO",
+                    "PAIOL",
+                    "REFORCO",
+                    "SOBRECARREGAR",
+                    "INSTINTO_ASSASSINO",
+                    "GATUNO",
+                    "PREDADOR_INVISIVEL",
+                    "PRESSENTIMENTO",
+                    "SOMBRA",
+                    "MENTE_AFIADA",
+                    "CLASSIFICACAO_DE_CAMPO",
+                    "CONTROLE_DE_VARIAVEIS",
+                    "ENCICLOPEDIA_VIVA",
+                    "OLHO_CLINICO",
+                    "COMPETENTE",
+                    "ELOQUENCIA_PERSUASIVA",
+                    "INCENTIVO",
+                    "INSPIRADOR_NATO",
+                    "MARCAR_ALVO",
+                    "MOTIVACAO",
+                    "PLANEJAMENTO_TATICO",
+                    "SEMPRE_PREPARADO",
+                    "SOCORRO_IMEDIATO",
+                    "CURANDEIRO",
+                    "AUTOPRESERVACAO",
+                    "ESTANCAR",
+                    "RESPOSTA_RAPIDA",
+                    "TECNICO_DE_EMERGENCIA",
+                    "TOM_CERTO",
+                    "ACESSO_PRIVILEGIADO",
+                    "CARTA_NA_MESA",
+                    "INTERVENCAO",
+                    "QUEBRAR_A_VONTADE",
+                    "COMANDO",
+                    "ANALISE_TATICA",
+                    "EXTRAIR_POTENCIAL",
+                    "FORMACAO_TATICA",
+                    "RECUAR",
+                    "MUSCULATURA_DE_IMPACTO",
+                    "ARREMESSO_BRUTAL",
+                    "CARAPACA_EXCESSIVA",
+                    "DILACERAR",
+                    "REGENERACAO",
+                    "SALTO_BESTIAL",
+                    "MEMORIA_PERFEITA",
+                    "ANOMALIA",
+                    "COLAPSO",
+                    "DESCARGA_ELETRICA",
+                    "PANE",
+                    "ESTATICA",
+                    "TRANSFUSAO",
+                    "CONEXAO_BIZARRA",
+                    "ENXERTO",
+                    "EXOESQUELETO",
+                    "FLUIDO_MEDICINAL",
+                    "MUTAVEL",
+                    "ADAPTAR_SE",
+                    "ATAQUE_CALCULADO",
+                    "ATAQUE_DUPLO",
+                    "CARREGAR_FERIDO",
+                    "COMBATER_COM_DUAS_ARMAS",
+                    "DESENGAJAR",
+                    "ESFORCO_EXTRA",
+                    "EVASAO",
+                    "FINTAR",
+                    "GOLPE_CRITICO",
+                    "GOLPE_DE_OPORTUNIDADE",
+                    "GUARDA",
+                    "INABALAVEL",
+                    "LABIA",
+                    "MAOS_RAPIDAS",
+                    "MIRA_RELAMPAGO",
+                    "MIMADO",
+                    "PASSOS_FURTIVOS",
+                    "PRIMEIROS_SOCORROS",
+                    "QUEIMA_ROUPA",
+                    "REDE_DE_CONEXOES",
+                    "REPOSICIONAR",
+                    "RESISTIR_A_DOR",
+                    "SANGUE_FRIO",
+                    "TOMAR_INICIATIVA",
+                    "ULTIMO_ESFORCO",
+                    "LIGEIRO",
+                    "REFLEXO",
+                    "MAOS_VELOZES",
+                    "PESO_DO_CORPO",
+                    "MAO_PESADA",
+                    "QUEBRA_GUARDA",
+                    "PONTO_FRACO",
+                    "DOSE_CERTA",
+                    "CALCULO_PERFEITO",
+                    "INSISTENCIA",
+                    "APARAR",
+                    "MARCACAO_CERRADA",
+                    "MAOS_FIRMES",
+                    "CURATIVO_REFORCADO",
+                    "NADA_SE_PERDE",
+                    "OLHO_FIXO",
+                    "TIRO_LIMPO",
+                    "FOGO_DE_COBERTURA",
+                    "SEXTO_SENTIDO",
+                    "ANTECIPAR",
+                    "VER_SEM_OLHOS",
+                    "PALAVRA_CERTA",
+                    "PRESENCA",
+                    "BOA_IMPRESSAO",
+                    "CASCA_GROSSA",
+                    "DE_PE",
+                    "ORGANISMO_TEIMOSO",
+                    "MENTE_BLINDADA",
+                    "FORCA_INTERIOR",
+                    "VONTADE_DE_FERRO"
+                ]
+            },
+            "autor": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Quem usou a habilidade, que pode ser um aliado."
+            },
+            "machucado": {
+                "type": "boolean",
+                "description": "Quem recebe está Machucado (Resistir à Dor)."
+            },
+            "furia": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Pontos de Fúria gastos na resistência; 4 de uma vez, na Defesa."
+            },
+            "tiposDano": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "enum": [
+                        "FISICO",
+                        "BALISTICO",
+                        "EXPLOSAO",
+                        "QUIMICO",
+                        "MENTAL"
+                    ]
+                },
+                "description": "Tipos de dano da proteção (Reforço) ou do ataque recebido (Fúria)."
+            },
+            "reacao": {
+                "type": "string",
+                "enum": [
+                    "ESQUIVAR",
+                    "BLOQUEAR",
+                    "RESISTIR"
+                ],
+                "description": "Reação escolhida (Guarda)."
+            },
+            "rolado": {
+                "type": "number",
+                "description": "Resultado já rolado (Recuar!)."
+            },
+            "potencial": {
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "additionalProperties": true
+                    },
+                    {
+                        "type": "object",
+                        "additionalProperties": true
+                    }
+                ]
+            }
+        },
+        "required": [
+            "id",
+            "efeito",
+            "autor"
+        ],
+        "additionalProperties": false,
+        "description": "Um efeito em vigor. Sem `turnos`, ele dura até o fim da cena."
+    },
+    "AgenteItemAtivoDto": {
+        "type": "object",
+        "properties": {
+            "item": {
+                "type": "string",
+                "enum": [
+                    "ACESSORIO_DE_COMBATE",
+                    "ARMA_LEVE",
+                    "ARMA_MEDIANA",
+                    "ARMA_GRANDE",
+                    "ARMA_PESADA",
+                    "GRANADA_DE_MAO",
+                    "GRANADA_DE_FRAGMENTACAO",
+                    "GRANADA_DE_IMPACTO",
+                    "GRANADA_INCENDIARIA",
+                    "MOLOTOV",
+                    "GRANADA_DE_CONGELAMENTO",
+                    "GRANADA_DE_FUMACA",
+                    "SUCATA_DE_EXPLOSIVOS",
+                    "PISTOLA",
+                    "SUBMETRALHADORA",
+                    "ESCOPETA",
+                    "FUZIL_DE_ASSALTO",
+                    "BALESTRA",
+                    "RIFLE_DE_PRECISAO",
+                    "METRALHADORA",
+                    "MUNICAO_9MM",
+                    "MUNICAO_10MM",
+                    "CARTUCHOS_12GA",
+                    "MUNICAO_5_56MM",
+                    "MUNICAO_7_62MM",
+                    "MUNICAO_12_7MM",
+                    "VIROTES",
+                    "CELULAS_DE_PLASMA",
+                    "TANQUE_DE_PROPANO",
+                    "GASOLINA",
+                    "MISSIL",
+                    "COLETE_LEVE",
+                    "COLETE_TATICO",
+                    "COLETE_DE_KEVLAR",
+                    "ROUPA_ANTI_QUIMICO",
+                    "ARMADURA_PESADA",
+                    "ESCUDO_LEVE",
+                    "ESCUDO_MEDIO",
+                    "ESCUDO_PESADO",
+                    "ESCUDO_BARREIRA_MOVEL",
+                    "QUEBRA_ATOMOS",
+                    "LANCA_CHAMAS",
+                    "TORRETA",
+                    "MOTOSSERRA",
+                    "BAZUCA",
+                    "POCHETE",
+                    "MOCHILA_PEQUENA",
+                    "MOCHILA_MEDIANA",
+                    "MOCHILA_CARGUEIRA",
+                    "REFEICAO",
+                    "RACAO_ENERGETICA",
+                    "REFEICAO_PROTEICA",
+                    "REFEICAO_COMPLETA",
+                    "ENERGETICO_SIMPLES",
+                    "ENERGETICO_REFORCADO",
+                    "ENERGETICO_CONCENTRADO",
+                    "PILULA_DE_ADRENALINA",
+                    "ADESIVO_DE_LIBERACAO_LENTA",
+                    "CARGA_VITAL",
+                    "CONFORTO_PESSOAL",
+                    "TANQUE_DE_OXIGENIO",
+                    "SINALIZADOR",
+                    "ALGEMAS",
+                    "CONTINGENCIA_VIVA",
+                    "CORDA_COM_GANCHO",
+                    "DISPOSITIVO_DE_DISTRACAO",
+                    "EQUIPAMENTO_DE_DESCANSO",
+                    "KIT_DE_REPARO",
+                    "LOCKPICK",
+                    "SENSOR_DE_MOVIMENTO",
+                    "TRAVA_DE_PORTA",
+                    "BANDOLEIRA",
+                    "BINOCULOS",
+                    "KIT_DE_TRANSMISSAO_DE_RADIO",
+                    "LANTERNA",
+                    "LANTERNA_TATICA",
+                    "MASCARA_DE_RESPIRACAO",
+                    "MEDIDOR_DE_CAMPO",
+                    "OCULOS_DE_VISAO_NOTURNA",
+                    "OCULOS_DE_VISAO_TERMICA",
+                    "PONTO_DE_COMUNICACAO",
+                    "RADIO_COMUNICADOR",
+                    "ANCORA_MNEMONICA",
+                    "FONES_DE_RUIDO_BRANCO",
+                    "ESTOJO_DE_CONTENCAO",
+                    "BANDAGEM",
+                    "SPRAY_MEDICINAL",
+                    "GEL_CICATRIZANTE",
+                    "POMADA_MEDICA",
+                    "KIT_MEDICO",
+                    "REANIMADOR",
+                    "MALHA_REGENERATIVA",
+                    "UNIDADE_MEDICA_PORTATIL",
+                    "ADRENALINA",
+                    "AMPOLA_DE_ESTIMULO_NEUROLOGICO",
+                    "ANALGESICO",
+                    "ANESTESIA",
+                    "CALMANTE",
+                    "COMPRESSOR_DE_FERIDA",
+                    "DESFIBRILADOR",
+                    "ESTABILIZADOR_DE_LESAO",
+                    "ESTERILIZANTE_MEDICINAL",
+                    "ESTIMULANTE_POTENTE",
+                    "INALADOR_MEDICINAL",
+                    "KIT_DE_TRATAMENTO",
+                    "MORFINA",
+                    "SUPRESSOR_COGNITIVO",
+                    "SOLUCAO_ENERGIZANTE"
+                ]
+            },
+            "turnos": {
+                "type": "number"
+            },
+            "dano": {
+                "type": "number",
+                "description": "Anestesia: o dano que espera o fim dela."
+            },
+            "lesaoId": {
+                "type": "string",
+                "description": "Analgésico: a lesão que ele suprime."
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "item",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Um item tomado, com o efeito em vigor."
+    },
+    "AgenteUsoDto": {
+        "type": "object",
+        "properties": {
+            "turno": {
+                "type": "number"
+            },
+            "cena": {
+                "type": "number"
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "turno",
+            "cena",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Quantas vezes algo já foi usado. O código é o da habilidade, do livro ou da ficha."
+    },
+    "AgenteGolpeDto": {
+        "type": "object",
+        "properties": {
+            "itemId": {
+                "type": "string"
+            },
+            "arremesso": {
+                "type": "boolean",
+                "description": "Escudo arremessado no lugar de golpear."
+            },
+            "habilidades": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "habilidades",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Um golpe de um combo. Sem item, é o soco."
+    },
+    "AgenteComboDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "golpes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteGolpeDto"
+                }
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "nome",
+            "golpes",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma sequência de golpes guardada para usar de novo."
     },
     "AgenteEscolhasDto": {
         "type": "object",
@@ -17345,6 +18188,40 @@ export const schemasContratosPublicos = {
                     "VONTADE_DE_FERRO"
                 ]
             },
+            "condicaoMaestria": {
+                "type": "string",
+                "enum": [
+                    "SANGRAMENTO",
+                    "EM_CHAMAS",
+                    "ENVENENADO",
+                    "CORROIDO",
+                    "ATORDOADO",
+                    "ELETRIFICADO",
+                    "ENRIJECIDO",
+                    "IMOBILIZADO",
+                    "VULNERAVEL",
+                    "EXPOSTO",
+                    "FLANQUEANDO",
+                    "FRAGIL",
+                    "ABALADO",
+                    "AGARRADO",
+                    "BREU",
+                    "CAIDO",
+                    "CANSADO",
+                    "ENLOUQUECIDO",
+                    "ESCURIDAO",
+                    "CEGO",
+                    "FURTIVO",
+                    "HESITANTE",
+                    "INCONSCIENTE",
+                    "LENTO",
+                    "SOBRECARREGADO",
+                    "SURDO",
+                    "MACHUCADO",
+                    "MORRENDO"
+                ],
+                "description": "A condição a que o Organismo Teimoso deixa imune."
+            },
             "personalidade": {
                 "$ref": "#/components/schemas/AgentePersonalidadeDto"
             },
@@ -17381,15 +18258,19 @@ export const schemasContratosPublicos = {
             "fragmentos": {
                 "type": "array",
                 "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/AgenteFragmentoDto"
                 }
             },
             "amplificadores": {
                 "type": "array",
                 "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/AgenteAmplificadorDto"
+                }
+            },
+            "combos": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteComboDto"
                 }
             }
         },
@@ -17398,13 +18279,15 @@ export const schemasContratosPublicos = {
             "nivel",
             "atributos",
             "maestria",
+            "condicaoMaestria",
             "personalidade",
             "origem",
             "habilidades",
             "mutacoes",
             "itens",
             "fragmentos",
-            "amplificadores"
+            "amplificadores",
+            "combos"
         ],
         "additionalProperties": false,
         "description": "O que o jogador decidiu."
@@ -17421,6 +18304,44 @@ export const schemasContratosPublicos = {
             "gastoTurno": {
                 "type": "number",
                 "description": "Energia já gasta no turno, contra o limite de gasto."
+            },
+            "emTurno": {
+                "type": "boolean",
+                "description": "O turno do agente está em andamento."
+            },
+            "acaoPadraoPerdida": {
+                "type": "string",
+                "enum": [
+                    "PROXIMO",
+                    "AGORA"
+                ],
+                "description": "Insolação: a ação padrão do próximo turno, ou a deste, está perdida."
+            },
+            "furia": {
+                "type": "number",
+                "description": "Pontos de Fúria (Musculatura de Impacto)."
+            },
+            "vidaExtra": {
+                "type": "number",
+                "description": "Carapaça Excessiva: sai antes da Vida e some no fim da cena."
+            },
+            "dadosGuardados": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "description": "Memória Perfeita: os D20 guardados."
+            },
+            "usos": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteUsoDto"
+                }
+            },
+            "energeticosDia": {
+                "type": "number",
+                "description": "Energéticos usados desde o último descanso longo."
             },
             "dinheiro": {
                 "type": "number"
@@ -17460,7 +18381,7 @@ export const schemasContratosPublicos = {
             },
             "dtMorrendo": {
                 "type": "number",
-                "description": "DT do próximo teste de Morrendo; `null` fora dele."
+                "description": "DT do próximo teste de Morrendo. Fica até o fim da cena; `null` quando não houve queda."
             },
             "lesoes": {
                 "type": "array",
@@ -17495,6 +18416,10 @@ export const schemasContratosPublicos = {
             "sustentoMentalAtivo": {
                 "type": "boolean"
             },
+            "rejeicaoBiologica": {
+                "type": "boolean",
+                "description": "Arrancou um fragmento da carne: até o fim do dia, não impõe outro nela."
+            },
             "machucadoRemovido": {
                 "type": "boolean"
             },
@@ -17504,18 +18429,20 @@ export const schemasContratosPublicos = {
             "posCargaVital": {
                 "type": "boolean"
             },
+            "cargaVitalNestaCena": {
+                "type": "boolean",
+                "description": "A Carga Vital acabou nesta cena: o cansaço dela vai até o fim da próxima."
+            },
             "efeitos": {
                 "type": "array",
                 "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/AgenteEfeitoDto"
                 }
             },
             "itensAtivos": {
                 "type": "array",
                 "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/AgenteItemAtivoDto"
                 }
             },
             "legados": {
@@ -17530,6 +18457,13 @@ export const schemasContratosPublicos = {
             "vidaAtual",
             "energiaAtual",
             "gastoTurno",
+            "emTurno",
+            "acaoPadraoPerdida",
+            "furia",
+            "vidaExtra",
+            "dadosGuardados",
+            "usos",
+            "energeticosDia",
             "dinheiro",
             "divida",
             "prestigio",
@@ -17545,9 +18479,11 @@ export const schemasContratosPublicos = {
             "penalidadesEnergia",
             "emAnomaliaBiologica",
             "sustentoMentalAtivo",
+            "rejeicaoBiologica",
             "machucadoRemovido",
             "amaldicoado",
             "posCargaVital",
+            "cargaVitalNestaCena",
             "efeitos",
             "itensAtivos",
             "legados"
@@ -18134,6 +19070,74 @@ export const schemasContratosPublicos = {
             "revisao"
         ],
         "additionalProperties": false
+    },
+    "DescansarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "descanso": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "separar": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Itens Forjados em par que voltam a ser um só. Vale no descanso longo."
+            }
+        },
+        "required": [
+            "ficha",
+            "descanso"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de `descansar`."
+    },
+    "TurnoPassarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "criarCodigo": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Cria o código de uma condição nova."
+            }
+        },
+        "required": [
+            "ficha",
+            "criarCodigo"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de tudo que passa o tempo na ficha."
+    },
+    "UsoCobrarDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string",
+                "description": "O código dela no livro ou, na inventada na mesa, o da ficha."
+            },
+            "custo": {
+                "type": "number"
+            },
+            "foraDoLimite": {
+                "type": "boolean",
+                "description": "Personalidade: gasta Energia e não conta no limite do turno."
+            }
+        },
+        "required": [
+            "codigo",
+            "custo"
+        ],
+        "additionalProperties": false,
+        "description": "Uma habilidade que sai agora."
     }
 } as const;
 

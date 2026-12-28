@@ -28,27 +28,27 @@ export const PATENTES: readonly PatenteDefinicaoDto[] = [
     },
     {
         patente: PatenteEnum.EXPERIENTE, nome: "Experiente", prestigioMinimo: 6,
-        empilhamentos: 1, vagas: 6, salario: 2500, limiteCredito: LimiteCreditoEnum.CONFORTAVEL,
+        empilhamentos: 1, vagas: 6, salario: 2000, limiteCredito: LimiteCreditoEnum.CONFORTAVEL,
     },
     {
         patente: PatenteEnum.VETERANO, nome: "Veterano", prestigioMinimo: 12,
-        empilhamentos: 2, vagas: 6, salario: 3500, limiteCredito: LimiteCreditoEnum.ALTO,
+        empilhamentos: 2, vagas: 6, salario: 2800, limiteCredito: LimiteCreditoEnum.ALTO,
     },
     {
         patente: PatenteEnum.FORCA_TAREFA, nome: "Força Tarefa", prestigioMinimo: 21,
-        empilhamentos: 2, vagas: 8, salario: 4500, limiteCredito: LimiteCreditoEnum.ELEVADO,
+        empilhamentos: 2, vagas: 8, salario: 3600, limiteCredito: LimiteCreditoEnum.ELEVADO,
     },
     {
         patente: PatenteEnum.FORCA_TAREFA_ESPECIAL, nome: "Força Tarefa Especial", prestigioMinimo: 33,
-        empilhamentos: 2, vagas: 10, salario: 5250, limiteCredito: LimiteCreditoEnum.PRESTIGIADO,
+        empilhamentos: 2, vagas: 10, salario: 4200, limiteCredito: LimiteCreditoEnum.PRESTIGIADO,
     },
     {
         patente: PatenteEnum.OPERACOES_ESPECIAIS, nome: "Operações Especiais", prestigioMinimo: 48,
-        empilhamentos: 3, vagas: 10, salario: 6250, limiteCredito: LimiteCreditoEnum.EXCLUSIVO,
+        empilhamentos: 3, vagas: 10, salario: 5000, limiteCredito: LimiteCreditoEnum.EXCLUSIVO,
     },
     {
         patente: PatenteEnum.LIDER_OPERACIONAL, nome: "Líder Operacional", prestigioMinimo: 66,
-        empilhamentos: 3, vagas: 12, salario: 7500, limiteCredito: LimiteCreditoEnum.IRRESTRITO,
+        empilhamentos: 3, vagas: 12, salario: 6000, limiteCredito: LimiteCreditoEnum.IRRESTRITO,
     },
 ];
 

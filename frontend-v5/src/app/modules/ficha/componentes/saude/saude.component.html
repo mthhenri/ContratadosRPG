@@ -20,6 +20,11 @@
                 rotuloMais="Recuperar 1 de Vida"
                 (somou)="somarVida($event)"
             />
+            @if (vidaExtra() > 0) {
+                <p class="saude__dica">
+                    Mais {{ vidaExtra() }} de Vida extra, que sai primeiro e some no fim da cena.
+                </p>
+            }
             <app-morrendo />
 
             <app-linha-vital
@@ -66,10 +71,19 @@
                         estilo="contorno"
                         tamanho="pequeno"
                         type="button"
-                        [disabled]="gasto() === 0"
-                        (click)="renovarTurno()"
+                        (click)="descansar()"
                     >
-                        Começar meu turno
+                        Descansar
+                    </button>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="virarTurno()"
+                    >
+                        {{ emTurno() ? "Terminar meu turno" : "Começar meu turno" }}
                     </button>
                 </div>
             }

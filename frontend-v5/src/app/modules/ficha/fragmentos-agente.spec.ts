@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import {
-  ItemEnum, ModuloFragmentoEnum, MoldeDomEnum, TipoDanoEnum, UsoFragmentoEnum,
+  DescansoEnum, ItemEnum, ModuloFragmentoEnum, MoldeDomEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type {
   AgenteFragmentoDto, AgenteItemDto,
@@ -9,6 +9,7 @@ import type {
 
 import { FragmentosAgente, nomearDom, nomearFragmento } from "./fragmentos-agente";
 import { InventarioAgente } from "./inventario-agente";
+import { JogoAgente } from "./jogo-agente";
 import { montarParte, type FichaDeTeste } from "./testing/ficha-de-teste";
 
 @Component({ template: "" })
@@ -16,6 +17,7 @@ class Vazia {}
 
 const { ACOPLADO, FORJADO, NA_CARNE, NO_ESTOJO, SOLTO } = UsoFragmentoEnum;
 const { V, VI, VII, ZERO } = ModuloFragmentoEnum;
+const [CURTO, LONGO] = [{ tipo: DescansoEnum.CURTO }, { tipo: DescansoEnum.LONGO }];
 const DANO = { molde: MoldeDomEnum.DANO, tipo: { tipo: TipoDanoEnum.FISICO } } as const;
 
 function criar(id: string, parcial: Partial<AgenteFragmentoDto> = {}): AgenteFragmentoDto {
@@ -37,6 +39,7 @@ function montar(
   });
   return {
     ...parte, fragmentos: TestBed.inject(FragmentosAgente),
+    jogo: TestBed.inject(JogoAgente),
     lista: () => parte.ficha().escolhas.fragmentos,
     itens: () => parte.ficha().escolhas.itens,
     estado: () => parte.ficha().estado,
@@ -126,26 +129,26 @@ describe("FragmentosAgente", () => {
   });
 
   it("a Exigência quebrada adormece até o descanso longo", () => {
-    const { fragmentos, lista } = montar([criar("a", { uso: NA_CARNE })]);
+    const { fragmentos, jogo, lista } = montar([criar("a", { uso: NA_CARNE })]);
     fragmentos.despertar(lista()[0]);
     expect(lista()[0].desperto).toBe(true);
     fragmentos.quebrarExigencia(lista()[0]);
     expect(lista()[0]).toEqual(criar("a", { uso: NA_CARNE, exigenciaQuebrada: true }));
-    fragmentos.descansar(false, []);
+    jogo.descansar(CURTO);
     expect(lista()[0].exigenciaQuebrada).toBe(true);
-    fragmentos.descansar(true, []);
+    jogo.descansar(LONGO);
     expect(lista()[0].exigenciaQuebrada).toBeUndefined();
   });
 
   it("só o descanso longo separa o par Forjado", () => {
-    const { fragmentos, itens } = montar(
+    const { fragmentos, itens, jogo } = montar(
       [criar("a", { uso: FORJADO, itemId: "p" })],
       [criarItem("p", ItemEnum.PISTOLA, { forjado: true, modificacoes: { AKIMBO: 1 } })],
     );
     expect(fragmentos.pares().map(({ id }) => id)).toEqual(["p"]);
-    fragmentos.descansar(false, ["p"]);
+    jogo.descansar(CURTO, ["p"]);
     expect(itens()[0].modificacoes).toEqual({ AKIMBO: 1 });
-    fragmentos.descansar(true, ["p"]);
+    jogo.descansar(LONGO, ["p"]);
     expect(itens()[0].modificacoes).toEqual({});
   });
 

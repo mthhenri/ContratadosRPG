@@ -1,9 +1,11 @@
+import { TestBed } from "@angular/core/testing";
 import {
   ArquetipoEnum, ClasseEnum, HabilidadeEnum, MomentoHabilidadeEnum, NumeroAgenteEnum,
   PenalidadeEnergiaEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteHabilidadeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { JogoAgente } from "../../jogo-agente";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
 import { Habilidades } from "./habilidades.component";
 
@@ -128,5 +130,19 @@ describe("Habilidades", () => {
     for (const nome of ["+ Do livro", "+ Da mesa", "Editar Sexto Sentido", "Tirar Sexto Sentido"]) {
       expect(achar(nome), nome).toBeUndefined();
     }
+  });
+
+  it("a que se gasta na hora abre a janela dela, e a Passiva não tem botão", () => {
+    const { achar, clicar } = montar([
+      { id: "1", habilidade: HabilidadeEnum.GOLPE_ESMAGADOR, nivel: 0 },
+      { id: "2", habilidade: HabilidadeEnum.MURALHA }, daMesa,
+    ]);
+    const jogo = TestBed.inject(JogoAgente);
+    expect(achar("Usar Muralha")).toBeUndefined();
+    clicar("Usar Golpe Esmagador");
+    expect(jogo.pedido())
+      .toEqual({ janela: "HABILIDADE", codigo: HabilidadeEnum.GOLPE_ESMAGADOR });
+    clicar("Usar Sexto Sentido");
+    expect(jogo.pedido()).toEqual({ janela: "HABILIDADE", codigo: "m" });
   });
 });

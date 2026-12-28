@@ -1,9 +1,9 @@
 import type { DadoDto } from "../comum";
 import {
-    ARMAS, calcularCenasMunicao, EXPLOSIVOS, listarModificacoes, NOME_MODIFICACAO,
+    ARMAS, calcularCenasMunicao, contarVezes, EXPLOSIVOS, listarModificacoes, NOME_MODIFICACAO,
     type CondicaoFabricaDto, type ItemAgenteDto,
 } from "../equipamento";
-import { CategoriaItemEnum, CondicaoEnum, ModificacaoEnum } from "../enums";
+import { CategoriaItemEnum, CondicaoEnum, ModificacaoEnum, TipoDanoEnum } from "../enums";
 import { obterBonusDtEmpilhamento } from "../testes";
 import type {
     CondicaoAtaqueDto, CondicaoDanoCalcularDto, CondicoesAtaqueListarDto,
@@ -37,18 +37,25 @@ export function ehCondicaoDeDano(condicao: CondicaoEnum): boolean {
     return CONDICOES_DE_DANO.includes(condicao);
 }
 
+/** O tipo do dano por turno. Fonte: docs/core/sistema-v5.0.0.md — "Condições de Dano". */
+export function obterTipoCondicaoDano(condicao: CondicaoEnum): TipoDanoEnum {
+    return condicao === CondicaoEnum.SANGRAMENTO ? TipoDanoEnum.FISICO : TipoDanoEnum.QUIMICO;
+}
+
 /** Condições de um golpe: as de fábrica e as das modificações. Repetida, vale a de maior DT. */
 function montarCondicoes(dto: {
     readonly base: DadoDto;
     readonly modificacoes: readonly (readonly [ModificacaoEnum, number])[];
     readonly fabrica?: CondicaoFabricaDto;
+    /** A arma ou o Explosivo: a modificação sobrecarregada dobra o que soma na DT. */
+    readonly item: ItemAgenteDto;
     readonly obterDt: (condicao: CondicaoEnum) => number;
 }): readonly CondicaoAtaqueDto[] {
     const achadas = new Map<CondicaoEnum, CondicaoAtaqueDto>();
     const guardar = (
-        condicao: CondicaoEnum, origem: string, empilhamentos: number, turnos = 1,
+        condicao: CondicaoEnum, origem: string, empilhamentos: number, turnos = 1, vezes = 1,
     ): void => {
-        const dt = dto.obterDt(condicao) + obterBonusDtEmpilhamento(empilhamentos);
+        const dt = dto.obterDt(condicao) + obterBonusDtEmpilhamento(empilhamentos) * vezes;
         if ((achadas.get(condicao)?.dt ?? -Infinity) >= dt) return;
         const deDano = ehCondicaoDeDano(condicao);
         achadas.set(condicao, {
@@ -60,7 +67,9 @@ function montarCondicoes(dto: {
     if (dto.fabrica) guardar(dto.fabrica.condicao, "De fábrica", 1, dto.fabrica.turnos);
     for (const [modificacao, empilhamentos] of dto.modificacoes) {
         const condicao = CONDICAO_DA_MODIFICACAO[modificacao];
-        if (condicao) guardar(condicao, NOME_MODIFICACAO[modificacao], empilhamentos);
+        if (!condicao) continue;
+        const vezes = contarVezes(dto.item, modificacao);
+        guardar(condicao, NOME_MODIFICACAO[modificacao], empilhamentos, 1, vezes);
     }
     return [...achadas.values()];
 }
@@ -78,6 +87,7 @@ export function listarCondicoesAtaque(
     const corpoACorpo = referencia === CategoriaItemEnum.CORPO_A_CORPO;
     return montarCondicoes({
         base,
+        item: ataque.arma,
         modificacoes: [
             ...listarModificacoes(modificacoes),
             ...listarModificacoes(ataque.municao?.modificacoes ?? {}),
@@ -96,6 +106,7 @@ export function listarCondicoesExplosivo(
     const definicao = EXPLOSIVOS[explosivo.item];
     if (!definicao) return [];
     return montarCondicoes({
+        item: explosivo,
         /** A Fumaça não tem base: ela não aplica condição de dano. */
         base: definicao.base ?? { quantidade: 0, faces: 0 },
         modificacoes: listarModificacoes(explosivo.modificacoes)

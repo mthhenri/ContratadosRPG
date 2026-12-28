@@ -55,7 +55,7 @@ describe("Saude", () => {
     tela.componentInstance["somarEnergia"](-10 - faixa);
     tela.detectChanges();
     expect(ler("app-energia-negativa")).toContain("Falta 1: role 1D12.");
-    escolher("Saiu no 1D12", PenalidadeEnergiaEnum.CAIMBRA);
+    escolher("Ou o que saiu no 1D12", PenalidadeEnergiaEnum.CAIMBRA);
     expect(ficha().estado.penalidadesEnergia).toHaveLength(1);
     expect(ler("app-energia-negativa")).not.toContain("role 1D12");
     tela.componentInstance["somarEnergia"](faixa);
