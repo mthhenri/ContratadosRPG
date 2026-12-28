@@ -38,6 +38,7 @@ export function criarTempoReal() {
     membroEntrou$: new Subject(),
     campanhaAcessoAlterado$: new Subject(),
     campanhaIngressada$: new Subject(),
+    documentoAlterado$: new Subject(),
     fichaCriada$: new Subject(),
     fichaRemovidaDaCampanha$: new Subject(),
     fichaVisibilidadeAlterada$: new Subject(),

@@ -1,0 +1,39 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: contents;
+}
+
+.ficha-flutuante {
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-16);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    @include bp.mobile {
+        padding: var(--space-12);
+    }
+
+    // A alça do canto, igual à do Caderno e à da Biblioteca.
+    &__redimensionar {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 20px;
+        height: 20px;
+        cursor: nwse-resize;
+        touch-action: none;
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            width: 8px;
+            height: 8px;
+            border-right: 1px solid var(--accent);
+            border-bottom: 1px solid var(--accent);
+        }
+    }
+}

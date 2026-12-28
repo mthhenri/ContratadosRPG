@@ -2,7 +2,6 @@
     <a
         class="cartao-agente__link"
         [routerLink]="['/fichas', agente().id]"
-        [queryParams]="deOnde()"
     >
         <app-retrato
             class="cartao-agente__retrato"
@@ -12,9 +11,6 @@
         <span class="cartao-agente__textos">
             <span class="cartao-agente__nome">{{ agente().nome }}</span>
             <span class="cartao-agente__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
-            @if (jogador(); as jogador) {
-                <span class="cartao-agente__meta">{{ jogador }}</span>
-            }
             <span class="cartao-agente__vitais">
                 <span>
                     <app-icone nome="vida" /> Vida {{ agente().vidaAtual }}/{{

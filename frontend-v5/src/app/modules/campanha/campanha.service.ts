@@ -12,7 +12,7 @@ import type {
   CampanhaRecuperadaDto,
   CampanhaResumoDto,
 } from "@contratados-rpg/shared/dtos/campanha";
-import type { FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
+import type { FichaAcessoResumoDto, FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type { TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 import type { StandardResponse } from "@contratados-rpg/shared/interfaces";
 import { map, type Observable } from "rxjs";
@@ -116,6 +116,21 @@ export class CampanhaService {
   /** Põe a ficha numa campanha; `null` a deixa solta. */
   ligarFicha(fichaId: number, campanhaId: number | null): Observable<void> {
     return this.concluir(this.http.put(`${this.rotaFicha}/${fichaId}/campanha`, { campanhaId }));
+  }
+
+  /** Quem, além do dono e do Mestre, foi liberado para ver a ficha. */
+  listarAcessos(fichaId: number): Observable<readonly FichaAcessoResumoDto[]> {
+    return this.ler(this.http.get<StandardResponse<FichaAcessoResumoDto[]>>(
+      `${this.rotaFicha}/${fichaId}/acesso`,
+    ));
+  }
+
+  liberarFicha(fichaId: number, usuarioId: number): Observable<void> {
+    return this.concluir(this.http.post(`${this.rotaFicha}/${fichaId}/acesso`, { usuarioId }));
+  }
+
+  fecharFicha(fichaId: number, usuarioId: number): Observable<void> {
+    return this.concluir(this.http.delete(`${this.rotaFicha}/${fichaId}/acesso/${usuarioId}`));
   }
 
   private ler<TDados>(pedido: Observable<StandardResponse<TDados>>): Observable<TDados> {

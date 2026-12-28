@@ -61,13 +61,7 @@
             @if (ficha(); as ficha) {
                 <h1 class="agente__titulo">{{ ficha.nome }}</h1>
                 <span class="agente__regua"></span>
-                @if (podeEditar()) {
-                    <span class="agente__gravacao" role="status" [class]="gravacao().classe">
-                        {{ gravacao().texto }}
-                    </span>
-                } @else {
-                    <span class="agente__gravacao">Só leitura</span>
-                }
+                <app-situacao-ficha />
             } @else {
                 @if (!falha()) {
                     <app-esqueleto class="agente__esqueleto-titulo" />
@@ -78,90 +72,10 @@
 
         @if (ficha()) {
             @if (copia()) {
-                <app-faixa-copia (pediuParte)="abrirAba($event)" />
+                <app-faixa-copia (pediuParte)="partes()?.abrirAba($event)" />
             }
-            <ng-template #agente>
-                <app-identidade />
-                <app-saude />
-                <app-defesas />
-            </ng-template>
-            <div class="agente__colunas" [class.agente__colunas--uma]="estreita()">
-                @if (!estreita()) {
-                    <div class="agente__coluna">
-                        <ng-container [ngTemplateOutlet]="agente" />
-                    </div>
-                }
-                <div class="agente__coluna">
-                    <app-abas rotulo="Partes da ficha" (navegou)="abrirAba($event)">
-                        @for (opcao of abas(); track opcao.valor) {
-                            <button
-                                app-aba
-                                type="button"
-                                [valor]="opcao.valor"
-                                [ativa]="aba() === opcao.valor"
-                                [id]="'aba-' + opcao.valor"
-                                [attr.aria-controls]="'painel-' + opcao.valor"
-                                (click)="abrirAba(opcao.valor)"
-                            >
-                                <app-icone [nome]="opcao.icone" />
-                                <span class="abas__rotulo">{{ opcao.rotulo }}</span>
-                            </button>
-                        }
-                    </app-abas>
-                    @for (opcao of abas(); track opcao.valor) {
-                        <div
-                            appAbaPainel
-                            class="agente__painel"
-                            [id]="'painel-' + opcao.valor"
-                            [attr.aria-labelledby]="'aba-' + opcao.valor"
-                            [hidden]="aba() !== opcao.valor"
-                        >
-                            @if (visitadas().has(opcao.valor)) {
-                                @switch (opcao.valor) {
-                                    @case ("AGENTE") {
-                                        <ng-container [ngTemplateOutlet]="agente" />
-                                    }
-                                    @case ("EM_JOGO") {
-                                        <app-atributos />
-                                        <app-numeros-jogo />
-                                        <div class="agente__listas">
-                                            <app-condicoes />
-                                            <app-lesoes />
-                                            <app-sanidade />
-                                        </div>
-                                    }
-                                    @case ("ROLAGENS") {
-                                        <app-turno />
-                                        <app-ataques />
-                                        <app-testes />
-                                        <app-ultimas-rolagens />
-                                    }
-                                    @case ("INVENTARIO") {
-                                        <app-inventario />
-                                        <app-fragmentos />
-                                        <app-amplificadores />
-                                    }
-                                    @case ("HABILIDADES") {
-                                        <app-habilidades />
-                                        <app-niveis-habilidades />
-                                    }
-                                    @case ("HISTORIA") {
-                                        <app-origem />
-                                        <app-historia campo="aparencia" />
-                                        @if (podeEditar()) {
-                                            <app-historia campo="historia" />
-                                            <app-historia campo="anotacoes" />
-                                        }
-                                    }
-                                }
-                            }
-                        </div>
-                    }
-                </div>
-            </div>
-            <app-conta-aberta />
+            <app-partes-ficha [umaColuna]="estreita()" />
             @if (podeEditar()) {
-                <app-janelas-jogo />
                 <app-historico-ficha
                     [aberto]="historicoAberto()"
                     (fechou)="historicoAberto.set(false)"

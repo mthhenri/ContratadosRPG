@@ -1,0 +1,67 @@
+@use "tema/breakpoints" as bp;
+
+// Os dois lado a lado; um embaixo do outro quando a coluna fica estreita.
+:host {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--gap-grid);
+    align-items: start;
+}
+
+.retomar {
+    &__acao {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__documentos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding: 6px 0;
+            overflow: hidden;
+            font: 13px var(--font-sans);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-dim);
+        }
+
+        li + li {
+            border-top: 1px solid var(--border);
+        }
+    }
+
+    &__titulo {
+        font: 700 13px var(--font-mono);
+        text-align: left;
+        color: var(--text);
+        overflow-wrap: anywhere;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    &__quando {
+        margin: 2px 0 0;
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__trecho {
+        display: -webkit-box;
+        margin: var(--space-8) 0 0;
+        overflow: hidden;
+        font: 13px/1.5 var(--font-sans);
+        color: var(--text-dim);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+    }
+
+    &__esqueleto {
+        height: 54px;
+    }
+}

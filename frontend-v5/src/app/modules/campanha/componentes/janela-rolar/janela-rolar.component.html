@@ -1,0 +1,82 @@
+<app-modal
+    titulo="Rolar dados"
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <div class="formulario">
+        @if (rolada(); as rolada) {
+            <app-dados-rolados
+                [dados]="rolada.dados"
+                [fixo]="rolada.fixo"
+                [total]="rolada.total"
+                [critico]="rolada.critico"
+            />
+        }
+        @if (semHistorico()) {
+            <p class="formulario__nota" role="status">
+                Sem conexão: esta rolagem não entrou no histórico.
+            </p>
+        }
+        <app-campo rotulo="Nome (opcional)">
+            <input
+                class="campo__controle"
+                type="text"
+                autocomplete="off"
+                maxlength="80"
+                placeholder="Ataque do segurança"
+                [formControl]="nome"
+            />
+        </app-campo>
+        <div class="formulario__dupla">
+            <app-escolha
+                rotulo="O que rolar"
+                [opcoes]="opcoes"
+                [valor]="escolha()"
+                (escolheu)="escolher($event)"
+            />
+            <app-passo
+                rotulo="Dados"
+                [min]="minimo()"
+                [max]="30"
+                [valor]="quantidade()"
+                (mudou)="quantidade.set($event)"
+            />
+            <app-passo
+                rotulo="Valor a mais"
+                [min]="-99"
+                [max]="99"
+                [valor]="fixo()"
+                (mudou)="fixo.set($event)"
+            />
+        </div>
+        <div class="convite">
+            <button
+                app-botao
+                tamanho="pequeno"
+                posicaoIcone="esquerda"
+                type="button"
+                [variante]="privada() ? 'primario' : 'secundario'"
+                [estilo]="privada() ? undefined : 'contorno'"
+                [attr.aria-pressed]="privada()"
+                (click)="privada.set(!privada())"
+            >
+                <app-icone [nome]="privada() ? 'olho-fechado' : 'olho'" /> Só para mim
+            </button>
+            <span class="resumo">{{
+                privada() ? "Os jogadores não veem esta rolagem." : "A mesa toda vê no histórico."
+            }}</span>
+        </div>
+        <button
+            app-botao
+            variante="primario"
+            tamanho="medio"
+            type="button"
+            class="formulario__salvar"
+            (click)="rolar()"
+        >
+            {{ rolada() ? "Rolar de novo" : "Rolar" }}
+        </button>
+    </div>
+</app-modal>

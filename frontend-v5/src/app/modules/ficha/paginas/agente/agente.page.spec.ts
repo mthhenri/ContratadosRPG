@@ -164,7 +164,7 @@ describe("AgentePage", () => {
     it("na tela larga, a ficha segue em duas colunas", () => {
       const { raiz } = abrirCopia(1920);
       expect(raiz.querySelector("aside")).not.toBeNull();
-      expect(raiz.querySelectorAll(".agente__coluna")).toHaveLength(2);
+      expect(raiz.querySelectorAll(".partes__coluna")).toHaveLength(2);
     });
 
     it("no celular, abre numa folha pelo botão", () => {
@@ -206,7 +206,7 @@ describe("AgentePage", () => {
     ]) {
       store.situacao.set(situacao);
       tela.detectChanges();
-      expect(raiz.querySelector(".agente__gravacao")!.textContent!.trim()).toBe(texto);
+      expect(raiz.querySelector(".situacao")!.textContent!.trim()).toBe(texto);
     }
   });
 
@@ -217,7 +217,7 @@ describe("AgentePage", () => {
     tela.detectChanges();
     expect(raiz.querySelector("app-coluna-acoes")).toBeNull();
     expect(raiz.querySelector("app-historico-ficha")).toBeNull();
-    expect(raiz.querySelector(".agente__gravacao")!.textContent).toBe("Só leitura");
+    expect(raiz.querySelector(".situacao")!.textContent).toBe("Só leitura");
   });
 
   it("diz por que não abriu e tenta de novo", () => {

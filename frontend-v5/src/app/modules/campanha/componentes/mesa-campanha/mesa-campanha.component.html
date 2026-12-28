@@ -1,0 +1,155 @@
+<ng-template #seletor>
+    @if (secoes().length > 0) {
+        <app-segmentado class="mesa__secoes" rotulo="Partes da campanha" [fluido]="true">
+            @for (secao of secoes(); track secao.valor) {
+                <button
+                    app-segmentado-item
+                    class="mesa__secao"
+                    type="button"
+                    [ativo]="secao.ativa"
+                    (click)="ir(secao.valor)"
+                >
+                    {{ secao.rotulo }}
+                </button>
+            }
+        </app-segmentado>
+    }
+</ng-template>
+
+<ng-template #esquadrao>
+    @if (agentes().length > 0) {
+        <app-esquadrao
+            [agentes]="agentes()"
+            [rolagens]="ehMestre() ? [] : rolagens()"
+            [abrivel]="true"
+            [fichaAberta]="fichaAberta()"
+            [comMenu]="comMenu()"
+            (abriu)="abrir($event)"
+            (menu)="menu.emit($event)"
+        />
+    } @else {
+        <app-estado-vazio
+            icone="agente"
+            titulo="Nenhum agente nesta campanha."
+            [linhaApoio]="
+                ehMestre()
+                    ? 'Mande o convite de jogador e espere cada um ligar a ficha.'
+                    : 'Os agentes de quem joga aparecem aqui.'
+            "
+        >
+            @if (ehMestre()) {
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="pediuConvites.emit()"
+                >
+                    Ver os convites
+                </button>
+            }
+        </app-estado-vazio>
+    }
+</ng-template>
+
+@if (estreita()) {
+    <ng-container [ngTemplateOutlet]="seletor" />
+}
+<div class="mesa" [class.mesa--uma]="estreita() || !comLateral()">
+    <!-- Fora da vista, mas montada: trocar de seção não perde o que estava aberto na ficha. -->
+    <div class="mesa__principal" [hidden]="!comPrincipal()">
+        @if (ehMestre()) {
+            <app-cartao titulo="Esquadrão">
+                <span cartaoIndice>//</span>
+                <ng-container [ngTemplateOutlet]="esquadrao" />
+            </app-cartao>
+        } @else {
+            @for (id of ficha() === null ? [] : [ficha()!]; track id) {
+                <app-ficha-na-mesa
+                    [id]="id"
+                    [campanhaId]="campanhaId()"
+                    [umaColuna]="umaColuna()"
+                    [soLeitura]="soLeitura()"
+                />
+            } @empty {
+                <app-estado-vazio
+                    icone="agente"
+                    titulo="Nenhuma ficha nesta campanha."
+                    [linhaApoio]="
+                        soLeitura()
+                            ? 'Esta pessoa ainda não ligou uma ficha.'
+                            : 'Ligue uma ficha sua ou crie um agente para jogar aqui.'
+                    "
+                >
+                    @if (!soLeitura()) {
+                        <div estadoVazioAcao class="mesa__acoes">
+                            <button
+                                app-botao
+                                class="mesa__acao"
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="medio"
+                                type="button"
+                                (click)="pediuLigar.emit()"
+                            >
+                                Ligar uma ficha
+                            </button>
+                            <a
+                                app-botao
+                                class="mesa__acao"
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="medio"
+                                routerLink="/fichas/nova"
+                                [queryParams]="{ campanha: campanhaId() }"
+                            >
+                                Criar agente
+                            </a>
+                        </div>
+                    }
+                </app-estado-vazio>
+            }
+        }
+        <ng-content />
+    </div>
+    @if (comLateral()) {
+        <aside class="mesa__lateral" [attr.aria-label]="rotulos[secaoLateral()]">
+            @if (!estreita()) {
+                <ng-container [ngTemplateOutlet]="seletor" />
+            }
+            @if (secaoLateral() === "ESQUADRAO") {
+                <ng-container [ngTemplateOutlet]="esquadrao" />
+            } @else if (emJanela()) {
+                <app-estado-vazio
+                    icone="d20"
+                    titulo="As rolagens estão em outra janela."
+                    linhaApoio="Feche a outra para vê-las aqui."
+                >
+                    <button
+                        estadoVazioAcao
+                        app-botao
+                        class="mesa__acao"
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="trazerJanela()"
+                    >
+                        Ir para a janela
+                    </button>
+                </app-estado-vazio>
+            } @else {
+                <div class="mesa__rolagens">
+                    <app-historico-rolagens-sidebar
+                        [fixo]="true"
+                        [itens]="rolagens()"
+                        [carregando]="carregandoRolagens()"
+                        [campanhaIdJanela]="soLeitura() ? null : campanhaId()"
+                    />
+                </div>
+            }
+        </aside>
+    }
+</div>

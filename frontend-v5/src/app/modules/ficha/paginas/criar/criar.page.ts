@@ -1,8 +1,9 @@
 import {
-  Component, computed, DestroyRef, ElementRef, inject, viewChild,
+  Component, computed, DestroyRef, ElementRef, inject, input, viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { PassoCriacaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { firstValueFrom } from "rxjs";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import { Icone } from "../../../../shared/icone/icone.component";
@@ -10,6 +11,7 @@ import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { CampanhaService } from "../../../campanha/campanha.service";
 import { AvisoFicha } from "../../componentes/aviso-ficha/aviso-ficha.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
 import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
@@ -52,7 +54,15 @@ const PASSO = PassoCriacaoEnum;
 export class CriarPage {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly router = inject(Router);
+  private readonly campanhas = inject(CampanhaService);
   protected readonly store = inject(RascunhoAgenteStore);
+
+  /** A campanha em que o agente vai jogar, quando a criação começou nela (`?campanha=`). */
+  readonly campanha = input<string>();
+  private readonly campanhaId = computed(() => Number(this.campanha()) || null);
+  protected readonly voltar = computed(() => (this.campanhaId()
+    ? { rota: ["/campanhas", this.campanhaId()], rotulo: "Voltar à campanha" }
+    : { rota: ["/fichas"], rotulo: "Voltar às fichas" }));
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>("titulo");
 
@@ -106,7 +116,15 @@ export class CriarPage {
     if (!this.podeCriar() || this.store.enviando()) return;
     const id = await this.store.criar();
     if (id === null) return;
-    await this.router.navigate(["/fichas", id], { replaceUrl: true });
+    const campanhaId = this.campanhaId();
+    const rota = campanhaId && await this.ligar(id, campanhaId)
+      ? ["/campanhas", campanhaId] : ["/fichas", id];
+    await this.router.navigate(rota, { replaceUrl: true });
     window.scrollTo(0, 0);
+  }
+
+  /** Se a campanha não aceitar, a ficha já existe e abre sozinha; dá para ligar depois. */
+  private ligar(id: number, campanhaId: number): Promise<boolean> {
+    return firstValueFrom(this.campanhas.ligarFicha(id, campanhaId)).then(() => true, () => false);
   }
 }

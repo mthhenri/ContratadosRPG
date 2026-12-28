@@ -1,0 +1,42 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.na-mesa {
+    &__topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8) var(--space-12);
+        margin-bottom: var(--space-12);
+    }
+
+    &__nome {
+        min-width: 0;
+        font: 700 16px var(--font-mono);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__regua {
+        flex: 1;
+        min-width: 12px;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__completa {
+        flex: none;
+        text-decoration: none;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__esqueleto {
+        height: 420px;
+    }
+}

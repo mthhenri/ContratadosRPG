@@ -8,6 +8,8 @@ import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import {
   CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
+import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
+import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { ProjecaoPage } from "./projecao.page";
 
 const PAINEL = "/campanha/7/painel-espectador";
@@ -29,6 +31,7 @@ describe("ProjecaoPage", () => {
         { provide: SessaoService, useValue: { usuario: () => ({ id: EU }) } },
       ],
     });
+    usarFichaFalsa(MesaCampanha);
     const api = TestBed.inject(HttpTestingController);
     const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
     const tela = TestBed.createComponent(ProjecaoPage);
@@ -98,14 +101,19 @@ describe("ProjecaoPage", () => {
     expect(raiz.querySelector("app-biblioteca-flutuante")).toBeNull();
   });
 
-  it("na prévia de um jogador, a ficha que ele não abre fica só com o resumo", () => {
-    const { membros, raiz, responder } = montar("MESTRE", "3");
+  it("na prévia de um jogador, a ficha dele abre só para ler, e a que ele não abre fica no resumo", () => {
+    const { membros, raiz, responder, tela } = montar("MESTRE", "3");
     responder(PREVIA, {
       campanha, fichas: [agente(30, "Ágata", 3)], rolagens: [rolagem(1, 30)],
       membros: [...membros, membro(4, "Outro", "JOGADOR", [ficha(40, "Vera")])],
     });
     expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Prévia de Colega");
+    expect(raiz.querySelector("app-ficha-na-mesa")!.textContent).toBe("ficha 30 só leitura");
+    [...raiz.querySelectorAll<HTMLButtonElement>("[app-segmentado-item]")]
+      .find(({ textContent }) => textContent!.includes("Esquadrão"))!.click();
+    tela.detectChanges();
     expect(raiz.querySelectorAll("app-cartao-mesa")).toHaveLength(1);
+    expect(raiz.querySelector(".cartao-mesa__menu")).toBeNull();
     const fechadas = [...raiz.querySelectorAll("app-carteirinha")].map((c) => c.textContent);
     expect(fechadas).toHaveLength(2);
     expect(fechadas.join()).toContain("Vera");

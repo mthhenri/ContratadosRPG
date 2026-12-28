@@ -83,24 +83,6 @@
         background: var(--border);
     }
 
-    &__gravacao {
-        flex: none;
-        max-width: 50%;
-        font: 600 10px var(--font-mono);
-        text-align: right;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        color: var(--text-mute);
-
-        &--salva {
-            color: var(--positive);
-        }
-
-        &--erro {
-            color: var(--erro);
-        }
-    }
-
     &__colunas {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -153,25 +135,6 @@
     // A folha tem altura fixa: trocar de aba não a faz pular.
     &__folha {
         height: calc(82dvh - 100px);
-    }
-
-    &__coluna,
-    &__painel {
-        display: flex;
-        flex-direction: column;
-        gap: var(--gap-grid);
-        min-width: 0;
-    }
-
-    &__painel[hidden] {
-        display: none;
-    }
-
-    &__listas {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-        align-items: start;
-        gap: var(--gap-grid);
     }
 
     &__esqueleto {

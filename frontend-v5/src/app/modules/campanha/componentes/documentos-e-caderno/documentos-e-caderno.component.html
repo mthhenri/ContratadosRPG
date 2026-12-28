@@ -1,0 +1,79 @@
+<app-cartao titulo="Revelados na Biblioteca">
+    <span cartaoIndice>//</span>
+    <button
+        cartaoFim
+        app-botao
+        class="retomar__acao"
+        variante="secundario"
+        estilo="contorno"
+        tamanho="pequeno"
+        posicaoIcone="esquerda"
+        type="button"
+        (click)="pediuBiblioteca.emit()"
+    >
+        <app-icone nome="biblioteca" /> Biblioteca
+    </button>
+    @if (documentos(); as documentos) {
+        @if (documentos.length > 0) {
+            <ul class="retomar__documentos">
+                @for (documento of documentos; track documento.id) {
+                    <li>{{ documento.titulo }}</li>
+                }
+            </ul>
+        } @else {
+            <app-estado-vazio
+                tamanho="compacto"
+                icone="documentos"
+                titulo="Nada revelado aos jogadores ainda."
+            />
+        }
+    } @else if (documentos() === null) {
+        <app-estado-vazio
+            tamanho="compacto"
+            icone="alerta"
+            titulo="Os documentos não abriram."
+        />
+    } @else {
+        <app-esqueleto class="retomar__esqueleto" />
+    }
+</app-cartao>
+
+<app-cartao titulo="Última página do Caderno">
+    <span cartaoIndice>//</span>
+    @if (paginas() === undefined) {
+        <app-esqueleto class="retomar__esqueleto" />
+    } @else if (paginas() === null) {
+        <app-estado-vazio tamanho="compacto" icone="alerta" titulo="O Caderno não abriu." />
+    } @else if (pagina(); as pagina) {
+        <button
+            app-botao
+            class="retomar__acao retomar__titulo"
+            variante="secundario"
+            estilo="texto"
+            type="button"
+            [attr.aria-label]="'Abrir a página ' + pagina.titulo"
+            (click)="pediuPagina.emit(pagina.id)"
+        >
+            {{ pagina.titulo }}
+        </button>
+        <p class="retomar__quando">Mexida {{ pagina.quando }}</p>
+        @if (pagina.trecho) {
+            <p class="retomar__trecho">{{ pagina.trecho }}</p>
+        }
+    } @else {
+        <app-estado-vazio tamanho="compacto" icone="caderno" titulo="O seu Caderno está vazio.">
+            <button
+                estadoVazioAcao
+                app-botao
+                class="retomar__acao"
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="pediuPaginaNova.emit()"
+            >
+                Nova página
+            </button>
+        </app-estado-vazio>
+    }
+</app-cartao>

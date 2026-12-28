@@ -7,8 +7,13 @@ import { SessaoService } from "../../../../core/services/sessao.service";
 import { TempoRealService } from "../../../../core/services/tempo-real.service";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import {
+  FichaFlutuante,
+} from "../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component";
+import {
   CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../testing/campanha-de-teste";
+import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
+import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { CampanhaPage } from "./campanha.page";
 
 describe("CampanhaPage", () => {
@@ -27,6 +32,7 @@ describe("CampanhaPage", () => {
         { provide: ConfirmacaoService, useValue: { confirmar } },
       ],
     });
+    usarFichaFalsa(MesaCampanha, FichaFlutuante);
     const api = TestBed.inject(HttpTestingController);
     const tela = TestBed.createComponent(CampanhaPage);
     tela.componentRef.setInput("id", "7");
@@ -51,6 +57,13 @@ describe("CampanhaPage", () => {
     ]);
     pedir("/ficha").responder(minhas.length ? [resumo(10, "Zeca", EU)] : []);
     pedir("/campanha/7/rolagem").responder([rolagem(1, 10)]);
+    if (papel === "MESTRE") {
+      pedir("/campanha/7/documento").responder([]);
+      for (const pedido of api.match(({ url }) => url.endsWith("/caderno/paginas"))) {
+        if (!pedido.cancelled) pedido.flush({ sucesso: true, dados: [] });
+      }
+      tela.detectChanges();
+    }
     const botao = (rotulo: string) =>
       raiz.querySelector<HTMLButtonElement>(`button[aria-label="${rotulo}"]`)
       ?? [...raiz.querySelectorAll<HTMLButtonElement>("button")]
@@ -64,33 +77,57 @@ describe("CampanhaPage", () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it("o jogador vê os agentes, abre a ficha a que tem acesso e não vê a gestão", () => {
-    const { botao, raiz } = montar("JOGADOR");
-    const cartao = raiz.querySelector("app-cartao-agente")!;
-    expect(cartao.textContent).toContain("Zeca");
-    expect(cartao.querySelector("a")!.getAttribute("href")).toBe("/fichas/10?campanha=7");
+  it("o jogador vê a própria ficha, com o Esquadrão ao lado, e não vê a gestão", () => {
+    const { botao, raiz, tocar } = montar("JOGADOR");
+    expect(raiz.querySelector("app-ficha-na-mesa")!.textContent).toContain("ficha 10");
+    tocar("Esquadrão");
+    expect(raiz.querySelector("app-cartao-mesa")!.textContent).toContain("Zeca");
     const fechada = raiz.querySelector("app-carteirinha")!;
     expect([...fechada.querySelectorAll("span")].map(({ textContent }) => textContent))
       .toEqual(["Ágata", "Combatente, Guerreiro", "Colega"]);
-    expect(fechada.querySelector("a")).toBeNull();
+    expect(fechada.querySelector("a, button")).toBeNull();
     expect(botao("Membros")).not.toBeNull();
-    for (const rotulo of ["Convites", "Editar campanha", "Excluir campanha"]) {
+    for (const rotulo of ["Convites", "Editar campanha", "Excluir campanha", "Rolar dados"]) {
       expect(botao(rotulo)).toBeNull();
     }
+    expect(raiz.querySelector("app-documentos-e-caderno")).toBeNull();
   });
 
-  it("abre o histórico de rolagens e o Caderno pela coluna de ações", () => {
+  it("a coluna de ações tira e devolve o histórico de rolagens", () => {
     const { botao, raiz, tocar } = montar("JOGADOR");
-    tocar("Histórico de rolagens");
-    expect(raiz.querySelector("app-historico-rolagens-sidebar aside")!.textContent)
-      .toContain("Teste 1");
+    const historico = () => raiz.querySelector("app-historico-rolagens-sidebar aside");
+    expect(historico()!.textContent).toContain("Teste 1");
     expect(botao("Histórico de rolagens")!.getAttribute("aria-pressed")).toBe("true");
+    tocar("Histórico de rolagens");
+    expect(historico()).toBeNull();
+    expect(botao("Histórico de rolagens")!.getAttribute("aria-pressed")).toBe("false");
+    tocar("Histórico de rolagens");
+    expect(historico()).not.toBeNull();
     expect(botao("Caderno")!.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("o Mestre abre a ficha numa janela, que fecha se ele perder o acesso", async () => {
+    const { pedir, raiz, tela, tocar } = montar("MESTRE");
+    expect(raiz.querySelector("app-ficha-na-mesa")).toBeNull();
+    tocar("Abrir a ficha de Zeca");
+    expect(raiz.querySelector("app-ficha-flutuante app-ficha-na-mesa")!.textContent)
+      .toContain("ficha 10");
+    const janela = raiz.querySelector<HTMLElement>("app-ficha-flutuante section")!;
+    tocar("Minimizar Agente");
+    expect(janela.hidden).toBe(true);
+    tocar("Abrir a ficha de Zeca");
+    expect(janela.hidden).toBe(false);
+    tela.componentInstance["reler"]();
+    await dorme();
+    pedir("/campanha/7").responder(CAMPANHA);
+    pedir("/campanha/7/membros").responder([membro(EU, "Eu", "MESTRE")]);
+    pedir("/ficha").responder([]);
+    expect(raiz.querySelector("app-ficha-flutuante")).toBeNull();
   });
 
   it("liga uma ficha solta, e só as soltas aparecem", async () => {
     const { pedir, raiz, tela, tocar } = montar("JOGADOR", []);
-    expect(raiz.textContent).toContain("Ágata");
+    expect(raiz.textContent).toContain("Nenhuma ficha nesta campanha.");
     tocar("Ligar uma ficha");
     pedir("/ficha/minhas").responder([
       { ...resumo(11, "Solta", EU), campanhaId: null }, resumo(12, "Ocupada", EU),
@@ -105,24 +142,31 @@ describe("CampanhaPage", () => {
     pedir("/campanha/7/membros").responder([membro(EU, "Eu", "JOGADOR", [ficha(11, "Solta")])]);
     pedir("/ficha").responder([resumo(11, "Solta", EU)]);
     tela.detectChanges();
-    expect(raiz.querySelector("app-cartao-agente")!.textContent).toContain("Solta");
+    expect(raiz.querySelector("app-ficha-na-mesa")!.textContent).toContain("ficha 11");
   });
 
   it("sem ficha solta, leva à criação", () => {
     const { pedir, raiz, tocar } = montar("JOGADOR", []);
     tocar("Ligar uma ficha");
     pedir("/ficha/minhas").responder([]);
-    expect(raiz.querySelector('app-janela-ligar-ficha a[href="/fichas/nova"]')).not.toBeNull();
+    expect(raiz.querySelector('app-janela-ligar-ficha a[href="/fichas/nova?campanha=7"]'))
+      .not.toBeNull();
   });
 
   it("tira a minha ficha da campanha pelo menu do cartão", async () => {
-    const { pedir, tela, tocar } = montar("JOGADOR");
+    const { pedir, raiz, tela, tocar } = montar("JOGADOR");
+    tocar("Esquadrão");
     tocar("Ações de Zeca");
-    const tirar = tela.componentInstance["tirar"]();
+    const itens = [...raiz.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(itens.map(({ textContent }) => textContent!.trim())).toEqual([
+      "Abrir a ficha completa", "Quem pode ver", "Duplicar ficha", "Tirar da campanha",
+      "Excluir ficha",
+    ]);
+    itens[3].click();
     const pedido = pedir("/ficha/10/campanha", "PUT");
     expect(pedido.corpo).toEqual({ campanhaId: null });
     pedido.responder();
-    await tirar;
+    await tela.whenStable();
     expect(confirmar).toHaveBeenCalledOnce();
   });
 

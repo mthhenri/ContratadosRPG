@@ -21,6 +21,22 @@ describe("CriarPage", () => {
     return { ...montarTela(CriarPage), api: TestBed.inject(HttpTestingController) };
   }
 
+  async function criar(campanha?: string) {
+    const montada = montar();
+    const { api, clicar, digitar, raiz, tela } = montada;
+    tela.componentRef.setInput("campanha", campanha);
+    const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+    clicar("Continuar");
+    digitar("app-passo-agente app-campo input", "Agente");
+    expect(raiz.querySelector(".resumo-criacao__nome")!.textContent).toBe("Agente");
+    ["Continuar", "Continuar", "Continuar", "Continuar", "Continuar"].forEach(clicar);
+    clicar("Criar ficha");
+    api.expectOne(({ url }) => url.endsWith("/ficha/agente"))
+      .flush({ sucesso: true, dados: { id: 9 } });
+    await new Promise((resolver) => setTimeout(resolver));
+    return { ...montada, navegar };
+  }
+
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
@@ -52,15 +68,24 @@ describe("CriarPage", () => {
   });
 
   it("com o nome, cria a ficha e a abre no lugar da criação", async () => {
-    const { api, clicar, digitar, raiz } = montar();
-    const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-    clicar("Continuar");
-    digitar("app-passo-agente app-campo input", "Agente");
-    expect(raiz.querySelector(".resumo-criacao__nome")!.textContent).toBe("Agente");
-    ["Continuar", "Continuar", "Continuar", "Continuar", "Continuar"].forEach(clicar);
-    clicar("Criar ficha");
-    api.expectOne(({ url }) => url.endsWith("/ficha/agente"))
-      .flush({ sucesso: true, dados: { id: 9 } });
+    const { navegar } = await criar();
+    expect(navegar).toHaveBeenCalledWith(["/fichas", 9], { replaceUrl: true });
+  });
+
+  it("começada numa campanha, liga a ficha a ela e volta para lá", async () => {
+    const { api, navegar, raiz } = await criar("7");
+    expect(raiz.querySelector(".criar__voltar")!.getAttribute("href")).toBe("/campanhas/7");
+    const pedido = api.expectOne(({ url }) => url.endsWith("/ficha/9/campanha"));
+    expect(pedido.request.body).toEqual({ campanhaId: 7 });
+    pedido.flush({ sucesso: true, dados: null });
+    await new Promise((resolver) => setTimeout(resolver));
+    expect(navegar).toHaveBeenCalledWith(["/campanhas", 7], { replaceUrl: true });
+  });
+
+  it("se a campanha não aceitar, abre a ficha criada", async () => {
+    const { api, navegar } = await criar("7");
+    api.expectOne(({ url }) => url.endsWith("/ficha/9/campanha"))
+      .flush(null, { status: 403, statusText: "Forbidden" });
     await new Promise((resolver) => setTimeout(resolver));
     expect(navegar).toHaveBeenCalledWith(["/fichas", 9], { replaceUrl: true });
   });

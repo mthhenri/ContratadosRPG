@@ -20,8 +20,8 @@
                     icone="d20"
                     type="button"
                     [appTooltip]="tituloRolagens()"
-                    [pressionado]="comRolagens()"
-                    (click)="comRolagens.set(!comRolagens())"
+                    [pressionado]="rolagensAVista()"
+                    (click)="alternarRolagens()"
                 >
                     Rolagens
                 </button>
@@ -58,51 +58,44 @@
             @if (campanha.descricao; as descricao) {
                 <p class="projecao__descricao">{{ descricao }}</p>
             }
-            <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
-                <app-cartao titulo="Esquadrão">
-                    <span cartaoIndice>//</span>
-                    @if (agentes().length > 0) {
-                        <ul class="projecao__agentes">
-                            @for (agente of agentes(); track agente.resumo.id) {
-                                <li>
-                                    @if (agente.aberto; as aberto) {
-                                        <app-cartao-mesa
-                                            [agente]="aberto"
-                                            [jogador]="agente.membro.nome"
-                                            [ultimaRolagem]="ultimaRolagem(aberto.id)"
-                                            [agora]="agora()"
-                                        />
-                                    } @else {
-                                        <app-carteirinha
-                                            [agente]="agente.resumo"
-                                            [jogador]="agente.membro.nome"
-                                        />
-                                    }
-                                </li>
-                            }
-                        </ul>
-                    } @else {
-                        <app-estado-vazio
-                            icone="agente"
-                            titulo="Nenhum agente à vista."
-                            linhaApoio="Os agentes que não estão ocultos aparecem aqui."
-                        />
+            @if (usuarioAlvoId(); as usuarioId) {
+                <app-mesa-campanha
+                    [campanhaId]="campanha.id"
+                    [ehMestre]="false"
+                    [soLeitura]="true"
+                    [usuarioId]="usuarioId"
+                    [agentes]="agentes()"
+                    [rolagens]="rolagens()"
+                />
+            } @else {
+                <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
+                    <app-cartao titulo="Esquadrão">
+                        <span cartaoIndice>//</span>
+                        @if (agentes().length > 0) {
+                            <app-esquadrao [agentes]="agentes()" [rolagens]="rolagens()" />
+                        } @else {
+                            <app-estado-vazio
+                                icone="agente"
+                                titulo="Nenhum agente à vista."
+                                linhaApoio="Os agentes que não estão ocultos aparecem aqui."
+                            />
+                        }
+                    </app-cartao>
+                    @if (colunaDeRolagens()) {
+                        <div class="projecao__rolagens">
+                            <app-historico-rolagens-sidebar
+                                [fixo]="true"
+                                [titulo]="tituloRolagens()"
+                                [itens]="rolagens()"
+                                [temMais]="temMais()"
+                                [campanhaIdJanela]="id()"
+                                origemJanela="espectador"
+                                (carregarMais)="carregarMais()"
+                            />
+                        </div>
                     }
-                </app-cartao>
-                @if (colunaDeRolagens()) {
-                    <div class="projecao__rolagens">
-                        <app-historico-rolagens-sidebar
-                            [fixo]="true"
-                            [titulo]="tituloRolagens()"
-                            [itens]="rolagens()"
-                            [temMais]="temMais()"
-                            [campanhaIdJanela]="ehDoEspectador() ? id() : null"
-                            origemJanela="espectador"
-                            (carregarMais)="carregarMais()"
-                        />
-                    </div>
-                }
-            </div>
+                </div>
+            }
         } @else if (falha(); as falha) {
             <app-campanha-fechada
                 [falha]="falha"

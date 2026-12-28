@@ -1,0 +1,66 @@
+@use "tema/breakpoints" as bp;
+
+.acesso {
+    &__apoio {
+        margin: 0 0 var(--space-12);
+        font: 13px/1.45 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__lista {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 12px 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__icone {
+        flex: none;
+        font-size: 18px;
+        color: var(--accent);
+    }
+
+    &__textos {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+        overflow-wrap: anywhere;
+    }
+
+    &__nome {
+        font: 14px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__situacao {
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__botao {
+        flex: none;
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__esqueleto {
+        height: 120px;
+    }
+}

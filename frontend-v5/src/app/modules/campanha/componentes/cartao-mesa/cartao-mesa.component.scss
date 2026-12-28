@@ -18,6 +18,10 @@ $cartao-estreito: 440px;
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
 
+    &--aberto {
+        border-color: var(--accent);
+    }
+
     &--critico {
         border-color: var(--vida-border);
     }
@@ -49,6 +53,20 @@ $cartao-estreito: 440px;
         overflow-wrap: anywhere;
     }
 
+    &__topo {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-8);
+    }
+
+    &__nomes {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+    }
+
     &__jogador {
         font: 600 10px var(--font-mono);
         letter-spacing: 0.1em;
@@ -59,6 +77,32 @@ $cartao-estreito: 440px;
     &__nome {
         font: 700 14px var(--font-mono);
         color: var(--text);
+    }
+
+    &__abrir {
+        align-self: flex-start;
+        text-align: left;
+        overflow-wrap: anywhere;
+
+        &:hover {
+            color: var(--accent);
+        }
+
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__menu {
+        flex: none;
+        width: 26px;
+        height: 22px;
+        font-size: 15px;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
     }
 
     &__meta {

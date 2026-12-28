@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-04: as telas do Mestre e do jogador
+
+A campanha 5.0.0 virou tela de jogo. O jogador usa a própria ficha dentro dela, com as rolagens ou o Esquadrão ao lado; o
+Mestre vê o Esquadrão em cartões e abre qualquer ficha numa janela que se arrasta.
+
+- **O miolo da ficha saiu da página** para `PartesFicha`, que agora serve à página, à campanha e à janela do Mestre.
+- **`MesaCampanha`** arruma as colunas e, na tela estreita, as seções. O centro da tela do Mestre guarda lugar para a missão.
+- **Voltaram** "quem pode ver", a rolagem do Mestre sem ficha e a criação de agente a partir da campanha.
+- **Achado ao usar:** a janela da ficha, minimizada, não tinha como voltar. Agora o cartão a traz.
+- Evidências: [verificacao.md](../specs/done/m15-04-telas-do-mestre-e-do-jogador/verificacao.md).
+
 ## 2026-12-28 — m15-03: Caderno, quadro, Biblioteca, calendário, espectador e prévia
 
 O que a mesa usa em volta das fichas voltou na campanha 5.0.0, copiado do site atual. A rolagem feita na ficha nova agora

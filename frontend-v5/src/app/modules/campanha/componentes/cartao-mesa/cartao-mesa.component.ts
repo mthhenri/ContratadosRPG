@@ -1,9 +1,11 @@
-import { Component, computed, input } from "@angular/core";
+import { Component, computed, input, output } from "@angular/core";
 import type { RolagemResumoDto } from "@contratados-rpg/shared/dtos/rolagem";
 
 import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { BarraRecurso } from "../../../../shared/ui/barra-recurso/barra-recurso.component";
+import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { Chip } from "../../../../shared/ui/chip/chip.component";
 import { Retrato } from "../../../ficha/componentes/retrato/retrato.component";
 import { nomearFormacao } from "../../../ficha/formacao";
@@ -20,10 +22,10 @@ const REACOES: readonly {
   { chave: "bloqueio", nome: "Bloqueio", icone: "reacao-bloqueio" },
 ];
 
-/** Um agente à mesa: Vida, Energia, reações e a última rolagem. Só mostra; não muda nada. */
+/** Um agente à mesa: Vida, Energia, reações, o estado e, se pedida, a última rolagem. */
 @Component({
   selector: "app-cartao-mesa",
-  imports: [BarraRecurso, Chip, Icone, Retrato, Tooltip],
+  imports: [BarraRecurso, Botao, BotaoIcone, Chip, Icone, Retrato, Tooltip],
   templateUrl: "./cartao-mesa.component.html",
   styleUrl: "./cartao-mesa.component.scss",
 })
@@ -33,6 +35,15 @@ export class CartaoMesa {
   readonly ultimaRolagem = input<RolagemResumoDto | null>(null);
   /** O relógio da tela, para o "há 3 min" andar. */
   readonly agora = input.required<number>();
+
+  /** O nome abre a ficha. */
+  readonly abrivel = input(false);
+  /** A ficha dele é a que está aberta na tela. */
+  readonly aberto = input(false);
+  readonly comMenu = input(false);
+  readonly abriu = output<void>();
+  /** Onde abrir o menu de ações. */
+  readonly menu = output<DOMRect>();
 
   protected readonly formacao = computed(() => nomearFormacao(this.agente().formacao));
   protected readonly reacoes = computed(() => REACOES.flatMap(({ chave, nome, icone }) => {
@@ -49,4 +60,8 @@ export class CartaoMesa {
     const rolagem = this.ultimaRolagem();
     return rolagem ? dizerHaQuantoTempo(Date.parse(rolagem.createdDate), this.agora()) : "";
   });
+
+  protected abrirMenu(evento: Event): void {
+    this.menu.emit((evento.currentTarget as HTMLElement).getBoundingClientRect());
+  }
 }

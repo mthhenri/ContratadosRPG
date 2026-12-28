@@ -11,6 +11,15 @@
                 />
             </app-coluna-acoes-regiao>
             <app-coluna-acoes-regiao tipo="nesta-tela">
+                <a
+                    app-coluna-acoes-item
+                    icone="agente"
+                    appTooltip="Criar agente"
+                    routerLink="/fichas/nova"
+                    [queryParams]="{ campanha: id() }"
+                >
+                    Criar agente
+                </a>
                 <button
                     app-coluna-acoes-item
                     icone="vincular"
@@ -75,11 +84,23 @@
                     icone="d20"
                     appTooltip="Histórico de rolagens"
                     type="button"
-                    [pressionado]="historicoAberto()"
+                    [pressionado]="historicoAVista()"
                     (click)="alternarHistorico()"
                 >
                     Histórico de rolagens
                 </button>
+                @if (ehMestre()) {
+                    <button
+                        app-coluna-acoes-item
+                        icone="dados"
+                        appTooltip="Rolar dados"
+                        type="button"
+                        [pressionado]="janela() === 'ROLAR'"
+                        (click)="janela.set('ROLAR')"
+                    >
+                        Rolar dados
+                    </button>
+                }
             </app-coluna-acoes-regiao>
         </app-coluna-acoes>
     }
@@ -108,49 +129,30 @@
             @if (campanha.descricao; as descricao) {
                 <p class="campanha__descricao">{{ descricao }}</p>
             }
-            <app-cartao titulo="Esquadrão">
-                <span cartaoIndice>//</span>
-                @if (agentes().length > 0) {
-                    <ul class="campanha__agentes">
-                        @for (agente of agentes(); track agente.resumo.id) {
-                            <li>
-                                @if (agente.aberto; as aberto) {
-                                    <app-cartao-agente
-                                        [agente]="aberto"
-                                        [jogador]="agente.membro.nome"
-                                        [campanhaId]="campanha.id"
-                                        [comMenu]="podeTirar(agente)"
-                                        (menu)="abrirMenu(agente, $event)"
-                                    />
-                                } @else {
-                                    <app-carteirinha
-                                        [agente]="agente.resumo"
-                                        [jogador]="agente.membro.nome"
-                                    />
-                                }
-                            </li>
-                        }
-                    </ul>
-                } @else {
-                    <app-estado-vazio
-                        icone="agente"
-                        titulo="Nenhum agente nesta campanha."
-                        [linhaApoio]="vazio()"
-                    >
-                        <button
-                            estadoVazioAcao
-                            app-botao
-                            variante="secundario"
-                            estilo="contorno"
-                            tamanho="medio"
-                            type="button"
-                            (click)="janela.set(ehMestre() ? 'CONVITES' : 'LIGAR')"
-                        >
-                            {{ ehMestre() ? "Ver os convites" : "Ligar uma ficha" }}
-                        </button>
-                    </app-estado-vazio>
+            <app-mesa-campanha
+                [campanhaId]="campanha.id"
+                [ehMestre]="ehMestre()"
+                [usuarioId]="usuarioId"
+                [agentes]="agentes()"
+                [rolagens]="historico()"
+                [carregandoRolagens]="historicoCarregando()"
+                [comMenu]="podeMudar"
+                [fichaFlutuante]="fichaFlutuante()"
+                (abriuFicha)="abrirFlutuante($event)"
+                (menu)="abrirMenu($event)"
+                (pediuConvites)="janela.set('CONVITES')"
+                (pediuLigar)="janela.set('LIGAR')"
+            >
+                @if (ehMestre()) {
+                    <app-documentos-e-caderno
+                        [campanhaId]="campanha.id"
+                        [cadernoAberto]="cadernoAberto()"
+                        (pediuBiblioteca)="alternarBiblioteca()"
+                        (pediuPagina)="abrirPagina($event)"
+                        (pediuPaginaNova)="abrirPaginaNova()"
+                    />
                 }
-            </app-cartao>
+            </app-mesa-campanha>
         } @else if (falha(); as falha) {
             <app-campanha-fechada
                 [falha]="falha"
@@ -192,6 +194,18 @@
                 (trocou)="reler()"
             />
         }
+        @case ("ACESSO") {
+            @if (alvo(); as agente) {
+                <app-janela-acesso
+                    [agente]="agente"
+                    [membros]="membros()"
+                    (fechou)="janela.set(null)"
+                />
+            }
+        }
+        @case ("ROLAR") {
+            <app-janela-rolar [campanhaId]="campanha.id" (fechou)="janela.set(null)" />
+        }
         @case ("EDITAR") {
             <app-janela-campanha
                 [campanha]="campanha"
@@ -216,17 +230,18 @@
         [campanhaNome]="campanha.nome"
         [ehMestre]="ehMestre()"
     />
-    <app-historico-rolagens-sidebar
-        [(aberto)]="historicoAberto"
-        [itens]="historico()"
-        [carregando]="historicoCarregando()"
-        [campanhaIdJanela]="campanha.id"
-    />
+    @if (fichaFlutuante(); as fichaId) {
+        <app-ficha-flutuante
+            [id]="fichaId"
+            [campanhaId]="campanha.id"
+            (fechou)="fecharFlutuante()"
+        />
+    }
 }
 
 <app-menu-acoes
     rotulo="Ações do agente"
     [contextual]="true"
     [itens]="acoes"
-    (escolheu)="tirar()"
+    (escolheu)="agir($event)"
 />

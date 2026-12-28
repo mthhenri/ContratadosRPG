@@ -1,0 +1,74 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+
+.mesa {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) var(--largura-painel-lateral);
+    gap: var(--space-16);
+
+    &--uma {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+    }
+
+    &__principal {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        min-width: 0;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // Presa à vista enquanto a ficha ou o Esquadrão rolam ao lado.
+    &__lateral {
+        position: sticky;
+        top: calc(var(--altura-topbar) + var(--space-16));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+        max-height: calc(100dvh - var(--altura-topbar) - var(--space-16) * 2);
+        overflow-y: auto;
+
+        @include bp.tablet {
+            position: static;
+            max-height: none;
+            overflow: visible;
+        }
+    }
+
+    // O histórico preenche quem o hospeda e rola por dentro.
+    &__rolagens {
+        position: relative;
+        flex: 1;
+        min-height: 360px;
+
+        @include bp.tablet {
+            min-height: 60dvh;
+        }
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-8);
+    }
+
+    &__secao,
+    &__acao {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
+        }
+    }
+}

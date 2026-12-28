@@ -1,0 +1,63 @@
+<app-modal
+    titulo="Quem pode ver"
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [aberto]="true"
+    (fechou)="fechou.emit()"
+>
+    <p class="acesso__apoio">
+        Quem joga com {{ agente().resumo.nome }} e o Mestre sempre veem a ficha. Os liberados aqui a
+        abrem só para ler, sem a história e as anotações.
+    </p>
+    @if (falhou()) {
+        <app-estado-vazio
+            icone="alerta"
+            titulo="A lista não abriu."
+            linhaApoio="Confira a sua internet, feche esta janela e tente de novo."
+        />
+    } @else if (linhas(); as linhas) {
+        @if (linhas.length > 0) {
+            <ul class="acesso__lista">
+                @for (linha of linhas; track linha.usuarioId) {
+                    <li class="acesso__item">
+                        <app-icone
+                            class="acesso__icone"
+                            [nome]="linha.ve ? 'olho' : 'olho-fechado'"
+                        />
+                        <div class="acesso__textos">
+                            <span class="acesso__nome">{{ linha.nome }}</span>
+                            <span class="acesso__situacao">{{
+                                linha.ve ? "Pode ver a ficha" : "Não vê a ficha"
+                            }}</span>
+                        </div>
+                        <button
+                            app-botao
+                            class="acesso__botao"
+                            tamanho="medio"
+                            variante="secundario"
+                            estilo="contorno"
+                            type="button"
+                            [attr.aria-label]="
+                                (linha.ve ? 'Deixar de mostrar a ' : 'Mostrar a ') + linha.nome
+                            "
+                            [disabled]="mudando() !== null"
+                            (click)="alternar(linha)"
+                        >
+                            {{ linha.ve ? "Deixar de mostrar" : "Mostrar" }}
+                        </button>
+                    </li>
+                }
+            </ul>
+        } @else {
+            <app-estado-vazio
+                icone="membros"
+                titulo="Nenhum outro jogador na campanha."
+                tamanho="compacto"
+            />
+        }
+    } @else {
+        <div role="status" aria-label="Carregando quem pode ver">
+            <app-esqueleto class="acesso__esqueleto" />
+        </div>
+    }
+</app-modal>

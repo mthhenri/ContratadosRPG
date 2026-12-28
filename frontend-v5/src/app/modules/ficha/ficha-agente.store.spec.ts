@@ -53,9 +53,9 @@ describe("FichaAgenteStore", () => {
   const respirar = () => new Promise((resolver) => setTimeout(resolver));
   const pedir = (final: string) => api.expectOne(({ url }) => url.endsWith(final));
 
-  async function abrir(): Promise<FichaAgenteStore> {
+  async function abrir(soLeitura?: boolean): Promise<FichaAgenteStore> {
     const store = TestBed.inject(FichaAgenteStore);
-    const abertura = store.abrir(7);
+    const abertura = store.abrir(7, soLeitura);
     const dados: FichaAgenteRecuperadaDto = {
       id: 7, usuarioId: 1, campanhaId: null, imagemUrl: null, copiaDe: null,
       podeEditar: true, revisao: 0,
@@ -72,6 +72,14 @@ describe("FichaAgenteStore", () => {
     expect(store.podeEditar()).toBe(true);
     expect(store.agente()).not.toBeNull();
     expect(tempoReal.entrarSalaFichaAgente).toHaveBeenCalledWith(7);
+  });
+
+  it("aberta só para ler, não muda nem para quem poderia", async () => {
+    const store = await abrir(true);
+    expect(store.podeEditar()).toBe(false);
+    store.mudar(golpe);
+    expect(store.ficha()!.estado.vidaAtual).toBe(30);
+    expect(sessionStorage.getItem(CHAVE)).toBeNull();
   });
 
   it("mostra a mudança na hora, guarda na aba e a apaga quando a API responde", async () => {

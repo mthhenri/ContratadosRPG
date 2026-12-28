@@ -1,6 +1,7 @@
 <article
     class="cartao-mesa"
     [class.cartao-mesa--critico]="agente().morrendo"
+    [class.cartao-mesa--aberto]="aberto()"
     [style.--cor-ficha]="agente().cor"
 >
     <div class="cartao-mesa__cabecalho">
@@ -10,8 +11,40 @@
             [cor]="agente().cor"
         />
         <div class="cartao-mesa__corpo">
-            <span class="cartao-mesa__jogador">{{ jogador() }}</span>
-            <span class="cartao-mesa__nome">{{ agente().nome }}</span>
+            <div class="cartao-mesa__topo">
+                <div class="cartao-mesa__nomes">
+                    <span class="cartao-mesa__jogador">{{ jogador() }}</span>
+                    @if (abrivel()) {
+                        <button
+                            app-botao
+                            class="cartao-mesa__nome cartao-mesa__abrir"
+                            variante="secundario"
+                            estilo="texto"
+                            type="button"
+                            [attr.aria-label]="'Abrir a ficha de ' + agente().nome"
+                            [attr.aria-pressed]="aberto()"
+                            (click)="abriu.emit()"
+                        >
+                            {{ agente().nome }}
+                        </button>
+                    } @else {
+                        <span class="cartao-mesa__nome">{{ agente().nome }}</span>
+                    }
+                </div>
+                @if (comMenu()) {
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        class="cartao-mesa__menu"
+                        type="button"
+                        aria-haspopup="menu"
+                        [attr.aria-label]="'Ações de ' + agente().nome"
+                        (click)="abrirMenu($event)"
+                    >
+                        <app-icone nome="menu-acoes" />
+                    </button>
+                }
+            </div>
             <span class="cartao-mesa__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
             <div class="cartao-mesa__recursos">
                 <app-barra-recurso

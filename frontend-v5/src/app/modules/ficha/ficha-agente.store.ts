@@ -40,12 +40,15 @@ export class FichaAgenteStore {
   private id: number | null = null;
   private readonly estado = signal<EstadoSincronia | null>(null);
   private readonly _falha = signal<string | null>(null);
+  /** Quem abriu pode mudar a ficha, mas aqui só a lê. */
+  private readonly soLeitura = signal(false);
   /** A imagem posta nesta tela; `undefined` enquanto vale a da abertura. */
   private readonly imagemTrocada = signal<string | null | undefined>(undefined);
 
   readonly aberta = computed(() => this.estado()?.aberta ?? null);
   readonly ficha = computed(() => this.estado()?.ficha ?? null);
-  readonly podeEditar = computed(() => this.estado()?.aberta.podeEditar ?? false);
+  readonly podeEditar = computed(() =>
+    !this.soLeitura() && (this.estado()?.aberta.podeEditar ?? false));
   readonly imagemUrl = computed(() => {
     const trocada = this.imagemTrocada();
     return trocada === undefined ? (this.estado()?.aberta.imagemUrl ?? null) : trocada;
@@ -87,8 +90,9 @@ export class FichaAgenteStore {
     });
   }
 
-  async abrir(id: number): Promise<void> {
+  async abrir(id: number, soLeitura = false): Promise<void> {
     this.fechar();
+    this.soLeitura.set(soLeitura);
     this.id = id;
     this._falha.set(null);
     const sincronia = new SincroniaFicha({
@@ -114,7 +118,7 @@ export class FichaAgenteStore {
   }
 
   mudar(...mudancas: readonly MudancaDto[]): void {
-    this.sincronia?.mudar(mudancas);
+    if (!this.soLeitura()) this.sincronia?.mudar(mudancas);
   }
 
   /** A imagem fica fora do histórico: ela tem rota própria e muda na hora. */

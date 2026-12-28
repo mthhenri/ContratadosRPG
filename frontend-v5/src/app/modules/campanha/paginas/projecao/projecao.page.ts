@@ -2,10 +2,7 @@ import {
   Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal, untracked,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
-import type { RolagemResumoDto } from "@contratados-rpg/shared/dtos/rolagem";
-import { interval } from "rxjs";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import {
@@ -35,20 +32,17 @@ import {
 import {
   CampanhaIrPara, type CampanhaIrParaPrevia,
 } from "../../componentes/campanha-ir-para/campanha-ir-para.component";
-import { CartaoMesa } from "../../componentes/cartao-mesa/cartao-mesa.component";
-import { Carteirinha } from "../../componentes/carteirinha/carteirinha.component";
+import { Esquadrao } from "../../componentes/esquadrao/esquadrao.component";
+import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
-
-const MEIO_MINUTO = 30_000;
-const UM_DIA = 24 * 60 * 60 * 1000;
 
 /** O painel do espectador e, para o Mestre, a campanha como um jogador a vê. Só leitura. */
 @Component({
   selector: "app-projecao-page",
   imports: [
-    BibliotecaFlutuante, BotaoIcone, CampanhaFechada, CampanhaIrPara, Cartao, CartaoMesa,
-    Carteirinha, Chip, ColunaAcoes, ColunaAcoesItem, ColunaAcoesRegiao, Esqueleto, EstadoVazio,
-    HistoricoRolagensSidebar, Icone, RouterLink, Tooltip,
+    BibliotecaFlutuante, BotaoIcone, CampanhaFechada, CampanhaIrPara, Cartao, Chip, ColunaAcoes,
+    ColunaAcoesItem, ColunaAcoesRegiao, Esquadrao, Esqueleto, EstadoVazio,
+    HistoricoRolagensSidebar, Icone, MesaCampanha, RouterLink, Tooltip,
   ],
   providers: [ProjecaoDaCampanha],
   templateUrl: "./projecao.page.html",
@@ -69,8 +63,7 @@ export class ProjecaoPage {
   protected readonly rolagens = this.projecao.rolagens;
   protected readonly temMais = this.projecao.temMais;
   protected readonly falha = this.projecao.falha;
-  protected readonly agora = signal(Date.now());
-  protected readonly comRolagens = signal(true);
+  private readonly comRolagens = signal(true);
 
   protected readonly ehDoEspectador = computed(() => this.usuarioAlvoId() === null);
   protected readonly previa = computed((): CampanhaIrParaPrevia | null => {
@@ -88,16 +81,9 @@ export class ProjecaoPage {
   protected readonly colunaDeRolagens = computed(() =>
     this.comRolagens() && !this.janelaHistorico.estaAbertaCampanha(this.id()));
 
-  private readonly ultimas = computed(() => {
-    const ultimas = new Map<number, RolagemResumoDto>();
-    for (const rolagem of this.rolagens()) {
-      if (rolagem.fichaId === null || ultimas.has(rolagem.fichaId)) continue;
-      if (this.agora() - Date.parse(rolagem.createdDate) < UM_DIA) {
-        ultimas.set(rolagem.fichaId, rolagem);
-      }
-    }
-    return ultimas;
-  });
+  private readonly mesa = viewChild(MesaCampanha);
+  protected readonly rolagensAVista = computed(() =>
+    (this.ehDoEspectador() ? this.comRolagens() : this.mesa()?.rolagensAVista() ?? false));
 
   private readonly biblioteca = viewChild(BibliotecaFlutuante);
   protected readonly bibliotecaAberta = computed(() => this.biblioteca()?.aberto() ?? false);
@@ -115,12 +101,12 @@ export class ProjecaoPage {
       if (this.falha() !== "SEM_ACESSO") return;
       void router.navigate(["/campanhas", this.id()], { replaceUrl: true });
     });
-    interval(MEIO_MINUTO).pipe(takeUntilDestroyed()).subscribe(() => this.agora.set(Date.now()));
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 
-  protected ultimaRolagem(fichaId: number): RolagemResumoDto | null {
-    return this.ultimas().get(fichaId) ?? null;
+  protected alternarRolagens(): void {
+    if (this.ehDoEspectador()) this.comRolagens.update((com) => !com);
+    else this.mesa()?.alternarRolagens();
   }
 
   protected alternarBiblioteca(): void {
