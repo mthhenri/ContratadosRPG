@@ -1,0 +1,93 @@
+<app-modal
+    largura="min(92vw, 560px)"
+    posicao="inferior"
+    [titulo]="
+        rascunho()?.personalizado?.peculiaridade
+            ? 'Peculiaridade'
+            : rascunho()?.id
+              ? 'Mudar habilidade'
+              : 'Habilidade da mesa'
+    "
+    [aberto]="rascunho() !== null"
+    (fechou)="fechou.emit()"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            @if (atual.personalizado.peculiaridade) {
+                <p class="formulario__nota">
+                    Você e o Mestre a criam junto com o agente, e a revisam nos Níveis 4, 8, 12, 16
+                    e 20. Ela substitui a Área da Origem.
+                </p>
+            }
+            <app-campo rotulo="Nome">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    [value]="atual.personalizado.nome"
+                    (input)="ler('nome', $event)"
+                />
+            </app-campo>
+            <app-campo rotulo="O que faz">
+                <textarea
+                    class="campo__controle"
+                    rows="5"
+                    maxlength="4000"
+                    [value]="atual.personalizado.texto"
+                    (input)="ler('texto', $event)"
+                ></textarea>
+            </app-campo>
+            <div class="formulario__dupla">
+                <app-escolha
+                    rotulo="Custo"
+                    [opcoes]="CUSTOS"
+                    [valor]="atual.personalizado.custo === null ? 'NO_TEXTO' : 'FIXO'"
+                    (escolheu)="escolherCusto($event)"
+                />
+                @if (atual.personalizado.custo !== null) {
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">Energia</span>
+                        <app-step-input
+                            ariaRotulo="Energia"
+                            [min]="0"
+                            [max]="999"
+                            [valorExterno]="atual.personalizado.custo"
+                            (valorAlterado)="preencher({ custo: $event })"
+                        />
+                    </div>
+                }
+            </div>
+            <div class="formulario__dupla">
+                <app-escolha
+                    rotulo="Momento"
+                    [opcoes]="MOMENTOS"
+                    [valor]="atual.personalizado.momento ?? SEM_TAG"
+                    (escolheu)="escolherMomento($event)"
+                />
+                @if (!atual.personalizado.peculiaridade) {
+                    <app-escolha
+                        rotulo="Veio de qual Nível"
+                        [opcoes]="niveis()"
+                        [valor]="escreverNivel(atual.nivel)"
+                        (escolheu)="escolherNivel($event)"
+                    />
+                }
+            </div>
+            <app-bonus-mesa
+                [bonus]="atual.personalizado.bonus"
+                (mudou)="preencher({ bonus: $event })"
+            />
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!atual.personalizado.nome.trim()"
+            >
+                {{ atual.id ? "Salvar" : "Adicionar" }}
+            </button>
+        </form>
+    }
+</app-modal>

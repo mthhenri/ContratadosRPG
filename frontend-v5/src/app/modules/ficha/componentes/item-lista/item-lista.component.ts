@@ -15,6 +15,9 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
         }
         <span class="item__nome">{{ nome() }}</span>
       </div>
+      @if (valor()) {
+        <span class="item__valor">{{ valor() }}</span>
+      }
       @if (podeEditar()) {
         <div class="item__acoes">
           @if (editavel()) {
@@ -28,15 +31,17 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
               <app-icone nome="editar" />
             </button>
           }
-          <button
-            app-botao-icone
-            tamanho="compacto"
-            type="button"
-            [attr.aria-label]="'Tirar ' + nome()"
-            (click)="tirar.emit()"
-          >
-            <app-icone nome="excluir" />
-          </button>
+          @if (tiravel()) {
+            <button
+              app-botao-icone
+              tamanho="compacto"
+              type="button"
+              [attr.aria-label]="'Tirar ' + nome()"
+              (click)="tirar.emit()"
+            >
+              <app-icone nome="excluir" />
+            </button>
+          }
         </div>
       }
     </div>
@@ -52,8 +57,12 @@ export class ItemLista {
   readonly nome = input.required<string>();
   readonly etiqueta = input("");
   readonly descricao = input("");
+  /** À direita do nome, como o custo em Energia. */
+  readonly valor = input("");
   readonly podeEditar = input(false);
   readonly editavel = input(true);
+  /** O que a ficha põe sozinha não sai por aqui. */
+  readonly tiravel = input(true);
   /** Não vale agora: coberto por remédio, prótese ou longe do gatilho. */
   readonly apagado = input(false);
   readonly editar = output<void>();

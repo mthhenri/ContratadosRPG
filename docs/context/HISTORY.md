@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-09: habilidades, Maestria, Personalidade e Origem na ficha 5.0.0
+
+A ficha ganhou abas: Em jogo, Habilidades e História. A de habilidades separa por origem, mostra o texto do livro e os
+números do agente, e diz Nível a Nível o que falta, já com as trocas. A da mesa entra com nome, custo, texto e bônus
+que somam nos números da ficha.
+
+- **Os textos do livro são gerados** por `npm run regras:textos-v5`. Um teste acusa quando eles ficam velhos.
+- **Trocar de classe ou baixar o Nível não apaga nada.** O que ficou de fora aparece com aviso.
+- **A aba aberta continua montada** quando se vai a outra, para não perder um texto pela metade.
+- **`significado` no lugar de `habilidade`** na Personalidade, e a condição do Organismo Teimoso na ficha. Só fichas de
+  teste usavam o formato antigo.
+- Evidências: [verificacao.md](../specs/done/m13-09-habilidades-e-identidade/verificacao.md).
+
 ## 2026-12-28 — m13-08: a ficha 5.0.0 abre e dá para jogar com a parte principal
 
 O site novo ganhou a lista de fichas e a página do agente: identidade, Vida, Energia e gasto do turno, Defesa e

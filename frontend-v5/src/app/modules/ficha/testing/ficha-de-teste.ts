@@ -13,6 +13,7 @@ import { vi } from "vitest";
 
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
 import { FichaAgenteStore } from "../ficha-agente.store";
+import { HabilidadesAgente } from "../habilidades-agente";
 
 export interface FichaDeTeste {
   readonly escolhas?: Partial<AgenteFichaDto["escolhas"]>;
@@ -41,7 +42,9 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
     restaurar: vi.fn(() => Promise.resolve()),
   };
   TestBed.configureTestingModule({
-    providers: [ContasAbertasService, { provide: FichaAgenteStore, useValue: store }],
+    providers: [
+      ContasAbertasService, HabilidadesAgente, { provide: FichaAgenteStore, useValue: store },
+    ],
   });
   const tela = TestBed.createComponent(parte);
   const raiz = tela.nativeElement as HTMLElement;

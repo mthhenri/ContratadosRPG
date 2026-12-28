@@ -15,7 +15,9 @@ import { conferirFicha, ENDERECOS } from "./formato";
 import type {
     AgenteFichaDto, AgenteItemDto, FichaAgenteRevisaoDto, MudancaDto,
 } from "./gravacao.dtos";
-import { criarFichaVazia, lerFicha, montarAgente, separarDados } from "./montar";
+import {
+    criarFichaVazia, lerFicha, listarEscolhasNivel, montarAgente, separarDados,
+} from "./montar";
 import { aplicarMudanca, aplicarMudancas, assinarMudancas, MudancaInvalidaErro } from "./mudancas";
 import { ocultarPrivado, ocultarPrivadoDaRevisao } from "./privado";
 
@@ -420,4 +422,27 @@ it("toda parte da ficha tem um endereço só", () => {
         ...enderecar("escolhas.atributos", atributos), ...enderecar("estado", estado),
         ...enderecar("textos", textos),
     ].sort());
+});
+
+describe("habilidades por Nível", () => {
+    it("separa o que veio de um Nível, do livro ou da mesa", () => {
+        const personalizado = { nome: "Faro", texto: "", custo: 1, momento: null, bonus: [] };
+        expect(listarEscolhasNivel([
+            { id: "a", habilidade: HabilidadeEnum.RUPTURA, nivel: 0 },
+            { id: "b", personalizado, nivel: 1 },
+            { id: "c", habilidade: HabilidadeEnum.EVASAO },
+        ])).toEqual([
+            { nivel: 0, habilidades: [HabilidadeEnum.RUPTURA], personalizadas: 0 },
+            { nivel: 1, habilidades: [], personalizadas: 1 },
+        ]);
+    });
+
+    it("aceita só as condições do Organismo Teimoso", () => {
+        const vazia = criarFichaVazia("Agente");
+        const parte = "escolhas.condicaoMaestria";
+        expect(aplicarMudanca(vazia, { tipo: "DEFINIR", parte, valor: CondicaoEnum.SANGRAMENTO })
+            .escolhas.condicaoMaestria).toBe(CondicaoEnum.SANGRAMENTO);
+        expect(() => aplicarMudanca(vazia, { tipo: "DEFINIR", parte, valor: CondicaoEnum.CAIDO }))
+            .toThrow(MudancaInvalidaErro);
+    });
 });

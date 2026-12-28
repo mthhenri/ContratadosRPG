@@ -5,7 +5,7 @@ import { calcularDanoAtaque, calcularDanoSoco } from "../dano";
 import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
 import {
     ArquetipoEnum, AtributoEnum, ClasseEnum, GrupoHabilidadeEnum, HabilidadeEnum, ItemEnum,
-    MaestriaEnum, MelhoriaNivelEnum, MomentoHabilidadeEnum, ReacaoEnum, TipoDanoEnum,
+    MaestriaEnum, MelhoriaNivelEnum, ReacaoEnum, TipoDanoEnum,
 } from "../enums";
 import { listarBonusEquipamento } from "../equipamento";
 import { calcularLimiteGasto, calcularVidaMaxima } from "../saude";
@@ -18,10 +18,10 @@ import {
     obterFraquezasMutacoes, validarMutacoes,
 } from "./bonus";
 import {
-    contarFortificacoes, listarHabilidadesDisponiveis, obterCamadaHabilidade,
+    conferirMelhorias, contarFortificacoes, escolherNivelHabilidade, listarHabilidadesDisponiveis, obterCamadaHabilidade,
     obterHabilidadeInicial, validarHabilidades,
 } from "./escolhas";
-import { HABILIDADES } from "./habilidades.dados";
+import { HABILIDADES, nomearGrupo, NOME_MOMENTO } from "./habilidades.dados";
 import type { EfeitosAtaqueCalcularDto, EscolhaNivelDto, MutacaoDto } from "./habilidades.dtos";
 import {
     calcularCustoHabilidade, calcularDtArremessoBrutal, calcularNumerosHabilidade,
@@ -39,10 +39,6 @@ const SECAO_DO_GRUPO: Readonly<Record<GrupoHabilidadeEnum, string>> = {
     EXPERIMENTO_BESTIAL: "Experimento Bestial",
     EXPERIMENTO_ARTIFICIAL: "Experimento Artificial",
     EXPERIMENTO_HIBRIDO: "Experimento Híbrido",
-};
-const NOME_MOMENTO: Readonly<Record<MomentoHabilidadeEnum, string>> = {
-    PREPARACAO: "Preparação", INTENSIFICACAO: "Intensificação", REFINAMENTO: "Refinamento",
-    REACAO: "Reação", PASSIVA: "Passiva",
 };
 
 /** Marcações `**◆ Nome** [Momento · custo E]` da seção, sem as dos títulos menores que ela. */
@@ -70,6 +66,12 @@ describe("HABILIDADES — livro, a lista inteira", () => {
 
 const GUERREIRO = { classe: ClasseEnum.COMBATENTE, arquetipo: ArquetipoEnum.GUERREIRO };
 const BESTIAL = { classe: ClasseEnum.EXPERIMENTO_BESTIAL };
+
+describe("nomearGrupo", () => {
+    it.each(Object.values(GrupoHabilidadeEnum))("%s tem o nome do livro", (grupo) => {
+        expect(nomearGrupo(grupo)).toBe(SECAO_DO_GRUPO[grupo].replace("Habilidades Gerais", "Geral"));
+    });
+});
 
 describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
     it("separa o que é próprio, geral, de fora e proibido", () => {
@@ -117,6 +119,39 @@ describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
         expect(validar(0, escolhas([H.RUPTURA, H.LABIA, H.GUARDA]))).toEqual([]);
         expect(validar(0, escolhas([H.RUPTURA]))).toHaveLength(1);
         expect(validar(0, escolhas([H.PISTOLEIRO, H.COLADO]))).toHaveLength(1);
+    });
+
+    it("diz como está cada Nível e o que ainda cabe", () => {
+        const conferir = (nivel: number, itens: readonly EscolhaNivelDto[]) =>
+            conferirMelhorias({ ...GUERREIRO, nivel, escolhas: itens })
+                .map(({ situacao, cabem }) => [situacao, cabem.join()]);
+        expect(conferir(2, [])).toEqual([
+            ["FALTA", "PROPRIA,GERAL"], ["FALTA", "PROPRIA,GERAL"], ["FALTA", "GERAL"],
+        ]);
+        expect(conferir(2, escolhas([H.RUPTURA, H.LABIA], [H.EVASAO], [H.GUARDA, H.FINTAR])))
+            .toEqual([["FALTA", "GERAL"], ["FALTA", "GERAL"], ["SOBRA", ""]]);
+        expect(conferir(7, []).at(-1)).toEqual(["FECHADA", "PROPRIA,GERAL"]);
+        const daMesa = [{ nivel: 1, habilidades: [], personalizadas: 1 }];
+        expect(conferir(1, daMesa)[1][0]).toBe("FECHADA");
+        expect(contarFortificacoes({
+            nivel: 7, escolhas: [{ nivel: 7, habilidades: [], personalizadas: 1 }],
+        })).toBe(0);
+    });
+
+    it("põe a habilidade nova onde ela falta, primeiro sem troca", () => {
+        const escolher = (habilidade: HabilidadeEnum, nivel: number, ...itens: HabilidadeEnum[][]) =>
+            escolherNivelHabilidade({
+                ...GUERREIRO, habilidade, nivel, escolhas: escolhas(...itens),
+            });
+        expect(escolher(H.EVASAO, 2)).toBe(2);
+        expect(escolher(H.EVASAO, 1)).toBe(0);
+        expect(escolher(H.RUPTURA, 2, [H.COLADO, H.EMENDAR])).toBe(1);
+        expect(escolher(H.PISTOLEIRO, 4)).toBeNull();
+        expect(escolher(H.PISTOLEIRO, 5)).toBe(5);
+        expect(escolher(H.SOMBRA, 20)).toBeNull();
+        const cheio = [[H.RUPTURA, H.COLADO], [H.SACUDIR], [H.EVASAO], [H.EMENDAR], [H.LABIA],
+            [H.PISTOLEIRO], [H.GOLPE_CERTEIRO]];
+        expect(escolher(H.COURO_GROSSO, 7, ...cheio)).toBeNull();
     });
 
     it("aceita as trocas e não aceita o sentido contrário", () => {

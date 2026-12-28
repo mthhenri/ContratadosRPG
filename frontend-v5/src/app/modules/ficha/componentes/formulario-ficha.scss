@@ -51,6 +51,14 @@
     color: var(--text-dim);
 }
 
+// O que falta escolher, com o botão que escolhe ao lado.
+.convite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+}
+
 .resumo {
     margin: 0;
     font: 12px var(--font-sans);

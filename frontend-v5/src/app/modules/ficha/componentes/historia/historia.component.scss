@@ -1,0 +1,36 @@
+:host {
+    display: block;
+}
+
+.historia {
+    &__campo,
+    &__leitura {
+        display: block;
+        width: 100%;
+        font: 14px/1.6 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    // Na leitura, o texto fica direto no cartão.
+    &__leitura {
+        min-height: 0;
+        margin: calc(-1 * var(--space-8)) 0;
+        background: transparent;
+    }
+
+    &__campo {
+        min-height: 180px;
+        padding: 10px 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+    }
+
+    &__acoes {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: var(--space-8);
+    }
+}

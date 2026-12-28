@@ -1,0 +1,57 @@
+import { HabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
+
+import { montarParte } from "../../testing/ficha-de-teste";
+import { Personalidade } from "./personalidade.component";
+
+const estagio = (custo: number, texto: string) => ({ custo, texto });
+
+describe("Personalidade", () => {
+  it("guarda a palavra, o que ela significa e só os estágios escritos", () => {
+    const { clicar, digitar, ficha, raiz, salvar } = montarParte(Personalidade, {
+      escolhas: { nivel: 7 },
+    });
+    clicar("Escrever Personalidade");
+    expect(raiz.querySelectorAll(".personalidade__estagio")).toHaveLength(2);
+    digitar("form input[type=text]", " Valente ");
+    digitar(".personalidade__estagio textarea", "Avança.");
+    salvar();
+    expect(ficha().escolhas.personalidade).toEqual({
+      palavra: "Valente", significado: "", estagios: [estagio(0, "Avança.")],
+    });
+    expect(raiz.textContent).toContain("Falta escrever a 1ª Fortificação.");
+  });
+
+  it("vale o estágio das Fortificações, e a trocada por habilidade avisa", () => {
+    const personalidade = {
+      palavra: "Valente", significado: "Não recua.",
+      estagios: [estagio(2, "Um."), estagio(3, "Dois.")],
+    };
+    const { ficha, ler, tela } = montarParte(Personalidade, {
+      escolhas: { nivel: 7, personalidade },
+    });
+    expect(ler(".item__valor")).toBe("3 E");
+    expect(ler("app-aviso-ficha")).toBe("");
+    ficha.update((atual) => ({
+      ...atual,
+      escolhas: {
+        ...atual.escolhas,
+        habilidades: [{ id: "1", habilidade: HabilidadeEnum.COURO_GROSSO, nivel: 7 }],
+      },
+    }));
+    tela.detectChanges();
+    expect(ler(".item__valor")).toBe("2 E");
+    expect(ler("app-aviso-ficha")).toContain("não a tem agora");
+  });
+
+  it("avisa mais de uma palavra e custo acima de 6", () => {
+    const { ler } = montarParte(Personalidade, {
+      escolhas: {
+        personalidade: {
+          palavra: "Muito Valente", significado: "", estagios: [estagio(7, "Um.")],
+        },
+      },
+    });
+    expect(ler("app-aviso-ficha")).toContain("única palavra");
+    expect(ler("app-aviso-ficha")).toContain("custa até 6 E");
+  });
+});

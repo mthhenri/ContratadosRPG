@@ -1,10 +1,27 @@
 <app-modal
-    [aberto]="vista() !== null"
-    [titulo]="vista()?.titulo ?? ''"
+    [aberto]="vista() !== null || formula() !== null"
+    [titulo]="vista()?.titulo ?? formula()?.titulo ?? ''"
     largura="min(92vw, 520px)"
     posicao="inferior"
     (fechou)="fechar()"
 >
+    @if (formula(); as conta) {
+        <div class="conta conta--neutra">
+            <p class="conta__total">
+                <span class="conta__rotulo">Total</span>
+                <strong class="conta__numero">{{ conta.total }}</strong>
+            </p>
+            <ul class="conta__linhas">
+                @for (linha of conta.linhas; track $index) {
+                    <li class="conta__linha">
+                        <span class="conta__amostra" [class]="'conta__tom--' + linha.tom"></span>
+                        <span class="conta__origem">{{ linha.origem }}</span>
+                        <span class="conta__valor">{{ linha.texto }}</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
     @if (vista(); as conta) {
         <div class="conta" [class]="'conta--' + conta.cor">
             <p class="conta__total">

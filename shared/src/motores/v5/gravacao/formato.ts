@@ -12,6 +12,7 @@ import type { ProteseDto } from "../estado";
 import { NUMEROS_AJUSTAVEIS } from "../ficha";
 import type { DomDto } from "../fragmentos";
 import type { AutorHabilidadeDto, MutacaoDto, PotencialExtraidoDto } from "../habilidades";
+import { CONDICOES_ORGANISMO_TEIMOSO } from "../maestrias";
 import { montarIdAjuste, validarAlvo } from "./ajustes";
 import {
     booleano, conforme, decimal, formato, inteiro, lista, objeto, opcional, ouNulo, registroParcial,
@@ -66,6 +67,7 @@ const habilidadePersonalizada = objeto<HabilidadePersonalizadaDto>({
     custo: ouNulo(inteiro(0, 999)),
     momento: ouNulo(umDe(Object.values(MomentoHabilidadeEnum))),
     bonus,
+    peculiaridade: opcional(booleano),
 });
 
 const itemPersonalizado = objeto<ItemPersonalizadoDto>({
@@ -178,9 +180,10 @@ const ESCOLHAS: { readonly [T in keyof AgenteEscolhasDto]: Conferencia<AgenteEsc
     nivel: inteiro(0, NIVEL_MAXIMO),
     atributos,
     maestria: ouNulo(umDe(Object.values(MaestriaEnum))),
+    condicaoMaestria: ouNulo(umDe(CONDICOES_ORGANISMO_TEIMOSO)),
     personalidade: ouNulo(objeto<AgentePersonalidadeDto>({
         palavra: nome,
-        habilidade: nome,
+        significado: texto(400),
         estagios: lista(objeto<AgentePersonalidadeDto["estagios"][number]>({
             custo: inteiro(0, 99), texto: paragrafo,
         }), 5),

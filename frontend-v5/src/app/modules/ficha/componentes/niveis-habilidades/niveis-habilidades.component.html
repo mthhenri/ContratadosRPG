@@ -1,0 +1,45 @@
+<app-cartao titulo="Níveis">
+    <span cartaoIndice>//</span>
+    <ol class="niveis">
+        @for (linha of linhas(); track linha.nivel) {
+            <li class="nivel">
+                <span class="nivel__numero">
+                    <span class="nivel__rotulo">Nível</span>&ngsp;{{ linha.nivel }}
+                </span>
+                <div class="nivel__textos">
+                    <span class="nivel__melhoria">{{ linha.nome }}</span>
+                    <span class="nivel__escolhidas">{{ linha.escolhidas || linha.cabe }}</span>
+                    @if (linha.texto) {
+                        <span class="nivel__situacao" [class]="linha.classe">
+                            {{ linha.texto }}
+                        </span>
+                    }
+                </div>
+                @if (podeEditar() && linha.acao) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        [attr.aria-label]="linha.acao + ' no Nível ' + linha.nivel"
+                        (click)="escolhendo.set(linha.nivel)"
+                    >
+                        {{ linha.acao }}
+                    </button>
+                }
+            </li>
+        }
+    </ol>
+    @if (fora()) {
+        <p class="niveis__fora">Fora dos Níveis: {{ fora() }}.</p>
+    }
+</app-cartao>
+
+@if (podeEditar()) {
+    <app-catalogo-habilidades
+        [aberto]="escolhendo() !== null"
+        [nivel]="escolhendo()"
+        (fechou)="escolhendo.set(null)"
+    />
+}

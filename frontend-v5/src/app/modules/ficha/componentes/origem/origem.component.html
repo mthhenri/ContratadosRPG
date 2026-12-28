@@ -1,0 +1,138 @@
+<app-cartao titulo="Origem">
+    <span cartaoIndice>//</span>
+    @if (podeEditar() && atual()) {
+        <button
+            cartaoFim
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            aria-label="Editar Origem"
+            (click)="abrir()"
+        >
+            <app-icone nome="editar" />
+        </button>
+    }
+
+    @if (atual(); as atual) {
+        <div class="origem">
+            <h3 class="origem__nome">{{ atual.nome }}</h3>
+            @if (atual.avisos.length > 0) {
+                <app-aviso-ficha>{{ atual.avisos.join(" ") }}</app-aviso-ficha>
+            }
+            <dl class="origem__partes">
+                @if (atual.area) {
+                    <div>
+                        <dt class="origem__rotulo">Área</dt>
+                        <dd class="origem__texto">
+                            {{ atual.area }}
+                            <span class="origem__efeito">
+                                @if (semArea()) {
+                                    No Experimento, a Peculiaridade fica no lugar da Área.
+                                } @else {
+                                    +1 dado nos testes desses assuntos, menos em ataque, reação e
+                                    resistência a condição.
+                                }
+                            </span>
+                        </dd>
+                    </div>
+                }
+                @if (atual.cicatriz; as cicatriz) {
+                    <div>
+                        <dt class="origem__rotulo">Cicatriz: {{ cicatriz.nome }}</dt>
+                        <dd class="origem__texto">
+                            {{ cicatriz.texto }}
+                            <span class="origem__efeito">
+                                {{ cicatriz.efeito }} Quando ela pesa numa cena, devolve
+                                <strong class="origem__energia">{{ cicatriz.energia }}</strong>
+                                uma vez por cena.
+                            </span>
+                        </dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    } @else {
+        <p class="resumo convite">
+            Nenhuma ainda.
+            @if (podeEditar()) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="abrir()"
+                >
+                    Escrever Origem
+                </button>
+            }
+        </p>
+    }
+</app-cartao>
+
+<app-modal
+    titulo="Origem"
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [aberto]="rascunho() !== null"
+    (fechou)="rascunho.set(null)"
+>
+    @if (rascunho(); as rascunho) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            <app-campo rotulo="Nome" dica="O rótulo do passado: Bombeiro, Militar.">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    [value]="rascunho.nome"
+                    (input)="ler('nome', $event)"
+                />
+            </app-campo>
+            @if (!semArea()) {
+                <app-campo
+                    rotulo="Área"
+                    dica="Três ou quatro assuntos, separados por vírgula. Combate não vale."
+                >
+                    <textarea
+                        class="campo__controle"
+                        rows="2"
+                        maxlength="400"
+                        [value]="rascunho.area"
+                        (input)="ler('area', $event)"
+                    ></textarea>
+                </app-campo>
+            }
+            <app-escolha
+                rotulo="Cicatriz"
+                [opcoes]="CICATRIZES"
+                [valor]="rascunho.tipo ?? 'NENHUMA'"
+                (escolheu)="escolherCicatriz($event)"
+            />
+            @if (rascunho.tipo) {
+                <app-campo rotulo="Qual é" [dica]="efeito()">
+                    <textarea
+                        class="campo__controle"
+                        rows="2"
+                        maxlength="400"
+                        [value]="rascunho.texto"
+                        (input)="ler('texto', $event)"
+                    ></textarea>
+                </app-campo>
+            }
+            <p class="formulario__nota">
+                Jogador e Mestre definem a Origem juntos. Depois de definida, ela não muda.
+            </p>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!rascunho.nome.trim()"
+            >
+                Salvar
+            </button>
+        </form>
+    }
+</app-modal>

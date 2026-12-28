@@ -1,10 +1,10 @@
 import { Injectable, signal } from "@angular/core";
-import type { ContaDto, NumeroAlvoDto } from "@contratados-rpg/shared/motores/v5/comum";
+import type { ContaDto, ContaFormulaDto, NumeroAlvoDto } from "@contratados-rpg/shared/motores/v5/comum";
 
 /** Uma conta que não é um número da ficha, como o dano de um ataque ou o preço de um item. */
 export interface ContaAvulsa {
   readonly titulo: string;
-  readonly conta: ContaDto;
+  readonly conta: ContaDto | ContaFormulaDto;
 }
 
 /**

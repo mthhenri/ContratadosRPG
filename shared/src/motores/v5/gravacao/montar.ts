@@ -5,6 +5,7 @@ import {
 } from "../enums";
 import type { ItemAgenteDto } from "../equipamento";
 import type { AgenteCalcularDto } from "../ficha";
+import type { EscolhaNivelDto } from "../habilidades";
 import type { AgenteDadosDto, AgenteFichaDto, AgenteItemDto } from "./gravacao.dtos";
 
 /** Uma ficha sem nada escolhido. É também o que uma parte que ainda não existia recebe ao ser lida. */
@@ -19,6 +20,7 @@ export function criarFichaVazia(nome: string): AgenteFichaDto {
                 ATRIBUTOS.map((atributo) => [atributo, 1]),
             ) as AtributosDto,
             maestria: null,
+            condicaoMaestria: null,
             personalidade: null,
             origem: null,
             habilidades: [],
@@ -76,6 +78,17 @@ export function lerFicha(
 /** O que vai no JSONB. */
 export function separarDados({ escolhas, estado, ajustes, textos }: AgenteFichaDto): AgenteDadosDto {
     return { escolhas, estado, ajustes, textos };
+}
+
+/** As habilidades que vieram de um Nível, no formato de `conferirMelhorias`. */
+export function listarEscolhasNivel(
+    habilidades: AgenteFichaDto["escolhas"]["habilidades"],
+): readonly EscolhaNivelDto[] {
+    return habilidades.flatMap(({ nivel, habilidade }) => (nivel === undefined ? [] : [{
+        nivel,
+        habilidades: habilidade ? [habilidade] : [],
+        personalizadas: habilidade ? 0 : 1,
+    }]));
 }
 
 function ehDoLivro(item: AgenteItemDto): item is ItemAgenteDto {

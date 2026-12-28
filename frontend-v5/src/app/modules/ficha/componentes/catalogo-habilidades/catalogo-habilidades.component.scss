@@ -1,0 +1,66 @@
+@use "tema/breakpoints" as bp;
+
+.catalogo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    &__cabe {
+        margin: 0;
+        font: 13px/1.45 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__filtros {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: end;
+        gap: var(--space-12);
+
+        @include bp.mobile {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    // A altura fica parada enquanto a busca corta a lista.
+    &__lista {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        align-content: start;
+        align-items: start;
+        gap: 6px;
+        height: 56vh;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__fim {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        margin-top: 6px;
+    }
+
+    &__destino,
+    &__na-ficha {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+
+        &--fora {
+            color: var(--warning-texto);
+        }
+    }
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

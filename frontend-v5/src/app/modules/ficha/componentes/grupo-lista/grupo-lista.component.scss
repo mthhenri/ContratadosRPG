@@ -1,0 +1,64 @@
+:host {
+    --marca: var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+}
+
+:host(.grupo--aviso) {
+    --marca: var(--warning);
+}
+
+:host(.grupo--positiva) {
+    --marca: var(--positive);
+}
+
+:host(.grupo--energia) {
+    --marca: var(--energy);
+}
+
+:host(.grupo--acento) {
+    --marca: var(--accent);
+}
+
+.grupo {
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__titulo {
+        margin: 0;
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-dim);
+    }
+
+    &__contagem {
+        font: 10px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__lista {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        align-items: start;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        &:empty {
+            display: none;
+        }
+    }
+}

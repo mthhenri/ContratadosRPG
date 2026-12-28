@@ -112,11 +112,16 @@
         }
     }
 
-    &__coluna {
+    &__coluna,
+    &__painel {
         display: flex;
         flex-direction: column;
         gap: var(--gap-grid);
         min-width: 0;
+    }
+
+    &__painel[hidden] {
+        display: none;
     }
 
     &__listas {

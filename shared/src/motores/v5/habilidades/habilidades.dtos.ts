@@ -5,8 +5,8 @@ import type {
 } from "../comum";
 import type { AtaqueMontarDto, ExplosivoCalculadoDto } from "../dano";
 import type {
-    AtributoEnum, GrupoHabilidadeEnum, HabilidadeEnum, MaestriaEnum, MomentoHabilidadeEnum,
-    ReacaoEnum, TipoDanoEnum,
+    AtributoEnum, GrupoHabilidadeEnum, HabilidadeEnum, MaestriaEnum, MelhoriaNivelEnum,
+    MomentoHabilidadeEnum, ReacaoEnum, TipoDanoEnum,
 } from "../enums";
 
 export interface HabilidadeDefinicaoDto {
@@ -25,9 +25,28 @@ export interface EscolhaNivelDto {
     readonly nivel: number;
     /** Vazia na Fortificação de Personalidade que não foi trocada. */
     readonly habilidades: readonly HabilidadeEnum[];
+    /** Quantas habilidades inventadas na mesa entraram neste Nível. */
+    readonly personalizadas?: number;
 }
 
-/** Entrada de `validarHabilidades`. */
+/** De onde a habilidade é, do ponto de vista de um agente. */
+export type CamadaHabilidade = "PROPRIA" | "GERAL" | "OUTRA";
+
+/** Como está a melhoria de um Nível. */
+export interface MelhoriaConferidaDto {
+    readonly nivel: number;
+    readonly melhoria: MelhoriaNivelEnum;
+    readonly situacao: "FECHADA" | "FALTA" | "SOBRA";
+    /** De onde ainda pode vir uma habilidade, com as trocas. */
+    readonly cabem: readonly CamadaHabilidade[];
+}
+
+/** Entrada de `escolherNivelHabilidade`. */
+export interface NivelHabilidadeEscolherDto extends HabilidadesValidarDto {
+    readonly habilidade: HabilidadeEnum;
+}
+
+/** Entrada de `validarHabilidades` e `conferirMelhorias`. */
 export interface HabilidadesValidarDto extends FormacaoDto {
     readonly nivel: number;
     readonly escolhas: readonly EscolhaNivelDto[];

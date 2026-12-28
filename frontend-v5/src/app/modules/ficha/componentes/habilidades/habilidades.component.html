@@ -1,0 +1,141 @@
+<app-cartao titulo="Habilidades" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <div cartaoFim class="habilidades__acoes">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="pequeno"
+                type="button"
+                (click)="catalogoAberto.set(true)"
+            >
+                + Do livro
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="rascunho.set(criarRascunho())"
+            >
+                + Da mesa
+            </button>
+        </div>
+    }
+
+    <div class="habilidades">
+        <div class="habilidades__identidade">
+            <app-personalidade />
+            <app-maestria />
+        </div>
+
+        @if (faltaPeculiaridade()) {
+            <app-aviso-ficha icone="info">
+                Falta a Peculiaridade do Experimento.
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="rascunho.set(criarRascunho(true))"
+                    >
+                        Escrever Peculiaridade
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+
+        @if (momentos().length > 1) {
+            <div class="habilidades__filtro" role="group" aria-label="Mostrar só um momento">
+                @for (opcao of momentos(); track opcao.momento) {
+                    <button
+                        app-botao
+                        tamanho="pequeno"
+                        type="button"
+                        [variante]="filtro() === opcao.momento ? 'primario' : 'secundario'"
+                        [estilo]="filtro() === opcao.momento ? undefined : 'contorno'"
+                        [attr.aria-pressed]="filtro() === opcao.momento"
+                        (click)="filtrar(opcao.momento)"
+                    >
+                        {{ opcao.nome }}
+                    </button>
+                }
+            </div>
+        }
+
+        @for (grupo of grupos(); track grupo.titulo) {
+            <app-grupo-lista
+                [titulo]="grupo.titulo"
+                [contagem]="'' + grupo.linhas.length"
+                [marca]="grupo.marca"
+            >
+                @if (grupo.aviso) {
+                    <app-aviso-ficha>{{ grupo.aviso }}</app-aviso-ficha>
+                }
+                @for (linha of grupo.linhas; track linha.codigo) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [valor]="linha.custo"
+                        [podeEditar]="podeEditar() && linha.entrada !== null"
+                        (editar)="editar(linha)"
+                        (tirar)="tirar(linha)"
+                    >
+                        @if (linha.texto) {
+                            <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
+                        }
+                        @if (linha.numeros.length > 0) {
+                            <div class="linha-extra">
+                                @for (numero of linha.numeros; track numero.rotulo) {
+                                    <span>
+                                        {{ numero.rotulo }}&ngsp;<app-numero-avulso
+                                            [conta]="numero.valor"
+                                            [titulo]="linha.nome + ': ' + numero.rotulo"
+                                        />
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (linha.mutavel) {
+                            <app-mutacoes />
+                        }
+                    </li>
+                }
+            </app-grupo-lista>
+        }
+    </div>
+</app-cartao>
+
+@if (podeEditar()) {
+    <app-catalogo-habilidades
+        [aberto]="catalogoAberto()"
+        (fechou)="catalogoAberto.set(false)"
+    />
+    <app-habilidade-personalizada [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
+    <app-modal
+        largura="min(92vw, 420px)"
+        posicao="inferior"
+        [titulo]="mudandoNivel()?.nome ?? ''"
+        [aberto]="mudandoNivel() !== null"
+        (fechou)="mudandoNivel.set(null)"
+    >
+        @if (mudandoNivel()) {
+            <div class="formulario">
+                <app-escolha
+                    rotulo="Veio de qual Nível"
+                    [opcoes]="niveis()"
+                    [valor]="nivelAtual()"
+                    (escolheu)="mudarNivel($event)"
+                />
+                <p class="formulario__nota">
+                    Muda só a conta dos Níveis. A habilidade vale igual em qualquer um.
+                </p>
+            </div>
+        }
+    </app-modal>
+}

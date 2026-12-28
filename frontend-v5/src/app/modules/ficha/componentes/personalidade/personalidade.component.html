@@ -1,0 +1,113 @@
+<app-grupo-lista titulo="Personalidade" marca="acento">
+    @if (avisos()) {
+        <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+    }
+    @if (atual(); as atual) {
+        <li
+            app-item-lista
+            [nome]="atual.palavra"
+            [etiqueta]="atual.etiqueta"
+            [valor]="atual.custo"
+            [podeEditar]="podeEditar()"
+            (editar)="abrir()"
+            (tirar)="tirar()"
+        >
+            @if (atual.significado) {
+                <p class="personalidade__significado">“{{ atual.significado }}”</p>
+            }
+            @if (atual.texto) {
+                <app-texto-regra [texto]="atual.texto" [nome]="atual.palavra" />
+            }
+            <p class="resumo personalidade__limite">Não conta no limite de gasto.</p>
+        </li>
+    } @else {
+        <p class="resumo convite">
+            Nenhuma ainda.
+            @if (podeEditar()) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="abrir()"
+                >
+                    Escrever Personalidade
+                </button>
+            }
+        </p>
+    }
+</app-grupo-lista>
+
+<app-modal
+    titulo="Personalidade"
+    largura="min(92vw, 560px)"
+    posicao="inferior"
+    [aberto]="rascunho() !== null"
+    (fechou)="rascunho.set(null)"
+>
+    @if (rascunho(); as rascunho) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            <app-campo rotulo="Palavra" dica="Uma só, um adjetivo: Valente, Cruel.">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    [value]="rascunho.palavra"
+                    (input)="ler('palavra', $event)"
+                />
+            </app-campo>
+            <app-campo rotulo="O que ela significa para o agente">
+                <textarea
+                    class="campo__controle"
+                    rows="2"
+                    maxlength="400"
+                    [value]="rascunho.significado"
+                    (input)="ler('significado', $event)"
+                ></textarea>
+            </app-campo>
+            @for (campo of campos(); track $index) {
+                <div class="personalidade__estagio">
+                    @if (campo.sobra) {
+                        <p class="formulario__nota">O agente não tem esta Fortificação agora.</p>
+                    }
+                    <app-campo [rotulo]="campo.nome">
+                        <textarea
+                            class="campo__controle"
+                            rows="3"
+                            maxlength="4000"
+                            [value]="campo.texto"
+                            (input)="lerTexto($index, $event)"
+                        ></textarea>
+                    </app-campo>
+                    <div class="personalidade__custo">
+                        <span class="formulario__rotulo" aria-hidden="true">
+                            Energia, até {{ CUSTO_MAXIMO }}
+                        </span>
+                        <app-step-input
+                            [ariaRotulo]="'Energia: ' + campo.nome"
+                            [min]="0"
+                            [max]="99"
+                            [valorExterno]="campo.custo"
+                            (valorAlterado)="mudarEstagio($index, { custo: $event })"
+                        />
+                    </div>
+                </div>
+            }
+            <p class="formulario__nota">
+                O Mestre escreve a habilidade com você. Ela fica fechada no fim da primeira missão.
+            </p>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!rascunho.palavra.trim()"
+            >
+                Salvar
+            </button>
+        </form>
+    }
+</app-modal>

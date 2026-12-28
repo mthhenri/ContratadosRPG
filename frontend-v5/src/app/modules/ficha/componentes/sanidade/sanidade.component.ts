@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { ehExperimento } from "@contratados-rpg/shared/motores/v5/classes";
-import { NumeroAgenteEnum, PesoCenaEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CicatrizEnum, NumeroAgenteEnum, PesoCenaEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   calcularEfeitoSanidade,
   contarTraumasSemTratamento,
@@ -18,6 +18,7 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
+import { CICATRIZES } from "../origem/cicatrizes";
 import { PainelLista } from "../painel-lista/painel-lista.component";
 
 const VALE = "VALE";
@@ -75,6 +76,25 @@ export class Sanidade {
     efeito: this.descreverEfeito(marca),
   })));
 
+  /** A Cicatriz da Origem. Só a Fobia e o Hábito ligam e desligam. */
+  protected readonly cicatriz = computed(() => {
+    const ficha = this.store.ficha();
+    const cicatriz = ficha?.escolhas.origem?.cicatriz;
+    if (!ficha || !cicatriz) return null;
+    const { fobiaPresente, habitoPendente } = ficha.estado;
+    const { efeito, nome } = CICATRIZES[cicatriz.tipo];
+    const marca = {
+      [CicatrizEnum.FOBIA]: {
+        parte: "estado.fobiaPresente", rotulo: "Diante do gatilho", ativa: fobiaPresente,
+      },
+      [CicatrizEnum.HABITO]: {
+        parte: "estado.habitoPendente", rotulo: "Não atendido", ativa: habitoPendente,
+      },
+      [CicatrizEnum.LACO]: null,
+    }[cicatriz.tipo];
+    return { nome: cicatriz.texto || nome, etiqueta: `Cicatriz, ${nome}`, efeito, marca };
+  });
+
   /** A marca do formulário, com `id` vazio quando é nova; `null` com ele fechado. */
   protected readonly rascunho = signal<MarcaSanidadeDto | null>(null);
 
@@ -127,6 +147,10 @@ export class Sanidade {
     this.store.mudar({
       tipo: "ALTERAR", parte: "estado.marcasSanidade", id, campos: { presente: presente || null },
     });
+  }
+
+  protected mudarCicatriz(parte: string, ativa: boolean): void {
+    this.store.mudar({ tipo: "DEFINIR", parte, valor: ativa });
   }
 
   protected tirar({ id }: MarcaSanidadeDto): void {

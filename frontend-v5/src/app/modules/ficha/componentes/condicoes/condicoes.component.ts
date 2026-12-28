@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
-import { CondicaoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  CondicaoEnum, MaestriaEnum, TipoDanoEnum,
+} from "@contratados-rpg/shared/motores/v5/enums";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { NOME_TIPO_DANO } from "@contratados-rpg/shared/motores/v5/ficha";
 import type { AgenteCondicaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -10,6 +12,7 @@ import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
 import { PainelLista } from "../painel-lista/painel-lista.component";
@@ -32,7 +35,7 @@ const FORA_DA_ESCOLHA: readonly CondicaoEnum[] = [
  */
 @Component({
   selector: "app-condicoes",
-  imports: [Botao, Campo, Escolha, ItemLista, Modal, PainelLista, StepInput],
+  imports: [AvisoFicha, Botao, Campo, Escolha, ItemLista, Modal, PainelLista, StepInput],
   templateUrl: "./condicoes.component.html",
   styleUrl: "../formulario-ficha.scss",
 })
@@ -68,6 +71,14 @@ export class Condicoes {
         efeito: CONDICOES[condicao].efeito,
         etiqueta: causa ? `Vem de ${CONDICOES[causa].nome}` : "A ficha põe sozinha",
       }));
+  });
+  /** A condição sofrida de que o Organismo Teimoso deixa o agente imune. */
+  protected readonly imune = computed(() => {
+    const escolhas = this.store.ficha()?.escolhas;
+    const condicao = escolhas?.maestria === MaestriaEnum.ORGANISMO_TEIMOSO
+      ? escolhas.condicaoMaestria : null;
+    return condicao && this.sofridas().some((sofrida) => sofrida.condicao === condicao)
+      ? CONDICOES[condicao].nome : "";
   });
   protected readonly contagem = computed(
     () => String(this.linhas().length + this.derivadas().length),

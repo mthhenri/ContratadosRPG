@@ -1,0 +1,75 @@
+<ul class="mutacoes">
+    @for (linha of linhas(); track linha.id) {
+        <li class="mutacoes__linha">
+            <span class="mutacoes__texto">{{ linha.texto }}</span>
+            @if (podeEditar()) {
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    [attr.aria-label]="'Tirar ' + linha.texto"
+                    (click)="tirar(linha.id)"
+                >
+                    <app-icone nome="excluir" />
+                </button>
+            }
+        </li>
+    }
+</ul>
+@if (problemas().length > 0) {
+    <app-aviso-ficha>{{ problemas().join(" ") }}</app-aviso-ficha>
+}
+@if (podeEditar()) {
+    <button
+        app-botao
+        variante="secundario"
+        estilo="contorno"
+        tamanho="pequeno"
+        type="button"
+        (click)="abrir()"
+    >
+        Escolher mutação
+    </button>
+}
+
+<app-modal
+    titulo="Mutação"
+    largura="min(92vw, 420px)"
+    posicao="inferior"
+    [aberto]="rascunho() !== null"
+    (fechou)="rascunho.set(null)"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            <app-escolha
+                rotulo="Tipo"
+                [opcoes]="TIPOS"
+                [valor]="atual.tipo"
+                (escolheu)="escolherTipo($event)"
+            />
+            <div class="formulario__dupla">
+                <app-escolha
+                    [rotulo]="atual.tipo === 'MENTE' ? '+1 dado em' : 'Resistência a'"
+                    [opcoes]="alvos()"
+                    [valor]="atual.ganho"
+                    (escolheu)="escolherAlvo('ganho', $event)"
+                />
+                <app-escolha
+                    [rotulo]="atual.tipo === 'MENTE' ? '−1 dado em' : 'Fraqueza a'"
+                    [opcoes]="alvos()"
+                    [valor]="atual.perda"
+                    (escolheu)="escolherAlvo('perda', $event)"
+                />
+            </div>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+            >
+                Adicionar
+            </button>
+        </form>
+    }
+</app-modal>

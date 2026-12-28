@@ -1,0 +1,58 @@
+<app-cartao [titulo]="titulo()">
+    <span cartaoIndice>//</span>
+    @if (podeEditar() && rascunho() === null) {
+        <button
+            cartaoFim
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            [attr.aria-label]="(texto() ? 'Editar ' : 'Escrever ') + titulo()"
+            (click)="editar()"
+        >
+            {{ texto() ? "Editar" : "Escrever" }}
+        </button>
+    }
+
+    @if (rascunho() !== null) {
+        <app-editor-markdown
+            #editor
+            class="historia__campo"
+            [valor]="rascunho()!"
+            [rotulo]="titulo()"
+            (valorChange)="rascunho.set($event)"
+        />
+        <div class="historia__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                tamanho="pequeno"
+                type="button"
+                (click)="rascunho.set(null)"
+            >
+                Cancelar
+            </button>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="pequeno"
+                type="button"
+                (click)="salvar(editor.confirmarValor())"
+            >
+                Salvar
+            </button>
+        </div>
+    } @else if (texto().trim()) {
+        <app-editor-markdown
+            class="historia__leitura"
+            [valor]="texto()"
+            [somenteLeitura]="true"
+            [compacto]="true"
+            [rotulo]="titulo()"
+        />
+    } @else {
+        <p class="resumo">Nada escrito ainda.</p>
+    }
+</app-cartao>

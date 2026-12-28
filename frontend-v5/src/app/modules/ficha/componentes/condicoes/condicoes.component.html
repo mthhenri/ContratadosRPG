@@ -7,6 +7,11 @@
     [podeEditar]="podeEditar()"
     (adicionar)="abrirNova()"
 >
+    @if (imune()) {
+        <app-aviso-ficha>
+            O Organismo Teimoso deixa o agente imune a {{ imune() }}.
+        </app-aviso-ficha>
+    }
     @for (linha of linhas(); track linha.sofrida.id) {
         <li
             app-item-lista

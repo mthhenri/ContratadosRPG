@@ -4,10 +4,11 @@ import {
     GrupoHabilidadeEnum, HabilidadeEnum, MelhoriaNivelEnum, type ArquetipoEnum, type ClasseEnum,
 } from "../enums";
 import { HABILIDADES } from "./habilidades.dados";
-import type { HabilidadesValidarDto } from "./habilidades.dtos";
+import type {
+    CamadaHabilidade, HabilidadesValidarDto, MelhoriaConferidaDto, NivelHabilidadeEscolherDto,
+} from "./habilidades.dtos";
 
-/** De onde a habilidade é, do ponto de vista de um agente. */
-type CamadaHabilidade = "PROPRIA" | "GERAL" | "OUTRA";
+const CAMADAS: readonly CamadaHabilidade[] = ["PROPRIA", "GERAL", "OUTRA"];
 
 /** Quantas de cada camada uma melhoria aceita: [próprias, gerais, outras]. */
 type Composicao = readonly [proprias: number, gerais: number, outras: number];
@@ -60,8 +61,7 @@ export function obterCamadaHabilidade(
 export function listarHabilidadesDisponiveis(
     melhoria: MelhoriaNivelEnum, formacao: FormacaoDto,
 ): readonly HabilidadeEnum[] {
-    const camadas: readonly CamadaHabilidade[] = ["PROPRIA", "GERAL", "OUTRA"];
-    const aceitas = camadas.filter((_, indice) =>
+    const aceitas = CAMADAS.filter((_, indice) =>
         COMPOSICOES[melhoria].some((composicao) => composicao[indice] > 0));
     return Object.values(HabilidadeEnum).filter((habilidade) => {
         const camada = obterCamadaHabilidade(habilidade, formacao);
@@ -76,7 +76,48 @@ export function contarFortificacoes(
     return NIVEIS_AGENTE.slice(0, nivel + 1).filter((linha) =>
         linha.melhoria === MelhoriaNivelEnum.FORTIFICACAO
         && !escolhas.some((escolha) =>
-            escolha.nivel === linha.nivel && escolha.habilidades.length > 0)).length;
+            escolha.nivel === linha.nivel
+            && escolha.habilidades.length + (escolha.personalizadas ?? 0) > 0)).length;
+}
+
+/**
+ * Como está cada Nível: se a melhoria fechou, o que falta e de onde ainda pode vir. Habilidade
+ * inventada na mesa fecha o Nível em que entrou, porque quem decide o que ela vale é o Mestre.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Níveis e Melhorias de Agente".
+ */
+export function conferirMelhorias(dto: HabilidadesValidarDto): readonly MelhoriaConferidaDto[] {
+    return NIVEIS_AGENTE.slice(0, dto.nivel + 1).map(({ nivel, melhoria }) => {
+        const doNivel = dto.escolhas.filter((escolha) => escolha.nivel === nivel);
+        const camadas = doNivel.flatMap(({ habilidades }) =>
+            habilidades.map((habilidade) => obterCamadaHabilidade(habilidade, dto)));
+        const contagem = CAMADAS.map((camada) => camadas.filter((item) => item === camada).length);
+        const possiveis = COMPOSICOES[melhoria].filter((composicao) =>
+            composicao.every((quantas, indice) => quantas >= contagem[indice]));
+        const fechou = doNivel.some(({ personalizadas }) => personalizadas)
+            || possiveis.some((composicao) =>
+                composicao.every((quantas, indice) => quantas === contagem[indice]));
+        return {
+            nivel, melhoria,
+            situacao: fechou ? "FECHADA" : possiveis.length > 0 ? "FALTA" : "SOBRA",
+            cabem: CAMADAS.filter((_, indice) =>
+                possiveis.some((composicao) => composicao[indice] > contagem[indice])),
+        };
+    });
+}
+
+/**
+ * Em que Nível uma habilidade nova entra: o primeiro a que ela falta sem troca ou, se não houver, o
+ * primeiro que a aceita como troca. A Fortificação nunca é trocada sozinha. `null` quando não cabe.
+ */
+export function escolherNivelHabilidade(dto: NivelHabilidadeEscolherDto): number | null {
+    const camada = obterCamadaHabilidade(dto.habilidade, dto);
+    if (!camada) return null;
+    const abertos = conferirMelhorias(dto).filter(({ situacao, cabem }) =>
+        situacao === "FALTA" && cabem.includes(camada));
+    const semTroca = abertos.find(({ melhoria }) =>
+        COMPOSICOES[melhoria][0][CAMADAS.indexOf(camada)] > 0);
+    return (semTroca ?? abertos[0])?.nivel ?? null;
 }
 
 /**
@@ -87,19 +128,16 @@ export function contarFortificacoes(
  */
 export function validarHabilidades(dto: HabilidadesValidarDto): readonly string[] {
     const problemas: string[] = [];
-    for (const { nivel, melhoria } of NIVEIS_AGENTE.slice(0, dto.nivel + 1)) {
-        const contagem = { PROPRIA: 0, GERAL: 0, OUTRA: 0 };
+    for (const { nivel, situacao } of conferirMelhorias(dto)) {
         const escolhidas = dto.escolhas.filter((escolha) => escolha.nivel === nivel)
             .flatMap(({ habilidades }) => habilidades);
         for (const habilidade of escolhidas) {
-            const camada = obterCamadaHabilidade(habilidade, dto);
-            if (camada) contagem[camada]++;
-            else problemas.push(`O agente não pode ter ${HABILIDADES[habilidade].nome}.`);
+            if (obterCamadaHabilidade(habilidade, dto)) continue;
+            problemas.push(`O agente não pode ter ${HABILIDADES[habilidade].nome}.`);
         }
-        const cabe = COMPOSICOES[melhoria].some(([proprias, gerais, outras]) =>
-            contagem.PROPRIA === proprias && contagem.GERAL === gerais
-            && contagem.OUTRA === outras);
-        if (!cabe) problemas.push(`As habilidades do Nível ${nivel} não fecham com a melhoria.`);
+        if (situacao !== "FECHADA") {
+            problemas.push(`As habilidades do Nível ${nivel} não fecham com a melhoria.`);
+        }
     }
     if (dto.escolhas.some(({ nivel }) => nivel > dto.nivel)) {
         problemas.push(`Há habilidade de um Nível acima do ${dto.nivel}.`);

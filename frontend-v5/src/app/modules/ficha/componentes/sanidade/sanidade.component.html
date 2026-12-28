@@ -46,6 +46,35 @@
             </div>
         </li>
     }
+    @if (cicatriz(); as cicatriz) {
+        <li
+            app-item-lista
+            [nome]="cicatriz.nome"
+            [etiqueta]="cicatriz.etiqueta"
+            [descricao]="cicatriz.efeito"
+            [apagado]="!cicatriz.marca?.ativa"
+        >
+            @if (cicatriz.marca; as marca) {
+                <div class="linha-extra">
+                    @if (podeEditar()) {
+                        <button
+                            app-botao
+                            tamanho="pequeno"
+                            type="button"
+                            [variante]="marca.ativa ? 'primario' : 'secundario'"
+                            [estilo]="marca.ativa ? undefined : 'contorno'"
+                            [attr.aria-pressed]="marca.ativa"
+                            (click)="mudarCicatriz(marca.parte, !marca.ativa)"
+                        >
+                            {{ marca.rotulo }}
+                        </button>
+                    } @else if (marca.ativa) {
+                        <strong>{{ marca.rotulo }} agora</strong>
+                    }
+                </div>
+            }
+        </li>
+    }
 </app-painel-lista>
 
 <app-modal

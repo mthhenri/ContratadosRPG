@@ -1,6 +1,8 @@
 import { DatePipe } from "@angular/common";
 import { Component, computed, effect, inject, signal, untracked } from "@angular/core";
-import { ORIGEM_AJUSTE, type ParcelaDto } from "@contratados-rpg/shared/motores/v5/comum";
+import {
+  escreverFormula, ORIGEM_AJUSTE, type ParcelaDto,
+} from "@contratados-rpg/shared/motores/v5/comum";
 import { NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   nomearNumero,
@@ -55,9 +57,22 @@ export class ContaAberta {
   private readonly conta = computed(() => {
     const aberta = this.contas.aberta();
     if (!aberta) return null;
-    if ("conta" in aberta) return aberta.conta;
+    if ("conta" in aberta) return "total" in aberta.conta ? aberta.conta : null;
     const agente = this.store.agente();
     return agente && obterContaNumero(agente, aberta);
+  });
+
+  /** A conta de um dano ou de uma cura, em dados: não tem barra nem ajuste. */
+  protected readonly formula = computed(() => {
+    const aberta = this.contas.aberta();
+    if (!aberta || !("conta" in aberta) || "total" in aberta.conta) return null;
+    return {
+      titulo: aberta.titulo,
+      total: escreverFormula(aberta.conta),
+      linhas: aberta.conta.parcelas.map((parcela, indice) => ({
+        origem: parcela.origem, texto: escreverFormula(parcela), tom: indice % TONS,
+      })),
+    };
   });
 
   protected readonly ajuste = computed(() => {

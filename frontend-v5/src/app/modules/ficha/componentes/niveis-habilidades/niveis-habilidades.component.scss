@@ -1,0 +1,82 @@
+@use "tema/breakpoints" as bp;
+
+.niveis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 0 var(--space-20);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__fora {
+        margin: var(--space-12) 0 0;
+        font: 12px/1.4 var(--font-sans);
+        color: var(--warning-texto);
+        overflow-wrap: anywhere;
+    }
+}
+
+.nivel {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+
+    &__numero {
+        flex: none;
+        width: 26px;
+        font: 700 14px var(--font-mono);
+        text-align: center;
+        color: var(--text);
+    }
+
+    // O número já diz o Nível a quem vê a lista.
+    &__rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    &__textos {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    &__melhoria {
+        font: 600 9px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__escolhidas {
+        font: 13px/1.35 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__situacao {
+        font: 11px var(--font-mono);
+
+        &--falta {
+            color: var(--energy-texto);
+        }
+
+        &--sobra {
+            color: var(--warning-texto);
+        }
+    }
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

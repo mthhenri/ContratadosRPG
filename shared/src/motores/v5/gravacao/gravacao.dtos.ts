@@ -23,10 +23,10 @@ export interface AgenteFormacaoDto {
     readonly arquetipo: ArquetipoEnum | null;
 }
 
-/** A palavra e a habilidade que a mesa escreve para ela, com um estágio por Fortificação. */
+/** A palavra, a frase que a explica e a habilidade dela, com um estágio por Fortificação. */
 export interface AgentePersonalidadeDto {
     readonly palavra: string;
-    readonly habilidade: string;
+    readonly significado: string;
     readonly estagios: readonly { readonly custo: number; readonly texto: string }[];
 }
 
@@ -47,6 +47,8 @@ export interface HabilidadePersonalizadaDto {
     readonly custo: number | null;
     readonly momento: MomentoHabilidadeEnum | null;
     readonly bonus: readonly BonusPersonalizadoDto[];
+    /** A Peculiaridade do Experimento. */
+    readonly peculiaridade?: boolean;
 }
 
 /** Uma habilidade da ficha: do livro, só pelo código, ou inventada. */
@@ -101,6 +103,8 @@ export interface AgenteEscolhasDto {
     /** Pontos do agente, sem lesões nem ajustes. */
     readonly atributos: AtributosDto;
     readonly maestria: MaestriaEnum | null;
+    /** A condição a que o Organismo Teimoso deixa imune. */
+    readonly condicaoMaestria: CondicaoEnum | null;
     readonly personalidade: AgentePersonalidadeDto | null;
     readonly origem: AgenteOrigemDto | null;
     readonly habilidades: readonly AgenteHabilidadeDto[];

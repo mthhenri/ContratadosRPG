@@ -44,6 +44,12 @@
         overflow-wrap: anywhere;
     }
 
+    &__valor {
+        flex: none;
+        font: 700 12px var(--font-mono);
+        color: var(--energy-texto);
+    }
+
     &__acoes {
         display: flex;
         gap: var(--space-4);

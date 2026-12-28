@@ -1,0 +1,19 @@
+.habilidades {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+
+    &__acoes,
+    &__filtro {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    &__identidade {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        align-items: start;
+        gap: var(--space-16) var(--space-12);
+    }
+}

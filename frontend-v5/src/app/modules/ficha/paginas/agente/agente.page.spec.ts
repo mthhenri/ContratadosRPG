@@ -13,6 +13,7 @@ import {
 } from "../../componentes/conta-aberta/contas-abertas.service";
 import { FichaAgenteService } from "../../ficha-agente.service";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { HabilidadesAgente } from "../../habilidades-agente";
 import { AgentePage } from "./agente.page";
 
 describe("AgentePage", () => {
@@ -40,7 +41,9 @@ describe("AgentePage", () => {
     });
     TestBed.overrideComponent(AgentePage, {
       set: {
-        providers: [ContasAbertasService, { provide: FichaAgenteStore, useValue: store }],
+        providers: [
+          ContasAbertasService, HabilidadesAgente, { provide: FichaAgenteStore, useValue: store },
+        ],
       },
     });
     const tela = TestBed.createComponent(AgentePage);
@@ -62,6 +65,49 @@ describe("AgentePage", () => {
     expect(TestBed.inject(TopbarContextoService).contexto()).toBe("Agente");
     tela.destroy();
     expect(TestBed.inject(TopbarContextoService).contexto()).toBeNull();
+  });
+
+  it("abre as abas por toque e por teclado, e a que já abriu continua montada", () => {
+    const { raiz, store, tela } = montar();
+    store.ficha.set(criarFichaVazia("Agente"));
+    tela.detectChanges();
+    const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    expect(abas.map(({ textContent }) => textContent!.trim()))
+      .toEqual(["Em jogo", "Habilidades", "História"]);
+    expect(raiz.querySelector("app-habilidades")).toBeNull();
+    abas[1].click();
+    tela.detectChanges();
+    expect(raiz.querySelector("app-habilidades")).not.toBeNull();
+    expect(raiz.querySelector("#painel-EM_JOGO")!.hasAttribute("hidden")).toBe(true);
+    abas[1].focus();
+    abas[1].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    tela.detectChanges();
+    expect(raiz.querySelectorAll("app-historia")).toHaveLength(3);
+    expect(raiz.querySelector("app-habilidades")).not.toBeNull();
+  });
+
+  it("na tela estreita, o agente é a primeira aba", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const { raiz, store, tela } = montar();
+    store.ficha.set(criarFichaVazia("Agente"));
+    tela.detectChanges();
+    vi.unstubAllGlobals();
+    expect(raiz.querySelector("[role=tab]")!.textContent).toContain("Agente");
+    expect(raiz.querySelectorAll("app-saude")).toHaveLength(1);
+    expect(raiz.querySelector("#painel-AGENTE app-saude")).not.toBeNull();
+    expect(raiz.querySelector("app-atributos")).toBeNull();
+  });
+
+  it("quem só visualiza não vê história nem anotações", () => {
+    const { raiz, store, tela } = montar();
+    store.ficha.set(criarFichaVazia("Agente"));
+    store.podeEditar.set(false);
+    tela.detectChanges();
+    raiz.querySelector<HTMLButtonElement>("#aba-HISTORIA")!.click();
+    tela.detectChanges();
+    expect(raiz.querySelectorAll("app-historia")).toHaveLength(1);
   });
 
   it("mostra a gravação o tempo todo", () => {

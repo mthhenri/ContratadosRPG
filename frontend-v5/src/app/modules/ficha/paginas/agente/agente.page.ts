@@ -1,12 +1,16 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
-  Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal,
+  Component, computed, DestroyRef, effect, inject, input, linkedSignal, numberAttribute, signal,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
-import { Icone } from "../../../../shared/icone/icone.component";
+import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
+import { AbaPainel } from "../../../../shared/ui/abas/aba-painel.directive";
+import { Aba } from "../../../../shared/ui/abas/aba.component";
+import { Abas } from "../../../../shared/ui/abas/abas.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { ColunaAcoes } from "../../../../shared/ui/coluna-acoes/coluna-acoes.component";
@@ -21,13 +25,21 @@ import { Condicoes } from "../../componentes/condicoes/condicoes.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
 import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
 import { Defesas } from "../../componentes/defesas/defesas.component";
+import { Habilidades } from "../../componentes/habilidades/habilidades.component";
+import { Historia } from "../../componentes/historia/historia.component";
 import { HistoricoFicha } from "../../componentes/historico-ficha/historico-ficha.component";
 import { Identidade } from "../../componentes/identidade/identidade.component";
 import { Lesoes } from "../../componentes/lesoes/lesoes.component";
+import {
+  NiveisHabilidades,
+} from "../../componentes/niveis-habilidades/niveis-habilidades.component";
 import { NumerosJogo } from "../../componentes/numeros-jogo/numeros-jogo.component";
+import { Origem } from "../../componentes/origem/origem.component";
 import { Sanidade } from "../../componentes/sanidade/sanidade.component";
 import { Saude } from "../../componentes/saude/saude.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { HabilidadesAgente } from "../../habilidades-agente";
+import { criarTelaEstreita } from "../../tela-estreita";
 
 const GRAVACAO = {
   SALVA: { texto: "Salvo", classe: "agente__gravacao--salva" },
@@ -35,15 +47,31 @@ const GRAVACAO = {
   SEM_CONEXAO: { texto: "Sem conexão. Guardado aqui", classe: "agente__gravacao--erro" },
 } as const;
 
+type AbaFicha = "AGENTE" | "EM_JOGO" | "HABILIDADES" | "HISTORIA";
+
+interface OpcaoAba {
+  readonly valor: AbaFicha;
+  readonly rotulo: string;
+  readonly icone: IconeNome;
+}
+
+const ABAS: readonly OpcaoAba[] = [
+  { valor: "AGENTE", rotulo: "Agente", icone: "agente" },
+  { valor: "EM_JOGO", rotulo: "Em jogo", icone: "visao-geral" },
+  { valor: "HABILIDADES", rotulo: "Habilidades", icone: "habilidades" },
+  { valor: "HISTORIA", rotulo: "História", icone: "anotacoes" },
+];
+
 /** A ficha de um agente 5.0.0. A página só arruma as partes: cada uma lê e muda a ficha sozinha. */
 @Component({
   selector: "app-agente-page",
   imports: [
-    Atributos, Botao, BotaoIcone, ColunaAcoes, ColunaAcoesItem, ColunaAcoesRegiao, Condicoes,
-    ContaAberta, Defesas, Esqueleto, EstadoVazio, HistoricoFicha, Icone, Identidade, Lesoes,
-    NumerosJogo, RouterLink, Sanidade, Saude, Tooltip,
+    Aba, AbaPainel, Abas, Atributos, Botao, BotaoIcone, ColunaAcoes, ColunaAcoesItem,
+    ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio, Habilidades,
+    Historia, HistoricoFicha, Icone, Identidade, Lesoes, NgTemplateOutlet, NiveisHabilidades,
+    NumerosJogo, Origem, RouterLink, Sanidade, Saude, Tooltip,
   ],
-  providers: [ContasAbertasService, FichaAgenteStore],
+  providers: [ContasAbertasService, FichaAgenteStore, HabilidadesAgente],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",
 })
@@ -61,11 +89,31 @@ export class AgentePage {
   protected readonly gravacao = computed(() => GRAVACAO[this.store.situacao()]);
   protected readonly historicoAberto = signal(false);
 
+  /** Sem lugar para duas colunas, a da esquerda vira a primeira aba. */
+  protected readonly estreita = criarTelaEstreita();
+  protected readonly abas = computed(
+    () => ABAS.filter(({ valor }) => valor !== "AGENTE" || this.estreita()),
+  );
+  private readonly escolhida = signal<AbaFicha | null>(null);
+  protected readonly aba = computed(() => {
+    const escolhida = this.escolhida();
+    return this.abas().find(({ valor }) => valor === escolhida)?.valor ?? this.abas()[0].valor;
+  });
+  /** Uma aba já aberta continua montada: trocar de aba não perde o que estava sendo escrito. */
+  protected readonly visitadas = linkedSignal<AbaFicha, ReadonlySet<AbaFicha>>({
+    source: this.aba,
+    computation: (aba, antes) => new Set([...(antes?.value ?? []), aba]),
+  });
+
   constructor() {
     const topbar = inject(TopbarContextoService);
     effect(() => void this.store.abrir(this.id()));
     effect(() => topbar.definir(this.ficha()?.nome ?? null));
     inject(DestroyRef).onDestroy(() => topbar.limpar());
+  }
+
+  protected abrirAba(valor: string): void {
+    this.escolhida.set(valor as AbaFicha);
   }
 
   protected tentarDeNovo(): void {

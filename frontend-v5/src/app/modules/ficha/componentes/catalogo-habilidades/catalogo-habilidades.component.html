@@ -1,0 +1,70 @@
+<app-modal
+    largura="min(94vw, 860px)"
+    posicao="inferior"
+    [titulo]="titulo()"
+    [aberto]="aberto()"
+    (fechou)="fechou.emit()"
+>
+    @if (aberto()) {
+        <div class="catalogo">
+            @if (cabe()) {
+                <p class="catalogo__cabe">{{ cabe() }}</p>
+            }
+            <div class="catalogo__filtros">
+                <app-campo rotulo="Buscar no nome e no texto" icone="busca">
+                    <input
+                        class="campo__controle"
+                        type="search"
+                        autocomplete="off"
+                        [value]="busca()"
+                        (input)="lerBusca($event)"
+                    />
+                </app-campo>
+                <app-escolha
+                    rotulo="Lista"
+                    [opcoes]="grupos()"
+                    [valor]="grupo()"
+                    (escolheu)="grupo.set($event)"
+                />
+            </div>
+            <ul class="catalogo__lista">
+                @for (linha of linhas(); track linha.habilidade) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [valor]="linha.custo"
+                    >
+                        <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
+                        <div class="catalogo__fim">
+                            @if (linha.naFicha) {
+                                <span class="catalogo__na-ficha">Na ficha</span>
+                            } @else {
+                                <span
+                                    class="catalogo__destino"
+                                    [class.catalogo__destino--fora]="linha.nivel === null"
+                                >
+                                    {{ linha.destino }}
+                                </span>
+                                <button
+                                    app-botao
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    type="button"
+                                    [attr.aria-label]="'Adicionar ' + linha.nome"
+                                    (click)="adicionar(linha.habilidade, linha.nivel)"
+                                >
+                                    Adicionar
+                                </button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (linhas().length === 0) {
+                <app-estado-vazio tamanho="compacto" titulo="Nenhuma habilidade encontrada." />
+            }
+        </div>
+    }
+</app-modal>

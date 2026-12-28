@@ -1,7 +1,25 @@
-import { GrupoHabilidadeEnum, HabilidadeEnum, MomentoHabilidadeEnum } from "../enums";
+import { ARQUETIPOS, NOME_CLASSE } from "../classes";
+import {
+    GrupoHabilidadeEnum, HabilidadeEnum, MomentoHabilidadeEnum, type ArquetipoEnum, type ClasseEnum,
+} from "../enums";
 import type { HabilidadeDefinicaoDto } from "./habilidades.dtos";
 
 const { PREPARACAO, INTENSIFICACAO, REFINAMENTO, REACAO, PASSIVA } = MomentoHabilidadeEnum;
+
+export const NOME_MOMENTO: Readonly<Record<MomentoHabilidadeEnum, string>> = {
+    [PREPARACAO]: "Preparação",
+    [INTENSIFICACAO]: "Intensificação",
+    [REFINAMENTO]: "Refinamento",
+    [REACAO]: "Reação",
+    [PASSIVA]: "Passiva",
+};
+
+/** Nome da lista a que uma habilidade pertence: "Geral", "Combatente", "Guerreiro". */
+export function nomearGrupo(grupo: GrupoHabilidadeEnum): string {
+    if (grupo === GrupoHabilidadeEnum.GERAL) return "Geral";
+    const nome: string = grupo;
+    return ARQUETIPOS[nome as ArquetipoEnum]?.nome ?? NOME_CLASSE[nome as ClasseEnum];
+}
 
 /**
  * Nome, grupo, custo e momento de cada habilidade. O custo é `null` quando ele tem conta própria
