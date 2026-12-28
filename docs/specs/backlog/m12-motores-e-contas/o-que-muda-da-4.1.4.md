@@ -1,6 +1,6 @@
 # O que muda da 4.1.4 para a 5.0.0
 
-[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798458263-8333). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
+[PROPOSTA] Lista da tarefa m12-01, feita em 27/12 pela leitura dos dois livros, tópico por tópico. Fontes: Sistema 4.1.4 e Oficina do Contratados 5 (página 1798459492-86f6). Ela serve para saber o que o motor V5 pode aproveitar e o que precisa ser escrito de novo. O texto da regra está em `docs/core/sistema-v5.0.0.md`, e em caso de diferença ele vence esta lista.
 
 ## Como ler
 

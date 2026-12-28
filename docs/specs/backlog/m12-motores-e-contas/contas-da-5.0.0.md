@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os textos (página 1798458263-8333). A linha L é de 28/12.
+[APROVADO em 27/12] O livro já traz os textos (página 1798459492-86f6). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ A coluna "Muda" compara com o que o motor fazia antes da resposta.
 | Dons de Dano com subtipos diferentes | Corte e Impacto são opções diferentes e se somam | não |
 | Dom de Dano na carne | Não vale em Explosivos nem no Míssil | não |
 | Forjado em par com a Anomalia | O par arredonda antes de dobrar: no Módulo V, 7 e depois 14 | não |
-| Torreta | O teste usa o atributo Pontaria e a Proficiência do dono, sem nenhum outro bônus | sim |
+| Torreta | O teste usa o atributo Pontaria e a Proficiência do dono, sem nenhum outro bônus. Braços Pesados não afeta o dano dela | sim |
 | Refeição Proteica no descanso curto | 1× de Vida, salvo se for insalubre ou interrompido | sim |
 | Conexão Bizarra | Só a resistência a dano reduz a metade. Se o dano for Mental, vale a resistência Mental no lugar dela | sim |
 | Prótese de Reparo | O efeito desce um grau, mas a lesão continua do mesmo grau. Uma Leve não se junta a uma Grave reparada; outra Grave se junta, vira Mortal, e a prótese se perde | conferir |

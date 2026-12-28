@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798458263-8333; sha256 do corpo: a7e72a5f177bf225eac02fbb15c15bd3b5e28ab9dd48c77d50ac392761d4682d -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798459492-86f6; sha256 do corpo: 21bf7780697b36a77614facc41c77b7290681bc34e872361e193a670fd209ff6 -->
 
 # Sistema
 
@@ -2006,7 +2006,7 @@ Cada exótica é uma **arma de referência com uma propriedade própria**. Ela f
 | --- | --- | --- | --- | --- | --- |
 | **Quebra-Átomos** | D$ 3.500 | 4 | Arma de Fogo | 2D8 Químico[Fogo] | Alcance médio, Células de Plasma. A Instável também é de fogo. |
 | **Lança-Chamas** | D$ 3.000 | 4 | Arma de Fogo | 2D6 Químico[Fogo] | Alvo único, alcance curto, Propano. Em Chamas de fábrica (1D6 por acúmulo). |
-| **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono. O teste usa o atributo Pontaria e a Proficiência dele, sem nenhum outro bônus. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
+| **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono. O teste usa o atributo Pontaria e a Proficiência dele, sem nenhum outro bônus. Braços Pesados não afeta o dano dela. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
 | **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (aceita as modificações de Munição). Sangramento de fábrica (1D8 por acúmulo). |
 | **Bazuca** | D$ 3.000 | 7 | Lançador | Míssil: 4D12 [Explosão] | Raio 7 m. O Míssil segue as regras dos Explosivos e recebe as modificações deles, compradas por míssil. A Bazuca aceita só Mira Laser, Mira Dot, Alcance e Tática. Custa D$ 3.000. |
 

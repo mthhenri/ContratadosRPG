@@ -1,5 +1,11 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — Livro da 5.0.0: a Torreta ganha a frase dos Braços Pesados
+
+Cópia nova do livro (página 1798459492-86f6), aprovada pelo autor: "Braços Pesados não afeta o dano dela." O motor já
+fazia assim desde o `dbe37515`. Mudaram só a linha da Torreta no livro e na lista de contas e o número da página. As
+fichas de prova são as mesmas, e os testes do motor 5, que leem o livro, passam.
+
 ## 2026-12-28 — m13-07: todo número da ficha 5.0.0 abre a própria conta
 
 Tocar num número mostra de onde veio cada parte. Quem edita diz o total que quer, e a ficha guarda só a diferença para
