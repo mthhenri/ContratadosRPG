@@ -5,5 +5,6 @@ export { conferirFicha } from "./formato";
 export * from "./gravacao.dtos";
 export * from "./montar";
 export * from "./mudancas";
+export * from "./passagem";
 export * from "./privado";
 export * from "./registro.dtos";

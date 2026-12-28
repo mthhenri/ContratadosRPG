@@ -3,7 +3,7 @@ import { calcularValorEntrega, calcularVendaIrregular } from "@contratados-rpg/s
 import { normalizarPeso, type ContaDto } from "@contratados-rpg/shared/motores/v5/comum";
 import { calcularGastoMunicao } from "@contratados-rpg/shared/motores/v5/dano";
 import {
-  CategoriaItemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, PatenteEnum,
+  CategoriaItemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, PatenteEnum, UsoFragmentoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   ARMAS,
@@ -243,26 +243,35 @@ export class InventarioAgente {
     );
   }
 
+  /** O que sai da ficha junto com a linha inteira de um item. */
+  listarMudancasTirar(item: AgenteItemDto): readonly MudancaDto[] {
+    return this.ficarCom(item, 0);
+  }
+
   tirar(item: AgenteItemDto, quantidade: number): void {
     this.store.mudar(...this.ficarCom(item, item.quantidade - quantidade));
+  }
+
+  /** Só entra em uso o que tem lugar: nas mãos ou no corpo, sem aviso novo. */
+  cabeEmUso(item: ItemAgenteDto): boolean {
+    if (ITENS[item.item].porte === null || !podeUsarItem(item)) return false;
+    const comEle = this.conferirUso([...this.doLivro(), { ...item, emUso: true }]);
+    return comEle.length <= this.avisosDeUso().length;
   }
 
   private conferirUso(itens: readonly ItemAgenteDto[]): readonly string[] {
     return validarItensEmUso({ itens, paiol: this.paiol(), maoPesada: this.maoPesada() });
   }
 
-  /** Só entra em uso o que tem lugar: nas mãos ou no corpo, sem aviso novo. */
-  private cabeEmUso(item: ItemAgenteDto): boolean {
-    if (ITENS[item.item].porte === null || !podeUsarItem(item)) return false;
-    const comEle = this.conferirUso([...this.doLivro(), { ...item, emUso: true }]);
-    return comEle.length <= this.avisosDeUso().length;
-  }
-
   /** Deixa a linha com esta quantidade. Sem nenhuma, ela sai, e a munição se solta da arma. */
   private ficarCom(
     { id, naPochete }: AgenteItemDto, quantidade: number, campos: CamposItem = {},
   ): readonly MudancaDto[] {
-    if (quantidade <= 0) return [{ tipo: "TIRAR", parte: PARTE, id }, ...this.soltarDaArma(id)];
+    if (quantidade <= 0) {
+      return [
+        { tipo: "TIRAR", parte: PARTE, id }, ...this.soltarDaArma(id), ...this.soltarFragmentos(id),
+      ];
+    }
     return [{
       tipo: "ALTERAR", parte: PARTE, id,
       campos: {
@@ -275,6 +284,17 @@ export class InventarioAgente {
   private soltarDaArma(arma: string, menos?: string): readonly MudancaDto[] {
     return this.itens().filter(({ armaId, id }) => armaId === arma && id !== menos)
       .map(({ id }) => ({ tipo: "ALTERAR", parte: PARTE, id, campos: { armaId: null } }));
+  }
+
+  /** O fragmento de um item que sai fica solto. O Forjado é o próprio item, e sai com ele. */
+  private soltarFragmentos(item: string): readonly MudancaDto[] {
+    const parte = "escolhas.fragmentos";
+    return (this.store.ficha()?.escolhas.fragmentos ?? []).filter(({ itemId }) => itemId === item)
+      .map(({ id, uso }) => (uso === UsoFragmentoEnum.FORJADO
+        ? { tipo: "TIRAR", parte, id }
+        : {
+          tipo: "ALTERAR", parte, id, campos: { uso: UsoFragmentoEnum.SOLTO, itemId: null },
+        }));
   }
 
   private mudarComDinheiro(diferenca: number, ...mudancas: readonly MudancaDto[]): void {

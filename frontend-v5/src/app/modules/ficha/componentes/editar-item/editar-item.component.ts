@@ -63,6 +63,8 @@ export class EditarItem {
     return {
       nome: nomearItem(item),
       usos,
+      /** O Forjado é um só, preso ao fragmento. */
+      contavel: !item.forjado,
       rotuloGastos: categoria === CategoriaItemEnum.MUNICAO ? "Cenas já gastas" : "Usos já gastos",
       marcas: this.listarMarcas(item),
       subtipo: categoria === CategoriaItemEnum.CORPO_A_CORPO
@@ -139,7 +141,7 @@ export class EditarItem {
       ["duasMaos", "Com as duas mãos", item.item === ItemEnum.ACESSORIO_DE_COMBATE],
       ["montado", "Montado com sucata", categoria === CategoriaItemEnum.EXPLOSIVO
         && item.item !== ItemEnum.SUCATA_DE_EXPLOSIVOS],
-      ["heranca", "Item de herança", contarUsosItem(item) === null],
+      ["heranca", "Item de herança", contarUsosItem(item) === null && !item.forjado],
     ];
     return marcas.filter(([campo, , cabe]) => cabe || item[campo])
       .map(([campo, nome]) => ({ campo, nome, ativa: Boolean(item[campo]) }));

@@ -1,9 +1,22 @@
 import type { DadoDto } from "../comum";
-import { ModuloFragmentoEnum, PatenteEnum } from "../enums";
+import { ModuloFragmentoEnum, MoldeDomEnum, PatenteEnum } from "../enums";
 import type { MercadoFragmentoDto } from "./fragmentos.dtos";
 
 /** Do mais fraco ao excepcional; a posição é a linha das tabelas de Dom. */
 export const MODULOS: readonly ModuloFragmentoEnum[] = Object.values(ModuloFragmentoEnum);
+
+export const NOME_MOLDE_DOM: Readonly<Record<MoldeDomEnum, string>> = {
+    [MoldeDomEnum.DANO]: "Dano",
+    [MoldeDomEnum.TESTE]: "Teste",
+    [MoldeDomEnum.PROTECAO]: "Proteção",
+    [MoldeDomEnum.CONTROLE]: "Controle",
+    [MoldeDomEnum.PERCEPCAO]: "Percepção",
+    [MoldeDomEnum.MOVIMENTO]: "Movimento",
+    [MoldeDomEnum.SUSTENTO]: "Sustento",
+    [MoldeDomEnum.DOMINIO]: "Domínio",
+    [MoldeDomEnum.VITALIDADE]: "Vitalidade",
+    [MoldeDomEnum.FENOMENO]: "Fenômeno",
+};
 
 /** Energia máxima que cada Módulo tira. Fonte: docs/core/sistema-v5.0.0.md — "Custo". */
 export const CUSTO_MODULO: readonly number[] = [2, 3, 5, 7, 10, 13, 18, 25];

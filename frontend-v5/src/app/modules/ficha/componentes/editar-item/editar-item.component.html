@@ -20,16 +20,18 @@
                     />
                 </app-campo>
                 <div class="formulario__dupla">
-                    <div class="formulario__grupo">
-                        <span class="formulario__rotulo" aria-hidden="true">Quantidade</span>
-                        <app-step-input
-                            ariaRotulo="Quantidade"
-                            [min]="1"
-                            [max]="999"
-                            [valorExterno]="atual.quantidade"
-                            (valorAlterado)="preencher({ quantidade: $event })"
-                        />
-                    </div>
+                    @if (vista.contavel) {
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">Quantidade</span>
+                            <app-step-input
+                                ariaRotulo="Quantidade"
+                                [min]="1"
+                                [max]="999"
+                                [valorExterno]="atual.quantidade"
+                                (valorAlterado)="preencher({ quantidade: $event })"
+                            />
+                        </div>
+                    }
                     @if (vista.usos > 1) {
                         <div class="formulario__grupo">
                             <span class="formulario__rotulo" aria-hidden="true">

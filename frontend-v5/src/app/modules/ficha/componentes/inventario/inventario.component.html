@@ -62,6 +62,7 @@
                         [etiqueta]="linha.etiqueta"
                         [apagado]="!!linha.item.quebrado"
                         [podeEditar]="podeEditar()"
+                        [tiravel]="!linha.item.forjado"
                         (editar)="abrir('EDITAR', linha.item)"
                         (tirar)="abrir('TIRAR', linha.item)"
                     >
@@ -102,6 +103,11 @@
                         @if (linha.avisos) {
                             <app-aviso-ficha class="inventario__aviso">
                                 {{ linha.avisos }}
+                            </app-aviso-ficha>
+                        }
+                        @if (linha.item.forjado && linha.item.quebrado) {
+                            <app-aviso-ficha class="inventario__aviso">
+                                Quebrado, não tem efeito. Forjado, ele se refaz no próximo descanso.
                             </app-aviso-ficha>
                         }
                         @if (linha.conserto; as conserto) {

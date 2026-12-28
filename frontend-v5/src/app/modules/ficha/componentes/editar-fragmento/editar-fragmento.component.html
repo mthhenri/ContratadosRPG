@@ -1,0 +1,123 @@
+<app-modal
+    largura="min(94vw, 680px)"
+    posicao="inferior"
+    [titulo]="rascunho()?.id ? 'Mudar fragmento' : 'Novo fragmento'"
+    [aberto]="rascunho() !== null"
+    (fechou)="fechou.emit()"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            @if (atual.id) {
+                <app-aviso-ficha icone="info">
+                    No jogo, o Módulo, os moldes e as opções não mudam depois da extração. Mude aqui
+                    só para corrigir a ficha.
+                </app-aviso-ficha>
+            } @else {
+                <app-escolha
+                    rotulo="Como chegou"
+                    [opcoes]="ENTRADAS"
+                    [valor]="entrada()"
+                    (escolheu)="escolherEntrada($event)"
+                />
+                @if (!comprado()) {
+                    <p class="formulario__nota">
+                        A extração é um teste de Medicina ou Intelecto contra 15 + Nível da
+                        criatura, que só o Mestre sabe. É ele quem diz o Módulo que saiu. A forma,
+                        os moldes e as opções não mudam depois.
+                    </p>
+                }
+            }
+            <div class="formulario__dupla">
+                <app-campo rotulo="Nome (opcional)">
+                    <input
+                        class="campo__controle"
+                        type="text"
+                        maxlength="120"
+                        autocomplete="off"
+                        [value]="atual.nome ?? ''"
+                        (input)="ler('nome', $event)"
+                    />
+                </app-campo>
+                <app-escolha
+                    rotulo="Módulo"
+                    [opcoes]="MODULOS"
+                    [valor]="atual.modulo"
+                    (escolheu)="escolherModulo($event)"
+                />
+            </div>
+            @for (dom of atual.doms; track $index) {
+                <app-escolha-dom
+                    [rotulo]="atual.doms.length > 1 ? 'Molde ' + ($index + 1) : 'Molde'"
+                    [dom]="dom"
+                    [modulo]="atual.modulo"
+                    [menos]="atual.doms[1 - $index]?.molde ?? null"
+                    (mudou)="mudarDom($index, $event)"
+                />
+            }
+            @if (!atual.id) {
+                <div class="formulario__dupla">
+                    <app-escolha
+                        rotulo="Forma"
+                        [opcoes]="FORMAS"
+                        [valor]="atual.forma"
+                        (escolheu)="escolherForma($event)"
+                    />
+                    @if (atual.forma === FORJADO) {
+                        <app-escolha
+                            rotulo="Vira qual item"
+                            [opcoes]="FORJAVEIS"
+                            [valor]="forjar()"
+                            (escolheu)="escolherItem($event)"
+                        />
+                    }
+                </div>
+                <p class="formulario__nota">{{ explicaForma() }}</p>
+            }
+            <div class="convite">
+                <button
+                    app-botao
+                    tamanho="pequeno"
+                    type="button"
+                    [variante]="atual.formaNatural ? 'primario' : 'secundario'"
+                    [estilo]="atual.formaNatural ? undefined : 'contorno'"
+                    [attr.aria-pressed]="!!atual.formaNatural"
+                    (click)="preencher({ formaNatural: !atual.formaNatural })"
+                >
+                    É a forma natural da criatura
+                </button>
+                <span class="resumo">Custa como o Módulo anterior.</span>
+            </div>
+            @for (texto of TEXTOS; track texto.campo) {
+                <app-campo [rotulo]="texto.rotulo">
+                    <textarea
+                        class="campo__controle"
+                        rows="2"
+                        maxlength="4000"
+                        [value]="atual[texto.campo] ?? ''"
+                        (input)="ler(texto.campo, $event)"
+                    ></textarea>
+                </app-campo>
+            }
+            @if (vista(); as vista) {
+                <div>
+                    <p class="resumo">Tira {{ vista.custo }} da Energia máxima.</p>
+                    @for (dados of vista.doms; track dados.dom.molde) {
+                        <app-dados-dom [dados]="dados" />
+                    }
+                </div>
+                @if (vista.avisos) {
+                    <app-aviso-ficha>{{ vista.avisos }}</app-aviso-ficha>
+                }
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="submit"
+                    class="formulario__salvar"
+                >
+                    {{ vista.botao }}
+                </button>
+            }
+        </form>
+    }
+</app-modal>

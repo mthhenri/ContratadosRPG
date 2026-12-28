@@ -89,6 +89,19 @@ function lerModificacoes(categoria) {
     return textos;
 }
 
+/** O texto de um molde de Dom, sem as tabelas, até o começo do próximo. */
+function lerMolde(nome, nomes) {
+    const secao = lerSecao("Dom");
+    const inicio = secao.findIndex((linha) => linha.startsWith(`**${nome}.** `));
+    if (inicio < 0) throw new Error(`O livro não tem o molde "${nome}".`);
+    const fim = secao.findIndex((linha, indice) => indice > inicio
+        && ["Módulo Zero", ...nomes].some((outro) => linha.startsWith(`**${outro}.** `)));
+    return secao.slice(inicio, fim)
+        .filter((linha) => linha.trim() !== "" && !linha.startsWith("|"))
+        .map((linha) => limpar(linha).replace(/^- /, ""))
+        .join("\n").slice(`${nome}. `.length);
+}
+
 /** Um literal de texto em pedaços que cabem na largura do repositório. */
 function escreverTexto(texto) {
     const pedacos = [];
@@ -135,6 +148,18 @@ gravar(
 gravar(
     "maestrias", "TEXTOS_MAESTRIAS", "MaestriaEnum", "\"Maestrias\"",
     mapear(motor("maestrias").MAESTRIAS, ({ nome }) => lerMaestria(nome)),
+);
+
+
+const { NOME_MOLDE_DOM } = motor("fragmentos");
+gravar(
+    "moldes", "TEXTOS_MOLDES", "MoldeDomEnum", "\"Dom\", sem as tabelas",
+    mapear(NOME_MOLDE_DOM, (nome) => lerMolde(nome, Object.values(NOME_MOLDE_DOM))),
+);
+const textosAmplificadores = lerItens(["Lista de Amplificadores"]);
+gravar(
+    "amplificadores", "TEXTOS_AMPLIFICADORES", "AmplificadorEnum", "\"Lista de Amplificadores\"",
+    mapear(motor("amplificadores").AMPLIFICADORES, ({ nome }) => textosAmplificadores.get(nome)),
 );
 
 const { ITENS, MODIFICACOES, NOME_CATEGORIA_ITEM, NOME_MODIFICACAO } = motor("equipamento");

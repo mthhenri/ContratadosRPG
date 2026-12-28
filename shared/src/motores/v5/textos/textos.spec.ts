@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 
+import { AMPLIFICADORES } from "../amplificadores";
 import {
-    CategoriaItemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ModificacaoEnum,
+    AmplificadorEnum, CategoriaItemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ModificacaoEnum,
+    MoldeDomEnum,
 } from "../enums";
 import { ITENS, MODIFICACOES, NOME_CATEGORIA_ITEM, NOME_MODIFICACAO } from "../equipamento";
+import { NOME_MOLDE_DOM } from "../fragmentos";
 import { HABILIDADES } from "../habilidades";
 import { MAESTRIAS } from "../maestrias";
 import { lerLivro, lerSecao, lerTabelas, limparTexto } from "../_livro/livro";
-import { TEXTOS_HABILIDADES, TEXTOS_ITENS, TEXTOS_MAESTRIAS, TEXTOS_MODIFICACOES } from ".";
+import {
+    TEXTOS_AMPLIFICADORES, TEXTOS_HABILIDADES, TEXTOS_ITENS, TEXTOS_MAESTRIAS,
+    TEXTOS_MODIFICACOES, TEXTOS_MOLDES,
+} from ".";
 
 const REFAZER = "Texto velho: rode `npm run regras:textos-v5`.";
 
@@ -43,6 +49,22 @@ describe("textos — iguais ao livro", () => {
             ["Efeito", "Propriedade", "Espaços e efeito"].includes(titulo));
         const texto = tabela.find(([primeira]) => primeira === nome)![coluna];
         expect(TEXTOS_ITENS[item] ?? "—", REFAZER).toBe(texto ?? "—");
+    });
+
+    it.each(Object.values(AmplificadorEnum))("Amplificador %s", (amplificador) => {
+        const [tabela] = lerTabelas(lerSecao("Lista de Amplificadores"));
+        const { nome } = AMPLIFICADORES[amplificador];
+        const linha = tabela.find(([primeira]) => primeira === nome);
+        expect(TEXTOS_AMPLIFICADORES[amplificador], REFAZER).toBe(linha![1]);
+    });
+
+    it("os moldes de Dom, na ordem do livro e sem as tabelas", () => {
+        const texto = lerSecao("Dom").filter((linha) => !linha.startsWith("|"))
+            .map((linha) => limparTexto(linha).replace(/^- /, "")).filter(Boolean).join("\n");
+        const juntos = Object.values(MoldeDomEnum)
+            .map((molde) => `${NOME_MOLDE_DOM[molde]}. ${TEXTOS_MOLDES[molde]}`).join("\n");
+        const inicio = texto.indexOf("Dano. Soma");
+        expect(juntos, REFAZER).toBe(texto.slice(inicio, texto.indexOf("\nMódulo Zero.", inicio)));
     });
 
     it.each(Object.values(CategoriaItemEnum))("modificações em %s", (categoria) => {

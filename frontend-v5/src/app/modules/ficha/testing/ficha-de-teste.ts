@@ -12,7 +12,9 @@ import {
 import { vi } from "vitest";
 
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
+import { AmplificadoresAgente } from "../amplificadores-agente";
 import { FichaAgenteStore } from "../ficha-agente.store";
+import { FragmentosAgente } from "../fragmentos-agente";
 import { HabilidadesAgente } from "../habilidades-agente";
 import { InventarioAgente } from "../inventario-agente";
 
@@ -45,7 +47,8 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
   };
   TestBed.configureTestingModule({
     providers: [
-      ContasAbertasService, HabilidadesAgente, InventarioAgente,
+      AmplificadoresAgente, ContasAbertasService, FragmentosAgente, HabilidadesAgente,
+      InventarioAgente,
       { provide: FichaAgenteStore, useValue: store },
     ],
   });

@@ -1,10 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal } from "@angular/core";
 import { ATRIBUTOS, NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
-import {
-  AlcanceEnum, AtributoEnum, SubtipoDanoEnum, TipoDanoEnum,
-} from "@contratados-rpg/shared/motores/v5/enums";
-import type { TipoDanoCompletoDto } from "@contratados-rpg/shared/motores/v5/equipamento";
-import { NOME_ALCANCE, nomearTipoDano } from "@contratados-rpg/shared/motores/v5/ficha";
+import { AlcanceEnum, AtributoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { NOME_ALCANCE } from "@contratados-rpg/shared/motores/v5/ficha";
 import type { AgenteItemDto, ItemPersonalizadoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
@@ -12,6 +9,9 @@ import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { InventarioAgente } from "../../inventario-agente";
+import {
+  escreverTipoDano, lerTipoDano, OPCAO_SEM_TIPO, OPCOES_TIPO_DANO,
+} from "../../tipos-dano";
 import { BonusMesa } from "../bonus-mesa/bonus-mesa.component";
 import { Escolha } from "../escolha/escolha.component";
 
@@ -28,13 +28,6 @@ export function criarRascunhoItem(): RascunhoItem {
   };
 }
 
-const SEM_TIPO = "SEM_TIPO";
-const { CORTE, IMPACTO, PERFURACAO, ...DO_QUIMICO } = SubtipoDanoEnum;
-const TIPOS: readonly TipoDanoCompletoDto[] = [
-  ...Object.values(TipoDanoEnum).map((tipo) => ({ tipo })),
-  ...[CORTE, IMPACTO, PERFURACAO].map((subtipo) => ({ tipo: TipoDanoEnum.FISICO, subtipo })),
-  ...Object.values(DO_QUIMICO).map((subtipo) => ({ tipo: TipoDanoEnum.QUIMICO, subtipo })),
-];
 const ATAQUE_NOVO: AtaqueMesa = {
   atributo: AtributoEnum.LUTA, dano: { dados: [{ quantidade: 1, faces: 6 }], fixo: 0 },
   tipo: { tipo: TipoDanoEnum.FISICO }, alcance: AlcanceEnum.CORPO_A_CORPO,
@@ -56,10 +49,9 @@ export class ItemMesa {
   protected readonly rascunho = signal<RascunhoItem | null>(null);
   protected readonly dado = computed(() =>
     this.rascunho()?.personalizado.ataque?.dano.dados[0] ?? { quantidade: 0, faces: 6 });
-  protected readonly tipo = computed(() => {
-    const tipo = this.rascunho()?.personalizado.ataque?.tipo;
-    return tipo ? nomearTipoDano(tipo) : SEM_TIPO;
-  });
+  protected readonly tipo = computed(
+    () => escreverTipoDano(this.rascunho()?.personalizado.ataque?.tipo ?? null),
+  );
 
   protected readonly ATRIBUTOS = ATRIBUTOS.map((atributo) =>
     ({ valor: atributo, rotulo: NOME_ATRIBUTO[atributo] }));
@@ -67,10 +59,7 @@ export class ItemMesa {
     ({ valor: alcance, rotulo: NOME_ALCANCE[alcance] }));
   protected readonly FACES = [4, 6, 8, 10, 12, 20].map((faces) =>
     ({ valor: String(faces), rotulo: `D${faces}` }));
-  protected readonly TIPOS = [
-    { valor: SEM_TIPO, rotulo: "Sem tipo" },
-    ...TIPOS.map(nomearTipoDano).map((nome) => ({ valor: nome, rotulo: nome })),
-  ];
+  protected readonly TIPOS = [OPCAO_SEM_TIPO, ...OPCOES_TIPO_DANO];
 
   constructor() {
     effect(() => this.rascunho.set(this.inicial()));
@@ -115,7 +104,7 @@ export class ItemMesa {
   }
 
   protected escolherTipo(nome: string): void {
-    this.mudarAtaque({ tipo: TIPOS.find((tipo) => nomearTipoDano(tipo) === nome) ?? null });
+    this.mudarAtaque({ tipo: lerTipoDano(nome) });
   }
 
   /** Um dado só; os outros que o item já tiver ficam. */

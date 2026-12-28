@@ -1,0 +1,165 @@
+<app-cartao titulo="Amplificadores" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <button
+            cartaoFim
+            app-botao
+            variante="primario"
+            tamanho="pequeno"
+            type="button"
+            (click)="abrirCatalogo()"
+        >
+            + Instalar
+        </button>
+    }
+
+    <div class="amplificadores">
+        <p class="resumo">
+            {{ ligados() }} de&ngsp;<app-numero-ficha [alvo]="LIMITE" />. O agente usa no máximo um
+            por turno.
+        </p>
+        @if (avisos()) {
+            <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+        }
+        @if (linhas().length > 0) {
+            <app-grupo-lista titulo="Instalados" marca="acento" [contagem]="'' + linhas().length">
+                @for (linha of linhas(); track linha.codigo) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [descricao]="linha.texto"
+                        [apagado]="linha.desligado"
+                        [podeEditar]="podeEditar()"
+                        [editavel]="false"
+                        (tirar)="abrirRemocao(linha.codigo)"
+                    >
+                        <button
+                            itemAcao
+                            app-botao-icone
+                            tamanho="compacto"
+                            type="button"
+                            [ativo]="!linha.desligado"
+                            [attr.aria-pressed]="!linha.desligado"
+                            [attr.aria-label]="'Ligar ' + linha.nome"
+                            [appTooltip]="linha.desligado ? 'Desligado' : 'Ligado'"
+                            (click)="alternar(linha.instalado)"
+                        >
+                            <app-icone nome="amplificador" />
+                        </button>
+                        @if (podeEditar() && !linha.desligado) {
+                            <div class="linha-extra">
+                                <button
+                                    app-botao
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    type="button"
+                                    [attr.aria-label]="linha.acao + ': ' + linha.nome"
+                                    (click)="usar(linha)"
+                                >
+                                    {{ linha.acao }}
+                                </button>
+                            </div>
+                        }
+                    </li>
+                }
+            </app-grupo-lista>
+            <app-fim-da-cena />
+        } @else {
+            <app-estado-vazio
+                tamanho="compacto"
+                icone="amplificador"
+                titulo="Nenhum Amplificador instalado."
+            />
+        }
+    </div>
+</app-cartao>
+
+@if (podeEditar()) {
+    <app-modal
+        titulo="Instalar Amplificador"
+        largura="min(94vw, 860px)"
+        posicao="inferior"
+        [aberto]="instalando()"
+        (fechou)="instalando.set(false)"
+    >
+        @if (instalando()) {
+            <div class="formulario">
+                <app-escolha
+                    rotulo="Como entra na ficha"
+                    [opcoes]="ENTRADAS"
+                    [valor]="entrada()"
+                    (escolheu)="entrada.set($event)"
+                />
+                <p class="formulario__nota" role="status">
+                    Só na Enfermaria da Base, entre missões. {{ situacao() }}
+                </p>
+                <ul class="amplificadores__catalogo">
+                    @for (linha of catalogo(); track linha.codigo) {
+                        <li
+                            app-item-lista
+                            [nome]="linha.nome"
+                            [valor]="PRECO"
+                            [descricao]="linha.texto"
+                            [apagado]="linha.instalado"
+                        >
+                            <div class="linha-extra">
+                                <button
+                                    app-botao
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    type="button"
+                                    [disabled]="linha.instalado"
+                                    [attr.aria-label]="'Instalar ' + linha.nome"
+                                    (click)="instalar(linha.codigo)"
+                                >
+                                    {{ linha.instalado ? "Instalado" : "Instalar" }}
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </app-modal>
+    <app-repetir-amplificador [nome]="repetindo()" (fechou)="repetindo.set(null)" />
+    <app-modal
+        largura="min(92vw, 420px)"
+        posicao="inferior"
+        [titulo]="'Remover ' + (removendo()?.nome ?? '')"
+        [aberto]="removendo() !== null"
+        (fechou)="abrirRemocao(null)"
+    >
+        @if (removendo(); as linha) {
+            <div class="formulario">
+                <p class="formulario__nota">
+                    Só na Enfermaria da Base, entre missões. A Fundação paga {{ VENDA }} pelo
+                    Amplificador removido. Pôr outro igual custa {{ PRECO }} de novo.
+                </p>
+                <div class="formulario__acoes">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="remover(linha.instalado, false)"
+                    >
+                        Só remover
+                    </button>
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="remover(linha.instalado, true)"
+                    >
+                        Vender por {{ VENDA }}
+                    </button>
+                </div>
+            </div>
+        }
+    </app-modal>
+}

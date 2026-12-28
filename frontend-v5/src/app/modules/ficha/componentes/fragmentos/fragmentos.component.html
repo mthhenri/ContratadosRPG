@@ -1,0 +1,196 @@
+<app-cartao titulo="Fragmentos" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <div cartaoFim class="fragmentos__acoes">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="pequeno"
+                type="button"
+                (click)="rascunho.set(criarRascunhoFragmento())"
+            >
+                + Fragmento
+            </button>
+            @if (temFragmentos()) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="descansando.set(true)"
+                >
+                    Descanso
+                </button>
+            }
+        </div>
+    }
+
+    <div class="fragmentos">
+        @if (temFragmentos()) {
+            @if (custo(); as custo) {
+                <p class="resumo">
+                    Tiram&ngsp;<app-numero-avulso [conta]="custo" titulo="Custo dos Fragmentos" />
+                    da Energia máxima.
+                </p>
+            }
+        }
+        @if (avisos()) {
+            <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+        }
+        @if (rejeicao()) {
+            <app-aviso-ficha>
+                Rejeição Biológica: até o fim do dia, o agente não pode impor fragmentos na carne.
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="encerrarRejeicao()"
+                    >
+                        O dia acabou
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+        @if (emAnomalia()) {
+            <app-aviso-ficha tom="vida" icone="fragmento">
+                Anomalia Biológica até o fim da cena: todos os fragmentos estão Despertos, e o
+                agente tem −1 dado em todos os testes e fica Exposto. Morrer agora não tem volta.
+                <app-fim-da-cena avisoAcoes />
+            </app-aviso-ficha>
+        } @else if (podeAnomalia()) {
+            <app-aviso-ficha icone="fragmento">
+                Os fragmentos consomem metade ou mais da Energia máxima. No turno dele, o agente
+                pode deixar as criaturas assumirem.
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="ativarAnomalia()"
+                    >
+                        Anomalia Biológica
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+
+        @for (grupo of grupos(); track grupo.titulo) {
+            <app-grupo-lista
+                [titulo]="grupo.titulo"
+                [contagem]="'' + grupo.linhas.length"
+                [marca]="grupo.marca"
+            >
+                @for (linha of grupo.linhas; track linha.fragmento.id) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [valor]="linha.custo"
+                        [apagado]="!linha.imposto"
+                        [podeEditar]="podeEditar()"
+                        (editar)="editar(linha.fragmento)"
+                        (tirar)="abrir('TIRAR', linha.fragmento)"
+                    >
+                        @for (dados of linha.doms; track dados.dom.molde) {
+                            <app-dados-dom [dados]="dados" />
+                        }
+                        @if (linha.desligados) {
+                            <p class="fragmentos__nota">{{ linha.desligados }}</p>
+                        }
+                        @for (texto of linha.textos; track texto.rotulo) {
+                            <p class="fragmentos__texto">
+                                <strong>{{ texto.rotulo }}:</strong> {{ texto.texto }}
+                            </p>
+                        }
+                        <app-texto-regra [texto]="linha.livro" [nome]="linha.nome" />
+                        @if (linha.espera) {
+                            <p class="fragmentos__nota">
+                                Exigência quebrada: só aceita a Fome depois do próximo descanso
+                                longo.
+                            </p>
+                        }
+                        @if (linha.acoes.length > 0) {
+                            <div class="linha-extra">
+                                @for (acao of linha.acoes; track acao.nome) {
+                                    <button
+                                        app-botao
+                                        variante="secundario"
+                                        estilo="contorno"
+                                        tamanho="pequeno"
+                                        type="button"
+                                        [attr.aria-label]="acao.nome + ': ' + linha.nome"
+                                        (click)="acao.fazer()"
+                                    >
+                                        {{ acao.nome }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </app-grupo-lista>
+        } @empty {
+            <app-estado-vazio
+                tamanho="compacto"
+                icone="fragmento"
+                titulo="O agente não tem Fragmentos."
+            />
+        }
+        @if (mostraFimDaCena()) {
+            <app-fim-da-cena />
+        }
+    </div>
+</app-cartao>
+
+@if (podeEditar()) {
+    <app-editar-fragmento [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
+    <app-tirar-fragmento [fragmento]="tirando()" (fechou)="fechar()" />
+    <app-descanso-fragmentos [aberto]="descansando()" (fechou)="descansando.set(false)" />
+    <app-modal
+        largura="min(92vw, 420px)"
+        posicao="inferior"
+        titulo="Acoplar fragmento"
+        [aberto]="acoplando() !== null"
+        (fechou)="fechar()"
+    >
+        @if (acoplando(); as fragmento) {
+            <div class="formulario">
+                @if (itensLivres().length > 0) {
+                    <app-escolha
+                        rotulo="Em qual item"
+                        [opcoes]="itensLivres()"
+                        [valor]="itemEscolhido()"
+                        (escolheu)="itemEscolhido.set($event)"
+                    />
+                    <p class="formulario__nota">
+                        É uma ação completa. O Dom vale quando o agente usa o item, e dá para tirar
+                        depois.
+                    </p>
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        class="formulario__salvar"
+                        (click)="acoplar(fragmento)"
+                    >
+                        Acoplar
+                    </button>
+                } @else {
+                    <p class="formulario__nota">
+                        Nenhum item do Inventário aceita outro fragmento. Cada item aceita um, e o
+                        par Akimbo, dois.
+                    </p>
+                }
+            </div>
+        }
+    </app-modal>
+}

@@ -32,8 +32,9 @@
 > [m13-07](../specs/done/m13-07-conta-aberta-e-ajuste.spec.md) (todo número abre a conta e aceita ajuste na mão), a
 > [m13-08](../specs/done/m13-08-ficha-principal.spec.md) (lista de fichas e a ficha principal), a
 > [m13-09](../specs/done/m13-09-habilidades-e-identidade.spec.md) (habilidades por Nível, Maestria, Personalidade,
-> Origem e história) e a [m13-10](../specs/done/m13-10-inventario-e-loja.spec.md) (inventário, loja, modificações e
-> item da mesa). A próxima é a m13-11, Fragmentos e Amplificadores. Nada desta branch vai à `master` sem autorização do autor.
+> Origem e história), a [m13-10](../specs/done/m13-10-inventario-e-loja.spec.md) (inventário, loja, modificações e
+> item da mesa) e a [m13-11](../specs/done/m13-11-fragmentos-e-amplificadores.spec.md) (Fragmentos e Amplificadores). A próxima
+> é a m13-12, rolagens e reações. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

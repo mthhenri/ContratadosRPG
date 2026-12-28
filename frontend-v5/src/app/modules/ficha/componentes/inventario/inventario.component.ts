@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
-import { CategoriaItemEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  CategoriaItemEnum, NumeroAgenteEnum, UsoFragmentoEnum,
+} from "@contratados-rpg/shared/motores/v5/enums";
 import {
   calcularReparoCampo,
   contarUsosItem,
@@ -23,6 +25,7 @@ import { Empilhamento } from "../../../../shared/ui/empilhamento/empilhamento.co
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarDinheiro, formatarNumero } from "../../formatar-numero";
+import { nomearFragmento } from "../../fragmentos-agente";
 import {
   chamarItem, ehItemDoLivro, InventarioAgente, nomearItem, podeUsarItem,
 } from "../../inventario-agente";
@@ -145,6 +148,8 @@ export class Inventario {
     const doLivro = ehItemDoLivro(item) ? item : null;
     const nome = chamarItem(item);
     const arma = armaId && this.inventario.doLivro().find(({ id }) => id === armaId);
+    const dentro = (this.store.ficha()?.escolhas.fragmentos ?? []).filter(({ itemId, uso }) =>
+      itemId === item.id && uso !== UsoFragmentoEnum.FORJADO).map(nomearFragmento);
     return {
       item, nome,
       titulo: quantidade > 1 ? `${nome} × ${formatarNumero(quantidade)}` : nome,
@@ -156,6 +161,8 @@ export class Inventario {
         item.inicial && "equipamento inicial",
         item.heranca && "herança",
         item.montado && "montado com sucata",
+        item.forjado && "Forjado",
+        dentro.length > 0 && `com ${dentro.join(" e ")}`,
       ].filter(Boolean).join(", "),
       podeUsar: podeUsarItem(item),
       usos: doLivro && this.descreverUsos(doLivro),
@@ -166,7 +173,7 @@ export class Inventario {
         item: { ...doLivro, montado: doLivro.montado || doLivro.irregular },
         patente: this.inventario.patente(),
       }).join(" ") : "",
-      conserto: item.quebrado ? this.descreverConserto(item) : null,
+      conserto: item.quebrado && !item.forjado ? this.descreverConserto(item) : null,
       texto: item.item ? TEXTOS_ITENS[item.item] ?? "" : item.personalizado!.texto,
     };
   }

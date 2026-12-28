@@ -16,6 +16,12 @@
                     O item de herança não recebe modificações. Ele só muda quando o Mestre decide.
                 </app-aviso-ficha>
             }
+            @if (novo.forjado) {
+                <app-aviso-ficha icone="info">
+                    Forjado: as modificações custam o dobro. O Akimbo não custa dinheiro, aumenta em
+                    50% a Energia que ele tira, e o par só volta a ser um item em um descanso longo.
+                </app-aviso-ficha>
+            }
             <ul class="modificar__lista">
                 @for (linha of linhas(); track linha.codigo) {
                     <li app-item-lista [nome]="linha.nome" [podeEditar]="true"

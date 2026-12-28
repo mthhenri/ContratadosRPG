@@ -21,7 +21,8 @@ import {
 import type {
     AgenteAjusteDto, AgenteCondicaoDto, AgenteEscolhasDto, AgenteEstadoDto, AgenteFichaDto,
     AgenteFormacaoDto, AgenteHabilidadeDto, AgenteItemDto, AgenteOrigemDto, AgentePersonalidadeDto,
-    AgenteTextosDto, BonusPersonalizadoDto, HabilidadePersonalizadaDto, ItemPersonalizadoDto,
+    AgenteTextosDto, BonusPersonalizadoDto, FormaFragmentoDto, HabilidadePersonalizadaDto,
+    ItemPersonalizadoDto,
 } from "./gravacao.dtos";
 
 /** Limites de tamanho, só para nenhuma ficha crescer sem fim. A regra do jogo não passa por aqui. */
@@ -171,6 +172,10 @@ const furia = objeto<{ readonly uso: "RESISTENCIA" | "DEFESA"; readonly pontos: 
     uso: umDe(["RESISTENCIA", "DEFESA"]), pontos: inteiro(0, 99),
 });
 
+/** O uso escolhido na extração. Solto e no Estojo são onde ele está, e não a forma dele. */
+const FORMAS_FRAGMENTO: readonly FormaFragmentoDto[] = [
+    UsoFragmentoEnum.NA_CARNE, UsoFragmentoEnum.ACOPLADO, UsoFragmentoEnum.FORJADO,
+];
 const CONDICOES_SOFRIDAS = Object.values(CondicaoEnum)
     .filter((condicao): condicao is AgenteCondicaoDto["condicao"] =>
         condicao !== CondicaoEnum.MACHUCADO && condicao !== CondicaoEnum.SOBRECARREGADO);
@@ -215,11 +220,19 @@ const ESCOLHAS: { readonly [T in keyof AgenteEscolhasDto]: Conferencia<AgenteEsc
         formaNatural: opcional(booleano),
         desperto: opcional(booleano),
         itemId: opcional(CODIGO),
+        nome: opcional(nome),
+        forma: opcional(umDe(FORMAS_FRAGMENTO)),
+        efeito: opcional(paragrafo),
+        fome: opcional(paragrafo),
+        exigencia: opcional(paragrafo),
+        exigenciaQuebrada: opcional(booleano),
+        usosCena: opcional(inteiro(0, 99)),
     }), 100),
     amplificadores: lista(objeto<AgenteEscolhasDto["amplificadores"][number]>({
         id: CODIGO,
         amplificador: umDe(Object.values(AmplificadorEnum)),
         desligado: opcional(booleano),
+        usosCena: opcional(inteiro(0, 99)),
     }), 40),
 };
 
@@ -239,6 +252,7 @@ const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoD
         tipoDano: opcional(tipoDano),
         faces: opcional(inteiro(2, 20)),
         dt: opcional(inteiro(0, 999)),
+        ateFimDaCena: opcional(booleano),
     }), 60),
     acordado: booleano,
     dtMorrendo: ouNulo(inteiro(0, 999)),
@@ -269,6 +283,7 @@ const ESTADO: { readonly [T in keyof AgenteEstadoDto]: Conferencia<AgenteEstadoD
     }), 60),
     emAnomaliaBiologica: booleano,
     sustentoMentalAtivo: booleano,
+    rejeicaoBiologica: booleano,
     machucadoRemovido: booleano,
     amaldicoado: booleano,
     posCargaVital: booleano,

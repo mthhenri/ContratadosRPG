@@ -48,7 +48,7 @@ export class Condicoes {
 
   private readonly sofridas = computed(() => this.store.ficha()?.estado.condicoes ?? []);
   protected readonly linhas = computed(() => this.sofridas().map((sofrida) => {
-    const { condicao, faces, dt, tipoDano } = sofrida;
+    const { ateFimDaCena, condicao, faces, dt, tipoDano } = sofrida;
     const { nome, efeito } = CONDICOES[condicao];
     return {
       sofrida,
@@ -56,7 +56,10 @@ export class Condicoes {
       efeito,
       deDano: ehCondicaoDeDano(condicao),
       acumulos: sofrida.acumulos ?? 1,
-      etiqueta: [faces && `1D${faces} por acúmulo`, dt && `DT ${dt}`].filter(Boolean).join(", "),
+      etiqueta: [
+        faces && `1D${faces} por acúmulo`, dt && `DT ${dt}`, ateFimDaCena
+          && `até o fim ${condicao === CondicaoEnum.INCONSCIENTE ? "do próximo turno" : "da cena"}`,
+      ].filter(Boolean).join(", "),
       daSaude: condicao === CondicaoEnum.MORRENDO,
       editavel: this.temCampos(condicao),
     };

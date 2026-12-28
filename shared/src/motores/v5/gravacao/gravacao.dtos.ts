@@ -4,7 +4,7 @@ import type { AjusteDto, BonusDto, FormulaDto } from "../comum";
 import type {
     AlcanceEnum, ArquetipoEnum, AtributoEnum, CicatrizEnum, ClasseEnum, CondicaoEnum,
     HabilidadeEnum, ItemEnum, MaestriaEnum, MomentoHabilidadeEnum, PatenteEnum,
-    PenalidadeEnergiaEnum, TipoDanoEnum,
+    PenalidadeEnergiaEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
 import type { ItemAgenteDto, TipoDanoCompletoDto } from "../equipamento";
 import type { LesaoDto, MarcaSanidadeDto } from "../estado";
@@ -89,6 +89,30 @@ export interface AgenteItemDto extends Omit<ItemAgenteDto, "item"> {
     readonly irregular?: boolean;
 }
 
+/** O que o jogador escreve e marca num fragmento. As contas só usam o que vem de fora daqui. */
+export interface AgenteFragmentoDto extends FragmentoAgenteDto {
+    readonly nome?: string;
+    /** Escolhida na extração: é o único uso em que o Dom dele vale. */
+    readonly forma?: FormaFragmentoDto;
+    /** O gatilho e o jeito do Dom, escritos a partir da criatura. */
+    readonly efeito?: string;
+    readonly fome?: string;
+    readonly exigencia?: string;
+    /** Só volta a aceitar a Fome depois do próximo descanso longo. */
+    readonly exigenciaQuebrada?: boolean;
+    /** Usos do Fenômeno nesta cena. */
+    readonly usosCena?: number;
+}
+
+export type FormaFragmentoDto = Exclude<
+    UsoFragmentoEnum, UsoFragmentoEnum.SOLTO | UsoFragmentoEnum.NO_ESTOJO
+>;
+
+export interface AgenteAmplificadorDto extends ComCodigoDto, AmplificadorAgenteDto {
+    /** Do segundo em diante, cada uso na cena pede o 1D6. */
+    readonly usosCena?: number;
+}
+
 /** Uma condição sofrida. Machucado e Sobrecarregado são contas, e não entram aqui. */
 export interface AgenteCondicaoDto extends ComCodigoDto {
     readonly condicao: Exclude<
@@ -102,6 +126,8 @@ export interface AgenteCondicaoDto extends ComCodigoDto {
     readonly faces?: number;
     /** DT para sair dela. */
     readonly dt?: number;
+    /** Sai sozinha no fim da cena. */
+    readonly ateFimDaCena?: boolean;
 }
 
 /** O que o jogador decidiu. */
@@ -118,8 +144,8 @@ export interface AgenteEscolhasDto {
     readonly habilidades: readonly AgenteHabilidadeDto[];
     readonly mutacoes: readonly (ComCodigoDto & MutacaoDto)[];
     readonly itens: readonly AgenteItemDto[];
-    readonly fragmentos: readonly FragmentoAgenteDto[];
-    readonly amplificadores: readonly (ComCodigoDto & AmplificadorAgenteDto)[];
+    readonly fragmentos: readonly AgenteFragmentoDto[];
+    readonly amplificadores: readonly AgenteAmplificadorDto[];
 }
 
 /** O que muda no jogo. */
@@ -148,6 +174,8 @@ export interface AgenteEstadoDto {
     })[];
     readonly emAnomaliaBiologica: boolean;
     readonly sustentoMentalAtivo: boolean;
+    /** Arrancou um fragmento da carne: até o fim do dia, não impõe outro nela. */
+    readonly rejeicaoBiologica: boolean;
     readonly machucadoRemovido: boolean;
     readonly amaldicoado: boolean;
     readonly posCargaVital: boolean;

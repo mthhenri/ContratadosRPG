@@ -20,11 +20,13 @@ import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmaca
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { AcervoService } from "../../acervo.service";
+import { Amplificadores } from "../../componentes/amplificadores/amplificadores.component";
 import { Atributos } from "../../componentes/atributos/atributos.component";
 import { Condicoes } from "../../componentes/condicoes/condicoes.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
 import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
 import { Defesas } from "../../componentes/defesas/defesas.component";
+import { Fragmentos } from "../../componentes/fragmentos/fragmentos.component";
 import { Habilidades } from "../../componentes/habilidades/habilidades.component";
 import { Historia } from "../../componentes/historia/historia.component";
 import { HistoricoFicha } from "../../componentes/historico-ficha/historico-ficha.component";
@@ -38,7 +40,9 @@ import { NumerosJogo } from "../../componentes/numeros-jogo/numeros-jogo.compone
 import { Origem } from "../../componentes/origem/origem.component";
 import { Sanidade } from "../../componentes/sanidade/sanidade.component";
 import { Saude } from "../../componentes/saude/saude.component";
+import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { FragmentosAgente } from "../../fragmentos-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { criarTelaEstreita } from "../../tela-estreita";
@@ -69,12 +73,16 @@ const ABAS: readonly OpcaoAba[] = [
 @Component({
   selector: "app-agente-page",
   imports: [
-    Aba, AbaPainel, Abas, Atributos, Botao, BotaoIcone, ColunaAcoes, ColunaAcoesItem,
-    ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio, Habilidades,
-    Historia, HistoricoFicha, Icone, Identidade, Inventario, Lesoes, NgTemplateOutlet,
-    NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude, Tooltip,
+    Aba, AbaPainel, Abas, Amplificadores, Atributos, Botao, BotaoIcone, ColunaAcoes,
+    ColunaAcoesItem, ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio,
+    Fragmentos, Habilidades, Historia, HistoricoFicha, Icone, Identidade, Inventario, Lesoes,
+    NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude,
+    Tooltip,
   ],
-  providers: [ContasAbertasService, FichaAgenteStore, HabilidadesAgente, InventarioAgente],
+  providers: [
+    AmplificadoresAgente, ContasAbertasService, FichaAgenteStore, FragmentosAgente,
+    HabilidadesAgente, InventarioAgente,
+  ],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",
 })

@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-11: Fragmentos e Amplificadores na ficha 5.0.0
+
+Dois cartões novos na aba Inventário. Fragmentos entram extraídos ou comprados, vão para a carne, um item ou o Estojo,
+despertam e adormecem, e cada Dom mostra os números ou diz por que não vale. Amplificadores se instalam, usam, desligam
+e removem, com o 1D6 de quem repete na cena.
+
+- **O Forjado e o item entram e saem no mesmo envio.** O par Akimbo dele só volta a ser um item no descanso longo.
+- **Fim da cena e descanso viraram contas puras** em `gravacao/passagem.ts`: dizem o que muda na ficha. Vida e Energia
+  recuperadas entram na m13-12.
+- **`calcularNumerosFragmento`** mostra os números de um fragmento mesmo quando ele não vale, com o motivo.
+- **Fragmento contido não desperta**, nem na Anomalia Biológica. O motor mostrava os números de Desperto.
+- **A condição do 1D6 guarda que é da cena** e sai com ela.
+- Evidências: [verificacao.md](../specs/done/m13-11-fragmentos-e-amplificadores/verificacao.md).
+
 ## 2026-12-28 — m13-10: inventário e loja na ficha 5.0.0
 
 A aba Inventário mostra o peso, o que está em uso e o que está guardado, e cada item traz o dano, a cura ou o bônus já

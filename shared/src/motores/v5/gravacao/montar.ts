@@ -48,6 +48,7 @@ export function criarFichaVazia(nome: string): AgenteFichaDto {
             penalidadesEnergia: [],
             emAnomaliaBiologica: false,
             sustentoMentalAtivo: false,
+            rejeicaoBiologica: false,
             machucadoRemovido: false,
             amaldicoado: false,
             posCargaVital: false,

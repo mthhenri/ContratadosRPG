@@ -11,13 +11,13 @@ import {
     SUSTENTO_VIDA, VITALIDADE_DOM,
 } from "./fragmentos.dados";
 import type {
-    BonusFragmentosListarDto, DanoFragmentoDto, DanoFragmentosListarDto, DomAtivoDto,
-    DomNumerosDto, FragmentosContextoDto,
+    BonusFragmentosListarDto, DanoFragmentoDto, DanoFragmentosListarDto, DomAtivoDto, DomDto,
+    DomNumerosDto, FragmentoAgenteDto, FragmentosContextoDto, SituacaoDomDto,
 } from "./fragmentos.dtos";
 import { nomearModulo } from "./modulos";
 
 const INDICE_I = MODULOS.indexOf(ModuloFragmentoEnum.I);
-const { ACOPLADO, FORJADO, NA_CARNE } = UsoFragmentoEnum;
+const { ACOPLADO, FORJADO, NA_CARNE, NO_ESTOJO } = UsoFragmentoEnum;
 const NUMERO_DA_REACAO: Readonly<Record<ReacaoEnum, NumeroAgenteEnum>> = {
     [ReacaoEnum.ESQUIVAR]: NumeroAgenteEnum.ESQUIVAR,
     [ReacaoEnum.BLOQUEAR]: NumeroAgenteEnum.BLOQUEAR,
@@ -38,6 +38,20 @@ function obterChaveDom({ dom }: DomAtivoDto): string {
     }
 }
 
+/** O Dom com a linha da tabela que ele usa, esteja ou não valendo agora. */
+export function ativarDom(
+    fragmento: FragmentoAgenteDto, dom: DomDto,
+    { anomalia, emAnomaliaBiologica }: Omit<FragmentosContextoDto, "fragmentos">,
+): DomAtivoDto {
+    const linha = MODULOS.indexOf(fragmento.modulo) + (anomalia ? 1 : 0);
+    return {
+        fragmento, dom, indice: Math.min(INDICE_I, linha),
+        // Contido, não desperta nem na Anomalia Biológica.
+        desperto: fragmento.uso !== NO_ESTOJO
+            && Boolean(emAnomaliaBiologica || fragmento.desperto),
+    };
+}
+
 /** Todos os Doms que valem agora, ainda com os repetidos. */
 function listarDomsLigados(dto: FragmentosContextoDto): readonly DomAtivoDto[] {
     return dto.fragmentos.filter(({ uso, itemId }) => {
@@ -45,13 +59,7 @@ function listarDomsLigados(dto: FragmentosContextoDto): readonly DomAtivoDto[] {
         if (uso !== ACOPLADO && uso !== FORJADO) return false;
         const item = dto.itens?.find(({ id }) => id === itemId);
         return Boolean(item?.emUso && !item.quebrado);
-    }).flatMap((fragmento) => {
-        const indice = Math.min(
-            INDICE_I, MODULOS.indexOf(fragmento.modulo) + (dto.anomalia ? 1 : 0),
-        );
-        const desperto = Boolean(dto.emAnomaliaBiologica || fragmento.desperto);
-        return fragmento.doms.map((dom) => ({ fragmento, dom, indice, desperto }));
-    });
+    }).flatMap((fragmento) => fragmento.doms.map((dom) => ativarDom(fragmento, dom, dto)));
 }
 
 /** Nestes, o dado a mais do Desperto vale mais que um Módulo acima (autor, 28/12/2026). */
@@ -152,11 +160,22 @@ function listarDoDom(
     }
 }
 
+function nomearOrigem({ fragmento }: DomAtivoDto): string {
+    return `Fragmento, ${nomearModulo(fragmento.modulo)}`;
+}
+
+/** O que um Dom soma na ficha. Fonte: docs/core/sistema-v5.0.0.md — "Dom". */
+export function listarBonusDom(
+    ativo: DomAtivoDto, sustentoMentalAtivo: boolean,
+): readonly BonusDto[] {
+    return listarDoDom(ativo, sustentoMentalAtivo)
+        .map((bonus) => ({ origem: nomearOrigem(ativo), ...bonus }));
+}
+
 /** Bônus que os fragmentos dão à ficha. Fonte: docs/core/sistema-v5.0.0.md — "Dom". */
 export function listarBonusFragmentos(dto: BonusFragmentosListarDto): readonly BonusDto[] {
-    return listarDomsAtivos(dto).flatMap((ativo) =>
-        listarDoDom(ativo, Boolean(dto.sustentoMentalAtivo)).map((bonus) =>
-            ({ origem: `Fragmento, ${nomearModulo(ativo.fragmento.modulo)}`, ...bonus })));
+    return listarDomsAtivos(dto)
+        .flatMap((ativo) => listarBonusDom(ativo, Boolean(dto.sustentoMentalAtivo)));
 }
 
 /**
@@ -205,15 +224,8 @@ export function obterDadosDano({ indice, desperto }: DomAtivoDto): readonly Dado
     return DANO_DOM[indice][desperto ? "desperto" : "adormecido"];
 }
 
-/**
- * Dano que os fragmentos somam num ataque. O da carne vale em todo ataque; o de um item, só no
- * ataque com ele. Do mesmo tipo, vale só o maior; os dois de um par Akimbo se somam.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Usos" e "Dom".
- */
-export function listarDanoFragmentos(
-    dto: DanoFragmentosListarDto,
-): readonly DanoFragmentoDto[] {
+/** Os Doms de Dano que entram num ataque: do mesmo tipo, só o maior; os dois de um par somam. */
+function escolherDomsDano(dto: DanoFragmentosListarDto): readonly DomAtivoDto[] {
     const maiores = new Map<string, readonly DomAtivoDto[]>();
     const doItem = new Map<string, readonly DomAtivoDto[]>();
     const media = (doms: readonly DomAtivoDto[]): number =>
@@ -231,9 +243,46 @@ export function listarDanoFragmentos(
         }
     }
     for (const [chave, doms] of doItem) disputar(chave, doms);
-    return [...maiores.values()].flat().map((ativo) => ({
-        origem: `Fragmento, ${nomearModulo(ativo.fragmento.modulo)}`,
+    return [...maiores.values()].flat();
+}
+
+/** O dano de um Dom num ataque. */
+export function montarDanoDom(ativo: DomAtivoDto): DanoFragmentoDto {
+    return {
+        origem: nomearOrigem(ativo),
         dados: obterDadosDano(ativo),
         tipo: ativo.dom.molde === MoldeDomEnum.DANO ? ativo.dom.tipo : null,
-    }));
+    };
+}
+
+/**
+ * Dano que os fragmentos somam num ataque. O da carne vale em todo ataque; o de um item, só no
+ * ataque com ele. Do mesmo tipo, vale só o maior; os dois de um par Akimbo se somam.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Usos" e "Dom".
+ */
+export function listarDanoFragmentos(
+    dto: DanoFragmentosListarDto,
+): readonly DanoFragmentoDto[] {
+    return escolherDomsDano(dto).map(montarDanoDom);
+}
+
+/**
+ * Se um Dom vale agora. O de Dano é medido no ataque dele: com o item em que está ou, na carne, com
+ * qualquer um.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Usos" e "Dom" ("Dons iguais não se somam").
+ */
+export function avaliarDom(
+    dto: FragmentosContextoDto, fragmento: FragmentoAgenteDto, dom: DomDto,
+): SituacaoDomDto {
+    const ehEste = (ativo: DomAtivoDto): boolean =>
+        ativo.fragmento.id === fragmento.id && ativo.dom === dom;
+    if (!listarDomsLigados(dto).some(ehEste)) return "DESLIGADO";
+    const valem = dom.molde === MoldeDomEnum.DANO
+        ? escolherDomsDano({
+            ...dto, itemId: fragmento.uso === NA_CARNE ? undefined : fragmento.itemId,
+        })
+        : listarDomsAtivos(dto);
+    return valem.some(ehEste) ? "VALE" : "REPETIDO";
 }

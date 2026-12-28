@@ -63,6 +63,12 @@ export interface DomAtivoDto {
     readonly desperto: boolean;
 }
 
+/**
+ * Se um Dom vale agora: `DESLIGADO` é solto, contido, ou num item guardado ou Quebrado; `REPETIDO`
+ * perde para outro igual e maior.
+ */
+export type SituacaoDomDto = "VALE" | "DESLIGADO" | "REPETIDO";
+
 /** Entrada de `listarBonusFragmentos`. */
 export interface BonusFragmentosListarDto extends FragmentosContextoDto {
     /** O gatilho do Sustento Mental já aconteceu nesta cena. */

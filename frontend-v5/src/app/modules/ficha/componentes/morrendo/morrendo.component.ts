@@ -16,6 +16,7 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
+import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
 import { NumeroDigitado } from "../numero-digitado/numero-digitado.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 
@@ -27,7 +28,7 @@ const SEM_LESAO = "";
  */
 @Component({
   selector: "app-morrendo",
-  imports: [AvisoFicha, Botao, Escolha, NumeroDigitado, NumeroFicha],
+  imports: [AvisoFicha, Botao, Escolha, FimDaCena, NumeroDigitado, NumeroFicha],
   templateUrl: "./morrendo.component.html",
   styleUrl: "./morrendo.component.scss",
 })
@@ -101,10 +102,6 @@ export class Morrendo {
       { tipo: "TIRAR", parte: "estado.condicoes", id: condicao.id },
       { tipo: "DEFINIR", parte: "estado.acordado", valor: false },
     );
-  }
-
-  protected encerrarCena(): void {
-    this.store.mudar({ tipo: "DEFINIR", parte: "estado.dtMorrendo", valor: null });
   }
 
   private por(condicao: CondicaoEnum) {

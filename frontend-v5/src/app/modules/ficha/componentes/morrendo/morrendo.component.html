@@ -98,19 +98,7 @@
     @case ("FORA") {
         <app-aviso-ficha icone="info">
             Se cair de novo nesta cena, a DT continua em {{ dt() }}, mais a lesão do golpe.
-            @if (podeEditar()) {
-                <button
-                    avisoAcoes
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="pequeno"
-                    type="button"
-                    (click)="encerrarCena()"
-                >
-                    Fim da cena
-                </button>
-            }
+            <app-fim-da-cena avisoAcoes />
         </app-aviso-ficha>
     }
 }

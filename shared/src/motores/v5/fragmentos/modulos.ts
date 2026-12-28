@@ -43,6 +43,24 @@ export function extrairFragmento(dto: FragmentoExtrairDto): ModuloFragmentoEnum 
     return folga > -10 ? MODULOS[Math.max(0, indice - 1)] : null;
 }
 
+const NAO_FORJA: readonly CategoriaItemEnum[] = [
+    CategoriaItemEnum.MUNICAO, CategoriaItemEnum.EXPLOSIVO, CategoriaItemEnum.ARMAZENAMENTO,
+    CategoriaItemEnum.MEDICINAL, CategoriaItemEnum.OPERACIONAL,
+];
+
+/** Um fragmento só vira arma ou Proteção da loja. Fonte: livro, "Usos". */
+export function podeForjar(item: ItemEnum): boolean {
+    return !NAO_FORJA.includes(ITENS[item].categoria);
+}
+
+/** Quantos fragmentos acoplados um item aceita. O Forjado não aceita nenhum. */
+export function contarEncaixes(
+    { modificacoes }: Pick<ItemAgenteDto, "modificacoes">, forjado: boolean,
+): number {
+    if (forjado) return 0;
+    return modificacoes[ModificacaoEnum.AKIMBO] ? 2 : 1;
+}
+
 /** Se o fragmento está contido: cada Estojo inteiro guarda um. */
 function estaContido(
     { id, itemId }: FragmentoAgenteDto, fragmentos: readonly FragmentoAgenteDto[],
@@ -70,7 +88,8 @@ export function listarFragmentosVigentes(
             ? { ...fragmento, uso: UsoFragmentoEnum.SOLTO } : fragmento));
 }
 
-function ehParForjado(
+/** Se o fragmento virou um par Akimbo, que custa mais Energia máxima. */
+export function ehParForjado(
     { uso, itemId }: FragmentoAgenteDto, itens: readonly ItemAgenteDto[] = [],
 ): boolean {
     return uso === UsoFragmentoEnum.FORJADO
@@ -169,16 +188,12 @@ export function validarFragmentos(
     for (const { id, item, modificacoes } of itens) {
         const no = (uso: UsoFragmentoEnum): number => fragmentos.filter((fragmento) =>
             fragmento.uso === uso && fragmento.itemId === id).length;
-        const { nome, categoria } = ITENS[item];
-        const limite = no(FORJADO) > 0 ? 0 : modificacoes[ModificacaoEnum.AKIMBO] ? 2 : 1;
+        const { nome } = ITENS[item];
+        const limite = contarEncaixes({ modificacoes }, no(FORJADO) > 0);
         if (no(ACOPLADO) > limite) {
             problemas.push(`${nome} aceita ${limite} fragmento${limite === 1 ? "" : "s"}.`);
         }
-        const naoForja: readonly CategoriaItemEnum[] = [
-            CategoriaItemEnum.MUNICAO, CategoriaItemEnum.EXPLOSIVO, CategoriaItemEnum.ARMAZENAMENTO,
-            CategoriaItemEnum.MEDICINAL, CategoriaItemEnum.OPERACIONAL,
-        ];
-        if (no(FORJADO) > 1 || (no(FORJADO) > 0 && naoForja.includes(categoria))) {
+        if (no(FORJADO) > 1 || (no(FORJADO) > 0 && !podeForjar(item))) {
             problemas.push(`${nome} não pode ser um fragmento Forjado.`);
         }
     }

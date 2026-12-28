@@ -7,14 +7,15 @@ import type {
 import type { ResistenciasDto } from "../defesa";
 import type {
     AlcanceEnum, AtributoEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
-    PenalidadeEnergiaEnum, ReacaoEnum, TipoDanoEnum,
+    PenalidadeEnergiaEnum, ReacaoEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
 import type { ItemAgenteDto, TipoDanoCompletoDto } from "../equipamento";
 import type {
     CondicaoVigenteDto, LesaoDto, MarcaSanidadeDto, RestricoesDto,
 } from "../estado";
 import type {
-    CustoFragmentosDto, DanoFragmentoDto, DomAtivoDto, FragmentoAgenteDto,
+    CustoFragmentosDto, DanoFragmentoDto, DomAtivoDto, DomDto, DomNumerosDto, FragmentoAgenteDto,
+    SituacaoDomDto,
 } from "../fragmentos";
 import type { EfeitoAtivoDto, MutacaoDto, UsoHabilidadeDto } from "../habilidades";
 import type { UnidadesDescansoDto } from "../recuperacao";
@@ -247,6 +248,33 @@ export interface NumerosItemDto {
     readonly alcance: AlcanceEnum | null;
     /** Metros da explosão; `null` no resto. */
     readonly raio: number | null;
+}
+
+/** Entrada de `calcularNumerosFragmento`. */
+export interface NumerosFragmentoCalcularDto {
+    readonly agente: AgenteCalcularDto;
+    /** O `calcularAgente` do mesmo agente. */
+    readonly calculado: AgenteCalculadoDto;
+    /** Do agente ou um que ainda não entrou: esse conta como se já estivesse na ficha. */
+    readonly fragmento: FragmentoAgenteDto;
+}
+
+/** Um Dom ao lado do fragmento, com o que ele faz valendo ou não. */
+export interface NumerosDomDto {
+    readonly dom: DomDto;
+    readonly situacao: SituacaoDomDto;
+    readonly desperto: boolean;
+    readonly numeros: readonly NumeroItemDto[];
+    /** Alcance, duração, usos e o que mais não é um número da ficha. */
+    readonly outros: DomNumerosDto;
+}
+
+export interface NumerosFragmentoDto {
+    /** O fragmento como está agora: sem um Estojo inteiro só para ele, fica solto. */
+    readonly uso: UsoFragmentoEnum;
+    /** Energia máxima que ele tira. */
+    readonly custo: number;
+    readonly doms: readonly NumerosDomDto[];
 }
 
 /** O que listas e combate mostram de um agente. */
