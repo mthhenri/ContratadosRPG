@@ -109,6 +109,17 @@ describe("exportação dos livros de regras (m11-10)", () => {
       expect(segunda.iguais).toHaveLength(arquivos.length);
     });
 
+    it("não apaga nem acusa a cópia da Oficina do Contratados 5, que não vem do banco", async () => {
+      const pasta = await pastaTemporaria();
+      const arquivos = conteudos.map(montarArquivoGerado);
+      const copia = "<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. -->\n\n# Sistema\n";
+      await writeFile(join(pasta, "sistema-v5.0.0.md"), copia, "utf8");
+
+      expect((await aplicarArquivosGerados(arquivos, pasta)).removidos).toEqual([]);
+      expect((await aplicarArquivosGerados(arquivos, pasta, { conferir: true })).divergencias).toEqual([]);
+      expect(await readFile(join(pasta, "sistema-v5.0.0.md"), "utf8")).toBe(copia);
+    });
+
     it("conferir não escreve e acusa arquivo ausente, alterado ou sobrando", async () => {
       const pasta = await pastaTemporaria();
       const arquivos = conteudos.map(montarArquivoGerado);

@@ -18,6 +18,19 @@
 | [APROVADO em 27/12] Redução fixa e metade do dano no mesmo golpe, como Couro Grosso com Reflexo | Golpe de 40 já sem resistências, redução de 7: metade por último dá 16, metade primeiro dá 13 | Decisão do autor: a metade vem primeiro, depois as resistências e as reduções fixas. Dá 13 |
 | [APROVADO em 27/12] Atributo negativo dividido, como Vigor −1 ÷ 2 | Combatente de Nível 7 com Vigor −1: 61 de Vida se virar −1, ou 68 se virar 0 | Decisão do autor: sempre para baixo, salvo quando a descrição diz o contrário ou dá um mínimo. Dá 61 |
 
+## Mais seis dúvidas, decididas em 27/12
+
+[APROVADO em 27/12] Achadas na comparação com a 4.1.4 (`o-que-muda-da-4.1.4.md`).
+
+| Ponto | Dúvida | Decisão |
+| --- | --- | --- |
+| A | O +1 do Tanque nas resistências vale para o escudo? | Vale. Armadura Pesada e Escudo Pesado: 7 + 4 = 11 |
+| B | O Peso do Corpo soma também no próprio soco e no Acessório de Combate? | Soma. Com Pontuação Corporal 12, o soco causa 2D12 |
+| C | As modificações de munição de um par Akimbo custam +50%? | Não. Os +50% são só da arma ou do escudo. A munição continua em D$ 100 por modificação |
+| D | A Camuflada, com mínimo de 1 de peso, no Colete Leve de 0,5 | Fica em 0,5. O mínimo nunca aumenta o peso |
+| E | Iniciativa de quem tem Destreza 0 ou negativa | Não rola dados de Destreza e age sempre por último. Os dados de outras fontes, como a Tática, só ordenam quem está assim. O livro ganhou a frase |
+| F | No par Akimbo, o que dobra de peso? | Só a arma. O peso das modificações conta uma vez |
+
 ## Atributos, testes e DTs
 
 | Conta | Regra | Atenção |
@@ -27,7 +40,7 @@
 | Crítico em teste | +2 no resultado | Valor fixo, depois da rolagem |
 | DT de atributo | 10 + Nível + Atributo × 2 | O 2º empilhamento da modificação de condição soma +2, e o 3º, +5 |
 | DT de personagem | 10 + Nível × 1,5 | Nível 7 dá 20 |
-| Iniciativa e dados de descanso | Usam o valor do atributo | Não passam pela conversão em dados |
+| Iniciativa e dados de descanso | Usam o valor do atributo | Não passam pela conversão em dados. Com Destreza 0 ou negativa, age sempre por último |
 
 ## Vida, Energia e Defesa
 

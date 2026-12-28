@@ -105,3 +105,13 @@ test("docs/core só aceita cópias geradas íntegras (cabeçalho e hash do corpo
     assert.ok(verificarCopiasGeradas(["docs/core/regras-soltas.md"], ler)[0].includes("só guarda cópias geradas"));
     assert.deepEqual(verificarCopiasGeradas(["docs/core/livro.pdf", "docs/guia.md"], ler), []);
 });
+
+test("docs/core aceita a cópia íntegra da Oficina do Contratados 5", () => {
+    const corpo = "# Sistema\n\nTexto.\n";
+    const hash = createHash("sha256").update(corpo, "utf8").digest("hex");
+    const copia = `<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. livro: sistema; versão: 5.0.0; página: 1798414908-26b5; sha256 do corpo: ${hash} -->\n\n${corpo}`;
+    const conferir = texto => verificarCopiasGeradas(["docs/core/sistema-v5.0.0.md"], () => Buffer.from(texto));
+    assert.deepEqual(conferir(copia), []);
+    assert.ok(conferir(copia.replace("Texto.", "Texto editado."))[0].includes("Oficina do Contratados 5"));
+    assert.ok(conferir(copia.replace(" página: 1798414908-26b5;", ""))[0].includes("falta o cabeçalho"));
+});

@@ -93,8 +93,11 @@ describe("variante limpa sobre os livros reais de docs/core", () => {
   const arquivos = (() => {
     try {
       return ["sistema", "guia_de_mestre"].map((prefixo) => {
-        const nome = readdirSync(raiz).find((item) => item.startsWith(`${prefixo}-v`));
-        return nome ? readFileSync(`${raiz}${nome}`, "utf8").replace(/\r\n/g, "\n") : null;
+        const textos = readdirSync(raiz)
+          .filter((item) => item.startsWith(`${prefixo}-v`))
+          .map((nome) => readFileSync(`${raiz}${nome}`, "utf8").replace(/\r\n/g, "\n"));
+        // A 5.0.0 é cópia da Oficina do Contratados 5, e não exportação do banco.
+        return textos.find((texto) => texto.startsWith("<!-- GERADO")) ?? null;
       });
     } catch {
       return [null, null];

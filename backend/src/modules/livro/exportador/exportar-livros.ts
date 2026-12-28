@@ -42,10 +42,15 @@ export async function lerPublicadas(dependencias: DependenciasExportacao): Promi
   return conteudos;
 }
 
+/** Cópia de um livro que ainda não está no banco (a 5.0.0, até o lançamento): a exportação não a toca. */
+const MARCA_DE_COPIA_DA_OFICINA = "<!-- CÓPIA da Oficina do Contratados 5";
+
 async function arquivosGeradosEm(diretorio: string): Promise<string[]> {
   const prefixos = Object.values(PREFIXO_DO_ARQUIVO);
   const existentes = await readdir(diretorio).catch(() => [] as string[]);
-  return existentes.filter((nome) => prefixos.some((prefixo) => nome.startsWith(`${prefixo}-v`) && nome.endsWith(".md")));
+  const doLivro = existentes.filter((nome) => prefixos.some((prefixo) => nome.startsWith(`${prefixo}-v`) && nome.endsWith(".md")));
+  const textos = await Promise.all(doLivro.map((nome) => readFile(join(diretorio, nome), "utf8")));
+  return doLivro.filter((_, indice) => !textos[indice].startsWith(MARCA_DE_COPIA_DA_OFICINA));
 }
 
 /**

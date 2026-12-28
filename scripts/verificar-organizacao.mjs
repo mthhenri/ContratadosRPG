@@ -75,11 +75,14 @@ export function verificarEspelhos(caminhos, lerArquivo) {
 
 // Mesma marca que backend/src/modules/livro/exportador/arquivo-gerado.ts grava (`npm run regras:exportar`).
 const MARCA_GERADA = /^<!-- GERADO por "npm run regras:exportar" .*? livro: ([\w-]+); versão: ([\w.-]+); sha256 do corpo: ([0-9a-f]{64}) -->\n\n/;
+// Até o lançamento da 5.0.0 (m12-01), o livro dela é editado na Oficina do Contratados 5, fora do banco, e
+// copiado de lá já com a versão da página de origem.
+const MARCA_COPIADA = /^<!-- CÓPIA da Oficina do Contratados 5, .*? livro: ([\w-]+); versão: ([\w.-]+); página: [\w-]+; sha256 do corpo: ([0-9a-f]{64}) -->\n\n/;
 const COPIA_GERADA = /^docs\/core\/(?:sistema|guia_de_mestre)-v[\w.-]+\.md$/;
 
 /**
- * `docs/core/*.md` são cópias geradas do banco (m11-10): o cabeçalho "não edite" e o hash do corpo
- * têm de estar íntegros, senão alguém editou à mão. Só confere a coerência do arquivo; comparar com o
+ * `docs/core/*.md` são cópias geradas do banco (m11-10) ou, na 5.0.0, da Oficina do Contratados 5: o
+ * cabeçalho "não edite" e o hash do corpo têm de estar íntegros, senão alguém editou à mão. Só confere a coerência do arquivo; comparar com o
  * banco é `npm run regras:exportar -- --conferir`.
  */
 export function verificarCopiasGeradas(caminhos, lerArquivo) {
@@ -88,11 +91,14 @@ export function verificarCopiasGeradas(caminhos, lerArquivo) {
             return [`${caminho}: docs/core só guarda cópias geradas (sistema-vX.md e guia_de_mestre-vX.md).`];
         }
         const texto = lerArquivo(caminho).toString("utf8").replace(/\r\n/g, "\n");
-        const marca = MARCA_GERADA.exec(texto);
+        const copiada = MARCA_COPIADA.exec(texto);
+        const marca = copiada ?? MARCA_GERADA.exec(texto);
         if (!marca) return [`${caminho}: falta o cabeçalho de arquivo gerado; regenere com npm run regras:exportar.`];
         const hash = createHash("sha256").update(texto.slice(marca[0].length), "utf8").digest("hex");
-        return hash === marca[3]
-            ? [] : [`${caminho}: corpo diferente do exportado (editado à mão?); altere pela Oficina e rode npm run regras:exportar.`];
+        if (hash === marca[3]) return [];
+        return [copiada
+            ? `${caminho}: corpo diferente do copiado (editado à mão?); altere na Oficina do Contratados 5 e copie de novo.`
+            : `${caminho}: corpo diferente do exportado (editado à mão?); altere pela Oficina e rode npm run regras:exportar.`];
     });
 }
 
