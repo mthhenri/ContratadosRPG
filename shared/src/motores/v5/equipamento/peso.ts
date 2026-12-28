@@ -27,7 +27,7 @@ const PESO_PROPRIO: Readonly<Partial<Record<ModificacaoEnum, number>>> = {
 /** Se alguma mochila em uso, ou a habilidade Paiol, corta o peso deste item pela metade. */
 function pesaMetade({ item: { item }, itens, paiol }: PesoItemCalcularDto): boolean {
     const { categoria, peso } = ITENS[item];
-    /** [ABERTO] O livro fala em granadas; aqui valem todos os explosivos, menos o Míssil. */
+    /** O Paiol vale para todo explosivo, menos o Míssil (autor, 28/12/2026). */
     if (paiol && categoria === CategoriaItemEnum.EXPLOSIVO && item !== ItemEnum.MISSIL) return true;
     if (peso < 1) return false;
     const compartimento = categoria === CategoriaItemEnum.MEDICINAL

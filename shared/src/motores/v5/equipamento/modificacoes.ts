@@ -26,11 +26,6 @@ const LISTA_PROPRIA: Readonly<Partial<Record<ItemEnum, readonly ModificacaoEnum[
     ],
     [ItemEnum.POCHETE]: [ModificacaoEnum.BOLSO_TATICO],
     [ItemEnum.SUCATA_DE_EXPLOSIVOS]: [],
-    /** [ABERTO] O livro diz "lista restrita" sem dizer qual. */
-    [ItemEnum.GASOLINA]: [
-        ModificacaoEnum.INCENDIARIA, ModificacaoEnum.PERFURANTE, ModificacaoEnum.SELANTE,
-        ModificacaoEnum.SUPRESSORA, ModificacaoEnum.TOXICA,
-    ],
 };
 
 /** Preço de uma modificação pela categoria do item. */

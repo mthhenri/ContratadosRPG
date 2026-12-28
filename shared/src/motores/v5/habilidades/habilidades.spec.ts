@@ -1,0 +1,388 @@
+import { describe, expect, it } from "vitest";
+
+import { escreverFormula, type FormulaDto } from "../comum";
+import { calcularDanoAtaque, calcularDanoSoco } from "../dano";
+import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
+import {
+    ArquetipoEnum, AtributoEnum, ClasseEnum, GrupoHabilidadeEnum, HabilidadeEnum, ItemEnum,
+    MaestriaEnum, MelhoriaNivelEnum, MomentoHabilidadeEnum, ReacaoEnum, TipoDanoEnum,
+} from "../enums";
+import { listarBonusEquipamento } from "../equipamento";
+import { calcularLimiteGasto, calcularVidaMaxima } from "../saude";
+import { criarAtributos } from "../_livro/atributos";
+import { criarItem } from "../_livro/itens";
+import { lerSecao } from "../_livro/livro";
+import { calcularEfeitosAtaque } from "./ataque";
+import {
+    listarBonusEfeitoAtivo, listarBonusHabilidades, listarResistenciaPorItem,
+    obterFraquezasMutacoes, validarMutacoes,
+} from "./bonus";
+import {
+    contarFortificacoes, listarHabilidadesDisponiveis, obterCamadaHabilidade,
+    obterHabilidadeInicial, validarHabilidades,
+} from "./escolhas";
+import { HABILIDADES } from "./habilidades.dados";
+import type { EfeitosAtaqueCalcularDto, EscolhaNivelDto, MutacaoDto } from "./habilidades.dtos";
+import {
+    calcularCustoHabilidade, calcularDtArremessoBrutal, calcularNumerosHabilidade,
+    dividirCondicaoEnxerto, dividirDanoConexao, podeSacarSemprePreparado,
+} from "./numeros";
+
+const H = HabilidadeEnum;
+
+const SECAO_DO_GRUPO: Readonly<Record<GrupoHabilidadeEnum, string>> = {
+    GERAL: "Habilidades Gerais",
+    COMBATENTE: "Combatente", ESPECIALISTA: "Especialista", SUPORTE: "Suporte",
+    GUERREIRO: "Guerreiro", ARTILHEIRO: "Artilheiro", VANGUARDA: "Vanguarda",
+    ENGENHEIRO: "Engenheiro", ASSASSINO: "Assassino", ANALISTA: "Analista",
+    PARAMEDICO: "Paramédico", DIPLOMATA: "Diplomata", COMANDANTE: "Comandante",
+    EXPERIMENTO_BESTIAL: "Experimento Bestial",
+    EXPERIMENTO_ARTIFICIAL: "Experimento Artificial",
+    EXPERIMENTO_HIBRIDO: "Experimento Híbrido",
+};
+const NOME_MOMENTO: Readonly<Record<MomentoHabilidadeEnum, string>> = {
+    PREPARACAO: "Preparação", INTENSIFICACAO: "Intensificação", REFINAMENTO: "Refinamento",
+    REACAO: "Reação", PASSIVA: "Passiva",
+};
+
+/** Marcações `**◆ Nome** [Momento · custo E]` da seção, sem as dos títulos menores que ela. */
+function lerHabilidadesDoLivro(grupo: GrupoHabilidadeEnum): readonly string[] {
+    const linhas = lerSecao(SECAO_DO_GRUPO[grupo]);
+    const fim = linhas.findIndex((linha) => linha.startsWith("#"));
+    return linhas.slice(0, fim < 0 ? undefined : fim)
+        .map((linha) => /^\*\*◆ (.+?)\*\* \[(.+?)\]/.exec(linha))
+        .filter((achado) => achado !== null && achado[1] !== "Peculiaridade")
+        .map((achado) => `${achado![1]} [${achado![2]}]`);
+}
+
+describe("HABILIDADES — livro, a lista inteira", () => {
+    it.each(Object.values(GrupoHabilidadeEnum))("%s é igual ao livro", (grupo) => {
+        const doMotor = Object.values(HABILIDADES).filter((item) => item.grupo === grupo)
+            .map(({ nome, custo, momento, inicial }) => {
+                const energia = custo ?? (nome === "Sempre Preparado" ? "peso × 2" : "Intelecto ÷ 2 + 1");
+                const tag = momento ? `${NOME_MOMENTO[momento]} · ` : "";
+                return `${nome}${inicial ? " (inicial)" : ""} [${tag}${energia} E]`;
+            });
+        expect(doMotor).toEqual(lerHabilidadesDoLivro(grupo));
+        expect(doMotor.length).toBeGreaterThan(4);
+    });
+});
+
+const GUERREIRO = { classe: ClasseEnum.COMBATENTE, arquetipo: ArquetipoEnum.GUERREIRO };
+const BESTIAL = { classe: ClasseEnum.EXPERIMENTO_BESTIAL };
+
+describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
+    it("separa o que é próprio, geral, de fora e proibido", () => {
+        const guerreiro = (habilidade: HabilidadeEnum) =>
+            obterCamadaHabilidade(habilidade, GUERREIRO);
+        const bestial = (habilidade: HabilidadeEnum) => obterCamadaHabilidade(habilidade, BESTIAL);
+        expect(guerreiro(H.RUPTURA)).toBe("PROPRIA");
+        expect(guerreiro(H.COLADO)).toBe("PROPRIA");
+        expect(guerreiro(H.EVASAO)).toBe("GERAL");
+        expect(guerreiro(H.PISTOLEIRO)).toBe("OUTRA");
+        expect(guerreiro(H.COMPETENTE)).toBe("OUTRA");
+        expect(guerreiro(H.GATUNO)).toBeNull();
+        expect(guerreiro(H.REGENERACAO)).toBeNull();
+        expect(guerreiro(H.TANQUE)).toBeNull();
+        expect(bestial(H.REGENERACAO)).toBe("PROPRIA");
+        expect(bestial(H.RUPTURA)).toBe("PROPRIA");
+        expect(bestial(H.COLADO)).toBe("OUTRA");
+        expect(bestial(H.PANE)).toBeNull();
+    });
+
+    it("a melhoria de classe também mostra as gerais, pela troca; a de fora, não", () => {
+        const { CLASSE_OU_ARQUETIPO, OUTRA_CLASSE_OU_ARQUETIPO } = MelhoriaNivelEnum;
+        const deClasse = listarHabilidadesDisponiveis(CLASSE_OU_ARQUETIPO, GUERREIRO);
+        expect(deClasse).toContain(H.COLADO);
+        expect(deClasse).toContain(H.EVASAO);
+        expect(deClasse).not.toContain(H.PISTOLEIRO);
+        const deFora = listarHabilidadesDisponiveis(OUTRA_CLASSE_OU_ARQUETIPO, GUERREIRO);
+        expect(deFora).toContain(H.PISTOLEIRO);
+        expect(deFora).not.toContain(H.EVASAO);
+    });
+
+    it("cada formação tem a inicial dela", () => {
+        expect(obterHabilidadeInicial(GUERREIRO)).toBe(H.FORCA_BRUTA);
+        expect(obterHabilidadeInicial(BESTIAL)).toBe(H.MUSCULATURA_DE_IMPACTO);
+    });
+
+    const escolhas = (...niveis: readonly (readonly HabilidadeEnum[])[]): EscolhaNivelDto[] =>
+        niveis.map((habilidades, nivel) => ({ nivel, habilidades }));
+    const validar = (nivel: number, itens: readonly EscolhaNivelDto[]): readonly string[] =>
+        validarHabilidades({ ...GUERREIRO, nivel, escolhas: itens });
+
+    it("aceita as três formas de começar", () => {
+        expect(validar(0, escolhas([H.RUPTURA, H.COLADO]))).toEqual([]);
+        expect(validar(0, escolhas([H.EVASAO, H.LABIA, H.GUARDA, H.MIMADO]))).toEqual([]);
+        expect(validar(0, escolhas([H.RUPTURA, H.LABIA, H.GUARDA]))).toEqual([]);
+        expect(validar(0, escolhas([H.RUPTURA]))).toHaveLength(1);
+        expect(validar(0, escolhas([H.PISTOLEIRO, H.COLADO]))).toHaveLength(1);
+    });
+
+    it("aceita as trocas e não aceita o sentido contrário", () => {
+        const base = [
+            [H.RUPTURA, H.COLADO], [H.SACUDIR], [H.EVASAO], [H.LABIA, H.GUARDA], [H.MIMADO],
+            [H.PISTOLEIRO], [H.EMENDAR],
+        ];
+        expect(validar(6, escolhas(...base))).toEqual([]);
+        expect(validar(7, escolhas(...base, []))).toEqual([]);
+        expect(validar(7, escolhas(...base, [H.COURO_GROSSO]))).toEqual([]);
+        expect(validar(7, escolhas(...base, [H.FINTAR, H.GOLPE_CRITICO]))).toEqual([]);
+        expect(validar(7, escolhas(...base, [H.FINTAR]))).toHaveLength(1);
+        expect(validar(2, escolhas([H.RUPTURA, H.COLADO], [H.SACUDIR], [H.EMENDAR])))
+            .toHaveLength(1);
+        expect(contarFortificacoes({ nivel: 7, escolhas: escolhas(...base, []) })).toBe(1);
+        expect(contarFortificacoes({ nivel: 7, escolhas: escolhas(...base, [H.FINTAR]) })).toBe(0);
+        expect(contarFortificacoes({ nivel: 14, escolhas: [] })).toBe(2);
+    });
+
+    it("acusa repetida, proibida e de Nível que ainda não chegou", () => {
+        expect(validar(1, escolhas([H.RUPTURA, H.COLADO], [H.COLADO]))).toHaveLength(1);
+        expect(validar(0, escolhas([H.RUPTURA, H.GATUNO]))).toHaveLength(2);
+        expect(validar(0, escolhas([H.RUPTURA, H.COLADO], [H.SACUDIR]))).toHaveLength(1);
+    });
+});
+
+const atributos = criarAtributos({
+    FORCA: 5, VIGOR: 4, DESTREZA: 5, INTELECTO: 3, SOCIAL: 2, PONTARIA: 4, VONTADE: 6, LUTA: 2,
+});
+
+describe("calcularNumerosHabilidade — livro, a descrição de cada habilidade", () => {
+    const numeros = (
+        habilidade: HabilidadeEnum, atributoAtaque?: AtributoEnum,
+    ): readonly (number | string)[] =>
+        calcularNumerosHabilidade({ habilidade, atributos, nivel: 7, atributoAtaque })
+            .map(({ valor }) => ("total" in valor ? valor.total : escreverFormula(valor)));
+
+    it.each([
+        [H.COURO_GROSSO, [7]], [H.EVASAO, [8]], [H.VEM_PRA_CIMA, [20]], [H.GOLPE_CERTEIRO, [2]],
+        [H.FORCA_BRUTA, [10]], [H.PISTOLEIRO, [10]], [H.VIGILIA, [3]],
+        [H.INTERFERENCIA_CALCULADA, [1]], [H.REFORCO, [1]], [H.INCENTIVO, [4]],
+        [H.AUTOPRESERVACAO, [6]], [H.ANALISE_TATICA, [3]], [H.EXTRAIR_POTENCIAL, [3]],
+        [H.MUSCULATURA_DE_IMPACTO, [4]], [H.ARREMESSO_BRUTAL, [5, 27]],
+        [H.CARAPACA_EXCESSIVA, [20]], [H.REGENERACAO, ["4D4 + 7"]], [H.SALTO_BESTIAL, [5, "2D8"]],
+        [H.MEMORIA_PERFEITA, [3]], [H.COLAPSO, [4, 23]], [H.DESCARGA_ELETRICA, ["3D4", 23]],
+        [H.PANE, [23]], [H.ESTATICA, [23]], [H.TRANSFUSAO, [15, 30]], [H.EXOESQUELETO, [6]],
+        [H.MUTAVEL, [8]], [H.ESFORCO_EXTRA, [3, 9]], [H.REPOSICIONAR, [2]],
+        [H.RESISTIR_A_DOR, [4, 8]], [H.SANGUE_FRIO, [9]], [H.LABIA, []],
+    ] as const)("%s", (habilidade, esperado) => {
+        expect(numeros(habilidade)).toEqual(esperado);
+    });
+
+    it("as de ataque usam o atributo do teste, inclusive o trocado", () => {
+        expect(numeros(H.GOLPE_ESMAGADOR, AtributoEnum.PONTARIA)).toEqual([12]);
+        expect(numeros(H.RUPTURA, AtributoEnum.LUTA)).toEqual([2, 4]);
+        expect(numeros(H.RUPTURA)).toEqual([]);
+    });
+
+    it("não passa de 0 para baixo com atributo negativo", () => {
+        const [reducao] = calcularNumerosHabilidade({
+            habilidade: H.COURO_GROSSO, atributos: criarAtributos({ VIGOR: -1 }), nivel: 0,
+        });
+        expect(reducao.valor).toMatchObject({ total: 0 });
+    });
+});
+
+describe("custos com conta própria", () => {
+    const custo = (habilidade: HabilidadeEnum, extra = {}): number =>
+        calcularCustoHabilidade({ habilidade, atributos, ...extra });
+
+    it("segue a descrição", () => {
+        expect(custo(H.RUPTURA)).toBe(3);
+        expect(custo(H.SEMPRE_PREPARADO, { pesoItem: 0.5 })).toBe(2);
+        expect(custo(H.SEMPRE_PREPARADO, { pesoItem: 2 })).toBe(4);
+        expect(custo(H.MEMORIA_PERFEITA)).toBe(2);
+        expect(custo(H.MEMORIA_PERFEITA, { rerolagens: 3 })).toBe(5);
+        expect(custo(H.CLASSIFICACAO_DE_CAMPO)).toBe(2);
+        expect(custo(H.CLASSIFICACAO_DE_CAMPO, { segundoUso: true })).toBe(4);
+        expect(podeSacarSemprePreparado(2.2, 3)).toBe(true);
+        expect(podeSacarSemprePreparado(2.2, 2)).toBe(false);
+        expect(podeSacarSemprePreparado(4, 6)).toBe(false);
+    });
+
+    it("Arremesso Brutal, Conexão Bizarra e Enxerto", () => {
+        expect([-2, 0, 1, 3].map((portesAcima) =>
+            calcularDtArremessoBrutal({ dtForca: 27, portesAcima }))).toEqual([33, 27, 27, 21]);
+        expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3 }))
+            .toEqual({ aliado: 7, conectado: 5 });
+        expect(dividirCondicaoEnxerto({ turnos: 3, acumulos: 5 }))
+            .toEqual({ turnos: 1, acumulos: 2 });
+        expect(dividirCondicaoEnxerto({ turnos: 1, acumulos: 5 })).toBeNull();
+    });
+});
+
+describe("listarBonusHabilidades — livro, passivas e Maestrias", () => {
+    it("o Tanque dá Vida por Nível, em qualquer momento, e +1 em cada proteção", () => {
+        const bonus = listarBonusHabilidades({ atributos, habilidades: [H.TANQUE] });
+        const vida = (nivel: number, extra = bonus): number => calcularVidaMaxima({
+            classe: ClasseEnum.COMBATENTE, nivel, vigor: 4, bonus: extra,
+        }).total;
+        expect(vida(7) - vida(7, [])).toBe(7);
+        expect(listarResistenciaPorItem([H.TANQUE])).toEqual([{ origem: "Tanque", valor: 1 }]);
+        const { tipos } = calcularResistencias({
+            bonus: listarBonusEquipamento({
+                itens: [criarItem(ItemEnum.ARMADURA_PESADA), criarItem(ItemEnum.ESCUDO_PESADO)],
+                resistenciaPorItem: listarResistenciaPorItem([H.TANQUE]),
+            }),
+        });
+        expect(tipos.FISICO.total).toBe(11);
+    });
+
+    it("Autopreservação só Machucado; Casca Grossa e Força Interior sempre", () => {
+        const defesa = (machucado: boolean): number => calcularDefesa({
+            nivel: 7,
+            bonus: listarBonusHabilidades({
+                atributos, habilidades: [H.AUTOPRESERVACAO], machucado,
+            }),
+        }).total;
+        expect([defesa(false), defesa(true)]).toEqual([17, 23]);
+        const comMaestria = (maestria: MaestriaEnum) =>
+            listarBonusHabilidades({ atributos, habilidades: [], maestria });
+        expect(calcularResistencias({ bonus: comMaestria(MaestriaEnum.CASCA_GROSSA) }).dano.total)
+            .toBe(4);
+        expect(calcularLimiteGasto({ nivel: 7, bonus: comMaestria(MaestriaEnum.FORCA_INTERIOR) })
+            .total).toBe(12);
+    });
+
+    it("as mutações sobem um lado e descem o outro", () => {
+        const mutacoes: readonly MutacaoDto[] = [
+            { tipo: "MENTE", ganho: AtributoEnum.SOCIAL, perda: AtributoEnum.LUTA },
+            { tipo: "CORPO", ganho: TipoDanoEnum.FISICO, perda: TipoDanoEnum.QUIMICO },
+        ];
+        const bonus = listarBonusHabilidades({ atributos, habilidades: [H.MUTAVEL], mutacoes });
+        expect(bonus.map(({ valor }) => valor)).toEqual([1, -1, 8]);
+        expect(obterFraquezasMutacoes(mutacoes, 4)).toEqual({ QUIMICO: 8 });
+        expect(validarMutacoes(mutacoes)).toEqual([]);
+        expect(validarMutacoes([...mutacoes, mutacoes[0]])).toHaveLength(1);
+        expect(validarMutacoes([
+            { tipo: "CORPO", ganho: TipoDanoEnum.QUIMICO, perda: TipoDanoEnum.BALISTICO },
+        ])).toHaveLength(1);
+    });
+});
+
+describe("listarBonusEfeitoAtivo — livro, efeitos por um tempo", () => {
+    const autor = { atributos, nivel: 7 };
+    const total = (efeito: Parameters<typeof listarBonusEfeitoAtivo>[0]): readonly number[] =>
+        listarBonusEfeitoAtivo(efeito).map(({ valor }) => valor);
+
+    it("usa os atributos de quem usou a habilidade", () => {
+        expect(total({ efeito: H.EXOESQUELETO, autor })).toEqual([6, 6]);
+        expect(total({ efeito: H.RESISTIR_A_DOR, autor })).toEqual([4]);
+        expect(total({ efeito: H.RESISTIR_A_DOR, autor, machucado: true })).toEqual([8]);
+        expect(total({ efeito: H.INTERFERENCIA_CALCULADA, autor })).toEqual([1]);
+        expect(total({ efeito: H.INSPIRADOR_NATO, autor })).toEqual([2, 2]);
+        expect(total({ efeito: H.MURALHA, autor })).toEqual([2]);
+        expect(total({ efeito: H.RECUAR, autor, rolado: 3 })).toEqual([3]);
+        expect(total({ efeito: H.VEM_PRA_CIMA, autor })).toEqual([-5]);
+        expect(total({ efeito: MaestriaEnum.FOGO_DE_COBERTURA, autor })).toEqual([2]);
+        expect(total({ efeito: MaestriaEnum.CURATIVO_REFORCADO, autor })).toEqual([1]);
+        expect(total({ efeito: H.LABIA, autor })).toEqual([]);
+        const tiposDano = [TipoDanoEnum.FISICO, TipoDanoEnum.BALISTICO];
+        expect(total({ efeito: H.REFORCO, autor, tiposDano })).toEqual([1, 1]);
+    });
+
+    it("a Fúria e o Extrair Potencial seguem a escolha", () => {
+        const furia = H.MUSCULATURA_DE_IMPACTO;
+        expect(total({
+            efeito: furia, autor, furia: { uso: "RESISTENCIA", pontos: 2 },
+            tiposDano: [TipoDanoEnum.FISICO],
+        })).toEqual([6]);
+        expect(total({ efeito: furia, autor, furia: { uso: "DEFESA", pontos: 4 } })).toEqual([2]);
+        const potencial = (tipo: "DEFESA" | "RESISTENCIA" | "GASTO" | "DESLOCAMENTO") =>
+            total({ efeito: H.EXTRAIR_POTENCIAL, autor, potencial: { tipo } })[0];
+        expect([
+            potencial("DEFESA"), potencial("RESISTENCIA"), potencial("GASTO"),
+            potencial("DESLOCAMENTO"),
+        ]).toEqual([1, 2, 2, 1]);
+    });
+
+    it("a Guarda sobe só a reação escolhida", () => {
+        const bonus = listarBonusEfeitoAtivo({
+            efeito: H.GUARDA, autor, reacao: ReacaoEnum.BLOQUEAR,
+        });
+        const reagir = (reacao: ReacaoEnum): number =>
+            calcularReacao({ reacao, atributos, nivel: 7, bonus }).total;
+        expect(reagir(ReacaoEnum.BLOQUEAR)).toBe(17 + 4 + 2);
+        expect(reagir(ReacaoEnum.ESQUIVAR)).toBe(17 + 5);
+    });
+});
+
+describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
+    const efeitos = (
+        item: ItemEnum | null, dto: Partial<EfeitosAtaqueCalcularDto>, modificacoes = {},
+    ) => calcularEfeitosAtaque({
+        atributos, conhecidas: [], usadas: [], ...dto,
+        ...(item && { ataque: { arma: criarItem(item, { modificacoes }), atributos } }),
+    });
+    const usar = (...habilidades: readonly HabilidadeEnum[]) =>
+        ({ usadas: habilidades.map((habilidade) => ({ habilidade })) });
+    const escrever = (
+        item: ItemEnum, dto: Partial<EfeitosAtaqueCalcularDto>, modificacoes = {},
+    ): string => {
+        const { parcelasDano } = efeitos(item, dto, modificacoes);
+        const formula: FormulaDto = calcularDanoAtaque({
+            arma: criarItem(item, { modificacoes }), atributos, parcelasDano,
+        }).formula;
+        return escreverFormula(formula);
+    };
+
+    it("o dado da habilidade é o atual da arma, não o da base", () => {
+        expect(escrever(ItemEnum.PISTOLA, usar(H.ABRIR_CABECAS), { POTENCIA: 2, CALIBRE: 1 }))
+            .toBe("2D8 + 1D6");
+    });
+
+    it("Força Bruta só no corpo a corpo, Pistoleiro só à distância", () => {
+        expect(escrever(ItemEnum.ARMA_GRANDE, usar(H.FORCA_BRUTA, H.PISTOLEIRO))).toBe("2D8 + 15");
+        expect(escrever(ItemEnum.PISTOLA, usar(H.FORCA_BRUTA, H.PISTOLEIRO))).toBe("1D6 + 10");
+    });
+
+    it("troca o atributo do teste, e o que usa o atributo acompanha", () => {
+        const { atributoTeste, valorTeste, resistenciaIgnorada } = efeitos(
+            ItemEnum.PISTOLA, usar(H.ESTILO_LIVRE, H.ATAQUE_CALCULADO, H.GOLPE_ESMAGADOR),
+        );
+        expect(atributoTeste).toBe(AtributoEnum.DESTREZA);
+        expect(valorTeste[0].valor).toBe(5);
+        expect(resistenciaIgnorada[0].valor).toBe(15);
+        expect(efeitos(ItemEnum.PISTOLA, usar(H.JOGO_DE_CORPO)).atributoTeste)
+            .toBe(AtributoEnum.PONTARIA);
+        expect(efeitos(ItemEnum.ARMA_LEVE, usar(H.JOGO_DE_CORPO)).atributoTeste)
+            .toBe(AtributoEnum.VIGOR);
+    });
+
+    it("soma margem, dado e valor conforme a escolha", () => {
+        const dto = {
+            usadas: [
+                { habilidade: H.GOLPE_CRITICO }, { habilidade: H.TREINAMENTO_AVANCADO },
+                { habilidade: H.NA_BASE_DO_ODIO, escolha: "VALOR" as const },
+                { habilidade: H.ANALISE_TATICA, escolha: "VALOR" as const },
+                { habilidade: H.RICOCHETE }, { habilidade: H.MARCAR_ALVO },
+            ],
+        };
+        const calculado = efeitos(ItemEnum.PISTOLA, { ...dto, naMira: true });
+        expect(calculado.margemCritico).toBe(3);
+        expect(calculado.valorTeste.map(({ valor }) => valor)).toEqual([2]);
+        expect(calculado.dadosTeste.map(({ valor }) => valor)).toEqual([1, -1, 1]);
+        expect(calculado.parcelasDano).toEqual([]);
+        expect(efeitos(ItemEnum.PISTOLA, dto).margemCritico).toBe(2);
+    });
+
+    it("passivas, Maestrias e Ponto Fraco entram sozinhos", () => {
+        const queima = { conhecidas: [H.QUEIMA_ROUPA], adjacente: true };
+        expect(escrever(ItemEnum.PISTOLA, queima)).toBe("2D6");
+        expect(escrever(ItemEnum.ARMA_LEVE, queima)).toBe("2D3 + 5");
+        expect(escrever(ItemEnum.PISTOLA, { intelectoPontoFraco: 7 })).toBe("1D6 + 3");
+        const limpo = { maestria: MaestriaEnum.TIRO_LIMPO };
+        expect(efeitos(ItemEnum.PISTOLA, limpo).resistenciaIgnorada[0].valor).toBe(4);
+        expect(efeitos(ItemEnum.ARMA_LEVE, limpo).resistenciaIgnorada).toEqual([]);
+        expect(escrever(ItemEnum.ARMA_LEVE, { maestria: MaestriaEnum.PESO_DO_CORPO }))
+            .toBe("1D8 + 2D3 + 5");
+    });
+
+    it("no soco, o Peso do Corpo dobra o Corpo, e a Fúria soma o dado dele", () => {
+        const { parcelasDano } = efeitos(null, {
+            maestria: MaestriaEnum.PESO_DO_CORPO,
+            usadas: [{ habilidade: H.MUSCULATURA_DE_IMPACTO, pontos: 2 }],
+        });
+        expect(escreverFormula(calcularDanoSoco({ atributos, parcelasDano }).formula)).toBe("4D8");
+    });
+});

@@ -1,0 +1,138 @@
+import type { AtributosDto } from "../atributos";
+import type { FormacaoDto } from "../classes";
+import type { ContaDto, ContaFormulaDto, ParcelaDto, ParcelaFormulaDto } from "../comum";
+import type { AtaqueMontarDto } from "../dano";
+import type {
+    AtributoEnum, GrupoHabilidadeEnum, HabilidadeEnum, MaestriaEnum, MomentoHabilidadeEnum,
+    ReacaoEnum, TipoDanoEnum,
+} from "../enums";
+
+export interface HabilidadeDefinicaoDto {
+    readonly nome: string;
+    readonly grupo: GrupoHabilidadeEnum;
+    /** Energia; `null` quando o custo tem conta própria. */
+    readonly custo: number | null;
+    /** Tag da habilidade; `null` quando ela não tem. */
+    readonly momento: MomentoHabilidadeEnum | null;
+    /** Habilidade inicial do arquétipo ou da subclasse: ninguém de fora a escolhe. */
+    readonly inicial?: boolean;
+}
+
+/** O que foi escolhido com a melhoria de um Nível. */
+export interface EscolhaNivelDto {
+    readonly nivel: number;
+    /** Vazia na Fortificação de Personalidade que não foi trocada. */
+    readonly habilidades: readonly HabilidadeEnum[];
+}
+
+/** Entrada de `validarHabilidades`. */
+export interface HabilidadesValidarDto extends FormacaoDto {
+    readonly nivel: number;
+    readonly escolhas: readonly EscolhaNivelDto[];
+}
+
+/** Entrada de `calcularCustoHabilidade`. */
+export interface CustoHabilidadeCalcularDto {
+    readonly habilidade: HabilidadeEnum;
+    readonly atributos: AtributosDto;
+    /** Peso do item sacado com o Sempre Preparado. */
+    readonly pesoItem?: number;
+    /** Dados rerolados na Memória Perfeita. */
+    readonly rerolagens?: number;
+    /** Segundo uso da Classificação de Campo na mesma criatura e cena. */
+    readonly segundoUso?: boolean;
+}
+
+/** Quem usa a habilidade. Atributos já com as lesões Mortais. */
+export interface AutorHabilidadeDto {
+    readonly atributos: AtributosDto;
+    readonly nivel: number;
+}
+
+/** Um número que a habilidade usa, como a redução do Couro Grosso. */
+export interface NumeroHabilidadeDto {
+    readonly rotulo: string;
+    readonly valor: ContaDto | ContaFormulaDto;
+}
+
+/** Entrada de `calcularNumerosHabilidade`. */
+export interface NumerosHabilidadeCalcularDto extends AutorHabilidadeDto {
+    readonly habilidade: HabilidadeEnum;
+    /** Atributo do teste do ataque, para o Golpe Esmagador e a Ruptura. */
+    readonly atributoAtaque?: AtributoEnum;
+}
+
+/** Mutação do Mutável: sobe um lado e desce o outro. */
+export type MutacaoDto =
+    | { readonly tipo: "MENTE"; readonly ganho: AtributoEnum; readonly perda: AtributoEnum }
+    | { readonly tipo: "CORPO"; readonly ganho: TipoDanoEnum; readonly perda: TipoDanoEnum };
+
+/** Entrada de `listarBonusHabilidades`. */
+export interface BonusHabilidadesListarDto {
+    readonly atributos: AtributosDto;
+    readonly habilidades: readonly HabilidadeEnum[];
+    readonly maestria?: MaestriaEnum;
+    readonly machucado?: boolean;
+    readonly mutacoes?: readonly MutacaoDto[];
+}
+
+/** O que o Extrair Potencial dá ao aliado. */
+export type PotencialExtraidoDto =
+    | { readonly tipo: "TESTE"; readonly atributo: AtributoEnum }
+    | { readonly tipo: "DADO_DE_DANO" | "DESLOCAMENTO" | "RESISTENCIA" | "DEFESA" | "GASTO" };
+
+/** Um efeito ligado por um tempo, na ficha de quem o recebe. */
+export interface EfeitoAtivoDto {
+    readonly efeito: HabilidadeEnum | MaestriaEnum;
+    /** Quem usou a habilidade, que pode ser um aliado. */
+    readonly autor: AutorHabilidadeDto;
+    /** Quem recebe está Machucado (Resistir à Dor). */
+    readonly machucado?: boolean;
+    /** Pontos de Fúria gastos na resistência; 4 de uma vez, na Defesa. */
+    readonly furia?: { readonly uso: "RESISTENCIA" | "DEFESA"; readonly pontos: number };
+    /** Tipos de dano da proteção (Reforço) ou do ataque recebido (Fúria). */
+    readonly tiposDano?: readonly TipoDanoEnum[];
+    /** Reação escolhida (Guarda). */
+    readonly reacao?: ReacaoEnum;
+    /** Resultado já rolado (Recuar!). */
+    readonly rolado?: number;
+    readonly potencial?: PotencialExtraidoDto;
+}
+
+/** Uma habilidade usada num ataque. */
+export interface UsoHabilidadeDto {
+    readonly habilidade: HabilidadeEnum;
+    /** Nas que dão um dado ou um valor fixo, a escolha. */
+    readonly escolha?: "DADO" | "VALOR";
+    /** Pontos de Fúria gastos em dano. */
+    readonly pontos?: number;
+}
+
+/** Entrada de `calcularEfeitosAtaque`. */
+export interface EfeitosAtaqueCalcularDto {
+    /** Ausente no soco. */
+    readonly ataque?: AtaqueMontarDto;
+    readonly atributos: AtributosDto;
+    /** Habilidades que o agente tem, para as passivas. */
+    readonly conhecidas: readonly HabilidadeEnum[];
+    readonly usadas: readonly UsoHabilidadeDto[];
+    readonly maestria?: MaestriaEnum;
+    /** Alvo adjacente (Queima-Roupa). */
+    readonly adjacente?: boolean;
+    /** Alvo na mira (Treinamento Avançado). */
+    readonly naMira?: boolean;
+    /** Intelecto do mestre em Ponto Fraco que marcou o alvo. */
+    readonly intelectoPontoFraco?: number;
+}
+
+/** O que as habilidades mudam num ataque. */
+export interface EfeitosAtaqueDto {
+    readonly atributoTeste: AtributoEnum;
+    readonly dadosTeste: readonly ParcelaDto[];
+    readonly valorTeste: readonly ParcelaDto[];
+    /** Margem de crítico; 1 é só o 20. */
+    readonly margemCritico: number;
+    /** Entram em `parcelasDano` do ataque. */
+    readonly parcelasDano: readonly ParcelaFormulaDto[];
+    readonly resistenciaIgnorada: readonly ParcelaDto[];
+}

@@ -48,6 +48,7 @@ describe("listarModificacoesAceitas — livro, Akimbo, Escudos, Exóticos e Arma
         expect(aceita(ItemEnum.ESCUDO_PESADO)).not.toContain("REFORCADA");
         expect(aceita(ItemEnum.ESCUDO_PESADO, { COMBATIVO: 1 })).toContain("REFORCADA");
         expect(aceita(ItemEnum.POCHETE)).toEqual(["BOLSO_TATICO"]);
+        expect(aceita(ItemEnum.GASOLINA)).toEqual(aceita(ItemEnum.MUNICAO_9MM));
     });
 });
 
@@ -136,6 +137,8 @@ describe("peso — livro, Custo, Peso, Akimbo e Armazenamento", () => {
     it("corta pela metade com o Paiol e com o Compartimento, com mínimo de 0,5", () => {
         const granada = criarItem(ItemEnum.GRANADA_DE_MAO);
         expect(pesar(granada, [], true)).toBe(0.5);
+        expect(pesar(criarItem(ItemEnum.MOLOTOV), [], true)).toBe(0.5);
+        expect(pesar(criarItem(ItemEnum.SUCATA_DE_EXPLOSIVOS), [], true)).toBe(0.5);
         expect(pesar(criarItem(ItemEnum.MISSIL), [], true)).toBe(3);
         const kit = criarItem(ItemEnum.KIT_MEDICO);
         const mochila = criarItem(ItemEnum.MOCHILA_MEDIANA, {

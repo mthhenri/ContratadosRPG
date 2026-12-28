@@ -59,6 +59,17 @@ function trocarDadoArma(
     return { quantidade, faces: subirDegraus(faces, -1) };
 }
 
+/**
+ * Dado atual da arma, já modificada: é o que as habilidades somam. `null` no Acessório de quem não
+ * tem dado no Corpo.
+ */
+export function obterDadoAtual(dto: AtaqueMontarDto): DadoDto | null {
+    const { base, modificacoes } = montarPerfilArma(dto);
+    const semDado = dto.arma.item === ItemEnum.ACESSORIO_DE_COMBATE
+        && calcularDanoCorpo(calcularPontuacaoCorporal(dto.atributos)).dados.length === 0;
+    return semDado ? null : trocarDadoArma(base, modificacoes);
+}
+
 /** Dado do próprio item: a base da arma ou, no Acessório, 1D3 ou 1D4 mais o dano do Corpo. */
 function montarParcelasBase(dto: AtaqueMontarDto, perfil: PerfilArmaDto): ParcelaFormulaDto[] {
     const { item, duasMaos } = dto.arma;

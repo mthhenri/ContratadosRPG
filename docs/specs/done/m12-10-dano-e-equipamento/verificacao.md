@@ -22,15 +22,18 @@
   Combativo ou Arremesso.
 - Tática conta uma vez na Iniciativa, mesmo guardada.
 
+## Decisões do autor, 28/12/2026
+
+- **Paiol:** vale para todos os explosivos, menos o Míssil.
+- **Gasolina:** aceita todas as modificações de munição.
+
 ## Perguntas em aberto para o autor
 
 O código segue a primeira leitura de cada uma, marcada com `[ABERTO]`.
 
-1. **Paiol:** todos os explosivos, menos o Míssil, ou só os chamados "Granada"?
-2. **Gasolina:** Incendiária, Perfurante, Selante, Supressora e Tóxica, ou outra lista?
-3. **Forjado com Akimbo:** o Akimbo é pago pelo dobro, como as outras modificações, ou sai de graça?
-4. **Acessório com Veloz ou Pesada:** o degrau muda no dado do Corpo.
-5. **Bazuca:** o livro não informa o alcance, que fica vazio.
+1. **Forjado com Akimbo:** o Akimbo é pago pelo dobro, como as outras modificações, ou sai de graça?
+2. **Acessório com Veloz ou Pesada:** o degrau muda no dado do Corpo.
+3. **Bazuca:** o livro não informa o alcance, que fica vazio.
 
 ## Limites
 

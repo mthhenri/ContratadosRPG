@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-11: classes, habilidades e Maestrias na 5.0.0
+
+Arquétipos, Experimentos, as 116 habilidades, as 30 Maestrias, a Personalidade e a Origem, em
+`shared/src/motores/v5/{classes,habilidades,maestrias,identidade}`. Nada as usa ainda.
+
+- **As escolhas são guardadas por Nível**, e não numa lista só: é o que permite conferir as trocas (uma de classe
+  por duas gerais, Fortificação por habilidade) sem adivinhar de onde cada uma veio.
+- **O dado que a habilidade soma é o atual da arma**, já com Potência ou Pesada; o das modificações é o da base.
+- **A Peculiaridade fica fora do catálogo:** é escrita por mesa, com custo e regra próprios.
+- Evidências: [verificacao.md](../specs/done/m12-11-classes-e-habilidades/verificacao.md).
+
 ## 2026-12-28 — m12-10: dano e equipamento na 5.0.0
 
 A loja inteira da 5.0.0 e as contas de item e de dano, em `shared/src/motores/v5/equipamento` e `dano`: o que cada
@@ -9,7 +20,8 @@ usa ainda.
 - **A loja é comparada com o livro por teste**, item a item, com modificações, bloqueios e patentes.
 - **A fórmula de dano guarda as parcelas**, como as outras contas: "4D8 + 2D6 + 30" abre em arma, Força e cada
   modificação.
-- Cinco pontos que o livro não define seguem uma leitura provisória, marcada com `[ABERTO]` no código.
+- **Decisões do autor:** o Paiol vale para todo explosivo, menos o Míssil, e a Gasolina aceita todas as
+  modificações de munição. Três pontos seguem com leitura provisória, marcada com `[ABERTO]` no código.
 - `shared` 1.623. Evidências: [verificacao.md](../specs/done/m12-10-dano-e-equipamento/verificacao.md).
 
 ## 2026-12-28 — m12-09: base do agente na 5.0.0

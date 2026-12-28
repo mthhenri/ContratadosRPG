@@ -96,6 +96,8 @@ describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
         expect(escrever(montar(ItemEnum.PISTOLA, {}, comMunicao({ POLVORA_DENSA: 3 }))))
             .toBe("1D6 + 9");
         expect(escrever(montar(ItemEnum.ARMA_PESADA, { PESADA: 3 }))).toBe("2D12 + 6");
+        const gasolina = criarItem(ItemEnum.GASOLINA, { modificacoes: { INSTAVEL: 1 } });
+        expect(escrever(montar(ItemEnum.MOTOSSERRA, {}, { municao: gasolina }))).toBe("2D8 + 22");
     });
 
     it("o Acessório soma o Corpo e usa o dado dele como base", () => {
