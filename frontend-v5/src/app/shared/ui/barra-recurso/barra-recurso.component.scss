@@ -1,0 +1,210 @@
+@use "tema/breakpoints" as bp;
+
+// Primitivo de recurso com máximo (ui-16). Só tokens do tema — nenhum hex, fonte ou raio literal
+// (proibição #29). Absorve o trilho de 4px do HUD e o de 8px do bloco de vitalidade da ficha
+// (nenhum dos dois era normativo) num só desenho.
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.barra-recurso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+
+    &__topo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-8);
+    }
+
+    &__rotulo-linha {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+    }
+
+    // Ícone do recurso antes do rótulo (`icones-recursos-sistema`); cor fixa por recurso.
+    &__icone {
+        font-size: 10px;
+        color: var(--vida);
+    }
+
+    &--energia &__icone {
+        color: var(--energy);
+    }
+
+    &__rotulo {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+
+        // Sinaliza a dica de progressão (hover/foco) — mesma receita do rótulo do bloco de
+        // vitalidade que este primitivo substitui.
+        &--dica {
+            cursor: help;
+            text-decoration: underline dotted var(--text-mute);
+            text-underline-offset: 3px;
+        }
+    }
+
+    &__valor {
+        display: inline-flex;
+        align-items: baseline;
+        gap: var(--space-4);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-mute);
+    }
+
+    // Maior que o rótulo e que o máximo — é o número que se lê de longe numa mesa (o HUD mobile
+    // que este primitivo substitui já usava um atual maior que o resto por esse motivo). Cursor,
+    // hover e a moldura do estado clicável são do `app-valor-editavel` (`P-057`) — aqui só sobra
+    // tipografia/cor, que atravessam o `display: contents` dele por herança.
+    &__valor-atual {
+        font-size: 14px;
+        font-weight: 700;
+        color: inherit;
+        line-height: 1;
+    }
+
+    &__sep {
+        color: var(--text-mute);
+    }
+
+    &__max {
+        color: var(--text-mute);
+    }
+
+    // Campo de digitação direta (clicou no número) — sem as setinhas do number nativo.
+    &__entrada {
+        width: 38px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--text);
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+        // 1px vertical: abaixo do primeiro degrau (--space-4) — mantém a caixa de digitação
+        // rente ao texto de 12px do entorno; arredondar pro degrau engordaria o controle
+        // (ui-18, exceção documentada).
+        padding: 1px var(--space-4);
+        outline: none;
+        appearance: textfield;
+        -moz-appearance: textfield;
+
+        &:focus {
+            border-color: var(--accent-border);
+        }
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+    }
+
+    &__trilho {
+        display: block;
+        height: 6px;
+        border-radius: var(--radius-control);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    &__preenchimento {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        transition: width 0.18s ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    // Variante para cartões e faixas densas: reduz só a cadência interna. Largura, grade e os
+    // steppers continuam no consumidor para que o primitivo não imponha layout à tela que o usa.
+    &--compacta {
+        .barra-recurso__topo {
+            gap: var(--space-4);
+        }
+
+        .barra-recurso__rotulo {
+            font-size: 9px;
+        }
+
+        .barra-recurso__icone {
+            font-size: 9px;
+        }
+
+        .barra-recurso__valor {
+            font-size: 10px;
+        }
+
+        .barra-recurso__valor-atual {
+            font-size: 12px;
+        }
+
+        .barra-recurso__trilho {
+            height: 4px;
+        }
+    }
+
+    // Vida usa `--vida` (vermelho fixo da identidade, não acompanha a troca de `--accent`);
+    // Energia usa `--energy`.
+    &--vida {
+        .barra-recurso__valor-atual {
+            color: var(--vida);
+        }
+        .barra-recurso__preenchimento {
+            background: var(--vida);
+        }
+    }
+
+    &--energia {
+        .barra-recurso__valor-atual {
+            color: var(--energy);
+        }
+        .barra-recurso__preenchimento {
+            background: var(--energy);
+        }
+    }
+
+    // Mesma especificidade de `&--vida`/`&--energia` (uma classe + descendente) — vence por ficar
+    // depois no arquivo, de propósito: abaixo de 25% o alerta precisa vencer a cor do recurso,
+    // não empilhar com ela. Ao contrário da precedência acidental que a ui-16 corrigiu no cartão
+    // de combatente, esta ordem É a decisão — não mova este bloco para antes dos dois acima.
+    &--alerta {
+        .barra-recurso__valor-atual {
+            color: var(--warning);
+        }
+        .barra-recurso__preenchimento {
+            background: var(--warning);
+        }
+    }
+}
+
+@include bp.mobile {
+    .barra-recurso__topo {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .barra-recurso__entrada {
+        min-width: bp.$alvo-toque;
+        min-height: bp.$alvo-toque;
+    }
+    .barra-recurso__valor {
+        align-items: center;
+    }
+}

@@ -276,7 +276,7 @@ na skill `orquestracao`; leia-a antes de delegar.
 
 ## Estrutura e arquitetura
 
-Este é um monorepo com três workspaces:
+Este é um monorepo com quatro workspaces:
 
 - `shared/` (`@contratados-rpg/shared`): DTOs, enums, interfaces, validadores e
   `motores/`, os motores puros de regras consumidos pelo frontend e backend. O da 4.1.x fica
@@ -285,6 +285,8 @@ Este é um monorepo com três workspaces:
   `controller (fino) → service (regra de negócio) → repository (SQL puro)`.
 - `frontend/`: Angular 21 standalone com Signals e PrimeNG 21. Calculadoras são
   públicas e client-side e usam `shared/regras`.
+- `frontend-v5/`: o site da 5.0.0 (M13), copiado do `frontend/` aos poucos, com as contas de
+  `shared/motores/v5`. O que ele guarda no navegador passa por `chaveNavegador()`.
 
 DTOs e enums nunca são redefinidos em `backend/` ou `frontend/`.
 
@@ -348,6 +350,7 @@ npm run db:up
 npm run db:migrate --workspace=backend
 npm run backend:dev       # API em http://localhost:3100
 npm run frontend:dev      # SPA em http://localhost:4300
+npm run frontend-v5:dev   # SPA da 5.0.0 em http://localhost:4301
 npm run test --workspace=shared
 npm run test --workspace=backend
 npm run versao:sincronizar   # alinha a versão do sistema (fonte: package.json da raiz)

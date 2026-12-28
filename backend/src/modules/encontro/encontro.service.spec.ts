@@ -1148,12 +1148,30 @@ describe('EncontroService', () => {
 
   it.each([
     ['fórmula de Iniciativa', 'validarFormula', () => service.alterarFormulaIniciativa({ id: 1, formula: '2d6' }, mestre)],
-    ['ordem da rodada', 'ordenarIniciativa', () => service.recuperarEncontro({ id: 50 }, mestre)],
   ])('%s sai do motor da campanha (m12-07)', async (_nome, conta, operar) => {
     encontroRepositorio.recuperarPorId.mockResolvedValue(criarEncontroLinha({ motor: TipoMotorEnum.V5 }));
     encontroRepositorio.recuperarCombatentePorId.mockResolvedValue({ id: 1, encontroId: 50 });
     encontroRepositorio.listarCombatentes.mockResolvedValue([]);
     await expect(operar()).rejects.toThrow(`O motor 5.0.0 ainda não calcula "${conta}"`);
+  });
+
+  it('a ordem da 5.0.0 segue o livro dela: Destreza 0 no fim e jogador na frente do empate (m13-03)', async () => {
+    encontroRepositorio.recuperarPorId.mockResolvedValue(criarEncontroLinha({ motor: TipoMotorEnum.V5 }));
+    const criarAgente = (id: number, iniciativa: number, DESTREZA: number) => criarCombatenteLinha({
+      id, iniciativa, fichaId: id, fichaMotor: TipoMotorEnum.V5, tipoFicha: TipoFichaEnum.JOGADOR,
+      fichaDados: {
+        classe: 'COMBATENTE', arquetipo: 'GUERREIRO', nivel: 1, habilidades: [], vidaAtual: 5, energiaAtual: 5,
+        atributos: {
+          DESTREZA, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1, VIGOR: 1,
+          VONTADE: 1, SOCIAL: 1,
+        },
+      } as never,
+    });
+    encontroRepositorio.listarCombatentes.mockResolvedValue([
+      criarAgente(1, 30, 0), criarAgente(2, 12, 3), criarAgente(3, 12, 4),
+    ]);
+    const { ordemRodada } = await service.recuperarEncontro({ id: 50 }, mestre);
+    expect(ordemRodada.map((turno) => turno.combatenteId)).toEqual([3, 2, 1]);
   });
 
   it('Vida e Energia de combatente são recusadas pelo site de outra versão (m12-07)', async () => {

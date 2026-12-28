@@ -1,0 +1,40 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    flex: none;
+}
+
+// Andar sem nenhum item (ex.: Iniciativa encerrada) não deixa o rótulo sozinho na coluna.
+:host:has(> .coluna-acoes__categoria:only-child) {
+    display: none;
+}
+
+// Ferramentas presas ao pé da coluna: a margem automática empurra o andar para baixo dentro da
+// pilha flexível de `.coluna-acoes__itens` (que ocupa a altura toda da coluna).
+// Quando os itens não cabem na altura (Iniciativa ou ficha em 1366×768), a pilha rola por dentro e
+// as Ferramentas grudam no pé (`sticky`), com o fundo da coluna cobrindo o que passa por baixo.
+:host(.coluna-acoes__regiao--ferramentas) {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    padding-bottom: var(--space-4);
+    background: var(--surface);
+}
+
+// Mobile: o andar "Ir para" vira parte da barra de baixo — seus itens entram direto na linha da
+// barra, e o rótulo some (é o primeiro filho, escondido pela regra da própria coluna).
+@include bp.mobile {
+    :host(.coluna-acoes__regiao--ir-para) {
+        display: contents;
+    }
+
+    :host(.coluna-acoes__regiao--ferramentas) {
+        margin-top: 0;
+        position: static;
+        padding-bottom: 0;
+        background: transparent;
+    }
+}

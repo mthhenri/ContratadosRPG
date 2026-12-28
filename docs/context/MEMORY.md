@@ -95,6 +95,9 @@ Estas são as fontes da verdade. Em conflito entre código e documento, **o docu
 | Quero mexer em | Fica em |
 |---|---|
 | **Seletor de motor** (V4 = 4.1.4, V5 = 5.0.0; só a API usa) | `shared/src/motores/motor.ts` (`obterMotor`, `resumirFicha`, `MotorSemContaErro`); `shared/src/enums/tipo-motor.enum.ts`; marca no banco: migration `0048`, `backend/src/core/motor/motor.sql.ts`; versão do pedido, recusas e versões liberadas para criar: `backend/src/core/motor/` |
+| **Site da 5.0.0** (`frontend-v5/`) | rotas e áreas desligadas: `src/app/app.routes.ts`, `modules/area-desligada/`; nomes no navegador: `core/navegador/chave-navegador.ts`; cabeçalho da versão: `core/interceptors/motor-regras.interceptor.ts` |
+| **Quem alcança a 5.0.0 antes do lançamento** (m13-03) | `backend/src/core/motor/motor-acesso.ts` (tipos liberados) e `motor.sql.ts` (condição no banco); no site novo, `core/guards/acesso-antecipado.guard.ts` |
+| **Endereços aceitos pela API** (HTTP e Socket.IO) | `backend/src/core/origem/origem-permitida.ts`; lista em `APP_FRONTEND_ORIGEM` |
 | **Contas da 5.0.0** (motor V5) | livro: `docs/core/sistema-v5.0.0.md` (cópia da Oficina); motor: `shared/src/motores/v5/`; leitura do livro para teste: `motores/v5/_livro/`; lista das contas e fichas de prova: `docs/specs/backlog/m12-motores-e-contas/` |
 | **Motor de regras do jogo** (funções puras) | `shared/src/motores/v4/` — `agente/`, `compras/`, `dados/`, `descanso/`, `dt/`, `identidade/`, `novo-agente/`, `patente/`, `rolagem/` |
 | Ícones de identidade de classe/arquétipo (agente) | `shared/icone/icones-dominio.ts` (`ICONE_CLASSE`, `ICONE_ARQUETIPO`, `iconesIdentidade`); texto + ícones em `modules/ficha/componentes/identidade-classe/` (`app-identidade-classe`); chips da ficha usam `iconesClasse` direto |

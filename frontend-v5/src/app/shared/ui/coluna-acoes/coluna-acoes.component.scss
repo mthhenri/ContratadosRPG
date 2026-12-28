@@ -1,0 +1,214 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 56px;
+    padding: var(--space-8);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    // ui-46: presa na altura da janela (abaixo da topbar). Esticada até o fim de uma página longa,
+    // o andar "Ferramentas" — preso ao pé — sumia de vista (achado ao vivo na Iniciativa em
+    // 1366×768); fixa, "Ir para" e "Ferramentas" ficam sempre à mão enquanto a página rola.
+    position: sticky;
+    top: var(--altura-topbar);
+    align-self: flex-start;
+    height: calc(100dvh - var(--altura-topbar));
+    transition: width 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+:host(.coluna-acoes--expandida) {
+    width: 200px;
+}
+
+.coluna-acoes__alternar {
+    align-self: flex-end;
+    flex: none;
+    margin-bottom: var(--space-8);
+}
+
+// ui-46: ocupa a altura toda para o andar "Ferramentas" (margem automática) assentar no pé.
+.coluna-acoes__itens {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+// No desktop, o "resto" (Nesta tela + Ferramentas) não é caixa: os andares entram direto na pilha.
+.coluna-acoes__resto {
+    display: contents;
+}
+
+// O botão "Mais" só existe no mobile.
+.coluna-acoes__mais {
+    display: none;
+}
+
+// Cabeçalho de categoria entre grupos de itens — projetado pelo consumidor
+// (`<div class="coluna-acoes__categoria">Rótulo</div>` dentro de `<app-coluna-acoes>`), estilizado
+// aqui via `::ng-deep` porque a encapsulação de view não alcança conteúdo projetado (mesmo recurso
+// usado abaixo, no bloco mobile, para o próprio `::ng-deep .coluna-acoes__categoria`). A
+// régua (`border-top`) é o divisor em si; o texto por cima é o título/subtítulo pedido pelo autor
+// (2026-09-08) — antes era um `<hr>` mudo, sem dizer o que separava.
+::ng-deep .coluna-acoes__categoria {
+    flex: none;
+    margin: var(--space-4) var(--space-8) 0;
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--text-mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// Retraído (56px, ícone só): mesma técnica de invisibilidade de `.coluna-acoes__item-rotulo` — o
+// texto do rótulo some pro olho (só a régua acima permanece, como um divisor mudo) mas continua no
+// fluxo do documento pro leitor de tela.
+:host(:not(.coluna-acoes--expandida)) ::ng-deep .coluna-acoes__categoria {
+    color: transparent;
+}
+
+// Mobile: barra inferior fixa (mesmo racional de `.ficha-nav`), sem o botão de alternar (decisão
+// validada no POC visual do autor). P-066: rótulo passou a ficar oculto (ícone só) — ver
+// `coluna-acoes-item.component.scss`.
+@include bp.mobile {
+    :host {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        z-index: 15;
+        flex-direction: row;
+        width: auto;
+        height: auto;
+        overflow-x: auto;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        border-right: 0;
+        border-top: 1px solid var(--border-strong);
+    }
+
+    // Expandir/retrair é conceito exclusivo da coluna lateral do desktop (o botão que alterna some
+    // logo abaixo), mas a classe persiste em `localStorage` por `[id]` e vem junto pro mobile.
+    // Sem este reset, `:host(.coluna-acoes--expandida)` (0,2,0) vence o `:host` do bloco mobile
+    // (0,1,0) — media query não soma especificidade — e a barra inferior nasce com 200px presa à
+    // esquerda em vez da largura da tela. Achado ao vivo pelo autor (2026-09-11): quem tinha
+    // expandido a coluna no desktop via os 7 ícones espremidos em 14px cada no celular.
+    :host(.coluna-acoes--expandida) {
+        width: auto;
+    }
+
+    .coluna-acoes__alternar {
+        display: none;
+    }
+
+    // `gap` de 2px, não o `var(--space-8)` da pilha vertical do desktop: com 7 itens + 2 divisores
+    // são 8 vãos, e a 8px eles comiam 64px dos 348px úteis (item ficava em 37px, abaixo do alvo de
+    // toque). Mesmo valor da `.ficha-nav` (`ficha-visualizacao.component.scss`), a barra inferior
+    // canônica do projeto, que também divide 7 destinos com `flex: 1 1 0` a 360px.
+    .coluna-acoes__itens {
+        flex-direction: row;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    // `.coluna-acoes__item` (flex/min-height/padding do mobile) mora agora em
+    // `coluna-acoes-item.component.scss`, no próprio `:host` do item — não aqui via `::ng-deep`
+    // (achado ao vivo 2026-09-08: um `::ng-deep .coluna-acoes__item` history daqui nunca tinha
+    // como vencer com segurança a especificidade/ordem do `:host` corrigido do próprio item; cada
+    // componente estiliza o próprio host).
+
+    // P-066: o rótulo deixou de aparecer no mobile (ícone só, `flex:1` distribuindo a largura —
+    // ver `coluna-acoes-item.component.scss`). A regra que reexibia o rótulo aqui (`position:
+    // static !important`) foi removida; o esconder-visualmente vive no próprio item agora.
+
+    // A barra virou linha horizontal (`flex-direction: row`) — a categoria acompanha: vira um
+    // traço vertical mudo (a barra não tem espaço pro título) em vez da régua horizontal com
+    // rótulo do desktop.
+    ::ng-deep .coluna-acoes__categoria {
+        flex: none;
+        align-self: stretch;
+        width: 1px;
+        height: auto;
+        // 4px de cada lado somados ao `gap` de 2px: o vão do divisor (6px) fica 3× o vão entre
+        // itens do mesmo grupo (2px), que é o que faz a separação ser lida como grupo.
+        margin: 0 4px;
+        padding: 0;
+        border-top: 0;
+        border-left: 1px solid var(--border);
+        color: transparent;
+        font-size: 0;
+    }
+
+    // A categoria que abre a lista (no desktop é o título "Campanha" do 1º grupo) não separa nada
+    // quando vira traço mudo: sobra um tique de 1px encostado na borda esquerda da barra, sem
+    // nenhum item antes dele. Some no mobile — e os 9px que ele ocupava voltam pros itens.
+    ::ng-deep .coluna-acoes__categoria:first-child {
+        display: none;
+    }
+
+    // ui-46: "Mais" entra na barra, depois dos itens de "Ir para".
+    .coluna-acoes__mais {
+        display: flex;
+    }
+
+    // ui-46: "Nesta tela" e "Ferramentas" viram uma folha acima da barra, fechada até "Mais".
+    .coluna-acoes__resto {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        // Altura da barra: alvo de toque + 12px de padding + a área segura de baixo.
+        bottom: calc(#{bp.$alvo-toque} + 12px + env(safe-area-inset-bottom, 0px));
+        z-index: 16;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-height: 70dvh;
+        overflow-y: auto;
+        padding: var(--space-12) max(var(--space-16), env(safe-area-inset-right, 0px))
+            var(--space-12) max(var(--space-16), env(safe-area-inset-left, 0px));
+        background: var(--surface);
+        border-top: 1px solid var(--border-strong);
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
+        box-shadow: 0 -16px 40px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .coluna-acoes__resto--aberto {
+        display: flex;
+    }
+
+    // Dentro da folha, o rótulo do andar volta a ser título (e não o traço vertical da barra).
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__categoria,
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__categoria:first-child {
+        display: block;
+        width: auto;
+        margin: var(--space-8) 0 0;
+        padding-top: var(--space-8);
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        font-size: 10px;
+        color: var(--text-mute);
+    }
+
+    .coluna-acoes__resto ::ng-deep .coluna-acoes__regiao:first-child > .coluna-acoes__categoria {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+}

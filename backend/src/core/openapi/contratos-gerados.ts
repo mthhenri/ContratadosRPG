@@ -6935,6 +6935,77 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada do resumo que todo motor de regras sabe montar (`Motor.resumirFicha`, m12-05)."
     },
+    "AgenteEmJogoMotorDto": {
+        "type": "object",
+        "properties": {
+            "nivel": {
+                "type": "number"
+            },
+            "vidaAtual": {
+                "type": "number"
+            },
+            "vidaMaxima": {
+                "type": "number"
+            },
+            "energiaAtual": {
+                "type": "number"
+            },
+            "energiaMaxima": {
+                "type": "number"
+            },
+            "defesa": {
+                "type": "number"
+            },
+            "esquiva": {
+                "type": "number"
+            },
+            "bloqueio": {
+                "type": "number"
+            },
+            "destreza": {
+                "type": "number"
+            },
+            "dadoExtraIniciativa": {
+                "type": "number",
+                "description": "Dados de Iniciativa além dos da Destreza."
+            },
+            "iniciativaBonus": {
+                "type": "number",
+                "description": "Valor fixo somado ao resultado da Iniciativa."
+            },
+            "morrendo": {
+                "type": "boolean"
+            },
+            "machucado": {
+                "type": "boolean"
+            },
+            "inconsciente": {
+                "type": "boolean"
+            },
+            "sobrecarregado": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "nivel",
+            "vidaAtual",
+            "vidaMaxima",
+            "energiaAtual",
+            "energiaMaxima",
+            "defesa",
+            "esquiva",
+            "bloqueio",
+            "destreza",
+            "dadoExtraIniciativa",
+            "iniciativaBonus",
+            "morrendo",
+            "machucado",
+            "inconsciente",
+            "sobrecarregado"
+        ],
+        "additionalProperties": false,
+        "description": "O agente como as listas e o combate o mostram, já com a conta inteira feita pelo motor\n(`Motor.resumirAgenteEmJogo`, m13-03)."
+    },
     "FichaResumoMotorDto": {
         "type": "object",
         "properties": {

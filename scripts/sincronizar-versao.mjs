@@ -1,5 +1,5 @@
 // Sincroniza a versão do sistema a partir do `version` do package.json da raiz (fonte única — spec
-// patchnotes-versao-sistema, pn-01): alinha os três workspaces, o package-lock.json e gera
+// patchnotes-versao-sistema, pn-01): alinha os workspaces, o package-lock.json e gera
 // `shared/src/versao.ts` (`VERSAO_SISTEMA`), consumida por backend e frontend.
 // Uso: `npm run versao:sincronizar`. Idempotente — sem mudança de versão, não altera nenhum arquivo.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const WORKSPACES = ['shared', 'backend', 'frontend'];
+const WORKSPACES = ['shared', 'backend', 'frontend', 'frontend-v5'];
 const PADRAO_SEMVER = /^\d+\.\d+\.\d+$/;
 
 function lerJson(caminho) {

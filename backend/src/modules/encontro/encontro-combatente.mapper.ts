@@ -40,8 +40,28 @@ interface EstadoDoCombatente {
   readonly inconsciente: boolean | null;
 }
 
+/** Ficha de uma versão que ainda não calcula criatura nem NPC (5.0.0, até a M17): sem números. */
+const ESTADO_SEM_CONTA: EstadoDoCombatente = {
+  vidaAtual: 0,
+  vidaMaxima: 0,
+  energiaAtual: null,
+  energiaMaxima: null,
+  defesa: null,
+  esquiva: null,
+  bloqueio: null,
+  contraAtaque: null,
+  destreza: 0,
+  iniciativaBonus: 0,
+  morrendo: null,
+  machucado: null,
+  inconsciente: null,
+};
+
 /** Agente: vida/energia e as três condições vêm de `estado`; as defesas, de `derivados`. */
 function resolverEstadoDoAgente(dados: FichaJogadorDadosDto, motor: Motor): EstadoDoCombatente {
+  // 5.0.0 (m13-03): o motor dela entrega o agente pronto, e Contra-Ataque não é uma reação dela.
+  const agente = motor.resumirAgenteEmJogo?.(dados);
+  if (agente) return { ...agente, contraAtaque: null };
   const statsEfetivos = motor.combate.calcularStatsEfetivos({
     classe: dados.classe,
     nivel: dados.nivel,
@@ -98,11 +118,13 @@ function resolverEstadoDaCriatura(dados: FichaCriaturaDadosDto): EstadoDoCombate
  */
 function resolverResistencias(
   linha: EncontroCombatenteLinhaDto,
-  { combate }: Motor,
+  { combate, resumirAgenteEmJogo }: Motor,
 ): Partial<Record<TipoDanoEnum, number>> | null {
   if (linha.fichaId === null || linha.fichaDados === null) {
     return null;
   }
+  // As resistências da 5.0.0 têm outros tipos e entram com o combate dela (M15).
+  if (resumirAgenteEmJogo) return null;
   if (linha.tipoFicha === TipoFichaEnum.JOGADOR) {
     const dados = linha.fichaDados as FichaJogadorDadosDto;
     const formacao = combate.obterResistenciaFormacao(dados.identidade?.origem?.formacao ?? []);
@@ -137,11 +159,15 @@ function resolverResistencias(
  * para o caminho do jogador. Só o agente tem amplificador/Formação; criatura/NPC/avulso saem `0`.
  * Mesmo reaproveitamento do motor puro que `resolverResistencias` já faz para a resistência a dano.
  */
-function resolverDadoExtraIniciativa(linha: EncontroCombatenteLinhaDto, { combate }: Motor): number {
+function resolverDadoExtraIniciativa(
+  linha: EncontroCombatenteLinhaDto,
+  { combate, resumirAgenteEmJogo }: Motor,
+): number {
   if (linha.fichaId === null || linha.fichaDados === null || linha.tipoFicha !== TipoFichaEnum.JOGADOR) {
     return 0;
   }
   const dados = linha.fichaDados as FichaJogadorDadosDto;
+  if (resumirAgenteEmJogo) return resumirAgenteEmJogo(dados).dadoExtraIniciativa;
   return (
     combate.ajusteDadoIniciativaAmplificadores(dados.inventario?.amplificadores ?? []) +
     combate.obterDadoExtraIniciativaFormacao(dados.identidade?.origem?.formacao ?? [])
@@ -200,6 +226,7 @@ function resolverEstado(linha: EncontroCombatenteLinhaDto, motor: Motor): Estado
   if (linha.tipoFicha === TipoFichaEnum.JOGADOR) {
     return resolverEstadoDoAgente(linha.fichaDados as FichaJogadorDadosDto, motor);
   }
+  if (motor.resumirAgenteEmJogo) return ESTADO_SEM_CONTA;
   if (linha.tipoFicha === TipoFichaEnum.CRIATURA) {
     return resolverEstadoDaCriatura(linha.fichaDados as FichaCriaturaDadosDto);
   }

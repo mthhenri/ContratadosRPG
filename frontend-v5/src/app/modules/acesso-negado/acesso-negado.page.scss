@@ -1,0 +1,13 @@
+.acesso-negado {
+    display: grid;
+    min-height: 100dvh;
+    padding: clamp(16px, 5vw, 64px);
+    place-items: center;
+}
+
+@media (max-width: 480px) {
+    .acesso-negado {
+        min-height: 100dvh;
+        padding: 12px;
+    }
+}

@@ -767,6 +767,7 @@ export class EncontroService {
           linha.tipoFicha === TipoFichaEnum.CRIATURA
             ? ((linha.fichaDados as FichaCriaturaDadosDto).turnosPorRodada ?? linha.turnosPorRodada)
             : linha.turnosPorRodada,
+        ehJogador: linha.tipoFicha === TipoFichaEnum.JOGADOR,
       }));
     return combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));
   }
@@ -1063,6 +1064,7 @@ export class EncontroService {
         destreza: combatente.destreza,
         cadencia: combatente.cadencia,
         turnosPorRodada: combatente.turnosPorRodada,
+        ehJogador: combatente.tipoFicha === TipoFichaEnum.JOGADOR,
       }));
     const { combate } = obterMotorDoRegistro(encontro);
     const ordemRodada = combate.intercalarCadencia(combate.ordenarIniciativa(ordenaveis));

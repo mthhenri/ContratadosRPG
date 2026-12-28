@@ -1,0 +1,275 @@
+// Painel de configurações de tema (m1-13). Consome apenas os tokens do tema "Terminal de
+// Contenção" (docs/design/tema/_tokens.scss) — nenhum hex/fonte/raio solto (proibição #29). O
+// modal é o primitivo `app-modal` desde a ui-21 (cabeçalho, fundo, `<dialog>` nativo e Escape são
+// dele); o gatilho reusa a linguagem de botão secundário.
+
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: inline-flex;
+}
+
+// === Gatilho (engrenagem na topbar) ===
+.config-gatilho {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    padding: 6px 12px;
+
+    &:hover {
+        color: var(--text);
+        border-color: var(--accent-border);
+    }
+
+    app-icone {
+        color: var(--accent);
+        font-size: 17px;
+    }
+
+    // Variante "menu" (mobile): o tema mora dentro do dropdown de perfil, então o gatilho veste a
+    // linguagem das outras linhas do menu (Perfil/Campanhas/Encerrar sessão) — linha inteira, sans,
+    // sem borda, hover em --surface-2. Só a forma muda; o painel é o mesmo.
+    &--menu {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: var(--radius-control);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: normal;
+        color: var(--text);
+
+        app-icone {
+            color: var(--text-mute);
+            font-size: 15px;
+        }
+
+        &:hover {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+    }
+}
+
+// === Seções (conteúdo projetado dentro do `app-modal`) ===
+.config-secao {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &__rotulo {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+    }
+}
+
+// === Base (escuro/claro) ===
+.config-opcoes {
+    display: flex;
+    gap: 8px;
+}
+
+// ui-19: padding bate com o degrau `pequeno` do app-botao, mas font-size é 12px (o degrau é
+// 11px) — não migrado para `[tamanho]`.
+.config-opcao {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--text-dim);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    padding: 8px 12px;
+
+    &:hover {
+        color: var(--text);
+        border-color: var(--accent-border);
+    }
+
+    &--ativa {
+        color: var(--accent);
+        border-color: var(--accent-border);
+        background: var(--accent-dim);
+    }
+}
+
+// === Presets de accent ===
+.config-swatches {
+    display: grid;
+    // 3 colunas: com os 11 presets fixos + o slot custom salvo, fecha em 4 linhas (12 células).
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+// ui-19: padding bate com o degrau `pequeno` do app-botao, mas font-size é 12px (o degrau é
+// 11px) — não migrado para `[tamanho]`.
+.config-swatch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    padding: 8px 12px;
+    text-align: left;
+
+    &:hover {
+        color: var(--text);
+        border-color: var(--accent-border);
+    }
+
+    &__amostra {
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        border-radius: var(--radius-compact);
+        background: var(--swatch-cor);
+        border: 1px solid var(--border-strong);
+    }
+
+    &--ativo {
+        color: var(--text);
+        border-color: var(--accent-border);
+        background: var(--accent-dim);
+    }
+
+    &--travado {
+        opacity: 0.4;
+        cursor: not-allowed;
+
+        &:hover {
+            color: var(--text-dim);
+            border-color: var(--border-strong);
+        }
+    }
+
+    // Swatch do slot custom salvo (m1-16): borda tracejada e mais grossa — o "S" de canto anterior
+    // ficava difícil de notar no meio dos presets fixos (feedback do autor).
+    &--salvo {
+        border-width: 2px;
+        border-style: dashed;
+        border-color: var(--accent-border);
+        width: 100%;
+    }
+}
+
+// Wrapper do swatch salvo: precisa ficar fora do <button> do swatch (não pode haver <button>
+// aninhado) para acomodar o botão de remover como "badge" solto no canto.
+.config-swatch-slot {
+    position: relative;
+
+    &__remover {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        background: var(--surface);
+    }
+}
+
+// === Cor personalizada (color picker) ===
+.config-custom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &__picker {
+        width: 44px;
+        height: 32px;
+        padding: 0;
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+        cursor: pointer;
+    }
+
+    &__valor {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        text-transform: uppercase;
+        color: var(--text);
+    }
+
+    // Padding/font-size/font-weight/letter-spacing batiam byte a byte com o degrau `pequeno`
+    // (ui-19) — migrado para `[tamanho]="pequeno"`.
+    &__salvar {
+        margin-left: auto;
+        color: var(--text-dim);
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+
+        &:hover {
+            color: var(--text);
+            border-color: var(--accent-border);
+        }
+    }
+
+    &__aviso {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--accent);
+        margin: 4px 0 0;
+    }
+
+    // Nota discreta (m1-16): a cor está sendo exibida adaptada, mas a original segue guardada.
+    &__nota {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-mute);
+        margin: 4px 0 0;
+    }
+}
+
+// === Refinamento mobile (m1-15/m2-08) — alvos de toque do painel de tema ===
+@include bp.mobile {
+    .config-gatilho {
+        min-height: bp.$alvo-toque;
+    }
+    // 3 colunas aperta demais o texto dos rótulos em telas de celular — volta a 2 aqui.
+    .config-swatches {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .config-opcao,
+    .config-swatch {
+        min-height: bp.$alvo-toque;
+    }
+    .config-custom__picker,
+    .config-custom__salvar {
+        min-height: bp.$alvo-toque;
+    }
+}
+
+// === Botão "Fechar" — linguagem do botão secundário do tema ===
+.config-btn {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    padding: 8px 16px;
+
+    &:hover {
+        border-color: var(--accent-border);
+    }
+}

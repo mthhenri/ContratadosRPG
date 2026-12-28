@@ -47,6 +47,15 @@ export interface CampanhaListarDto {
 }
 
 /**
+ * Entrada interna da listagem: o membro e a versão das regras do site que pediu, a única que ele lista
+ * (m13-03). Só service ↔ repository.
+ */
+export interface CampanhaInternoListarDto {
+  readonly usuarioId: number;
+  readonly motor: TipoMotorEnum;
+}
+
+/**
  * Item de listagem — a campanha de que o usuário é membro, com o `papel` dele nela
  * (`MESTRE`/`JOGADOR`), enriquecido para o painel de controle (m2-18): estatísticas agregadas
  * e o recorte de ficha crítica/própria respeitam a mesma regra de visibilidade §14 usada em
@@ -387,6 +396,8 @@ export interface CampanhaConviteInternoRecuperadoDto {
   readonly nome: string;
   readonly descricao: string | null;
   readonly papel: TipoCampanhaMembroPapelEnum.JOGADOR | TipoCampanhaMembroPapelEnum.ESPECTADOR;
+  /** Motor de regras da campanha: o convite só vale no site da mesma versão (m13-03). */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**

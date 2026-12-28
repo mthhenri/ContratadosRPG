@@ -25,7 +25,7 @@ substitutions:
   _DB_PORT: '5432'
   _DB_NOME: postgres
   _DB_USUARIO: postgres
-  _APP_FRONTEND_ORIGEM: '' # https://<projeto>.pages.dev — obrigatória no boot (CORS)
+  _APP_FRONTEND_ORIGEM: '' # https://<projeto>.pages.dev — obrigatória no boot (CORS); vários sites, separados por espaço
   _ARMAZENAMENTO_R2_BUCKET: ''
   _ARMAZENAMENTO_R2_URL_PUBLICA: ''
   _IMPORTAR_LIVROS_USUARIO: '' # id de um ADMIN; vazio desliga o passo `importar-livros`

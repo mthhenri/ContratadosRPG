@@ -1,0 +1,79 @@
+<div class="grade-calendario" role="group" [attr.aria-label]="rotuloGrade()">
+    <div class="grade-calendario__cabecalho" aria-hidden="true">
+        @for (cabecalho of cabecalhos(); track $index) {
+            <span class="grade-calendario__titulo-dia">{{ cabecalho }}</span>
+        }
+    </div>
+    @for (semana of semanas(); track $index) {
+        <div class="grade-calendario__semana" [style.--grade-linhas]="linhasMaximas()">
+            @for (dia of semana.dias; track dia.data) {
+                <button
+                    type="button"
+                    class="grade-calendario__dia"
+                    [class.grade-calendario__dia--fora]="!dia.doMes"
+                    [class.grade-calendario__dia--futuro]="dia.futuro"
+                    [class.grade-calendario__dia--hoje]="dia.hoje"
+                    [class.grade-calendario__dia--selecionado]="dia.data === selecionado()"
+                    [style.grid-column]="dia.coluna + 1"
+                    [attr.data-data]="dia.data"
+                    [attr.aria-label]="rotuloDia()(dia.data)"
+                    [attr.aria-current]="dia.hoje ? 'date' : null"
+                    [attr.aria-pressed]="dia.data === selecionado()"
+                    [tabindex]="dia.data === focoEfetivo() ? 0 : -1"
+                    (click)="aoClicarDia(dia.data)"
+                    (contextmenu)="aoMenuDia($event, dia.data)"
+                    (keydown)="aoTeclarDia($event, dia.data)"
+                    (pointerdown)="pressionarDia($event, dia.data)"
+                    (pointermove)="aoMoverToque($event)"
+                    (pointerup)="cancelarToqueLongo()"
+                    (pointercancel)="cancelarToqueLongo()"
+                >
+                    <span class="grade-calendario__numero">{{ dia.numero }}</span>
+                    @if (dia.marcador > 0) {
+                        <span class="grade-calendario__marcador" aria-hidden="true">
+                            <app-icone nome="anexo" />{{ dia.marcador }}
+                        </span>
+                    }
+                </button>
+            }
+            @for (faixa of semana.faixas; track faixa.id + "-" + faixa.semana) {
+                <button
+                    type="button"
+                    class="grade-calendario__faixa"
+                    [class.grade-calendario__faixa--ponto]="ehPonto(faixa)"
+                    [class.grade-calendario__faixa--planejada]="faixa.planejado"
+                    [class.grade-calendario__faixa--continua-antes]="faixa.continuaAntes"
+                    [class.grade-calendario__faixa--continua-depois]="faixa.continuaDepois"
+                    [style.grid-column]="faixa.colunaInicio + 1 + ' / ' + (faixa.colunaFim + 2)"
+                    [style.grid-row]="faixa.linha + 2"
+                    [style.--cor-faixa]="faixa.cor"
+                    [style.--cor-texto-faixa]="faixa.corTexto"
+                    [attr.aria-label]="faixa.rotulo"
+                    (click)="aoClicarFaixa(faixa.id)"
+                    (contextmenu)="aoMenuFaixa($event, faixa.id)"
+                    (keydown)="aoTeclarFaixa($event, faixa.id)"
+                    (pointerdown)="pressionarFaixa($event, faixa.id)"
+                    (pointermove)="aoMoverToque($event)"
+                    (pointerup)="cancelarToqueLongo()"
+                    (pointercancel)="cancelarToqueLongo()"
+                >
+                    <span class="grade-calendario__faixa-texto">{{ faixa.rotulo }}</span>
+                </button>
+            }
+            @for (dia of semana.dias; track dia.data) {
+                @if (dia.mais > 0) {
+                    <button
+                        type="button"
+                        class="grade-calendario__mais"
+                        [style.grid-column]="dia.coluna + 1"
+                        [style.grid-row]="linhasMaximas() + 2"
+                        [attr.aria-label]="'Mais ' + dia.mais + ' em ' + rotuloDia()(dia.data)"
+                        (click)="aoClicarDia(dia.data)"
+                    >
+                        +{{ dia.mais }}
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>

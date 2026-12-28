@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 // adoção: única parte que muda entre projetos; o resto do arquivo é cópia do repositório-fonte.
 export const CONFIG = {
     /** Pastas varridas (relativas à raiz). */
-    areas: ["shared/src", "backend/src", "backend/test", "frontend/src"],
+    areas: ["shared/src", "backend/src", "backend/test", "frontend/src", "frontend-v5/src"],
     extensoes: [".ts", ".html", ".scss"],
     ignorados: ["node_modules", "dist", ".angular", "coverage"],
     /** Pacote compartilhado importado por nome: consumidores achados pelos nomes exportados. */
@@ -28,6 +28,9 @@ export const CONFIG = {
         "frontend/src/app/shared/",
         "frontend/src/app/core/",
         "frontend/src/styles/",
+        "frontend-v5/src/app/shared/",
+        "frontend-v5/src/app/core/",
+        "frontend-v5/src/styles/",
         "docs/design/tema/",
         "backend/src/core/",
     ],

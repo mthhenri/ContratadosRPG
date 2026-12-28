@@ -1,0 +1,45 @@
+// Estado vazio de lista (`ui-14` · `P-034`) — mesma receita já usada localmente em
+// `inventario-esquadrao__vazio` (dashed + `--border-strong`), agora como primitivo único. Só
+// tokens do tema "Terminal de Contenção" (proibição #29).
+
+.estado-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    // 32px vertical = 2 × --space-16 (exato, sem arredondamento) — respiro generoso do estado
+    // vazio, maior que qualquer degrau isolado da escala (ui-18).
+    padding: calc(var(--space-16) * 2) var(--space-20);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-control);
+    text-align: center;
+
+    &__icone {
+        font-size: 20px;
+        color: var(--text-mute);
+    }
+
+    &__titulo {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-dim);
+    }
+
+    &__apoio {
+        margin: 0;
+        max-width: 42ch;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        color: var(--text-mute);
+    }
+
+    // Compacto (`P-055`) — mesma moldura, respiro menor para caber dentro de listas já contidas
+    // por outro cartão (iniciativa, log, habilidades/ataques/resistências, sanidade, inventário).
+    &--compacto {
+        gap: var(--space-4);
+        padding: var(--space-8) var(--space-12);
+    }
+}

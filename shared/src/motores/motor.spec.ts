@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FichaResumoMotorMontarDto } from "../dtos/ficha";
 import {
-    ClasseEnum, FormacaoBonusEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum, TipoFichaEnum,
-    TipoMotorEnum,
+    CadenciaEnum, ClasseEnum, FormacaoBonusEnum, ItemCategoriaEnum, ModificacaoEfeitoTipoEnum,
+    TipoFichaEnum, TipoMotorEnum,
 } from "../enums";
 import { MotorSemContaErro, obterMotor, type Motor } from "./motor";
 import * as agente from "./v4/agente";
@@ -16,8 +16,13 @@ import * as npc from "./v4/npc";
 import * as rolagem from "./v4/rolagem";
 import { criarAtributos } from "./v5/_livro/atributos";
 import { criarItem } from "./v5/_livro/itens";
-import { ArquetipoEnum, ClasseEnum as ClasseV5Enum, ItemEnum } from "./v5/enums";
+import {
+    ArquetipoEnum, ClasseEnum as ClasseV5Enum, CondicaoEnum, ItemEnum,
+} from "./v5/enums";
 import type { AgenteCalcularDto } from "./v5/ficha";
+
+/** O que o combate da 5.0.0 já faz. O resto dos grupos avisa que ainda não existe. */
+const CONTAS_PRONTAS_V5 = new Set(["ordenarIniciativa", "intercalarCadencia"]);
 
 const GRUPOS = ["ficha", "combate", "cena"] as const;
 
@@ -157,8 +162,38 @@ describe("motor V5", () => {
         expect(contas.map(([nome]) => nome))
             .toEqual(contasDo(obterMotor(TipoMotorEnum.V4)).map(([nome]) => nome));
         for (const [nome, conta] of contas) {
+            if (CONTAS_PRONTAS_V5.has(nome)) continue;
             expect(() => conta(), nome).toThrow(MotorSemContaErro);
             expect(() => conta(), nome).toThrow(`O motor 5.0.0 ainda não calcula "${nome}"`);
         }
+    });
+
+    it("mostra o agente em jogo com reações, Iniciativa e condições", () => {
+        const dados: AgenteCalcularDto = {
+            classe: ClasseV5Enum.COMBATENTE, arquetipo: ArquetipoEnum.VANGUARDA, nivel: 7,
+            atributos: criarAtributos({ VIGOR: 4, DESTREZA: 6 }), habilidades: [],
+            vidaAtual: 0, energiaAtual: 12, condicoes: [CondicaoEnum.MORRENDO],
+            itens: [criarItem(ItemEnum.COLETE_TATICO, { modificacoes: { AJUSTADA: 2 } })],
+        };
+        // Morrendo deixa Inconsciente, que deixa Vulnerável: a Defesa e as reações já vêm com isso.
+        const { defesa, ...agente } = motor.resumirAgenteEmJogo!(dados as never);
+        expect(agente).toEqual({
+            nivel: 7, vidaAtual: 0, vidaMaxima: 104, energiaAtual: 12, energiaMaxima: 50,
+            esquiva: defesa + 6, bloqueio: defesa + 4, destreza: 6,
+            dadoExtraIniciativa: 0, iniciativaBonus: 0,
+            morrendo: true, machucado: true, inconsciente: true, sobrecarregado: false,
+        });
+    });
+
+    it("põe o combate na ordem do livro da 5.0.0, com um turno para cada um", () => {
+        const criar = (id: number, iniciativa: number, destreza: number, ehJogador?: boolean) =>
+            ({ id, iniciativa, destreza, ehJogador, cadencia: CadenciaEnum.SINGULAR });
+        const { ordenarIniciativa, intercalarCadencia } = motor.combate;
+        const ordem = intercalarCadencia(ordenarIniciativa([
+            criar(1, 30, 0, true), criar(2, 12, 3), criar(3, 12, 3, true), criar(4, 12, 5),
+            criar(5, 20, 1, true),
+        ]));
+        expect(ordem).toEqual([5, 4, 3, 2, 1].map((combatenteId) =>
+            ({ combatenteId, ocorrencia: 1 })));
     });
 });

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Knex } from 'knex';
 import type {
-  FichaAcervoListarDto,
+  FichaAcervoInternoListarDto,
   FichaAcessoConcederDto,
   FichaAcessoConcedidoDto,
   FichaAcessoInternoRecuperadoDto,
@@ -24,11 +24,16 @@ import type {
   FichaRecuperarDto,
   FichaResumoInternoDto,
   FichaVitalidadeInternoAlterarDto,
+  FichaMotorInternoAvaliarDto,
   FichaVisiveisInternoListarDto,
 } from '@contratados-rpg/shared/dtos/ficha';
-import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
+import { TipoFichaEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
-import { colunaMotor } from '../../core/motor/motor.sql';
+import {
+  colunaMotor,
+  condicaoAcessoMotorDaFicha,
+  expressaoMotor,
+} from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -146,6 +151,10 @@ export class FichaRepository extends BaseRepository {
    * `oculta` (m8-07): também não entra no `FichaResumoDto` público — só
    * `FichaService.listarFichasParaEspectador` (Painel do espectador) a lê, pra excluir toda ficha
    * oculta do recorte sem depender de "dono" (§14/m3-65).
+   *
+   * **Ficha 5.0.0 (m13-03):** os campos saem de `documento`, vazio nela, porque o formato é outro e um
+   * `::int` num campo de mesmo nome derrubaria a lista inteira. No lugar vai `dadosMotor`, o documento
+   * completo, que a service resume pelo motor V5.
    */
   private colunasResumo(): string {
     return `ficha.id,
@@ -156,53 +165,63 @@ export class FichaRepository extends BaseRepository {
               COALESCE(ficha.oculta, false) AS oculta,
               tipo_ficha.codigo AS tipo,
               ${colunaMotor('ficha')},
-              ficha.dados->>'classe' AS classe,
-              ficha.dados->>'arquetipo' AS arquetipo,
-              (ficha.dados->>'nivel')::int AS nivel,
-              ficha.dados->>'categoria' AS categoria,
-              ficha.dados->>'na' AS na,
-              (ficha.dados->>'vd')::int AS vd,
-              ficha.dados->>'registro' AS registro,
-              ficha.dados->>'porte' AS porte,
-              ficha.dados->'identidade'->>'comportamento' AS comportamento,
-              COALESCE((ficha.dados->'estado'->>'vidaAtual')::int,
-                       (ficha.dados->>'vidaAtual')::int) AS "vidaAtual",
-              COALESCE((ficha.dados->'estado'->>'vidaMaxima')::int,
-                       (ficha.dados->>'vidaMaxima')::int) AS "vidaMaxima",
-              COALESCE((ficha.dados->'estado'->>'energiaAtual')::int,
-                       (ficha.dados->'energia'->>'atual')::int) AS "energiaAtual",
-              COALESCE((ficha.dados->'estado'->>'energiaMaxima')::int,
-                       (ficha.dados->'energia'->>'maxima')::int) AS "energiaMaxima",
-              COALESCE((ficha.dados->'estado'->>'morrendo')::boolean,
-                       (ficha.dados->'condicoes'->>'morrendo')::boolean, false) AS morrendo,
-              COALESCE((ficha.dados->'estado'->>'machucado')::boolean, false) AS machucado,
-              COALESCE((ficha.dados->'estado'->>'inconsciente')::boolean, false) AS inconsciente,
-              (ficha.dados->>'prestigio')::int AS prestigio,
-              COALESCE((ficha.dados->'derivados'->>'defesa')::int,
-                       (ficha.dados->>'defesa')::int,
-                       (ficha.dados->>'defesaBase')::int) AS defesa,
-              COALESCE((ficha.dados->'derivados'->>'esquiva')::int,
-                       (ficha.dados->>'esquivar')::int) AS esquiva,
-              COALESCE((ficha.dados->'derivados'->>'bloqueio')::int,
-                       (ficha.dados->>'bloquear')::int) AS bloqueio,
-              (ficha.dados->'derivados'->>'contraAtaque')::int AS "contraAtaque",
-              ficha.dados->'identidade'->>'personalidade' AS personalidade,
-              ficha.dados->'identidade'->'origem'->>'nome' AS "origemNome",
-              ficha.dados->'atributos' AS atributos,
-              COALESCE(ficha.dados->'habilidades', '[]'::jsonb) AS habilidades,
-              CASE WHEN jsonb_typeof(ficha.dados->'inventario') = 'array'
-                   THEN ficha.dados->'inventario'
-                   ELSE COALESCE(ficha.dados->'inventario'->'itens', '[]'::jsonb)
+              documento."dadosMotor",
+              documento.dados->>'classe' AS classe,
+              documento.dados->>'arquetipo' AS arquetipo,
+              (documento.dados->>'nivel')::int AS nivel,
+              documento.dados->>'categoria' AS categoria,
+              documento.dados->>'na' AS na,
+              (documento.dados->>'vd')::int AS vd,
+              documento.dados->>'registro' AS registro,
+              documento.dados->>'porte' AS porte,
+              documento.dados->'identidade'->>'comportamento' AS comportamento,
+              COALESCE((documento.dados->'estado'->>'vidaAtual')::int,
+                       (documento.dados->>'vidaAtual')::int) AS "vidaAtual",
+              COALESCE((documento.dados->'estado'->>'vidaMaxima')::int,
+                       (documento.dados->>'vidaMaxima')::int) AS "vidaMaxima",
+              COALESCE((documento.dados->'estado'->>'energiaAtual')::int,
+                       (documento.dados->'energia'->>'atual')::int) AS "energiaAtual",
+              COALESCE((documento.dados->'estado'->>'energiaMaxima')::int,
+                       (documento.dados->'energia'->>'maxima')::int) AS "energiaMaxima",
+              COALESCE((documento.dados->'estado'->>'morrendo')::boolean,
+                       (documento.dados->'condicoes'->>'morrendo')::boolean, false) AS morrendo,
+              COALESCE((documento.dados->'estado'->>'machucado')::boolean, false) AS machucado,
+              COALESCE((documento.dados->'estado'->>'inconsciente')::boolean, false) AS inconsciente,
+              (documento.dados->>'prestigio')::int AS prestigio,
+              COALESCE((documento.dados->'derivados'->>'defesa')::int,
+                       (documento.dados->>'defesa')::int,
+                       (documento.dados->>'defesaBase')::int) AS defesa,
+              COALESCE((documento.dados->'derivados'->>'esquiva')::int,
+                       (documento.dados->>'esquivar')::int) AS esquiva,
+              COALESCE((documento.dados->'derivados'->>'bloqueio')::int,
+                       (documento.dados->>'bloquear')::int) AS bloqueio,
+              (documento.dados->'derivados'->>'contraAtaque')::int AS "contraAtaque",
+              documento.dados->'identidade'->>'personalidade' AS personalidade,
+              documento.dados->'identidade'->'origem'->>'nome' AS "origemNome",
+              documento.dados->'atributos' AS atributos,
+              COALESCE(documento.dados->'habilidades', '[]'::jsonb) AS habilidades,
+              CASE WHEN jsonb_typeof(documento.dados->'inventario') = 'array'
+                   THEN documento.dados->'inventario'
+                   ELSE COALESCE(documento.dados->'inventario'->'itens', '[]'::jsonb)
               END AS itens,
-              COALESCE(ficha.dados->'inventario'->'amplificadores', '[]'::jsonb) AS amplificadores,
-              (ficha.dados->>'dinheiro')::numeric AS dinheiro,
-              (ficha.dados->'atributos'->>'vontade')::int AS vontade,
-              (ficha.dados->'derivados'->>'inventarioMaximo')::int AS "inventarioMaximo"`;
+              COALESCE(documento.dados->'inventario'->'amplificadores', '[]'::jsonb) AS amplificadores,
+              (documento.dados->>'dinheiro')::numeric AS dinheiro,
+              (documento.dados->'atributos'->>'vontade')::int AS vontade,
+              (documento.dados->'derivados'->>'inventarioMaximo')::int AS "inventarioMaximo"`;
   }
 
   /** `LEFT JOIN` que resolve `campanhaNome` em `colunasResumo()` — `campanha_id` tolera `NULL`. */
   private juncaoCampanhaResumo(): string {
     return `LEFT JOIN campanha ON campanha.id = ficha.campanha_id AND campanha.is_deleted = false`;
+  }
+
+  /** Separa o documento da 4.1.4, lido campo a campo, do da 5.0.0, entregue inteiro (m13-03). */
+  private juncaoDocumentoResumo(): string {
+    const ehV4 = `${expressaoMotor('ficha')} = '${TipoMotorEnum.V4}'`;
+    return `CROSS JOIN LATERAL (
+              SELECT CASE WHEN ${ehV4} THEN ficha.dados ELSE '{}'::jsonb END AS dados,
+                     CASE WHEN ${ehV4} THEN NULL ELSE ficha.dados END AS "dadosMotor"
+            ) AS documento`;
   }
 
   /** `JOIN` que resolve `tipo` (`codigo`) em `colunasResumo()` (m4-04) — `tipo_ficha_id` é `NOT NULL`. */
@@ -220,6 +239,7 @@ export class FichaRepository extends BaseRepository {
        FROM ficha
        ${this.juncaoCampanhaResumo()}
        ${this.juncaoTipoResumo()}
+       ${this.juncaoDocumentoResumo()}
        WHERE ficha.campanha_id = :campanhaId AND ficha.is_deleted = false
        ORDER BY ficha.nome ASC`,
       { campanhaId: dto.campanhaId },
@@ -239,6 +259,7 @@ export class FichaRepository extends BaseRepository {
        FROM ficha
        ${this.juncaoCampanhaResumo()}
        ${this.juncaoTipoResumo()}
+       ${this.juncaoDocumentoResumo()}
        WHERE ficha.campanha_id = :campanhaId AND ficha.is_deleted = false
          AND (
            ficha.usuario_id = :usuarioId
@@ -257,21 +278,35 @@ export class FichaRepository extends BaseRepository {
     );
   }
 
+  /** Se o usuário alcança a versão desta ficha: a 5.0.0 é de testers e admins (m13-03). */
+  async avaliarAcessoMotor(dto: FichaMotorInternoAvaliarDto): Promise<boolean> {
+    const linhas = await this.executarConsulta<{ id: number }>(
+      `SELECT ficha.id
+       FROM ficha
+       WHERE ficha.id = :fichaId AND ficha.is_deleted = false
+         AND ${condicaoAcessoMotorDaFicha()}`,
+      { fichaId: dto.fichaId, usuarioId: dto.usuarioId },
+    );
+    return linhas.length > 0;
+  }
+
   /**
    * Lista **todas** as fichas ativas do dono — com e sem campanha (m3-28, o acervo `/fichas`).
    * Mesmo recorte resumido dos demais, com `campanhaId`/`campanhaNome` alimentando o chip da
-   * campanha (ou "Sem campanha", resolvido no frontend quando `campanhaId` é `null`). Ordena por
-   * nome.
+   * campanha (ou "Sem campanha", resolvido no frontend quando `campanhaId` é `null`). Só entram as
+   * fichas da versão das regras do site que pediu (m13-03). Ordena por nome.
    */
-  async listarPorUsuario(dto: FichaAcervoListarDto): Promise<FichaResumoInternoDto[]> {
+  async listarPorUsuario(dto: FichaAcervoInternoListarDto): Promise<FichaResumoInternoDto[]> {
     return this.executarConsulta<FichaResumoInternoDto>(
       `SELECT ${this.colunasResumo()}
        FROM ficha
        ${this.juncaoCampanhaResumo()}
        ${this.juncaoTipoResumo()}
+       ${this.juncaoDocumentoResumo()}
        WHERE ficha.usuario_id = :usuarioId AND ficha.is_deleted = false
+         AND ${expressaoMotor('ficha')} = :motor
        ORDER BY ficha.nome ASC`,
-      { usuarioId: dto.usuarioId },
+      { usuarioId: dto.usuarioId, motor: dto.motor },
     );
   }
 

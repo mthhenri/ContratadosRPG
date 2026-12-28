@@ -1,0 +1,79 @@
+.cartao {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--pad-card);
+
+    // Divisor de seção "solto": só o cabeçalho, sem caixa ao redor (`P-052`).
+    &--sem-caixa {
+        background: none;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+    }
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        margin-bottom: var(--space-20);
+
+        // Incondicional, não só `bp.mobile` (achado ao vivo num card `[titulo]` dinâmico — nome de
+        // ficha — dentro da coluna de ações expandida, notebook): título comprido sem `--quebravel`
+        // squeeze-safe simplesmente quebrava a palavra sozinho dentro do `h2`, encavalando a linha
+        // de baixo — o mesmo defeito nasce em qualquer largura de card apertada, não só na de um
+        // viewport de celular. `flex-wrap: wrap` não muda nada quando cabe tudo numa linha só; ele
+        // só age quando falta espaço — dispensa medir um breakpoint específico pra este primitivo,
+        // que não controla o texto do título nem o conteúdo de `[cartaoFim]`.
+        &--quebravel {
+            flex-wrap: wrap;
+            row-gap: var(--space-12);
+        }
+    }
+
+    &__indice {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-compact);
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__titulo {
+        font-family: var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    // O slot `[cartaoRodape]` é opcional. `:empty` evita margem, régua e espaço em cartões que
+    // não têm uma ação de encerramento.
+    &__rodape {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-12);
+        margin-top: var(--space-20);
+        padding-top: var(--space-16);
+        border-top: 1px solid var(--border);
+
+        &:empty {
+            display: none;
+        }
+    }
+}

@@ -11,6 +11,30 @@ export interface FichaResumoMotorMontarDto {
 }
 
 /**
+ * O agente como as listas e o combate o mostram, já com a conta inteira feita pelo motor
+ * (`Motor.resumirAgenteEmJogo`, m13-03).
+ */
+export interface AgenteEmJogoMotorDto {
+    readonly nivel: number;
+    readonly vidaAtual: number;
+    readonly vidaMaxima: number;
+    readonly energiaAtual: number;
+    readonly energiaMaxima: number;
+    readonly defesa: number;
+    readonly esquiva: number;
+    readonly bloqueio: number;
+    readonly destreza: number;
+    /** Dados de Iniciativa além dos da Destreza. */
+    readonly dadoExtraIniciativa: number;
+    /** Valor fixo somado ao resultado da Iniciativa. */
+    readonly iniciativaBonus: number;
+    readonly morrendo: boolean;
+    readonly machucado: boolean;
+    readonly inconsciente: boolean;
+    readonly sobrecarregado: boolean;
+}
+
+/**
  * O que toda ficha informa, em qualquer versão das regras. Os máximos e a Defesa já trazem os bônus
  * de equipamento e porte, como a lista e o combate mostram.
  */

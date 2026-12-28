@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Knex } from 'knex';
-import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
+import { TipoFichaEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
 import { FichaRepository } from './ficha.repository';
 
 describe('FichaRepository', () => {
@@ -9,12 +9,23 @@ describe('FichaRepository', () => {
         const repositorio = new FichaRepository({ raw } as unknown as Knex);
         await repositorio.listarPorCampanha({ campanhaId: 2 });
         const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
-        expect(sql).toContain("ficha.dados->>'categoria' AS categoria");
-        expect(sql).toContain("jsonb_typeof(ficha.dados->'inventario') = 'array'");
-        expect(sql).toContain("THEN ficha.dados->'inventario'");
-        expect(sql).toContain("ELSE COALESCE(ficha.dados->'inventario'->'itens', '[]'::jsonb)");
+        expect(sql).toContain("documento.dados->>'categoria' AS categoria");
+        expect(sql).toContain("jsonb_typeof(documento.dados->'inventario') = 'array'");
+        expect(sql).toContain("THEN documento.dados->'inventario'");
+        expect(sql).toContain("ELSE COALESCE(documento.dados->'inventario'->'itens', '[]'::jsonb)");
         expect(sql).toContain("ficha.is_deleted = false");
         expect(parametros).toEqual({ campanhaId: 2 });
+    });
+    it("entrega a 5.0.0 inteira, sem ler campo a campo o formato dela (m13-03)", async () => {
+        const raw = vi.fn().mockResolvedValue({ rows: [] });
+        const repositorio = new FichaRepository({ raw } as unknown as Knex);
+        await repositorio.listarPorUsuario({ usuarioId: 2, motor: TipoMotorEnum.V5 });
+        const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
+        const colunas = sql.slice(0, sql.indexOf("FROM ficha\n"));
+        expect(colunas).toContain('documento."dadosMotor"');
+        expect(colunas).not.toContain("ficha.dados");
+        expect(sql.slice(sql.indexOf("WHERE ficha.usuario_id"))).toContain("= :motor");
+        expect(parametros).toEqual({ usuarioId: 2, motor: TipoMotorEnum.V5 });
     });
     it("mescla somente recursos correntes e Morrendo do NPC", async () => {
         const raw = vi.fn().mockResolvedValue({ rows: [{ id: 7 }] });

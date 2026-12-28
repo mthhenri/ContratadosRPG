@@ -926,7 +926,8 @@ describe('FichaService', () => {
 
       const resultado = await service.listarAcervo({ usuarioId: usuarioDono.sub });
 
-      expect(fichaRepositorio.listarPorUsuario).toHaveBeenCalledWith({ usuarioId: usuarioDono.sub });
+      expect(fichaRepositorio.listarPorUsuario)
+        .toHaveBeenCalledWith({ usuarioId: usuarioDono.sub, motor: TipoMotorEnum.V4 });
       // `toMatchObject` (não `toBe`/`toEqual`): o service agora reduz cada `FichaResumoInternoDto` a
       // um `FichaResumoDto` público novo (`paraResumoPublico`) — não a mesma referência — que carrega
       // campos extras (`prestigio`/`defesa`/.../`sobrecarregado`) ausentes deste fixture enxuto.

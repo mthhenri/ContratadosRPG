@@ -26,11 +26,12 @@ export interface ConfiguracaoJwt {
   expiracao: string;
 }
 
-/** Porta, ambiente e origem do frontend (CORS + Socket.IO) da aplicação. */
+/** Porta, ambiente e origens dos sites (CORS + Socket.IO) da aplicação. */
 export interface ConfiguracaoAplicacao {
   porta: number;
   ambiente: string;
-  frontendOrigem: string;
+  /** Um endereço por site: o da 4.1.4 e o da 5.0.0 usam a mesma API (m13-02). */
+  frontendOrigens: string[];
 }
 
 /**
@@ -80,12 +81,15 @@ export class ConfigService {
     };
   }
 
-  /** Retorna a configuração geral da aplicação (`APP_*`). */
+  /**
+   * Retorna a configuração geral da aplicação (`APP_*`). `APP_FRONTEND_ORIGEM` aceita vários endereços
+   * separados por espaço (vírgula separa variáveis no `--set-env-vars` do Cloud Run).
+   */
   obterConfiguracaoAplicacao(): ConfiguracaoAplicacao {
     return {
       porta: Number(this.obterVariavelObrigatoria('APP_PORTA')),
       ambiente: this.obterVariavelObrigatoria('APP_AMBIENTE'),
-      frontendOrigem: this.obterVariavelObrigatoria('APP_FRONTEND_ORIGEM'),
+      frontendOrigens: this.obterVariavelObrigatoria('APP_FRONTEND_ORIGEM').split(/\s+/).filter(Boolean),
     };
   }
 

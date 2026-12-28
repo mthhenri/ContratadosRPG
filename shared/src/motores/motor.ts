@@ -1,4 +1,5 @@
 import type {
+    AgenteEmJogoMotorDto,
     FichaCriaturaDadosDto,
     FichaJogadorDadosDto,
     FichaNpcDadosDto,
@@ -31,6 +32,7 @@ import {
     expirarCondicoes,
     intercalarCadencia,
     ordenarIniciativa,
+    type CombatenteOrdenavelDto,
 } from "./v4/encontro";
 import {
     aplicarFormacaoAosDerivados,
@@ -48,7 +50,8 @@ import {
     validarFichaNpc,
 } from "./v4/npc";
 import { validarFormula } from "./v4/rolagem";
-import { resumirAgente, type AgenteCalcularDto } from "./v5/ficha";
+import { resumirAgente, resumirAgenteEmJogo, type AgenteCalcularDto } from "./v5/ficha";
+import { ordenarIniciativa as ordenarIniciativaV5 } from "./v5/testes";
 
 /**
  * Seletor de motor (m12-05): entrega à API as contas da versão marcada na ficha ou na campanha.
@@ -114,6 +117,11 @@ export interface Motor {
     /** Versão das regras para os avisos ao usuário, como `4.1.4`. */
     readonly versaoRegras: string;
     readonly resumirFicha: (dto: FichaResumoMotorMontarDto) => FichaResumoMotorDto;
+    /**
+     * O agente como as listas e o combate o mostram, numa conta só (m13-03). `null` na 4.1.4, em
+     * que a API junta o que a ficha guarda pronto com as contas dos grupos `ficha` e `combate`.
+     */
+    readonly resumirAgenteEmJogo: ((dados: FichaJogadorDadosDto) => AgenteEmJogoMotorDto) | null;
     readonly ficha: MotorFicha;
     readonly combate: MotorCombate;
     readonly cena: MotorCena;
@@ -188,6 +196,7 @@ const MOTOR_V4: Motor = {
     codigo: TipoMotorEnum.V4,
     versaoRegras: "4.1.4",
     resumirFicha: resumirFichaV4,
+    resumirAgenteEmJogo: null,
     ficha: FICHA_V4,
     combate: COMBATE_V4,
     cena: CENA_V4,
@@ -217,17 +226,41 @@ function resumirFichaV5(dto: FichaResumoMotorMontarDto): FichaResumoMotorDto {
     return { nome: dto.nome, ...resumirAgente(dto.dados as unknown as AgenteCalcularDto) };
 }
 
+/** A ordem da rodada na 5.0.0, com a entrada que o combate da API já monta. */
+function ordenarCombatentesV5(
+    combatentes: readonly CombatenteOrdenavelDto[],
+): readonly CombatenteOrdenavelDto[] {
+    const porId = new Map(combatentes.map((combatente) => [String(combatente.id), combatente]));
+    return ordenarIniciativaV5(combatentes.map((combatente) => ({
+        id: String(combatente.id),
+        destreza: combatente.destreza,
+        resultado: combatente.iniciativa,
+        ehJogador: combatente.ehJogador ?? false,
+    }))).flatMap(({ id }) => porId.get(id) ?? []);
+}
+
 /**
- * A 5.0.0 já calcula o agente inteiro (`motores/v5`), e daqui a API lê o resumo dele. Os três
- * grupos têm a forma das funções da 4.1.4 e continuam avisando: a API passa a usar as contas da
- * 5.0.0 na M13, com a ficha nova.
+ * O que o combate da 5.0.0 já faz: pôr cada um na ordem, com um turno por rodada. Os turnos extras
+ * de criatura chegam com as criaturas (M17), e as condições e resistências, com as campanhas (M15).
+ */
+const COMBATE_V5: MotorCombate = {
+    ...semContas(COMBATE_V4),
+    ordenarIniciativa: ordenarCombatentesV5,
+    intercalarCadencia: (ordenados) =>
+        ordenados.map(({ id }) => ({ combatenteId: id, ocorrencia: 1 })),
+};
+
+/**
+ * A 5.0.0 já calcula o agente inteiro (`motores/v5`), e daqui a API lê os números dele. Os grupos
+ * têm a forma das funções da 4.1.4, e o que falta neles avisa em vez de calcular com a versão errada.
  */
 const MOTOR_V5: Motor = {
     codigo: TipoMotorEnum.V5,
     versaoRegras: VERSAO_REGRAS_V5,
     resumirFicha: resumirFichaV5,
+    resumirAgenteEmJogo: (dados) => resumirAgenteEmJogo(dados as unknown as AgenteCalcularDto),
     ficha: semContas(FICHA_V4),
-    combate: semContas(COMBATE_V4),
+    combate: COMBATE_V5,
     cena: semContas(CENA_V4),
 };
 

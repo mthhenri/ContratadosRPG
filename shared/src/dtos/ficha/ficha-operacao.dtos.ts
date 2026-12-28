@@ -233,6 +233,26 @@ export interface FichaResumoInternoDto extends FichaResumoDto {
    * a matriz de `listarFichas`/`listarFichasParaAlvo` não se aplica aqui.
    */
   readonly oculta: boolean;
+  /**
+   * O documento inteiro de uma ficha 5.0.0 (m13-03): o resumo dela sai do motor V5, e os campos acima
+   * chegam vazios. `null` na 4.1.4, que continua lida campo a campo.
+   */
+  readonly dadosMotor?: FichaJogadorDadosDto | null;
+}
+
+/**
+ * Entrada interna do acervo: o dono e a versão das regras do site que pediu, a única que ele lista
+ * (m13-03). Só service ↔ repository.
+ */
+export interface FichaAcervoInternoListarDto {
+  readonly usuarioId: number;
+  readonly motor: TipoMotorEnum;
+}
+
+/** Entrada interna da trava da 5.0.0: se este usuário alcança a versão desta ficha (m13-03). */
+export interface FichaMotorInternoAvaliarDto {
+  readonly fichaId: number;
+  readonly usuarioId: number;
 }
 
 /**

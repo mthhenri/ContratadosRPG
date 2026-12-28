@@ -18,7 +18,7 @@ import type {
   CampanhaInventarioInternoAlterarDto,
   CampanhaInventarioItemDto,
   CampanhaInventarioRecuperarDto,
-  CampanhaListarDto,
+  CampanhaInternoListarDto,
   CampanhaMembroInternoCriarDto,
   CampanhaMembroInternoRecuperadoDto,
   CampanhaMembroInternoRecuperarDto,
@@ -39,7 +39,12 @@ import type {
 import type { UsuarioRecuperarDto } from '@contratados-rpg/shared/dtos/usuario';
 import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
-import { colunaMotor, colunaMotorDaCampanha } from '../../core/motor/motor.sql';
+import {
+  colunaMotor,
+  colunaMotorDaCampanha,
+  condicaoAcessoMotorDoVinculo,
+  expressaoMotor,
+} from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -144,8 +149,10 @@ export class CampanhaRepository extends BaseRepository {
    * no formato aninhado do DTO — o `pg` decodifica `json`/`jsonb` para objeto JS sozinho, sem
    * parse manual na service (que seguiu passthrough, como antes). Todos os `LATERAL` são `LEFT`
    * (nunca `INNER`) para não descartar campanhas sem ficha nenhuma. Ordena por nome da campanha.
+   *
+   * Só entram as campanhas da versão das regras do site que pediu (m13-03).
    */
-  async listarPorUsuario(dto: CampanhaListarDto): Promise<CampanhaResumoDto[]> {
+  async listarPorUsuario(dto: CampanhaInternoListarDto): Promise<CampanhaResumoDto[]> {
     return this.executarConsulta<CampanhaResumoDto>(
       `SELECT campanha.id, campanha.nome, campanha.descricao, ${colunaMotor('campanha')},
               tipo_campanha_membro_papel.codigo AS papel,
@@ -222,9 +229,11 @@ export class CampanhaRepository extends BaseRepository {
          LIMIT 1
        ) minha_ficha ON true
        WHERE campanha_membro.usuario_id = :usuarioId AND campanha_membro.is_deleted = false
+         AND ${expressaoMotor('campanha')} = :motor
        ORDER BY campanha.nome ASC`,
       {
         usuarioId: dto.usuarioId,
+        motor: dto.motor,
         papelMestre: TipoCampanhaMembroPapelEnum.MESTRE,
         papelJogador: TipoCampanhaMembroPapelEnum.JOGADOR,
         tipoJogador: TipoFichaEnum.JOGADOR,
@@ -246,7 +255,8 @@ export class CampanhaRepository extends BaseRepository {
       `SELECT id, nome, descricao,
               CASE WHEN codigo_convite = :codigoConvite
                    THEN :papelJogador ELSE :papelEspectador
-              END AS papel
+              END AS papel,
+              ${colunaMotor('campanha')}
        FROM campanha
        WHERE (codigo_convite = :codigoConvite OR codigo_convite_espectador = :codigoConvite)
          AND is_deleted = false`,
@@ -321,6 +331,9 @@ export class CampanhaRepository extends BaseRepository {
    * Recupera o vínculo de um usuário numa campanha, devolvendo o `papel` (`codigo` traduzido
    * de `tipo_campanha_membro_papel`) e o motor de regras da campanha — ou `null` se ele não for
    * membro. Alimenta as checagens de permissão da service (membro/mestre).
+   *
+   * Numa campanha 5.0.0, quem não é tester nem admin também não é membro (m13-03): toda leitura e
+   * gravação de campanha passa por aqui, inclusive a entrada nas salas do tempo real.
    */
   async recuperarMembro(
     dto: CampanhaMembroInternoRecuperarDto,
@@ -335,7 +348,8 @@ export class CampanhaRepository extends BaseRepository {
           AND tipo_campanha_membro_papel.is_deleted = false
          WHERE campanha_membro.campanha_id = :campanhaId
            AND campanha_membro.usuario_id = :usuarioId
-           AND campanha_membro.is_deleted = false`,
+           AND campanha_membro.is_deleted = false
+           AND ${condicaoAcessoMotorDoVinculo()}`,
         { campanhaId: dto.campanhaId, usuarioId: dto.usuarioId },
       );
     return membroEncontrado ?? null;

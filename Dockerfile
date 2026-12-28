@@ -5,7 +5,7 @@
 # cloudbuild.yaml).
 
 # ---- build ---------------------------------------------------------------
-# Instala os três workspaces (o postinstall compila o shared, do qual o backend depende) e
+# Instala os workspaces (o postinstall compila o shared, do qual o backend depende) e
 # compila o backend com `nest build`. Precisa das devDependencies (@nestjs/cli, typescript) —
 # por isso NÃO definir NODE_ENV=production nesta etapa (mesma ressalva do render.yaml/DEPLOY.md).
 FROM node:22-bookworm-slim AS build
@@ -22,6 +22,7 @@ COPY package.json package-lock.json ./
 COPY shared shared
 COPY backend backend
 COPY frontend/package.json frontend/package.json
+COPY frontend-v5/package.json frontend-v5/package.json
 
 RUN npm install
 RUN npm run build --workspace=backend
@@ -48,9 +49,10 @@ COPY --from=build /app/shared/package.json shared/package.json
 COPY --from=build /app/shared/dist shared/dist
 COPY --from=build /app/backend/package.json backend/package.json
 COPY --from=build /app/backend/dist backend/dist
-# frontend/package.json não é usado em runtime — só existe pra satisfazer a declaração de
+# Os package.json dos sites não são usados em runtime — só existem pra satisfazer a declaração de
 # workspaces do package.json raiz, que o `npm prune` abaixo precisa resolver sem erro.
 COPY --from=build /app/frontend/package.json frontend/package.json
+COPY --from=build /app/frontend-v5/package.json frontend-v5/package.json
 COPY --from=build /app/node_modules node_modules
 RUN npm prune --omit=dev
 

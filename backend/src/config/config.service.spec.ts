@@ -97,3 +97,22 @@ describe('ConfigService.obterConfiguracaoArmazenamento (m3-62)', () => {
     );
   });
 });
+
+describe('ConfigService.obterConfiguracaoAplicacao: endereços dos sites (m13-02)', () => {
+  beforeEach(() => {
+    vi.stubEnv('APP_PORTA', '3100');
+    vi.stubEnv('APP_AMBIENTE', 'development');
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['https://a.pages.dev', ['https://a.pages.dev']],
+    ['http://localhost:4300 http://localhost:4301', ['http://localhost:4300', 'http://localhost:4301']],
+    ['  https://a.pages.dev   https://b.pages.dev ', ['https://a.pages.dev', 'https://b.pages.dev']],
+  ])('lê "%s"', (valor, esperado) => {
+    vi.stubEnv('APP_FRONTEND_ORIGEM', valor);
+
+    expect(new ConfigService().obterConfiguracaoAplicacao().frontendOrigens).toEqual(esperado);
+  });
+});

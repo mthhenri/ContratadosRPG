@@ -83,6 +83,7 @@ import {
 } from '../../core/exceptions';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import {
+  motorTemTrava,
   obterMotorDoRegistro,
   obterMotorParaCriacao,
   recuperarMotorDaRequisicao,
@@ -361,10 +362,14 @@ export class FichaService {
   /**
    * Lista **todas** as fichas ativas do dono — com e sem campanha (m3-28, o acervo `/fichas`).
    * Sem checagem de permissão além do JWT: cada usuário só enxerga o próprio acervo (`usuarioId`
-   * vem do autenticado, montado pela controller).
+   * vem do autenticado, montado pela controller). Cada site lista só as fichas da sua versão das
+   * regras (m13-03).
    */
   async listarAcervo(dto: FichaAcervoListarDto): Promise<FichaResumoDto[]> {
-    const fichas = await this.fichaRepositorio.listarPorUsuario(dto);
+    const fichas = await this.fichaRepositorio.listarPorUsuario({
+      ...dto,
+      motor: recuperarMotorDaRequisicao(),
+    });
     return fichas.map((ficha) => this.paraResumoPublico(ficha));
   }
 
@@ -376,6 +381,7 @@ export class FichaService {
    * `inventarioMaximo` bruto pra fora do backend — esses só existem pra alimentar este cálculo.
    */
   private paraResumoPublico(fichaInterna: FichaResumoInternoDto): FichaResumoDto {
+    if (fichaInterna.dadosMotor) return this.paraResumoPublicoPeloMotor(fichaInterna, fichaInterna.dadosMotor);
     const motor = obterMotorDoRegistro(fichaInterna).ficha;
     const defesasNpc = fichaInterna.tipo === TipoFichaEnum.NPC
       && fichaInterna.defesa !== undefined && fichaInterna.esquiva !== undefined
@@ -442,6 +448,38 @@ export class FichaService {
       origemNome: fichaInterna.origemNome,
       sobrecarregado: this.calcularSobrecarregado(fichaInterna, motor),
       motor: fichaInterna.motor,
+    };
+  }
+
+  /**
+   * Resumo de uma ficha cujo motor calcula o agente inteiro de uma vez (5.0.0, m13-03). Criatura e NPC
+   * ainda não têm conta nessa versão (M17): aparecem com nome e imagem, sem derrubar a lista.
+   */
+  private paraResumoPublicoPeloMotor(
+    fichaInterna: FichaResumoInternoDto,
+    dados: FichaJogadorDadosDto,
+  ): FichaResumoDto {
+    const { id, campanhaId, campanhaNome, usuarioId, nome, cor, imagemUrl, tipo, motor } =
+      fichaInterna;
+    const agente = tipo === TipoFichaEnum.JOGADOR
+      ? obterMotorDoRegistro(fichaInterna).resumirAgenteEmJogo?.(dados)
+      : undefined;
+    return {
+      id, campanhaId, campanhaNome, usuarioId, nome, cor, imagemUrl, tipo, motor,
+      classe: dados.classe,
+      arquetipo: dados.arquetipo ?? null,
+      nivel: agente?.nivel ?? 0,
+      vidaAtual: agente?.vidaAtual ?? 0,
+      vidaMaxima: agente?.vidaMaxima,
+      energiaAtual: agente?.energiaAtual ?? 0,
+      energiaMaxima: agente?.energiaMaxima,
+      defesa: agente?.defesa,
+      esquiva: agente?.esquiva,
+      bloqueio: agente?.bloqueio,
+      morrendo: agente?.morrendo ?? false,
+      machucado: agente?.machucado ?? false,
+      inconsciente: agente?.inconsciente ?? false,
+      sobrecarregado: agente?.sobrecarregado,
     };
   }
 
@@ -1276,7 +1314,14 @@ export class FichaService {
   }
 
   private recorteListaFichas(ficha: FichaRecuperadaDto, tipo: TipoFichaEnum): unknown {
-    const motor = obterMotorDoRegistro(ficha).ficha;
+    const { ficha: motor, resumirAgenteEmJogo } = obterMotorDoRegistro(ficha);
+    if (resumirAgenteEmJogo) {
+      const { classe, arquetipo } = ficha.dados;
+      return {
+        nome: ficha.nome, cor: ficha.cor, imagemUrl: ficha.imagemUrl, classe, arquetipo,
+        agente: tipo === TipoFichaEnum.JOGADOR ? resumirAgenteEmJogo(ficha.dados) : null,
+      };
+    }
     if (tipo === TipoFichaEnum.NPC) {
       const dados = ficha.dados as unknown as FichaNpcDadosDto;
       const defesas = motor.calcularDefesasNpc(dados);
@@ -1711,6 +1756,7 @@ export class FichaService {
     ficha: FichaRecuperadaDto,
     usuarioId: number,
   ): Promise<boolean> {
+    await this.validarAcessoMotor(ficha, usuarioId);
     if (ficha.campanhaId !== null) {
       const membroEncontrado = await this.campanhaRepositorio.recuperarMembro({
         campanhaId: ficha.campanhaId,
@@ -1745,6 +1791,16 @@ export class FichaService {
       throw new UnauthorizedAccessException();
     }
     return true;
+  }
+
+  /**
+   * Ficha de uma versão ainda em teste só abre para testers e admins (m13-03); nem o dono escapa. Vale
+   * antes de qualquer outra permissão e lê o tipo do usuário no banco, a cada vez.
+   */
+  private async validarAcessoMotor(ficha: FichaRecuperadaDto, usuarioId: number): Promise<void> {
+    if (!motorTemTrava(obterMotorDoRegistro(ficha).codigo)) return;
+    const alcanca = await this.fichaRepositorio.avaliarAcessoMotor({ fichaId: ficha.id, usuarioId });
+    if (!alcanca) throw new UnauthorizedAccessException();
   }
 
   /**
@@ -1803,6 +1859,7 @@ export class FichaService {
     ficha: FichaRecuperadaDto,
     usuarioAtivo: JwtPayload,
   ): Promise<void> {
+    await this.validarAcessoMotor(ficha, usuarioAtivo.sub);
     if (ficha.campanhaId !== null) {
       const membroEncontrado = await this.campanhaRepositorio.recuperarMembro({
         campanhaId: ficha.campanhaId,

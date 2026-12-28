@@ -1,6 +1,6 @@
 # INDEX: Contratados 5 no site
 
-> Desenho geral e decisões do autor para a branch `contratados-5`. Estado em 27/12/2026: M12 aprovada; M13 a M18 ainda não escritas.
+> Desenho geral e decisões do autor para a branch `contratados-5`. Estado em 28/12/2026: M12 pronta, menos a publicação (m12-08); M13 com o primeiro pedaço aprovado ([m13](m13-site-v5-e-ficha.spec.md)) e m13-01 a m13-03 prontas; M14 a M18 ainda não escritas.
 
 [PROPOSTA] São sete specs, uma por fase do plano, mais um índice. Todas são escritas antes do código. A primeira, dos motores e contas, foi aprovada em 27/12: [m12-motores-e-contas](m12-motores-e-contas.spec.md).
 

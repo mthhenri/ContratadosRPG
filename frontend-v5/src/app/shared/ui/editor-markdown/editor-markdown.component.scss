@@ -1,0 +1,582 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: block;
+    flex: 1;
+    overflow: auto;
+    color: var(--text-dim);
+    background: var(--bg);
+}
+
+.editor-markdown__superficie {
+    min-height: 100%;
+}
+
+// Só o posicionamento: caixa, cor e hover vêm do `app-botao-icone` (`variante="primario"`, 32px).
+// A margem negativa devolve a altura do botão ao fluxo (32px + os 14px da folga inferior).
+.editor-markdown__voltar-topo {
+    position: sticky;
+    z-index: 2;
+    right: 14px;
+    bottom: 14px;
+    float: right;
+    margin: -46px 14px 14px 0;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--bg) 62%, transparent);
+}
+
+// Barra: histórico fixo (fora da rolagem) + faixa de formatação + faixa contextual "Tabela" (só
+// com o cursor numa tabela). Os botões são `app-botao-icone`/`app-botao`; aqui só layout e tamanho.
+.editor-markdown__barra {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "historico formatacao"
+        "tabela tabela";
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.editor-markdown__historico {
+    grid-area: historico;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--space-4);
+    padding: 5px 0 5px var(--space-8);
+}
+
+// A troca Texto/Tabela só existe no celular, onde cabe uma faixa por vez. Seletor composto: o
+// `display: inline-flex` de `app-botao tamanho="pequeno"` tem a mesma especificidade de uma classe
+// só, e a ordem entre as duas folhas de estilo não é garantida.
+.editor-markdown__historico .editor-markdown__alternar-faixa {
+    display: none;
+}
+
+.editor-markdown__faixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    // Grupos separados só por espaço: um separador de borda sobrava no começo da linha quando o
+    // grupo quebrava (campo compacto estreito).
+    gap: var(--space-4) var(--space-20);
+    min-width: 0;
+    padding: 5px var(--space-8);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    // Degradê na borda que ainda tem botões fora da vista (só existe com rolagem lateral).
+    &--mais-fim {
+        mask-image: linear-gradient(to right, var(--bg) calc(100% - 32px), transparent);
+    }
+
+    &--mais-inicio {
+        mask-image: linear-gradient(to left, var(--bg) calc(100% - 32px), transparent);
+    }
+
+    &--mais-inicio.editor-markdown__faixa--mais-fim {
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            var(--bg) 32px,
+            var(--bg) calc(100% - 32px),
+            transparent
+        );
+    }
+
+    &--formatacao {
+        grid-area: formatacao;
+    }
+
+    &--tabela {
+        grid-area: tabela;
+        border-top: 1px solid var(--border);
+    }
+}
+
+.editor-markdown__grupo {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: var(--space-4);
+}
+
+.editor-markdown__glifo {
+    font: 600 10px var(--font-mono);
+    line-height: 1;
+
+    &--negrito {
+        font-weight: 800;
+    }
+
+    &--italico {
+        font-style: italic;
+    }
+}
+
+.editor-markdown__acao-tabela {
+    flex: 0 0 auto;
+    white-space: nowrap;
+
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}
+
+// Fora do celular a faixa de tabela é uma grade 4 × 2 de colunas alinhadas: linha em cima, coluna
+// embaixo, espelhadas (abaixo ↔ direita, acima ↔ esquerda, remover ↔ remover), e os grupos
+// laterais ("Texto abaixo", "Apagar tabela") empilhados na 1ª coluna. Antes a faixa quebrava onde
+// coubesse e nada ficava sobre nada. Sem largura para as 4 colunas, a grade inteira rola de lado
+// (as duas linhas juntas) com o degradê de continuação. No celular segue uma linha só.
+@media (min-width: (bp.$bp-mobile + 1px)) {
+    .editor-markdown__faixa--tabela {
+        display: grid;
+        grid-template-columns: repeat(4, max-content);
+        grid-auto-rows: 26px;
+        gap: var(--space-4);
+        justify-content: start;
+        overflow-x: auto;
+        padding-block: 6px;
+
+        > .editor-markdown__grupo {
+            display: contents;
+        }
+
+        > .editor-markdown__grupo--lateral > .editor-markdown__acao-tabela {
+            grid-column: 1;
+            margin-right: var(--space-12);
+        }
+
+        // O 2º grupo lateral ("Apagar tabela") fica sob o 1º; os demais botões se encaixam nas
+        // colunas 2–4 pela ordem do template.
+        > .editor-markdown__grupo--lateral:last-child > .editor-markdown__acao-tabela {
+            grid-row: 2;
+        }
+
+        // Mesma altura dos botões de ícone da faixa de formatação (26px). Seletor composto de
+        // propósito: `app-botao tamanho="pequeno"` define `padding` com a especificidade de uma
+        // classe, e a ordem entre as duas folhas de estilo não é garantida.
+        .editor-markdown__acao-tabela {
+            height: 26px;
+            padding-block: 0;
+        }
+    }
+}
+
+:host ::ng-deep .milkdown {
+    min-height: 100%;
+    color: var(--text-dim);
+    background: transparent;
+    font: 14px/1.7 var(--font-sans);
+}
+
+:host ::ng-deep .milkdown .editor {
+    min-height: 100%;
+    padding: 22px 26px 72px;
+    outline: none;
+    caret-color: var(--accent);
+}
+
+:host ::ng-deep .milkdown .editor :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--text);
+    font-family: var(--font-mono);
+}
+
+:host ::ng-deep .milkdown .editor h1 {
+    margin: 0.65em 0 0.8em;
+    padding-bottom: 0.45em;
+    border-bottom: 1px solid var(--border-strong);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.25;
+}
+
+:host ::ng-deep .milkdown .editor h2 {
+    margin: 1.7em 0 0.65em;
+    color: var(--text-dim);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+}
+
+:host ::ng-deep .milkdown .editor :is(code, pre) {
+    font-family: var(--font-mono);
+}
+
+:host ::ng-deep .milkdown .editor pre {
+    padding: 12px;
+    overflow-x: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+}
+
+:host ::ng-deep .milkdown .editor a {
+    color: var(--accent);
+}
+
+// Recurso opcional: texto legível em qualquer preset e sublinhado que não depende só da cor.
+// Os consumidores sem links internos conservam a apresentação anterior.
+:host(.editor-markdown--links-internos) ::ng-deep .milkdown .editor a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+// P-072: sem isto, blockquote (`>`) cai no estilo padrão do navegador e não se distingue do
+// resto do parágrafo dentro do reset do editor.
+:host ::ng-deep .milkdown .editor blockquote {
+    margin: 0.6em 0;
+    padding: 0.2em 0 0.2em 0.9em;
+    color: var(--text-mute);
+    border-left: 3px solid var(--border-strong);
+
+    p {
+        margin: 0.3em 0;
+    }
+}
+
+// Listas (ordenada/desordenada, P-072-like: sem isto, `ul`/`ol`/`li` renderizam sem nenhuma
+// marca visual — o plugin de lista do Milkdown não usa marcador nativo do navegador, e sim um
+// `data-label` (`•`/`1.`/`2.`...) no próprio `<li>`, que precisa de `::before` pra aparecer.
+:host ::ng-deep .milkdown .editor :is(ul, ol) {
+    margin: 0.4em 0 0.9em;
+    padding-left: 1.5em;
+}
+
+:host ::ng-deep .milkdown .editor li {
+    position: relative;
+    margin: 0.15em 0;
+    list-style: none;
+
+    > p {
+        margin: 0;
+        display: inline;
+    }
+
+    &::before {
+        position: absolute;
+        left: -1.4em;
+        color: var(--text-mute);
+        font-family: var(--font-mono);
+        content: attr(data-label);
+    }
+}
+
+:host ::ng-deep .milkdown .editor table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13px;
+
+    th,
+    td {
+        min-width: 96px;
+        padding: 10px 8px;
+        border: 1px solid var(--border);
+    }
+
+    thead th {
+        color: var(--text-mute);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .selectedCell {
+        background: var(--accent-dim);
+        border-color: var(--accent-border);
+    }
+}
+
+:host ::ng-deep .milkdown .editor.ProseMirror-focused {
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+// Cursor e seleção remotos do modo colaborativo (`y-prosemirror`, P-039). O elemento vem do
+// `defaultCursorBuilder`/`defaultSelectionBuilder` da própria biblioteca, com `border-color`/
+// `background-color` já embutidos inline a partir da cor do participante — só o posicionamento
+// (linha vertical + etiqueta de nome flutuante) fica por conta deste arquivo.
+:host ::ng-deep .milkdown .editor .ProseMirror-yjs-cursor {
+    position: relative;
+    margin-inline: -1px;
+    border-right: 1px solid;
+    border-left: 1px solid;
+    word-break: normal;
+    pointer-events: none;
+}
+
+:host ::ng-deep .milkdown .editor .ProseMirror-yjs-cursor > div {
+    position: absolute;
+    top: -1.35em;
+    left: -1px;
+    padding-inline: 3px;
+    color: var(--bg);
+    font: 700 10px var(--font-mono);
+    line-height: 1.5;
+    white-space: nowrap;
+    user-select: none;
+}
+
+:host ::ng-deep .milkdown .editor .ProseMirror-yjs-selection {
+    border-radius: var(--radius-tight);
+}
+
+:host(.editor-markdown--somente-leitura) ::ng-deep .milkdown .editor {
+    cursor: default;
+}
+
+// Ação por bloco (`rotuloTrecho`): o botão sai do fluxo, na margem direita. Sem `top`, ele fica na
+// altura em que o bloco começa.
+:host(.editor-markdown--trechos) ::ng-deep .milkdown .editor {
+    position: relative;
+    padding-right: 44px;
+}
+
+:host ::ng-deep .milkdown .editor .editor-markdown__ancora-trecho {
+    position: absolute;
+    right: var(--space-8);
+    line-height: 0;
+    user-select: none;
+}
+
+// O item de lista é posicionado e termina onde o texto termina: o botão sai para a margem.
+:host ::ng-deep .milkdown .editor li .editor-markdown__ancora-trecho {
+    right: -36px;
+}
+
+// O botão mede 26px e uma linha de texto, menos: sem este piso, os de blocos vizinhos de uma linha se
+// sobrepõem. No celular só o do bloco do cursor aparece.
+@media (min-width: (bp.$bp-mobile + 1px)) {
+    :host(.editor-markdown--trechos) ::ng-deep .milkdown .editor :is(p, h1, h2, h3, h4, h5, h6) {
+        min-height: 28px;
+    }
+}
+
+@include bp.mobile {
+    :host
+        ::ng-deep
+        .milkdown
+        .editor
+        .editor-markdown__ancora-trecho:not(.editor-markdown__ancora-trecho--do-cursor) {
+        display: none;
+    }
+}
+
+:host(.editor-markdown--somente-leitura) ::ng-deep .editor-markdown__ancora-trecho {
+    display: none;
+}
+
+// Contexto de campo de formulário (Efeito adicional, Descrição/Restrição) — a página inteira do
+// Caderno já tinha padding generoso e o botão "voltar ao topo" pressupondo rolagem longa; aqui o
+// conteúdo típico é uma frase ou parágrafo curto, então isso só sobra em vão.
+// `flex: none`: o `:host` de base é `flex: 1` (pensado pra preencher a página inteira do
+// Caderno dentro do próprio flex column dele) — dentro de um card compacto (`habilidade-lista__item`,
+// `ataque-lista__item`, ambos `display:flex; flex-direction:column` sem altura fixa), herdar
+// `flex: 1 1 0%` faz 2 instâncias compactas na mesma coluna (ex.: Descrição + Restrição) dividirem
+// o espaço vertical disponível ao meio em vez de cada uma crescer pro próprio conteúdo — a 2ª
+// instância nasce menor que o texto que carrega e a sobreposição cobre o fim do texto da 1ª.
+:host(.editor-markdown--compacto) {
+    min-height: 84px;
+    flex: none;
+}
+
+// Campo curto editável: a barra só aparece com o campo em uso e fica **embaixo** do texto — em
+// cima, ao aparecer, empurrava o texto ~30px para baixo, para fora do ponteiro. Sempre à mostra ela
+// ocupava a maior parte do campo (duas linhas de botões para uma frase). Quem rola é só a área de
+// texto: os consumidores aplicam `resize: vertical` no host, e com altura fixa a barra no fim do
+// conteúdo sumiria na rolagem.
+:host(.editor-markdown--compacto:not(.editor-markdown--somente-leitura)) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .editor-markdown__superficie {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .editor-markdown__barra {
+        order: 2;
+        flex: none;
+        border-top: 1px solid var(--border);
+        border-bottom: 0;
+        // Folga ao ser trazida para a vista (`trazerBarraParaVista`): listas que rolam aplicam
+        // degradê na borda de baixo (`appOverflowFade`) e a barra encostada nela ficava esmaecida.
+        scroll-margin-bottom: 32px;
+    }
+
+    .editor-markdown__faixa {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    // Só fora do mobile: lá, com foco, a barra continua presa acima do teclado (`position: fixed`
+    // no fim do arquivo) — esta regra, mais específica, a venceria.
+    @media (min-width: (bp.$bp-mobile + 1px)) {
+        .editor-markdown__barra {
+            position: static;
+        }
+    }
+}
+
+:host(.editor-markdown--compacto:not(.editor-markdown--focado)) .editor-markdown__barra {
+    display: none;
+}
+
+:host(.editor-markdown--compacto) .editor-markdown__faixa {
+    padding: 3px 6px;
+}
+
+:host(.editor-markdown--compacto) .editor-markdown__historico {
+    padding: 3px 0 3px 6px;
+}
+
+:host(.editor-markdown--compacto) ::ng-deep .milkdown .editor {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+:host(.editor-markdown--compacto) .editor-markdown__voltar-topo {
+    display: none;
+}
+
+// Leitura compacta ("peek" de Efeito adicional/Descrição/Restrição, sem toolbar) — o texto
+// original nesses lugares era um `<p>`/`<span>` sem moldura própria, herdando a caixa do
+// card que já o envolve (ex.: `.ataque-lista__efeito`). Sem isto, o `background`/`min-height`
+// do editor cria uma 2ª caixa visível dentro da 1ª — a moldura de edição só faz sentido com a
+// toolbar presente.
+:host(.editor-markdown--compacto.editor-markdown--somente-leitura) {
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+}
+
+:host(.editor-markdown--compacto.editor-markdown--somente-leitura) .editor-markdown__superficie {
+    min-height: 0;
+}
+
+:host(.editor-markdown--compacto.editor-markdown--somente-leitura) ::ng-deep .milkdown,
+:host(.editor-markdown--compacto.editor-markdown--somente-leitura) ::ng-deep .milkdown .editor {
+    min-height: 0;
+    padding: 0;
+}
+
+:host(.editor-markdown--compacto.editor-markdown--somente-leitura) ::ng-deep .milkdown .editor {
+    padding: 0;
+}
+
+@include bp.mobile {
+    :host ::ng-deep .milkdown .editor {
+        padding: 14px 14px 72px;
+        font-size: 13px;
+    }
+
+    :host ::ng-deep .milkdown .editor h1 {
+        font-size: 20px;
+    }
+
+    :host ::ng-deep .milkdown .editor h2 {
+        font-size: 15px;
+    }
+
+    :host ::ng-deep .milkdown .editor table {
+        font-size: 12px;
+
+        th,
+        td {
+            padding: 8px 6px;
+        }
+    }
+}
+
+// Mobile: cada faixa é uma linha só com rolagem lateral e degradê de continuação — quebrar em
+// várias linhas levava a barra a ~150px de altura numa tela de 360px.
+@include bp.mobile {
+    .editor-markdown__faixa {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    // Dentro de tabela, uma faixa por vez ao lado do histórico: a de tabela por padrão, a de
+    // formatação pelo botão "Texto". Duas faixas empilhadas somavam 110px acima do teclado.
+    .editor-markdown__historico .editor-markdown__alternar-faixa {
+        display: inline-flex;
+        min-height: bp.$alvo-toque;
+        margin-left: var(--space-4);
+    }
+
+    .editor-markdown__barra--em-tabela {
+        grid-template-areas: "historico tabela";
+
+        .editor-markdown__faixa--formatacao {
+            display: none;
+        }
+
+        .editor-markdown__faixa--tabela {
+            border-top: 0;
+        }
+    }
+
+    .editor-markdown__barra--em-tabela.editor-markdown__barra--mostrando-texto {
+        grid-template-areas: "historico formatacao";
+
+        .editor-markdown__faixa--formatacao {
+            display: flex;
+        }
+
+        .editor-markdown__faixa--tabela {
+            display: none;
+        }
+    }
+}
+
+// Mobile com foco: a barra sai do topo e se prende logo acima do teclado virtual. O deslocamento
+// (`--editor-markdown-teclado`) e a altura da barra vêm de `atualizarAncoragem()`, medidos contra
+// o `visualViewport`.
+@include bp.mobile {
+    :host(.editor-markdown--focado) .editor-markdown__barra {
+        position: fixed;
+        // Acima da navegação inferior do mobile (`app-coluna-acoes`, z 15) — enquanto se digita a
+        // barra é o controle da vez — e abaixo das janelas arrastáveis (faixa 1200+).
+        z-index: 20;
+        top: auto;
+        right: 0;
+        bottom: var(--editor-markdown-teclado, 0px);
+        left: 0;
+        border-top: 1px solid var(--border-strong);
+        border-bottom: 0;
+        box-shadow: 0 -8px 20px color-mix(in srgb, var(--bg) 62%, transparent);
+    }
+
+    :host(.editor-markdown--focado) ::ng-deep .milkdown .editor {
+        padding-bottom: calc(var(--editor-markdown-altura-barra, 0px) + 24px);
+    }
+
+    :host(.editor-markdown--focado) .editor-markdown__voltar-topo {
+        display: none;
+    }
+}

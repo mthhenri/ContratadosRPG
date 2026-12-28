@@ -1,0 +1,26 @@
+<main class="acesso-negado">
+    <app-documento-contencao
+        codigo="403"
+        classificacao="CLASSE-██ // CONFIDENCIAL"
+        setor="CONTROLE DE ACESSO INSTITUCIONAL"
+        rotulo="AUTORIZAÇÃO INSUFICIENTE"
+        titulo="Acesso restrito"
+        [mensagem]="mensagem()"
+        [paragrafos]="paragrafos()"
+        [registro]="registroExpurgadoSelecionado"
+        [avisos]="avisos"
+        rodape="DOCUMENTO █████ ████████████ REDACTED █████"
+    >
+        @if (foraDoTeste()) {
+            <button app-botao acoes type="button" variante="primario" class="contencao__acao" (click)="sair()">
+                <app-icone nome="sair" />
+                Entrar com outra conta
+            </button>
+        } @else {
+            <a app-botao acoes variante="primario" class="contencao__acao" routerLink="/fichas">
+                <app-icone nome="voltar" />
+                Retornar ao painel
+            </a>
+        }
+    </app-documento-contencao>
+</main>

@@ -34,9 +34,10 @@
   testes nunca passaram pela checagem de tipos; o Vitest não a faz. **Contorno:** o build e os testes não são afetados.
   **Correção:** acertar os tipos desses testes. **Desde:** visto na m12-05 (2026-12-27), já existia antes dela.
 
-### P-151 — Três testes do site falham só na suíte completa · `CONTORNADO` · testes/frontend
+### P-151 — Alguns testes do site falham só na suíte completa · `CONTORNADO` · testes/frontend
 - **Sintoma:** na suíte inteira, falham um teste de `ficha-termo.component.spec.ts` (limite de 5 s) e dois de
-  `painel-sem-iniciativa-mestre.page.spec.ts` (botão ausente). **Causa:** não investigada; à parte, passam.
+  `painel-sem-iniciativa-mestre.page.spec.ts` (botão ausente). Em 2026-12-28, um de
+  `painel-espectador.page.spec.ts`, também por botão ausente. **Causa:** não investigada; à parte, passam.
   **Contorno:** rodar à parte o arquivo que falhar. **Correção:** desconhecida. **Desde:** medido na m12-03 (2026-12-27),
   sem mudança de código.
 

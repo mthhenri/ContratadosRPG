@@ -224,3 +224,17 @@ export interface AgenteResumoDto {
     readonly energiaMaxima: number;
     readonly defesa: number;
 }
+
+/** O agente numa lista ou num combate: o resumo, as reações, a Iniciativa e como ele está. */
+export interface AgenteEmJogoDto extends AgenteResumoDto {
+    readonly esquiva: number;
+    readonly bloqueio: number;
+    readonly destreza: number;
+    /** Dados de Iniciativa além dos da Destreza. */
+    readonly dadoExtraIniciativa: number;
+    readonly iniciativaBonus: number;
+    readonly morrendo: boolean;
+    readonly machucado: boolean;
+    readonly inconsciente: boolean;
+    readonly sobrecarregado: boolean;
+}

@@ -287,6 +287,12 @@ importa nada do outro, e a V5 não usa `enums/` nem `dtos/` do shared; a regra d
 `motores/motor.ts` (`@contratados-rpg/shared/motores/motor`). Código desconhecido é erro. Só a API usa o
 seletor: cada site importa direto as contas da sua versão, e o lint recusa o contrário. O site informa a
 versão dele no cabeçalho `X-Motor-Regras` (ausente = `V4`), e a API recusa alterar ficha de outra versão.
+Acervo e lista de campanhas trazem só a versão do site que pediu.
+
+**Quem alcança a 5.0.0 (m13-03).** Até o lançamento, só testers e admins, conferidos no banco a cada vez: no
+pedido com cabeçalho `V5` (`AutorizacaoGuard`), na ficha (as duas permissões da `FichaService`) e no vínculo da
+campanha (`CampanhaRepository.recuperarMembro`), o que inclui as salas do tempo real. Os tipos liberados moram
+em `backend/src/core/motor/motor-acesso.ts`.
 
 **Restrições invioláveis dos `motores/`:**
 1. Somente **funções puras e dados tipados** — sem estado, sem I/O, sem Date.now/random
@@ -503,7 +509,8 @@ JWT_EXPIRACAO=7d
 # Aplicação
 APP_PORTA=3100
 APP_AMBIENTE=development
-APP_FRONTEND_ORIGEM=http://localhost:4300   # CORS + origem permitida do Socket.IO
+# Endereços dos sites, separados por espaço: CORS + origens permitidas do Socket.IO
+APP_FRONTEND_ORIGEM=http://localhost:4300 http://localhost:4301
 ```
 
 Backend lê tudo via `ConfigService` injetado — nunca `process.env` direto.

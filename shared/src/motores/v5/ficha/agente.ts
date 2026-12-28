@@ -37,7 +37,7 @@ import {
     calcularDtPersonagem, calcularPercepcao, calcularValorIniciativa, calcularValorTeste,
 } from "../testes";
 import type {
-    AgenteCalculadoDto, AgenteCalcularDto, AgenteResumoDto, TesteAgenteDto,
+    AgenteCalculadoDto, AgenteCalcularDto, AgenteEmJogoDto, AgenteResumoDto, TesteAgenteDto,
 } from "./ficha.dtos";
 
 /** Um registro com uma conta para cada chave. */
@@ -248,15 +248,43 @@ export function calcularAgente(dto: AgenteCalcularDto): AgenteCalculadoDto {
     };
 }
 
-/** Os números que listas e combate mostram, tirados da mesma conta da ficha. */
-export function resumirAgente(dto: AgenteCalcularDto): AgenteResumoDto {
-    const agente = calcularAgente(dto);
+function montarResumo(nivel: number, agente: AgenteCalculadoDto): AgenteResumoDto {
     return {
-        nivel: dto.nivel,
+        nivel,
         vidaAtual: agente.vidaAtual,
         vidaMaxima: agente.vidaMaxima.total,
         energiaAtual: agente.energiaAtual,
         energiaMaxima: agente.energiaMaxima.total,
         defesa: agente.defesa.total,
+    };
+}
+
+/** Os números principais do agente, tirados da mesma conta da ficha. */
+export function resumirAgente(dto: AgenteCalcularDto): AgenteResumoDto {
+    return montarResumo(dto.nivel, calcularAgente(dto));
+}
+
+/**
+ * O agente como as listas e o combate o mostram. A Destreza vem com as lesões, e os dados de
+ * Iniciativa separam os dela dos demais, porque quem age por último ainda rola os outros.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
+ */
+export function resumirAgenteEmJogo(dto: AgenteCalcularDto): AgenteEmJogoDto {
+    const agente = calcularAgente(dto);
+    const { DESTREZA: destreza } = agente.atributos;
+    const tem = (procurada: CondicaoEnum): boolean =>
+        agente.condicoes.some(({ condicao }) => condicao === procurada);
+    return {
+        ...montarResumo(dto.nivel, agente),
+        esquiva: agente.reacoes.ESQUIVAR.total,
+        bloqueio: agente.reacoes.BLOQUEAR.total,
+        destreza,
+        dadoExtraIniciativa: agente.dadosIniciativa.total - Math.max(0, destreza),
+        iniciativaBonus: agente.valorIniciativa.total,
+        morrendo: tem(CondicaoEnum.MORRENDO),
+        machucado: agente.machucado,
+        inconsciente: tem(CondicaoEnum.INCONSCIENTE),
+        sobrecarregado: agente.sobrecarregado,
     };
 }

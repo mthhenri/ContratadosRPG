@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Knex } from 'knex';
-import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
+import { TipoCampanhaMembroPapelEnum, TipoFichaEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
 import { CampanhaRepository } from './campanha.repository';
 
 describe('CampanhaRepository', () => {
@@ -173,7 +173,7 @@ describe('CampanhaRepository', () => {
     const raw = vi.fn().mockResolvedValue({ rows: [] });
     const repositorio = new CampanhaRepository({ raw } as unknown as Knex);
 
-    await repositorio.listarPorUsuario({ usuarioId: 42 });
+    await repositorio.listarPorUsuario({ usuarioId: 42, motor: TipoMotorEnum.V4 });
 
     const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
     const ramoConcessao = sql.slice(sql.indexOf('FROM usuario_ficha_acesso'), sql.indexOf(') fichas_agregado'));
@@ -181,5 +181,16 @@ describe('CampanhaRepository', () => {
     expect(ramoConcessao).toContain('COALESCE(ficha.oculta, false)');
     expect(ramoConcessao).toContain('tipo_ficha.codigo = :tipoJogador');
     expect(parametros['tipoJogador']).toBe(TipoFichaEnum.JOGADOR);
+  });
+
+  it('lista só as campanhas da versão das regras pedida (m13-03)', async () => {
+    const raw = vi.fn().mockResolvedValue({ rows: [] });
+    const repositorio = new CampanhaRepository({ raw } as unknown as Knex);
+
+    await repositorio.listarPorUsuario({ usuarioId: 42, motor: TipoMotorEnum.V5 });
+
+    const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
+    expect(sql.slice(sql.indexOf(') minha_ficha'))).toMatch(/COALESCE\([\s\S]+'V4'\) = :motor/);
+    expect(parametros['motor']).toBe(TipoMotorEnum.V5);
   });
 });

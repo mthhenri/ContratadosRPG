@@ -1,0 +1,15 @@
+<app-campo [rotulo]="rotulo()" tamanho="amplo" [dica]="dica()" [erro]="erroExibido()">
+    <input
+        class="campo__controle"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="dd/mm/aaaa"
+        maxlength="10"
+        [value]="texto()"
+        [required]="obrigatorio()"
+        [disabled]="indisponivel()"
+        (input)="aoDigitar($event)"
+        (blur)="aoSair()"
+    />
+</app-campo>

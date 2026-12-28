@@ -1,5 +1,34 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-03: só tester e admin alcançam a 5.0.0, e as listas a aceitam
+
+A API confere no banco, a cada pedido, se a pessoa é tester ou admin antes de abrir qualquer coisa 5.0.0, até para o
+dono e no tempo real. Cada site lista só a sua versão, e uma ficha 5.0.0 não derruba mais o acervo, a campanha nem o
+combate. Criar continua fechado até a ficha ter formato (m13-05).
+
+- **A trava mora por onde tudo já passava:** o guard de autorização, as duas permissões da ficha e o vínculo da
+  campanha. Os tipos liberados ficam em `core/motor/motor-acesso.ts`, que o lançamento esvazia.
+- **O banco não lê os campos da ficha 5.0.0 um a um:** o documento vai inteiro, e o motor dela resume. Um campo de
+  mesmo nome e outro formato derrubaria a lista toda.
+- **A 4.1.4 não mudou:** 495 respostas da API, antes e depois, idênticas.
+- Evidências: [verificacao.md](../specs/done/m13-03-trava-de-tester/verificacao.md).
+
+## 2026-12-28 — m13-02: a API aceita os endereços dos dois sites
+
+`APP_FRONTEND_ORIGEM` virou uma lista separada por espaço, porque a vírgula já separa variáveis no `gcloud`. Um
+endereço só, como em produção, continua valendo. Pedidos e tempo real usam a mesma regra (`core/origem`), que antes
+eram duas cópias. Evidências: [verificacao.md](../specs/done/m13-02-enderecos-na-api/verificacao.md).
+
+## 2026-12-28 — m13-01: o site da 5.0.0 existe, em `frontend-v5/`
+
+Cópia do site atual sem nada que dependa das regras: login, perfil, tema, gestão e notas de versão funcionam, e as
+outras áreas dizem que ainda não chegaram. `frontend/` não mudou.
+
+- **Os nomes no navegador começam com `v5:`**, por um ponto só, porque os dois sites trocam de endereço no lançamento.
+- **O lint recusa as contas da 4.1.4 e o seletor** no site novo.
+- **Produção sem endereço de API, de propósito**, até a publicação ser autorizada.
+- Evidências: [verificacao.md](../specs/done/m13-01-site-novo/verificacao.md).
+
 ## 2026-12-28 — m12-08: publicação da separação ensaiada, ainda não publicada
 
 As duas publicações e as duas voltas rodaram num banco local, com as imagens de produção da `master` e da

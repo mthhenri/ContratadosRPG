@@ -4,6 +4,7 @@ import type { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { AUTENTICACAO_OPCIONAL, IS_PUBLIC_KEY } from '../../core/decorators/public.decorator';
 import { TIPOS_PERMITIDOS_KEY } from '../../core/decorators/tipos-permitidos.decorator';
 import { UnauthorizedAccessException } from '../../core/exceptions';
+import { recuperarMotorDaRequisicao, tipoAlcancaMotor } from '../../core/motor';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { UsuarioService } from './usuario.service';
 
@@ -46,6 +47,12 @@ export class AutorizacaoGuard implements CanActivate {
     );
     if (tiposPermitidos && !tiposPermitidos.includes(sessao.tipo)) {
       throw new UnauthorizedAccessException();
+    }
+    // m13-03: o site da 5.0.0 é só de testers e admins até o lançamento, em qualquer rota com login.
+    if (!tipoAlcancaMotor(sessao.tipo, recuperarMotorDaRequisicao())) {
+      throw new UnauthorizedAccessException(
+        'O Contratados 5 ainda está em teste e só abre para testers e admins',
+      );
     }
     return true;
   }

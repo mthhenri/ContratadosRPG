@@ -1,0 +1,168 @@
+@use "tema/breakpoints" as bp;
+
+// `:host`, não `.coluna-acoes__item` puro — a classe é aplicada ao próprio host via
+// `host: { '[class]': 'classes()' }` (`coluna-acoes-item.component.ts`), e o host NUNCA carrega o
+// atributo `_ngcontent-*` de conteúdo do próprio template (só `_nghost-*`); um seletor de classe
+// simples, escopado pelo Angular, nunca bate nele. Achado ao vivo (2026-09-08): sem nenhuma dessas
+// regras aplicando, `<button>` e `<a>` renderizavam só com o CSS nativo do navegador — sem
+// `display: flex`/padding/hover/cor nenhuma — e como `<button>` tem chrome nativo (`appearance:
+// button`, padding embutido) e `<a>` não tem nenhum, os dois ficavam visualmente bem diferentes
+// entre si ("Iniciativa", o único item que é `<a>`, desalinhado dos outros) — a causa raiz de toda
+// a série de queixas "os botões não parecem os nossos" desde a task que criou este primitivo.
+:host {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-12);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-control);
+    color: var(--text-dim);
+    text-decoration: none;
+    cursor: pointer;
+    appearance: none;
+
+    &:hover:not(:disabled) {
+        color: var(--text);
+        background: var(--surface-2);
+    }
+
+    // A coluna vira barra inferior fixa em linha no mobile (`ColunaAcoes`, `@include bp.mobile`).
+    // P-066: com rótulo visível, os 7 itens de `CampanhaDetalheMestre` somados estouravam 360px
+    // (`overflow: visible` do pai não rolava — só cortava sem aviso). Correção escolhida pelo
+    // autor entre 3 caminhos (rolagem com fade / menu "mais" / ícone só): ícone só, sem rótulo —
+    // o `appTooltip` do host cobre a leitura visual, mesmo racional do retraído no desktop
+    // (`.coluna-acoes__item-rotulo` abaixo). `flex: 1 1 0` faz os itens dividirem a largura da
+    // barra em partes iguais. O piso de toque impede encolher além de 44px; quando os itens
+    // não cabem, a ColunaAcoes fornece rolagem interna, sem overflow do documento.
+    @include bp.mobile {
+        flex: 1 1 0;
+        min-width: bp.$alvo-toque;
+        justify-content: center;
+        min-height: bp.$alvo-toque;
+        padding: 6px 2px;
+    }
+}
+
+// ui-46: dentro da folha "Mais" do mobile, o item volta a ser linha com rótulo, como no desktop
+// expandido — a folha tem largura para isso.
+@include bp.mobile {
+    :host-context(.coluna-acoes__resto) {
+        flex: none;
+        justify-content: flex-start;
+        padding: 0 var(--space-12);
+    }
+}
+
+:host(.coluna-acoes__item--ativo) {
+    color: var(--text);
+    background: var(--accent-dim);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+// ui-46: ação destrutiva, separada das outras por um traço acima e na cor de erro. O traço fica no
+// próprio item (e não num divisor solto) para nunca sobrar sem o item, nem na folha do mobile.
+:host(.coluna-acoes__item--perigo) {
+    margin-top: var(--space-8);
+    color: var(--erro);
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: var(--space-8);
+        right: var(--space-8);
+        top: calc(-1 * var(--space-8));
+        border-top: 1px solid var(--border);
+    }
+
+    &:hover:not(:disabled) {
+        color: var(--erro);
+    }
+}
+
+// Na barra do mobile não existe "Nesta tela"; na folha, o traço acompanha a largura da folha.
+@include bp.mobile {
+    :host(.coluna-acoes__item--perigo)::before {
+        left: 0;
+        right: 0;
+    }
+}
+
+// P-079: desabilitado com a mesma opacidade/cursor canônicos de `app-botao` (`botao.component.scss`),
+// sem hover e com a cor mais apagada da escala — antes só o clique deixava de funcionar e o item
+// ficava idêntico aos ativos. Declarado depois de `--ativo` para vencer um item pressionado inerte.
+:host(:disabled) {
+    color: var(--text-mute);
+    background: transparent;
+    box-shadow: none;
+    opacity: 0.55;
+    cursor: default;
+}
+
+.coluna-acoes__item-icone {
+    flex: none;
+    font-size: 18px;
+}
+
+.coluna-acoes__item-rotulo {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: left;
+
+    // Retraído: só o ícone conta como conteúdo visível — o rótulo textual existe no DOM (leitor
+    // de tela lê sempre) mas não ocupa espaço; o `appTooltip` do host cobre a leitura visual.
+    :host-context(.coluna-acoes:not(.coluna-acoes--expandida)) & {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    // P-066: mobile aplica a mesma técnica do retraído acima, independente do estado de
+    // expansão (que só existe no desktop — a barra mobile nunca alterna).
+    @include bp.mobile {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    // ui-46: na folha "Mais" do mobile o rótulo aparece (a regra acima é para a barra).
+    @include bp.mobile {
+        // Três classes no contexto para empatar com a regra do retraído (`:not(...)`) e vencer
+        // por vir depois, quando a coluna estava retraída no desktop.
+        :host-context(.coluna-acoes .coluna-acoes__resto.coluna-acoes__resto--aberto) & {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: hidden;
+            clip: auto;
+            font-size: 13px;
+        }
+    }
+}
+
+.coluna-acoes__item-contagem {
+    flex: none;
+    min-width: 18px;
+    padding: 1px 5px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}

@@ -32,6 +32,7 @@ describe("FichaService: versão das regras", () => {
     };
     const leituras = {
         recuperarPorId: vi.fn(), listarPorCampanha: vi.fn(), recuperarAcesso: vi.fn(),
+        listarPorUsuario: vi.fn(), avaliarAcessoMotor: vi.fn(),
     };
     const armazenamento = { salvarImagem: vi.fn(), excluirImagem: vi.fn() };
     const campanhas = {
@@ -81,6 +82,7 @@ describe("FichaService: versão das regras", () => {
                     : null),
         );
         campanhas.contarCampanhasComoMestre.mockResolvedValue(1);
+        leituras.avaliarAcessoMotor.mockResolvedValue(true);
         service = new FichaService(
             { ...escritas, ...leituras } as never, campanhas as never, campanhaService as never,
             gateway as never, armazenamento as never,
@@ -205,5 +207,79 @@ describe("FichaService: versão das regras", () => {
         await expect(service.calcularMediasEsquadrao({ campanhaId: CAMPANHA }, dono)).resolves.toBeDefined();
         await expect(service.calcularMediasEsquadrao({ campanhaId: OUTRA_CAMPANHA }, dono))
             .rejects.toThrow('O motor 5.0.0 ainda não calcula "calcularMediasEsquadrao"');
+    });
+
+    describe("trava da 5.0.0 (m13-03)", () => {
+        beforeEach(() => leituras.avaliarAcessoMotor.mockResolvedValue(false));
+
+        it.each(operacoes)("%s: nem o dono passa sem ser tester", async (_nome, tipo, operar) => {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(V5, tipo));
+            await expect(operar(dono)).rejects.toThrow();
+            esperarNadaGravado();
+        });
+
+        it("recusa abrir, em qualquer um dos sites, e pergunta ao banco pela ficha e a pessoa", async () => {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(V5));
+            for (const site of [V4, V5]) {
+                await expect(contextoMotor.run(site, () => service.recuperarFicha({ id }, dono)))
+                    .rejects.toThrow(UnauthorizedAccessException);
+            }
+            await expect(service.listarAcessos({ fichaId: id }, dono))
+                .rejects.toThrow(UnauthorizedAccessException);
+            expect(leituras.avaliarAcessoMotor)
+                .toHaveBeenCalledWith({ fichaId: id, usuarioId: dono.sub });
+        });
+
+        it("não consulta nada a mais para uma ficha da 4.1.4", async () => {
+            leituras.recuperarPorId.mockResolvedValue(criarFicha(V4));
+            await expect(service.recuperarFicha({ id }, dono)).resolves.toMatchObject({ id });
+            expect(leituras.avaliarAcessoMotor).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("listas com ficha 5.0.0 (m13-03)", () => {
+        const dadosMotor = {
+            classe: "COMBATENTE", arquetipo: "VANGUARDA", nivel: 7,
+            atributos: {
+                DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1,
+                VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+            },
+            habilidades: [], vidaAtual: 500, energiaAtual: 12,
+            itens: [{
+                id: "colete", item: "COLETE_TATICO", quantidade: 1, modificacoes: { AJUSTADA: 2 },
+                emUso: true,
+            }],
+        };
+        const linha = {
+            id: 7, campanhaId: null, campanhaNome: null, usuarioId: 10, nome: "Agente", cor: null,
+            imagemUrl: null, tipo: AGENTE, motor: V5, dadosMotor,
+        };
+
+        it("pede ao banco só a versão do site", async () => {
+            leituras.listarPorUsuario.mockResolvedValue([]);
+            await contextoMotor.run(V5, () => service.listarAcervo({ usuarioId: 10 }));
+            expect(leituras.listarPorUsuario).toHaveBeenCalledWith({ usuarioId: 10, motor: V5 });
+        });
+
+        it("resume o agente pelo motor da 5.0.0, sem devolver o documento", async () => {
+            leituras.listarPorUsuario.mockResolvedValue([linha]);
+            const [resumo] = await contextoMotor.run(V5, () => service.listarAcervo({ usuarioId: 10 }));
+            expect(resumo).toEqual({
+                id: 7, campanhaId: null, campanhaNome: null, usuarioId: 10, nome: "Agente", cor: null,
+                imagemUrl: null, tipo: AGENTE, motor: V5, classe: "COMBATENTE", arquetipo: "VANGUARDA",
+                nivel: 7, vidaAtual: 104, vidaMaxima: 104, energiaAtual: 12, energiaMaxima: 50,
+                defesa: 18, esquiva: 24, bloqueio: 22, morrendo: false, machucado: false,
+                inconsciente: false, sobrecarregado: false,
+            });
+        });
+
+        it("criatura e NPC, ainda sem conta, não derrubam a lista", async () => {
+            leituras.listarPorCampanha.mockResolvedValue([
+                linha, { ...linha, id: 8, tipo: CRIATURA }, { ...linha, id: 9, tipo: NPC },
+            ]);
+            const fichas = await service.listarFichas({ campanhaId: OUTRA_CAMPANHA }, dono);
+            expect(fichas.map((ficha) => [ficha.id, ficha.vidaMaxima]))
+                .toEqual([[7, 104], [8, undefined], [9, undefined]]);
+        });
     });
 });

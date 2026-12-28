@@ -1,0 +1,312 @@
+<main class="patchnotes">
+    @if (falhaIndice() || estadoNota() === 'falha') {
+    <div class="patchnotes__contencao">
+        <app-documento-contencao
+            codigo="503"
+            classificacao="CLASSE-██ // ARQUIVO EM QUARENTENA"
+            setor="ÍNDICE DE REVISÕES"
+            rotulo="ARQUIVO INACESSÍVEL"
+            titulo="Falha na recuperação"
+            mensagem="Não foi possível carregar as notas agora. O arquivo central não respondeu e o documento foi recolhido antes da abertura. Tente de novo em instantes; se persistir, avise a administração."
+            registro="CONEXÃO COM O ARQUIVO: ████████ // ███ ██ TENTATIVAS"
+            [avisos]="avisosFalha"
+            rodape="DOCUMENTO █████ SINAL █████ INTERROMPIDO"
+        >
+            <button
+                app-botao
+                acoes
+                type="button"
+                variante="primario"
+                class="contencao__acao"
+                (click)="tentarNovamente()"
+            >
+                Tentar novamente
+            </button>
+            <a
+                app-botao
+                acoes
+                variante="secundario"
+                estilo="contorno"
+                class="contencao__acao contencao__acao--neutra"
+                routerLink="/fichas"
+            >
+                Voltar ao painel
+            </a>
+        </app-documento-contencao>
+    </div>
+    } @else if (estadoNota() === 'inexistente') {
+    <div class="patchnotes__contencao">
+        <app-documento-contencao
+            codigo="404"
+            classificacao="CLASSE-██ // ÍNDICE DE REVISÕES"
+            setor="ÍNDICE DE REVISÕES"
+            rotulo="REVISÃO NÃO CATALOGADA"
+            titulo="Versão inexistente"
+            mensagem="Não existe nota para esta versão. Ela pode ter sido expurgada do índice, nunca ter sido lançada ou estar retida sob protocolo administrativo. Escolha uma das versões catalogadas."
+            registro="REVISÃO SOLICITADA: v█.█.█ // ██████ ██ ARQUIVO CENTRAL"
+            [avisos]="avisosInexistente"
+            rodape="DOCUMENTO █████ REVISÃO █████ REDACTED"
+        >
+            <a app-botao acoes variante="primario" class="contencao__acao" routerLink="/patchnotes">
+                <app-icone nome="voltar" />
+                Ver todas as versões
+            </a>
+        </app-documento-contencao>
+    </div>
+    } @else {
+    <div class="patchnotes__corpo">
+        <div class="patchnotes__trilho">
+            <header class="patchnotes__cabecalho">
+                <div class="patchnotes__cabecalho-texto">
+                    <span class="patchnotes__eyebrow">// Patchnotes</span>
+                    <h1 class="patchnotes__titulo">Novidades do sistema</h1>
+                </div>
+                @if (podeReiniciarCache()) {
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    type="button"
+                    class="patchnotes__reiniciar-cache"
+                    [disabled]="reiniciandoCache()"
+                    [attr.aria-label]="reiniciandoCache() ? 'Reiniciando o cache dos patchnotes' : 'Reiniciar o cache dos patchnotes'"
+                    [appTooltip]="'Reiniciar o cache dos patchnotes'"
+                    (click)="reiniciarCache()"
+                >
+                    <app-icone nome="atualizar" />
+                </button>
+                }
+            </header>
+
+            @if (indice() === null) {
+                <div class="patchnotes__versoes" role="status" aria-label="Carregando versões">
+                    <span class="patchnotes__rotulo">Versões</span>
+                    <div class="patchnotes__lista">
+                        @for (_ of [1, 2, 3]; track _) {
+                        <app-esqueleto class="patchnotes__esqueleto-item" />
+                        }
+                    </div>
+                </div>
+            } @else if (indice()!.length > 0) {
+                <nav class="patchnotes__versoes" aria-label="Versões">
+                    <span class="patchnotes__rotulo">Versões</span>
+                    @if (versoesNovas().size > 0) {
+                    <p class="patchnotes__novas">
+                        {{ versoesNovas().size }}
+                        {{ versoesNovas().size === 1 ? 'versão nova desde a sua última visita' : 'versões novas desde a sua última visita' }}
+                    </p>
+                    }
+                    <div class="patchnotes__lista" appOverflowFade>
+                        @for (linha of linhas(); track linha.rotulo) {
+                        <span class="patchnotes__linha-rotulo">{{ linha.rotulo }}</span>
+                        @for (item of linha.itens; track item.versao) {
+                        <a
+                            class="patchnotes__item"
+                            [routerLink]="['/patchnotes', item.versao]"
+                            routerLinkActive="patchnotes__item--ativo"
+                            ariaCurrentWhenActive="page"
+                        >
+                            <span class="patchnotes__item-topo">
+                                <b>v{{ item.versao }}</b>
+                                @if (item.versao === versaoAtual()) {
+                                <app-chip severidade="primario">Atual</app-chip>
+                                } @if (versoesNovas().has(item.versao)) {
+                                <app-chip severidade="sucesso">Novo</app-chip>
+                                }
+                            </span>
+                            <span class="patchnotes__item-data">{{ formatarDataCurta(item.data) }}</span>
+                            <span
+                                class="patchnotes__item-titulo"
+                                appClampTruncado
+                                #clamp="appClampTruncado"
+                                [appTooltip]="clamp.truncado() ? item.titulo : ''"
+                                >{{ item.titulo }}</span
+                            >
+                        </a>
+                        }
+                        }
+                    </div>
+                </nav>
+            }
+        </div>
+
+        <div class="patchnotes__principal">
+            @if (indice() === null) {
+            <div class="patchnotes__carregando" role="status" aria-label="Carregando patchnotes">
+                <app-esqueleto class="patchnotes__esqueleto-versao" />
+                <app-esqueleto class="patchnotes__esqueleto-titulo" />
+                <app-esqueleto class="patchnotes__esqueleto-linha" />
+                <app-esqueleto class="patchnotes__esqueleto-linha patchnotes__esqueleto-linha--media" />
+                <app-esqueleto class="patchnotes__esqueleto-linha patchnotes__esqueleto-linha--curta" />
+            </div>
+            } @else if (indice()!.length === 0) {
+            <app-estado-vazio
+                icone="anotacoes"
+                titulo="Ainda não há notas de versão."
+                linhaApoio="Assim que a primeira for publicada, ela aparece aqui."
+            />
+            } @else {
+                @if (nota(); as notaAtual) {
+                <article class="patchnotes__nota" [attr.aria-label]="'Versão ' + notaAtual.versao">
+                    <header class="patchnotes__nota-cabecalho">
+                        <div class="patchnotes__nota-versao">
+                            <b>v{{ notaAtual.versao }}</b>
+                            @if (notaAtual.versao === versaoAtual()) {
+                            <app-chip severidade="primario">Atual</app-chip>
+                            }
+                            <time [attr.datetime]="notaAtual.data">{{ formatarData(notaAtual.data) }}</time>
+                        </div>
+                        <h2 class="patchnotes__nota-titulo">{{ notaAtual.titulo }}</h2>
+                        @if (conteudo()?.introducao) {
+                        <div
+                            class="patchnotes__markdown patchnotes__markdown--introducao"
+                            [innerHTML]="conteudo()?.introducao"
+                        ></div>
+                        }
+                    </header>
+
+                    @if (conteudo()?.resumo; as resumo) {
+                    <section class="patchnotes__resumo" aria-label="Resumo da versão">
+                        <span class="patchnotes__resumo-rotulo" [id]="resumo.id">// Resumo da versão</span>
+                        <div class="patchnotes__markdown" [innerHTML]="resumo.html"></div>
+                    </section>
+                    }
+
+                    @if (conteudo(); as c) { @if (c.capitulos.length > 0) {
+                    <details #recolhivel class="patchnotes__sumario-recolhivel">
+                        <summary>Nesta versão · {{ c.totalCapitulos }} capítulos</summary>
+                        <app-sumario-patchnote
+                            [capitulos]="c.capitulos"
+                            [versao]="notaAtual.versao"
+                            [ativo]="capituloAtivo()"
+                            (navegar)="irParaCapitulo($event); recolhivel.open = false"
+                        />
+                    </details>
+                    } }
+
+                    @for (grupo of conteudo()?.grupos; track $index) {
+                    <section class="patchnotes__grupo">
+                        @if (grupo.titulo) {
+                        <h3 class="patchnotes__grupo-titulo" [id]="grupo.id">
+                            <span>{{ grupo.titulo }}</span>
+                            <button
+                                app-botao-icone
+                                tamanho="mini"
+                                type="button"
+                                class="patchnotes__copiar-link"
+                                [attr.aria-label]="'Copiar link de ' + grupo.titulo"
+                                [appTooltip]="'Copiar link'"
+                                (click)="copiarLink(grupo.id!)"
+                            >
+                                <app-icone nome="vincular" />
+                            </button>
+                        </h3>
+                        } @if (grupo.introducao) {
+                        <div class="patchnotes__markdown" [innerHTML]="grupo.introducao"></div>
+                        } @for (bloco of grupo.blocos; track $index) {
+                        <section
+                            class="patchnotes__bloco"
+                            [class.patchnotes__bloco--funcionalidade]="bloco.tom === 'neutro'"
+                            [attr.data-tom]="bloco.tom"
+                        >
+                            <h4 class="patchnotes__bloco-titulo" [id]="bloco.id">
+                                <span>{{ bloco.titulo }}</span>
+                                <button
+                                    app-botao-icone
+                                    tamanho="mini"
+                                    type="button"
+                                    class="patchnotes__copiar-link"
+                                    [attr.aria-label]="'Copiar link de ' + bloco.titulo"
+                                    [appTooltip]="'Copiar link'"
+                                    (click)="copiarLink(bloco.id)"
+                                >
+                                    <app-icone nome="vincular" />
+                                </button>
+                            </h4>
+                            <div class="patchnotes__markdown" [innerHTML]="bloco.html"></div>
+                        </section>
+                        }
+                    </section>
+                    } @if (versaoAnterior() || versaoProxima()) {
+                    <footer class="patchnotes__nota-rodape">
+                        @if (versaoProxima(); as proxima) {
+                        <a
+                            app-botao
+                            variante="secundario"
+                            estilo="link"
+                            tamanho="pequeno"
+                            class="patchnotes__rodape-link"
+                            [routerLink]="['/patchnotes', proxima.versao]"
+                        >
+                            <span><app-icone nome="voltar" /> v{{ proxima.versao }}</span>
+                            <small>{{ proxima.titulo }}</small>
+                        </a>
+                        } @if (versaoAnterior(); as anterior) {
+                        <a
+                            app-botao
+                            variante="secundario"
+                            estilo="link"
+                            tamanho="pequeno"
+                            class="patchnotes__rodape-link patchnotes__rodape-link--direita"
+                            [routerLink]="['/patchnotes', anterior.versao]"
+                        >
+                            <span>v{{ anterior.versao }} <app-icone nome="chevron-direita" /></span>
+                            <small>{{ anterior.titulo }}</small>
+                        </a>
+                        }
+                    </footer>
+                    }
+                </article>
+                } @else {
+                <div class="patchnotes__carregando" role="status" aria-label="Carregando nota">
+                    <app-esqueleto class="patchnotes__esqueleto-titulo" />
+                    <app-esqueleto class="patchnotes__esqueleto-linha" />
+                    <app-esqueleto class="patchnotes__esqueleto-linha patchnotes__esqueleto-linha--media" />
+                    <app-esqueleto class="patchnotes__esqueleto-linha patchnotes__esqueleto-linha--curta" />
+                </div>
+                }
+            }
+
+            @if (rolado()) {
+            <div class="patchnotes__topo-flutuante">
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    type="button"
+                    aria-label="Voltar ao topo"
+                    [appTooltip]="'Voltar ao topo'"
+                    (click)="voltarAoTopo()"
+                >
+                    <app-icone nome="chevron" class="patchnotes__icone-topo" />
+                </button>
+            </div>
+            }
+        </div>
+
+        @if (nota(); as notaAtual) { @if (conteudo(); as c) { @if (c.capitulos.length > 0) {
+        <aside class="patchnotes__trilho-direito" data-rolagem-sumario>
+            <span class="patchnotes__rotulo">Nesta versão</span>
+            <app-sumario-patchnote
+                [capitulos]="c.capitulos"
+                [versao]="notaAtual.versao"
+                [ativo]="capituloAtivo()"
+                (navegar)="irParaCapitulo($event)"
+            />
+            @if (rolado()) {
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                class="patchnotes__topo-trilho"
+                (click)="voltarAoTopo()"
+            >
+                <app-icone nome="chevron" class="patchnotes__icone-topo" />
+                Voltar ao topo
+            </button>
+            }
+        </aside>
+        } } }
+    </div>
+    }
+</main>

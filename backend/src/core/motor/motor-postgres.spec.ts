@@ -8,6 +8,7 @@ import {
     TipoCampanhaMembroPapelEnum,
     TipoFichaEnum,
     TipoMotorEnum,
+    TipoUsuarioEnum,
 } from "@contratados-rpg/shared/enums";
 import type { FichaJogadorDadosDto } from "@contratados-rpg/shared/dtos/ficha";
 import configuracao from "../../../knexfile";
@@ -54,6 +55,15 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
         return resultado.rows[0];
     }
 
+    async function tornar(
+        transacao: Knex.Transaction, usuarioId: number, codigo: TipoUsuarioEnum,
+    ): Promise<void> {
+        await transacao("usuario").where({ id: usuarioId }).update({
+            tipo_usuario_id: transacao("tipo_usuario").select("id")
+                .where({ codigo, is_deleted: false }),
+        });
+    }
+
     it.each([TipoMotorEnum.V4, TipoMotorEnum.V5])(
         "grava %s em campanha e ficha e devolve o código em toda leitura",
         async (motor) => {
@@ -87,7 +97,8 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
                     ...await fichas.listarVisiveisParaUsuario({
                         campanhaId: campanha.id, usuarioId,
                     }),
-                    (await fichas.listarPorUsuario({ usuarioId })).find((ficha) => ficha.id === id),
+                    (await fichas.listarPorUsuario({ usuarioId, motor }))
+                        .find((ficha) => ficha.id === id),
                 ];
                 expect(leituras).toHaveLength(10);
                 expect(leituras.map((ficha) => ficha?.motor)).toEqual(leituras.map(() => motor));
@@ -100,6 +111,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
             const fichas = new FichaRepository(conexao);
             const encontros = new EncontroRepository(conexao);
             const { id: usuarioId } = await primeiroRegistro(transacao, "usuario");
+            await tornar(transacao, usuarioId, TipoUsuarioEnum.TESTER);
             const { id: campanhaId } = await new CampanhaRepository(conexao).criarCampanha({
                 nome: "Marca", codigoConvite: "MARCAJ48", codigoConviteEspectador: "MARCAE48",
                 motor: TipoMotorEnum.V5,
@@ -132,6 +144,56 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
             });
             const combatentes = await encontros.listarCombatentes({ encontroId: encontro.id });
             expect(combatentes.map((linha) => linha.fichaMotor)).toEqual([TipoMotorEnum.V4]);
+        });
+    });
+
+    it("só tester e admin alcançam a 5.0.0, e a mudança de tipo vale na consulta seguinte", async () => {
+        await comBancoDesfeito(async (transacao, conexao) => {
+            const campanhas = new CampanhaRepository(conexao);
+            const fichas = new FichaRepository(conexao);
+            const { id: usuarioId } = await primeiroRegistro(transacao, "usuario");
+            for (const motor of [TipoMotorEnum.V4, TipoMotorEnum.V5]) {
+                const { id: campanhaId } = await campanhas.criarCampanha({
+                    nome: "Marca", codigoConvite: `MARCA${motor}J`,
+                    codigoConviteEspectador: `MARCA${motor}E`, motor,
+                });
+                await campanhas.criarMembro({
+                    campanhaId, usuarioId, papel: TipoCampanhaMembroPapelEnum.MESTRE,
+                });
+                const { id: fichaId } = await fichas.criarFicha({
+                    campanhaId, usuarioId, tipo: TipoFichaEnum.JOGADOR, motor,
+                    nome: "Marca", cor: null, dados: {} as FichaJogadorDadosDto,
+                });
+                for (const tipo of Object.values(TipoUsuarioEnum)) {
+                    await tornar(transacao, usuarioId, tipo);
+                    const passa = motor === TipoMotorEnum.V4 || tipo !== TipoUsuarioEnum.NORMAL;
+                    const membro = await campanhas.recuperarMembro({ campanhaId, usuarioId });
+                    const alcanca = await fichas.avaliarAcessoMotor({ fichaId, usuarioId });
+                    expect([membro !== null, alcanca]).toEqual([passa, passa]);
+                }
+                const listadas = await campanhas.listarPorUsuario({ usuarioId, motor });
+                expect(listadas.map((campanha) => campanha.motor))
+                    .toEqual(listadas.map(() => motor));
+                expect(listadas.map((campanha) => campanha.id)).toContain(campanhaId);
+            }
+        });
+    });
+
+    it("campo de mesmo nome e outro formato numa 5.0.0 não derruba a lista", async () => {
+        await comBancoDesfeito(async (transacao, conexao) => {
+            const fichas = new FichaRepository(conexao);
+            const { id: usuarioId } = await primeiroRegistro(transacao, "usuario");
+            const dados = {
+                nivel: "sete", defesa: { ajuste: 1 }, estado: { vidaAtual: "x" }, inventario: 3,
+            } as unknown as FichaJogadorDadosDto;
+            const { id } = await fichas.criarFicha({
+                campanhaId: null, usuarioId, tipo: TipoFichaEnum.JOGADOR, motor: TipoMotorEnum.V5,
+                nome: "Marca", cor: null, dados,
+            });
+            const lista = await fichas.listarPorUsuario({ usuarioId, motor: TipoMotorEnum.V5 });
+            expect(lista.find((ficha) => ficha.id === id)).toMatchObject({
+                dadosMotor: dados, nivel: null, defesa: null, vidaAtual: null,
+            });
         });
     });
 

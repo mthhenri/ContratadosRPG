@@ -19,7 +19,7 @@ export function verificarCaminhos(caminhos) {
             erros.push(`${caminho}: evidência de execução deve ficar em .artifacts/.`);
         }
         if (/\.(?:png|jpe?g|webp|gif|avif|bmp|mp4|webm)$/i.test(caminho)
-            && !/^(?:frontend\/(?:public|src\/assets)\/|backend\/tools\/database\/assets\/|docs\/(?:core|design\/(?:examples|assets))\/)/.test(caminho)
+            && !/^(?:frontend(?:-v5)?\/(?:public|src\/assets)\/|backend\/tools\/database\/assets\/|docs\/(?:core|design\/(?:examples|assets))\/)/.test(caminho)
             && !/(?:^|\/)(?:fixtures|__fixtures__)\//.test(caminho)) {
             erros.push(`${caminho}: mídia fora de fonte/asset/fixture canônicos; evidência vai em .artifacts/.`);
         }

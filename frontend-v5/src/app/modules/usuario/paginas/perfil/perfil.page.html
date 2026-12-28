@@ -1,0 +1,201 @@
+<section class="perfil">
+    @if (carregando()) {
+    <app-cartao role="status" aria-label="Carregando perfil">
+        <div class="perfil__esqueleto">
+            <app-esqueleto class="perfil__esqueleto-titulo" />
+            <app-esqueleto class="perfil__esqueleto-linha" />
+            <app-esqueleto class="perfil__esqueleto-linha" />
+        </div>
+    </app-cartao>
+    } @else {
+    <app-cartao titulo="Perfil" nivelTitulo="h1">
+        <span cartaoIndice>//</span>
+        <form class="perfil__formulario" [formGroup]="formularioPerfil" (ngSubmit)="salvarPerfil()">
+            <div class="perfil__tipo" [attr.data-tipo]="tipoUsuario()">
+                <app-icone
+                    [nome]="tipoUsuario() === TipoUsuarioEnum.ADMIN ? 'protecoes' : tipoUsuario() === TipoUsuarioEnum.TESTER ? 'amplificador' : 'agente'"
+                />
+                <div>
+                    <strong
+                        >{{ tipoUsuario() === TipoUsuarioEnum.ADMIN ? 'Usuário administrador' :
+                        tipoUsuario() === TipoUsuarioEnum.TESTER ? 'Usuário tester' : 'Usuário
+                        convencional' }}</strong
+                    >
+                    <span
+                        >{{ tipoUsuario() === TipoUsuarioEnum.ADMIN ? 'Você possui acesso às
+                        ferramentas administrativas do sistema.' : tipoUsuario() ===
+                        TipoUsuarioEnum.TESTER ? 'Sua conta participa dos testes e validações do
+                        sistema.' : 'Sua conta possui acesso convencional aos recursos do sistema.'
+                        }}</span
+                    >
+                </div>
+            </div>
+
+            <app-campo rotulo="Nome" tamanho="amplo">
+                <input
+                    class="perfil__entrada"
+                    type="text"
+                    formControlName="nome"
+                    autocomplete="name"
+                    required
+                />
+            </app-campo>
+
+            <app-campo rotulo="Login" tamanho="amplo">
+                <input
+                    class="perfil__entrada"
+                    type="text"
+                    formControlName="login"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                />
+            </app-campo>
+
+            <div class="perfil__acoes">
+                <button
+                    app-botao
+                    variante="primario"
+                    class="perfil__acao"
+                    type="submit"
+                    [disabled]="salvandoPerfil()"
+                >
+                    <app-icone nome="editar" />
+                    {{ salvandoPerfil() ? 'Salvando…' : 'Salvar perfil' }}
+                </button>
+                @if (perfilSalvo()) {
+                <span class="perfil__sucesso" role="status">Perfil atualizado.</span>
+                }
+            </div>
+        </form>
+    </app-cartao>
+
+    <app-cartao titulo="Senha">
+        <span cartaoIndice>//</span>
+
+        <form class="perfil__formulario" [formGroup]="formularioSenha" (ngSubmit)="salvarSenha()">
+            <app-campo rotulo="Senha atual" tamanho="amplo">
+                <div class="perfil__campo-senha">
+                    <input
+                        class="perfil__entrada perfil__entrada--senha"
+                        [type]="senhaAtualVisivel() ? 'text' : 'password'"
+                        formControlName="senhaAtual"
+                        autocomplete="current-password"
+                        required
+                    />
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        class="perfil__olho"
+                        type="button"
+                        [attr.aria-label]="senhaAtualVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                        [appTooltip]="senhaAtualVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                        [attr.aria-pressed]="senhaAtualVisivel()"
+                        (click)="alternarSenhaAtual()"
+                    >
+                        <app-icone [nome]="senhaAtualVisivel() ? 'olho-fechado' : 'olho'" />
+                    </button>
+                </div>
+            </app-campo>
+
+            <app-campo
+                rotulo="Nova senha"
+                tamanho="amplo"
+                [erro]="formularioSenha.controls.novaSenha.touched && formularioSenha.controls.novaSenha.hasError('minlength') ? 'Mínimo de 6 caracteres.' : ''"
+            >
+                <div class="perfil__campo-senha">
+                    <input
+                        class="perfil__entrada perfil__entrada--senha"
+                        [type]="novaSenhaVisivel() ? 'text' : 'password'"
+                        formControlName="novaSenha"
+                        autocomplete="new-password"
+                        required
+                    />
+                    <button
+                        app-botao-icone
+                        tamanho="padrao"
+                        class="perfil__olho"
+                        type="button"
+                        [attr.aria-label]="novaSenhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                        [appTooltip]="novaSenhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                        [attr.aria-pressed]="novaSenhaVisivel()"
+                        (click)="alternarNovaSenha()"
+                    >
+                        <app-icone [nome]="novaSenhaVisivel() ? 'olho-fechado' : 'olho'" />
+                    </button>
+                </div>
+            </app-campo>
+
+            <div class="perfil__acoes">
+                <button
+                    app-botao
+                    variante="primario"
+                    class="perfil__acao"
+                    type="submit"
+                    [disabled]="salvandoSenha()"
+                >
+                    <app-icone nome="senha" />
+                    {{ salvandoSenha() ? 'Salvando…' : 'Trocar senha' }}
+                </button>
+                @if (senhaAlterada()) {
+                <span class="perfil__sucesso" role="status">Senha alterada.</span>
+                }
+            </div>
+        </form>
+    </app-cartao>
+
+    <app-cartao titulo="Excluir conta">
+        <span cartaoIndice>//</span>
+
+        <p class="perfil__descricao">
+            Ao excluir, sua conta é desativada e sua sessão encerrada. Esta ação não pode ser
+            desfeita.
+        </p>
+
+        @if (confirmandoExclusao()) {
+        <div class="perfil__exclusao" role="alertdialog" aria-label="Confirmar exclusão da conta">
+            <p class="perfil__exclusao-aviso">
+                Excluir sua conta permanentemente? Você será desconectado imediatamente.
+            </p>
+            <div class="perfil__acoes">
+                <button
+                    app-botao
+                    variante="primario"
+                    class="perfil__acao"
+                    type="button"
+                    [disabled]="excluindo()"
+                    (click)="confirmarExclusao()"
+                >
+                    <app-icone nome="excluir" />
+                    {{ excluindo() ? 'Excluindo…' : 'Confirmar exclusão' }}
+                </button>
+                <button
+                    app-botao
+                    variante="secundario"
+                    class="perfil__acao"
+                    type="button"
+                    [disabled]="excluindo()"
+                    (click)="cancelarExclusao()"
+                >
+                    Cancelar
+                </button>
+            </div>
+        </div>
+        } @else {
+        <div class="perfil__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                class="perfil__acao"
+                type="button"
+                (click)="pedirExclusao()"
+            >
+                <app-icone nome="excluir" />
+                Excluir conta
+            </button>
+        </div>
+        }
+    </app-cartao>
+    }
+</section>

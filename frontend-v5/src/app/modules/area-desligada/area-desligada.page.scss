@@ -1,0 +1,12 @@
+@use "tema/breakpoints" as bp;
+
+// Mesma largura do acervo de fichas, a tela que ocupa este lugar no site da 4.1.4.
+.area-desligada {
+    max-width: 90vw;
+    margin: 0 auto;
+
+    @include bp.mobile {
+        max-width: none;
+        margin: 0;
+    }
+}

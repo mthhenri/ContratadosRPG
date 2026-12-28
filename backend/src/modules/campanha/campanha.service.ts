@@ -42,7 +42,11 @@ import {
   ResourceNotFoundException,
   UnauthorizedAccessException,
 } from '../../core/exceptions';
-import { obterMotorParaCriacao } from '../../core/motor';
+import {
+  obterMotorParaCriacao,
+  recuperarMotorDaRequisicao,
+  validarMotorDoConvite,
+} from '../../core/motor';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { CampanhaRepository } from './campanha.repository';
@@ -130,7 +134,10 @@ export class CampanhaService {
    * `@ActiveUser()`), com o `papel` dele em cada uma.
    */
   async listarCampanhas(dto: CampanhaListarDto): Promise<CampanhaResumoDto[]> {
-    return this.campanhaRepositorio.listarPorUsuario(dto);
+    return this.campanhaRepositorio.listarPorUsuario({
+      ...dto,
+      motor: recuperarMotorDaRequisicao(),
+    });
   }
 
   /**
@@ -234,6 +241,7 @@ export class CampanhaService {
     if (!campanhaEncontrada) {
       throw new ResourceNotFoundException('Campanha');
     }
+    validarMotorDoConvite(campanhaEncontrada);
 
     const membroExistente = await this.campanhaRepositorio.recuperarMembro({
       campanhaId: campanhaEncontrada.id,

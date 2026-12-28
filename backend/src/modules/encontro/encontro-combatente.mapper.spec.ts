@@ -9,11 +9,43 @@ import { montarCombatenteResumo } from './encontro-combatente.mapper';
 
 describe('montarCombatenteResumo — stats efetivos de agente', () => {
     it("calcula com o motor da ficha do combatente (m12-07)", () => {
+        const fichaDados = {
+            classe: "COMBATENTE", arquetipo: "VANGUARDA", nivel: 7,
+            atributos: {
+                DESTREZA: 6, INTELECTO: 1, FORCA: 1, MEDICINA: 1, LUTA: 1, PONTARIA: 1, SENTIDOS: 1,
+                VIGOR: 4, VONTADE: 1, SOCIAL: 1,
+            },
+            habilidades: [], vidaAtual: 500, energiaAtual: 12,
+            itens: [{
+                id: "colete", item: "COLETE_TATICO", quantidade: 1, modificacoes: { AJUSTADA: 2 },
+                emUso: true,
+            }],
+        };
         const linha = {
-            fichaId: 3, tipoFicha: TipoFichaEnum.NPC, fichaMotor: TipoMotorEnum.V5, fichaDados: {},
+            id: 1, encontroId: 2, fichaId: 3, fichaNome: "Agente", fichaDados,
+            tipoFicha: TipoFichaEnum.JOGADOR, fichaMotor: TipoMotorEnum.V5,
         } as unknown as EncontroCombatenteLinhaDto;
-        expect(() => montarCombatenteResumo(linha)).toThrow(/^O motor 5\.0\.0 ainda não calcula/);
+        // Vida 97 do exemplo do livro da 5.0.0, mais 7 do Tanque; reações: Defesa + Destreza e + Vigor.
+        expect(montarCombatenteResumo(linha)).toMatchObject({
+            nome: "Agente", classe: "COMBATENTE", arquetipo: "VANGUARDA",
+            vidaAtual: 104, vidaMaxima: 104, energiaAtual: 12, energiaMaxima: 50,
+            defesa: 18, esquiva: 24, bloqueio: 22, contraAtaque: null, destreza: 6,
+            iniciativaBonus: 0, dadoExtraIniciativa: 0, resistencias: null,
+            morrendo: false, machucado: false, inconsciente: false,
+        });
     });
+
+    it.each([TipoFichaEnum.CRIATURA, TipoFichaEnum.NPC])(
+        "%s da 5.0.0 entra sem números, em vez de derrubar o encontro (m13-03)",
+        (tipoFicha) => {
+            const linha = {
+                fichaId: 3, fichaNome: "Alvo", tipoFicha, fichaMotor: TipoMotorEnum.V5, fichaDados: {},
+            } as unknown as EncontroCombatenteLinhaDto;
+            expect(montarCombatenteResumo(linha)).toMatchObject({
+                nome: "Alvo", vidaAtual: 0, vidaMaxima: 0, defesa: null, resistencias: null,
+            });
+        },
+    );
 
     it("preserva snapshots, Energia e Morrendo do NPC legado sem equipamento", () => {
         const linha = {

@@ -38,6 +38,8 @@ Cloudflare Pages           Render (Web Service)          Supabase
   de produção, o `main.ts` libera automaticamente qualquer subdomínio do mesmo projeto Pages
   (`https://<hash-ou-branch>.<projeto>.pages.dev`), então os deploys de **preview** (PRs e
   branches que não são `master`) também conseguem chamar a API sem precisar mexer em env var.
+  A variável aceita mais de um site, com os endereços separados por **espaço** (vírgula quebraria o
+  `--set-env-vars` do `cloudbuild.yaml`); cada um libera as próprias prévias.
 
 ---
 

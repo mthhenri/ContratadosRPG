@@ -18,4 +18,6 @@ export interface CombatenteOrdenavelDto {
   readonly cadencia: CadenciaEnum;
   /** Valor declarado pelo Mestre; só varia livremente na Cadência Frenética (mínimo 4). */
   readonly turnosPorRodada?: number;
+  /** Se é de um jogador. Só a ordem da 5.0.0 desempata por isso; a da 4.1.4 ignora. */
+  readonly ehJogador?: boolean;
 }

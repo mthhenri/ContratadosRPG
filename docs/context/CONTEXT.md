@@ -19,10 +19,14 @@
 > [m12-13](../specs/done/m12-13-estado-e-recuperacao.spec.md) (condições, lesões, Sanidade, descanso e cura), a
 > [m12-14](../specs/done/m12-14-carreira.spec.md) (carreira) e a
 > [m12-15](../specs/done/m12-15-conferencia-geral.spec.md) (a ficha inteira, `calcularAgente`, igual às 24 fichas de
-> prova). Só o resumo do agente passa pelo seletor; telas, gravação, combate e cenas da 5.0.0 são da M13 em diante. A
-> [m12-08](../specs/active/m12-08-publicar-a-separacao.spec.md), a publicação do banco e da API, está ensaiada e só anda
-> com autorização do autor na hora. Nada desta branch vai à `master`
-> sem autorização do autor.
+> prova). A [m12-08](../specs/active/m12-08-publicar-a-separacao.spec.md), a publicação do banco e da API, está
+> ensaiada e só anda com autorização do autor na hora. Da [M13](../specs/backlog/m13-site-v5-e-ficha.spec.md), site
+> novo e ficha, estão prontas a [m13-01](../specs/done/m13-01-site-novo.spec.md) (`frontend-v5/`, com login, perfil,
+> gestão e as demais áreas desligadas), a [m13-02](../specs/done/m13-02-enderecos-na-api.spec.md) (a API aceita os
+> dois endereços) e a [m13-03](../specs/done/m13-03-trava-de-tester.spec.md) (só tester e admin alcançam a 5.0.0, cada
+> site lista a sua versão, e as listas e o combate aceitam ficha 5.0.0). Criar ficha 5.0.0 segue fechado: a m13-05
+> depende da resposta do autor sobre como a ficha é guardada. Nada desta branch vai à `master` sem autorização do
+> autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

@@ -29,6 +29,17 @@ export function validarMotorDaFicha(ficha: RegistroComMotor): void {
     }
 }
 
+/** Recusa entrar numa campanha pelo site de outra versão, que nem a listaria depois (m13-03). */
+export function validarMotorDoConvite(campanha: RegistroComMotor): void {
+    const motor = obterMotorDoRegistro(campanha);
+    if (motor.codigo !== recuperarMotorDaRequisicao()) {
+        throw new BusinessException(
+            `Este convite é de uma campanha das regras ${motor.versaoRegras}. `
+            + "Abra o site dessa versão para entrar.",
+        );
+    }
+}
+
 /** Recusa pôr uma ficha numa campanha de outra versão. Chamar depois da permissão na campanha. */
 export function validarMotorDaCampanha(campanha: RegistroComMotor, ficha: RegistroComMotor): void {
     const motorCampanha = obterMotorDoRegistro(campanha);

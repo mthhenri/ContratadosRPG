@@ -171,8 +171,16 @@ describe('CampanhaService', () => {
 
       const resultado = await service.listarCampanhas({ usuarioId: usuarioMestre.sub });
 
-      expect(repositorio.listarPorUsuario).toHaveBeenCalledWith({ usuarioId: usuarioMestre.sub });
+      expect(repositorio.listarPorUsuario)
+        .toHaveBeenCalledWith({ usuarioId: usuarioMestre.sub, motor: TipoMotorEnum.V4 });
       expect(resultado).toBe(campanhas);
+    });
+
+    it('pede ao banco a versão das regras do site (m13-03)', async () => {
+      await contextoMotor.run(TipoMotorEnum.V5, () =>
+        service.listarCampanhas({ usuarioId: usuarioMestre.sub }));
+      expect(repositorio.listarPorUsuario)
+        .toHaveBeenCalledWith({ usuarioId: usuarioMestre.sub, motor: TipoMotorEnum.V5 });
     });
   });
 
@@ -340,6 +348,23 @@ describe('CampanhaService', () => {
   });
 
   describe('entrarCampanha (m8-02, dois códigos)', () => {
+    it.each([
+      { campanha: TipoMotorEnum.V5, site: TipoMotorEnum.V4, versao: '5.0.0' },
+      { campanha: TipoMotorEnum.V4, site: TipoMotorEnum.V5, versao: '4.1.4' },
+    ])('recusa convite de campanha $campanha pelo site $site (m13-03)', async ({ campanha, site, versao }) => {
+      repositorio.recuperarPorCodigoConviteOuEspectador.mockResolvedValue({
+        id: 3, nome: 'x', descricao: null, papel: TipoCampanhaMembroPapelEnum.JOGADOR, motor: campanha,
+      });
+      const erro: unknown = await contextoMotor.run(site, () =>
+        service.entrarCampanha({ codigoConvite: 'ABCD2345' }, usuarioNaoMestre)
+          .then(() => null, (motivo: unknown) => motivo));
+      expect(erro).toBeInstanceOf(BusinessException);
+      expect((erro as BusinessException).getResponse()).toMatchObject({
+        mensagem: `Este convite é de uma campanha das regras ${versao}. Abra o site dessa versão para entrar.`,
+      });
+      expect(repositorio.criarMembro).not.toHaveBeenCalled();
+    });
+
     it('cria o campanha_membro do ingressante com papel JOGADOR pelo código de jogador', async () => {
       repositorio.recuperarPorCodigoConviteOuEspectador.mockResolvedValue({
         id: campanhaPersistida.id,

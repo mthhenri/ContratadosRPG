@@ -1,0 +1,169 @@
+@use "sass:map";
+@use "variantes" as v;
+
+// Primitivo de botão (ui-01, completado na ui-01b). A base e as cores saem das 20 cópias de
+// `.botao` que existiam nos SCSS de página/componente — interseção medida, não releitura. As
+// severidades e estilos que o produto ainda não usava foram incorporados à API própria.
+//
+// Só identidade mora na base: tamanho e layout seguem sendo do consumidor, a menos que ele peça
+// `[tamanho]`/`[posicaoIcone]`/`[fluido]` — tudo opt-in, para não mover nenhuma tela existente.
+//
+// Mapas de cor e mixin de pintura em `./_variantes.scss` (ui-29b): `app-botao-icone` precisa da
+// mesma paleta de severidade para o próprio `[variante]`, então a cor vive num só lugar.
+
+// Base — exatamente o que a ui-01 entregou. Não acrescentar dimensão aqui: `login`/`registro`
+// dependem de a base continuar sem `display`, `padding` ou `font-size`.
+:host {
+    border-radius: var(--radius-control);
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition:
+        filter 0.15s ease,
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+// Única opacidade de desabilitado do produto (ui-19): as seis cópias que declaravam
+// `--botao-opacidade-desabilitado` (0.4 ou 0.6) convergiram para o canônico do primitivo.
+:host(:disabled) {
+    opacity: 0.55;
+    cursor: default;
+}
+
+@each $nome, $paleta in v.$variantes {
+    $cor: map.get($paleta, cor);
+    $dim: map.get($paleta, dim);
+    $borda: map.get($paleta, borda);
+    $texto: map.get($paleta, texto);
+    $hover: map.get($paleta, hover);
+    $press: map.get($paleta, press);
+
+    // Estilo padrão da variante, sem classe de estilo no host.
+    :host(.botao--#{$nome}) {
+        @include v.pintar(
+            map.get(v.$estilo-padrao, $nome),
+            $cor,
+            $dim,
+            $borda,
+            $texto,
+            $hover,
+            $press
+        );
+    }
+
+    // Estilo explícito — dois seletores de classe, então sempre vence o padrão acima,
+    // independente da ordem em que o navegador leu as regras.
+    @each $estilo in ("preenchido", "contorno", "texto", "link") {
+        :host(.botao--#{$nome}.botao--estilo-#{$estilo}) {
+            @include v.pintar($estilo, $cor, $dim, $borda, $texto, $hover, $press);
+        }
+    }
+}
+
+// `secundario` é neutro, não um matiz: preenchê-lo com `--text` daria um botão branco, que é
+// justamente o `contraste`. Preenchido aqui é a caixa cinza sobre a superfície.
+:host(.botao--secundario.botao--estilo-preenchido) {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+
+    &:hover:not(:disabled) {
+        filter: none;
+        color: var(--text);
+        border-color: var(--accent-border);
+    }
+
+    &:active:not(:disabled) {
+        color: var(--text);
+    }
+}
+
+// Contorno secundário puxa a borda para o accent no hover — comportamento que as 20 cópias já
+// tinham e que o formulário genérico do mixin não expressa.
+:host(.botao--secundario),
+:host(.botao--secundario.botao--estilo-contorno) {
+    &:hover:not(:disabled) {
+        border-color: var(--accent-border);
+    }
+}
+
+// === Tamanho (opt-in) ===
+// Degraus medidos nos agrupamentos reais do frontend na auditoria da ui-01.
+:host(.botao--pequeno),
+:host(.botao--medio),
+:host(.botao--grande) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+:host(.botao--pequeno) {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+:host(.botao--medio) {
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+}
+
+:host(.botao--grande) {
+    gap: var(--space-8);
+    min-height: 48px;
+    padding: var(--space-12) var(--space-20);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+}
+
+// === Posição do ícone (opt-in) ===
+:host(.botao--icone-esquerda),
+:host(.botao--icone-direita),
+:host(.botao--icone-acima),
+:host(.botao--icone-abaixo) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:host(.botao--icone-esquerda) {
+    flex-direction: row;
+}
+:host(.botao--icone-direita) {
+    flex-direction: row-reverse;
+}
+:host(.botao--icone-acima) {
+    flex-direction: column;
+}
+:host(.botao--icone-abaixo) {
+    flex-direction: column-reverse;
+}
+
+// === Largura cheia (opt-in) ===
+:host(.botao--fluido) {
+    width: 100%;
+}
+
+// === Carregando (opt-in) ===
+// Barra o ponteiro e sinaliza `aria-busy`; desabilitar de fato continua sendo `[disabled]` do
+// consumidor, para as duas fontes não brigarem pelo mesmo atributo.
+:host(.botao--carregando) {
+    pointer-events: none;
+}
+
+.botao__carregando {
+    animation: botao-girar 0.7s linear infinite;
+}
+
+@keyframes botao-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}

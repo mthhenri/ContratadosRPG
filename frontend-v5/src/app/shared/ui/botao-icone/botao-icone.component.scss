@@ -1,0 +1,129 @@
+@use "sass:map";
+@use "tema/breakpoints" as bp;
+@use "../botao/variantes" as v;
+
+// Identidade compartilhada das ações unitárias que mostram somente um ícone (UI-08). O layout
+// que posiciona cada ação continua na classe BEM do consumidor; este primitivo só veste o host.
+// `[variante]` (ui-29b) reusa a paleta de `app-botao` (`shared/ui/botao/_variantes.scss`) — sem
+// valor, o host mantém a identidade original abaixo (contorno neutro).
+:host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0;
+    line-height: 1;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+    // Só com ponteiro que paira (mouse, caneta com hover). No toque o navegador mantém `:hover`
+    // depois do toque até o próximo toque em outro lugar — e este hover (ícone/borda em
+    // `--accent`) é quase o mesmo desenho do `--ativo`: um formato recém-desligado no editor
+    // Markdown continuava parecendo ligado (medido ao vivo, 360×800).
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            color: var(--accent);
+            background: var(--surface-2);
+            border-color: var(--accent-border);
+        }
+    }
+
+    &:disabled {
+        opacity: var(--botao-opacidade-desabilitado, 0.55);
+        cursor: default;
+    }
+
+    @include bp.mobile {
+        min-width: bp.$alvo-toque;
+        min-height: bp.$alvo-toque;
+    }
+}
+
+:host(.botao-icone--compacto) {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+}
+
+:host(.botao-icone--padrao) {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+}
+
+// `mini` (P-048, ui-28): ícone inline dentro de outro controle (ex.: dadinho de um pill de
+// rolagem) — sem borda nem fundo de hover, só a cor muda; os outros dois tamanhos são pensados
+// para ação isolada e sempre mostram a caixa.
+:host(.botao-icone--mini) {
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+    border-color: transparent;
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: transparent;
+            border-color: transparent;
+        }
+    }
+}
+
+// Selo circular (ui-30): badges sobre canto de foto/card (enquadrar/remover avatar, "i" de
+// informação) sempre foram círculos — só o raio muda, o tamanho continua vindo de `[tamanho]`.
+:host(.botao-icone--redondo) {
+    border-radius: 50%;
+}
+
+// Fundo neutro (ui-29c, `[preenchido]`): mesma caixa de `.ficha-passo` (o −/+ de ajuste rápido que
+// flanqueia uma ação unitária em várias telas) — só a superfície muda, cor/borda continuam as da
+// identidade base (ou da severidade, se `[variante]` também estiver presente).
+:host(.botao-icone--preenchido) {
+    background: var(--surface-2);
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: var(--surface);
+        }
+    }
+}
+
+// Alternância ligada (`[ativo]`): mesmo destaque do item ativo de `app-segmentado`. Vem antes da
+// severidade — nenhum consumidor combina as duas, e a severidade explícita deve vencer se um dia
+// combinar.
+:host(.botao-icone--ativo) {
+    color: var(--accent);
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+    }
+}
+
+// === Severidade (opt-in, ui-29b) ===
+// Mesma paleta de `app-botao`; cada variante nasce no estilo padrão da paleta (sem `[estilo]`
+// próprio — nenhum consumidor até hoje precisou sobrescrever). Especificidade extra da classe
+// vence a identidade neutra da base acima.
+@each $nome, $paleta in v.$variantes {
+    :host(.botao-icone--#{$nome}) {
+        @include v.pintar(
+            map.get(v.$estilo-padrao, $nome),
+            map.get($paleta, cor),
+            map.get($paleta, dim),
+            map.get($paleta, borda),
+            map.get($paleta, texto),
+            map.get($paleta, hover),
+            map.get($paleta, press)
+        );
+    }
+}

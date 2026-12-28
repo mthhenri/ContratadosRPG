@@ -44,7 +44,7 @@ Monorepo npm workspaces:
 Pré-requisitos: Node.js, npm e Docker.
 
 ```bash
-npm install                              # instala os 3 workspaces
+npm install                              # instala os workspaces
 npm run db:up                            # Postgres via Docker Compose
 npm run db:migrate --workspace=backend   # migrations
 npm run db:reset:dev                     # apaga/recria o banco local e aplica fixtures
@@ -52,14 +52,15 @@ npm run dev                              # backend + frontend juntos (predev sob
 ```
 
 `dev` roda `backend:dev` (API em http://localhost:3100) e `frontend:dev` (SPA em
-http://localhost:4300) em paralelo; rode-os separados se preferir consoles isolados.
+http://localhost:4300) em paralelo; rode-os separados se preferir consoles isolados. O site da 5.0.0 abre à
+parte, com `npm run frontend-v5:dev` (http://localhost:4301).
 
 O reset é destrutivo e exclusivo do ambiente local. Consulte
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) antes do primeiro uso.
 
 ```bash
-npm run test                 # testes dos 3 workspaces
-npm run lint                 # lint dos 3 workspaces
+npm run test                 # testes de todos os workspaces
+npm run lint                 # lint de todos os workspaces
 npm run repo:verificar       # confere a organização documental do repositório
 npm run regras:exportar      # regenera docs/core/ a partir do banco publicado
 ```
@@ -71,6 +72,9 @@ DB_HOST  DB_PORT  DB_NOME  DB_USUARIO  DB_SENHA
 JWT_SECRETO  JWT_EXPIRACAO
 APP_PORTA  APP_AMBIENTE  APP_FRONTEND_ORIGEM
 ```
+
+`APP_FRONTEND_ORIGEM` aceita vários endereços, separados por espaço: o site da 4.1.4 (`4300`) e o da
+5.0.0 (`4301`).
 
 ### API REST (Swagger)
 

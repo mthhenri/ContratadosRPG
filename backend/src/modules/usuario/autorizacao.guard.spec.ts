@@ -1,8 +1,9 @@
 import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
+import { TipoMotorEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnauthorizedAccessException } from '../../core/exceptions';
+import { contextoMotor } from '../../core/motor';
 import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
 import { AutorizacaoGuard } from './autorizacao.guard';
 import type { UsuarioService } from './usuario.service';
@@ -103,6 +104,29 @@ describe('AutorizacaoGuard', () => {
       const { requisicao, executionContext } = contextoMutavel(usuario);
       await expect(guard.canActivate(executionContext)).resolves.toBe(true);
       expect(requisicao.user).toBeUndefined();
+    });
+  });
+
+  describe('trava da 5.0.0 (m13-03)', () => {
+    const { NORMAL, TESTER, ADMIN } = TipoUsuarioEnum;
+    const { V4, V5 } = TipoMotorEnum;
+
+    it.each([
+      { tipo: NORMAL, site: V5, passa: false },
+      { tipo: TESTER, site: V5, passa: true },
+      { tipo: ADMIN, site: V5, passa: true },
+      { tipo: NORMAL, site: V4, passa: true },
+    ])('$tipo pelo site $site: passa = $passa', async ({ tipo, site, passa }) => {
+      recuperarSessao.mockResolvedValue({ tipo, tokenVersao: 2, isDeleted: false });
+      // O token diz ADMIN: quem vale é o tipo do banco.
+      const pedido = contextoMotor.run(site, () => guard.canActivate(contexto(usuario)));
+      if (passa) await expect(pedido).resolves.toBe(true);
+      else await expect(pedido).rejects.toThrow(UnauthorizedAccessException);
+    });
+
+    it('rota pública continua aberta ao site da 5.0.0, como o login', async () => {
+      getAllAndOverride.mockReturnValueOnce(true);
+      await expect(contextoMotor.run(V5, () => guard.canActivate(contexto()))).resolves.toBe(true);
     });
   });
 });
