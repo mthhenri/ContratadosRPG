@@ -18,6 +18,7 @@
 | Correções da revisão | um teste para cada; mais 27 erros plantados, um por vez, todos acusados |
 | `shared` | 1923 de 1923 testes. Lint da pasta sem aviso, build ok |
 | API | 1627 passaram, 107 pulados (pedem banco), nenhum falhou |
+| Site atual | 4144 de 4144, em três partes, mais 89 de 89 da conversão do livro. Na suíte inteira, um teste passou do limite de 5 s e o contêiner ficou sem memória no fim; em partes, tudo passa |
 
 ## Onde cada conta da lista é testada
 
