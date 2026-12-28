@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m15-06: o dano, com as resistências e a conta à vista
+
+O cartão de cada combatente ganhou Receber dano. O golpe no agente abre a ficha dele; o do inimigo tem janela própria, com
+as resistências que o Mestre guardou. As duas mostram a conta na ordem do livro.
+
+- **`calcularDanoRecebido` devolve as parcelas** junto do total, do mesmo cálculo.
+- **`dados_avulso` guarda as resistências do inimigo**, sem migration. O jogador não as recebe.
+- **`PartesGolpe` e `ContaDano`** servem às duas janelas; a de condição também mostra a conta.
+- **Prova:** quatro fichas de prova contra dois inimigos, do começo ao fim, com os números do livro.
+- Evidências: [verificacao.md](../specs/done/m15-06-dano/verificacao.md).
+
 ## 2026-12-28 — m15-05: a Iniciativa e o turno no combate da 5.0.0
 
 O Mestre monta o combate, pede a Iniciativa e passa a vez; cada jogador rola a sua, com a rerolagem dos Sentidos, e vê

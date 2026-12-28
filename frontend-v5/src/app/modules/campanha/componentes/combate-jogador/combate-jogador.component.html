@@ -44,6 +44,21 @@
                 }}</strong>
                 <span class="combate__texto">{{ espera() }}</span>
             }
+            @for (alvo of alvos(); track alvo.id) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    posicaoIcone="esquerda"
+                    class="combate__botao"
+                    type="button"
+                    (click)="receberDano(alvo.fichaId)"
+                >
+                    <app-icone nome="combate" />
+                    {{ alvos().length > 1 ? "Dano em " + alvo.nome : "Receber dano" }}
+                </button>
+            }
         </div>
         <app-trilha-turnos
             class="combate__trilha"

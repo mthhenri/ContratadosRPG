@@ -272,4 +272,15 @@ describe("EncontroV5Service", () => {
                 .toThrow(BusinessException);
         }
     });
+
+    it("guarda as resistências e as Fraquezas do inimigo, sem as zeradas", () => {
+        const dados = { destreza: 4, sentidos: 2, nivelAmeaca: null };
+        const conferir = (dano: unknown, tipos: unknown) =>
+            service.conferirDados({ ...dados, resistencias: { dano, tipos } } as never);
+        expect(conferir(3, { FISICO: 2, QUIMICO: -5, MENTAL: 0 }))
+            .toEqual({ ...dados, resistencias: { dano: 3, tipos: { FISICO: 2, QUIMICO: -5 } } });
+        for (const [dano, tipos] of [[-1, {}], [1.5, {}], [0, { GERAL: 2 }], [0, { FISICO: "2" }]]) {
+            expect(() => conferir(dano, tipos)).toThrow(BusinessException);
+        }
+    });
 });

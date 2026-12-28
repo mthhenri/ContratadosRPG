@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type {
     CondicaoCombatenteDto,
     EncontroAvulsoDadosDto,
+    EncontroAvulsoResistenciasDto,
     EncontroCombatenteCondicaoAtribuirDto,
     EncontroCombatenteLinhaDto,
     EncontroCombatenteResumoDto,
@@ -18,7 +19,7 @@ import {
     empatamNaIniciativa, montarCondicaoEmCombate, passarTurnoCondicoes,
     type CondicaoEmCombateMontarDto,
 } from "@contratados-rpg/shared/motores/v5/combate";
-import { CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CondicaoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { BusinessException, ResourceNotFoundException } from "../../core/exceptions";
 import { TransacaoService } from "../../database/transacao.service";
@@ -31,6 +32,7 @@ import { EncontroRepository } from "./encontro.repository";
 const SEM_DADOS: EncontroAvulsoDadosDto = { destreza: 0, sentidos: 0, nivelAmeaca: null };
 const MAXIMO_ATRIBUTO = 99;
 const MAXIMO_CONTAGEM = 99;
+const MAXIMO_RESISTENCIA = 999;
 
 function ehInteiroAte(valor: unknown, minimo: number, maximo: number): boolean {
     return Number.isInteger(valor) && (valor as number) >= minimo && (valor as number) <= maximo;
@@ -227,16 +229,31 @@ export class EncontroV5Service {
         return nova.nome;
     }
 
-    /** Destreza, Sentidos e Nível de Ameaça de um avulso, conferidos; sem eles, zeros. */
+    /** Os números de um avulso e o Nível de Ameaça, conferidos; sem eles, zeros. */
     conferirDados(dados: EncontroAvulsoDadosDto | null | undefined): EncontroAvulsoDadosDto {
-        const { destreza, nivelAmeaca, sentidos } = dados ?? SEM_DADOS;
+        const { destreza, nivelAmeaca, resistencias, sentidos } = dados ?? SEM_DADOS;
         const niveis: readonly (NivelAmeacaEnum | null)[] = [null, ...Object.values(NivelAmeacaEnum)];
         if (!ehInteiroAte(destreza, -MAXIMO_ATRIBUTO, MAXIMO_ATRIBUTO)
             || !ehInteiroAte(sentidos, -MAXIMO_ATRIBUTO, MAXIMO_ATRIBUTO)
             || !niveis.includes(nivelAmeaca ?? null)) {
             throw new BusinessException("Confira a Destreza, os Sentidos e o Nível de Ameaça");
         }
-        return { destreza, sentidos, nivelAmeaca: nivelAmeaca ?? null };
+        return {
+            destreza, sentidos, nivelAmeaca: nivelAmeaca ?? null,
+            ...(resistencias && { resistencias: this.conferirResistencias(resistencias) }),
+        };
+    }
+
+    private conferirResistencias(
+        { dano, tipos }: EncontroAvulsoResistenciasDto,
+    ): EncontroAvulsoResistenciasDto {
+        const porTipo = Object.entries(tipos ?? {});
+        if (!ehInteiroAte(dano, 0, MAXIMO_RESISTENCIA)
+            || !porTipo.every(([tipo, valor]) => Object.hasOwn(TipoDanoEnum, tipo)
+                && ehInteiroAte(valor, -MAXIMO_RESISTENCIA, MAXIMO_RESISTENCIA))) {
+            throw new BusinessException("Confira as resistências");
+        }
+        return { dano, tipos: Object.fromEntries(porTipo.filter(([, valor]) => valor !== 0)) };
     }
 
     /** O combatente avulso, ou o aviso de que o resto muda na ficha do agente. */

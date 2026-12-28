@@ -14,17 +14,21 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
 import { guardarFormula } from "../../resultado-guardado";
+import { ContaDano } from "../conta-dano/conta-dano.component";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 
 /** O dano que uma condição causa no começo do turno, já com a resistência. */
 @Component({
   selector: "app-janela-condicao",
-  imports: [Botao, DadosRolados],
+  imports: [Botao, ContaDano, DadosRolados],
   template: `
     <div class="formulario">
       @if (rolada(); as rolada) {
         <app-dados-rolados [dados]="rolada.dados" [total]="rolada.total" rotulo="Dano" />
         <p class="formulario__nota" role="status">{{ conta() }}</p>
+        @if (recebido(); as recebido) {
+          <app-conta-dano [conta]="recebido" />
+        }
         <button
           app-botao
           variante="primario"
@@ -50,9 +54,9 @@ export class JanelaCondicao implements OnInit {
   private readonly condicao = computed(() =>
     this.jogo.estado()?.condicoes.find(({ id }) => id === this.codigo()) ?? null);
   private readonly tipo = computed(() => obterTipoCondicaoDano(this.condicao()!.condicao));
-  protected readonly passa = computed(() => {
+  protected readonly recebido = computed(() => {
     const [agente, rolada] = [this.store.agente(), this.rolada()];
-    if (!agente || !rolada || !this.condicao()) return 0;
+    if (!agente || !rolada || !this.condicao()) return null;
     const { dano, tipos } = agente.resistencias;
     return calcularDanoRecebido({
       partes: [{ dano: rolada.total, tipo: this.tipo() }],
@@ -60,8 +64,9 @@ export class JanelaCondicao implements OnInit {
       resistencias: Object.fromEntries(Object.values(TipoDanoEnum).map((tipo) =>
         [tipo, tipos[tipo].total])),
       fraquezas: agente.fraquezas,
-    }).total;
+    });
   });
+  protected readonly passa = computed(() => this.recebido()?.total ?? 0);
   protected readonly conta = computed(() => {
     const total = this.rolada()?.total ?? 0;
     return !this.condicao() ? "" : `${total} de dano ${NOME_TIPO_DANO[this.tipo()]}. Depois da `

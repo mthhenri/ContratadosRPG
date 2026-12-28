@@ -7,6 +7,7 @@ import type {
     DanoRecebidoCalcularDto, DanoRecebidoDto, DefesaCalcularDto, GolpeParteDto, ReacaoCalcularDto,
     ResistenciasDto,
 } from "./defesa.dtos";
+import { NOME_TIPO_DANO, nomearContraTipo } from "./nomes";
 
 const TIPOS_DANO: readonly TipoDanoEnum[] = Object.values(TipoDanoEnum);
 
@@ -93,6 +94,17 @@ function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParte
     });
 }
 
+const somarPartes = (partes: readonly GolpeParteDto[]): number =>
+    partes.reduce((total, { dano }) => total + dano, 0);
+
+/** Uma linha do que desconta. `inteiro` é quanto ela segurava antes de o dano acabar. */
+function montarDesconto(
+    origem: string, valor: number, inteiro: number, ...detalhes: readonly (string | false)[]
+): ParcelaDto {
+    const detalhe = [...detalhes, valor < inteiro && `de ${inteiro}`].filter(Boolean).join(", ");
+    return { origem, valor: -valor, ...(detalhe && { detalhe }) };
+}
+
 /**
  * Dano que passa de um golpe. A ordem é a do livro: primeiro o que corta pela metade; depois, em
  * cada tipo do golpe, a resistência àquele tipo somada à resistência a dano; por fim, as reduções
@@ -109,17 +121,46 @@ function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParte
 export function calcularDanoRecebido(dto: DanoRecebidoCalcularDto): DanoRecebidoDto {
     let reducoes = dto.reducoes ?? 0;
     const juntas = juntarPorTipo(dto.partes);
-    const cortadas = Array.from({ length: dto.metades ?? 0 }).reduce(cortarPelaMetade, juntas);
+    const parcelas: ParcelaDto[] = juntas.map(({ dano, tipo }) =>
+        ({ origem: tipo ? `Dano ${NOME_TIPO_DANO[tipo]}` : "Dano", valor: dano }));
+    let cortadas = juntas;
+    for (let metade = 0; metade < (dto.metades ?? 0); metade++) {
+        const antes = somarPartes(cortadas);
+        cortadas = cortarPelaMetade(cortadas);
+        parcelas.push({
+            origem: "Metade do dano", valor: somarPartes(cortadas) - antes, detalhe: `${antes} ÷ 2`,
+        });
+    }
+    let reduzidoAoTodo = 0;
     const partes = cortadas.map(({ dano, tipo }): GolpeParteDto => {
-        const doTipo = tipo
-            ? Math.max(0, (dto.resistencias[tipo] ?? 0) - (dto.resistenciaIgnorada ?? 0))
-            : 0;
+        const cheia = tipo ? dto.resistencias[tipo] ?? 0 : 0;
+        const doTipo = Math.max(0, cheia - (dto.resistenciaIgnorada ?? 0));
         const geral = tipo === TipoDanoEnum.MENTAL ? 0 : dto.resistenciaDano;
         const fraqueza = tipo && dano > 0 ? dto.fraquezas?.[tipo] ?? 0 : 0;
-        const passa = Math.max(0, dano + fraqueza - doTipo - geral);
+        const seguraTipo = Math.min(doTipo, dano + fraqueza);
+        const seguraGeral = Math.min(geral, dano + fraqueza - seguraTipo);
+        const passa = dano + fraqueza - seguraTipo - seguraGeral;
         const reduzido = Math.min(reducoes, passa);
         reducoes -= reduzido;
+        reduzidoAoTodo += reduzido;
+        if (tipo) {
+            parcelas.push(
+                { origem: nomearContraTipo("Fraqueza", tipo), valor: fraqueza },
+                montarDesconto(
+                    nomearContraTipo("Resistência", tipo), seguraTipo, doTipo,
+                    doTipo < cheia && `${cheia} − ${cheia - doTipo} que o golpe ignora`,
+                ),
+            );
+        }
+        parcelas.push(montarDesconto(
+            "Resistência a dano", seguraGeral, geral,
+            juntas.length > 1 && (tipo ? `em ${NOME_TIPO_DANO[tipo]}` : "no dano sem tipo"),
+        ));
         return { dano: passa - reduzido, ...(tipo && { tipo }) };
     });
-    return { total: partes.reduce((total, parte) => total + parte.dano, 0), partes };
+    parcelas.push(montarDesconto("Reduções do golpe", reduzidoAoTodo, dto.reducoes ?? 0));
+    return {
+        total: somarPartes(partes), partes,
+        parcelas: parcelas.filter(({ valor }) => valor !== 0),
+    };
 }

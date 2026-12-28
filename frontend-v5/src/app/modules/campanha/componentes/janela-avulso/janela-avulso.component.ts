@@ -1,4 +1,6 @@
-import { Component, inject, input, output, signal, type OnInit } from "@angular/core";
+import {
+  Component, computed, inject, input, output, signal, type OnInit,
+} from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import type { EncontroAvulsoDadosDto } from "@contratados-rpg/shared/dtos/encontro";
 import { CadenciaEnum, type NivelAmeacaEnum } from "@contratados-rpg/shared/enums";
@@ -15,6 +17,8 @@ import { CombateDaCampanha } from "../../combate-da-campanha";
 import { CombateService } from "../../combate.service";
 import type { Combatente } from "../../ler-combate";
 import { OPCOES_AMEACA } from "../../nivel-ameaca";
+import { descreverResistencias, SEM_RESISTENCIAS } from "../../resistencias-inimigo";
+import { PassosResistencia } from "../passos-resistencia/passos-resistencia.component";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 const TAMANHO_MAXIMO = 2 * 1024 * 1024;
@@ -23,7 +27,9 @@ const COR_PADRAO = "#b3261e";
 /** Um inimigo sem ficha: os números com que ele age e o que a mesa sabe dele. */
 @Component({
   selector: "app-janela-avulso",
-  imports: [Botao, Campo, Escolha, Icone, Modal, Passo, ReactiveFormsModule, SeletorCor],
+  imports: [
+    Botao, Campo, Escolha, Icone, Modal, Passo, PassosResistencia, ReactiveFormsModule, SeletorCor,
+  ],
   templateUrl: "./janela-avulso.component.html",
   styleUrl: "../../../ficha/componentes/formulario-ficha.scss",
 })
@@ -41,6 +47,10 @@ export class JanelaAvulso implements OnInit {
   protected readonly dados = signal<EncontroAvulsoDadosDto>({
     destreza: 2, sentidos: 1, nivelAmeaca: null,
   });
+  protected readonly resistencias = computed(() => this.dados().resistencias ?? SEM_RESISTENCIAS);
+  protected readonly descricaoResistencias = computed(() =>
+    descreverResistencias(this.resistencias()) || "Nenhuma.");
+  protected readonly comResistencias = signal(false);
   /** A imagem que vai junto; `null` tira a que está. */
   protected readonly imagem = signal<File | null | undefined>(undefined);
   protected readonly erroImagem = signal("");

@@ -1,5 +1,5 @@
 import type { AtributosDto } from "../atributos";
-import type { ContaDto, ModificadoresDto } from "../comum";
+import type { ContaDto, ModificadoresDto, ParcelaDto } from "../comum";
 import type { ReacaoEnum, TipoDanoEnum } from "../enums";
 
 /** Entrada de `calcularDefesa`. */
@@ -43,5 +43,8 @@ export interface DanoRecebidoCalcularDto {
 
 export interface DanoRecebidoDto {
     readonly total: number;
+    /** O que passou de cada tipo. */
     readonly partes: readonly GolpeParteDto[];
+    /** A conta na ordem do livro. O que segura mais do que chegou conta só até ali. */
+    readonly parcelas: readonly ParcelaDto[];
 }

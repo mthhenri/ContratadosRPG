@@ -254,6 +254,19 @@ describe("Golpe recebido", () => {
     expect(texto()).toContain(`Passam ${20 - dano.total - tipos.FISICO.total} de 80.`);
   });
 
+  it("mostra a conta do golpe, linha por linha", () => {
+    const { clicar, digitarEm, raiz, store } = abrir(GOLPE);
+    expect(raiz.querySelector(".conta-dano")).toBeNull();
+    digitarEm("Dano que o Mestre disse", 40);
+    clicar("Metade do dano");
+    const { dano, tipos } = store.agente().resistencias;
+    const linhas = [...raiz.querySelectorAll(".conta-dano__linha")]
+      .map(({ textContent }) => textContent!.replace(/\s+/g, " ").trim());
+    expect(linhas[0]).toBe("Dano Físico 40");
+    expect(linhas[1]).toBe("Metade do dano 40 ÷ 2−20");
+    expect(linhas.at(-1)).toBe(`Passa${20 - dano.total - tipos.FISICO.total}`);
+  });
+
   it("Não Vou Cair deixa com 1 e cobra a Energia dela", () => {
     const { clicar, estado, digitarEm } = abrir(GOLPE, { habilidades: [H.NAO_VOU_CAIR] });
     digitarEm("Dano que o Mestre disse", 300);

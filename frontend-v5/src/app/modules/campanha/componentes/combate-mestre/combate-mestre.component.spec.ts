@@ -123,6 +123,70 @@ describe("CombateMestre", () => {
     expect(agente.servico.ajustarVida).not.toHaveBeenCalled();
   });
 
+  const RESISTENTE = {
+    ...guarda, dadosAvulso: {
+      ...guarda.dadosAvulso!, resistencias: { dano: 3, tipos: { FISICO: 2, QUIMICO: -4 } },
+    },
+  };
+
+  it("o golpe no inimigo tira as resistências dele, mostra a conta e desconta a Vida", () => {
+    const { achar, clicar, ler, raiz, servico, tela } = montar([zeca, RESISTENTE]);
+    expect(ler(".combatente__resistencias")).toBe("Resiste: dano 3, Físico 2. Fraqueza: Químico 4.");
+    clicar("Receber dano: Guarda");
+    const digitar = (rotulo: string, valor: number, indice = 0) => {
+      const campo = raiz.querySelectorAll<HTMLInputElement>(`input[aria-label="${rotulo}"]`)[indice];
+      campo.value = String(valor);
+      for (const nome of ["input", "change", "blur"]) campo.dispatchEvent(new Event(nome));
+      tela.detectChanges();
+    };
+    expect(achar("Tirar 0 de Vida")!.disabled).toBe(true);
+    digitar("Dano que foi dito", 10);
+    expect(ler(".conta-dano__linha--total")).toContain("5");
+    expect(raiz.textContent).toContain("Passam 5 de 10. A Vida fica em 15.");
+    digitar("Resistência a Físico", 20);
+    expect(achar("Não passou nada")).toBeDefined();
+    digitar("Resistência a Físico", 2);
+    clicar("Tirar 5 de Vida");
+    expect(servico.ajustarVida)
+      .toHaveBeenCalledExactlyOnceWith(2, { delta: -5, origemTexto: null });
+    expect(raiz.querySelector("app-janela-dano-inimigo")).toBeNull();
+  });
+
+  it("o golpe no agente é resolvido na ficha dele", () => {
+    const { clicar, raiz, tela } = montar([zeca, guarda]);
+    const pedidos: unknown[] = [];
+    tela.componentInstance.pediu.subscribe((pedido) => pedidos.push(pedido));
+    clicar("Receber dano: Zeca");
+    expect(pedidos).toEqual([{ fichaId: 10, janela: "GOLPE" }]);
+    expect(raiz.querySelector("app-janela-dano-inimigo")).toBeNull();
+  });
+
+  it("a resistência do inimigo desconta uma vez do dano da condição, e pode segurar tudo", () => {
+    const { clicar, notificar, servico } = montar(
+      [zeca, { ...RESISTENTE, condicoes: [sangramento()] }], { turnoIndice: 1 },
+    );
+    marcarDados([1, 6], [3, 6]);
+    clicar("Rolar o dano de Sangramento");
+    expect(servico.ajustarVida.mock.lastCall![1]).toMatchObject({ origemTexto: "Sangramento" });
+    expect(notificar).toHaveBeenCalledWith(expect.objectContaining({
+      resumo: "Guarda segurou o dano",
+      detalhe: "Sangramento: 1 + 3. Com as resistências, passam 0.",
+    }));
+  });
+
+  it("guarda no inimigo as resistências que o Mestre põe", () => {
+    const { clicar, menu, raiz, servico } = montar([zeca, guarda]);
+    menu("Guarda", "Mudar inimigo");
+    expect(raiz.querySelector("app-janela-avulso")!.textContent).toContain("Nenhuma.");
+    clicar("Resistências");
+    clicar("Aumentar Resistência a dano");
+    clicar("Diminuir Resistência Mental");
+    clicar("Salvar");
+    expect(servico.alterarDados).toHaveBeenCalledWith(2, {
+      ...guarda.dadosAvulso, resistencias: { dano: 1, tipos: { MENTAL: -1 } },
+    });
+  });
+
   it("quem empatou em tudo muda de lugar pelas setas", () => {
     const { achar, clicar, servico } = montar(
       [zeca, agenteEmCombate(3, "Vera", 15), guarda], MONTANDO,

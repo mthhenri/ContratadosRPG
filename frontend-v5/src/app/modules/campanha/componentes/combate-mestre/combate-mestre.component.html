@@ -120,6 +120,7 @@
                             [jaAgiu]="posicao.jaAgiu"
                             (abriuFicha)="abriuFicha.emit(posicao.combatente.fichaId!)"
                             (mudouVida)="mudarVida(posicao.combatente, $event)"
+                            (recebeuDano)="receberDano(posicao.combatente)"
                             (menu)="abrirMenu(posicao.combatente, $event)"
                         />
                     </li>
@@ -152,6 +153,9 @@
         }
         @case ("CONDICOES") {
             <app-janela-condicoes-avulso [combatente]="alvo" (fechou)="janela.set(null)" />
+        }
+        @case ("DANO") {
+            <app-janela-dano-inimigo [combatente]="alvo" (fechou)="janela.set(null)" />
         }
         @case ("INICIATIVA") {
             <app-janela-iniciativa-combatente [combatente]="alvo" (fechou)="janela.set(null)" />

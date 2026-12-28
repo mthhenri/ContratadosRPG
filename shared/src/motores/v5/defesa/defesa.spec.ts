@@ -133,4 +133,51 @@ describe("calcularDanoRecebido — livro, Resistências", () => {
         expect(calcularDanoRecebido({ ...dto, partes: [golpe(10, FISICO)] }).total).toBe(15);
         expect(calcularDanoRecebido({ ...dto, partes: [golpe(0, FISICO)] }).total).toBe(0);
     });
+
+    it("abre a conta do exemplo do livro: 10 Físico e 10 Balístico, com 5 e 2, dá 8", () => {
+        const { parcelas, total } = calcularDanoRecebido({
+            partes: [golpe(10, FISICO), golpe(10, BALISTICO)],
+            resistenciaDano: 5, resistencias: { [FISICO]: 2 },
+        });
+        expect(total).toBe(8);
+        expect(parcelas).toEqual([
+            { origem: "Dano Físico", valor: 10 },
+            { origem: "Dano Balístico", valor: 10 },
+            { origem: "Resistência a Físico", valor: -2 },
+            { origem: "Resistência a dano", valor: -5, detalhe: "em Físico" },
+            { origem: "Resistência a dano", valor: -5, detalhe: "em Balístico" },
+        ]);
+    });
+
+    it("a conta segue a ordem do livro e diz o que não chegou a valer", () => {
+        const { parcelas, total } = calcularDanoRecebido({
+            partes: [golpe(21, FISICO)], resistenciaDano: 4, resistencias: { [FISICO]: 6 },
+            fraquezas: { [FISICO]: 3 }, resistenciaIgnorada: 2, metades: 1, reducoes: 9,
+        });
+        expect(total).toBe(0);
+        expect(parcelas).toEqual([
+            { origem: "Dano Físico", valor: 21 },
+            { origem: "Metade do dano", valor: -11, detalhe: "21 ÷ 2" },
+            { origem: "Fraqueza a Físico", valor: 3 },
+            {
+                origem: "Resistência a Físico", valor: -4,
+                detalhe: "6 − 2 que o golpe ignora",
+            },
+            { origem: "Resistência a dano", valor: -4 },
+            { origem: "Reduções do golpe", valor: -5, detalhe: "de 9" },
+        ]);
+    });
+
+    it("as linhas da conta somam sempre o que passou", () => {
+        for (const dano of [0, 1, 4, 9, 23, 80]) {
+            for (const metades of [0, 1, 2]) {
+                const { parcelas, total } = calcularDanoRecebido({
+                    partes: [golpe(dano, FISICO), golpe(7, MENTAL), golpe(dano)],
+                    resistenciaDano: 5, resistencias: { [FISICO]: 6, [MENTAL]: 2 },
+                    fraquezas: { [FISICO]: 1 }, resistenciaIgnorada: 3, metades, reducoes: 4,
+                });
+                expect(parcelas.reduce((soma, { valor }) => soma + valor, 0)).toBe(total);
+            }
+        }
+    });
 });

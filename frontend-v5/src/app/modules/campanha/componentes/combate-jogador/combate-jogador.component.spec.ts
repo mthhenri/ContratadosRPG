@@ -36,10 +36,23 @@ describe("CombateJogador", () => {
     expect(passadas()).toBe(1);
   });
 
+  it("fora da vez, quem leva um golpe abre a janela de dano da ficha dele", () => {
+    const combate = combateDeTeste([zeca, guarda, vera], { turnoIndice: 1 });
+    const { clicar, pedidos, raiz } = montar(combate);
+    clicar("Receber dano");
+    expect(pedidos).toEqual([{ fichaId: 10, janela: "GOLPE" }]);
+    expect(raiz.textContent).not.toContain("Dano em");
+    const dupla = montar(combate, { minhasFichas: new Set([10, 30]) });
+    dupla.clicar("Dano em Vera");
+    expect(dupla.pedidos).toEqual([{ fichaId: 30, janela: "GOLPE" }]);
+    const montando = montar({ ...combate, status: EncontroStatusEnum.MONTAGEM });
+    expect(montando.achar("Receber dano")).toBeUndefined();
+  });
+
   it("diz quantos turnos faltam, contando a volta da rodada", () => {
     const { agora, raiz, tela } = montar(combateDeTeste([zeca, guarda, vera], { turnoIndice: 1 }));
     expect(agora()).toEqual(["Age agora", "Guarda", "A sua vez é daqui a 2 turnos."]);
-    expect(raiz.querySelector(".combate__agora button")).toBeNull();
+    expect(raiz.querySelectorAll(".combate__agora button")).toHaveLength(1);
     tela.componentRef.setInput(
       "combate", combateDeTeste([zeca, guarda, vera], { turnoIndice: 2 }),
     );

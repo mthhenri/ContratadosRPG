@@ -653,8 +653,8 @@ CREATE TABLE encontro_combatente (
 --   → a mesma ficha não entra duas vezes no mesmo encontro
 ```
 
-**Na 5.0.0 (m15-05).** `dados_avulso` guarda a Destreza, os Sentidos e o Nível de Ameaça que o mestre informa; quem não é
-mestre só recebe o Nível de Ameaça. `ordem` é regravada quando o combate começa e quando alguém muda de lugar, porque ela
+**Na 5.0.0 (m15-05).** `dados_avulso` guarda a Destreza, os Sentidos, o Nível de Ameaça e as resistências (m15-06) que o
+mestre informa; quem não é mestre só recebe o Nível de Ameaça. `ordem` é regravada quando o combate começa e quando alguém muda de lugar, porque ela
 guarda também o desempate que a mesa decidiu. Em `condicoes` do avulso entram `condicao`, `acumulos`, `faces`,
 `rodadaDoDano` e `rodadaContada`; as do agente ficam na ficha dele, e o encontro só as lê.
 

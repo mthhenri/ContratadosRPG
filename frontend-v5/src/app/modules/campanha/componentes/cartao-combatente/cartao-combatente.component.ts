@@ -12,6 +12,7 @@ import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { Retrato } from "../../../ficha/componentes/retrato/retrato.component";
 import { descreverCondicao } from "../../descrever-condicao";
 import { descreverCombatente, type Combatente } from "../../ler-combate";
+import { descreverResistencias } from "../../resistencias-inimigo";
 
 const ESPERA_DOS_PASSOS = 400;
 
@@ -30,6 +31,8 @@ export class CartaoCombatente {
   readonly abriuFicha = output<void>();
   /** Quanto somar à Vida do avulso. */
   readonly mudouVida = output<number>();
+  /** Levou um golpe: abre a janela do dano dele. */
+  readonly recebeuDano = output<void>();
   /** Onde abrir o menu de ações. */
   readonly menu = output<DOMRect>();
 
@@ -45,6 +48,8 @@ export class CartaoCombatente {
     ];
     return this.ehAvulso() ? [] : todas.filter(({ valor }) => valor !== null);
   });
+  protected readonly resistencias = computed(() =>
+    descreverResistencias(this.combatente().dadosAvulso?.resistencias));
   protected readonly estado = computed(() => {
     const { inconsciente, machucado, morrendo } = this.combatente();
     if (morrendo) return "Morrendo";

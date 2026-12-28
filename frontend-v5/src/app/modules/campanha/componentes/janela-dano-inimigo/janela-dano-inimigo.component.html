@@ -1,0 +1,63 @@
+<app-modal
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [titulo]="'Dano em ' + combatente().nome"
+    [aberto]="true"
+    [fechavelPeloFundo]="false"
+    (fechou)="fechou.emit()"
+>
+    <div class="formulario">
+        <app-partes-golpe
+            rotulo="Dano que foi dito"
+            [partes]="partes()"
+            (mudou)="partes.set($event)"
+        />
+        <app-passos-resistencia
+            [resistencias]="resistencias()"
+            [campos]="campos()"
+            (mudou)="resistencias.set($event)"
+        />
+        <p class="formulario__nota">
+            Abaixo de zero é Fraqueza. O que você muda aqui vale só neste golpe: para guardar, use
+            Mudar inimigo.
+        </p>
+        <div class="formulario__dupla">
+            <app-passo
+                rotulo="Resistência que o golpe ignora"
+                [valor]="ignorada()"
+                (mudou)="ignorada.set($event)"
+            />
+            <app-marcas
+                rotulo="No dano"
+                [opcoes]="opcoes()"
+                (alternou)="metade.set(!metade())"
+            />
+        </div>
+        <app-conta-dano [conta]="recebido()" />
+        <p class="formulario__nota" role="status">
+            <strong>{{ previa() }}</strong>
+        </p>
+        <div class="formulario__acoes">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="fechou.emit()"
+            >
+                Não acertou
+            </button>
+            <button
+                app-botao
+                variante="perigo"
+                tamanho="medio"
+                type="button"
+                [disabled]="bruto() === 0 || emOperacao()"
+                (click)="levar()"
+            >
+                {{ rotulo() }}
+            </button>
+        </div>
+    </div>
+</app-modal>

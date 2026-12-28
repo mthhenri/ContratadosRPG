@@ -4,6 +4,7 @@ import {
 import type { EncontroRecuperadoDto } from "@contratados-rpg/shared/dtos/encontro";
 import { RolagemVisibilidadeEnum } from "@contratados-rpg/shared/enums";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
+import { obterTipoCondicaoDano } from "@contratados-rpg/shared/motores/v5/dano";
 import type { CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { rolarFormula } from "@contratados-rpg/shared/motores/v5/rolagem";
 import { catchError, EMPTY } from "rxjs";
@@ -27,6 +28,7 @@ import {
   estaEmAndamento, listarDanosDoTurno, listarEmpates, listarPosicoes, rolarIniciativas,
   type Combatente, type DanoDoTurno,
 } from "../../ler-combate";
+import { calcularDanoNoInimigo, SEM_RESISTENCIAS } from "../../resistencias-inimigo";
 import { CartaoCombatente } from "../cartao-combatente/cartao-combatente.component";
 import { ConducaoTurno } from "../conducao-turno/conducao-turno.component";
 import { Desempate } from "../desempate/desempate.component";
@@ -36,6 +38,9 @@ import {
   JanelaCondicoesAvulso,
 } from "../janela-condicoes-avulso/janela-condicoes-avulso.component";
 import {
+  JanelaDanoInimigo,
+} from "../janela-dano-inimigo/janela-dano-inimigo.component";
+import {
   JanelaIniciativaCombatente,
 } from "../janela-iniciativa-combatente/janela-iniciativa-combatente.component";
 import { JanelaRolar } from "../janela-rolar/janela-rolar.component";
@@ -44,15 +49,15 @@ import { TrilhaTurnos } from "../trilha-turnos/trilha-turnos.component";
 /** O lugar que o menu pede no celular, onde cada ação é mais alta. */
 const ALTURA_DO_MENU = 250;
 
-type Janela = "AGENTES" | "AVULSO" | "CONDICOES" | "INICIATIVA" | "MUDAR" | "ROLAR";
+type Janela = "AGENTES" | "AVULSO" | "CONDICOES" | "DANO" | "INICIATIVA" | "MUDAR" | "ROLAR";
 
 /** O combate na mesa do Mestre: a ordem, a vez e quem está nele. */
 @Component({
   selector: "app-combate-mestre",
   imports: [
     AvisoFicha, Botao, CartaoCombatente, Cartao, ConducaoTurno, Desempate, EstadoVazio, Icone,
-    JanelaAgentes, JanelaAvulso, JanelaCondicoesAvulso, JanelaIniciativaCombatente, JanelaRolar,
-    MenuAcoes, TrilhaTurnos,
+    JanelaAgentes, JanelaAvulso, JanelaCondicoesAvulso, JanelaDanoInimigo,
+    JanelaIniciativaCombatente, JanelaRolar, MenuAcoes, TrilhaTurnos,
   ],
   templateUrl: "./combate-mestre.component.html",
   styleUrl: "./combate-mestre.component.scss",
@@ -121,6 +126,16 @@ export class CombateMestre {
     this.estado.mudar(() => this.servico.ajustarVida(id, { delta, origemTexto: null }));
   }
 
+  /** O dano do agente é resolvido na ficha dele, onde estão a reação e as resistências. */
+  protected receberDano({ fichaId, id }: Combatente): void {
+    if (fichaId !== null) {
+      this.pediu.emit({ fichaId, janela: "GOLPE" });
+      return;
+    }
+    this.alvoId.set(id);
+    this.janela.set("DANO");
+  }
+
   protected pedirIniciativa(): void {
     this.estado.mudar(({ id }) => this.servico.pedirIniciativa(id), () =>
       this.notificacoes.notificar({
@@ -172,16 +187,23 @@ export class CombateMestre {
       return;
     }
     const rolada = rolarFormula({ formula });
+    const { total } = calcularDanoNoInimigo(
+      combatente.dadosAvulso?.resistencias ?? SEM_RESISTENCIAS, { partes: [{
+        dano: rolada.total, tipo: obterTipoCondicaoDano(condicao.condicao as CondicaoEnum),
+      }] },
+    );
     const { id: combateId } = this.combate();
     this.rolagens.registrarAvulso(combateId, combatente.id, {
       rotulo: condicao.nome, formula: escreverFormula(formula), resultado: guardarFormula(rolada),
       visibilidade: RolagemVisibilidadeEnum.PRIVADA,
     }).pipe(catchError(() => EMPTY)).subscribe();
     this.estado.mudar(() => this.servico.ajustarVida(combatente.id, {
-      delta: -rolada.total, origemTexto: condicao.nome, condicaoDoDano: condicao.condicao,
+      delta: -total, origemTexto: condicao.nome, condicaoDoDano: condicao.condicao,
     }), () => this.notificacoes.notificar({
-      severidade: "informacao", resumo: `${combatente.nome} perdeu ${rolada.total} de Vida`,
-      detalhe: `${condicao.nome}: ${rolada.dados.map(({ valor }) => valor).join(" + ")}.`,
+      severidade: "informacao", resumo: total > 0
+        ? `${combatente.nome} perdeu ${total} de Vida` : `${combatente.nome} segurou o dano`,
+      detalhe: `${condicao.nome}: ${rolada.dados.map(({ valor }) => valor).join(" + ")}.`
+        + (total === rolada.total ? "" : ` Com as resistências, passam ${total}.`),
     }));
   }
 

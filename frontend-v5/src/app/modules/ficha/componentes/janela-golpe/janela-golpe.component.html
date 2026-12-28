@@ -86,46 +86,11 @@
             }
         </div>
 
-        @for (parte of partes(); track $index; let indice = $index) {
-            <div class="formulario__dupla">
-                <app-passo
-                    rotulo="Dano que o Mestre disse"
-                    [max]="9999"
-                    [valor]="parte.dano"
-                    (mudou)="mudarParte(indice, { dano: $event })"
-                />
-                <app-escolha
-                    rotulo="Tipo"
-                    [opcoes]="TIPOS"
-                    [valor]="parte.tipo"
-                    (escolheu)="mudarParte(indice, { tipo: $event })"
-                />
-            </div>
-        }
-        <div class="convite">
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                (click)="somarParte()"
-            >
-                + Outro tipo de dano
-            </button>
-            @if (partes().length > 1) {
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="pequeno"
-                    type="button"
-                    (click)="tirarParte()"
-                >
-                    Tirar o último
-                </button>
-            }
-        </div>
+        <app-partes-golpe
+            rotulo="Dano que o Mestre disse"
+            [partes]="partes()"
+            (mudou)="partes.set($event)"
+        />
         <app-marcas rotulo="No dano" [opcoes]="opcoesDano()" (alternou)="alternar($event)" />
         <div class="formulario__dupla">
             <app-passo
@@ -150,6 +115,7 @@
         @if (avisos().length > 0) {
             <app-aviso-ficha>{{ avisos().join(" ") }}</app-aviso-ficha>
         }
+        <app-conta-dano [conta]="recebido()" />
         <p class="formulario__nota" role="status">
             <strong>{{ previa() }}</strong>
         </p>

@@ -103,7 +103,7 @@
         }
     }
 
-    &__menu {
+    &__acao {
         flex: none;
         width: 26px;
         height: 22px;
@@ -156,6 +156,12 @@
         strong {
             color: var(--text-dim);
         }
+    }
+
+    &__resistencias {
+        margin: var(--space-4) 0 0;
+        font: 11px/1.45 var(--font-mono);
+        color: var(--text-mute);
     }
 
     &__condicoes {

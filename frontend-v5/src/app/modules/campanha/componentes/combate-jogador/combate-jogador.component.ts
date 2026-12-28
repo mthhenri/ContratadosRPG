@@ -42,6 +42,9 @@ export class CombateJogador {
   protected readonly andando = computed(() => estaEmAndamento(this.combate()));
   protected readonly daVez = computed(() => acharDaVez(this.combate())?.nome ?? "");
   protected readonly minhaVez = computed(() => this.meus().some(({ ehAVez }) => ehAVez));
+  /** Quem pode levar um golpe agora: os meus, com o combate andando. */
+  protected readonly alvos = computed(() => (this.andando() && !this.soLeitura()
+    ? this.meus().map(({ combatente }) => combatente) : []));
   protected readonly danos = computed(() =>
     (this.minhaVez() ? listarDanosDoTurno(this.combate()) : []));
   /** O primeiro dos meus que ainda não rolou. */
@@ -65,6 +68,10 @@ export class CombateJogador {
   protected rolar(): void {
     const fichaId = this.semIniciativa()?.fichaId;
     if (fichaId) this.pediu.emit({ fichaId, janela: "INICIATIVA" });
+  }
+
+  protected receberDano(fichaId: number | null): void {
+    if (fichaId) this.pediu.emit({ fichaId, janela: "GOLPE" });
   }
 
   protected cobrar({ combatente, condicao }: DanoDoTurno): void {

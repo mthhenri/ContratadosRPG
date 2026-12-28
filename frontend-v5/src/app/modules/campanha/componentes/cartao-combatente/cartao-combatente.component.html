@@ -37,7 +37,18 @@
             <button
                 app-botao-icone
                 tamanho="padrao"
-                class="combatente__menu"
+                class="combatente__acao"
+                type="button"
+                appTooltip="Receber dano"
+                [attr.aria-label]="'Receber dano: ' + combatente().nome"
+                (click)="recebeuDano.emit()"
+            >
+                <app-icone nome="combate" />
+            </button>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="combatente__acao"
                 type="button"
                 aria-haspopup="menu"
                 [attr.aria-label]="'Ações de ' + combatente().nome + ' no combate'"
@@ -88,6 +99,9 @@
                     </span>
                 }
             </div>
+        }
+        @if (resistencias()) {
+            <p class="combatente__resistencias">{{ resistencias() }}</p>
         }
         @if (estado() || condicoes().length > 0) {
             <div class="combatente__condicoes">

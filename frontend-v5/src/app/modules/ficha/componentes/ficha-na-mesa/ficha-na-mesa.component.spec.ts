@@ -72,9 +72,12 @@ describe("FichaNaMesa", () => {
     combate.pedido.set({ fichaId: 10, janela: "CONDICAO", condicao: CondicaoEnum.SANGRAMENTO });
     tela.detectChanges();
     expect(abrirJanela).toHaveBeenLastCalledWith({ janela: "CONDICAO", id: "c" });
+    combate.pedido.set({ fichaId: 10, janela: "GOLPE" });
+    tela.detectChanges();
+    expect(abrirJanela).toHaveBeenLastCalledWith({ janela: "GOLPE" });
     combate.pedido.set({ fichaId: 11, janela: "INICIATIVA" });
     tela.detectChanges();
-    expect(abrirJanela).toHaveBeenCalledTimes(2);
+    expect(abrirJanela).toHaveBeenCalledTimes(3);
     expect(combate.pedido()).not.toBeNull();
   });
 

@@ -588,7 +588,8 @@ export class EncontroService {
     usuarioAtivo: JwtPayload,
   ): Promise<EncontroRecuperadoDto> {
     const { encontro, combatente } = await this.recuperarContextoMutavel(dto.id, usuarioAtivo);
-    if (dto.delta === 0) {
+    const segurouTudo = dto.delta === 0 && ehDaV5(encontro) && dto.condicaoDoDano !== undefined;
+    if (dto.delta === 0 && !segurouTudo) {
       throw new BusinessException('O ajuste de Vida precisa ser diferente de zero');
     }
     this.validarMotorDoCombatente(combatente);
@@ -622,9 +623,10 @@ export class EncontroService {
 
     await this.registrarEventoDoTurno(encontro, {
       combatenteId: combatente.id,
-      tipo: dto.delta < 0 ? EncontroEventoTipoEnum.DANO : EncontroEventoTipoEnum.CURA,
-      texto:
-        dto.delta < 0
+      tipo: dto.delta > 0 ? EncontroEventoTipoEnum.CURA : EncontroEventoTipoEnum.DANO,
+      texto: segurouTudo
+        ? `${resumo.nome} segurou o dano${this.sufixoOrigem(dto.origemTexto)}`
+        : dto.delta < 0
           ? `${resumo.nome} sofreu ${Math.abs(dto.delta)} de dano${this.sufixoOrigem(dto.origemTexto)}`
           : `${resumo.nome} recuperou ${dto.delta} de Vida${this.sufixoOrigem(dto.origemTexto)}`,
     });

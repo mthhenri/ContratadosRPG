@@ -58,6 +58,27 @@
             <app-seletor-cor rotulo="Cor" formControlName="cor" />
         </div>
         <div class="convite">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                [attr.aria-expanded]="comResistencias()"
+                (click)="comResistencias.set(!comResistencias())"
+            >
+                {{ comResistencias() ? "Esconder resistências" : "Resistências" }}
+            </button>
+            <span class="resumo">{{ descricaoResistencias() }}</span>
+        </div>
+        @if (comResistencias()) {
+            <app-passos-resistencia
+                [resistencias]="resistencias()"
+                (mudou)="preencher({ resistencias: $event })"
+            />
+            <p class="formulario__nota">Um tipo abaixo de zero é Fraqueza.</p>
+        }
+        <div class="convite">
             <input
                 #arquivo
                 hidden

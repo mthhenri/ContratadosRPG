@@ -3308,6 +3308,26 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Marcador de condição sobre um combatente, com duração em rodadas (mockup: `Sangramento ·\n2 rodadas`). `rodadasRestantes: null` = permanente até remoção manual; `perdeTurno` marca a\ncondição que **consome** o próximo turno do combatente (ex.: `Inconsciente`, `Insolação` —\n`sistema-v4.1.3.md`, \"Condições\").\n\nDistinto das três condições da ficha (`morrendo`/`machucado`/`inconsciente`, em\n`FichaEstadoDto`), que são **flags alternadas manualmente** por quem joga — o motor nunca as\nrecalcula a partir de `vidaAtual` (m3-10). O encontro as **lê** da ficha; não as grava aqui."
     },
+    "EncontroAvulsoResistenciasDto": {
+        "type": "object",
+        "properties": {
+            "dano": {
+                "type": "number",
+                "description": "A resistência a dano."
+            },
+            "tipos": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Por código do tipo de dano da 5.0.0. Abaixo de zero é Fraqueza."
+            }
+        },
+        "required": [
+            "dano",
+            "tipos"
+        ],
+        "additionalProperties": false,
+        "description": "As resistências de um avulso da 5.0.0 (m15-06)."
+    },
     "EncontroAvulsoDadosDto": {
         "type": "object",
         "properties": {
@@ -3328,6 +3348,10 @@ export const schemasContratosPublicos = {
                     "CATASTROFICA",
                     "APOCALIPTICA"
                 ]
+            },
+            "resistencias": {
+                "$ref": "#/components/schemas/EncontroAvulsoResistenciasDto",
+                "description": "Ausente quando ele não tem nenhuma."
             }
         },
         "required": [
@@ -3336,7 +3360,7 @@ export const schemasContratosPublicos = {
             "nivelAmeaca"
         ],
         "additionalProperties": false,
-        "description": "O que o mestre informa de um avulso da 5.0.0 (m15-05), até as criaturas dela chegarem (M17):\nDestreza e Sentidos, para a Iniciativa, e o Nível de Ameaça. Dos três, o jogador só recebe o\nNível de Ameaça; `null` é Desconhecido."
+        "description": "O que o mestre informa de um avulso da 5.0.0 (m15-05), até as criaturas dela chegarem (M17):\nDestreza e Sentidos, para a Iniciativa, o Nível de Ameaça e as resistências. O jogador só recebe\no Nível de Ameaça; `null` é Desconhecido."
     },
     "EncontroEventoDto": {
         "type": "object",
@@ -4140,7 +4164,7 @@ export const schemasContratosPublicos = {
             "origemTexto"
         ],
         "additionalProperties": false,
-        "description": "Entrada do ajuste de Vida de um combatente (m7-04) — os steppers `−`/`+` do cartão. `delta` é\nrelativo (negativo = dano, positivo = cura), porque é assim que a mesa opera: \"levou 11\".\n\nPara combatente **com ficha** o ajuste é aplicado na própria ficha pelo módulo dono\n(`FichaService`); só o avulso muda no encontro. `origemTexto` é o complemento opcional que o log\nexibe (\"de V. Corvalho\")."
+        "description": "Entrada do ajuste de Vida de um combatente (m7-04) — os steppers `−`/`+` do cartão. `delta` é\nrelativo (negativo = dano, positivo = cura), porque é assim que a mesa opera: \"levou 11\".\n\nPara combatente **com ficha** o ajuste é aplicado na própria ficha pelo módulo dono\n(`FichaService`); só o avulso muda no encontro. `origemTexto` é o complemento opcional que o log\nexibe (\"de V. Corvalho\"). Zero só vale na 5.0.0, no dano de condição que a resistência segurou\ninteiro: ele conta como cobrado."
     },
     "EncontroCombatenteEnergiaAjustarDto": {
         "type": "object",

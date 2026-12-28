@@ -68,15 +68,25 @@ export interface CondicaoCombatenteDto {
   readonly rodadaContada?: number;
 }
 
+/** As resistências de um avulso da 5.0.0 (m15-06). */
+export interface EncontroAvulsoResistenciasDto {
+  /** A resistência a dano. */
+  readonly dano: number;
+  /** Por código do tipo de dano da 5.0.0. Abaixo de zero é Fraqueza. */
+  readonly tipos: Readonly<Record<string, number>>;
+}
+
 /**
  * O que o mestre informa de um avulso da 5.0.0 (m15-05), até as criaturas dela chegarem (M17):
- * Destreza e Sentidos, para a Iniciativa, e o Nível de Ameaça. Dos três, o jogador só recebe o
- * Nível de Ameaça; `null` é Desconhecido.
+ * Destreza e Sentidos, para a Iniciativa, o Nível de Ameaça e as resistências. O jogador só recebe
+ * o Nível de Ameaça; `null` é Desconhecido.
  */
 export interface EncontroAvulsoDadosDto {
   readonly destreza: number;
   readonly sentidos: number;
   readonly nivelAmeaca: NivelAmeacaEnum | null;
+  /** Ausente quando ele não tem nenhuma. */
+  readonly resistencias?: EncontroAvulsoResistenciasDto;
 }
 
 /**
@@ -433,7 +443,8 @@ export interface EncontroIniciativaPedidoDto {
  *
  * Para combatente **com ficha** o ajuste é aplicado na própria ficha pelo módulo dono
  * (`FichaService`); só o avulso muda no encontro. `origemTexto` é o complemento opcional que o log
- * exibe ("de V. Corvalho").
+ * exibe ("de V. Corvalho"). Zero só vale na 5.0.0, no dano de condição que a resistência segurou
+ * inteiro: ele conta como cobrado.
  */
 export interface EncontroCombatenteVidaAjustarDto {
   readonly id: number;

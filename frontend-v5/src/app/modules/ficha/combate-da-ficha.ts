@@ -3,7 +3,7 @@ import type { CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 
 /** Uma janela da ficha que o combate manda abrir. */
 export type PedidoAFicha =
-  | { readonly fichaId: number; readonly janela: "INICIATIVA" }
+  | { readonly fichaId: number; readonly janela: "GOLPE" | "INICIATIVA" }
   | { readonly fichaId: number; readonly janela: "CONDICAO"; readonly condicao: CondicaoEnum };
 
 /** Onde uma ficha está no combate da campanha. */

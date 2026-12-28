@@ -1,5 +1,6 @@
 import { NOME_ATRIBUTO } from "../atributos";
 import type { ContaDto, NumeroAlvoDto } from "../comum";
+import { NOME_TIPO_DANO, nomearContraTipo } from "../defesa";
 import {
     AlcanceEnum, AtributoEnum, NumeroAgenteEnum, SubtipoDanoEnum, TipoDanoEnum,
 } from "../enums";
@@ -19,13 +20,7 @@ export const NUMEROS_AJUSTAVEIS: readonly NumeroAgenteEnum[] = [
     RESISTENCIA_DANO, RESISTENCIA_TIPO, DESLOCAMENTO, INVENTARIO, DT_ATRIBUTO, DT_PERSONAGEM,
 ];
 
-export const NOME_TIPO_DANO: Readonly<Record<TipoDanoEnum, string>> = {
-    [TipoDanoEnum.FISICO]: "Físico",
-    [TipoDanoEnum.BALISTICO]: "Balístico",
-    [TipoDanoEnum.EXPLOSAO]: "Explosão",
-    [TipoDanoEnum.QUIMICO]: "Químico",
-    [TipoDanoEnum.MENTAL]: "Mental",
-};
+export { NOME_TIPO_DANO };
 
 export const NOME_SUBTIPO_DANO: Readonly<Record<SubtipoDanoEnum, string>> = {
     [SubtipoDanoEnum.CORTE]: "Corte",
@@ -80,8 +75,7 @@ const NOME_NUMERO: Readonly<Record<NumeroAgenteEnum, string>> = {
 export function nomearNumero({ numero, atributo, tipoDano }: NumeroAlvoDto): string {
     if (numero === ATRIBUTO && atributo) return NOME_ATRIBUTO[atributo];
     if (atributo) return `${NOME_NUMERO[numero]} de ${NOME_ATRIBUTO[atributo]}`;
-    if (tipoDano === TipoDanoEnum.MENTAL) return "Resistência Mental";
-    return tipoDano ? `${NOME_NUMERO[numero]} a ${NOME_TIPO_DANO[tipoDano]}` : NOME_NUMERO[numero];
+    return tipoDano ? nomearContraTipo(NOME_NUMERO[numero], tipoDano) : NOME_NUMERO[numero];
 }
 
 /** A conta aberta de um número da ficha, ou `null` no que só existe dentro de outra conta. */

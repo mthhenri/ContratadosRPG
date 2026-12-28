@@ -10,6 +10,7 @@ import {
   EncontroStatusEnum,
   TipoCampanhaMembroPapelEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
 import { BusinessException, UnauthorizedAccessException } from '../../core/exceptions';
@@ -116,6 +117,7 @@ describe('EncontroService — condução (m7-04)', () => {
     emitirEncontroAlterado: ReturnType<typeof vi.fn>;
     emitirEncontroIniciativaPedido: ReturnType<typeof vi.fn>;
   };
+  let encontroV5: { ajustarVida: ReturnType<typeof vi.fn> };
   let service: EncontroService;
 
   beforeEach(() => {
@@ -150,13 +152,14 @@ describe('EncontroService — condução (m7-04)', () => {
       emitirEncontroAlterado: vi.fn(),
       emitirEncontroIniciativaPedido: vi.fn(),
     };
+    encontroV5 = { ajustarVida: vi.fn() };
     service = new EncontroService(
       encontroRepositorio as unknown as EncontroRepository,
       campanhaRepositorio as unknown as CampanhaRepository,
       fichaService as unknown as FichaService,
       campanhaGateway as unknown as CampanhaGateway,
       { salvarImagem: vi.fn(), excluirImagem: vi.fn() } as unknown as ArmazenamentoProvedor,
-      {} as EncontroV5Service,
+      encontroV5 as unknown as EncontroV5Service,
     );
   });
 
@@ -486,6 +489,24 @@ describe('EncontroService — condução (m7-04)', () => {
       expect(encontroRepositorio.registrarEvento).toHaveBeenCalledWith(
         expect.objectContaining({ tipo: EncontroEventoTipoEnum.CURA }),
       );
+    });
+
+    it('dano de condição todo segurado pela resistência só conta como cobrado na 5.0.0', async () => {
+      const cobrar = (condicaoDoDano?: string) => service.ajustarVida(
+        { id: 100, delta: 0, origemTexto: 'Sangramento', condicaoDoDano }, mestre,
+      );
+      encontroRepositorio.recuperarCombatentePorId.mockResolvedValue(criarCombatenteLinha());
+      await expect(cobrar('SANGRAMENTO')).rejects.toThrow(BusinessException);
+      encontroRepositorio.recuperarPorId.mockResolvedValue(
+        criarEncontroLinha({ motor: TipoMotorEnum.V5 }),
+      );
+      await expect(cobrar()).rejects.toThrow(BusinessException);
+      await cobrar('SANGRAMENTO');
+      expect(encontroV5.ajustarVida).toHaveBeenCalledOnce();
+      expect(encontroRepositorio.registrarEvento).toHaveBeenCalledWith(expect.objectContaining({
+        tipo: EncontroEventoTipoEnum.DANO,
+        texto: expect.stringContaining('segurou o dano de Sangramento') as string,
+      }));
     });
 
     it('encontro encerrado não aceita dano', async () => {

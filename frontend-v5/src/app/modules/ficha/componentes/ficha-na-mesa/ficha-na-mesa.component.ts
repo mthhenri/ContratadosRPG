@@ -96,13 +96,13 @@ export class FichaNaMesa {
     });
   }
 
-  /** Abre a janela que o combate pediu a esta ficha: a da Iniciativa ou a do dano no turno. */
+  /** Abre a janela que o combate pediu a esta ficha: Iniciativa, golpe ou dano no turno. */
   private atenderCombate(): void {
     const pedido = this.combate!.pedido()!;
     this.combate!.atender();
     if (this.soLeitura()) return;
-    if (pedido.janela === "INICIATIVA") {
-      this.jogo.abrir({ janela: "INICIATIVA" });
+    if (pedido.janela !== "CONDICAO") {
+      this.jogo.abrir({ janela: pedido.janela });
       return;
     }
     const sofrida = this.ficha()!.estado.condicoes

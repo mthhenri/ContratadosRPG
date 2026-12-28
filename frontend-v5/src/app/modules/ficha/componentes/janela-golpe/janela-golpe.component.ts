@@ -8,7 +8,9 @@ import {
 import {
   montarContaLivre, sortearDado, type ParcelaDto,
 } from "@contratados-rpg/shared/motores/v5/comum";
-import { calcularDanoRecebido } from "@contratados-rpg/shared/motores/v5/defesa";
+import {
+  calcularDanoRecebido, type DanoRecebidoDto,
+} from "@contratados-rpg/shared/motores/v5/defesa";
 import {
   AmplificadorEnum, CondicaoEnum, HabilidadeEnum, MaestriaEnum, ReacaoEnum, TipoDanoEnum,
   type AtributoEnum, type GrauLesaoEnum,
@@ -23,12 +25,15 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
 import { listarMudancasLesao } from "../../lesoes-agente";
 import { guardarDado } from "../../resultado-guardado";
-import { lerTipoDano, OPCAO_SEM_TIPO, OPCOES_TIPO_DANO } from "../../tipos-dano";
 import type { UsoMarcado } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { ContaDano } from "../conta-dano/conta-dano.component";
 import { Escolha } from "../escolha/escolha.component";
 import { alternarCodigo, Marcas, type OpcaoMarca } from "../marcas/marcas.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
+import {
+  GOLPE_NOVO, lerPartesGolpe, PartesGolpe, somarGolpe,
+} from "../partes-golpe/partes-golpe.component";
 import { Passo } from "../passo/passo.component";
 
 const H = HabilidadeEnum;
@@ -43,13 +48,7 @@ const COM_FURIA: readonly TipoDanoEnum[] = [
 type Marca = "GUARDA" | "FURIA" | "AMPLIFICADOR_DEFESA" | "METADE" | "RESISTENTE"
   | "COURO_GROSSO" | "EVASAO" | "NAO_VOU_CAIR" | "AMPLIFICADOR_VIDA";
 
-/** Uma parte do golpe, como o Mestre disse: quanto e de que tipo. */
-interface ParteGolpe {
-  readonly dano: number;
-  readonly tipo: string;
-}
-
-const PARTE_NOVA: ParteGolpe = { dano: 0, tipo: OPCOES_TIPO_DANO[0].valor };
+const SEM_DANO: DanoRecebidoDto = { total: 0, partes: [], parcelas: [] };
 
 /** O que o golpe fez, depois de aplicado. */
 interface GolpeSofrido {
@@ -60,7 +59,7 @@ interface GolpeSofrido {
 /** "Recebi um golpe": a reação e o número dela, o dano que passou e o que ele muda na ficha. */
 @Component({
   selector: "app-janela-golpe",
-  imports: [AvisoFicha, Botao, Escolha, Marcas, NumeroAvulso, Passo],
+  imports: [AvisoFicha, Botao, ContaDano, Escolha, Marcas, NumeroAvulso, PartesGolpe, Passo],
   templateUrl: "./janela-golpe.component.html",
   styleUrl: "../formulario-ficha.scss",
 })
@@ -69,11 +68,10 @@ export class JanelaGolpe {
   private readonly jogo = inject(JogoAgente);
   private readonly amplificadores = inject(AmplificadoresAgente);
 
-  protected readonly TIPOS = [OPCAO_SEM_TIPO, ...OPCOES_TIPO_DANO];
   protected readonly reacao = signal<string>(SEM_REACAO);
   protected readonly marcas = signal<ReadonlySet<Marca>>(new Set());
   protected readonly somaDefesa = signal(0);
-  protected readonly partes = signal<readonly ParteGolpe[]>([PARTE_NOVA]);
+  protected readonly partes = signal(GOLPE_NOVO);
   protected readonly ignorada = signal(0);
   protected readonly furiaResistencia = signal(0);
   protected readonly sofrido = signal<GolpeSofrido | null>(null);
@@ -83,8 +81,8 @@ export class JanelaGolpe {
   protected readonly furia = computed(() => this.jogo.estado()?.furia ?? 0);
   protected readonly furiaLivre = computed(() =>
     Math.max(0, this.furia() - (this.tem("FURIA") ? FURIA_NA_DEFESA : 0)));
-  private readonly mental = computed(() => this.partes()
-    .some(({ tipo }) => lerTipoDano(tipo)?.tipo === TipoDanoEnum.MENTAL));
+  private readonly mental = computed(() => lerPartesGolpe(this.partes())
+    .some(({ tipo }) => tipo === TipoDanoEnum.MENTAL));
 
   protected readonly reacoes = computed(() => {
     const agente = this.store.agente();
@@ -153,16 +151,14 @@ export class JanelaGolpe {
       this.jogo.obterAmplificador(AmplificadorEnum.VIDA) !== null],
   ]) : []));
 
-  protected readonly bruto = computed(() =>
-    this.partes().reduce((soma, { dano }) => soma + dano, 0));
-  protected readonly passa = computed(() => {
+  protected readonly bruto = computed(() => somarGolpe(this.partes()));
+  protected readonly recebido = computed(() => {
     const agente = this.store.agente();
-    if (!agente) return 0;
+    if (!agente) return SEM_DANO;
     const { dano, tipos } = agente.resistencias;
     const daFuria = this.furiaResistencia() * RESISTENCIA_POR_FURIA;
     return calcularDanoRecebido({
-      partes: this.partes().map((parte) =>
-        ({ dano: parte.dano, tipo: lerTipoDano(parte.tipo)?.tipo })),
+      partes: lerPartesGolpe(this.partes()),
       resistenciaDano: dano.total,
       resistencias: Object.fromEntries(Object.values(TipoDanoEnum).map((tipo) =>
         [tipo, tipos[tipo].total + (COM_FURIA.includes(tipo) ? daFuria : 0)])),
@@ -171,8 +167,9 @@ export class JanelaGolpe {
       metades: Number(this.vale("METADE")) + Number(this.vale("RESISTENTE")),
       reducoes: (this.vale("COURO_GROSSO") ? this.reduzirCom(H.COURO_GROSSO) : 0)
         + (this.vale("EVASAO") ? this.reduzirCom(H.EVASAO) : 0),
-    }).total;
+    });
   });
+  protected readonly passa = computed(() => this.recebido().total);
   private readonly golpe = computed(() => this.jogo.preverGolpe(this.passa()));
   private readonly cairia = computed(() => {
     const golpe = this.golpe();
@@ -212,19 +209,6 @@ export class JanelaGolpe {
       titulo: "Recuar!", detalhe: `1D${faces}`, total: String(lado),
       resultado: guardarDado(faces, lado),
     });
-  }
-
-  protected mudarParte(indice: number, campos: Partial<ParteGolpe>): void {
-    this.partes.update((partes) => partes.map((parte, posicao) =>
-      (posicao === indice ? { ...parte, ...campos } : parte)));
-  }
-
-  protected somarParte(): void {
-    this.partes.update((partes) => [...partes, PARTE_NOVA]);
-  }
-
-  protected tirarParte(): void {
-    this.partes.update((partes) => partes.slice(0, -1));
   }
 
   /** Não acertou: só a reação é cobrada. */
