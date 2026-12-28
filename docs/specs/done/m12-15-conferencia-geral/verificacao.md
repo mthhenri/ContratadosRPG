@@ -147,6 +147,6 @@ Mudaram no motor, com teste, e nenhuma das 24 fichas de prova mudou de número:
 | 7 | A Grave com Reparo conta como Leve: outra Leve se junta a ela, vira Grave, e a prótese se perde. O motor já fazia isso, e ganhou teste |
 | 8 | Com média negativa, o Experimento entra com −1, e os outros com 0 |
 | 9 | Queima-Roupa só ao disparar: não vale no escudo arremessado, nem em outra arma arremessada |
-| 16 | A Torreta usa o atributo Pontaria e a Proficiência do dono, e nenhum bônus dele: nem habilidade, Maestria, legado ou Dom |
+| 16 | A Torreta usa o atributo Pontaria e a Proficiência do dono, e nenhum bônus dele: nem habilidade, Maestria, legado ou Dom. Os Braços Pesados dele também não tiram dado do dano |
 
 As outras ficam como estão: 3, 4, 10, 11, 12, 13, 14, 15, 17 e o arredondamento antes de dobrar da nº 1.

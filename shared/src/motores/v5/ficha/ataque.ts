@@ -153,11 +153,12 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
     const corpoACorpo = ehCorpoACorpo(montado);
     const ataque = montado && { ...montado, degraus: corpoACorpo ? degraus : 0 };
     /**
-     * A Torreta usa o atributo Pontaria e a Proficiência do dono, e nenhum bônus dele (autor,
-     * 28/12/2026): nem habilidade, Maestria, legado ou Dom.
+     * A Torreta usa o atributo Pontaria e a Proficiência do dono, e nada mais dele (autor,
+     * 28/12/2026): nem habilidade, Maestria, legado ou Dom, nem os Braços Pesados no dano.
      */
     const ehTorreta = ataque?.arma.item === ItemEnum.TORRETA;
-    const dono = ehTorreta ? { ...agente, maestria: undefined, legados: [] } : agente;
+    const dono = ehTorreta
+        ? { ...agente, maestria: undefined, legados: [], penalidadesEnergia: [] } : agente;
     const contexto = montarContextoAtaque({ ...dto, agente: dono });
     const efeitos = calcularEfeitosAtaque({
         ...contexto,

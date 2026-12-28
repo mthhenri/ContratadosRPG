@@ -592,6 +592,14 @@ describe("ataque — a situação e o estado de quem ataca", () => {
         expect(escreverFormula(dano.formula)).toBe("1D12");
     });
 
+    it("os Braços Pesados do dono tiram dado do ataque dele, e não da Torreta", () => {
+        const penalidadesEnergia = [PenalidadeEnergiaEnum.BRACOS_PESADOS];
+        const escreverDano = (item: ItemEnum) =>
+            escreverFormula(atacar(item, { penalidadesEnergia }).dano.formula);
+        expect([escreverDano(ARMA_GRANDE), escreverDano(ItemEnum.TORRETA)])
+            .toEqual(["1D8 + 4", "1D12"]);
+    });
+
     it("os legados somam 2 no teste e 2 no dano de todo ataque", () => {
         const { teste, dano } = atacar(ARMA_GRANDE, { legados: [2, 10] });
         expect(teste.valor.total).toBe(7 + 2);
