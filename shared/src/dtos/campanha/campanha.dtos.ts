@@ -1,4 +1,4 @@
-import type { ArquetipoEnum, ClasseEnum, ItemCategoriaEnum, TipoCampanhaMembroPapelEnum } from '../../enums';
+import type { ArquetipoEnum, ClasseEnum, ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoMotorEnum } from '../../enums';
 import type { EncontroRecuperadoDto } from '../encontro';
 import type { CenaRecuperadaDto } from "../cena";
 import type { FichaResumoDto } from '../ficha';
@@ -33,6 +33,8 @@ export interface CampanhaCriadaDto {
   readonly descricao: string | null;
   readonly codigoConvite: string;
   readonly codigoConviteEspectador: string;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -80,6 +82,8 @@ export interface CampanhaResumoDto {
   readonly codigoConviteEspectador: string | null;
   /** `GREATEST` entre `campanha.updated_date` e a última ficha visível alterada (ISO). */
   readonly alteradoEm: string;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -113,6 +117,8 @@ export interface CampanhaRecuperadaDto {
    * `na_base = null` no banco, tratado como `true` na leitura (`COALESCE`).
    */
   readonly naBase: boolean;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /** Entrada pública da alteração de campanha (nome/descrição) — só o mestre pode alterar. */
@@ -144,6 +150,8 @@ export interface CampanhaInternoCriarDto {
   readonly descricao?: string;
   readonly codigoConvite: string;
   readonly codigoConviteEspectador: string;
+  /** Motor de regras gravado na criação — `codigo` de `tipo_motor`, traduzido no SQL. */
+  readonly motor: TipoMotorEnum;
 }
 
 /**

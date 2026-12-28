@@ -65,6 +65,7 @@ import {
   ItemCategoriaEnum,
   TipoCampanhaMembroPapelEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
   TipoUsuarioEnum,
 } from '@contratados-rpg/shared/enums';
 import {
@@ -159,6 +160,7 @@ export class FichaService {
         campanhaId: null,
         usuarioId: usuarioAtivo.sub,
         tipo: TipoFichaEnum.JOGADOR,
+        motor: TipoMotorEnum.V4,
         nome: dto.nome,
         cor: dto.cor ?? null,
         dados: this.aplicarPresetIniciativa(this.aplicarSnapshotDeMaximos(dto.dados)),
@@ -188,6 +190,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: donoId,
       tipo: TipoFichaEnum.JOGADOR,
+      motor: TipoMotorEnum.V4,
       nome: dto.nome,
       cor: dto.cor ?? null,
       dados: this.aplicarPresetIniciativa(this.aplicarSnapshotDeMaximos(dto.dados)),
@@ -416,6 +419,7 @@ export class FichaService {
       personalidade: fichaInterna.personalidade,
       origemNome: fichaInterna.origemNome,
       sobrecarregado: this.calcularSobrecarregado(fichaInterna),
+      motor: fichaInterna.motor,
     };
   }
 
@@ -944,6 +948,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
       tipo: TipoFichaEnum.CRIATURA,
+      motor: TipoMotorEnum.V4,
       nome: dto.nome,
       cor: dto.cor ?? null,
       dados: dto.dados as unknown as FichaJogadorDadosDto,
@@ -1039,7 +1044,7 @@ export class FichaService {
         // Mesma fronteira JSONB da criatura (m4-03); o contrato público permanece próprio.
         const ficha = await this.fichaRepositorio.criarFicha({
             campanhaId: dto.campanhaId, usuarioId: usuarioAtivo.sub, tipo: TipoFichaEnum.NPC,
-            nome: dto.nome, cor: dto.cor ?? null,
+            motor: TipoMotorEnum.V4, nome: dto.nome, cor: dto.cor ?? null,
             dados: dados as unknown as FichaJogadorDadosDto,
         });
         this.emitirFichaEntrouNaCampanha(ficha, { tipo: TipoFichaEnum.NPC, oculta: false });
@@ -1329,6 +1334,11 @@ export class FichaService {
     if (typeof ficha.nome !== 'string' || !ficha.nome.trim()) {
       throw new BusinessException('A ficha importada não tem nome');
     }
+    // Arquivo sem marca é anterior à m12-06, todo da 4.1.4.
+    const motor = ficha.motor ?? TipoMotorEnum.V4;
+    if (motor !== TipoMotorEnum.V4) {
+      throw new BusinessException('Só é possível importar ficha das regras 4.1.4');
+    }
     this.validarCor(ficha.cor);
 
     let dados: FichaJogadorDadosDto;
@@ -1347,6 +1357,7 @@ export class FichaService {
       campanhaId: null,
       usuarioId: usuarioAtivo.sub,
       tipo: ficha.tipo,
+      motor,
       nome: ficha.nome.trim(),
       cor: ficha.cor ?? null,
       dados,
@@ -1414,6 +1425,7 @@ export class FichaService {
         campanhaId: fichaOriginal.campanhaId,
         usuarioId: usuarioAtivo.sub,
         tipo: fichaOriginal.tipo,
+        motor: fichaOriginal.motor ?? TipoMotorEnum.V4,
         nome: `${fichaOriginal.nome} (cópia)`,
         cor: fichaOriginal.cor,
         dados: fichaOriginal.dados,

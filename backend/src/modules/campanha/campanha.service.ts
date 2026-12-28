@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
+import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoMotorEnum } from '@contratados-rpg/shared/enums';
 import type {
   CampanhaAlteradaDto,
   CampanhaConviteEspectadorRegeneradoDto,
@@ -112,6 +112,7 @@ export class CampanhaService {
       descricao: dto.descricao,
       codigoConvite: this.gerarCodigoConvite(),
       codigoConviteEspectador: this.gerarCodigoConvite(),
+      motor: TipoMotorEnum.V4,
     });
 
     await this.campanhaRepositorio.criarMembro({

@@ -1,4 +1,4 @@
-import type { TipoFichaEnum } from '../../enums';
+import type { TipoFichaEnum, TipoMotorEnum } from '../../enums';
 import type { FichaCriaturaDadosDto } from './ficha-criatura.dtos';
 import type { FichaNpcDadosDto } from './ficha-npc.dtos';
 import type { FichaJogadorDadosDto } from './ficha.dtos';
@@ -21,6 +21,8 @@ export interface FichaCriaturaExportadaDto {
   readonly nome: string;
   readonly cor: string | null;
   readonly dados: FichaCriaturaDadosDto;
+  /** Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /** Mesmo envelope de {@link FichaCriaturaExportadaDto}, para NPC. */
@@ -32,6 +34,8 @@ export interface FichaNpcExportadaDto {
   readonly nome: string;
   readonly cor: string | null;
   readonly dados: FichaNpcDadosDto;
+  /** Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -46,6 +50,8 @@ export interface FichaJogadorExportadaDto {
   readonly nome: string;
   readonly cor: string | null;
   readonly dados: FichaJogadorDadosDto;
+  /** Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**

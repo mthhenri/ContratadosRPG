@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-06: cada campanha e ficha guarda a versão das regras
+
+Migration `0048`: tabela `tipo_motor` (`V4`, `V5`) e a coluna `tipo_motor_id` em `campanha` e `ficha`. Tudo o
+que existe vira `V4`, inclusive o excluído, com o gatilho de `updated_date` desligado: nenhuma data muda. A API
+grava a marca ao criar e a devolve no campo `motor`. Aplicada só no banco local.
+
+- **A coluna aceita vazio até a m12-08.** Na publicação, a API anterior ainda cria registros depois da
+  migration. A nova lê vazio como `V4`, no SQL. Provado com a API da m12-04 rodando sobre o banco novo.
+- **`motor` é opcional nos contratos de saída**, como o `tipo` da ficha, para nenhum teste do site mudar.
+- `contratos-gerados.ts` cresceu 681 linhas; 553 são contratos do calendário, que não tinham sido gerados.
+- Evidências: [verificacao.md](../specs/done/m12-06-marca-no-banco/verificacao.md).
+
 ## 2026-12-27 — m12-05: seletor de motor
 
 `shared/src/motores/motor.ts` entrega as contas da versão pedida, `V4` (4.1.4) ou `V5` (5.0.0), agrupadas em

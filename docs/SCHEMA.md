@@ -113,11 +113,18 @@ CREATE TABLE tipo_calendario_anexo (
   descricao VARCHAR(80) NOT NULL
 );
 -- uix_tipo_calendario_anexo_codigo_ativo: UNIQUE (codigo, is_deleted)
+
+CREATE TABLE tipo_motor (
+  -- BaseEntity...
+  codigo    VARCHAR NOT NULL,   -- V4 (regras 4.1.4) | V5 (regras 5.0.0) (migration 0048)
+  descricao VARCHAR NOT NULL
+);
+-- uix_tipo_motor_codigo_ativo: UNIQUE (codigo) WHERE is_deleted = false
 ```
 
 Enums TS espelhos: `TipoCampanhaMembroPapelEnum`, `TipoUsuarioEnum`, `TipoFichaEnum`, `RolagemVisibilidadeEnum`,
-`EncontroStatusEnum`, `CenaTipoEnum`, `CenaStatusEnum`, `TipoDocumentoEnum`, `TipoCalendarioAnexoEnum`
-(em `shared/src/enums/`). `RolagemVisibilidadeEnum` é coluna relacional de `rolagem` (não vive no
+`EncontroStatusEnum`, `CenaTipoEnum`, `CenaStatusEnum`, `TipoDocumentoEnum`, `TipoCalendarioAnexoEnum`,
+`TipoMotorEnum` (em `shared/src/enums/`). `RolagemVisibilidadeEnum` é coluna relacional de `rolagem` (não vive no
 JSONB) — a exceção do §10.3 abaixo não se aplica a ela, segue a regra geral §10.2.12.
 
 > **Enums de conteúdo de jogo** (`ClasseEnum`, `PatenteEnum`, categorias de item, portes…)
@@ -164,11 +171,17 @@ CREATE TABLE campanha (
   nome                        VARCHAR NOT NULL,
   descricao                   TEXT,
   codigo_convite              VARCHAR NOT NULL,   -- entra como JOGADOR; regenerável pelo mestre
-  codigo_convite_espectador   VARCHAR NOT NULL    -- entra como ESPECTADOR (m8-01); idem, independente
+  codigo_convite_espectador   VARCHAR NOT NULL,   -- entra como ESPECTADOR (m8-01); idem, independente
+  tipo_motor_id               INTEGER             -- fk_campanha_tipo_motor (m12-06, ver nota abaixo)
 );
 -- uix_campanha_codigo_convite_ativo: UNIQUE (codigo_convite) WHERE is_deleted = false
 -- uix_campanha_codigo_convite_espectador_ativo: UNIQUE (codigo_convite_espectador) WHERE is_deleted = false
 ```
+
+**`tipo_motor_id`, em `campanha` e em `ficha` (m12-06).** Diz com quais regras o registro é calculado.
+Aceita vazio só até a m12-08, porque a API anterior ainda cria registros enquanto a nova sobe. Vazio
+**vale `V4`**, e quem resolve é o SQL do repositório (`colunaMotor`, em `backend/src/core/motor/`): fora
+dele a marca é sempre o código, no campo `motor`.
 
 ## campanha_membro (M2)
 
@@ -197,6 +210,7 @@ CREATE TABLE ficha (
   campanha_id    INTEGER,            -- fk_ficha_campanha (nullable — m3-28, ver nota abaixo)
   usuario_id     INTEGER NOT NULL,   -- fk_ficha_usuario (dono; mestre para CRIATURA/NPC)
   tipo_ficha_id  INTEGER NOT NULL,   -- fk_ficha_tipo_ficha
+  tipo_motor_id  INTEGER,            -- fk_ficha_tipo_motor (m12-06, ver nota em campanha)
   nome           VARCHAR NOT NULL,
   dados          JSONB   NOT NULL    -- conteúdo de jogo — forma abaixo
 );

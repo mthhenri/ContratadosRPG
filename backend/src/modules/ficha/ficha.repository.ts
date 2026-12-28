@@ -28,6 +28,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/ficha';
 import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
+import { colunaMotor } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -46,25 +47,27 @@ export class FichaRepository extends BaseRepository {
 
   /**
    * Insere uma nova ficha e retorna seus dados. O `dono` (`usuarioId`) e o `tipo` já vêm
-   * resolvidos da service; o `codigo` do tipo é traduzido para o `id` de `tipo_ficha` por
-   * subconsulta (§10.2.12) e o documento de jogo entra no JSONB `dados` (cast `::jsonb`). Segue o
+   * resolvidos da service; os `codigo`s do tipo e do motor de regras (m12-06) são traduzidos para os
+   * `id`s de `tipo_ficha` e `tipo_motor` por subconsulta (§10.2.12) e o documento de jogo entra no JSONB `dados` (cast `::jsonb`). Segue o
    * padrão `INSERT ... SELECT ... RETURNING` com BaseEntity explícita, sem `VALUES` e sem `DEFAULT`
    * (§10.2.6/§10.2.8).
    */
   async criarFicha(dto: FichaInternoCriarDto): Promise<FichaCriadaDto> {
     const [fichaCriada] = await this.executarConsulta<FichaCriadaDto>(
       `INSERT INTO ficha
-         (campanha_id, usuario_id, tipo_ficha_id, nome, cor, imagem_url, dados,
+         (campanha_id, usuario_id, tipo_ficha_id, tipo_motor_id, nome, cor, imagem_url, dados,
           created_date, updated_date, is_deleted)
        SELECT :campanhaId, :usuarioId,
               (SELECT id FROM tipo_ficha WHERE codigo = :tipo AND is_deleted = false),
+              (SELECT id FROM tipo_motor WHERE codigo = :motor AND is_deleted = false),
               :nome, :cor, :imagemUrl, :dados::jsonb, NOW(), NOW(), false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor,
-                 imagem_url AS "imagemUrl", dados`,
+                 imagem_url AS "imagemUrl", ${colunaMotor('ficha')}, dados`,
       {
         campanhaId: dto.campanhaId,
         usuarioId: dto.usuarioId,
         tipo: dto.tipo,
+        motor: dto.motor,
         nome: dto.nome,
         cor: dto.cor,
         // A ficha sempre nasce sem avatar (m3-62): não há `id` ainda para o endpoint dedicado de
@@ -86,7 +89,8 @@ export class FichaRepository extends BaseRepository {
     const [fichaEncontrada] = await this.executarConsulta<FichaRecuperadaDto>(
       `SELECT ficha.id, ficha.campanha_id AS "campanhaId", ficha.usuario_id AS "usuarioId", ficha.nome, ficha.cor,
               ficha.imagem_url AS "imagemUrl", ficha.imagem_foco AS "imagemFoco",
-              COALESCE(ficha.oculta, false) AS oculta, tipo_ficha.codigo AS tipo, ficha.dados
+              COALESCE(ficha.oculta, false) AS oculta, tipo_ficha.codigo AS tipo,
+              ${colunaMotor('ficha')}, ficha.dados
        FROM ficha
        ${this.juncaoTipoResumo()}
        WHERE ficha.id = :id AND ficha.is_deleted = false`,
@@ -151,6 +155,7 @@ export class FichaRepository extends BaseRepository {
               ficha.imagem_url AS "imagemUrl",
               COALESCE(ficha.oculta, false) AS oculta,
               tipo_ficha.codigo AS tipo,
+              ${colunaMotor('ficha')},
               ficha.dados->>'classe' AS classe,
               ficha.dados->>'arquetipo' AS arquetipo,
               (ficha.dados->>'nivel')::int AS nivel,
@@ -347,7 +352,8 @@ export class FichaRepository extends BaseRepository {
        SET nome = :nome, cor = :cor, imagem_foco = :imagemFoco::jsonb, oculta = :oculta, dados = :dados::jsonb, updated_date = NOW()
        WHERE id = :id AND is_deleted = false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor, imagem_url AS "imagemUrl",
-                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta, dados`,
+                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta,
+                 ${colunaMotor('ficha')}, dados`,
       {
         id: dto.id,
         nome: dto.nome,
@@ -368,7 +374,8 @@ export class FichaRepository extends BaseRepository {
            updated_date = NOW()
        WHERE id = :id AND is_deleted = false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor, imagem_url AS "imagemUrl",
-                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta, dados`,
+                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta,
+                 ${colunaMotor('ficha')}, dados`,
       { id: dto.id, estado: JSON.stringify(dto.estado) },
     );
     return fichaAlterada;
@@ -388,7 +395,8 @@ export class FichaRepository extends BaseRepository {
            updated_date = NOW()
        WHERE id = :id AND is_deleted = false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor, imagem_url AS "imagemUrl",
-                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta, dados`,
+                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta,
+                 ${colunaMotor('ficha')}, dados`,
       { id: dto.id, vidaAtual: dto.vidaAtual },
     );
     return fichaAlterada;
@@ -409,7 +417,8 @@ export class FichaRepository extends BaseRepository {
              WHERE id = :id AND is_deleted = false
              RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor,
                        imagem_url AS "imagemUrl", imagem_foco AS "imagemFoco",
-                       COALESCE(oculta, false) AS oculta, dados`,
+                       COALESCE(oculta, false) AS oculta,
+                 ${colunaMotor('ficha')}, dados`,
             {
                 id: dto.id,
                 vida: JSON.stringify({ vidaAtual: dto.vidaAtual }),
@@ -431,7 +440,8 @@ export class FichaRepository extends BaseRepository {
        SET dados = :dados::jsonb, updated_date = NOW()
        WHERE id = :id AND is_deleted = false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor, imagem_url AS "imagemUrl",
-                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta, dados`,
+                 imagem_foco AS "imagemFoco", COALESCE(oculta, false) AS oculta,
+                 ${colunaMotor('ficha')}, dados`,
       { id: dto.id, dados: JSON.stringify(dto.dados) },
     );
     return fichaAlterada;
@@ -470,7 +480,7 @@ export class FichaRepository extends BaseRepository {
        SET campanha_id = :campanhaId, updated_date = NOW()
        WHERE id = :id AND is_deleted = false
        RETURNING id, campanha_id AS "campanhaId", usuario_id AS "usuarioId", nome, cor,
-                 imagem_url AS "imagemUrl", dados`,
+                 imagem_url AS "imagemUrl", ${colunaMotor('ficha')}, dados`,
       { id: dto.id, campanhaId: dto.campanhaId },
     );
     return fichaAtribuida;

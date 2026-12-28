@@ -1,3 +1,4 @@
+import type { TipoMotorEnum } from '../../enums';
 import type { FichaCriaturaDadosDto } from './ficha-criatura.dtos';
 import type { FichaImagemFocoDto } from './ficha-operacao.dtos';
 
@@ -68,6 +69,8 @@ export interface FichaCriaturaCriadaDto {
   /** Sempre `null` na criação — mesmo fluxo de upload em dois passos de `FichaCriadaDto.imagemUrl`. */
   readonly imagemUrl: string | null;
   readonly dados: FichaCriaturaDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -94,6 +97,8 @@ export interface FichaCriaturaRecuperadaDto {
   /** Ficha oculta (m3-65) — mesmo campo de `FichaRecuperadaDto.oculta`. */
   readonly oculta: boolean;
   readonly dados: FichaCriaturaDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -129,6 +134,8 @@ export interface FichaCriaturaAlteradaDto {
   readonly imagemFoco: FichaImagemFocoDto | null;
   readonly oculta: boolean;
   readonly dados: FichaCriaturaDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**

@@ -27,6 +27,7 @@ import {
   ModificacaoEfeitoTipoEnum,
   TipoCampanhaMembroPapelEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
 } from '@contratados-rpg/shared/enums';
 import {
   calcularDerivados,
@@ -394,6 +395,7 @@ describe('FichaService', () => {
         campanhaId: 3,
         usuarioId: usuarioDono.sub,
         tipo: TipoFichaEnum.JOGADOR,
+        motor: TipoMotorEnum.V4,
         nome: 'Agente Alfa',
         cor: null,
         // m3-10: o backend grava o snapshot de Vida/Energia máximas na criação.
@@ -872,6 +874,7 @@ describe('FichaService', () => {
           campanhaId: null,
           usuarioId: usuarioDono.sub,
           tipo: TipoFichaEnum.JOGADOR,
+          motor: TipoMotorEnum.V4,
           nome: 'Solta',
           cor: null,
           dados: comSnapshot(criarDados()),
@@ -2488,6 +2491,7 @@ describe('FichaService', () => {
         campanhaId: 3,
         usuarioId: usuarioDono.sub,
         tipo: TipoFichaEnum.JOGADOR,
+        motor: TipoMotorEnum.V4,
         nome: 'Agente Alfa (cópia)',
         cor: null,
         dados: comSnapshot(criarDados()),
@@ -2556,6 +2560,7 @@ describe('FichaService', () => {
         campanhaId: 3,
         usuarioId: usuarioMestre.sub,
         tipo: TipoFichaEnum.CRIATURA,
+        motor: TipoMotorEnum.V4,
         nome: 'A Estátua (cópia)',
         cor: null,
         dados: criarDadosCriatura(),
@@ -3491,7 +3496,7 @@ describe('FichaService', () => {
         expect(resultado).toEqual({ id: 31, tipo: TipoFichaEnum.CRIATURA });
         expect(fichaRepositorio.criarFicha).toHaveBeenCalledWith({
           campanhaId: null, usuarioId: usuarioAdmin.sub, tipo: TipoFichaEnum.CRIATURA,
-          nome: 'A Estátua', cor: null, dados: dadosEditados(),
+          motor: TipoMotorEnum.V4, nome: 'A Estátua', cor: null, dados: dadosEditados(),
         });
         expect(campanhaGateway.emitirFichaCriada).not.toHaveBeenCalled();
       });
@@ -3508,6 +3513,8 @@ describe('FichaService', () => {
           { ...arquivo(), versao: 2 },
           { ...arquivo(), nome: '  ' },
           { ...arquivo(), tipo: TipoFichaEnum.JOGADOR },
+          { ...arquivo(), motor: TipoMotorEnum.V5 },
+          { ...arquivo(), motor: 'V9' },
           arquivo(criarDadosCriatura({ vd: -1 })),
         ];
         for (const ficha of invalidos) {
@@ -3563,6 +3570,7 @@ describe('FichaService', () => {
           campanhaId: 3,
           usuarioId: usuarioMestre.sub,
           tipo: TipoFichaEnum.CRIATURA,
+          motor: TipoMotorEnum.V4,
           nome: 'A Estátua',
           cor: null,
           dados: criarDadosCriatura(),
@@ -3637,6 +3645,7 @@ describe('FichaService', () => {
           campanhaId: null,
           usuarioId: usuarioMestre.sub,
           tipo: TipoFichaEnum.CRIATURA,
+          motor: TipoMotorEnum.V4,
           nome: 'A Estátua',
           cor: null,
           dados: criarDadosCriatura(),

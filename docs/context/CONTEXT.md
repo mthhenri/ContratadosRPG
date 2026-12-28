@@ -6,9 +6,10 @@
 > [m12-03](../specs/done/m12-03-ambiente-de-teste.spec.md) (ambiente de teste e
 > [base de comparação](../specs/done/m12-03-ambiente-de-teste/verificacao.md)), a
 > [m12-04](../specs/done/m12-04-mover-as-contas.spec.md) (contas da 4.1.x em `shared/src/motores/v4`, com o
-> apelido `shared/regras/*` e a trava de lint entre os motores) e a
-> [m12-05](../specs/done/m12-05-seletor.spec.md) (o seletor, `shared/src/motores/motor.ts`). Próxima: m12-06,
-> a marca de versão no banco. Nada desta
+> apelido `shared/regras/*` e a trava de lint entre os motores), a
+> [m12-05](../specs/done/m12-05-seletor.spec.md) (o seletor, `shared/src/motores/motor.ts`) e a
+> [m12-06](../specs/done/m12-06-marca-no-banco.spec.md) (migration `0048`: campanha e ficha guardam o motor,
+> campo `motor` nas respostas; aplicada só no banco local). Próxima: m12-07, a API com os dois motores. Nada desta
 > branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)

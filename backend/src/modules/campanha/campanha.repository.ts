@@ -39,6 +39,7 @@ import type {
 import type { UsuarioRecuperarDto } from '@contratados-rpg/shared/dtos/usuario';
 import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { BaseRepository } from '../../core/base/base.repository';
+import { colunaMotor } from '../../core/motor/motor.sql';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -80,16 +81,19 @@ export class CampanhaRepository extends BaseRepository {
   async criarCampanha(dto: CampanhaInternoCriarDto): Promise<CampanhaCriadaDto> {
     const [campanhaCriada] = await this.executarConsulta<CampanhaCriadaDto>(
       `INSERT INTO campanha
-         (nome, descricao, codigo_convite, codigo_convite_espectador,
+         (nome, descricao, codigo_convite, codigo_convite_espectador, tipo_motor_id,
           created_date, updated_date, is_deleted)
-       SELECT :nome, :descricao, :codigoConvite, :codigoConviteEspectador, NOW(), NOW(), false
+       SELECT :nome, :descricao, :codigoConvite, :codigoConviteEspectador,
+              (SELECT id FROM tipo_motor WHERE codigo = :motor AND is_deleted = false),
+              NOW(), NOW(), false
        RETURNING id, nome, descricao, codigo_convite AS "codigoConvite",
-                 codigo_convite_espectador AS "codigoConviteEspectador"`,
+                 codigo_convite_espectador AS "codigoConviteEspectador", ${colunaMotor('campanha')}`,
       {
         nome: dto.nome,
         descricao: dto.descricao ?? null,
         codigoConvite: dto.codigoConvite,
         codigoConviteEspectador: dto.codigoConviteEspectador,
+        motor: dto.motor,
       },
     );
     return campanhaCriada;
@@ -143,7 +147,7 @@ export class CampanhaRepository extends BaseRepository {
    */
   async listarPorUsuario(dto: CampanhaListarDto): Promise<CampanhaResumoDto[]> {
     return this.executarConsulta<CampanhaResumoDto>(
-      `SELECT campanha.id, campanha.nome, campanha.descricao,
+      `SELECT campanha.id, campanha.nome, campanha.descricao, ${colunaMotor('campanha')},
               tipo_campanha_membro_papel.codigo AS papel,
               membros_agregado.total AS "totalMembros",
               COALESCE(fichas_agregado.total, 0) AS "totalFichas",
@@ -260,7 +264,7 @@ export class CampanhaRepository extends BaseRepository {
     const [campanhaEncontrada] = await this.executarConsulta<CampanhaRecuperadaDto>(
       `SELECT id, nome, descricao, codigo_convite AS "codigoConvite",
               codigo_convite_espectador AS "codigoConviteEspectador",
-              COALESCE(na_base, true) AS "naBase"
+              COALESCE(na_base, true) AS "naBase", ${colunaMotor('campanha')}
        FROM campanha
        WHERE id = :id AND is_deleted = false`,
       { id: dto.id },

@@ -617,14 +617,15 @@ forma do documento (`@IsEnum`, `@IsInt`, ranges).
 usuario                     login UNIQUE, senha (hash bcrypt), nome
 
 campanha                    nome, descricao, codigo_convite UNIQUE,
-                             codigo_convite_espectador UNIQUE (m8-01)
+                             codigo_convite_espectador UNIQUE (m8-01), tipo_motor_id FK (m12-06)
 campanha_membro             campanha_id FK, usuario_id FK, tipo_campanha_membro_papel_id FK
 tipo_campanha_membro_papel  codigo: MESTRE | JOGADOR | ESPECTADOR — papel POR CAMPANHA, distinto
                              do papel GLOBAL da conta (tipo_usuario: NORMAL | ADMIN | TESTER, M6)
 
 ficha                       campanha_id FK, usuario_id FK (dono), tipo_ficha_id FK,
-                            nome, dados JSONB
+                            tipo_motor_id FK (m12-06), nome, dados JSONB
 tipo_ficha                  codigo: JOGADOR | CRIATURA | NPC
+tipo_motor                  codigo: V4 (4.1.4) | V5 (5.0.0) — com quais regras o registro é calculado
 
 usuario_ficha_acesso        ficha_id FK, usuario_id FK
                             └─ concessão de VISUALIZAÇÃO a outro membro da campanha

@@ -6,6 +6,7 @@ import type {
   NivelAmeacaEnum,
   PorteCriaturaEnum,
   TipoFichaEnum,
+  TipoMotorEnum,
 } from '../../enums';
 import type { AmplificadorAplicadoDto, CarrinhoItemDto } from '../../motores/v4/compras';
 import type { FichaAtributosDto, FichaHabilidadeDto, FichaJogadorDadosDto } from './ficha.dtos';
@@ -70,6 +71,8 @@ export interface FichaCriadaDto {
    */
   readonly imagemUrl: string | null;
   readonly dados: FichaJogadorDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -191,6 +194,8 @@ export interface FichaResumoDto {
    * salvo (retrocompat) — sem o máximo não há o que comparar.
    */
   readonly sobrecarregado?: boolean;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -276,6 +281,8 @@ export interface FichaRecuperadaDto {
    */
   readonly tipo?: TipoFichaEnum;
   readonly dados: FichaJogadorDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /**
@@ -322,6 +329,8 @@ export interface FichaAlteradaDto {
   /** Ficha oculta (m3-65) — ver {@link FichaRecuperadaDto.oculta}. */
   readonly oculta: boolean;
   readonly dados: FichaJogadorDadosDto;
+  /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+  readonly motor?: TipoMotorEnum;
 }
 
 /** Entrada da exclusão (soft delete) — o `id` vem do `@Param`. Só o dono ou o mestre podem. */
@@ -453,6 +462,8 @@ export interface FichaInternoCriarDto {
   /** Cor de identidade visual (m3-61) — ver {@link FichaCriarDto.cor}. */
   readonly cor: string | null;
   readonly dados: FichaJogadorDadosDto;
+  /** Motor de regras gravado na criação — `codigo` de `tipo_motor`, traduzido no SQL. */
+  readonly motor: TipoMotorEnum;
 }
 
 /**

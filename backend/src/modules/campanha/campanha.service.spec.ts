@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
+import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum, TipoMotorEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 
 // randomBytes dublado para tornar o código de convite determinístico no teste. Os bytes
 // 0..7 mapeiam para os 8 primeiros caracteres do alfabeto de convite → 'ABCDEFGH'. randomUUID
@@ -121,6 +121,7 @@ describe('CampanhaService', () => {
         // neste teste determinístico; em produção cada chamada usa bytes aleatórios distintos.
         codigoConvite: 'ABCDEFGH',
         codigoConviteEspectador: 'ABCDEFGH',
+        motor: TipoMotorEnum.V4,
       });
 
       expect(repositorio.criarMembro).toHaveBeenCalledWith({

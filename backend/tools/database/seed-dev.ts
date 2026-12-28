@@ -276,9 +276,11 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
   async garantirCampanha(campanha: DefinicaoCampanhaDev): Promise<number> {
     await this.transacao.raw(
       `INSERT INTO campanha
-         (nome, descricao, codigo_convite, codigo_convite_espectador,
+         (nome, descricao, codigo_convite, codigo_convite_espectador, tipo_motor_id,
           created_date, updated_date, is_deleted)
-       SELECT :nome, :descricao, :codigoConvite, :codigoConviteEspectador, NOW(), NOW(), false
+       SELECT :nome, :descricao, :codigoConvite, :codigoConviteEspectador,
+              (SELECT id FROM tipo_motor WHERE codigo = 'V4' AND is_deleted = false),
+              NOW(), NOW(), false
        WHERE NOT EXISTS (
          SELECT 1 FROM campanha WHERE codigo_convite = :codigoConvite AND is_deleted = false
        )`,
@@ -382,9 +384,10 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
     };
     await this.transacao.raw(
       `INSERT INTO ficha
-         (campanha_id, usuario_id, tipo_ficha_id, nome, cor, imagem_url, oculta, dados,
+         (campanha_id, usuario_id, tipo_ficha_id, tipo_motor_id, nome, cor, imagem_url, oculta, dados,
           created_date, updated_date, is_deleted)
-       SELECT :campanhaId, :usuarioId, :tipoFichaId, :nome, :cor, :imagemUrl, false,
+       SELECT :campanhaId, :usuarioId, :tipoFichaId,
+              (SELECT id FROM tipo_motor WHERE codigo = 'V4' AND is_deleted = false), :nome, :cor, :imagemUrl, false,
               CAST(:dados AS jsonb), NOW(), NOW(), false
        WHERE NOT EXISTS (
          SELECT 1 FROM ficha

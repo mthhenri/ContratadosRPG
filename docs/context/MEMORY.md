@@ -94,7 +94,7 @@ Estas são as fontes da verdade. Em conflito entre código e documento, **o docu
 
 | Quero mexer em | Fica em |
 |---|---|
-| **Seletor de motor** (V4 = 4.1.4, V5 = 5.0.0; só a API usa) | `shared/src/motores/motor.ts` (`obterMotor`, `resumirFicha`, `MotorSemContaErro`); `shared/src/enums/tipo-motor.enum.ts` |
+| **Seletor de motor** (V4 = 4.1.4, V5 = 5.0.0; só a API usa) | `shared/src/motores/motor.ts` (`obterMotor`, `resumirFicha`, `MotorSemContaErro`); `shared/src/enums/tipo-motor.enum.ts`; marca no banco: migration `0048`, `backend/src/core/motor/motor.sql.ts` |
 | **Motor de regras do jogo** (funções puras) | `shared/src/motores/v4/` — `agente/`, `compras/`, `dados/`, `descanso/`, `dt/`, `identidade/`, `novo-agente/`, `patente/`, `rolagem/` |
 | Ícones de identidade de classe/arquétipo (agente) | `shared/icone/icones-dominio.ts` (`ICONE_CLASSE`, `ICONE_ARQUETIPO`, `iconesIdentidade`); texto + ícones em `modules/ficha/componentes/identidade-classe/` (`app-identidade-classe`); chips da ficha usam `iconesClasse` direto |
 | Montador de rolagem (único, para todos; I-041) | `frontend/src/app/shared/montador-rolagem/` — casca, editor de teste (`montador-editor-pecas`), lista/adição (`montador-editor-termos`), inspeção (`montador-editor-termo`), apresentação, modelo, leitura e peças; consumidores: `modules/ficha/componentes/rolagem-rapida/` e `modules/encontro/componentes/rolagem-avulso/`; rolador das cenas do mestre em `modules/cena/componentes/rolagem-mestre/`; janela em `shared/janela-montador/`; guias em `shared/guia-montador/` e `shared/guia-formula/`; interface atual em `docs/specs/done/montador-rolagem-interface-e-guia/verificacao.md`; cobertura em `docs/specs/done/montador-rolagem-cobertura-telas/auditoria.md` |

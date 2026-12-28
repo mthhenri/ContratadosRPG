@@ -2,6 +2,483 @@
 /* Não edite manualmente: os DTOs públicos em shared/src/dtos são a fonte de verdade. */
 
 export const schemasContratosPublicos = {
+    "CalendarioAnexoPaginaVisibilidadeDto": {
+        "type": "object",
+        "properties": {
+            "publico": {
+                "type": "boolean"
+            },
+            "oculto": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "publico",
+            "oculto"
+        ],
+        "additionalProperties": false,
+        "description": "Onde os anexos de uma página aparecem: `publico` (preso a um dia ou a acontecimento visível) e/ou\n`oculto` (preso a acontecimento oculto, que só o mestre vê). Sem nenhum, ninguém precisa ser avisado."
+    },
+    "CalendarioAnexoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "DOCUMENTO",
+                    "PAGINA_CADERNO"
+                ]
+            },
+            "eventoId": {
+                "type": "number",
+                "description": "Preso a um acontecimento, ou `null` quando preso ao dia."
+            },
+            "anexoData": {
+                "type": "string",
+                "description": "Dia (`AAAA-MM-DD`) a que está preso, ou `null` quando preso a um acontecimento."
+            },
+            "usuarioAutorId": {
+                "type": "number"
+            },
+            "bloqueado": {
+                "type": "boolean",
+                "description": "`true` quando quem pede não pode abrir o alvo: título e id do alvo nunca saem."
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "documentoId": {
+                "type": "number"
+            },
+            "paginaCadernoId": {
+                "type": "number"
+            },
+            "paginaTipo": {
+                "type": "string",
+                "enum": [
+                    "PRIVADA",
+                    "ESQUADRAO"
+                ],
+                "description": "Só em `PAGINA_CADERNO`: esquadrão ou privada (o tipo não vaza o id nem o título)."
+            },
+            "autorNome": {
+                "type": "string",
+                "description": "Só na página privada alheia bloqueada: \"página pessoal de <nome>\"."
+            },
+            "removivel": {
+                "type": "boolean",
+                "description": "O usuário que pede pode remover (autor do anexo ou mestre)."
+            }
+        },
+        "required": [
+            "id",
+            "tipo",
+            "eventoId",
+            "anexoData",
+            "usuarioAutorId",
+            "bloqueado",
+            "titulo",
+            "documentoId",
+            "paginaCadernoId",
+            "paginaTipo",
+            "autorNome",
+            "removivel"
+        ],
+        "additionalProperties": false,
+        "description": "Um anexo já resolvido para quem pede. Sem permissão de abrir o alvo, vem `bloqueado` e sem título."
+    },
+    "CalendarioEventoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAutorId": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "descricao": {
+                "type": "string"
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string",
+                "description": "`null` = vale só o dia de início."
+            },
+            "cor": {
+                "type": "string"
+            },
+            "oculto": {
+                "type": "boolean",
+                "description": "Oculto dos jogadores; só o mestre o recebe."
+            },
+            "editavel": {
+                "type": "boolean",
+                "description": "O usuário que pede pode editar e remover (autor ou mestre)."
+            },
+            "anexos": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CalendarioAnexoDto"
+                }
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId",
+            "usuarioAutorId",
+            "titulo",
+            "descricao",
+            "inicioData",
+            "fimData",
+            "cor",
+            "oculto",
+            "editavel",
+            "anexos"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "inicioData",
+            "fimData"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da leitura do calendário numa janela (mês ou agenda); datas inclusivas."
+    },
+    "CalendarioRecuperadoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "hojeData": {
+                "type": "string",
+                "description": "O \"hoje\" do jogo, ou `null` enquanto o mestre não o definiu."
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            },
+            "eventos": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CalendarioEventoDto"
+                },
+                "description": "Acontecimentos que tocam a janela."
+            },
+            "anexosDoDia": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CalendarioAnexoDto"
+                },
+                "description": "Anexos presos a dias da janela."
+            },
+            "podeAlterarHoje": {
+                "type": "boolean"
+            },
+            "podeCriar": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "hojeData",
+            "inicioData",
+            "fimData",
+            "eventos",
+            "anexosDoDia",
+            "podeAlterarHoje",
+            "podeCriar"
+        ],
+        "additionalProperties": false,
+        "description": "O calendário no recorte de quem pede."
+    },
+    "CalendarioHojeAlterarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "hojeData": {
+                "type": "string",
+                "description": "`null` limpa o \"hoje\"."
+            }
+        },
+        "required": [
+            "campanhaId",
+            "hojeData"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioHojeAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "hojeData": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "hojeData"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "descricao": {
+                "type": "string"
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            },
+            "oculto": {
+                "type": "boolean",
+                "description": "Só o mestre pode criar oculto."
+            }
+        },
+        "required": [
+            "campanhaId",
+            "titulo",
+            "descricao",
+            "inicioData",
+            "fimData",
+            "cor",
+            "oculto"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoCriadoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "descricao": {
+                "type": "string"
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id",
+            "titulo",
+            "descricao",
+            "inicioData",
+            "fimData",
+            "cor"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoOcultoAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "oculto": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "oculto"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoOcultoAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "oculto": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId",
+            "oculto"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioEventoExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioAnexoCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "DOCUMENTO",
+                    "PAGINA_CADERNO"
+                ]
+            },
+            "eventoId": {
+                "type": "number"
+            },
+            "anexoData": {
+                "type": "string"
+            },
+            "documentoId": {
+                "type": "number"
+            },
+            "paginaCadernoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "tipo",
+            "eventoId",
+            "anexoData",
+            "documentoId",
+            "paginaCadernoId"
+        ],
+        "additionalProperties": false,
+        "description": "Atrela um alvo a um dia (`anexoData`) ou a um acontecimento (`eventoId`) — exatamente um dos dois —\ne aponta para um documento ou uma página — exatamente um dos dois, coerente com `tipo`."
+    },
+    "CalendarioAnexoCriadoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioAnexoExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "CalendarioAlteradoDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Evento de tempo real `calendario:alterado`: invalidador SEM dados — só avisa que o calendário da\ncampanha mudou e cada cliente refaz o GET no próprio recorte."
+    },
     "CampanhaCriarDto": {
         "type": "object",
         "properties": {
@@ -35,6 +512,14 @@ export const schemasContratosPublicos = {
             },
             "codigoConviteEspectador": {
                 "type": "string"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -112,6 +597,14 @@ export const schemasContratosPublicos = {
             "alteradoEm": {
                 "type": "string",
                 "description": "`GREATEST` entre `campanha.updated_date` e a última ficha visível alterada (ISO)."
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -178,6 +671,14 @@ export const schemasContratosPublicos = {
             "naBase": {
                 "type": "boolean",
                 "description": "Estado \"Na Base da Fundação\" (`true`) ou \"Em Missão\" (`false`) — gate do inventário de\nesquadrão (§ inventário). Só o Mestre altera (`alterarEstado`). Campanha existente nasce\n`na_base = null` no banco, tratado como `true` na leitura (`COALESCE`)."
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -3527,6 +4028,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaCriaturaDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior."
             }
         },
         "required": [
@@ -3564,6 +4073,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaNpcDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior."
             }
         },
         "required": [
@@ -3601,6 +4118,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras da ficha (m12-06). Ausente equivale a `V4`, como todo arquivo anterior."
             }
         },
         "required": [
@@ -3853,6 +4378,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaCriaturaDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -3911,6 +4444,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaCriaturaDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -3984,6 +4525,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaCriaturaDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -4917,6 +5466,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaNpcDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -4977,6 +5534,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaNpcDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -5052,6 +5617,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaNpcDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -5495,6 +6068,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -5713,6 +6294,14 @@ export const schemasContratosPublicos = {
             "sobrecarregado": {
                 "type": "boolean",
                 "description": "`true` quando o peso do inventário excede o Inventário Máximo (aviso, não trava —\n`sistema-v4.1.3.md`). Calculado com exatidão pelo `FichaService` via `calcularResumoCompras`\n(`shared/regras/compras`) — o mesmo motor que a aba Inventário usa —, não uma aproximação: o\n`FichaResumoInternoDto` que a repository devolve carrega os campos brutos (itens/amplificadores/\ndinheiro/vontade/inventário base) que a fórmula precisa, e o service os reduz a este único\nbooleano antes de expor o resumo público. `undefined` numa ficha sem `derivados.inventarioMaximo`\nsalvo (retrocompat) — sem o máximo não há o que comparar."
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -5802,6 +6391,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -5897,6 +6494,14 @@ export const schemasContratosPublicos = {
             },
             "dados": {
                 "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ],
+                "description": "Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`."
             }
         },
         "required": [
@@ -6269,6 +6874,82 @@ export const schemasContratosPublicos = {
         },
         "additionalProperties": false,
         "description": "Entrada da alteração pontual de Vida/Energia pelos cards da campanha."
+    },
+    "FichaResumoMotorMontarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "JOGADOR",
+                    "CRIATURA",
+                    "NPC"
+                ]
+            },
+            "nome": {
+                "type": "string"
+            },
+            "dados": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/FichaJogadorDadosDto"
+                    },
+                    {
+                        "$ref": "#/components/schemas/FichaCriaturaDadosDto"
+                    },
+                    {
+                        "$ref": "#/components/schemas/FichaNpcDadosDto"
+                    }
+                ]
+            }
+        },
+        "required": [
+            "tipo",
+            "nome",
+            "dados"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada do resumo que todo motor de regras sabe montar (`Motor.resumirFicha`, m12-05)."
+    },
+    "FichaResumoMotorDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "nivel": {
+                "type": "number",
+                "description": "`null` na criatura, que tem Nível de Ameaça no lugar."
+            },
+            "vidaAtual": {
+                "type": "number"
+            },
+            "vidaMaxima": {
+                "type": "number"
+            },
+            "energiaAtual": {
+                "type": "number",
+                "description": "`null` na criatura, que não tem Energia."
+            },
+            "energiaMaxima": {
+                "type": "number"
+            },
+            "defesa": {
+                "type": "number",
+                "description": "`null` em agente Civil, que não tem Defesa."
+            }
+        },
+        "required": [
+            "nome",
+            "nivel",
+            "vidaAtual",
+            "vidaMaxima",
+            "energiaAtual",
+            "energiaMaxima",
+            "defesa"
+        ],
+        "additionalProperties": false,
+        "description": "O que toda ficha informa, em qualquer versão das regras. Os máximos e a Defesa já trazem os bônus\nde equipamento e porte, como a lista e o combate mostram."
     },
     "FichaRolagemIdentidadeAvaliarDto": {
         "type": "object",

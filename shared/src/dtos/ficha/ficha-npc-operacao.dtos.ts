@@ -1,4 +1,4 @@
-import type { TipoFichaEnum } from "../../enums";
+import type { TipoFichaEnum, TipoMotorEnum } from "../../enums";
 import type { FichaNpcDadosDto } from "./ficha-npc.dtos";
 import type { FichaImagemFocoDto } from "./ficha-operacao.dtos";
 
@@ -20,6 +20,8 @@ export interface FichaNpcCriadaDto {
     readonly cor: string | null;
     readonly imagemUrl: string | null;
     readonly dados: FichaNpcDadosDto;
+    /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+    readonly motor?: TipoMotorEnum;
 }
 
 /** Consulta individual; id preenchido pela controller. */
@@ -39,6 +41,8 @@ export interface FichaNpcRecuperadaDto {
     readonly imagemFoco: FichaImagemFocoDto | null;
     readonly oculta: boolean;
     readonly dados: FichaNpcDadosDto;
+    /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+    readonly motor?: TipoMotorEnum;
 }
 
 /** Edição completa pelo dono/mestre; máximos não são recalculados. */
@@ -72,6 +76,8 @@ export interface FichaNpcAlteradaDto {
     readonly imagemFoco: FichaImagemFocoDto | null;
     readonly oculta: boolean;
     readonly dados: FichaNpcDadosDto;
+    /** Motor de regras (m12-06): `V4` = 4.1.4, `V5` = 5.0.0. Ausente equivale a `V4`. */
+    readonly motor?: TipoMotorEnum;
 }
 
 /** Ajuste pontual dos recursos e remoção explícita de Morrendo pelo mestre. */
