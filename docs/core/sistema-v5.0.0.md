@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798414908-26b5; sha256 do corpo: 0c378fdaa5f9872633bdbeafad90ebaeffc2a64bac9bc00178db4e290a403753 -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798421846-6887; sha256 do corpo: 8f72163a1ca104d443d21ba71f61cc45d6e55b895271db1942e3245c3fe87eb5 -->
 
 # Sistema
 
@@ -253,7 +253,7 @@ A lesão causada pelo golpe que derrubou você aumenta a DT inicial; lesões ant
 | Grave | 15 (+10) | 20, 25, 30… |
 | Mortal | 20 (+15) | 25, 30, 35… |
 
-**Acordar.** Se tirar um crítico em um teste de Morrendo, você acorda: continua Morrendo, mas pode agir e reagir. Fica **Exposto** (−2 de Defesa) e **Lento** (metade do deslocamento). Atacar não exige teste.
+**Acordar.** Se tirar um crítico em um teste de Morrendo e alcançar a DT, você acorda: continua Morrendo, mas pode agir e reagir. Fica **Exposto** (−2 de Defesa) e **Lento** (metade do deslocamento). Atacar não exige teste.
 
 **Sair de Morrendo.** Você não pode se tirar dessa condição sozinho. Outro ser precisa passar em um teste de **Medicina** igual ou maior que a DT atual.
 
@@ -638,7 +638,7 @@ HABILIDADES DE ARQUÉTIPO
 
 **◆ Explosivo Caseiro** [Passiva · 0 E] Você monta explosivos sem o acréscimo de +10 na DT (ver Montar Explosivo). Uma vez por sessão, consegue 1 Sucata sem precisar do teste de Encontrar Sucata.
 
-**◆ Paiol** [Passiva · 0 E] As granadas pesam metade para você (mínimo de 0,5).
+**◆ Paiol** [Passiva · 0 E] Os Explosivos pesam metade para você (mínimo de 0,5).
 
 **◆ Reforço** [3 E] Usa a sua ação de movimento. Escolha um equipamento que não seja medicinal: ele ganha +1 dado de dano ou de efeito até o fim da cena. Numa proteção, dá metade do seu Intelecto como resistência a mais até o fim da cena. Um item só recebe um Reforço por vez.
 
@@ -2007,7 +2007,7 @@ Cada exótica é uma **arma de referência com uma propriedade própria**. Ela f
 | **Quebra-Átomos** | D$ 3.500 | 4 | Arma de fogo | 2D8 Químico[Fogo] | Alcance médio, Células de Plasma. A Instável também é de fogo. |
 | **Lança-Chamas** | D$ 3.000 | 4 | Arma de fogo | 2D6 Químico[Fogo] | Alvo único, alcance curto, Propano. Em Chamas de fábrica (1D6 por acúmulo). |
 | **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono, com a Pontaria dele e sem habilidades. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
-| **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (lista restrita de modificações). Sangramento de fábrica (1D8 por acúmulo). |
+| **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (aceita as modificações de munição). Sangramento de fábrica (1D8 por acúmulo). |
 | **Bazuca** | D$ 3.000 | 7 | Lançador | Míssil: 4D12 [Explosão] | Raio 7 m. O Míssil é um explosivo e recebe as modificações de explosivo, compradas por míssil. A Bazuca aceita só Mira Laser, Mira Dot, Alcance e Tática. Custa D$ 3.000. |
 
 **Faz Parte**
@@ -2264,7 +2264,7 @@ Dano sem tipo é chamado apenas de **dano**. Ele não é reduzido por resistênc
 
 ### Resistências
 
-Existem resistências a cinco tipos: **Físico**, **Balístico**, **Explosão**, **Químico** e **Mental**. A **resistência a dano** vale contra qualquer dano, **exceto Mental**. Ao receber dano de um tipo, **some** a sua resistência a dano com a sua resistência àquele tipo e subtraia o total. O dano sem tipo é reduzido só pela resistência a dano. Resistências a dano de fontes diferentes se somam.
+Existem resistências a cinco tipos: **Físico**, **Balístico**, **Explosão**, **Químico** e **Mental**. A **resistência a dano** vale contra qualquer dano, **exceto Mental**. Ao receber dano de um tipo, **some** a sua resistência a dano com a sua resistência àquele tipo e subtraia o total. Em um golpe com dois tipos, faça essa conta para **cada parte**: a resistência a dano desconta das duas. O dano sem tipo é reduzido só pela resistência a dano. Resistências a dano de fontes diferentes se somam.
 
 A resistência é **fixa**: subtrai seu valor de cada golpe (nas condições de dano, uma vez sobre o total do turno). A escala dos equipamentos está em Proteções; somam no máximo uma proteção de Corpo, um escudo e um equipamento.
 
@@ -2278,7 +2278,7 @@ As **criaturas** podem ter resistência, Fraqueza ou imunidade a um **subtipo** 
 
 EXEMPLO
 
-Resistência a dano 5 e Físico 2. Um golpe Físico de 10: 10 − (5 + 2) = **3**. Um dano sem tipo de 7: 7 − 5 = **2**.
+Resistência a dano 5 e Físico 2. Um golpe Físico de 10: 10 − (5 + 2) = **3**. Um dano sem tipo de 7: 7 − 5 = **2**. Um golpe de 10 Físico e 10 Balístico: 3 do Físico e 10 − 5 = 5 do Balístico, total **8**.
 
 ### Ações
 
@@ -2932,7 +2932,7 @@ A **Mortal é o ponto final**: não sobe mais, e cada Mortal é separada (−2 p
 Na Base, a Fundação pode instalar uma **prótese** (corpo) ou uma **neuroprótese** (mente) para uma lesão. As regras são as mesmas.
 
 - **Reparo:** a lesão desce um grau. Grave vira Leve. Na Mortal, a capacidade perdida volta, mas os −2 pontos ficam. A Leve não tem reparo.
-- **Conversão:** o efeito da lesão some, em troca de uma desvantagem escolhida: **Pesada** (ocupa inventário), **Ruidosa** (−1 dado em testes de Destreza para entrar em furtivo ou voltar a ele, e 1 de Ruído por rodada na Cena Furtiva), **Exigente** (−1 no limite de gasto) ou **Quebradiça** (pode ser Quebrada). Na Mortal, devolve a capacidade e os pontos.
+- **Conversão:** o efeito da lesão some, em troca de uma desvantagem escolhida: **Pesada** (ocupa inventário: 1 na Leve, 2 na Grave e 3 na Mortal), **Ruidosa** (−1 dado em testes de Destreza para entrar em furtivo ou voltar a ele, e 1 de Ruído por rodada na Cena Furtiva), **Exigente** (−1 no limite de gasto) ou **Quebradiça** (pode ser Quebrada). Na Mortal, devolve a capacidade e os pontos.
 
 | Prótese | Leve | Grave | Mortal |
 | --- | --- | --- | --- |

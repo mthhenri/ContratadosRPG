@@ -31,6 +31,18 @@
 | E | Iniciativa de quem tem Destreza 0 ou negativa | Não rola dados de Destreza e age sempre por último. Os dados de outras fontes, como a Tática, só ordenam quem está assim. O livro ganhou a frase |
 | F | No par Akimbo, o que dobra de peso? | Só a arma. O peso das modificações conta uma vez |
 
+## Mais cinco dúvidas, decididas em 27/12 durante o código
+
+[APROVADO em 27/12] O livro já traz os cinco textos (página 1798421846-6887).
+
+| Ponto | Dúvida | Decisão |
+| --- | --- | --- |
+| G | Em golpe de dois tipos, a resistência a dano desconta uma vez ou em cada parte? | Em cada parte. 10 Físico e 10 Balístico contra resistência a dano 5 e Físico 2: passam 3 + 5 = 8 |
+| H | O Paiol vale para quais itens? | Para os da categoria Explosivos: granadas, Molotov e Sucata de Explosivos. O Míssil é munição e não entra |
+| I | Quais modificações a Gasolina da Motosserra aceita? | Todas as de munição, inclusive a Instável |
+| J | Quanto a prótese Pesada ocupa do inventário? | 1 na Leve, 2 na Grave e 3 na Mortal |
+| K | Um crítico em Morrendo que não alcança a DT acorda o agente? | Não. Ele morre. O crítico só acorda quem alcançou a DT |
+
 ## Atributos, testes e DTs
 
 | Conta | Regra | Atenção |
@@ -61,7 +73,7 @@
 
 | Conta | Regra | Atenção |
 | --- | --- | --- |
-| Resistência | Dano − (resistência ao tipo + resistência a dano) | Cada parte de um golpe com dois tipos passa pela sua. Contra Mental, só a resistência Mental |
+| Resistência | Dano − (resistência ao tipo + resistência a dano) | Em um golpe com dois tipos, a conta inteira vale para cada parte. Contra Mental, só a resistência Mental |
 | Perfurante e parecidos | Agem só na resistência ao tipo | Nunca na resistência a dano |
 | Crítico em dano | Maximiza os dados | Os valores fixos não mudam |
 | Explosivo em quem passou no teste | Metade antes das resistências | [APROVADO em 27/12] O Reflexo e o Resistente seguem a mesma ordem |
