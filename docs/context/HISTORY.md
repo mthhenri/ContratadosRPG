@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 2: `CalculadorLesoes`
+
+Um motor só responde que lesão um golpe causa, o que ela tira do agente, como ela sobe de grau e o que a prótese muda. Nenhuma
+regra e nenhum número mudaram, e o autor aprovou o motor.
+
+- **Repasses:** as oito funções antigas continuam em `estado/lesoes.ts` e só chamam o motor. As tabelas foram para
+  `estado/lesoes.dados.ts`. `listarAtributosLesao` ficou solta, por ser uma conta de uma linha.
+- **Motor 1:** `CalculadorAtributos` agora pede os pontos perdidos a este motor, em vez de montar a conta das Mortais.
+- **`calcularGrau` e `calcularCusto`** não usam as lesões do agente. Ficam no motor para o assunto estar num lugar só.
+- **Conferência:** antes do repasse, igual às funções antigas em 20 mil agentes sorteados, em todo dano de 0 a 700 contra Vida
+  de 0 a 300 e em todos os preços. As 24 fichas de prova têm os mesmos 1.430 números, e os 2.420 testes do motor passam. Lint e
+  build do `shared` sem erro; API e `frontend-v5` compilam sem mudança. O site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 1: `CalculadorAtributos`
 
 O valor de um atributo era calculado no arquivo das lesões. Agora um motor só responde quanto vale cada atributo, quantos

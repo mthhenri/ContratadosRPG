@@ -1,8 +1,9 @@
 import type { ModificadoresDto } from "../comum";
 import type {
-    AtributoEnum, CondicaoEnum, DesvantagemProteseEnum, GrauLesaoEnum, MagnitudeMorteEnum,
-    ModificadorMorteEnum, PesoCenaEnum, ReacaoEnum, TipoProteseEnum,
+    AtributoEnum, CondicaoEnum, GrauLesaoEnum, MagnitudeMorteEnum, ModificadorMorteEnum,
+    PesoCenaEnum, ReacaoEnum, TipoProteseEnum,
 } from "../enums";
+import type { EfeitoLesao, Lesao, Protese } from "./calculador-lesoes";
 
 /** Com o que o alvo resiste e a qual grupo a condição pertence. */
 export interface CondicaoDto {
@@ -39,30 +40,10 @@ export interface RestricoesDto {
     readonly acoes: 0 | 1 | 2;
 }
 
-export interface ProteseDto {
-    readonly tipo: TipoProteseEnum;
-    /** Só na Conversão. */
-    readonly desvantagem?: DesvantagemProteseEnum;
-    /** Só a Quebradiça quebra. */
-    readonly quebrada?: boolean;
-}
-
-export interface LesaoDto {
-    readonly id: string;
-    readonly atributo: AtributoEnum;
-    readonly grau: GrauLesaoEnum;
-    readonly protese?: ProteseDto;
-    /** Analgésico ou Estabilizador de Lesão em efeito. */
-    readonly suprimida?: boolean;
-}
-
-/** O que uma lesão tira agora, já com a prótese. */
-export interface EfeitoLesaoDto {
-    readonly dados: number;
-    readonly valor: number;
-    readonly pontos: number;
-    readonly perda: boolean;
-}
+// Nomes antigos de `Protese`, `Lesao` e `EfeitoLesao`. Saem quando ninguém mais os usar.
+export type ProteseDto = Protese;
+export type LesaoDto = Lesao;
+export type EfeitoLesaoDto = EfeitoLesao;
 
 /** Entrada de `calcularLesaoGolpe`. */
 export interface LesaoGolpeCalcularDto {

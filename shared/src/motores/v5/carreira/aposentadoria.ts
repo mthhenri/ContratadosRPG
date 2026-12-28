@@ -3,7 +3,7 @@ import { dividirParaBaixo, type BonusDto, type DadoDto } from "../comum";
 import {
     AtributoEnum, FuncaoBaseEnum, ModuloFragmentoEnum, NumeroAgenteEnum, PatenteEnum,
 } from "../enums";
-import { LIMITE_LESOES_MORTAIS } from "../estado/lesoes";
+import { LIMITE_LESOES_MORTAIS } from "../estado/lesoes.dados";
 import type { AposentadoriaAvaliarDto, LegadoDto } from "./carreira.dtos";
 import { obterOrdemPatente } from "./patentes";
 

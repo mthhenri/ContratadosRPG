@@ -2,8 +2,7 @@ import {
     montarConta, montarContaLivre, type ContaDto as Conta, type ModificadoresDto as Modificadores,
 } from "../comum";
 import { NumeroAgenteEnum, type AtributoEnum } from "../enums";
-import type { LesaoDto as Lesao } from "../estado/estado.dtos";
-import { NOME_LESAO, obterEfeitoLesao } from "../estado/lesoes";
+import { CalculadorLesoes, type Lesao } from "../estado/calculador-lesoes";
 import {
     ATRIBUTOS, CUSTO_MAESTRIA, PONTOS_LIVRES_CRIACAO, TETO_ATRIBUTO,
 } from "./atributos.dados";
@@ -40,18 +39,11 @@ export class CalculadorAtributos {
     calcularValor(atributo: AtributoEnum): Conta {
         const { pontos, lesoes, modificadores } = this.agente;
 
-        // Só entram as lesões deste atributo que ainda tiram pontos.
-        const perdas = lesoes
-            .filter((lesao) => lesao.atributo === atributo)
-            .map((lesao) => ({
-                origem: NOME_LESAO[lesao.grau],
-                valor: obterEfeitoLesao(lesao).pontos,
-            }))
-            .filter(({ valor }) => valor !== 0);
+        const perdidos = new CalculadorLesoes(lesoes).listarPontosPerdidos(atributo);
 
         return montarConta({
             alvo: { numero: NumeroAgenteEnum.ATRIBUTO, atributo },
-            base: [{ origem: "Pontos", valor: pontos[atributo] }, ...perdas],
+            base: [{ origem: "Pontos", valor: pontos[atributo] }, ...perdidos],
             ...modificadores,
         });
     }

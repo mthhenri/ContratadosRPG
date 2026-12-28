@@ -18,9 +18,9 @@ import { calcularAtributo } from "./atributo";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
     adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, calcularPesoProteses,
-    contarMortaisAtivas, GRAUS_LESAO, listarAtributosLesao, listarBonusLesoes,
-    LIMITE_LESOES_MORTAIS, obterEfeitoLesao,
+    contarMortaisAtivas, listarAtributosLesao, listarBonusLesoes, obterEfeitoLesao,
 } from "./lesoes";
+import { GRAUS_LESAO, LIMITE_LESOES_MORTAIS } from "./lesoes.dados";
 import { avaliarTesteMorrendo, calcularDtInicialMorrendo, calcularDtMorrendo } from "./morrendo";
 import {
     avaliarTesteMedo, calcularDtMorte, calcularEfeitoSanidade, calcularLimiteTraumas,
