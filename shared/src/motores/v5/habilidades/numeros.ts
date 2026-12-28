@@ -45,7 +45,8 @@ export function podeSacarSemprePreparado(pesoItem: number, intelecto: number): b
 }
 
 /**
- * Os números que a ficha mostra ao lado de uma habilidade. Vazio nas que não têm conta.
+ * Os números que a ficha mostra ao lado de uma habilidade. Vazio nas que não têm conta. As DTs são
+ * as da ficha, com os bônus dela, como o Dom de Domínio.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Classes e Arquétipos", "Subclasse: Experimentos" e
  * "Habilidades Gerais".
@@ -53,7 +54,7 @@ export function podeSacarSemprePreparado(pesoItem: number, intelecto: number): b
 export function calcularNumerosHabilidade(
     dto: NumerosHabilidadeCalcularDto,
 ): readonly NumeroHabilidadeDto[] {
-    const { atributos, nivel } = dto;
+    const { atributos, nivel, bonus, ajustes } = dto;
     const de = (atributo: AtributoEnum, vezes = 1): ParcelaDto => ({
         origem: NOME_ATRIBUTO[atributo] + (vezes === 1 ? "" : ` × ${vezes}`),
         valor: atributos[atributo] * vezes,
@@ -65,7 +66,7 @@ export function calcularNumerosHabilidade(
     const meioNivel: ParcelaDto = { origem: "Nível ÷ 2", valor: dividirParaBaixo(nivel, 2) };
     const fixo = (valor: number): ParcelaDto => ({ origem: "Base", valor });
     const dt = (atributo: AtributoEnum): NumeroHabilidadeDto =>
-        ({ rotulo: "DT", valor: calcularDtAtributo({ atributo, atributos, nivel }) });
+        ({ rotulo: "DT", valor: calcularDtAtributo({ atributo, atributos, nivel, bonus, ajustes }) });
     const um = (rotulo: string, ...parcelas: readonly ParcelaDto[]): NumeroHabilidadeDto =>
         ({ rotulo, valor: contar(...parcelas) });
 
@@ -80,7 +81,7 @@ export function calcularNumerosHabilidade(
                 um("No crítico", de(dto.atributoAtaque, 2)),
             ] : [];
         case HabilidadeEnum.VEM_PRA_CIMA:
-            return [{ rotulo: "DT", valor: calcularDtPersonagem({ nivel }) }];
+            return [{ rotulo: "DT", valor: calcularDtPersonagem({ nivel, bonus, ajustes }) }];
         case HabilidadeEnum.GOLPE_CERTEIRO: {
             const limite = Math.max(1, dividirParaBaixo(atributos.FORCA, 2));
             return [um("Rerola dados até", { origem: "Força ÷ 2, mínimo 1", valor: limite })];

@@ -1,6 +1,8 @@
 import type { AtributosDto } from "../atributos";
 import type { FormacaoDto } from "../classes";
-import type { ContaDto, ContaFormulaDto, ParcelaDto, ParcelaFormulaDto } from "../comum";
+import type {
+    ContaDto, ContaFormulaDto, ModificadoresDto, ParcelaDto, ParcelaFormulaDto,
+} from "../comum";
 import type { AtaqueMontarDto } from "../dano";
 import type {
     AtributoEnum, GrupoHabilidadeEnum, HabilidadeEnum, MaestriaEnum, MomentoHabilidadeEnum,
@@ -56,7 +58,7 @@ export interface NumeroHabilidadeDto {
 }
 
 /** Entrada de `calcularNumerosHabilidade`. */
-export interface NumerosHabilidadeCalcularDto extends AutorHabilidadeDto {
+export interface NumerosHabilidadeCalcularDto extends AutorHabilidadeDto, ModificadoresDto {
     readonly habilidade: HabilidadeEnum;
     /** Atributo do teste do ataque, para o Golpe Esmagador e a Ruptura. */
     readonly atributoAtaque?: AtributoEnum;

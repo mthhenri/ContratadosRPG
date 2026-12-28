@@ -48,6 +48,7 @@ import {
     validarFichaNpc,
 } from "./v4/npc";
 import { validarFormula } from "./v4/rolagem";
+import { resumirAgente, type AgenteCalcularDto } from "./v5/ficha";
 
 /**
  * Seletor de motor (m12-05): entrega à API as contas da versão marcada na ficha ou na campanha.
@@ -205,11 +206,26 @@ function semContas<TGrupo extends object>(grupo: TGrupo): TGrupo {
     return Object.fromEntries(avisos) as TGrupo;
 }
 
-/** As contas da 5.0.0 entram a partir da m12-09, trocando os avisos uma a uma. */
+/**
+ * Resumo de uma ficha 5.0.0. O formato de `dados` é o da própria V5, e a coluna `motor` da ficha é
+ * quem garante isso. Criaturas e NPCs esperam a M17.
+ */
+function resumirFichaV5(dto: FichaResumoMotorMontarDto): FichaResumoMotorDto {
+    if (dto.tipo !== TipoFichaEnum.JOGADOR) {
+        throw new MotorSemContaErro(VERSAO_REGRAS_V5, `resumirFicha (${dto.tipo})`);
+    }
+    return { nome: dto.nome, ...resumirAgente(dto.dados as unknown as AgenteCalcularDto) };
+}
+
+/**
+ * A 5.0.0 já calcula o agente inteiro (`motores/v5`), e daqui a API lê o resumo dele. Os três
+ * grupos têm a forma das funções da 4.1.4 e continuam avisando: a API passa a usar as contas da
+ * 5.0.0 na M13, com a ficha nova.
+ */
 const MOTOR_V5: Motor = {
     codigo: TipoMotorEnum.V5,
     versaoRegras: VERSAO_REGRAS_V5,
-    ...semContas({ resumirFicha: resumirFichaV4 }),
+    resumirFicha: resumirFichaV5,
     ficha: semContas(FICHA_V4),
     combate: semContas(COMBATE_V4),
     cena: semContas(CENA_V4),

@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-15: a ficha inteira da 5.0.0, igual às 24 fichas de prova
+
+`shared/src/motores/v5/ficha` junta todas as contas: entra o que o agente é e carrega, saem os números. Os 1.406
+resultados das fichas de prova bateram, sem diferença. O seletor já resume o agente 5.0.0; nenhuma tela muda.
+
+- **A ficha é refeita inteira a cada mudança**, e não corrigida aos pedaços como na 4.1.x: 200 ordens sorteadas das
+  mesmas mudanças dão os mesmos números, e o ajuste na mão guarda só a diferença.
+- **A junção achou dois defeitos** que os testes de cada área não viam: o Dom de Domínio não chegava à DT das
+  habilidades, e a Maestria De Pé não segurava o Inconsciente de Morrendo.
+- **Aberto:** o preço do Forjado num par Akimbo.
+- Evidências: [verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md).
+
 ## 2026-12-28 — m12-14: carreira na 5.0.0
 
 Queda de patente, Limite de Crédito, recompensas, Pedir Apoio, novo agente, dinheiro e equipamento iniciais, Herança,

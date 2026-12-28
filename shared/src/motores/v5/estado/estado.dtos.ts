@@ -23,6 +23,8 @@ export interface CondicoesAgenteDto {
     readonly condicoes: readonly CondicaoEnum[];
     /** Em Morrendo, depois de um crítico no teste. */
     readonly acordado?: boolean;
+    /** Maestria De Pé: Morrendo não traz nenhuma outra condição. */
+    readonly dePe?: boolean;
 }
 
 /** O que as condições deixam o agente fazer. */

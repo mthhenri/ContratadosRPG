@@ -16,10 +16,12 @@
 > do agente), a [m12-10](../specs/done/m12-10-dano-e-equipamento.spec.md) (dano e equipamento), a
 > [m12-11](../specs/done/m12-11-classes-e-habilidades.spec.md) (classes, habilidades e Maestrias), a
 > [m12-12](../specs/done/m12-12-fragmentos-e-amplificadores.spec.md) (fragmentos e amplificadores), a
-> [m12-13](../specs/done/m12-13-estado-e-recuperacao.spec.md) (condições, lesões, Sanidade, descanso e cura) e a
-> [m12-14](../specs/done/m12-14-carreira.spec.md) (carreira); o autor já aprovou até a m12-15. A m12-08, a publicação do banco e da API, só anda com
-> autorização do autor na hora. Nada desta
-> branch vai à `master` sem autorização do autor.
+> [m12-13](../specs/done/m12-13-estado-e-recuperacao.spec.md) (condições, lesões, Sanidade, descanso e cura), a
+> [m12-14](../specs/done/m12-14-carreira.spec.md) (carreira) e a
+> [m12-15](../specs/done/m12-15-conferencia-geral.spec.md) (a ficha inteira, `calcularAgente`, igual às 24 fichas de
+> prova). Só o resumo do agente passa pelo seletor; telas, gravação, combate e cenas da 5.0.0 são da M13 em diante. A
+> m12-08, a publicação do banco e da API, só anda com autorização do autor na hora. Nada desta branch vai à `master`
+> sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

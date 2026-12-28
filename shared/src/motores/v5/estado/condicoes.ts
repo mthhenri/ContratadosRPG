@@ -59,24 +59,30 @@ const CONDICOES_JUNTO: Readonly<Partial<Record<CondicaoEnum, readonly CondicaoEn
 };
 const JUNTO_ACORDADO: readonly CondicaoEnum[] = [CondicaoEnum.EXPOSTO, CondicaoEnum.LENTO];
 
+/** O que Morrendo traz: tudo, só o de quem acordou ou nada, com a Maestria De Pé. */
+function listarJunto(
+    condicao: CondicaoEnum, { acordado, dePe }: CondicoesAgenteDto,
+): readonly CondicaoEnum[] {
+    if (condicao === CondicaoEnum.MORRENDO && dePe) return [];
+    if (condicao === CondicaoEnum.MORRENDO && acordado) return JUNTO_ACORDADO;
+    return CONDICOES_JUNTO[condicao] ?? [];
+}
+
 /**
  * As condições em vigor, com as que vêm junto de outra. Cada uma aparece uma vez: a mesma condição
  * não se acumula com ela mesma.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Defesa e Dano", "Outras Condições" e "Zerando a Vida e
- * Morrendo".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Defesa e Dano", "Outras Condições", "Zerando a Vida e
+ * Morrendo" e "Maestrias" (De Pé).
  */
 export function listarCondicoesVigentes(
-    { condicoes, acordado }: CondicoesAgenteDto,
+    dto: CondicoesAgenteDto,
 ): readonly CondicaoVigenteDto[] {
     const vigentes = new Map<CondicaoEnum, CondicaoVigenteDto>();
-    for (const condicao of condicoes) vigentes.set(condicao, { condicao });
+    for (const condicao of dto.condicoes) vigentes.set(condicao, { condicao });
     /** O Map visita também o que entra durante a volta: Morrendo traz Inconsciente e Vulnerável. */
     for (const condicao of vigentes.keys()) {
-        const junto = condicao === CondicaoEnum.MORRENDO && acordado
-            ? JUNTO_ACORDADO
-            : CONDICOES_JUNTO[condicao] ?? [];
-        for (const outra of junto) {
+        for (const outra of listarJunto(condicao, dto)) {
             if (!vigentes.has(outra)) vigentes.set(outra, { condicao: outra, causa: condicao });
         }
     }

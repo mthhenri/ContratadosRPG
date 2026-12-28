@@ -14,6 +14,10 @@ import * as identidade from "./v4/identidade";
 import * as novoAgente from "./v4/novo-agente";
 import * as npc from "./v4/npc";
 import * as rolagem from "./v4/rolagem";
+import { criarAtributos } from "./v5/_livro/atributos";
+import { criarItem } from "./v5/_livro/itens";
+import { ArquetipoEnum, ClasseEnum as ClasseV5Enum, ItemEnum } from "./v5/enums";
+import type { AgenteCalcularDto } from "./v5/ficha";
 
 const GRUPOS = ["ficha", "combate", "cena"] as const;
 
@@ -127,7 +131,28 @@ describe("motor V4", () => {
 describe("motor V5", () => {
     const motor = obterMotor(TipoMotorEnum.V5);
 
-    it("tem as mesmas contas da V4 e avisa que ainda não calcula nenhuma", () => {
+    it("resume o agente pelas contas da 5.0.0", () => {
+        const dados: AgenteCalcularDto = {
+            classe: ClasseV5Enum.COMBATENTE, arquetipo: ArquetipoEnum.VANGUARDA, nivel: 7,
+            atributos: criarAtributos({ VIGOR: 4, DESTREZA: 6 }), habilidades: [],
+            vidaAtual: 500, energiaAtual: 12,
+            itens: [criarItem(ItemEnum.COLETE_TATICO, { modificacoes: { AJUSTADA: 2 } })],
+        };
+        // Vida 97 do exemplo do livro, mais 7 do Tanque; a atual não passa da máxima.
+        expect(motor.resumirFicha({
+            tipo: TipoFichaEnum.JOGADOR, nome: "Agente de teste", dados: dados as never,
+        })).toEqual({
+            nome: "Agente de teste", nivel: 7, vidaAtual: 104, vidaMaxima: 104,
+            energiaAtual: 12, energiaMaxima: 50, defesa: 18,
+        });
+    });
+
+    it.each([TipoFichaEnum.CRIATURA, TipoFichaEnum.NPC])("ainda não resume %s", (tipo) => {
+        expect(() => motor.resumirFicha({ tipo, nome: "Teste", dados: {} as never }))
+            .toThrow(MotorSemContaErro);
+    });
+
+    it("tem os mesmos grupos de contas da V4 e avisa que ainda não os calcula", () => {
         const contas = contasDo(motor);
         expect(contas.map(([nome]) => nome))
             .toEqual(contasDo(obterMotor(TipoMotorEnum.V4)).map(([nome]) => nome));
@@ -135,6 +160,5 @@ describe("motor V5", () => {
             expect(() => conta(), nome).toThrow(MotorSemContaErro);
             expect(() => conta(), nome).toThrow(`O motor 5.0.0 ainda não calcula "${nome}"`);
         }
-        expect(() => motor.resumirFicha(agenteComPorte)).toThrow(MotorSemContaErro);
     });
 });
