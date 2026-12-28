@@ -54,12 +54,19 @@ function listarDomsLigados(dto: FragmentosContextoDto): readonly DomAtivoDto[] {
     });
 }
 
+/** Nestes, o dado a mais do Desperto vale mais que um Módulo acima (autor, 28/12/2026). */
+const DESPERTO_VENCE_MODULO: readonly MoldeDomEnum[] = [
+    MoldeDomEnum.TESTE, MoldeDomEnum.VITALIDADE,
+];
+
 /** O que decide entre dois Doms iguais: na cura, a média; nos outros, o Módulo e o Desperto. */
 function medirDom(ativo: DomAtivoDto): number {
     const { dom, indice, desperto } = ativo;
-    return dom.molde === MoldeDomEnum.SUSTENTO && dom.opcao === "VIDA"
-        ? calcularMedia({ dados: obterCuraSustento(ativo), fixo: 0 })
-        : indice * 2 + Number(desperto);
+    if (dom.molde === MoldeDomEnum.SUSTENTO && dom.opcao === "VIDA") {
+        return calcularMedia({ dados: obterCuraSustento(ativo), fixo: 0 });
+    }
+    const pesoDesperto = DESPERTO_VENCE_MODULO.includes(dom.molde) ? 3 : 1;
+    return indice * 2 + (desperto ? pesoDesperto : 0);
 }
 
 function obterCuraSustento({ indice, desperto }: DomAtivoDto): readonly DadoDto[] {
@@ -217,8 +224,9 @@ export function listarDanoFragmentos(
     for (const ativo of listarDomsLigados(dto)) {
         if (ativo.dom.molde !== MoldeDomEnum.DANO) continue;
         const chave = obterChaveDom(ativo);
-        if (ativo.fragmento.uso === NA_CARNE) disputar(chave, [ativo]);
-        else if (dto.itemId !== undefined && ativo.fragmento.itemId === dto.itemId) {
+        if (ativo.fragmento.uso === NA_CARNE) {
+            if (!dto.semNaCarne) disputar(chave, [ativo]);
+        } else if (dto.itemId !== undefined && ativo.fragmento.itemId === dto.itemId) {
             doItem.set(chave, [...(doItem.get(chave) ?? []), ativo]);
         }
     }

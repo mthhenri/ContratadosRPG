@@ -200,6 +200,16 @@ describe("listarBonusFragmentos — livro, Dom", () => {
         expect(calcularResistencias({ bonus: desperto }).dano.total).toBe(1);
     });
 
+    it("em Teste e Vitalidade, o Desperto passa de um Módulo acima, e não de dois", () => {
+        const teste: DomDto = { molde: MoldeDomEnum.TESTE, atributo: AtributoEnum.LUTA };
+        for (const dom of [teste, { molde: MoldeDomEnum.VITALIDADE } as const]) {
+            const escolher = (modulo: ModuloFragmentoEnum) => listarDomsAtivos({ fragmentos: [
+                criarFragmento(modulo, [dom]), criarFragmento(VII, [dom], { desperto: true }),
+            ] }).map(({ fragmento }) => fragmento.modulo);
+            expect([escolher(VI), escolher(V)]).toEqual([[VII], [V]]);
+        }
+    });
+
     it("só o maior vale com o mesmo molde e a mesma opção; opções diferentes somam", () => {
         const rd: DomDto = { molde: MoldeDomEnum.PROTECAO, opcao: "RD" };
         const fragmentos = [criarFragmento(VI, [rd]), criarFragmento(IV, [rd])];

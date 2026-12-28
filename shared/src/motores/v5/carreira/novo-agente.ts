@@ -10,7 +10,7 @@ const DINHEIRO_INICIAL = { base: 1000, porPonto: 250 } as const;
 /** Dados do dinheiro inicial. */
 export const DADOS_DINHEIRO_INICIAL = { quantidade: 4, faces: 4 } as const;
 const BONUS_POR_PRESTIGIO = 500;
-/** Um Experimento começa com isto quando a média do esquadrão é 0. */
+/** Um Experimento começa com isto quando a média do esquadrão é 0 ou negativa. */
 const PRESTIGIO_EXPERIMENTO_SEM_MEDIA = -1;
 
 /** A cada quantos pontos da média o novo agente perde 1 de Prestígio. */
@@ -46,7 +46,7 @@ export function calcularNivelNovoAgente(niveis: readonly number[]): number {
  */
 export function calcularPrestigioNovoAgente(dto: PrestigioNovoAgenteCalcularDto): number {
     const exata = calcularMediaExata(dto.prestigios);
-    if (exata === 0) return dto.ehExperimento ? PRESTIGIO_EXPERIMENTO_SEM_MEDIA : 0;
+    if (exata <= 0) return dto.ehExperimento ? PRESTIGIO_EXPERIMENTO_SEM_MEDIA : 0;
     const media = Math.floor(exata);
     const { convencional, experimento } = REDUCAO[dto.situacao];
     const reduzido = media

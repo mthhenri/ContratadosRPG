@@ -66,6 +66,11 @@ describe("descanso — livro, Descanso", () => {
         expect(comer(ItemEnum.REFEICAO)).toEqual({ energia: 3, vida: 0 });
         expect(comer(ItemEnum.RACAO_ENERGETICA)).toEqual({ energia: 4, vida: 0 });
         expect(comer(ItemEnum.REFEICAO_PROTEICA)).toEqual({ energia: 2, vida: 1 });
+        for (const atrapalho of [{ insalubre: true }, { interrompido: true }]) {
+            expect(calcularMultiplicadoresDescanso({
+                tipo: CURTO, refeicao: ItemEnum.REFEICAO_PROTEICA, ...atrapalho,
+            }).vida).toBe(0);
+        }
         expect(comer(ItemEnum.REFEICAO_COMPLETA)).toEqual({ energia: 2, vida: 0 });
         expect(comer(ItemEnum.REFEICAO_COMPLETA, MEDIO)).toEqual({ energia: 6, vida: 3 });
         expect(comer(ItemEnum.REFEICAO_PROTEICA, MEDIO)).toEqual({ energia: 4, vida: 3 });

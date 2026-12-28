@@ -224,6 +224,9 @@ describe("lesões — livro, Lesões", () => {
         const comProtese = criarLesao(LEVE, converter(DesvantagemProteseEnum.PESADA));
         const [evoluida] = receber([comProtese], LEVE);
         expect(evoluida).toEqual({ id: "n0", atributo: AtributoEnum.VIGOR, grau: GRAVE });
+        /** A Grave com Reparo conta como Leve: outra Leve a junta, e a prótese se perde. */
+        const reparada = criarLesao(GRAVE, { tipo: TipoProteseEnum.REPARO });
+        expect(receber([reparada], LEVE)).toEqual([evoluida]);
     });
 
     it("conta as Mortais ativas: Reparo conta, Conversão não, até a Quebradiça quebrar", () => {

@@ -62,7 +62,7 @@ export function calcularUnidadesDescanso(dto: UnidadesDescansoCalcularDto): Unid
 
 /**
  * Multiplicadores de um descanso, com o lugar, a refeição e o que atrapalhou. Não ficam abaixo de
- * 0, e o curto só dá Vida com a Refeição Proteica: 1×, fixo.
+ * 0, e o curto só dá Vida com a Refeição Proteica: 1×, que o lugar insalubre ou a interrupção tira.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Descanso", "Descanso na Base" e "Itens Operacionais".
  */
@@ -79,7 +79,8 @@ export function calcularMultiplicadoresDescanso(
         - (dto.insalubre ? 1 : 0) - (dto.interrompido ? 1 : 0);
     const somar = (barra: keyof MultiplicadoresDescansoDto): number =>
         Math.max(0, DESCANSOS[dto.tipo][barra] + lugar[barra] + refeicao[barra] + geral);
-    const vidaNoCurto = dto.refeicao === ItemEnum.REFEICAO_PROTEICA ? 1 : 0;
+    const vidaNoCurto = dto.refeicao === ItemEnum.REFEICAO_PROTEICA
+        && !dto.insalubre && !dto.interrompido ? 1 : 0;
     return { energia: somar("energia"), vida: curto ? vidaNoCurto : somar("vida") };
 }
 

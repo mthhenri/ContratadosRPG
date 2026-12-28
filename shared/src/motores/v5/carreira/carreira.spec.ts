@@ -120,9 +120,10 @@ describe("novo agente — livro, Iniciando um Novo Agente", () => {
         expect(calcular(66, MORTE_OU_INICIO)).toBe(66);
     });
 
-    it("com média 0, o Experimento começa em −1, e ainda é Agente", () => {
+    it("com média 0 ou negativa, o Experimento começa em −1, e ainda é Agente", () => {
         expect([calcular(0, MORTE_OU_INICIO), calcular(0, MORTE_OU_INICIO, true)]).toEqual([0, -1]);
         expect(obterPatentePorPrestigio(-1).patente).toBe(AGENTE);
+        expect([calcular(-3, CONTENCAO), calcular(-3, CONTENCAO, true)]).toEqual([0, -1]);
         expect(calcularPrestigioNovoAgente({
             prestigios: [1, 0], situacao: MORTE_OU_INICIO, ehExperimento: true,
         })).toBe(0);

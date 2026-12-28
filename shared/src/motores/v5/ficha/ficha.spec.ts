@@ -569,6 +569,22 @@ describe("ataque — a situação e o estado de quem ataca", () => {
         expect(escrever(PISTOLA, { habilidades }, situacao)).toBe("3D6");
     });
 
+    it("a Torreta não recebe a Maestria nem o Dom na carne do dono", () => {
+        const naCarne: Partial<AgenteCalcularDto> = {
+            maestria: MaestriaEnum.TIRO_LIMPO,
+            fragmentos: [{
+                id: "f", modulo: ModuloFragmentoEnum.V, uso: UsoFragmentoEnum.NA_CARNE,
+                doms: [{ molde: MoldeDomEnum.DANO, tipo: { tipo: TipoDanoEnum.FISICO } }],
+            }],
+        };
+        const listar = (item: ItemEnum) => {
+            const { danoFragmentos, resistenciaIgnorada } = atacar(item, naCarne);
+            return [danoFragmentos.length, resistenciaIgnorada.parcelas
+                .filter(({ origem }) => origem === "Tiro Limpo").length];
+        };
+        expect([listar(PISTOLA), listar(ItemEnum.TORRETA)]).toEqual([[1, 1], [0, 0]]);
+    });
+
     it("os legados somam 2 no teste e 2 no dano de todo ataque", () => {
         const { teste, dano } = atacar(ARMA_GRANDE, { legados: [2, 10] });
         expect(teste.valor.total).toBe(7 + 2);

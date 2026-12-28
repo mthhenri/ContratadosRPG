@@ -179,18 +179,20 @@ export interface DanoConexaoDividirDto {
     readonly dano: number;
     /** Só a resistência a dano de quem recebe a metade conta. */
     readonly resistenciaDano: number;
+    /** A resistência a dano não reduz dano Mental. */
+    readonly danoMental?: boolean;
 }
 
 /**
  * Conexão Bizarra: metade do dano, para cima, vai para quem fez a conexão.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Experimento Híbrido".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Experimento Híbrido" e "Resistências".
  */
 export function dividirDanoConexao(
-    { dano, resistenciaDano }: DanoConexaoDividirDto,
+    { dano, resistenciaDano, danoMental }: DanoConexaoDividirDto,
 ): { readonly aliado: number; readonly conectado: number } {
     const metade = Math.ceil(dano / 2);
-    return { aliado: dano - metade, conectado: Math.max(0, metade - resistenciaDano) };
+    return { aliado: dano - metade, conectado: Math.max(0, metade - (danoMental ? 0 : resistenciaDano)) };
 }
 
 /** O que falta de uma condição. */

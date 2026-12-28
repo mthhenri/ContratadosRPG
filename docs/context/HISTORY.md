@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — As dúvidas de regra da 5.0.0, respondidas
+
+O autor respondeu as 17 dúvidas da conferência das contas. Sete mudam a regra e seis delas mudaram o motor (a sétima já
+estava assim). As fichas de prova não mudaram de número. A lista está no fim da
+[verificacao.md](../specs/done/m12-15-conferencia-geral/verificacao.md) da m12-15. O texto do livro muda na Oficina, e a
+cópia nova vem depois.
+
 ## 2026-12-28 — m13-06: a ficha 5.0.0 muda na tela de todo mundo, e a internet pode cair
 
 A mudança aparece na hora e segue para a API em série. Quem está com a ficha aberta recebe só o que mudou. Sem conexão,

@@ -144,12 +144,13 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
     };
     const corpoACorpo = ehCorpoACorpo(montado);
     const ataque = montado && { ...montado, degraus: corpoACorpo ? degraus : 0 };
-    /** A Torreta dispara sem as habilidades do dono. */
-    const semHabilidades = ataque?.arma.item === ItemEnum.TORRETA;
-    const contexto = montarContextoAtaque(dto);
+    /** A Torreta dispara sem as habilidades, a Maestria e o Dom na carne do dono. */
+    const ehTorreta = ataque?.arma.item === ItemEnum.TORRETA;
+    const dono = ehTorreta ? { ...agente, maestria: undefined } : agente;
+    const contexto = montarContextoAtaque({ ...dto, agente: dono });
     const efeitos = calcularEfeitosAtaque({
         ...contexto,
-        ...(semHabilidades && { conhecidas: [], usadas: [] }),
+        ...(ehTorreta && { conhecidas: [], usadas: [] }),
         ataque, adjacente: dto.adjacente, degrausSoco: degraus,
         flanqueando: calculado.condicoes.some(({ condicao }) =>
             condicao === CondicaoEnum.FLANQUEANDO),
@@ -167,6 +168,7 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
         fragmentos: agente.fragmentos ?? [], itens, itemId: armaId,
         anomalia: habilidades.includes(HabilidadeEnum.ANOMALIA),
         emAnomaliaBiologica: agente.emAnomaliaBiologica,
+        semNaCarne: ehTorreta,
     });
     const dilacera = corpoACorpo && habilidades.includes(HabilidadeEnum.DILACERAR);
     const condicoes = ataque ? listarCondicoesAtaque({
@@ -181,7 +183,7 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
             [
                 ...daArma.dados, ...efeitos.dadosTeste,
                 ...listarDadosVerSemOlhos(
-                    agente, calculado, efeitos.atributoTeste, dto.alvoEmCurto,
+                    dono, calculado, efeitos.atributoTeste, dto.alvoEmCurto,
                 ),
             ],
             [...daArma.valor, ...efeitos.valorTeste, ...listarLegados(agente, "testeAtaque")],
@@ -198,14 +200,14 @@ export function calcularAtaqueAgente(dto: AtaqueAgenteCalcularDto): AtaqueAgente
         danoFurtivo: {
             dado: calcularDanoFurtivo(
                 agente.nivel,
-                !semHabilidades && habilidades.includes(HabilidadeEnum.INSTINTO_ASSASSINO),
+                !ehTorreta && habilidades.includes(HabilidadeEnum.INSTINTO_ASSASSINO),
             ),
             tipo: dano.tipo,
         },
         resistenciaIgnorada: ataque
             ? calcularResistenciaIgnorada(ataque, efeitos.resistenciaIgnorada)
             : montarContaLivre(efeitos.resistenciaIgnorada),
-        condicoes: completarCondicoes(condicoes, calculado, agente, dilacera),
+        condicoes: completarCondicoes(condicoes, calculado, dono, dilacera),
     };
 }
 

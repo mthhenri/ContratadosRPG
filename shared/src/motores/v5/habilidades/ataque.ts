@@ -150,7 +150,9 @@ export function calcularEfeitosAtaque(dto: EfeitosAtaqueCalcularDto): EfeitosAta
             default:
         }
     }
-    if (dto.adjacente && dto.ataque && !corpoACorpo && temQueimaRoupa) {
+    /** Só ao disparar: arremessar o escudo ou outra arma não conta (autor, 28/12/2026). */
+    const dispara = dto.ataque && !dto.ataque.arremesso && !corpoACorpo;
+    if (dto.adjacente && dispara && temQueimaRoupa) {
         somarDados("Queima-Roupa", 1);
     }
     if (maestria === MaestriaEnum.PESO_DO_CORPO && corpoACorpo) {

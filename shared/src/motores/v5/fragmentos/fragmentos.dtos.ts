@@ -80,6 +80,8 @@ export interface DanoFragmentoDto {
 export interface DanoFragmentosListarDto extends FragmentosContextoDto {
     /** Item do ataque; ausente no soco. */
     readonly itemId?: string;
+    /** O dano dos fragmentos na carne não entra: é a Torreta que ataca. */
+    readonly semNaCarne?: boolean;
 }
 
 /** Números de um Dom que não caem num número da ficha. */

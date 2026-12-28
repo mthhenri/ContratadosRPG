@@ -205,6 +205,8 @@ describe("custos com conta própria", () => {
             calcularDtArremessoBrutal({ dtForca: 27, portesAcima }))).toEqual([33, 27, 27, 21]);
         expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3 }))
             .toEqual({ aliado: 7, conectado: 5 });
+        expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3, danoMental: true }))
+            .toEqual({ aliado: 7, conectado: 8 });
         expect(dividirCondicaoEnxerto({ turnos: 3, acumulos: 5 }))
             .toEqual({ turnos: 1, acumulos: 2 });
         expect(dividirCondicaoEnxerto({ turnos: 1, acumulos: 5 })).toBeNull();
@@ -390,6 +392,10 @@ describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
         const queima = { conhecidas: [H.QUEIMA_ROUPA], adjacente: true };
         expect(escrever(ItemEnum.PISTOLA, queima)).toBe("2D6");
         expect(escrever(ItemEnum.ARMA_LEVE, queima)).toBe("2D3 + 5");
+        for (const item of [ItemEnum.ESCUDO_MEDIO, ItemEnum.ARMA_LEVE]) {
+            const arremessado = { arma: criarItem(item), atributos, arremesso: true };
+            expect(efeitos(null, { ...queima, ataque: arremessado }).parcelasDano).toEqual([]);
+        }
         expect(escrever(ItemEnum.PISTOLA, { intelectoPontoFraco: 7 })).toBe("1D6 + 3");
         const limpo = { maestria: MaestriaEnum.TIRO_LIMPO };
         expect(efeitos(ItemEnum.PISTOLA, limpo).resistenciaIgnorada[0].valor).toBe(4);
