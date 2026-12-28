@@ -79,6 +79,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("ficha 5.0.0 no Postgr
         service = new FichaAgenteService(
             fichaService, fichas, new FichaMudancaRepository(conexao),
             new UsuarioRepository(conexao), new TransacaoService(conexao),
+            { emitirMudanca: () => undefined } as never,
         );
         dono = await criarUsuario("Dono", TipoUsuarioEnum.TESTER);
         leitor = await criarUsuario("Leitor", TipoUsuarioEnum.TESTER);

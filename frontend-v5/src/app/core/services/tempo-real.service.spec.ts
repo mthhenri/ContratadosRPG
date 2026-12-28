@@ -63,6 +63,34 @@ describe('TempoRealService', () => {
     ioMock = vi.fn(() => socketFake);
   });
 
+  it("ficha 5.0.0: entra na sala dela, avisa a cada reconexão e repassa a mudança (m13-06)", () => {
+    const { servico } = criar(() => "jwt");
+    const ingressos: number[] = [];
+    const mudancas: unknown[] = [];
+    servico.fichaAgenteIngressada$.subscribe((id) => ingressos.push(id));
+    servico.fichaAgenteMudou$.subscribe((evento) => mudancas.push(evento));
+    servico.conectar();
+    servico.entrarSalaFichaAgente(7);
+    expect(socketFake.emitidos).toEqual([]);
+    socketFake.disparar("connect");
+    expect(socketFake.emitidos).toEqual([{ evento: "ficha-agente:entrar", payload: { id: 7 } }]);
+    expect(ingressos).toEqual([]);
+    socketFake.confirmacoes[0]({ sucesso: true });
+    socketFake.disparar("disconnect");
+    socketFake.disparar("connect");
+    socketFake.confirmacoes[1]({ sucesso: true });
+    expect(ingressos).toEqual([7, 7]);
+    const evento = { id: 7, revisao: 3, revisoes: [] };
+    socketFake.disparar("ficha-agente:mudou", evento);
+    expect(mudancas).toEqual([evento]);
+    servico.sairSalaFichaAgente(7);
+    expect(socketFake.emitidos.at(-1)).toEqual({
+      evento: "ficha-agente:sair", payload: { id: 7 },
+    });
+    socketFake.confirmacoes[1]({ sucesso: true });
+    expect(ingressos).toEqual([7, 7]);
+  });
+
   it('confirma ingresso somente após autorização, inclusive no primeiro connect e na reconexão', () => {
     const { servico } = criar(() => 'jwt');
     const recortes: unknown[] = [];

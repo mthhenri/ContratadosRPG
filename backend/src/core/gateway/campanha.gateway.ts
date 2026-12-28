@@ -87,6 +87,7 @@ import {
   criarQuadroPresencaConexao,
   type QuadroPresencaConexao,
 } from './quadro-presenca-conexao';
+import { salaFichaAgente, salaFichaAgenteLeitura } from './salas-ficha-agente';
 
 /** Resposta (ack) de um pedido de entrada em sala — o cliente sabe se a permissão foi concedida. */
 interface EntradaSalaResultado {
@@ -573,7 +574,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * acesso por esta via).
    */
   emitirAcessoRevogado(evento: FichaAcessoRevogadoDto): void {
-    this.servidor.to(this.salaFicha(evento.fichaId)).emit('ficha:acesso-revogado', evento);
+    this.servidor.to(this.salasDaFicha(evento.fichaId)).emit('ficha:acesso-revogado', evento);
   }
 
   /**
@@ -581,10 +582,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * `RemoteSocket.leave` é síncrono (`void`) — só a busca dos sockets é assíncrona (P-077).
    */
   async expulsarUsuarioDaFicha(evento: FichaAcessoRevogadoDto): Promise<void> {
-    const sockets = await this.servidor.in(this.salaFicha(evento.fichaId)).fetchSockets();
+    const salas = this.salasDaFicha(evento.fichaId);
+    const sockets = await this.servidor.in(salas).fetchSockets();
     for (const socket of sockets) {
       if ((socket.data as { usuario?: JwtPayload }).usuario?.sub !== evento.usuarioId) continue;
-      socket.leave(this.salaFicha(evento.fichaId));
+      for (const sala of salas) socket.leave(sala);
     }
   }
 
@@ -1021,6 +1023,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   private definirUsuario(cliente: Socket, usuario: JwtPayload): void {
     (cliente.data as { usuario?: JwtPayload }).usuario = usuario;
+  }
+
+  /** A sala da 4.1.4 e as duas da 5.0.0 (m13-06): uma ficha usa só as da versão dela. */
+  private salasDaFicha(fichaId: number): string[] {
+    return [this.salaFicha(fichaId), salaFichaAgente(fichaId), salaFichaAgenteLeitura(fichaId)];
   }
 
   private salaFicha(fichaId: number): string {

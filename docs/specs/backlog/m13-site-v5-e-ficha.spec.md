@@ -124,7 +124,7 @@ Cada mudança fica registrada com a sua revisão, e dá para voltar a ficha a um
 | Tarefa | Passo | Entrega | Depende de |
 | --- | --- | --- | --- |
 | [m13-05](../done/m13-05-formato-e-gravacao.spec.md) Formato e gravação | 25 | Escolhas, estado e ajustes; mudança por partes; revisão; conta refeita na API | m13-03 e m12-15 |
-| m13-06 Tempo real da ficha | 25 | Avisos só do que mudou, recuperação do que se perdeu e fila sem conexão | m13-05 |
+| [m13-06](../done/m13-06-tempo-real-da-ficha.spec.md) Tempo real da ficha | 25 | Avisos só do que mudou, recuperação do que se perdeu e fila sem conexão | m13-05 |
 | m13-07 Conta aberta e ajuste | 26 | A peça que abre qualquer número, usada por todas as telas | m13-05 |
 
 ### As telas da ficha

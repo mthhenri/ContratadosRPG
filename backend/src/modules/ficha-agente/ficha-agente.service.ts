@@ -40,6 +40,7 @@ import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
 import { FichaRepository } from "../ficha/ficha.repository";
 import { FichaService } from "../ficha/ficha.service";
 import { UsuarioRepository } from "../usuario/usuario.repository";
+import { FichaAgenteGateway } from "./ficha-agente.gateway";
 import { FichaMudancaRepository } from "./ficha-mudanca.repository";
 
 /** Mais revisões que isto numa resposta pesam mais que abrir a ficha de novo. */
@@ -70,6 +71,7 @@ export class FichaAgenteService {
         private readonly mudancaRepositorio: FichaMudancaRepository,
         private readonly usuarioRepositorio: UsuarioRepository,
         private readonly transacaoService: TransacaoService,
+        private readonly gateway: FichaAgenteGateway,
     ) {}
 
     /** Cria a ficha solta, no acervo de quem pediu. Em campanha, só a partir da M15. */
@@ -200,26 +202,34 @@ export class FichaAgenteService {
 
     /**
      * Segura a ficha, aplica e registra. O envio que já foi gravado, e o que não muda nada, só
-     * devolvem o que mudou desde a revisão base.
+     * devolvem o que mudou desde a revisão base. Quem tem a ficha aberta é avisado só da revisão nova,
+     * depois de ela estar no banco.
      */
     private async gravar(
         gravacao: Gravacao, usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
         const { id, codigo, revisaoBase, revisaoRestaurada, montarMudancas } = gravacao;
-        return this.transacaoService.executar(async () => {
+        const { revisoes, revisaoNova } = await this.transacaoService.executar(async (): Promise<{
+            readonly revisoes: FichaAgenteRevisoesDto;
+            readonly revisaoNova?: FichaAgenteRevisoesDto;
+        }> => {
             const gravada = this.exigirFicha(
                 await this.fichaRepositorio.recuperarAgenteParaAlterar({ id }),
             );
             const antes = this.lerGravada(gravada);
-            const pedido = { id, depoisDe: revisaoBase };
+            const responder = async (ficha: AgenteFichaDto, revisao: number) => ({
+                revisoes: await this.montarRevisoes(
+                    { id, depoisDe: revisaoBase }, { ficha, revisao },
+                ),
+            });
             if (await this.mudancaRepositorio.avaliarCodigoGravado({ fichaId: id, codigo })) {
-                return this.montarRevisoes(pedido, { ficha: antes, revisao: gravada.revisao });
+                return responder(antes, gravada.revisao);
             }
             const mudancas = await montarMudancas(antes, gravada.revisao);
             const depois = this.aplicar(antes, mudancas);
             const mudancasDesfazer = compararFichas(depois, antes);
             if (mudancasDesfazer.length === 0) {
-                return this.montarRevisoes(pedido, { ficha: antes, revisao: gravada.revisao });
+                return responder(antes, gravada.revisao);
             }
             const revisao = gravada.revisao + 1;
             await this.fichaRepositorio.alterarAgente({
@@ -229,8 +239,15 @@ export class FichaAgenteService {
                 fichaId: id, usuarioId: usuarioAtivo.sub, codigo, revisao, revisaoBase,
                 revisaoRestaurada, mudancas, mudancasDesfazer,
             });
-            return this.montarRevisoes(pedido, { ficha: depois, revisao });
+            return {
+                ...await responder(depois, revisao),
+                revisaoNova: await this.montarRevisoes(
+                    { id, depoisDe: revisao - 1 }, { ficha: depois, revisao },
+                ),
+            };
         });
+        if (revisaoNova) this.gateway.emitirMudanca(revisaoNova);
+        return revisoes;
     }
 
     private aplicar(ficha: AgenteFichaDto, mudancas: readonly MudancaDto[]): AgenteFichaDto {

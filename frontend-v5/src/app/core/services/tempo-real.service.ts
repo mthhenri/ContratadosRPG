@@ -46,6 +46,8 @@ import type {
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
 
+import type { FichaAgenteRevisoesDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+
 import { environment } from '../../../environments/environment';
 import { SessaoService } from './sessao.service';
 
@@ -100,6 +102,17 @@ export class TempoRealService {
   /** Referências ativas de sala — só chaves positivas reingressam após uma reconexão. */
   private readonly referenciasSalasFicha = new Map<number, number>();
   private readonly referenciasSalasCampanha = new Map<number, number>();
+  private readonly referenciasSalasFichaAgente = new Map<number, number>();
+
+  private readonly fichaAgenteIngressadaSubject = new Subject<number>();
+  private readonly fichaAgenteMudouSubject = new Subject<FichaAgenteRevisoesDto>();
+  /**
+   * Entrou na sala da ficha 5.0.0, na primeira vez e em toda reconexão (m13-06). É a hora de buscar
+   * o que mudou antes de os avisos começarem a chegar.
+   */
+  readonly fichaAgenteIngressada$ = this.fichaAgenteIngressadaSubject.asObservable();
+  /** Uma ficha 5.0.0 aberta mudou: só a revisão nova, com o resumo. */
+  readonly fichaAgenteMudou$ = this.fichaAgenteMudouSubject.asObservable();
 
   /** `true` enquanto o socket está conectado ao gateway. */
   readonly conectado = signal(false);
@@ -320,6 +333,9 @@ export class TempoRealService {
     this.socket.on('ficha:alterada', (ficha: FichaAlteradaDto) =>
       this.fichaAlteradaSubject.next(ficha),
     );
+    this.socket.on("ficha-agente:mudou", (evento: FichaAgenteRevisoesDto) =>
+      this.fichaAgenteMudouSubject.next(evento),
+    );
     this.socket.on('ficha:criada', (resumo: FichaResumoDto) =>
       this.fichaCriadaSubject.next(resumo),
     );
@@ -439,6 +455,19 @@ export class TempoRealService {
     }
   }
 
+  /** Ingressa na sala da ficha 5.0.0. Ver `entrarSalaFicha` e `fichaAgenteIngressada$`. */
+  entrarSalaFichaAgente(fichaId: number): void {
+    if (this.incrementarReferencia(this.referenciasSalasFichaAgente, fichaId) && this.conectado()) {
+      this.ingressarSalaFichaAgente(fichaId);
+    }
+  }
+
+  sairSalaFichaAgente(fichaId: number): void {
+    if (this.decrementarReferencia(this.referenciasSalasFichaAgente, fichaId) && this.conectado()) {
+      this.socket?.emit("ficha-agente:sair", { id: fichaId });
+    }
+  }
+
   /** Ingressa na sala `campanha:<id>` (só membros — checado pelo gateway). Ver `entrarSalaFicha`. */
   entrarSalaCampanha(campanhaId: number): void {
     if (this.incrementarReferencia(this.referenciasSalasCampanha, campanhaId) && this.conectado()) {
@@ -508,6 +537,7 @@ export class TempoRealService {
     this.ativo.set(false);
     this.referenciasSalasFicha.clear();
     this.referenciasSalasCampanha.clear();
+    this.referenciasSalasFichaAgente.clear();
   }
 
   /** Reingressa em todas as salas conhecidas — chamado a cada `connect` (inicial e reconexão). */
@@ -518,6 +548,19 @@ export class TempoRealService {
     for (const campanhaId of this.referenciasSalasCampanha.keys()) {
       this.ingressarSalaCampanha(campanhaId);
     }
+    for (const fichaId of this.referenciasSalasFichaAgente.keys()) {
+      this.ingressarSalaFichaAgente(fichaId);
+    }
+  }
+
+  private ingressarSalaFichaAgente(fichaId: number): void {
+    const { socket } = this;
+    socket?.emit("ficha-agente:entrar", { id: fichaId }, (resultado: { sucesso: boolean }) => {
+      if (resultado?.sucesso && socket === this.socket
+        && this.referenciasSalasFichaAgente.has(fichaId)) {
+        this.fichaAgenteIngressadaSubject.next(fichaId);
+      }
+    });
   }
 
   private ingressarSalaCampanha(campanhaId: number): void {

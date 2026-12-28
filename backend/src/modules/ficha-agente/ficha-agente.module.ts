@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { FichaModule } from "../ficha/ficha.module";
 import { UsuarioModule } from "../usuario/usuario.module";
 import { FichaAgenteController } from "./ficha-agente.controller";
+import { FichaAgenteGateway } from "./ficha-agente.gateway";
 import { FichaAgenteService } from "./ficha-agente.service";
 import { FichaMudancaRepository } from "./ficha-mudanca.repository";
 
@@ -12,7 +13,7 @@ import { FichaMudancaRepository } from "./ficha-mudanca.repository";
 @Module({
     imports: [FichaModule, UsuarioModule],
     controllers: [FichaAgenteController],
-    providers: [FichaMudancaRepository, FichaAgenteService],
+    providers: [FichaMudancaRepository, FichaAgenteGateway, FichaAgenteService],
     exports: [FichaAgenteService],
 })
 export class FichaAgenteModule {}

@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-06: a ficha 5.0.0 muda na tela de todo mundo, e a internet pode cair
+
+A mudança aparece na hora e segue para a API em série. Quem está com a ficha aberta recebe só o que mudou. Sem conexão,
+tudo fica na tela e na aba, e é enviado quando ela volta.
+
+- **A tela mostra a ficha confirmada com as mudanças pendentes por cima.** A de outra pessoa entra por baixo, sem piscar.
+- **O que se perdeu é buscado pelo número da revisão**, e não pelo recurso do Socket.IO, que guarda 2 minutos e mudaria
+  a 4.1.4.
+- **Duas salas por ficha:** a de quem só visualiza nunca recebe história nem anotações.
+- **A sincronia não usa Angular** e foi provada com a API de verdade, em três telas, com 1 minuto fora do ar.
+- Evidências: [verificacao.md](../specs/done/m13-06-tempo-real-da-ficha/verificacao.md).
+
 ## 2026-12-28 — m13-05: a ficha 5.0.0 tem formato, muda aos pedaços e volta atrás
 
 A ficha guarda só escolhas, estado, ajustes e textos, e nunca um total. A tela manda o que mudou ("tirou 12 de Vida"),

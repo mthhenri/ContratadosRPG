@@ -1,0 +1,40 @@
+/** Como cada parte da ficha aparece num aviso, pelo endereço dela. O mais específico vale. */
+const NOMES: Readonly<Record<string, string>> = {
+  nome: "nome",
+  cor: "cor",
+  ajustes: "ajustes",
+  "escolhas.formacao": "classe e arquétipo",
+  "escolhas.nivel": "Nível",
+  "escolhas.atributos": "atributos",
+  "escolhas.maestria": "Maestria",
+  "escolhas.personalidade": "Personalidade",
+  "escolhas.origem": "Origem",
+  "escolhas.habilidades": "habilidades",
+  "escolhas.mutacoes": "mutações",
+  "escolhas.itens": "inventário",
+  "escolhas.fragmentos": "Fragmentos",
+  "escolhas.amplificadores": "Amplificadores",
+  "estado.vidaAtual": "Vida",
+  "estado.energiaAtual": "Energia",
+  "estado.gastoTurno": "Energia gasta no turno",
+  "estado.dinheiro": "Dinheiro",
+  "estado.divida": "dívida",
+  "estado.prestigio": "Prestígio",
+  "estado.patente": "Patente",
+  "estado.condicoes": "condições",
+  "estado.lesoes": "lesões",
+  "estado.marcasSanidade": "Sanidade",
+  "estado.efeitos": "efeitos",
+  "textos.aparencia": "aparência",
+  "textos.historia": "história",
+  "textos.anotacoes": "anotações",
+};
+
+function nomearParte(parte: string): string {
+  return NOMES[parte] ?? NOMES[parte.split(".").slice(0, 2).join(".")] ?? "estado do agente";
+}
+
+/** Os nomes das partes, sem repetir, para uma frase. */
+export function nomearPartes(partes: readonly string[]): string {
+  return [...new Set(partes.map(nomearParte))].join(", ");
+}

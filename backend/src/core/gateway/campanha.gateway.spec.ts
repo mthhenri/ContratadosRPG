@@ -1,3 +1,4 @@
+import { salaFichaAgente, salaFichaAgenteLeitura } from './salas-ficha-agente';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JwtService } from '@nestjs/jwt';
 import type { Server, Socket } from 'socket.io';
@@ -830,7 +831,11 @@ describe('CampanhaGateway', () => {
     it('emite ficha:acesso-revogado na sala ficha:<id> (m3-51 — expulsão em tempo real)', () => {
       gateway.emitirAcessoRevogado({ fichaId: 5, usuarioId: 42 });
 
-      expect(paraSala).toHaveBeenCalledWith('ficha:5');
+      expect(paraSala).toHaveBeenCalledWith([
+        'ficha:5',
+        salaFichaAgente(5),
+        salaFichaAgenteLeitura(5),
+      ]);
       expect(emitir).toHaveBeenCalledWith('ficha:acesso-revogado', { fichaId: 5, usuarioId: 42 });
     });
 

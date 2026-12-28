@@ -37,9 +37,10 @@ describe("FichaAgenteService", () => {
     };
     const usuarios = { recuperarPorId: vi.fn() };
     const transacao = { executar: vi.fn((operacao: () => Promise<unknown>) => operacao()) };
+    const gateway = { emitirMudanca: vi.fn() };
     const service = new FichaAgenteService(
         fichaService as never, fichas as never, mudancas as never, usuarios as never,
-        transacao as never,
+        transacao as never, gateway as never,
     );
 
     function noSite<TValor>(operacao: () => Promise<TValor>, site = V5): Promise<TValor> {
@@ -84,6 +85,7 @@ describe("FichaAgenteService", () => {
             revisaoRestaurada: null, mudancas: [tirarVida],
             mudancasDesfazer: [{ tipo: "DEFINIR", parte: "estado.vidaAtual", valor: 20 }],
         });
+        expect(gateway.emitirMudanca).toHaveBeenCalledTimes(1);
     });
 
     it("o autor e a data do ajuste são da API", async () => {
@@ -122,6 +124,16 @@ describe("FichaAgenteService", () => {
         await alterar({ mudancas: [{ tipo: "DEFINIR", parte: "escolhas.nivel", valor: 0 }] });
         await alterar({ mudancas: [{ tipo: "TIRAR", parte: "escolhas.itens", id: "sumiu" }] });
         expect(fichas.alterarAgente).not.toHaveBeenCalled();
+        expect(gateway.emitirMudanca).not.toHaveBeenCalled();
+    });
+
+    it("não avisa ninguém do que o banco desfez", async () => {
+        transacao.executar.mockImplementationOnce(async (operacao) => {
+            await operacao();
+            throw new Error("sem banco");
+        });
+        await expect(alterar()).rejects.toThrow("sem banco");
+        expect(gateway.emitirMudanca).not.toHaveBeenCalled();
     });
 
     it("pede para abrir de novo a tela que está à frente da ficha", async () => {
