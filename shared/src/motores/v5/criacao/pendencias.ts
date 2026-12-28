@@ -11,7 +11,7 @@ import {
 } from "../habilidades";
 import { listarAvisosOrigem, listarAvisosPersonalidade } from "../identidade";
 import { validarMaestria } from "../maestrias";
-import { calcularCriacao, lerFormacao } from "./criacao";
+import { calcularCriacao, lerFormacao, montarAtributosSemBonus } from "./criacao";
 import type {
     AgenteCriacaoConferirDto, FaltasFichaDto, PendenciaCriacaoDto,
 } from "./criacao.dtos";
@@ -28,7 +28,10 @@ function conferirAgente({ criacao, ficha }: AgenteCriacaoConferirDto): readonly 
     return [
         ...(ficha.nome.trim() ? [] : ["Falta o nome."]),
         ...(falta
-            ? ["Falta escolher o atributo bônus."] : validarBonusAtributo({ ...formacao, bonus })),
+            ? ["Falta escolher o atributo bônus."]
+            : validarBonusAtributo({
+                ...formacao, bonus, semBonus: montarAtributosSemBonus(criacao),
+            })),
     ];
 }
 

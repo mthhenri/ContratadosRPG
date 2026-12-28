@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CondicaoEnum } from "../enums";
 import {
     calcularIniciativaAvulso, empatamNaIniciativa, montarCondicaoEmCombate, passarTurnoCondicoes,
-    rerolarPioresIniciativa,
+    rerolarIniciativa, rerolarPioresIniciativa,
 } from "./combate";
 
 const dados = (...valores: readonly number[]) => ({
@@ -23,6 +23,17 @@ describe("Iniciativa do avulso", () => {
         expect(calcularIniciativaAvulso({ destreza: -1, sentidos: 3 })).toEqual({
             formula: { dados: [{ quantidade: 0, faces: 6 }], fixo: 0 }, rerolagens: 0,
         });
+    });
+
+    it("troca só os dados escolhidos, uma vez cada, até o limite", () => {
+        const rerolar = (rerolagens: number, ...escolhidos: readonly number[]) =>
+            rerolarIniciativa({ rolada: dados(3, 5, 6), escolhidos, rerolagens }, () => 1).dados
+                .map(({ valor }) => valor);
+        expect(rerolar(2, 1)).toEqual([3, 1, 6]);
+        expect(rerolar(2, 1, 1, 2)).toEqual([3, 1, 1]);
+        expect(rerolar(1, 0, 2)).toEqual([1, 5, 6]);
+        expect(rerolar(2, 7)).toEqual([3, 5, 6]);
+        expect(rerolar(0, 0)).toEqual([3, 5, 6]);
     });
 
     it("troca os piores dados primeiro, uma vez cada, e deixa os de 4 para cima", () => {

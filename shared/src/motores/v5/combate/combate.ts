@@ -8,7 +8,7 @@ import {
 } from "../testes";
 import type {
     AvulsoIniciativaCalculadaDto, AvulsoIniciativaDto, CondicaoEmCombateDto,
-    CondicaoEmCombateMontarDto,
+    CondicaoEmCombateMontarDto, IniciativaRerolarDto,
 } from "./combate.dtos";
 
 /** Abaixo disto, o dado novo tende a ser melhor que o que saiu. */
@@ -26,18 +26,34 @@ export function calcularIniciativaAvulso(
 }
 
 /**
- * Rola de novo os piores dados, até o limite, quando o Mestre rola por todos de uma vez. Um dado de 4
- * ou mais fica: o novo vale mesmo se for pior.
+ * Rola de novo os dados que a pessoa escolheu, uma vez cada, até o limite dos Sentidos. O novo vale
+ * mesmo se for pior.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
+ */
+export function rerolarIniciativa(
+    { rolada, escolhidos, rerolagens }: IniciativaRerolarDto, sortear: SorteioDado = sortearDado,
+): FormulaRoladaDto {
+    return [...new Set(escolhidos)]
+        .filter((indice) => rolada.dados[indice] !== undefined)
+        .slice(0, Math.max(0, rerolagens))
+        .reduce((atual, indice) => rerolarDadoFormula(atual, indice, sortear), rolada);
+}
+
+/**
+ * Rola de novo os piores dados, até o limite, quando o Mestre rola por todos de uma vez. Um dado de
+ * 4 ou mais fica. É só para a tela de hoje: a regra deixa a escolha com a pessoa, e quem a segue é
+ * `rerolarIniciativa`.
  */
 export function rerolarPioresIniciativa(
     rolada: FormulaRoladaDto, rerolagens: number, sortear: SorteioDado = sortearDado,
 ): FormulaRoladaDto {
-    return rolada.dados
+    const escolhidos = rolada.dados
         .map(({ valor }, indice) => ({ indice, valor }))
         .filter(({ valor }) => valor < DADO_QUE_COMPENSA)
         .sort((primeiro, segundo) => primeiro.valor - segundo.valor)
-        .slice(0, Math.max(0, rerolagens))
-        .reduce((atual, { indice }) => rerolarDadoFormula(atual, indice, sortear), rolada);
+        .map(({ indice }) => indice);
+    return rerolarIniciativa({ rolada, escolhidos, rerolagens }, sortear);
 }
 
 /** Se a regra não separa os dois, e a ordem entre eles é da mesa. */

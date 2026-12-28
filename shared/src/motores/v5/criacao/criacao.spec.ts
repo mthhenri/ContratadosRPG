@@ -89,6 +89,25 @@ describe("atributos — livro, Atributos e Classes e Arquétipos", () => {
             .toEqual([INTELECTO]);
     });
 
+    it("o ponto que passaria do limite vai para outro atributo, e só ele", () => {
+        const pontosLivres = pontos({ LUTA: 2, VIGOR: 1, DESTREZA: 1, SENTIDOS: 0, SOCIAL: 0 });
+        const { AGENTE, ATRIBUTOS } = PassoCriacaoEnum;
+        const cheio = montar({ pontosLivres });
+        expect(listar(preencher(cheio), cheio, ATRIBUTOS)).not.toEqual([]);
+        const mudado = montar({ pontosLivres, bonus: [SENTIDOS, null] });
+        expect(calcularCriacao(mudado).bonus).toEqual([SENTIDOS, FORCA]);
+        expect(calcularCriacao(mudado).atributosCriacao)
+            .toMatchObject({ [LUTA]: 3, [FORCA]: 2, [SENTIDOS]: 2 });
+        expect(listar(preencher(mudado), mudado, ATRIBUTOS)).toEqual([]);
+        expect(listar(preencher(mudado), mudado, AGENTE)).toEqual([]);
+        // Se ainda cabe, ele fica onde o arquétipo manda.
+        const cabe = montar({
+            pontosLivres: pontos({ LUTA: 1, VIGOR: 1, DESTREZA: 1, SENTIDOS: 1, SOCIAL: 0 }),
+            bonus: [SOCIAL, null],
+        });
+        expect(calcularCriacao(cabe).bonus).toEqual([LUTA, FORCA]);
+    });
+
     it("os pontos do antecessor só entram em quem vem depois de alguém", () => {
         const pontosHerdados = { treinamento: 2, instrutor: 1 };
         expect(calcularCriacao(montar({ pontosHerdados })).pontosLivres.total).toBe(4);

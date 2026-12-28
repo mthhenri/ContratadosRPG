@@ -105,6 +105,11 @@ describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
         const arma = criarItem(ItemEnum.ACESSORIO_DE_COMBATE, { duasMaos: true });
         const fraco = criarAtributos({ FORCA: 0, VIGOR: 1 });
         expect(escrever({ arma, atributos: fraco })).toBe("1D4 + 1");
+        // Sem dado no Corpo, um dado a mais não soma nada.
+        const reforcado = criarItem(
+            ItemEnum.ACESSORIO_DE_COMBATE, { modificacoes: { REFORCADA: 2 } },
+        );
+        expect(escrever({ arma: reforcado, atributos: fraco })).toBe("1D3 + 1");
     });
 
     it("aceita dano de fora do item, como o Peso do Corpo e o Flanqueando", () => {

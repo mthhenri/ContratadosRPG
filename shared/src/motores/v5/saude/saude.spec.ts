@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { SAUDE_POR_CLASSE } from "../classes";
-import { ClasseEnum, NumeroAgenteEnum, PenalidadeEnergiaEnum } from "../enums";
+import { ClasseEnum, CondicaoEnum, NumeroAgenteEnum, PenalidadeEnergiaEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
     calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularFaixaEnergiaNegativa,
     calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, contarFaixasNegativas,
     estaMachucado, obterPenalidadeEnergia,
 } from "./saude";
-import { PENALIDADES_ENERGIA } from "./penalidades";
+import { deveRepetirPenalidade, manterPenalidades, PENALIDADES_ENERGIA } from "./penalidades";
 
 const { COMBATENTE, SUPORTE, ESPECIALISTA } = ClasseEnum;
 
@@ -125,6 +125,23 @@ describe("Energia negativa — livro, Energia Negativa", () => {
         for (const [dado, nome] of tabela.slice(1)) {
             expect(PENALIDADES_ENERGIA[obterPenalidadeEnergia(Number(dado))].nome).toBe(nome);
         }
+    });
+});
+
+describe("penalidades — livro, Repetição e Recuperando", () => {
+    const { CAIMBRA, FRAGIL, PRESSAO_BAIXA } = PenalidadeEnergiaEnum;
+
+    it("a que é condição rola de novo em quem já está nela; a de valor se acumula", () => {
+        expect(deveRepetirPenalidade(FRAGIL, [CondicaoEnum.FRAGIL])).toBe(true);
+        expect(deveRepetirPenalidade(FRAGIL, [CondicaoEnum.EXPOSTO])).toBe(false);
+        expect(deveRepetirPenalidade(PRESSAO_BAIXA, [CondicaoEnum.INCONSCIENTE])).toBe(true);
+        expect(deveRepetirPenalidade(CAIMBRA, [CondicaoEnum.FRAGIL])).toBe(false);
+    });
+
+    it("sair de uma faixa tira a penalidade mais funda primeiro", () => {
+        expect(manterPenalidades([CAIMBRA, FRAGIL, CAIMBRA], 1)).toEqual([CAIMBRA]);
+        expect(manterPenalidades([CAIMBRA], 2)).toEqual([CAIMBRA]);
+        expect(manterPenalidades([CAIMBRA], 0)).toEqual([]);
     });
 });
 

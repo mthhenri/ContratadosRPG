@@ -71,6 +71,13 @@ export function contarMelhorias(nivel: number, melhoria: MelhoriaNivelEnum): num
     return NIVEIS_AGENTE.slice(1, nivel + 1).filter((linha) => linha.melhoria === melhoria).length;
 }
 
+/** Se os atributos cabem nos limites da criação: um até 3, e os demais, até 2. */
+export function cabeNaCriacao(atributos: AtributosDto): boolean {
+    const [maior, segundo] = ATRIBUTOS.map((atributo) => atributos[atributo])
+        .sort((primeiro, outro) => outro - primeiro);
+    return maior <= TETO_MAIOR_ATRIBUTO_CRIACAO && segundo <= TETO_DEMAIS_ATRIBUTOS_CRIACAO;
+}
+
 /**
  * Confere a distribuição da criação. Devolve os problemas em texto; vazio quando está certa.
  *
@@ -84,9 +91,7 @@ export function validarAtributosCriacao(dto: AtributosCriacaoValidarDto): readon
     const soma = somarPontos(atributos);
     if (soma !== esperado) problemas.push(descreverSobra(esperado - soma, "da criação"));
 
-    const [maior, ...demais] = ATRIBUTOS.map((atributo) => atributos[atributo])
-        .sort((primeiro, segundo) => segundo - primeiro);
-    if (maior > TETO_MAIOR_ATRIBUTO_CRIACAO || demais[0] > TETO_DEMAIS_ATRIBUTOS_CRIACAO) {
+    if (!cabeNaCriacao(atributos)) {
         problemas.push("Na criação, um atributo vai até 3, e os demais, até 2.");
     }
     if (ATRIBUTOS.some((atributo) => atributos[atributo] < 0)) {

@@ -1,6 +1,7 @@
 import type { CondicaoEnum } from "../enums";
 import type { FormulaDto } from "../comum";
 import type { AgenteCondicaoDto } from "../gravacao";
+import type { FormulaRoladaDto } from "../rolagem";
 
 /** O que um inimigo avulso precisa para agir na ordem, até a M17 trazer as criaturas. */
 export interface AvulsoIniciativaDto {
@@ -11,6 +12,15 @@ export interface AvulsoIniciativaDto {
 /** A Iniciativa de um avulso: o que rola e quantos dados ele pode rolar de novo. */
 export interface AvulsoIniciativaCalculadaDto {
     readonly formula: FormulaDto;
+    readonly rerolagens: number;
+}
+
+/** Entrada de `rerolarIniciativa`. */
+export interface IniciativaRerolarDto {
+    readonly rolada: FormulaRoladaDto;
+    /** A posição de cada dado escolhido. */
+    readonly escolhidos: readonly number[];
+    /** Quantos dados podem ser rolados de novo. */
     readonly rerolagens: number;
 }
 

@@ -6,7 +6,9 @@ import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
     calcularPrestigioNovoAgente, obterPatentePorPrestigio,
 } from "../carreira";
-import { ehExperimento, obterBonusAtributo, type FormacaoDto } from "../classes";
+import {
+    aceitaBonusAtributo, ehExperimento, obterBonusAtributo, somarPontoAtributo, type FormacaoDto,
+} from "../classes";
 import { montarContaLivre } from "../comum";
 import {
     ArquetipoEnum, ClasseEnum, ComecoAgenteEnum, SituacaoNovoAgenteEnum, type AtributoEnum,
@@ -68,12 +70,27 @@ function calcularComeco(criacao: AgenteCriacaoDto): MembroEsquadraoDto {
     };
 }
 
-/** O ponto fixo do arquétipo já vem dado; no de escolha, vale o que ainda está entre as opções. */
-function listarBonus({ bonus, formacao }: AgenteCriacaoDto): readonly AtributoEnum[] {
-    return obterBonusAtributo(lerFormacao(formacao)).flatMap((opcoes, indice) => {
-        if (opcoes.length === 1) return opcoes;
+/** Os atributos da criação antes dos pontos bônus. */
+export function montarAtributosSemBonus({ pontosLivres }: AgenteCriacaoDto): AtributosDto {
+    return montarAtributos((atributo) => PONTO_BASE + pontosLivres[atributo]);
+}
+
+/**
+ * O ponto fixo do arquétipo já vem dado; no de escolha, vale o que ainda está entre as opções. O
+ * ponto que passaria do limite pode ir para outro atributo.
+ */
+function listarBonus(criacao: AgenteCriacaoDto): readonly AtributoEnum[] {
+    const { bonus, formacao } = criacao;
+    const tabela = obterBonusAtributo(lerFormacao(formacao));
+    const fixos = tabela.map((opcoes) => (opcoes.length === 1 ? opcoes[0] : null));
+    const pontos = tabela.map((_, indice) => bonus[indice] ?? fixos[indice]);
+    return tabela.flatMap((opcoes, indice) => {
         const escolhido = bonus[indice];
-        return escolhido && opcoes.includes(escolhido) ? [escolhido] : [];
+        const atributos = pontos
+            .filter((ponto, outro): ponto is AtributoEnum => outro !== indice && ponto !== null)
+            .reduce(somarPontoAtributo, montarAtributosSemBonus(criacao));
+        if (escolhido && aceitaBonusAtributo({ opcoes, escolhido, atributos })) return [escolhido];
+        return fixos[indice] ?? [];
     });
 }
 
@@ -90,8 +107,7 @@ export function calcularCriacao(
     const { nivel, prestigio } = calcularComeco(criacao);
     const doZero = comeco === ComecoAgenteEnum.ZERO;
     const bonus = listarBonus(criacao);
-    const atributosCriacao = montarAtributos((atributo) => PONTO_BASE + pontosLivres[atributo]
-        + bonus.filter((item) => item === atributo).length);
+    const atributosCriacao = bonus.reduce(somarPontoAtributo, montarAtributosSemBonus(criacao));
     const bonusMonetario = calcularBonusMonetario({ nivel, prestigio });
     const herdado = doZero ? 0 : criacao.dinheiroHerdado;
     const pontosHerdados = doZero ? SEM_HERANCA : criacao.pontosHerdados;

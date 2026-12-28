@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-17: o motor do Sistema fechado
+
+O que a conferência achou de diferente do livro foi corrigido, e os efeitos que só existem na mesa ganharam o número deles
+no motor. Com isso, o Sistema está inteiro no motor, fora os pontos em aberto da verificação.
+
+- **`motores/v5/efeitos`** só informa: número, condição, duração, DT e limite de uso. Quem usa diz se o efeito vale. O que
+  não tem número fica com a mesa, para não automatizar demais.
+- **Quatro correções:** Acessório sem dado no Corpo, cura com atributo negativo, ponto bônus acima do limite e a Iniciativa,
+  que agora recebe os dados escolhidos.
+- **As telas não mudaram.** Algumas ainda têm a cópia delas destes números.
+- Evidências: [verificacao.md](../specs/done/m12-17-divergencias-e-efeitos/verificacao.md).
+
 ## 2026-12-28 — m12-16: as contas das cinco cenas
 
 O motor da 5.0.0 foi conferido com o Sistema inteiro, frase por frase. A ficha bate; o que mais faltava eram as cenas, que

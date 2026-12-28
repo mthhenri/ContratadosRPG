@@ -13,7 +13,7 @@ const { CORPO_A_CORPO, ARMA_DE_FOGO } = CategoriaItemEnum;
 /** O que o cálculo precisa saber de uma arma, venha ela da loja, de um escudo ou do Corpo. */
 export interface PerfilArmaDto {
     readonly referencia: CategoriaItemEnum.CORPO_A_CORPO | CategoriaItemEnum.ARMA_DE_FOGO;
-    /** Base que as modificações olham: a da loja, com o par. */
+    /** Base que as modificações olham: a da loja, com o par. Sem dados, um dado a mais não soma. */
     readonly base: DadoDto;
     readonly tipo: TipoDanoCompletoDto;
     readonly atributoDano: AtributoEnum | null;
@@ -57,12 +57,12 @@ function montarPerfilEscudo({ arma, arremesso }: AtaqueMontarDto): PerfilArmaDto
     };
 }
 
-/** As modificações do Acessório usam o dado do Corpo; sem dado (Pontuação até 1), o menor, D3. */
+/** As modificações do Acessório usam o dado do Corpo. Sem dado (Pontuação até 1), nada somam. */
 function montarPerfilAcessorio({ arma, atributos }: AtaqueMontarDto): PerfilArmaDto {
     const [dado] = calcularDanoCorpo(calcularPontuacaoCorporal(atributos)).dados;
     return {
         referencia: CORPO_A_CORPO,
-        base: { quantidade: 1, faces: dado?.faces ?? 3 },
+        base: { quantidade: dado ? 1 : 0, faces: dado?.faces ?? 3 },
         tipo: FISICO_IMPACTO,
         atributoDano: null,
         atributoTeste: AtributoEnum.LUTA,

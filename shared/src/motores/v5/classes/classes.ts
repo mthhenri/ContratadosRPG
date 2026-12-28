@@ -1,3 +1,4 @@
+import { cabeNaCriacao, type AtributosDto } from "../atributos";
 import { ClasseEnum, type ArquetipoEnum, type AtributoEnum } from "../enums";
 import { ARQUETIPOS, EXPERIMENTOS, type BonusAtributoOpcoesDto } from "./arquetipos.dados";
 
@@ -20,6 +21,17 @@ export interface FormacaoDto {
 export interface BonusAtributoValidarDto extends FormacaoDto {
     /** Os atributos que receberam os dois pontos, na ordem da tabela. */
     readonly bonus: readonly AtributoEnum[];
+    /** Os atributos antes dos dois pontos. Sem eles, o ponto que não cabe não muda de lugar. */
+    readonly semBonus?: AtributosDto;
+}
+
+/** Entrada de `aceitaBonusAtributo`. */
+export interface BonusAtributoAceitarDto {
+    /** Os atributos que a tabela dá para este ponto. */
+    readonly opcoes: readonly AtributoEnum[];
+    readonly escolhido: AtributoEnum;
+    /** Os atributos com tudo, menos este ponto. */
+    readonly atributos?: AtributosDto;
 }
 
 export function ehExperimento(classe: ClasseEnum): boolean {
@@ -47,11 +59,35 @@ export function obterBonusAtributo({ classe, arquetipo }: FormacaoDto): BonusAtr
         ?? (arquetipo ? ARQUETIPOS[arquetipo].bonusAtributo : []);
 }
 
+export function somarPontoAtributo(
+    atributos: AtributosDto, atributo: AtributoEnum,
+): AtributosDto {
+    return { ...atributos, [atributo]: atributos[atributo] + 1 };
+}
+
+/**
+ * Se o ponto bônus pode ir para o atributo escolhido. Ele só sai da tabela quando nenhuma das
+ * opções dela cabe nos limites da criação.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Classes e Arquétipos", Atributos Bônus.
+ */
+export function aceitaBonusAtributo(
+    { atributos, escolhido, opcoes }: BonusAtributoAceitarDto,
+): boolean {
+    if (opcoes.includes(escolhido)) return true;
+    return atributos !== undefined && cabeNaCriacao(atributos)
+        && opcoes.every((opcao) => !cabeNaCriacao(somarPontoAtributo(atributos, opcao)));
+}
+
 /** Confere a escolha dos dois pontos. Vazio quando está certa. */
 export function validarBonusAtributo(dto: BonusAtributoValidarDto): readonly string[] {
-    const opcoes = obterBonusAtributo(dto);
-    const certos = dto.bonus.length === opcoes.length
-        && opcoes.every((aceitos, indice) => aceitos.includes(dto.bonus[indice]));
+    const tabela = obterBonusAtributo(dto);
+    const certos = dto.bonus.length === tabela.length
+        && tabela.every((opcoes, indice) => aceitaBonusAtributo({
+            opcoes, escolhido: dto.bonus[indice],
+            atributos: dto.semBonus && dto.bonus.filter((_, outro) => outro !== indice)
+                .reduce(somarPontoAtributo, dto.semBonus),
+        }));
     if (!certos) return ["Os atributos bônus não são os da classe ou do arquétipo."];
     const repetido = new Set(dto.bonus).size < dto.bonus.length;
     return dto.classe === ClasseEnum.EXPERIMENTO_HIBRIDO && repetido

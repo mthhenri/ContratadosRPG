@@ -11,8 +11,8 @@ import { criarAtributos } from "../_livro/atributos";
 import { lerLivro, lerSecao, lerTabelas } from "../_livro/livro";
 import { calcularCura, ITENS_CURA, listarBonusItensAtivos } from "./cura";
 import {
-    calcularMultiplicadoresDescanso, calcularRecuperacao, calcularUnidadesDescanso,
-    DESCANSO_NA_BASE, DESCANSOS, ENERGETICOS, REFEICOES,
+    calcularMultiplicadoresDescanso, calcularPrecoRefeitorio, calcularRecuperacao,
+    calcularUnidadesDescanso, DESCANSO_NA_BASE, DESCANSOS, ENERGETICOS, REFEICOES,
 } from "./descanso";
 import { DT_MEDICINA, ITENS_TOMADOS } from "./tomados";
 
@@ -93,6 +93,12 @@ describe("descanso — livro, Descanso", () => {
         expect([recuperar(-30), recuperar(0), recuperar(60)]).toEqual([72, 50, 0]);
     });
 
+    it("no Refeitório, a refeição custa metade: D$ 25 e D$ 100", () => {
+        const { REFEICAO, REFEICAO_COMPLETA } = ItemEnum;
+        expect([REFEICAO, REFEICAO_COMPLETA].map((item) =>
+            calcularPrecoRefeitorio(ITENS[item].custo))).toEqual([25, 100]);
+    });
+
     it("os Energéticos recuperam o que o livro diz", () => {
         const tabela = lerTabelas(lerSecao("Consumíveis"))[0];
         for (const [item, { multiplicador, turnos }] of Object.entries(ENERGETICOS)) {
@@ -144,6 +150,16 @@ describe("calcularCura — livro, Itens Medicinais", () => {
         expect(calcularMaximo(cura)).toBe(78);
         expect(escrever(ItemEnum.SPRAY_MEDICINAL, { habilidades: [FLUIDO_MEDICINAL] }))
             .toBe("1D12 + 4");
+    });
+
+    it("com Medicina negativa, a habilidade para em 0, e o item, não", () => {
+        const fraco = { atributos: criarAtributos({ MEDICINA: -1, VIGOR: -1 }) };
+        const habilidades = [COMPETENTE, PRIMEIROS_SOCORROS];
+        expect(escrever(ItemEnum.BANDAGEM, { ...fraco, habilidades })).toBe("2D6");
+        expect(escrever(ItemEnum.POMADA_MEDICA, { ...fraco, habilidades })).toBe("3D8 − 1");
+        expect(escrever(ItemEnum.SPRAY_MEDICINAL, {
+            ...fraco, habilidades: [CURANDEIRO, FLUIDO_MEDICINAL],
+        })).toBe("1D12");
     });
 
     it("o Esterilizante acumula, e a falha desce antes de subir", () => {

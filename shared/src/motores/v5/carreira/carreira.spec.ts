@@ -12,13 +12,14 @@ import { AMEACA_POR_MODULO, calcularModuloMetamorfose } from "../fragmentos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
-    avaliarAposentadoria, BONUS_AMALDICOADO, calcularDadosLegado, calcularDinheiroSucessor,
-    calcularNivelFuncao, calcularPontosTreinamento, LEGADOS, listarBonusLegado, obterEfeitoFuncao,
-    obterModuloDaCarne,
+    avaliarAposentadoria, BONUS_AMALDICOADO, calcularBonusAnalista, calcularDadosLegado,
+    calcularDinheiroSucessor, calcularEnergiaBrasas, calcularNivelFuncao,
+    calcularPontosTreinamento, calcularPrecoComFuncao, LEGADOS, listarBonusLegado,
+    obterEfeitoFuncao, obterModuloDaCarne,
 } from "./aposentadoria";
 import {
-    avaliarPedidoApoio, calcularRecompensa, calcularValorEntrega, calcularVendaIrregular,
-    PEDIDOS_APOIO,
+    avaliarPedidoApoio, calcularPrecoSuprimento, calcularRecompensa, calcularValorEntrega,
+    calcularVendaIrregular, PEDIDOS_APOIO,
 } from "./missao";
 import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
@@ -260,6 +261,19 @@ describe("aposentadoria — livro, Aposentadoria", () => {
             }
         }
         expect(calcularPontosTreinamento(OPERADOR)).toBe(0);
+    });
+
+    it("as funções no preço e nos testes, as Brasas e o Suprimento", () => {
+        const { CONSULTOR_DE_ARMAMENTO, FORNECEDOR_ESPECIALIZADO } = FuncaoBaseEnum;
+        expect(calcularPrecoComFuncao(1500, FORNECEDOR_ESPECIALIZADO, 3)).toBe(1050);
+        expect(calcularPrecoComFuncao(250, CONSULTOR_DE_ARMAMENTO, 5)).toBe(125);
+        expect(calcularPrecoComFuncao(250, CONSULTOR_DE_ARMAMENTO, 0)).toBe(250);
+        expect([1, 2, 5].map(calcularBonusAnalista)).toEqual([
+            { teste: 1, ataqueOuReacao: 0 }, { teste: 2, ataqueOuReacao: 1 },
+            { teste: 5, ataqueOuReacao: 2 },
+        ]);
+        expect(calcularEnergiaBrasas(7)).toBe(9);
+        expect(calcularPrecoSuprimento(350)).toBe(700);
     });
 
     it("o Experimento deixa um fragmento pela patente e a maldição ao sucessor", () => {

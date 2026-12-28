@@ -43,7 +43,7 @@ const FACES_MAXIMAS = 12;
 /**
  * Cura de um item, com as habilidades de quem usa. Na falha, os dados descem um degrau e o item
  * perde um multiplicador de Medicina; só depois entram os aumentos de degrau. O crítico maximiza os
- * dados: é o `calcularMaximo` desta fórmula.
+ * dados: é o `calcularMaximo` desta fórmula. A Medicina negativa pesa no item, nunca na habilidade.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Itens Medicinais" e "Utilização de Itens de Cura".
  */
@@ -61,7 +61,7 @@ export function calcularCura(dto: CuraCalcularDto): ContaFormulaDto {
 
     const degraus = SOBE_DEGRAU
         .filter(([habilidade]) => habilidades.includes(habilidade))
-        .map(([, origem, atributo]) => ({ origem, valor: atributos[atributo] }));
+        .map(([, origem, atributo]) => ({ origem, valor: Math.max(0, atributos[atributo]) }));
     if (dto.esterilizante) degraus.push({ origem: "Esterilizante Medicinal", valor: medicina });
     for (const { origem, valor } of degraus) {
         if (faces === FACES_MAXIMAS) fixas.push(criarParcelaFixa(origem, valor));
@@ -69,7 +69,7 @@ export function calcularCura(dto: CuraCalcularDto): ContaFormulaDto {
     }
     for (const [habilidade, origem, vezes] of SOMA_MEDICINA) {
         if (!habilidades.includes(habilidade)) continue;
-        fixas.push(criarParcelaFixa(origem, medicina * vezes));
+        fixas.push(criarParcelaFixa(origem, Math.max(0, medicina) * vezes));
     }
     return somarFormulas([criarParcelaDados("Item", quantidade, faces), ...fixas]);
 }

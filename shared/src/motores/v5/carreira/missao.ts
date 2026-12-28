@@ -51,6 +51,11 @@ export function avaliarPedidoApoio(dto: PedidoApoioAvaliarDto): PedidoApoioDto {
     return { aceito: true, pago, divida };
 }
 
+/** Suprimento: o item entregue no local. */
+export function calcularPrecoSuprimento(preco: number): number {
+    return preco * 2;
+}
+
 /** Quanto a Fundação paga ao recolher o que passa do limite da patente, no fim da missão. */
 export function calcularValorEntrega(valorExcedente: number): number {
     return Math.floor(valorExcedente * 3 / 4);

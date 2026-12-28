@@ -123,7 +123,7 @@ export function calcularDanoAtaque(dto: AtaqueMontarDto): DanoAtaqueDto {
     const parcelas = montarParcelasBase(dto, perfil);
 
     const somarDados = (modificacao: ModificacaoEnum, empilhamentos = 0): void => {
-        if (empilhamentos === 0) return;
+        if (empilhamentos === 0 || base.quantidade === 0) return;
         const quantidade = empilhamentos * contarVezes(dto.arma, modificacao);
         parcelas.push(criarParcelaDados(NOME_MODIFICACAO[modificacao], quantidade, base.faces));
     };

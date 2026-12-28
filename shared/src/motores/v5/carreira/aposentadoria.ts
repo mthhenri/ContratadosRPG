@@ -1,5 +1,5 @@
 import { converterAtributoEmDados } from "../atributos";
-import type { BonusDto, DadoDto } from "../comum";
+import { dividirParaBaixo, type BonusDto, type DadoDto } from "../comum";
 import {
     AtributoEnum, FuncaoBaseEnum, ModuloFragmentoEnum, NumeroAgenteEnum, PatenteEnum,
 } from "../enums";
@@ -60,6 +60,26 @@ export function obterEfeitoFuncao(funcao: FuncaoBaseEnum, nivel: number): number
     return nivel <= 0 ? 0 : EFEITO_POR_NIVEL[funcao][Math.min(5, nivel) - 1];
 }
 
+/**
+ * O preço com o desconto do Fornecedor Especializado ou do Consultor de Armamento. Quem compra diz
+ * se o item é da categoria escolhida.
+ */
+export function calcularPrecoComFuncao(
+    preco: number,
+    funcao: FuncaoBaseEnum.FORNECEDOR_ESPECIALIZADO | FuncaoBaseEnum.CONSULTOR_DE_ARMAMENTO,
+    nivel: number,
+): number {
+    return dividirParaBaixo(preco * (100 - obterEfeitoFuncao(funcao, nivel)), 100);
+}
+
+/** O que o Analista soma contra a criatura da missão: inteiro no teste, metade no resto. */
+export function calcularBonusAnalista(
+    nivel: number,
+): { readonly teste: number; readonly ataqueOuReacao: number } {
+    const teste = obterEfeitoFuncao(FuncaoBaseEnum.ANALISTA_DE_INTELIGENCIA, nivel);
+    return { teste, ataqueOuReacao: dividirParaBaixo(teste, 2) };
+}
+
 /** Pontos de atributo que quem Sai da Fundação dá ao sucessor, da patente Agente ao Líder. */
 const PONTOS_TREINAMENTO: readonly number[] = [0, 0, 1, 2, 2, 3, 3, 4];
 
@@ -116,6 +136,11 @@ export const LEGADOS: readonly LegadoDto[] = [
     { nome: "Brasas de Esperança" },
     { nome: "Em Nome de Quem Caiu" },
 ];
+
+/** Energia que cada colega recupera na hora com as Brasas de Esperança. */
+export function calcularEnergiaBrasas(nivel: number): number {
+    return 2 + nivel;
+}
 
 /** Dados que quem morre rola: os de Vontade, no mínimo 1, em D12. */
 export function calcularDadosLegado(vontade: number): DadoDto {

@@ -55,6 +55,30 @@ const CONDICAO_DA_PENALIDADE: Readonly<Partial<Record<PenalidadeEnergiaEnum, Con
     [PenalidadeEnergiaEnum.ZONZO]: CondicaoEnum.ABALADO,
 };
 
+/**
+ * Se a penalidade que saiu rola de novo: a que é condição, em quem já está nela. As de valor se
+ * acumulam.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Energia Negativa", Repetição.
+ */
+export function deveRepetirPenalidade(
+    penalidade: PenalidadeEnergiaEnum, condicoes: readonly CondicaoEnum[],
+): boolean {
+    const condicao = penalidade === PenalidadeEnergiaEnum.PRESSAO_BAIXA
+        ? CondicaoEnum.INCONSCIENTE : CONDICAO_DA_PENALIDADE[penalidade];
+    return condicao !== undefined && condicoes.includes(condicao);
+}
+
+/**
+ * As que ficam depois de recuperar Energia: cada faixa que saiu leva a penalidade dela, da mais
+ * funda, a última, para a mais rasa.
+ */
+export function manterPenalidades<TPenalidade>(
+    penalidades: readonly TPenalidade[], faixas: number,
+): readonly TPenalidade[] {
+    return penalidades.slice(0, Math.max(0, faixas));
+}
+
 /** Quantas vezes a penalidade saiu: as de valor se acumulam. */
 export function contarPenalidade(
     penalidades: readonly PenalidadeEnergiaEnum[], qual: PenalidadeEnergiaEnum,

@@ -65,7 +65,7 @@ function montarBase(dto: EfeitosAtaqueCalcularDto) {
     const { base, referencia, atributoTeste } = montarPerfilArma(ataque);
     return {
         faces: obterDadoAtual(ataque)?.faces,
-        facesBase: base.faces,
+        facesBase: base.quantidade > 0 ? base.faces : undefined,
         corpoACorpo: referencia === CategoriaItemEnum.CORPO_A_CORPO && !ataque.arremesso,
         atributo: atributoTeste,
     };

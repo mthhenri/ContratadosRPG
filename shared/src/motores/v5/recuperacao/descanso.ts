@@ -1,4 +1,4 @@
-import { type ContaDto, montarConta, montarContaLivre } from "../comum";
+import { type ContaDto, dividirParaBaixo, montarConta, montarContaLivre } from "../comum";
 import { DescansoEnum, ItemEnum, LocalDescansoEnum, NumeroAgenteEnum } from "../enums";
 import type {
     DescansoMultiplicadoresCalcularDto, EnergeticoDto, MultiplicadoresDescansoDto,
@@ -82,6 +82,11 @@ export function calcularMultiplicadoresDescanso(
     const vidaNoCurto = dto.refeicao === ItemEnum.REFEICAO_PROTEICA
         && !dto.insalubre && !dto.interrompido ? 1 : 0;
     return { energia: somar("energia"), vida: curto ? vidaNoCurto : somar("vida") };
+}
+
+/** Preço de uma refeição consumida no Refeitório. */
+export function calcularPrecoRefeitorio(preco: number): number {
+    return dividirParaBaixo(preco, 2);
 }
 
 /** Quanto entra na barra: a unidade vezes o multiplicador, sem passar do máximo. */

@@ -390,6 +390,18 @@ describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
         return escreverFormula(formula);
     };
 
+    it("no Acessório de quem não tem dado no Corpo, nada soma um dado", () => {
+        const fraco = criarAtributos({ FORCA: 0, VIGOR: 1 });
+        const arma = criarItem(ItemEnum.ACESSORIO_DE_COMBATE);
+        const situacao = {
+            conhecidas: [], usadas: [], flanqueando: true, alvoFragil: true, atributos: fraco,
+        };
+        expect(calcularEfeitosAtaque({ ...situacao, ataque: { arma, atributos: fraco } })
+            .parcelasDano).toEqual([]);
+        expect(calcularEfeitosAtaque({ ...situacao, ataque: { arma, atributos } })
+            .parcelasDano).toHaveLength(2);
+    });
+
     it("o dado da habilidade é o atual da arma, não o da base", () => {
         expect(escrever(ItemEnum.PISTOLA, usar(H.ABRIR_CABECAS), { POTENCIA: 2, CALIBRE: 1 }))
             .toBe("2D8 + 1D6");

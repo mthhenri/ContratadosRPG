@@ -85,6 +85,13 @@ const CONDICAO_REPETICAO: readonly (CondicaoEnum | null)[] = [
     CondicaoEnum.ABALADO, null,
 ];
 
+/** O que sai no 1D6 rola de novo quando é uma condição que o agente já tem. */
+export function deveRepetirCondicao(
+    condicao: CondicaoEnum | null, condicoes: readonly CondicaoEnum[],
+): boolean {
+    return condicao !== null && condicoes.includes(condicao);
+}
+
 /** Fonte: docs/core/sistema-v5.0.0.md — "Usando um Amplificador". */
 export function obterCondicaoRepeticao(d6: number): CondicaoEnum | null {
     const condicao = CONDICAO_REPETICAO[d6 - 1];

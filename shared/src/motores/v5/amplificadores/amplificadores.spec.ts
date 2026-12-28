@@ -4,8 +4,8 @@ import { NOME_ATRIBUTO } from "../atributos";
 import { AmplificadorEnum, CondicaoEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
-    AMPLIFICADORES, calcularLimiteAmplificadores, obterCondicaoRepeticao, PRECO_AMPLIFICADOR,
-    validarAmplificadores, VENDA_AMPLIFICADOR,
+    AMPLIFICADORES, calcularLimiteAmplificadores, deveRepetirCondicao, obterCondicaoRepeticao,
+    PRECO_AMPLIFICADOR, validarAmplificadores, VENDA_AMPLIFICADOR,
 } from "./amplificadores";
 
 describe("amplificadores — livro, Amplificadores", () => {
@@ -49,5 +49,8 @@ describe("amplificadores — livro, Amplificadores", () => {
             CondicaoEnum.CANSADO, CondicaoEnum.ABALADO, null,
         ]);
         expect(() => obterCondicaoRepeticao(7)).toThrow(RangeError);
+        expect(deveRepetirCondicao(CondicaoEnum.LENTO, [CondicaoEnum.LENTO])).toBe(true);
+        expect(deveRepetirCondicao(CondicaoEnum.LENTO, [CondicaoEnum.CANSADO])).toBe(false);
+        expect(deveRepetirCondicao(null, [CondicaoEnum.LENTO])).toBe(false);
     });
 });
