@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-12: fragmentos e amplificadores na 5.0.0
+
+Módulos, extração, custo, usos, os dez moldes de Dom, Anomalia Biológica, mercado e os treze amplificadores, em
+`shared/src/motores/v5/{fragmentos,amplificadores}`. Nada as usa ainda.
+
+- **O bônus do fragmento entra na conta como o de qualquer outra fonte.** Um fragmento de Defesa sobe as três
+  reações sem código próprio: é o defeito da 4.1.x em que o bônus ganho num evento não chegava às reações.
+- **Dons iguais:** vale só o maior; no Dano, a disputa é pela média, e não pelo Módulo. O par Akimbo soma os dois.
+- Evidências: [verificacao.md](../specs/done/m12-12-fragmentos-e-amplificadores/verificacao.md).
+
 ## 2026-12-28 — m12-11: classes, habilidades e Maestrias na 5.0.0
 
 Arquétipos, Experimentos, as 116 habilidades, as 30 Maestrias, a Personalidade e a Origem, em
