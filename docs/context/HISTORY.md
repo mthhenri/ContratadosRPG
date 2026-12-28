@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-13: estado e recuperação na 5.0.0
+
+Condições, lesões, próteses, Sanidade e Morrendo em `shared/src/motores/v5/estado`; descanso, Energéticos e cura em
+`shared/src/motores/v5/recuperacao`. Nada as usa ainda.
+
+- **Cada fonte devolve bônus com dono.** Condição, lesão e gatilho entram nas contas como qualquer habilidade ou item,
+  e a ficha é refeita inteira: sair da condição não precisa desfazer nada.
+- **A mesma condição não acumula:** Exposto por Caído, por Sobrecarregado e por uma habilidade continua −2.
+- **Decidido pelo autor:** a prótese Pesada ocupa 1, 2 ou 3 pelo grau; em Morrendo, o crítico só acorda quem alcança a
+  DT.
+- Evidências: [verificacao.md](../specs/done/m12-13-estado-e-recuperacao/verificacao.md).
+
 ## 2026-12-28 — m12-12: fragmentos e amplificadores na 5.0.0
 
 Módulos, extração, custo, usos, os dez moldes de Dom, Anomalia Biológica, mercado e os treze amplificadores, em

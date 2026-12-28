@@ -14,8 +14,9 @@
 > site em `X-Motor-Regras` e recusa misturar). As contas da 5.0.0 nascem em `shared/src/motores/v5`, conferidas
 > com o [livro](../core/sistema-v5.0.0.md): prontas a [m12-09](../specs/done/m12-09-base-do-agente.spec.md) (base
 > do agente), a [m12-10](../specs/done/m12-10-dano-e-equipamento.spec.md) (dano e equipamento), a
-> [m12-11](../specs/done/m12-11-classes-e-habilidades.spec.md) (classes, habilidades e Maestrias) e a
-> [m12-12](../specs/done/m12-12-fragmentos-e-amplificadores.spec.md) (fragmentos e amplificadores); o autor já aprovou até a m12-15. A m12-08, a publicação do banco e da API, só anda com
+> [m12-11](../specs/done/m12-11-classes-e-habilidades.spec.md) (classes, habilidades e Maestrias), a
+> [m12-12](../specs/done/m12-12-fragmentos-e-amplificadores.spec.md) (fragmentos e amplificadores) e a
+> [m12-13](../specs/done/m12-13-estado-e-recuperacao.spec.md) (condições, lesões, Sanidade, descanso e cura); o autor já aprovou até a m12-15. A m12-08, a publicação do banco e da API, só anda com
 > autorização do autor na hora. Nada desta
 > branch vai à `master` sem autorização do autor.
 
