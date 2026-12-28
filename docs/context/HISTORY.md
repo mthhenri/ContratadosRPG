@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-14: carreira na 5.0.0
+
+Queda de patente, Limite de Crédito, recompensas, Pedir Apoio, novo agente, dinheiro e equipamento iniciais, Herança,
+o que fica de quem morre e aposentadoria, em `shared/src/motores/v5/carreira`; a Metamorfose ficou em
+`fragmentos/metamorfose.ts`. Nada as usa ainda.
+
+- **O Prestígio do novo agente** nunca cai abaixo da patente da média; com Experimento, antes ou agora, pode cair uma.
+- **O funcionário da Base** devolve um número por nível, e quem usa decide onde ele entra.
+- Evidências: [verificacao.md](../specs/done/m12-14-carreira/verificacao.md).
+
 ## 2026-12-28 — m12-13: estado e recuperação na 5.0.0
 
 Condições, lesões, próteses, Sanidade e Morrendo em `shared/src/motores/v5/estado`; descanso, Energéticos e cura em

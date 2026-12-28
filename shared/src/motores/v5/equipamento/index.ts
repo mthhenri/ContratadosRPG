@@ -2,6 +2,7 @@ export * from "./armas.dados";
 export * from "./bonus";
 export * from "./campo";
 export * from "./equipamento.dtos";
+export * from "./inicial";
 export * from "./itens.dados";
 export * from "./modificacoes";
 export * from "./modificacoes.dados";

@@ -126,3 +126,12 @@ export interface MercadoFragmentoDto {
     readonly compra: number;
     readonly patenteMinima: PatenteEnum;
 }
+
+/** Entrada de `calcularModuloMetamorfose`: o agente na hora da morte. */
+export interface MetamorfoseCalcularDto {
+    readonly nivel: number;
+    readonly fragmentosNaCarne: number;
+    /** Acoplados ou forjados. */
+    readonly fragmentosEmItens: number;
+    readonly amplificadoresNoLimite: boolean;
+}

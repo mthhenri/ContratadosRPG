@@ -3,7 +3,7 @@ import {
     type BonusDto, type ContaDto, type ModificadoresDto, montarConta,
 } from "../comum";
 import {
-    MagnitudeMorteEnum, ModificadorMorteEnum, NumeroAgenteEnum, PesoCenaEnum,
+    MagnitudeMorteEnum, ModificadorMorteEnum, NivelAmeacaEnum, NumeroAgenteEnum, PesoCenaEnum,
 } from "../enums";
 import type {
     MarcaSanidadeDto, MorteDtCalcularDto, SanidadeEfeitoCalcularDto, SanidadeEfeitoDto,
@@ -24,6 +24,20 @@ export const PESOS_CENA: Readonly<Record<PesoCenaEnum, PesoCenaDto>> = {
     [PesoCenaEnum.DEVASTADORA]: { dt: 30, corte: 2 },
     [PesoCenaEnum.AVASSALADORA]: { dt: 35, corte: 4 },
     [PesoCenaEnum.INCONCEBIVEL]: { dt: 40, corte: 6 },
+};
+
+/**
+ * Peso padrão de ver uma criatura pela primeira vez. A Nula não pede teste. O Mestre pode mudar um
+ * degrau.
+ */
+export const PESO_POR_AMEACA: Readonly<Record<NivelAmeacaEnum, PesoCenaEnum | null>> = {
+    [NivelAmeacaEnum.NULA]: null,
+    [NivelAmeacaEnum.BAIXA]: PesoCenaEnum.INQUIETANTE,
+    [NivelAmeacaEnum.MEDIA]: PesoCenaEnum.PERTURBADORA,
+    [NivelAmeacaEnum.ALTA]: PesoCenaEnum.TRAUMATICA,
+    [NivelAmeacaEnum.EXTREMA]: PesoCenaEnum.DEVASTADORA,
+    [NivelAmeacaEnum.CATASTROFICA]: PesoCenaEnum.AVASSALADORA,
+    [NivelAmeacaEnum.APOCALIPTICA]: PesoCenaEnum.INCONCEBIVEL,
 };
 
 /** Fonte: docs/core/sistema-v5.0.0.md — "Lidando com a Morte". */
