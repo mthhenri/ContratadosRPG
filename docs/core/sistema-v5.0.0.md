@@ -1,4 +1,4 @@
-<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798421846-6887; sha256 do corpo: 8f72163a1ca104d443d21ba71f61cc45d6e55b895271db1942e3245c3fe87eb5 -->
+<!-- CÓPIA da Oficina do Contratados 5, feita por copiar_oficina.py. NÃO EDITE À MÃO: o texto muda na Oficina e é copiado de novo. Nomes de agentes trocados por um agente. livro: sistema; versão: 5.0.0; página: 1798432503-0928; sha256 do corpo: 0e07295315ef3695701739361f38f1bc627a00b7df0529d405099188f905e2ee -->
 
 # Sistema
 
@@ -74,7 +74,7 @@ Quando você Esquiva e o ataque acerta por menos de 5, você sofre só metade do
 
 **Mãos Velozes**
 
-Usar um item medicinal ou operacional que gastaria a sua ação padrão gasta a de movimento. Sacar, guardar e pegar itens ou armas é ação livre. Não soma com outro efeito que mude a ação do item.
+Usar um Item Medicinal ou Operacional que gastaria a sua ação padrão gasta a de movimento. Sacar, guardar e pegar itens ou armas é ação livre. Não soma com outro efeito que mude a ação do item.
 
 #### Força
 
@@ -84,7 +84,7 @@ Seus ataques corpo a corpo somam o dano do seu Corpo (soco).
 
 **Mão Pesada**
 
-Você usa armas corpo a corpo de Duas Mãos com uma mão só. Elas continuam sem aceitar Akimbo.
+Você usa armas Corpo a Corpo de Duas Mãos com uma mão só. Elas continuam sem aceitar Akimbo.
 
 **Quebra-Guarda**
 
@@ -122,15 +122,15 @@ Quando você acerta um inimigo em corpo a corpo, ele tem −1 dado nos ataques c
 
 **Mãos Firmes**
 
-Você nunca falha ao usar um item medicinal, e a margem de crítico desses testes aumenta em 1.
+Você nunca falha ao usar um Item Medicinal, e a margem de crítico desses testes aumenta em 1.
 
 **Curativo Reforçado**
 
-Quando você cura um aliado com um item medicinal, ele também ganha resistência a dano igual à sua Medicina até o início do seu próximo turno.
+Quando você cura um aliado com um Item Medicinal, ele também ganha resistência a dano igual à sua Medicina até o início do seu próximo turno.
 
 **Nada se Perde**
 
-O primeiro item medicinal que você usa em cada cena não é gasto.
+O primeiro Item Medicinal que você usa em cada cena não é gasto.
 
 #### Pontaria
 
@@ -520,7 +520,7 @@ ARQUÉTIPOS
 
 ##### Guerreiro
 
-“Foco em armas corpo a corpo”
+“Foco em armas Corpo a Corpo”
 
 ATRIBUTOS BÔNUS
 
@@ -542,7 +542,7 @@ HABILIDADES DE ARQUÉTIPO
 
 ##### Artilheiro
 
-“Foco em armas de fogo”
+“Foco em Armas de Fogo”
 
 ATRIBUTOS BÔNUS
 
@@ -556,7 +556,7 @@ HABILIDADES DE ARQUÉTIPO
 
 **◆ Pistoleiro** [Intensificação · 2 E] Soma o dobro da sua Destreza ao dano do seu ataque à distância.
 
-**◆ Ricochete** [Preparação · 3 E] Contra um ataque com arma de fogo, o alvo não pode Esquivar e, se Bloquear, sofre −3 na reação. Por ser um tiro ousado, você sofre −1 dado no teste.
+**◆ Ricochete** [Preparação · 3 E] Contra um ataque com Arma de Fogo, o alvo não pode Esquivar e, se Bloquear, sofre −3 na reação. Por ser um tiro ousado, você sofre −1 dado no teste.
 
 **◆ Treinamento Avançado** [Preparação · 1 E] Contra um alvo que está na sua mira, a margem de crítico dos seus ataques aumenta em 1.
 
@@ -572,11 +572,11 @@ ATRIBUTOS BÔNUS
 
 HABILIDADE INICIAL
 
-**◆ Tanque (inicial)** [Passiva · 0 E] Aumenta as resistências de todas as proteções em +1 e recebe +1 de Vida por progressão.
+**◆ Tanque (inicial)** [Passiva · 0 E] Aumenta as resistências de todos os Escudos e Proteções em +1 e recebe +1 de Vida por progressão.
 
 HABILIDADES DE ARQUÉTIPO
 
-**◆ Jogo de Corpo** [Preparação · 1 E] Muda o atributo de ataque de uma arma corpo a corpo de Luta para Vigor.
+**◆ Jogo de Corpo** [Preparação · 1 E] Muda o atributo de ataque de uma arma Corpo a Corpo de Luta para Vigor.
 
 **◆ Muralha** [Passiva · 0 E] Aliados logo atrás de você têm **+2 de Defesa** contra ataques à distância.
 
@@ -624,7 +624,7 @@ ARQUÉTIPOS
 
 ##### Engenheiro
 
-“Foco em equipamentos e explosivos”
+“Foco em equipamentos e Explosivos”
 
 ATRIBUTOS BÔNUS
 
@@ -636,13 +636,13 @@ HABILIDADE INICIAL
 
 HABILIDADES DE ARQUÉTIPO
 
-**◆ Explosivo Caseiro** [Passiva · 0 E] Você monta explosivos sem o acréscimo de +10 na DT (ver Montar Explosivo). Uma vez por sessão, consegue 1 Sucata sem precisar do teste de Encontrar Sucata.
+**◆ Explosivo Caseiro** [Passiva · 0 E] Você monta Explosivos sem o acréscimo de +10 na DT (ver Montar Explosivo). Uma vez por sessão, consegue 1 Sucata sem precisar do teste de Encontrar Sucata.
 
 **◆ Paiol** [Passiva · 0 E] Os Explosivos pesam metade para você (mínimo de 0,5).
 
-**◆ Reforço** [3 E] Usa a sua ação de movimento. Escolha um equipamento que não seja medicinal: ele ganha +1 dado de dano ou de efeito até o fim da cena. Numa proteção, dá metade do seu Intelecto como resistência a mais até o fim da cena. Um item só recebe um Reforço por vez.
+**◆ Reforço** [3 E] Usa a sua ação de movimento. Escolha um equipamento que não seja medicinal: ele ganha +1 dado de dano ou de efeito até o fim da cena. Numa Proteção, dá metade do seu Intelecto como resistência a mais até o fim da cena. Um item só recebe um Reforço por vez.
 
-**◆ Sobrecarregar** [3 E] Usa a sua ação padrão. Uma vez por item, durante uma cena, uma modificação escolhida de uma arma ou de um explosivo tem seu efeito dobrado, **mesmo que passe do limite de empilhamentos da sua patente**. Não é possível dobrar mais de uma modificação do mesmo item. Ao final da cena, essa modificação fica desativada até que alguém passe em um teste de **Intelecto** para reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. Cada agente pode tentar reativar a modificação até Intelecto vezes por item a cada descanso. Num explosivo, o efeito vale para o próximo arremesso dele, e não há reativação.
+**◆ Sobrecarregar** [3 E] Usa a sua ação padrão. Uma vez por item, durante uma cena, uma modificação escolhida de uma arma ou de um Explosivo tem seu efeito dobrado, **mesmo que passe do limite de empilhamentos da sua patente**. Não é possível dobrar mais de uma modificação do mesmo item. Ao final da cena, essa modificação fica desativada até que alguém passe em um teste de **Intelecto** para reativá-la: DT 22 com 1 empilhamento, 27 com 2 e 35 com 3. Cada agente pode tentar reativar a modificação até Intelecto vezes por item a cada descanso. Num Explosivo, o efeito vale para o próximo arremesso dele, e não há reativação.
 
 ##### Assassino
 
@@ -706,7 +706,7 @@ Por nível: 2 + DES ÷ 3
 
 HABILIDADES DE CLASSE
 
-**◆ Competente** [1 E] Ao usar um item medicinal, soma o dobro da sua Medicina à cura.
+**◆ Competente** [1 E] Ao usar um Item Medicinal, soma o dobro da sua Medicina à cura.
 
 **◆ Eloquência Persuasiva** [Reação · 3 E] Desconsidera uma falha que tenha obtido enquanto conversa com um NPC.
 
@@ -720,9 +720,9 @@ HABILIDADES DE CLASSE
 
 **◆ Planejamento Tático** [3 E] Fora de combate, antes de uma cena de combate, você e seus aliados reajustam suas estratégias, e cada um recebe +1 dado ou +3 em uma ação à escolha.
 
-**◆ Sempre Preparado** [peso × 2 E] Usa a sua ação padrão. Gastando o peso do item × 2 em Energia, saca um item medicinal temporário, ou um item operacional que não seja Consumível (Kits e Ferramentas ou Equipamentos de Campo). O item dura apenas nesta cena e não pode ter peso maior que 3 nem que o seu Intelecto. Para essa habilidade, o peso do item é sempre arredondado para cima.
+**◆ Sempre Preparado** [peso × 2 E] Usa a sua ação padrão. Gastando o peso do item × 2 em Energia, saca um Item Medicinal temporário, ou um Item Operacional que não seja Consumível (Kits e Ferramentas ou Equipamentos de Campo). O item dura apenas nesta cena e não pode ter peso maior que 3 nem que o seu Intelecto. Para essa habilidade, o peso do item é sempre arredondado para cima.
 
-**◆ Socorro Imediato** [2 E] Ao usar um item medicinal, a ação desce um nível: completa vira padrão, padrão vira movimento, movimento vira livre.
+**◆ Socorro Imediato** [2 E] Ao usar um Item Medicinal, a ação desce um nível: completa vira padrão, padrão vira movimento, movimento vira livre.
 
 ARQUÉTIPOS
 
@@ -736,15 +736,15 @@ ATRIBUTOS BÔNUS
 
 HABILIDADE INICIAL
 
-**◆ Curandeiro (inicial)** [2 E] Ao usar um item medicinal, os dados de cura sobem um degrau. Se já forem D12, some sua Medicina ao resultado.
+**◆ Curandeiro (inicial)** [2 E] Ao usar um Item Medicinal, os dados de cura sobem um degrau. Se já forem D12, some sua Medicina ao resultado.
 
 HABILIDADES DE ARQUÉTIPO
 
 **◆ Autopreservação** [Passiva · 0 E] Enquanto estiver Machucado, você soma sua Vontade à sua Defesa.
 
-**◆ Estancar** [2 E] Ao curar um aliado com um item medicinal, você também remove uma condição de dano dele: Sangramento, Em Chamas, Envenenado ou Corroído.
+**◆ Estancar** [2 E] Ao curar um aliado com um Item Medicinal, você também remove uma condição de dano dele: Sangramento, Em Chamas, Envenenado ou Corroído.
 
-**◆ Resposta Rápida** [Reação · 4 E] Quando um aliado a até metade do seu deslocamento cairia a 0 de Vida, você usa um item medicinal nele antes que ele entre em Morrendo.
+**◆ Resposta Rápida** [Reação · 4 E] Quando um aliado a até metade do seu deslocamento cairia a 0 de Vida, você usa um Item Medicinal nele antes que ele entre em Morrendo.
 
 **◆ Técnico de Emergência** [2 E] Ao curar um aliado Machucado, ele perde a condição, mesmo que continue abaixo da metade da Vida máxima.
 
@@ -836,7 +836,7 @@ HABILIDADES DE SUBCLASSE
 
 **◆ Carapaça Excessiva** [Passiva · 0 E] Quando uma cura passa da sua Vida máxima, o excedente vira Vida extra, até Vigor × 5. A Vida extra é perdida primeiro e some no fim da cena.
 
-**◆ Dilacerar** [Passiva · 0 E] O Sangramento das suas armas corpo a corpo usa a sua Força no lugar do Intelecto, na DT e no limite de acúmulos. Não causa Sangramento por si só.
+**◆ Dilacerar** [Passiva · 0 E] O Sangramento das suas armas Corpo a Corpo usa a sua Força no lugar do Intelecto, na DT e no limite de acúmulos. Não causa Sangramento por si só.
 
 **◆ Regeneração** [Refinamento · 2 E] Ao acertar um ataque corpo a corpo, ou usando uma ação de movimento, você recupera Vigor D4 + Nível de Vida.
 
@@ -923,7 +923,7 @@ Se o aliado estiver **Morrendo**, vocês trocam de lugar: ele sai da condição 
 
 **◆ Exoesqueleto** [3 E] Usa a sua ação de movimento. Por 3 turnos, você tem resistência a Físico e Balístico igual ao seu Vigor + 2. Quando o efeito acaba, você fica **Cansado** por 1 turno.
 
-**◆ Fluido Medicinal** [2 E] Ao usar um item medicinal, os dados de cura sobem um degrau. Se já forem D12, some o seu Vigor ao resultado.
+**◆ Fluido Medicinal** [2 E] Ao usar um Item Medicinal, os dados de cura sobem um degrau. Se já forem D12, some o seu Vigor ao resultado.
 
 **◆ Mutável** [Passiva · 0 E] No início de cada missão, escolha até 3 mutações, de qualquer um dos dois tipos:
 • **Mente:** +1 dado nos testes de um atributo e −1 dado nos testes de outro.
@@ -1008,7 +1008,7 @@ Disponíveis para qualquer agente, de qualquer classe.
 
 **◆ Passos Furtivos** [Passiva · 0 E] Enquanto estiver furtivo, você se move com o deslocamento inteiro, sem a redução pela metade.
 
-**◆ Primeiros Socorros** [2 E] Ao usar um item medicinal, soma sua Medicina à cura. Acumula com o Competente.
+**◆ Primeiros Socorros** [2 E] Ao usar um Item Medicinal, soma sua Medicina à cura. Acumula com o Competente.
 
 **◆ Queima-Roupa** [Passiva · 0 E] Ao disparar adjacente ao alvo, recebe +1 dado de dano.
 
@@ -1100,7 +1100,7 @@ Fora da Fundação SCP, o **dinheiro comum** é tratado à parte. Toda patente t
 
 - **Dentro do limite.** Um gasto civil que cabe na sua faixa ou numa faixa abaixo é coberto: diga o que faz e siga em frente, sem contas.
 - **Acima do limite.** A Fundação não cobre. O caminho é **Pedir Apoio à Fundação** (taxa e sigilo) ou desistir.
-- **Não cobre** nada que exista na Loja da Fundação; armas, munição, explosivos e proteções; Fragmentos; taxas e dívidas com a Fundação. O crédito **nunca vira Dinheiro** (D$).
+- **Não cobre** nada que exista na Loja da Fundação; armas, Munição, Explosivos e Proteções; Fragmentos; taxas e dívidas com a Fundação. O crédito **nunca vira Dinheiro** (D$).
 - **Não se soma.** Cada gasto usa o limite de quem paga; o esquadrão não junta faixas.
 - **É emprestado.** O que o crédito paga pertence à Fundação: não entra no inventário como equipamento, não é vendido e fica para trás ao fim da missão.
 - **Deixa rastro.** Todo gasto fica registrado no nome que você usa. Quem procurar, acha.
@@ -1256,7 +1256,7 @@ Todo equipamento tem um **Porte**: **Uma Mão**, **Duas Mãos** ou **Corpo**. It
 
 #### Durabilidade
 
-Um equipamento está **Normal** ou **Quebrado**. O item Quebrado não tem efeito mecânico: a arma não ataca, a proteção não dá resistência, o escudo não dá bônus e o item operacional ou medicinal não funciona. As modificações continuam no item, inativas, e voltam a funcionar quando ele é consertado.
+Um equipamento está **Normal** ou **Quebrado**. O item Quebrado não tem efeito mecânico: a arma não ataca, a proteção não dá resistência, o escudo não dá bônus e o Item Operacional ou Medicinal não funciona. As modificações continuam no item, inativas, e voltam a funcionar quando ele é consertado.
 
 O desgaste de uso não quebra um equipamento. Ele só quebra pela ação **Quebrar** ou por um efeito que diga que quebra o item. Um item Quebrado não pode ser vendido.
 
@@ -1342,7 +1342,7 @@ Toda modificação calcula sobre a arma da loja, que não muda. A Potência e a 
 
 Cada modificação dá dano **ou** aplica condição, nunca as duas.
 
-**Potência** (arma de fogo) e **Pesada** (corpo a corpo) ■■□: sobem o dado da arma um degrau com 2 empilhamentos e dois com 3, até D12. Em base com mais de um dado, todos sobem juntos. Escada: D3 → D4 → D6 → D8 → D10 → D12.
+**Potência** (Arma de Fogo) e **Pesada** (Corpo a Corpo) ■■□: sobem o dado da arma um degrau com 2 empilhamentos e dois com 3, até D12. Em base com mais de um dado, todos sobem juntos. Escada: D3 → D4 → D6 → D8 → D10 → D12.
 
 ### Restrições entre Modificações
 
@@ -1350,7 +1350,7 @@ Algumas modificações **bloqueiam** outras: as duas não podem estar no mesmo i
 
 ### Custo, Peso e Aplicação em Campo
 
-Cada modificação acrescenta **+0,2 de peso** ao item, salvo indicação contrária na descrição. O custo para aplicar depende da categoria do item: **D$ 500** em armas, exóticos, proteções e escudos; **D$ 300** em armazenamento; **D$ 250** em explosivos, inclusive o Míssil; **D$ 100** em munições. Não muda com quantas o item já tenha. Uma modificação que já ocupa vários empilhamentos na compra é paga uma vez só, mas cada empilhamento ocupa uma vaga do limite da patente.
+Cada modificação acrescenta **+0,2 de peso** ao item, salvo indicação contrária na descrição. O custo para aplicar depende da categoria do item: **D$ 500** em armas, Exóticos, Proteções e Escudos; **D$ 300** em Armazenamento; **D$ 250** em Explosivos, inclusive o Míssil; **D$ 100** em Munições. Não muda com quantas o item já tenha. Uma modificação que já ocupa vários empilhamentos na compra é paga uma vez só, mas cada empilhamento ocupa uma vaga do limite da patente.
 
 O limite da patente vale para a montagem de itens na base da Fundação SCP. Modificações acopladas durante a missão podem ser usadas, mas, ao fim dela, o que passar do limite é conferido pela Fundação (ver Retornando após uma Missão).
 
@@ -1372,12 +1372,12 @@ As modificações de tipo **não somam dano**: elas **trocam o tipo do dano** da
 
 | Modificação | Novo tipo | Onde |
 | --- | --- | --- |
-| **Plasma** | Químico[Fogo] | Arma de fogo e corpo a corpo |
-| **Explosiva** | Explosão | Arma de fogo e corpo a corpo |
-| **Ácida** | Químico[Ácido] | Arma de fogo e corpo a corpo |
-| **Criogênica** | Químico[Frio] | Corpo a corpo |
-| **Galvânica** | Químico[Elétrico] | Corpo a corpo |
-| **Estilhaços** | Físico[Perfuração] | Arma de fogo e explosivos |
+| **Plasma** | Químico[Fogo] | Arma de Fogo e Corpo a Corpo |
+| **Explosiva** | Explosão | Arma de Fogo e Corpo a Corpo |
+| **Ácida** | Químico[Ácido] | Arma de Fogo e Corpo a Corpo |
+| **Criogênica** | Químico[Frio] | Corpo a Corpo |
+| **Galvânica** | Químico[Elétrico] | Corpo a Corpo |
+| **Estilhaços** | Físico[Perfuração] | Arma de Fogo e Explosivos |
 
 **A compra** (■■□)
 
@@ -1404,9 +1404,9 @@ Modificação ■ dos itens de uma mão. Um item que pode ser usado com uma ou d
 
 | Categoria | Itens | Bônus do par |
 | --- | --- | --- |
-| Corpo a corpo | Leve e Mediana | **+2 dados da base**: par de Leves **4D3 + DES**; par de Medianas **4D6 + FOR**. |
-| Arma de fogo | Pistola e Submetralhadora | **+1 dado da base**: par **2D6**. A munição gasta o dobro. |
-| Escudo | Leve e Médio | **Dobra a resistência da base**: par de Leves **2**, par de Médios **4** (Físico e Balístico). As modificações somam por cima, sem dobrar. Conta como um escudo no acúmulo de proteções. |
+| Corpo a Corpo | Leve e Mediana | **+2 dados da base**: par de Leves **4D3 + DES**; par de Medianas **4D6 + FOR**. |
+| Arma de Fogo | Pistola e Submetralhadora | **+1 dado da base**: par **2D6**. A munição gasta o dobro. |
+| Escudo | Leve e Médio | **Dobra a resistência da base**: par de Leves **2**, par de Médios **4** (Físico e Balístico). As modificações somam por cima, sem dobrar. Conta como um escudo no acúmulo de Proteções. |
 
 - **Tudo que olha a base acompanha:** a Potência e a Pesada sobem todos os dados do par; a Instável e a Letal usam o máximo da base do par; o Calibre e a Reforçada somam 1 dado do tipo da base; as condições dão 1 dado da base por acúmulo.
 - O par ataca **sem penalidade** no teste.
@@ -1419,7 +1419,7 @@ Par de Medianas (FOR 6) com Pesada 2, Reforçada 2 e Letal 2: a base 4D6 sobe pa
 
 ### Corpo a Corpo
 
-A arma corpo a corpo tem **2 dados de base** e soma o **atributo inteiro** (FOR, ou o atributo definido pela arma ou por modificação), com **teto 6**. O subtipo Físico (Corte, Impacto ou Perfuração) é escolhido na compra.
+A arma Corpo a Corpo tem **2 dados de base** e soma o **atributo inteiro** (FOR, ou o atributo definido pela arma ou por modificação), com **teto 6**. O subtipo Físico (Corte, Impacto ou Perfuração) é escolhido na compra.
 
 | Item | Custo | Peso | Dano | Porte |
 | --- | --- | --- | --- | --- |
@@ -1543,17 +1543,17 @@ Uso único: as modificações são compradas para cada granada. É o maior dano 
 | Item | Custo | Peso | Alcance | Raio | Dano | Efeito |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Granada de Mão** | D$ 350 | 1 | Médio | 3 m | 3D10 [Explosão] | — |
-| **Granada de Fragmentação** | D$ 500 | 1 | Médio | 3 m | 3D12 [Explosão] | A referência dos explosivos. |
+| **Granada de Fragmentação** | D$ 500 | 1 | Médio | 3 m | 3D12 [Explosão] | A referência dos Explosivos. |
 | **Granada de Impacto** | D$ 750 | 1 | Médio | 3 m | 4D12 [Explosão] | −2 dados para o alvo reagir. |
 | **Granada Incendiária** | D$ 600 | 1 | Médio | 3 m | 3D10 Químico[Fogo] | Em Chamas (1D10 por acúmulo). |
 | **Molotov** | D$ 400 | 1 | Curto | 2 m | 3D8 Químico[Fogo] | Em Chamas (1D8). A área dura 2 turnos e aplica 1 acúmulo por turno a quem estiver nela. |
 | **Granada de Congelamento** | D$ 600 | 1 | Médio | 3 m | 3D8 Químico[Frio] | Imobilizado por 2 turnos (resiste com Força). |
 | **Granada de Fumaça** | D$ 300 | 1 | Médio | 5 m | — | Fumaça por 3 turnos (ver o fim deste tópico). |
-| **Sucata de Explosivos** | D$ 150 | 1 | — | — | — | Peso 1. Material para montar 1 explosivo (ver Montar Explosivo); é consumida mesmo se a montagem falhar. Pode ser encontrada em campo (ver Encontrar Sucata). |
+| **Sucata de Explosivos** | D$ 150 | 1 | — | — | — | Peso 1. Material para montar 1 Explosivo (ver Montar Explosivo); é consumida mesmo se a montagem falhar. Pode ser encontrada em campo (ver Encontrar Sucata). |
 
-**Teste.** Quem arremessa testa Pontaria contra a Destreza de cada ser no raio; no empate, o explosivo acerta. Quem passa sofre metade do dano (antes da resistência) e nenhuma condição. O Míssil segue a mesma regra.
+**Teste.** Quem arremessa testa Pontaria contra a Destreza de cada ser no raio; no empate, o Explosivo acerta. Quem passa sofre metade do dano (antes da resistência) e nenhuma condição. O Míssil segue a mesma regra.
 
-As condições causadas por explosivos dão 1 dado da base do explosivo por acúmulo. Um arremesso aplica 1 acúmulo.
+As condições causadas por Explosivos dão 1 dado da base do Explosivo por acúmulo. Um arremesso aplica 1 acúmulo.
 
 **Potente**
 
@@ -1567,7 +1567,7 @@ As condições causadas por explosivos dão 1 dado da base do explosivo por acú
 
 ■□□
 
-+metade do valor máximo da base, do tipo do explosivo, por empilhamento. Fragmentação: +18.
++metade do valor máximo da base, do tipo do Explosivo, por empilhamento. Fragmentação: +18.
 
 *Bloqueia:* —
 
@@ -1631,7 +1631,7 @@ Aplica Corroído: 1 dado da base de Químico[Ácido] e −1 de resistência a Ex
 
 ■□□
 
-Instala o explosivo num local e detona à distância (30 m). Perceber: Sentidos contra a DT de Intelecto, DT +0 na compra, +2 no 2º e +5 no 3º empilhamento. Cada empilhamento extra soma +5 m de alcance.
+Instala o Explosivo num local e detona à distância (30 m). Perceber: Sentidos contra a DT de Intelecto, DT +0 na compra, +2 no 2º e +5 no 3º empilhamento. Cada empilhamento extra soma +5 m de alcance.
 
 *Bloqueia:* Adesiva e Aerodinâmica
 
@@ -1639,7 +1639,7 @@ Instala o explosivo num local e detona à distância (30 m). Perceber: Sentidos 
 
 ### Armas de Fogo
 
-Armas de fogo não somam atributo. O dano cresce pela **Potência** e pelo **Calibre**, na arma, e pela **Instável** ou pela **Pólvora Densa**, na munição. Pistola e Submetralhadora têm o mesmo dado e as mesmas modificações; diferem pela munição.
+Armas de Fogo não somam atributo. O dano cresce pela **Potência** e pelo **Calibre**, na arma, e pela **Instável** ou pela **Pólvora Densa**, na munição. Pistola e Submetralhadora têm o mesmo dado e as mesmas modificações; diferem pela munição.
 
 | Item | Custo | Peso | Dano | Tipo | Especificações |
 | --- | --- | --- | --- | --- | --- |
@@ -1727,7 +1727,7 @@ Quando você tenta voltar ao furtivo depois de atacar com esta arma, o alvo não
 
 ■□
 
-Compra: −1 de peso (mínimo 1), sem somar o peso da modificação, e a arma fica **oculta**: para notá-la numa revista ou num olhar atento, é preciso passar em Sentidos contra a sua DT de Destreza. 2º empilhamento: **abate silencioso**: se um ataque furtivo com a arma deixa o alvo com 0 de Vida, você continua furtivo. Numa arma de fogo, o abate silencioso só vale se ela também for Silenciada.
+Compra: −1 de peso (mínimo 1), sem somar o peso da modificação, e a arma fica **oculta**: para notá-la numa revista ou num olhar atento, é preciso passar em Sentidos contra a sua DT de Destreza. 2º empilhamento: **abate silencioso**: se um ataque furtivo com a arma deixa o alvo com 0 de Vida, você continua furtivo. Numa Arma de Fogo, o abate silencioso só vale se ela também for Silenciada.
 
 *Bloqueia:* Plasma e Explosiva
 
@@ -1801,7 +1801,7 @@ No crítico, −1 dado no próximo teste de ataque do alvo. O 3º empilhamento v
 
 ■□□
 
-Por 1 turno, bloqueia a Vida que o alvo recupera sozinho, como a Regeneração Natural das criaturas. Itens medicinais e cura de aliados funcionam. Empilhamento extra dá +1 turno de bloqueio.
+Por 1 turno, bloqueia a Vida que o alvo recupera sozinho, como a Regeneração Natural das criaturas. Itens Medicinais e cura de aliados funcionam. Empilhamento extra dá +1 turno de bloqueio.
 
 *Bloqueia:* —
 
@@ -1813,11 +1813,11 @@ Ignora resistência igual à **metade do valor máximo da base** por empilhament
 
 *Bloqueia:* —
 
-As condições da arma de fogo ficam na munição.
+As condições da Arma de Fogo ficam na munição.
 
 ### Proteções
 
-A resistência é um valor fixo: reduz o dano de cada golpe do tipo dela. Uma proteção do mesmo patamar tira algo entre um terço e metade de um tiro de pistola. Quem junta armadura, escudo e equipamento pode parar um tiro fraco inteiro.
+A resistência é um valor fixo: reduz o dano de cada golpe do tipo dela. Uma Proteção do mesmo patamar tira algo entre um terço e metade de um tiro de pistola. Quem junta armadura, escudo e equipamento pode parar um tiro fraco inteiro.
 
 | Item | Custo | Porte | Peso | Resistência |
 | --- | --- | --- | --- | --- |
@@ -1829,7 +1829,7 @@ A resistência é um valor fixo: reduz o dano de cada golpe do tipo dela. Uma pr
 
 Resistência total = **Corpo** + **Escudo** + **Equipamento** · no máximo 1 de cada
 
-Conta só uma proteção de Corpo, um escudo e um equipamento (como uma mochila com Camadas Extras). Um par de escudos em Akimbo é um item só e conta como um escudo. Os escudos e as modificações deles estão em Escudos; as modificações abaixo são só de Proteção do Corpo.
+Conta só uma Proteção de Corpo, um Escudo e um equipamento (como uma mochila com Camadas Extras). Um par de Escudos em Akimbo é um item só e conta como um Escudo. Os Escudos e as modificações deles estão em Escudos; as modificações abaixo são só de Proteção do Corpo.
 
 **Blindada**
 
@@ -1912,7 +1912,7 @@ Armadura Pesada com Blindada 2 (9) e Escudo-Barreira (5): 14 de resistência Fí
 | **Escudo Pesado** | D$ 1.250 | Duas mãos | 3 | 3 Físico e Balístico | 2D4 | 2D6 + FOR |
 | **Escudo-Barreira Móvel** | D$ 1.750 | Duas mãos | 4 | 5 Físico e Balístico | 2D6 | 2D8 + FOR |
 
-A base do escudo fica um degrau abaixo da arma corpo a corpo do mesmo porte, com FOR até 6, Físico[Impacto]. A resistência do escudo soma com a do Corpo e a do Equipamento, no limite de um escudo por vez (ver Proteções). Escudo é uma categoria própria: as modificações de Proteção do Corpo não valem nele, e vice-versa.
+A base do escudo fica um degrau abaixo da arma Corpo a Corpo do mesmo porte, com FOR até 6, Físico[Impacto]. A resistência do escudo soma com a do Corpo e a do Equipamento, no limite de um escudo por vez (ver Proteções). Escudo é uma categoria própria: as modificações de Proteção do Corpo não valem nele, e vice-versa.
 
 **Escudo não é arma**, nem com o Combativo; por isso, não usa a Bandoleira.
 
@@ -1978,7 +1978,7 @@ Escudo Leve e Médio. Dobra a resistência da base (Leve 2; Médio 4). O peso do
 
 ■
 
-O golpe do escudo passa a causar a base + FOR, e o escudo recebe as modificações de corpo a corpo, que usam a base dele e valem também no arremesso. Se o golpe já causa a base + FOR, o dano não muda. Durante o próprio ataque, o escudo não protege.
+O golpe do escudo passa a causar a base + FOR, e o escudo recebe as modificações de Corpo a Corpo, que usam a base dele e valem também no arremesso. Se o golpe já causa a base + FOR, o dano não muda. Durante o próprio ataque, o escudo não protege.
 
 *Bloqueia:* —
 
@@ -2004,23 +2004,23 @@ Cada exótica é uma **arma de referência com uma propriedade própria**. Ela f
 
 | Item | Custo | Peso | Referência | Dano | Propriedade |
 | --- | --- | --- | --- | --- | --- |
-| **Quebra-Átomos** | D$ 3.500 | 4 | Arma de fogo | 2D8 Químico[Fogo] | Alcance médio, Células de Plasma. A Instável também é de fogo. |
-| **Lança-Chamas** | D$ 3.000 | 4 | Arma de fogo | 2D6 Químico[Fogo] | Alvo único, alcance curto, Propano. Em Chamas de fábrica (1D6 por acúmulo). |
+| **Quebra-Átomos** | D$ 3.500 | 4 | Arma de Fogo | 2D8 Químico[Fogo] | Alcance médio, Células de Plasma. A Instável também é de fogo. |
+| **Lança-Chamas** | D$ 3.000 | 4 | Arma de Fogo | 2D6 Químico[Fogo] | Alvo único, alcance curto, Propano. Em Chamas de fábrica (1D6 por acúmulo). |
 | **Torreta** | D$ 7.500 | 5 | Metralhadora | 1D12 Balístico | Dispara uma vez por turno, no turno do dono, com a Pontaria dele e sem habilidades. Condições da munição usam a DT de Intelecto do dono. Posicionar e recolher: ação padrão cada. |
-| **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (aceita as modificações de munição). Sangramento de fábrica (1D8 por acúmulo). |
-| **Bazuca** | D$ 3.000 | 7 | Lançador | Míssil: 4D12 [Explosão] | Raio 7 m. O Míssil é um explosivo e recebe as modificações de explosivo, compradas por míssil. A Bazuca aceita só Mira Laser, Mira Dot, Alcance e Tática. Custa D$ 3.000. |
+| **Motosserra** | D$ 2.500 | 3 | Grande | 2D8 + FOR Físico[Corte] | Adjacente, Gasolina (aceita as modificações de Munição). Sangramento de fábrica (1D8 por acúmulo). |
+| **Bazuca** | D$ 3.000 | 7 | Lançador | Míssil: 4D12 [Explosão] | Raio 7 m. O Míssil segue as regras dos Explosivos e recebe as modificações deles, compradas por míssil. A Bazuca aceita só Mira Laser, Mira Dot, Alcance e Tática. Custa D$ 3.000. |
 
 **Faz Parte**
 
 ■■
 
-Libera, na arma exótica, as modificações da categoria de referência. Trava só a arma; a munição recebe as modificações de munição normalmente. Não se aplica à Bazuca.
+Libera, na arma exótica, as modificações da categoria de referência. Trava só a arma; a munição recebe as modificações de Munição normalmente. Não se aplica à Bazuca.
 
 *Bloqueia:* —
 
 ### Armazenamento
 
-Os itens de armazenamento aumentam o seu inventário. Cada agente usa **uma mochila**; a Pochete pode ser usada junto com ela. O peso entre parênteses é o do item vazio, que não conta enquanto ele está em uso.
+Os itens de Armazenamento aumentam o seu inventário. Cada agente usa **uma mochila**; a Pochete pode ser usada junto com ela. O peso entre parênteses é o do item vazio, que não conta enquanto ele está em uso.
 
 | Item | Custo | Porte | Peso | Espaços e efeito |
 | --- | --- | --- | --- | --- |
@@ -2061,7 +2061,7 @@ Escolhe uma arma ou um item: o escolhido é sacado como ação livre.
 
 ■■
 
-Escolhe um item Medicinal de peso 1 ou mais. Nesta mochila, cada unidade dele pesa metade (mínimo de 0,5).
+Escolhe um Item Medicinal de peso 1 ou mais. Nesta mochila, cada unidade dele pesa metade (mínimo de 0,5).
 
 *Bloqueia:* —
 
@@ -2069,13 +2069,13 @@ Escolhe um item Medicinal de peso 1 ou mais. Nesta mochila, cada unidade dele pe
 
 ■■
 
-Escolhe um item Operacional de peso 1 ou mais. Nesta mochila, cada unidade dele pesa metade (mínimo de 0,5).
+Escolhe um Item Operacional de peso 1 ou mais. Nesta mochila, cada unidade dele pesa metade (mínimo de 0,5).
 
 *Bloqueia:* —
 
 ### Itens Operacionais
 
-Todos os itens abaixo são **Itens Operacionais**. Usar um item operacional é uma **ação padrão**, salvo se a carta disser outra ação. As categorias só organizam as tabelas.
+Todos os itens abaixo são **Itens Operacionais**. Usar um Item Operacional é uma **ação padrão**, salvo se a carta disser outra ação. As categorias só organizam as tabelas.
 
 #### Consumíveis
 
@@ -2164,12 +2164,12 @@ A cura não depende da patente. No crítico, o item **maximiza** os dados de cur
 | **Desfibrilador** | D$ 1500 | Duas Mãos | 1 | Reduz a DT de um teste de Morrendo em 1D6 × 5. Após isso, realiza um teste de **Intelecto** DT 10 + 5 por uso desde o último descanso; se falhar, o Desfibrilador quebra. (**Medicina** DT 10) |
 | **Estabilizador de Lesão** | D$ 2000 | Duas Mãos | 1 | Suprime uma lesão inteira até o fim da cena, inclusive a Perda de uma Mortal; os −2 pontos continuam. Não pode ser usado em si mesmo. Suprimir não remove. (**Medicina** DT 15) |
 | **Esterilizante Medicinal** | D$ 1250 | Duas Mãos | 1 | Usado na mesma ação de um item de cura e gasto com ele: os dados de cura sobem um degrau, e acumula com outros aumentos de degrau. Se os dados já forem D12, soma a **Medicina** de quem usa à cura. (**Medicina** DT 10) |
-| **Estimulante Potente** | D$ 1750 | Duas Mãos | 0,5 | Durante 1D8 turnos, dá **resistência a dano** igual a 5 + Nível ÷ 2, somada por fora do limite de proteções. Ao final, fica Cansado por 2 turnos. (**Medicina** DT 10) |
+| **Estimulante Potente** | D$ 1750 | Duas Mãos | 0,5 | Durante 1D8 turnos, dá **resistência a dano** igual a 5 + Nível ÷ 2, somada por fora do limite de Proteções. Ao final, fica Cansado por 2 turnos. (**Medicina** DT 10) |
 | **Inalador Medicinal** | D$ 100 | Uma Mão | 0,5 | Suprime o −1 dado de um Medo por 3 turnos; o corte no limite continua. Suprimir não remove. |
 | **Kit de Tratamento** | D$ 500 | Duas Mãos | 0,5 | Usando um teste de **Medicina** DT 15, remove a condição Envenenado. |
 | **Morfina** | D$ 1000 | Duas Mãos | 0,5 | Em quem está **Morrendo**: durante 1D4 turnos, não faz o teste do turno nem o teste extra por dano, e a DT não sobe. Ao fim, os testes voltam de onde pararam. (**Medicina** DT 10) |
 | **Supressor Cognitivo** | D$ 1000 | Uma Mão | 0,5 | Dá **resistência Mental** igual a **Vontade** − 1 por 1D8 turnos. (**Medicina** DT 10) |
-| **Solução Energizante** | D$ 1000 | Uma Mão | 0,5 | Dá **resistência a dano** igual a **Vigor** − 1 por 1D8 turnos, somada por fora do limite de proteções. (**Medicina** DT 10) |
+| **Solução Energizante** | D$ 1000 | Uma Mão | 0,5 | Dá **resistência a dano** igual a **Vigor** − 1 por 1D8 turnos, somada por fora do limite de Proteções. (**Medicina** DT 10) |
 
 ## Regras Gerais
 
@@ -2252,8 +2252,8 @@ Tipos de dano, na notação **Tipo[Subtipo]**:
 
 | Tipo | Subtipos | Fontes |
 | --- | --- | --- |
-| **Físico** | Corte · Impacto · Perfuração | Corpo a corpo (subtipo escolhido na compra), soco, Acessório, escudos, Balestra, Estilhaços, Espinhos, Motosserra |
-| **Balístico** | — | Armas de fogo e Instável |
+| **Físico** | Corte · Impacto · Perfuração | Corpo a Corpo (subtipo escolhido na compra), soco, Acessório, Escudos, Balestra, Estilhaços, Espinhos, Motosserra |
+| **Balístico** | — | Armas de Fogo e Instável |
 | **Explosão** | — | Explosiva, Granadas de Mão, Fragmentação e Impacto, Míssil |
 | **Químico** | Fogo · Frio · Elétrico · Ácido · Tóxico | Plasma, Quebra-Átomos, Lança-Chamas, Molotov, Incendiária [Fogo]; Congelamento [Frio]; Ácida [Ácido] |
 | **Mental** | — | Conceitos impossíveis, vozes, visões (ver Resistências) |
@@ -2266,7 +2266,7 @@ Dano sem tipo é chamado apenas de **dano**. Ele não é reduzido por resistênc
 
 Existem resistências a cinco tipos: **Físico**, **Balístico**, **Explosão**, **Químico** e **Mental**. A **resistência a dano** vale contra qualquer dano, **exceto Mental**. Ao receber dano de um tipo, **some** a sua resistência a dano com a sua resistência àquele tipo e subtraia o total. Em um golpe com dois tipos, faça essa conta para **cada parte**: a resistência a dano desconta das duas. O dano sem tipo é reduzido só pela resistência a dano. Resistências a dano de fontes diferentes se somam.
 
-A resistência é **fixa**: subtrai seu valor de cada golpe (nas condições de dano, uma vez sobre o total do turno). A escala dos equipamentos está em Proteções; somam no máximo uma proteção de Corpo, um escudo e um equipamento.
+A resistência é **fixa**: subtrai seu valor de cada golpe (nas condições de dano, uma vez sobre o total do turno). A escala dos equipamentos está em Proteções; somam no máximo uma Proteção de Corpo, um Escudo e um equipamento.
 
 Efeitos que **reduzem ou ignoram** resistência (Perfurante, Lacerante, Ruptura, Corroído e outros) agem só sobre a resistência ao tipo do dano causado, nunca sobre a resistência a dano. Para reduzir a resistência a dano, o efeito precisa vir de dano sem tipo.
 
@@ -2294,7 +2294,7 @@ Algo de peso: exige tempo, precisão ou esforço.
 - Mirar (ver Mirar, em Mecânicas).
 - Recarregar uma arma.
 - Agarrar, imobilizar ou derrubar um alvo (que fica Caído).
-- Usar um item medicinal ou operacional, salvo se a carta disser outra ação.
+- Usar um Item Medicinal ou Operacional, salvo se a carta disser outra ação.
 - Estabilizar um aliado em Morrendo.
 - Ajudar um aliado (ver Ajudar um Aliado, em Mecânicas).
 - Entrar em furtivo.
@@ -2342,7 +2342,7 @@ Reações acontecem em resposta a algo, em geral fora do seu turno: **Esquivar**
 
 #### Sacar, guardar e largar
 
-**Sacar ou guardar** um item ou uma arma é uma **ação de movimento**. **Largar** um item no chão é uma ação livre. A Bandoleira e a Tática tornam o saque de armas uma ação livre; a geral Mãos Rápidas faz o mesmo com itens que não sejam armas. Granadas e outros explosivos de arremesso contam como armas para o saque.
+**Sacar ou guardar** um item ou uma arma é uma **ação de movimento**. **Largar** um item no chão é uma ação livre. A Bandoleira e a Tática tornam o saque de armas uma ação livre; a geral Mãos Rápidas faz o mesmo com itens que não sejam armas. Granadas e outros Explosivos de arremesso contam como armas para o saque.
 
 ### Mecânicas
 
@@ -2404,11 +2404,11 @@ A Fundação responde só o que está nos arquivos. Ela nunca entrega a fraqueza
 
 #### Utilização de Itens de Cura
 
-Todo uso de item medicinal pede um teste de **Medicina** contra a DT do item. Na falha, os dados descem um degrau e o item perde um multiplicador de Medicina (8D12 + Med × 3 vira 8D10 + Med × 2); item sem Medicina só perde o degrau. Em "+ Med", o Med zera: a Pomada vira 3D6. No crítico, os dados de cura são maximizados, em vez de dobrar. As DTs são fixas: quem tem pouca experiência não tira tudo de um item forte.
+Todo uso de Item Medicinal pede um teste de **Medicina** contra a DT do item. Na falha, os dados descem um degrau e o item perde um multiplicador de Medicina (8D12 + Med × 3 vira 8D10 + Med × 2); item sem Medicina só perde o degrau. Em "+ Med", o Med zera: a Pomada vira 3D6. No crítico, os dados de cura são maximizados, em vez de dobrar. As DTs são fixas: quem tem pouca experiência não tira tudo de um item forte.
 
 #### Montar Explosivo
 
-Fora de combate, gastando **1 Sucata de Explosivos**, qualquer agente pode montar um explosivo durante um descanso curto, com um teste de **Intelecto** contra a DT do explosivo **+10**. Quem tem a habilidade **Explosivo Caseiro** não soma o +10. A Sucata é consumida mesmo se a montagem falhar.
+Fora de combate, gastando **1 Sucata de Explosivos**, qualquer agente pode montar um Explosivo durante um descanso curto, com um teste de **Intelecto** contra a DT do Explosivo **+10**. Quem tem a habilidade **Explosivo Caseiro** não soma o +10. A Sucata é consumida mesmo se a montagem falhar.
 
 | Explosivo | DT | Sem Explosivo Caseiro |
 | --- | --- | --- |
@@ -2421,11 +2421,11 @@ A Granada de Impacto não pode ser montada, porque não se faz com sucata. O Mí
 
 **Sucesso**
 
-O explosivo fica pronto. Cada 5 pontos acima da DT adicionam um empilhamento de uma modificação de explosivo à sua escolha, nova ou repetida. No máximo **Intelecto − 1** modificações diferentes, cada uma com até 3 empilhamentos. O limite da Patente não se aplica.
+O Explosivo fica pronto. Cada 5 pontos acima da DT adicionam um empilhamento de uma modificação de Explosivo à sua escolha, nova ou repetida. No máximo **Intelecto − 1** modificações diferentes, cada uma com até 3 empilhamentos. O limite da Patente não se aplica.
 
 **Falha**
 
-O explosivo fica pronto mesmo assim. O Mestre rola 1D8 em segredo, e mais 1D8 a cada 5 pontos abaixo da DT, na tabela de defeitos. Defeito repetido rola de novo. O jogador só descobre ao usar.
+O Explosivo fica pronto mesmo assim. O Mestre rola 1D8 em segredo, e mais 1D8 a cada 5 pontos abaixo da DT, na tabela de defeitos. Defeito repetido rola de novo. O jogador só descobre ao usar.
 
 | 1D8 | Defeito |
 | --- | --- |
@@ -2855,9 +2855,9 @@ Não acumulam; reaplicar renova a duração. A duração vem da fonte; por equip
 
 **Exposto:** você pode reagir, mas sofre −2 de Defesa. A duração vem da fonte.
 
-**Flanqueando:** você flanqueia um alvo quando ele está no seu alcance corpo a corpo e um aliado está no ponto oposto dele, também em corpo a corpo: frente e trás, esquerda e direita, ou as duas pontas de uma diagonal. O aliado precisa conseguir atacar o alvo corpo a corpo: estar consciente, não estar Agarrado nem Imobilizado e ter uma arma corpo a corpo ou um escudo. Os dois flanqueiam. Enquanto estiverem nessa posição, os ataques corpo a corpo de vocês contra o alvo causam **+1 dado da base** da arma.
+**Flanqueando:** você flanqueia um alvo quando ele está no seu alcance corpo a corpo e um aliado está no ponto oposto dele, também em corpo a corpo: frente e trás, esquerda e direita, ou as duas pontas de uma diagonal. O aliado precisa conseguir atacar o alvo corpo a corpo: estar consciente, não estar Agarrado nem Imobilizado e ter uma arma Corpo a Corpo ou um escudo. Os dois flanqueiam. Enquanto estiverem nessa posição, os ataques corpo a corpo de vocês contra o alvo causam **+1 dado da base** da arma.
 
-**Frágil:** todo golpe com base que você recebe (ataques e explosivos) causa **+1 dado da base** de quem ataca. Não vale no dano por turno das condições. A duração vem da fonte.
+**Frágil:** todo golpe com base que você recebe (ataques e Explosivos) causa **+1 dado da base** de quem ataca. Não vale no dano por turno das condições. A duração vem da fonte.
 
 **Reduções de Defesa:** reduções de fontes diferentes se somam. A mesma condição não se acumula com ela mesma: reaplicar só renova a duração.
 
@@ -2917,7 +2917,7 @@ A lesão vale a partir do momento em que acontece, e a ficha muda na hora.
 
 Leve e Grave não mudam o atributo. A Mortal muda: recalcule tudo o que usa aquele atributo (Vida máxima, Energia máxima, inventário, deslocamento, habilidades). Os valores atuais não podem passar dos novos máximos.
 
-**Perda.** A Mortal tira uma **capacidade**: algo que o agente não consegue mais fazer. Nunca é um número; os números já vêm dos −2 pontos. O Mestre narra a Perda conforme a cena. Exemplos: sem um braço, nada de itens de Duas Mãos nem Akimbo; com a perna destruída, Lento para sempre; com um olho perdido, não pode Mirar; com uma lacuna no Intelecto, não lê nem escreve; com tremores, todo item medicinal que usa conta como falha; com a Vontade rachada, toda falha no Teste de Medo vira Trauma.
+**Perda.** A Mortal tira uma **capacidade**: algo que o agente não consegue mais fazer. Nunca é um número; os números já vêm dos −2 pontos. O Mestre narra a Perda conforme a cena. Exemplos: sem um braço, nada de itens de Duas Mãos nem Akimbo; com a perna destruída, Lento para sempre; com um olho perdido, não pode Mirar; com uma lacuna no Intelecto, não lê nem escreve; com tremores, todo Item Medicinal que usa conta como falha; com a Vontade rachada, toda falha no Teste de Medo vira Trauma.
 
 #### Evolução
 
@@ -3164,7 +3164,7 @@ Um agente convencional escolhe um de três caminhos: **Tornar-se Funcionário**,
 
 #### Lembranças
 
-Antes de ir embora, o agente pode deixar uma coisa para **cada outro agente** do esquadrão: uma arma, uma proteção, qualquer outro item ou dinheiro. Só uma das lembranças pode ser dinheiro, até metade do que ele tem.
+Antes de ir embora, o agente pode deixar uma coisa para **cada outro agente** do esquadrão: uma arma, uma Proteção, qualquer outro item ou dinheiro. Só uma das lembranças pode ser dinheiro, até metade do que ele tem.
 
 - Uma lembrança é um item comum: segue a patente de quem recebe, não ganha habilidade e não pode ser vendida. O item de herança, com os seus benefícios, é só do sucessor.
 - Um Experimento só deixa itens, porque o dinheiro dele vai todo para o sucessor.
@@ -3325,7 +3325,9 @@ Uma criatura de Nível 7 deixa Módulo V, com DT 22. Quem tira de 22 a 31 fica c
 
 - **Na carne:** o fragmento entra no seu corpo e o Dom vale sempre, em você. Arrancá-lo é uma ação completa e deixa você com **Rejeição Biológica** até o fim do dia (não pode impor nenhum fragmento Na carne enquanto durar).
 - **Acoplado:** o fragmento vai num item e o Dom vale quando você usa o item (ataca com a arma, veste a proteção). Um fragmento por item. No Akimbo, cada arma do par aceita um fragmento, e o Dano dos dois se soma. Tirá-lo é uma ação completa, e ele pode ir para outro item ou outro agente. Se o item fica **Quebrado**, o Dom para até o reparo.
-- **Forjado:** o fragmento **vira o item**: uma arma ou proteção da loja, à escolha, com o Dom embutido. O item sai de graça, não aceita fragmento Acoplado, aceita modificações pelo **dobro do preço** e não se perde: Quebrado, ele se refaz no próximo descanso.
+- **Forjado:** o fragmento **vira o item**: uma arma ou Proteção da loja, à escolha, com o Dom embutido. O item sai de graça, não aceita fragmento Acoplado, aceita modificações pelo **dobro do preço** e não se perde: Quebrado, ele se refaz no próximo descanso.
+
+**Forjado em par.** Um Forjado que aceita Akimbo vira par sem custar dinheiro: em troca, o custo dele em **Energia Máxima** aumenta em 50% (para baixo). Um Módulo IV passa de 7 para 10. O Dom vale **uma vez por ataque**, não uma por arma. As outras modificações custam D$ 1.500 cada. O par só volta a ser um item em um **descanso longo**, e aí o custo volta ao normal.
 
 **Item de herança.** Um fragmento acoplado num item de herança passa a ter a Fome e a Exigência do **agente que morreu**, no lugar das da criatura. O Dom e o custo não mudam.
 

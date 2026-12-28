@@ -33,7 +33,7 @@
 
 ## Mais cinco dúvidas, decididas em 27/12 durante o código
 
-[APROVADO em 27/12] O livro já traz os cinco textos (página 1798421846-6887).
+[APROVADO em 27/12] O livro já traz os textos (página 1798432503-0928). A linha L é de 28/12.
 
 | Ponto | Dúvida | Decisão |
 | --- | --- | --- |
@@ -42,6 +42,7 @@
 | I | Quais modificações a Gasolina da Motosserra aceita? | Todas as de munição, inclusive a Instável |
 | J | Quanto a prótese Pesada ocupa do inventário? | 1 na Leve, 2 na Grave e 3 na Mortal |
 | K | Um crítico em Morrendo que não alcança a DT acorda o agente? | Não. Ele morre. O crítico só acorda quem alcançou a DT |
+| L | Quanto custa um Forjado em par Akimbo? | Nada em dinheiro. O custo em Energia Máxima sobe 50%, para baixo: 3, 4, 7, 10, 15, 19, 27 e 37, do Módulo VII ao Zero. O Dom vale uma vez por ataque, as outras modificações custam D$ 1.500 cada, e o par só volta a ser um item em descanso longo |
 
 ## Atributos, testes e DTs
 

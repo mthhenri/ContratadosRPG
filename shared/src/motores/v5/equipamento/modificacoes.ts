@@ -135,8 +135,8 @@ export function validarItem({ item, patente }: ItemValidarDto): readonly string[
  * por eles. O Akimbo custa o preço do próprio item e encarece as outras em 50%; no Forjado, o item
  * sai de graça, as modificações custam o dobro e o par se paga em Energia máxima.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Custo, Peso e Aplicação em Campo", "Akimbo" e "Usos". O par
- * Forjado é decisão do autor de 28/12/2026, ainda fora do livro.
+ * Fonte: docs/core/sistema-v5.0.0.md — "Custo, Peso e Aplicação em Campo", "Akimbo", "Usos" e
+ * "Forjado em par".
  */
 export function calcularPrecoItem(
     { item, modificacoes, forjado }: Pick<ItemAgenteDto, "item" | "modificacoes" | "forjado">,

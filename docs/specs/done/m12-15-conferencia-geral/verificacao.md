@@ -91,7 +91,7 @@ Pé", "Ninguém Mais Morre Hoje" e as penalidades de um turno só (Pressão Baix
 mais de Energia máxima, arredondado para baixo (3, 4, 7, 10, 15, 19, 27 e 37, do VII ao Zero). O Dom vale uma vez por
 ataque, e as outras modificações seguem pagas, a D$ 1.500 cada no par. O par só se desfaz num descanso longo, e aí a
 Energia máxima volta: essa trava é da tela, na M13, porque a conta só olha se o item é um par. Com a passiva Anomalia, o
-arredondamento vem antes de dobrar. O texto do livro ainda vai mudar.
+arredondamento vem antes de dobrar: é leitura do código, a confirmar. O livro traz a regra em "Forjado em par".
 
 O livro não diz, ou diz de dois jeitos. O código faz o que está em "hoje" até o autor decidir.
 
