@@ -179,7 +179,7 @@ export class JogoAgente {
   /** Tudo que se gasta na hora. As Passivas já estão nas contas. */
   readonly usaveis = computed<readonly HabilidadeUsavel[]>(() => {
     const agente = this.store.agente();
-    if (!agente) return [];
+    if (!agente || this.store.criando) return [];
     return [
       ...agente.habilidades.filter(podeUsarHabilidade).map((habilidade): HabilidadeUsavel => ({
         codigo: habilidade, habilidade, ...this.descrever(habilidade),

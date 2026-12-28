@@ -1,8 +1,9 @@
 import { Component, DestroyRef, inject, signal, viewChild } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Router } from "@angular/router";
+import { RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
+import { SessaoService } from "../../../../core/services/sessao.service";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
@@ -12,24 +13,24 @@ import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.com
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { AcervoService, type AgenteListado } from "../../acervo.service";
 import { CartaoAgente } from "../../componentes/cartao-agente/cartao-agente.component";
-import { CriarAgente } from "../../componentes/criar-agente/criar-agente.component";
+import { lerRascunho } from "../../rascunho-agente";
 
 /** As fichas 5.0.0 de quem entrou: abrir, criar, duplicar e excluir. */
 @Component({
   selector: "app-acervo-page",
-  imports: [Botao, Cartao, CartaoAgente, CriarAgente, Esqueleto, EstadoVazio, Icone, MenuAcoes],
+  imports: [Botao, Cartao, CartaoAgente, Esqueleto, EstadoVazio, Icone, MenuAcoes, RouterLink],
   templateUrl: "./acervo.page.html",
   styleUrl: "./acervo.page.scss",
 })
 export class AcervoPage {
   private readonly acervo = inject(AcervoService);
   private readonly confirmacao = inject(ConfirmacaoService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly agentes = signal<readonly AgenteListado[]>([]);
   protected readonly situacao = signal<"CARREGANDO" | "PRONTO" | "FALHOU">("CARREGANDO");
-  protected readonly criando = signal(false);
+  /** Uma criação que ficou pela metade neste aparelho. */
+  protected readonly temRascunho = lerRascunho(inject(SessaoService).usuario()?.id ?? 0) !== null;
 
   private readonly menu = viewChild.required(MenuAcoes);
   private readonly alvoDoMenu = signal<AgenteListado | null>(null);
@@ -63,10 +64,6 @@ export class AcervoPage {
     if (!agente) return;
     if (acao === "duplicar") void this.duplicar(agente);
     else void this.excluir(agente);
-  }
-
-  protected abrir(id: number): void {
-    void this.router.navigate(["/fichas", id]);
   }
 
   private async duplicar({ id, nome }: AgenteListado): Promise<void> {

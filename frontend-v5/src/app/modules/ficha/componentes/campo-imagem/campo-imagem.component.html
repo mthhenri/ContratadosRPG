@@ -1,0 +1,35 @@
+<input
+    #arquivo
+    class="campo-imagem__arquivo"
+    type="file"
+    tabindex="-1"
+    aria-label="Escolher imagem"
+    [accept]="tipos"
+    (change)="escolher($event)"
+/>
+<button
+    app-botao
+    variante="secundario"
+    estilo="contorno"
+    tamanho="medio"
+    type="button"
+    [carregando]="enviando()"
+    (click)="arquivo.click()"
+>
+    <app-icone nome="imagem" />
+    {{ imagemUrl() ? "Trocar imagem" : "Pôr imagem" }}
+</button>
+@if (imagemUrl()) {
+    <button
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        tamanho="medio"
+        type="button"
+        [disabled]="enviando()"
+        (click)="trocar(null)"
+    >
+        Tirar imagem
+    </button>
+}
+<span class="campo-imagem__dica" role="status">{{ erro() || dica() }}</span>

@@ -1,0 +1,46 @@
+<app-cartao titulo="Resumo">
+    <span cartaoIndice>//</span>
+    <div class="resumo-criacao">
+        <div class="resumo-criacao__quem">
+            <app-retrato
+                class="resumo-criacao__retrato"
+                [imagemUrl]="store.imagemUrl()"
+                [cor]="dados().cor"
+            />
+            <div class="resumo-criacao__textos">
+                <strong class="resumo-criacao__nome">{{ dados().nome }}</strong>
+                <span class="resumo-criacao__linha">{{ dados().formacao }}</span>
+                <span class="resumo-criacao__linha">{{ dados().carreira }}</span>
+            </div>
+        </div>
+        <div class="resumo-criacao__numeros">
+            <app-stat rotulo="Vida" tamanho="fino" variante="vida">
+                <app-numero-ficha appStatValor [alvo]="VIDA" />
+            </app-stat>
+            <app-stat rotulo="Energia" tamanho="fino" variante="energia">
+                <app-numero-ficha appStatValor [alvo]="ENERGIA" />
+            </app-stat>
+            <app-stat rotulo="Defesa" tamanho="fino" icone="defesa">
+                <app-numero-ficha appStatValor [alvo]="DEFESA" />
+            </app-stat>
+            <app-stat rotulo="Limite de gasto" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="LIMITE" />
+            </app-stat>
+            <app-stat
+                rotulo="Peso"
+                tamanho="fino"
+                [nota]="dados().sobrecarregado ? 'Sobrecarregado' : ''"
+            >
+                <span appStatValor>
+                    {{ dados().peso }} /&ngsp;<app-numero-ficha [alvo]="INVENTARIO" />
+                </span>
+            </app-stat>
+            <app-stat
+                rotulo="Dinheiro"
+                tamanho="fino"
+                [valor]="dados().dinheiro"
+                [variante]="dados().semDinheiro ? 'alerta' : undefined"
+            />
+        </div>
+    </div>
+</app-cartao>

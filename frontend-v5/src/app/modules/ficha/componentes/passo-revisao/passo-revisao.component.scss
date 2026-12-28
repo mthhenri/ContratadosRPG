@@ -1,0 +1,40 @@
+@use "../passo-criacao";
+
+.revisao {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__linha {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    &__textos {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__passo {
+        font: 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__texto {
+        font: 13px/1.4 var(--font-sans);
+        color: var(--warning-texto);
+        overflow-wrap: anywhere;
+    }
+
+    &__nota {
+        margin-top: var(--space-12);
+    }
+}

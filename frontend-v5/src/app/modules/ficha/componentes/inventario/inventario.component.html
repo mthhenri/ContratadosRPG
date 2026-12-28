@@ -2,15 +2,17 @@
     <span cartaoIndice>//</span>
     @if (podeEditar()) {
         <div cartaoFim class="inventario__acoes">
-            <button
-                app-botao
-                variante="primario"
-                tamanho="pequeno"
-                type="button"
-                (click)="lojaAberta.set(true)"
-            >
-                + Da loja
-            </button>
+            @if (!criando) {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="lojaAberta.set(true)"
+                >
+                    + Da loja
+                </button>
+            }
             <button
                 app-botao
                 variante="secundario"

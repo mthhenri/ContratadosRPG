@@ -136,7 +136,7 @@ Cada mudança fica registrada com a sua revisão, e dá para voltar a ficha a um
 | [m13-10](../done/m13-10-inventario-e-loja.spec.md) Inventário e loja | 28 | Itens, modificações, peso, compra e venda | m13-08 |
 | [m13-11](../done/m13-11-fragmentos-e-amplificadores.spec.md) Fragmentos e Amplificadores | 29 | Instalar, consumir, usar e remover. Forjado em par Akimbo só volta a ser um item em descanso longo | m13-10 |
 | [m13-12](../done/m13-12-rolagens-e-reacoes.spec.md) Rolagens e reações | 30 | Testes, ataques, reações e combos, com os efeitos que só existem na hora da rolagem (lista na verificação da m12-15) | m13-09 e m13-10 |
-| m13-13 Criação de agente | 31 | O passo a passo com as regras novas | m13-09 a m13-11 |
+| [m13-13](../done/m13-13-criacao-de-agente.spec.md) Criação de agente | 31 | O passo a passo com as regras novas | m13-09 a m13-11 |
 | m13-14 Celular e computador | 32 | Um turno completo jogado nos dois | m13-08 a m13-13 |
 
 ## Critérios de Aceite

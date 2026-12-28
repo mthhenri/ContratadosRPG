@@ -59,12 +59,14 @@ export class ModificarItem {
     computation: () => untracked(this.item)?.modificacoes ?? {},
   });
   protected readonly lugar = signal(NA_BASE);
-  protected readonly devolucao = signal<DevolucaoItem>("NADA");
+  private readonly devolucaoPadrao = this.inventario.criando ? "TUDO" : "NADA";
+  protected readonly devolucao = signal<DevolucaoItem>(this.devolucaoPadrao);
 
   protected readonly LUGARES = [
     { valor: NA_BASE, rotulo: "Na base, pagando" }, { valor: EM_CAMPO, rotulo: "Sem pagar" },
   ];
   protected readonly DEVOLUCOES: readonly { valor: DevolucaoItem; rotulo: string }[] = [
+    ...(this.inventario.criando ? [{ valor: "TUDO", rotulo: "Tudo" } as const] : []),
     { valor: "NADA", rotulo: "Nada" },
     { valor: "MISSAO", rotulo: "Fim da missão: 75%" },
     { valor: "QUEDA", rotulo: "Queda de Patente: metade" },
@@ -196,7 +198,7 @@ export class ModificarItem {
 
   protected fechar(): void {
     this.lugar.set(NA_BASE);
-    this.devolucao.set("NADA");
+    this.devolucao.set(this.devolucaoPadrao);
     this.fechou.emit();
   }
 

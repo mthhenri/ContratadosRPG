@@ -1,0 +1,154 @@
+<section class="criar">
+    <header class="criar__cabecalho">
+        <a
+            app-botao-icone
+            class="criar__voltar"
+            routerLink="/fichas"
+            aria-label="Voltar às fichas"
+            appTooltip="Voltar às fichas"
+        >
+            <app-icone nome="voltar" />
+        </a>
+        <span class="criar__indice" aria-hidden="true">//</span>
+        <h1 class="criar__titulo">Novo agente</h1>
+        <span class="criar__regua"></span>
+        <span class="criar__guardado">Rascunho neste aparelho</span>
+    </header>
+
+    @if (store.retomado()) {
+        <app-aviso-ficha class="criar__retomado" icone="info">
+            Continuando o rascunho que estava neste aparelho.
+            <button
+                avisoAcoes
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="recomecar()"
+            >
+                Começar de novo
+            </button>
+        </app-aviso-ficha>
+    }
+
+    <div class="criar__progresso" aria-hidden="true">
+        <span class="criar__progresso-texto">{{ indice() + 1 }}/{{ total }}</span>
+        <span class="criar__trilho">
+            <span class="criar__enchimento" [style.width.%]="((indice() + 1) / total) * 100"></span>
+        </span>
+    </div>
+
+    <div class="criar__colunas">
+        <nav class="criar__trilha" aria-label="Passos da criação">
+            <ol class="criar__passos">
+                @for (passo of passos(); track passo.passo) {
+                    <li>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            [fluido]="true"
+                            type="button"
+                            class="criar__passo"
+                            [class.criar__passo--ativo]="passo.indice === indice()"
+                            [class.criar__passo--pronto]="passo.pronto"
+                            [attr.aria-current]="passo.indice === indice() ? 'step' : null"
+                            (click)="irPara(passo.passo)"
+                        >
+                            <span class="criar__numero" aria-hidden="true">
+                                {{ passo.indice + 1 }}
+                            </span>
+                            <span class="criar__textos">
+                                <span class="criar__nome">{{ passo.nome }}</span>
+                                @if (passo.situacao) {
+                                    <span class="criar__situacao">{{ passo.situacao }}</span>
+                                }
+                            </span>
+                            @if (passo.pronto) {
+                                <app-icone class="criar__marca" nome="check" />
+                            }
+                        </button>
+                    </li>
+                }
+            </ol>
+        </nav>
+
+        <div class="criar__conteudo">
+            <h2 #titulo class="criar__secao" tabindex="-1">
+                <span class="criar__indice" aria-hidden="true">{{ indice() + 1 }}</span>
+                {{ nome() }}
+                <span class="criar__regua"></span>
+            </h2>
+            @switch (store.passo()) {
+                @case (PASSO.COMECO) {
+                    <app-passo-comeco />
+                }
+                @case (PASSO.AGENTE) {
+                    <app-passo-agente />
+                }
+                @case (PASSO.ATRIBUTOS) {
+                    <app-passo-atributos />
+                }
+                @case (PASSO.HABILIDADES) {
+                    <app-niveis-habilidades />
+                    <app-habilidades />
+                }
+                @case (PASSO.ORIGEM) {
+                    <app-origem />
+                    <app-historia campo="aparencia" />
+                    <app-historia campo="historia" />
+                }
+                @case (PASSO.EQUIPAMENTO) {
+                    <app-passo-equipamento />
+                }
+                @case (PASSO.REVISAO) {
+                    <app-passo-revisao (pediuPasso)="irPara($event)" />
+                }
+            }
+        </div>
+
+        <app-resumo-criacao class="criar__resumo" />
+    </div>
+
+    <footer class="criar__rodape">
+        <button
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="medio"
+            type="button"
+            [disabled]="indice() === 0"
+            (click)="andar(-1)"
+        >
+            Voltar
+        </button>
+        @if (indice() < total - 1) {
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                (click)="andar(1)"
+            >
+                Continuar
+            </button>
+        } @else {
+            @if (!podeCriar()) {
+                <span class="criar__dica">Falta o nome do agente.</span>
+            }
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                [carregando]="store.enviando()"
+                [disabled]="!podeCriar()"
+                (click)="criar()"
+            >
+                Criar ficha
+            </button>
+        }
+    </footer>
+</section>
+<app-conta-aberta />

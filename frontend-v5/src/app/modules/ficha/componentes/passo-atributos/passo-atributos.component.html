@@ -1,0 +1,65 @@
+<ng-template #grade let-parte>
+    @for (grupo of parte.grupos; track grupo.nome) {
+        <section>
+            <h3 class="pontos__titulo">{{ grupo.nome }}</h3>
+            <div class="pontos__grade">
+                @for (item of grupo.ladrilhos; track item.atributo) {
+                    <div class="pontos__ladrilho">
+                        <span class="pontos__nome">{{ item.nome }}</span>
+                        <app-step-input
+                            tamanho="compacto"
+                            [ariaRotulo]="
+                                item.nome + (parte.etapa === 'CRIACAO' ? ' na criação' : '')
+                            "
+                            [min]="item.minimo"
+                            [max]="TETO_ATRIBUTO"
+                            [valorExterno]="item.valor"
+                            (valorAlterado)="mudar(parte.etapa, item.atributo, $event)"
+                        />
+                        <span class="pontos__dados">{{ item.dados }}</span>
+                        <span class="pontos__nota">{{ item.nota }}</span>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</ng-template>
+
+<app-cartao titulo="Na criação">
+    <span cartaoIndice>//</span>
+    <span cartaoFim class="pontos__contagem" role="status">{{ livres() }}</span>
+    <div class="pontos">
+        <p class="formulario__nota">
+            Todo atributo começa em 1. Um deles vai até 3, e os outros, até 2, já contando o que a
+            classe dá. Um só pode ficar em 0, e o ponto dele vai para outro.
+        </p>
+        <ng-container
+            [ngTemplateOutlet]="grade"
+            [ngTemplateOutletContext]="{ $implicit: criacao() }"
+        />
+    </div>
+</app-cartao>
+
+@if (niveis(); as niveis) {
+    <app-cartao [titulo]="nivel() > 1 ? 'Do Nível 1 ao ' + nivel() : 'Do Nível 1'">
+        <span cartaoIndice>//</span>
+        <span cartaoFim class="pontos__contagem" role="status">{{ dosNiveis() }}</span>
+        <div class="pontos">
+            <p class="formulario__nota">
+                Os pontos que os Níveis deram, por cima dos da criação. Aqui o limite é
+                {{ TETO_ATRIBUTO }}.
+            </p>
+            <ng-container
+                [ngTemplateOutlet]="grade"
+                [ngTemplateOutletContext]="{ $implicit: niveis }"
+            />
+            @if (comMaestria()) {
+                <app-maestria />
+            }
+        </div>
+    </app-cartao>
+}
+
+@if (avisos()) {
+    <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
+}

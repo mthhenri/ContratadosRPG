@@ -1,0 +1,116 @@
+<app-cartao titulo="Dinheiro">
+    <span cartaoIndice>//</span>
+    <div class="formulario">
+        <p class="formulario__nota">
+            O Dinheiro Inicial é 1.000 mais 250 por ponto de 4D4. Quem entra acima do Nível 0 soma o
+            Bônus Monetário.
+        </p>
+        @if (soma() === null) {
+            <div class="equipamento__acoes">
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="rolar()"
+                >
+                    Rolar 4D4
+                </button>
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="digitar(SOMA_MINIMA)"
+                >
+                    Já rolei na mesa
+                </button>
+            </div>
+        } @else {
+            @if (rolados().length > 0) {
+                <app-dados-rolados [dados]="rolados()" />
+            }
+            <div class="formulario__grupo equipamento__soma">
+                <span class="formulario__rotulo" aria-hidden="true">Soma dos 4D4</span>
+                <app-step-input
+                    ariaRotulo="Soma dos 4D4"
+                    [min]="SOMA_MINIMA"
+                    [max]="SOMA_MAXIMA"
+                    [valorExterno]="soma()!"
+                    (valorAlterado)="digitar($event)"
+                />
+            </div>
+        }
+        <div class="equipamento__numeros">
+            <app-stat rotulo="Começa com" tamanho="fino">
+                <span appStatValor>
+                    D$&ngsp;<app-numero-avulso [conta]="dinheiro()" titulo="Dinheiro do começo" />
+                </span>
+            </app-stat>
+            <app-stat
+                rotulo="Resta"
+                tamanho="fino"
+                [valor]="formatarDinheiro(resta())"
+                [variante]="resta() < 0 ? 'alerta' : undefined"
+            />
+        </div>
+    </div>
+</app-cartao>
+
+<app-cartao titulo="Equipamento inicial">
+    <span cartaoIndice>//</span>
+    <div class="formulario">
+        <p class="formulario__nota">
+            Itens da loja, sem gastar o dinheiro do agente. Não paga modificações, e o que sobrar se
+            perde.
+        </p>
+        <div class="equipamento__numeros">
+            <app-stat
+                rotulo="Preço"
+                tamanho="fino"
+                [valor]="inicial().custo + ' de ' + formatarNumero(LIMITE.custo)"
+            />
+            <app-stat
+                rotulo="Peso de loja"
+                tamanho="fino"
+                [valor]="inicial().peso + ' de ' + LIMITE.peso"
+            />
+        </div>
+        @if (inicial().passou) {
+            <app-aviso-ficha>Passa do equipamento inicial.</app-aviso-ficha>
+        }
+        <div class="equipamento__acoes">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                (click)="loja.set('INICIAL')"
+            >
+                Escolher equipamento inicial
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="loja.set('PAGO')"
+            >
+                Comprar com o dinheiro
+            </button>
+        </div>
+    </div>
+</app-cartao>
+
+<app-inventario />
+<p class="resumo">
+    Fragmentos, Amplificadores e item de herança entram pela ficha, depois de criada.
+</p>
+
+<app-loja
+    [aberto]="loja() !== null"
+    [entradaPadrao]="loja() ?? 'PAGO'"
+    (fechou)="loja.set(null)"
+/>

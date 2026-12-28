@@ -13,18 +13,16 @@ import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { SeletorCor } from "../../../../shared/ui/seletor-cor/seletor-cor.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { nomearFormacao } from "../../formacao";
+import { CampoImagem } from "../campo-imagem/campo-imagem.component";
 import { CamposFormacao } from "../campos-formacao/campos-formacao.component";
 import { Carreira } from "../carreira/carreira.component";
 import { Retrato } from "../retrato/retrato.component";
-
-const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"];
-const TAMANHO_MAXIMO_IMAGEM = 2 * 1024 * 1024;
 
 /** Quem é o agente: imagem, nome, cor, classe e arquétipo, com a carreira dele ao lado. */
 @Component({
   selector: "app-identidade",
   imports: [
-    Botao, BotaoIcone, Campo, CamposFormacao, Carreira, Cartao, Chip, Icone, Modal,
+    Botao, BotaoIcone, Campo, CampoImagem, CamposFormacao, Carreira, Cartao, Chip, Icone, Modal,
     ReactiveFormsModule, Retrato, SeletorCor,
   ],
   templateUrl: "./identidade.component.html",
@@ -52,17 +50,12 @@ export class Identidade {
     () => (this.statusNome() ?? this.nome.status) === "VALID",
   );
 
-  protected readonly enviandoImagem = signal(false);
-  protected readonly erroImagem = signal("");
-  protected readonly tiposImagem = TIPOS_IMAGEM.join(",");
-
   protected abrir(): void {
     const ficha = this.ficha();
     if (!ficha) return;
     this.nome.setValue(ficha.nome);
     this.cor.setValue(ficha.cor);
     this.formacao.set(ficha.escolhas.formacao);
-    this.erroImagem.set("");
     this.editando.set(true);
   }
 
@@ -78,34 +71,5 @@ export class Identidade {
       this.store.mudar({ tipo: "DEFINIR", parte: "escolhas.formacao", valor: formacao });
     }
     this.editando.set(false);
-  }
-
-  protected async escolherImagem(evento: Event): Promise<void> {
-    const campo = evento.target as HTMLInputElement;
-    const arquivo = campo.files?.[0];
-    campo.value = "";
-    if (!arquivo) return;
-    if (!TIPOS_IMAGEM.includes(arquivo.type)) {
-      this.erroImagem.set("Use uma imagem JPEG, PNG ou WEBP.");
-      return;
-    }
-    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
-      this.erroImagem.set("A imagem passa de 2 MB.");
-      return;
-    }
-    await this.trocarImagem(arquivo);
-  }
-
-  protected async trocarImagem(arquivo: File | null): Promise<void> {
-    this.erroImagem.set("");
-    this.enviandoImagem.set(true);
-    try {
-      await this.store.trocarImagem(arquivo);
-    } catch {
-      // O motivo já sai na notificação de erro.
-      this.erroImagem.set("A imagem não mudou.");
-    } finally {
-      this.enviandoImagem.set(false);
-    }
   }
 }

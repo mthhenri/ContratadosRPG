@@ -1,0 +1,76 @@
+<app-cartao titulo="Identidade">
+    <span cartaoIndice>//</span>
+    <div class="agente">
+        <app-retrato
+            class="agente__retrato"
+            [imagemUrl]="store.imagemUrl()"
+            [cor]="store.ficha()?.cor ?? null"
+        />
+        <div class="formulario">
+            <app-campo rotulo="Nome do agente">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    [value]="nome()"
+                    (input)="lerNome($event)"
+                />
+            </app-campo>
+            <div class="agente__linha">
+                <app-seletor-cor rotulo="Cor da ficha" [formControl]="cor" />
+                @if (store.ficha()?.cor) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="cor.setValue(null)"
+                    >
+                        Tirar a cor
+                    </button>
+                }
+            </div>
+            <app-campo-imagem
+                dica="Até 2 MB. Ela sobe ao criar a ficha e não fica guardada no rascunho."
+            />
+        </div>
+    </div>
+</app-cartao>
+
+<app-cartao titulo="Classe">
+    <span cartaoIndice>//</span>
+    <div class="formulario">
+        <app-campos-formacao
+            [formacao]="criacao().formacao"
+            (mudou)="store.mudarCriacao({ formacao: $event })"
+        />
+        @if (deEscolha().length > 0) {
+            <div class="formulario__dupla">
+                @for (ponto of deEscolha(); track ponto.indice) {
+                    <app-escolha
+                        [rotulo]="
+                            deEscolha().length > 1
+                                ? 'Atributo bônus ' + (ponto.indice + 1)
+                                : 'Atributo bônus'
+                        "
+                        [opcoes]="ponto.opcoes"
+                        [valor]="ponto.escolhido"
+                        (escolheu)="escolherPonto(ponto.indice, $event)"
+                    />
+                }
+            </div>
+        }
+        @if (fixos()) {
+            <p class="formulario__nota">Já vem com {{ fixos() }}.</p>
+        }
+        @if (inicial(); as inicial) {
+            <div class="agente__inicial">
+                <span class="formulario__rotulo">Habilidade inicial</span>
+                <h3 class="agente__habilidade">{{ inicial.nome }}</h3>
+                <app-texto-regra [texto]="inicial.texto" [nome]="inicial.nome" />
+            </div>
+        }
+    </div>
+</app-cartao>

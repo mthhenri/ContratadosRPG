@@ -69,6 +69,8 @@ export class Inventario {
   private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
+  /** Na criação, quem abre a loja é o passo do equipamento, que diz se o item é inicial. */
+  protected readonly criando = this.store.criando;
   protected readonly lojaAberta = signal(false);
   protected readonly rascunho = signal<RascunhoItem | null>(null);
   private readonly aberto = signal<{ readonly id: string; readonly janela: Janela } | null>(null);
@@ -225,6 +227,7 @@ export class Inventario {
 
   /** O que se faz com o item em jogo: tomar, montar, reforçar ou reativar. */
   private listarAcoes(item: ItemAgenteDto & AgenteItemDto): readonly AcaoJogo[] {
+    if (this.criando) return [];
     const { desativada, id } = item;
     const nome = chamarItem(item);
     const naCena = HABILIDADES_NA_CENA.filter((habilidade) =>
@@ -248,7 +251,7 @@ export class Inventario {
   /** O que falta gastar da unidade aberta e o nome do gasto. */
   private descreverUsos(item: ItemAgenteDto & AgenteItemDto) {
     const usos = contarUsosItem(item);
-    if (usos === null) return null;
+    if (usos === null || this.criando) return null;
     const restam = usos - (item.gastos ?? 0);
     if (ITENS[item.item].categoria === CategoriaItemEnum.MUNICAO) {
       const arma = this.inventario.doLivro().find(({ id }) => id === item.armaId);

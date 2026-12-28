@@ -1,0 +1,43 @@
+@use "tema/breakpoints" as bp;
+@use "../passo-criacao";
+
+.agente {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16);
+
+    @include bp.mobile {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__retrato {
+        width: 120px;
+        height: 150px;
+
+        @include bp.mobile {
+            width: 72px;
+            height: 72px;
+        }
+    }
+
+    &__linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8) var(--space-12);
+    }
+
+    &__inicial {
+        padding: var(--space-12);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__habilidade {
+        margin: var(--space-4) 0;
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+    }
+}

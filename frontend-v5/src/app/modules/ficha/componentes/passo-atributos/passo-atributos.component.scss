@@ -1,0 +1,62 @@
+@use "tema/breakpoints" as bp;
+@use "../passo-criacao";
+
+.pontos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    &__contagem {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+        white-space: nowrap;
+    }
+
+    &__titulo {
+        margin: 0 0 var(--space-8);
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+    }
+
+    &__grade {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-8);
+
+        @include bp.tablet {
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        }
+    }
+
+    &__ladrilho {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        padding: 8px 6px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__nome {
+        font: 9px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-mute);
+    }
+
+    &__dados {
+        font: 700 12px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__nota {
+        min-height: 1.2em;
+        font: 11px/1.2 var(--font-sans);
+        color: var(--text-dim);
+    }
+}

@@ -1,0 +1,112 @@
+import {
+  Component, computed, DestroyRef, ElementRef, inject, viewChild,
+} from "@angular/core";
+import { Router, RouterLink } from "@angular/router";
+import { PassoCriacaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+
+import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
+import { Icone } from "../../../../shared/icone/icone.component";
+import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
+import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { AvisoFicha } from "../../componentes/aviso-ficha/aviso-ficha.component";
+import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
+import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
+import { Habilidades } from "../../componentes/habilidades/habilidades.component";
+import { Historia } from "../../componentes/historia/historia.component";
+import {
+  NiveisHabilidades,
+} from "../../componentes/niveis-habilidades/niveis-habilidades.component";
+import { Origem } from "../../componentes/origem/origem.component";
+import { PassoAgente } from "../../componentes/passo-agente/passo-agente.component";
+import { PassoAtributos } from "../../componentes/passo-atributos/passo-atributos.component";
+import { PassoComeco } from "../../componentes/passo-comeco/passo-comeco.component";
+import { PassoEquipamento } from "../../componentes/passo-equipamento/passo-equipamento.component";
+import { PassoRevisao } from "../../componentes/passo-revisao/passo-revisao.component";
+import { ResumoCriacao } from "../../componentes/resumo-criacao/resumo-criacao.component";
+import { FichaAgenteStore } from "../../ficha-agente.store";
+import { HabilidadesAgente } from "../../habilidades-agente";
+import { InventarioAgente } from "../../inventario-agente";
+import { JogoAgente } from "../../jogo-agente";
+import { NOME_PASSO, PASSOS } from "../../passos-criacao";
+import { RascunhoAgenteStore } from "../../rascunho-agente.store";
+
+const PASSO = PassoCriacaoEnum;
+
+/** A criação de um agente, passo a passo. Todos abrem a qualquer hora, e só o nome é exigido. */
+@Component({
+  selector: "app-criar-page",
+  imports: [
+    AvisoFicha, Botao, BotaoIcone, ContaAberta, Habilidades, Historia, Icone, NiveisHabilidades,
+    Origem, PassoAgente, PassoAtributos, PassoComeco, PassoEquipamento, PassoRevisao,
+    ResumoCriacao, RouterLink, Tooltip,
+  ],
+  providers: [
+    ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, RascunhoAgenteStore,
+    { provide: FichaAgenteStore, useExisting: RascunhoAgenteStore },
+  ],
+  templateUrl: "./criar.page.html",
+  styleUrl: "./criar.page.scss",
+})
+export class CriarPage {
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly router = inject(Router);
+  protected readonly store = inject(RascunhoAgenteStore);
+
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>("titulo");
+
+  protected readonly PASSO = PASSO;
+  protected readonly total = PASSOS.length;
+  protected readonly indice = computed(() => PASSOS.indexOf(this.store.passo()));
+  protected readonly nome = computed(() => NOME_PASSO[this.store.passo()]);
+  protected readonly passos = computed(() => {
+    const comPendencia = new Set(this.store.pendencias().map(({ passo }) => passo));
+    const vistos = new Set(this.store.vistos());
+    return PASSOS.map((passo, indice) => {
+      const visto = vistos.has(passo) && passo !== PASSO.REVISAO;
+      const falta = comPendencia.has(passo);
+      return {
+        passo, indice,
+        nome: NOME_PASSO[passo],
+        pronto: visto && !falta,
+        situacao: !visto ? "" : falta ? "Falta algo" : "Pronto",
+      };
+    });
+  });
+  protected readonly podeCriar = computed(() => (this.store.ficha()?.nome ?? "").trim() !== "");
+
+  constructor() {
+    const topbar = inject(TopbarContextoService);
+    topbar.definir("Novo agente");
+    inject(DestroyRef).onDestroy(() => topbar.limpar());
+  }
+
+  protected irPara(passo: PassoCriacaoEnum): void {
+    this.store.irPara(passo);
+    const titulo = this.titulo().nativeElement;
+    titulo.focus({ preventScroll: true });
+    titulo.scrollIntoView?.({ block: "nearest" });
+  }
+
+  protected andar(passos: number): void {
+    this.irPara(PASSOS[this.indice() + passos]);
+  }
+
+  protected async recomecar(): Promise<void> {
+    const apagou = await this.confirmacao.confirmar({
+      titulo: "Começar de novo",
+      mensagem: "Apagar o que foi escolhido até aqui e começar outro agente?",
+      rotuloConfirmar: "Começar de novo",
+    });
+    if (apagou) this.store.recomecar();
+  }
+
+  protected async criar(): Promise<void> {
+    if (!this.podeCriar() || this.store.enviando()) return;
+    const id = await this.store.criar();
+    if (id === null) return;
+    await this.router.navigate(["/fichas", id], { replaceUrl: true });
+    window.scrollTo(0, 0);
+  }
+}

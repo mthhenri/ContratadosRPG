@@ -1,0 +1,34 @@
+<app-cartao titulo="O que falta">
+    <span cartaoIndice>//</span>
+    @if (grupos().length > 0) {
+        <ul class="revisao">
+            @for (grupo of grupos(); track grupo.passo) {
+                <li class="revisao__linha">
+                    <div class="revisao__textos">
+                        <span class="revisao__passo">{{ grupo.nome }}</span>
+                        <span class="revisao__texto">{{ grupo.textos }}</span>
+                    </div>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        [attr.aria-label]="'Ir a ' + grupo.nome"
+                        (click)="pediuPasso.emit(grupo.passo)"
+                    >
+                        Ir
+                    </button>
+                </li>
+            }
+        </ul>
+        <p class="resumo revisao__nota">
+            Dá para criar assim mesmo, com um nome, e terminar pela ficha.
+        </p>
+    } @else {
+        <p class="resumo">Nada. O agente está pronto.</p>
+    }
+</app-cartao>
+<app-atributos />
+<app-defesas />
+<app-numeros-jogo />

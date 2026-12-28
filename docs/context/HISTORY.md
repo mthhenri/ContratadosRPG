@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-13: criação de agente 5.0.0
+
+"Criar ficha" agora leva a um passo a passo em `/fichas/nova`: Começo, Agente, Atributos, Habilidades, Origem,
+Equipamento e Revisão, do Nível 0 a qualquer Nível. A janela de nome e classe saiu.
+
+- **O rascunho é uma ficha de verdade.** `RascunhoAgenteStore` tem a interface da store da ficha aberta e guarda tudo no
+  aparelho, por pessoa. As partes da ficha servem à criação sem cópia, e a API só entra no fim.
+- **Contas novas em `criacao/`, no motor:** Nível, Prestígio e Bônus Monetário de quem entra, a ficha refeita a cada
+  escolha e a lista do que falta.
+- **Avisa e não proíbe:** só o nome é obrigatório, e todo passo abre a qualquer hora.
+- **Na criação, tirar um item ou uma modificação devolve o preço inteiro.** Nada saiu da base ainda.
+- **Achado ao usar:** a ficha nova abria já rolada para baixo.
+- Evidências: [verificacao.md](../specs/done/m13-13-criacao-de-agente/verificacao.md).
+
 ## 2026-12-28 — m13-12: rolagens e reações na ficha 5.0.0
 
 A ficha ganhou a aba Rolagens e passou a jogar o turno inteiro: testes, ataques, combos, golpe recebido, Iniciativa,

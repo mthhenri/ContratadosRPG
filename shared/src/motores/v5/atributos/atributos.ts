@@ -43,6 +43,13 @@ function somarPontos(atributos: AtributosDto): number {
     return ATRIBUTOS.reduce((total, atributo) => total + atributos[atributo], 0);
 }
 
+/** "Falta distribuir 2 pontos da criação." ou "1 ponto a mais que os dos Níveis." */
+function descreverSobra(sobra: number, origem: string): string {
+    const pontos = `${Math.abs(sobra)} ${Math.abs(sobra) === 1 ? "ponto" : "pontos"}`;
+    return sobra > 0
+        ? `Falta distribuir ${pontos} ${origem}.` : `${pontos} a mais que os ${origem}.`;
+}
+
 /**
  * Dados de teste de um atributo: 1 + Atributo ÷ 2, só de 1 para cima. De 0 para baixo, a
  * quantidade de dados é o próprio atributo.
@@ -75,7 +82,7 @@ export function validarAtributosCriacao(dto: AtributosCriacaoValidarDto): readon
     const esperado = ATRIBUTOS.length + PONTOS_LIVRES_CRIACAO + bonus.length
         + (dto.pontosExtras ?? 0);
     const soma = somarPontos(atributos);
-    if (soma !== esperado) problemas.push(`Os atributos somam ${soma}, e a criação dá ${esperado}.`);
+    if (soma !== esperado) problemas.push(descreverSobra(esperado - soma, "da criação"));
 
     const [maior, ...demais] = ATRIBUTOS.map((atributo) => atributos[atributo])
         .sort((primeiro, segundo) => segundo - primeiro);
@@ -109,7 +116,7 @@ export function validarAtributosNivel(dto: AtributosNivelValidarDto): readonly s
         + (dto.temMaestria ? CUSTO_MAESTRIA : 0);
     const ganhos = calcularPontosAtributo(dto.nivel);
     if (gastos !== ganhos) {
-        problemas.push(`Foram gastos ${gastos} pontos de atributo, e o Nível ${dto.nivel} dá ${ganhos}.`);
+        problemas.push(descreverSobra(ganhos - gastos, "dos Níveis"));
     }
     return problemas;
 }

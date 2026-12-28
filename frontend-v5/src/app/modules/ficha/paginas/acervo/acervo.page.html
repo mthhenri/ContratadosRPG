@@ -8,16 +8,10 @@
         }
 
         <div class="acervo__acoes">
-            <button
-                app-botao
-                variante="primario"
-                class="acervo__acao"
-                type="button"
-                (click)="criando.set(true)"
-            >
+            <a app-botao variante="primario" class="acervo__acao" routerLink="/fichas/nova">
                 <app-icone nome="novo-agente" />
-                Criar ficha
-            </button>
+                {{ temRascunho ? "Continuar a criação" : "Criar ficha" }}
+            </a>
         </div>
 
         @if (situacao() === "FALHOU") {
@@ -72,7 +66,3 @@
     [itens]="acoes"
     (escolheu)="executar($event)"
 />
-
-@if (criando()) {
-    <app-criar-agente (criou)="abrir($event)" (fechou)="criando.set(false)" />
-}

@@ -37,7 +37,7 @@ const EMPILHAM: ReadonlySet<CategoriaItemEnum> = new Set([
 /** Como um item entra na ficha. */
 export type EntradaItem = "PAGO" | "INICIAL" | "SEM_PAGAR";
 /** O que a Fundação devolve do que sai de um item. */
-export type DevolucaoItem = "NADA" | "MISSAO" | "QUEDA";
+export type DevolucaoItem = "NADA" | "MISSAO" | "QUEDA" | "TUDO";
 /** O que o formulário de um item muda. O que ficar `null` sai da ficha. */
 export type CamposItem = { readonly [campo in keyof Omit<AgenteItemDto, "id">]?:
   AgenteItemDto[campo] | null };
@@ -64,6 +64,7 @@ export function podeUsarItem(item: AgenteItemDto): boolean {
 
 /** O que a Fundação devolve, por unidade, do valor que saiu de um item. */
 export function calcularDevolucao(retirado: number, devolucao: DevolucaoItem): number {
+  if (devolucao === "TUDO") return retirado;
   if (devolucao === "MISSAO") return calcularValorEntrega(retirado);
   return devolucao === "QUEDA" ? calcularVendaItem(retirado) : 0;
 }
@@ -76,6 +77,8 @@ export function calcularDevolucao(retirado: number, devolucao: DevolucaoItem): n
 export class InventarioAgente {
   private readonly store = inject(FichaAgenteStore);
 
+  /** Na criação, o que sai volta inteiro: ainda não saiu nada da base. */
+  readonly criando = this.store.criando;
   readonly itens = computed<readonly AgenteItemDto[]>(
     () => this.store.ficha()?.escolhas.itens ?? [],
   );
@@ -119,6 +122,7 @@ export class InventarioAgente {
   /** Quanto a Fundação paga por uma unidade. */
   calcularVenda(item: AgenteItemDto): number {
     const { total } = this.calcularPreco(item);
+    if (this.criando) return total;
     return item.irregular ? calcularVendaIrregular(total) : calcularVendaItem(total);
   }
 

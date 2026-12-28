@@ -21,6 +21,8 @@ import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 export class VenderItem {
   private readonly inventario = inject(InventarioAgente);
 
+  protected readonly criando = this.inventario.criando;
+
   /** O item como está na ficha; `null` com a janela fechada. */
   readonly item = input.required<AgenteItemDto | null>();
   readonly fechou = output<void>();
@@ -32,7 +34,7 @@ export class VenderItem {
     const item = this.item();
     if (!item) return null;
     const quantidade = Math.min(this.quantidade(), item.quantidade);
-    const avisos = [
+    const avisos = this.criando ? "" : [
       item.quebrado && "A Fundação não compra um item Quebrado.",
       item.inicial
         && obterOrdemPatente(this.inventario.patente()) < obterOrdemPatente(PatenteEnum.OPERADOR)

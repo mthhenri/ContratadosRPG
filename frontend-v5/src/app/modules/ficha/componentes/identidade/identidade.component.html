@@ -60,45 +60,7 @@
                         Tirar a cor
                     </button>
                 </div>
-                <div class="identidade__linha">
-                    <input
-                        #arquivo
-                        class="identidade__arquivo"
-                        type="file"
-                        tabindex="-1"
-                        aria-label="Escolher imagem"
-                        [accept]="tiposImagem"
-                        (change)="escolherImagem($event)"
-                    />
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="contorno"
-                        tamanho="medio"
-                        type="button"
-                        [carregando]="enviandoImagem()"
-                        (click)="arquivo.click()"
-                    >
-                        <app-icone nome="imagem" />
-                        {{ imagemUrl() ? "Trocar imagem" : "Pôr imagem" }}
-                    </button>
-                    @if (imagemUrl()) {
-                        <button
-                            app-botao
-                            variante="secundario"
-                            estilo="texto"
-                            tamanho="medio"
-                            type="button"
-                            [disabled]="enviandoImagem()"
-                            (click)="trocarImagem(null)"
-                        >
-                            Tirar imagem
-                        </button>
-                    }
-                    <span class="identidade__dica" role="status">
-                        {{ erroImagem() || "A imagem muda na hora. Até 2 MB." }}
-                    </span>
-                </div>
+                <app-campo-imagem dica="A imagem muda na hora. Até 2 MB." />
                 <button
                     app-botao
                     variante="primario"

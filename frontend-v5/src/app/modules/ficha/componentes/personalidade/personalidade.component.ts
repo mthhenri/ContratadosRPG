@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from "@angular/core";
 import type { AgentePersonalidadeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
   CUSTO_MAXIMO_PERSONALIDADE,
-  validarPersonalidade,
+  listarAvisosPersonalidade,
+  nomearEstagio,
 } from "@contratados-rpg/shared/motores/v5/identidade";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
@@ -19,10 +20,6 @@ import { TextoRegra } from "../texto-regra/texto-regra.component";
 
 const PARTE = "escolhas.personalidade";
 const ESTAGIO_VAZIO: AgentePersonalidadeDto["estagios"][number] = { custo: 0, texto: "" };
-
-function nomearEstagio(indice: number): string {
-  return indice === 0 ? "Habilidade" : `${indice}ª Fortificação`;
-}
 
 /** A palavra, o que ela significa e a habilidade dela, no estágio das Fortificações do agente. */
 @Component({
@@ -58,7 +55,9 @@ export class Personalidade {
   protected readonly avisos = computed(() => {
     const personalidade = this.store.ficha()?.escolhas.personalidade;
     return personalidade
-      ? listarAvisos(personalidade, this.habilidades.fortificacoes()).join(" ") : "";
+      ? listarAvisosPersonalidade({
+        ...personalidade, fortificacoes: this.habilidades.fortificacoes(),
+      }).join(" ") : "";
   });
 
   protected readonly usavel = computed(() =>
@@ -128,20 +127,4 @@ export class Personalidade {
   private definir(valor: AgentePersonalidadeDto | null): void {
     this.store.mudar({ tipo: "DEFINIR", parte: PARTE, valor });
   }
-}
-
-function listarAvisos(
-  { palavra, estagios }: AgentePersonalidadeDto, fortificacoes: number,
-): readonly string[] {
-  const escritas = estagios.length - 1;
-  return [
-    ...validarPersonalidade({
-      palavra, custos: estagios.map(({ custo }) => custo), fortificacoes: escritas,
-    }),
-    ...(estagios.length === 0 ? ["Falta escrever a habilidade dela."] : []),
-    ...(escritas >= 0 && escritas < fortificacoes
-      ? [`Falta escrever a ${nomearEstagio(escritas + 1)}.`] : []),
-    ...(escritas > fortificacoes
-      ? [`A ${nomearEstagio(fortificacoes + 1)} está escrita, mas o agente não a tem agora.`] : []),
-  ];
 }

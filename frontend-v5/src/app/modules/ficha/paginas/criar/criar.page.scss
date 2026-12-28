@@ -1,0 +1,281 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.criar {
+    @include bp.mobile {
+        // O lugar da barra de baixo, que fica presa no rodapé.
+        padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        margin-bottom: var(--space-16);
+    }
+
+    &__voltar {
+        flex: none;
+        width: 30px;
+        height: 26px;
+        text-decoration: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__indice {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        font: 700 12px var(--font-mono);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-compact);
+    }
+
+    &__titulo {
+        margin: 0;
+        font: 700 20px/1.2 var(--font-mono);
+        color: var(--text);
+
+        @include bp.mobile {
+            font-size: 16px;
+        }
+    }
+
+    &__regua {
+        flex: 1;
+        min-width: 0;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__guardado {
+        flex: none;
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    &__retomado {
+        margin-bottom: var(--space-16);
+    }
+
+    &__progresso {
+        display: none;
+
+        @include bp.mobile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            margin-bottom: var(--space-12);
+        }
+    }
+
+    &__progresso-texto {
+        font: 700 11px var(--font-mono);
+        color: var(--accent);
+    }
+
+    &__trilho {
+        flex: 1;
+        height: 3px;
+        overflow: hidden;
+        background: var(--border-strong);
+        border-radius: var(--radius-tight);
+    }
+
+    &__enchimento {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.2s ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    &__colunas {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr) 300px;
+        align-items: start;
+        gap: var(--gap-grid);
+
+        @include bp.tablet {
+            grid-template-columns: 180px minmax(0, 1fr);
+        }
+
+        @include bp.mobile {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__trilha,
+    &__resumo {
+        position: sticky;
+        top: calc(var(--altura-topbar) + var(--space-16));
+
+        @include bp.tablet {
+            position: static;
+        }
+    }
+
+    &__trilha {
+        padding: var(--space-8);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    &__resumo {
+        min-width: 0;
+
+        @include bp.tablet {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__passos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__passo {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        min-height: 48px;
+        padding: 6px 8px;
+        text-align: left;
+        color: var(--text-dim);
+        border-radius: var(--radius-control);
+
+        &--ativo {
+            color: var(--text);
+            background: var(--accent-dim);
+        }
+    }
+
+    &__numero {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        font: 700 11px var(--font-mono);
+        color: var(--text-mute);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+
+        .criar__passo--ativo & {
+            color: var(--accent-text);
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+    }
+
+    &__textos {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__nome {
+        font: 600 11px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    &__situacao {
+        font: 11px var(--font-sans);
+        color: var(--warning-texto);
+
+        .criar__passo--pronto & {
+            color: var(--text-mute);
+        }
+    }
+
+    &__marca {
+        flex: none;
+        font-size: 13px;
+        color: var(--positive);
+    }
+
+    &__conteudo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-grid);
+        min-width: 0;
+    }
+
+    &__secao {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        margin: 0;
+        scroll-margin-top: calc(var(--altura-topbar) + var(--space-16));
+        font: 700 14px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text);
+
+        // O foco só serve para o teclado e o leitor de tela recomeçarem daqui.
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    &__rodape {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-12);
+        margin-top: var(--space-16);
+        padding-top: var(--space-16);
+        border-top: 1px solid var(--border);
+
+        @include bp.mobile {
+            position: fixed;
+            z-index: 20;
+            inset: auto 0 0;
+            margin: 0;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+            background: var(--surface);
+        }
+
+        button {
+            @include bp.mobile {
+                min-height: bp.$alvo-toque;
+            }
+        }
+    }
+
+    &__dica {
+        margin-left: auto;
+        font: 12px var(--font-sans);
+        color: var(--warning-texto);
+    }
+}

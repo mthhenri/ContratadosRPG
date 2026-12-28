@@ -32,6 +32,36 @@ export function validarPersonalidade(dto: PersonalidadeValidarDto): readonly str
     return problemas;
 }
 
+/** Entrada de `listarAvisosPersonalidade`: a que está na ficha e as Fortificações de agora. */
+export interface PersonalidadeAvisosListarDto {
+    readonly palavra: string;
+    readonly estagios: readonly { readonly custo: number }[];
+    readonly fortificacoes: number;
+}
+
+/** "Habilidade", "1ª Fortificação" e "2ª Fortificação". */
+export function nomearEstagio(indice: number): string {
+    return indice === 0 ? "Habilidade" : `${indice}ª Fortificação`;
+}
+
+/** O que está errado ou falta escrever numa personalidade já escolhida. */
+export function listarAvisosPersonalidade(
+    { palavra, estagios, fortificacoes }: PersonalidadeAvisosListarDto,
+): readonly string[] {
+    const escritas = estagios.length - 1;
+    return [
+        ...validarPersonalidade({
+            palavra, custos: estagios.map(({ custo }) => custo), fortificacoes: escritas,
+        }),
+        ...(estagios.length === 0 ? ["Falta escrever a habilidade dela."] : []),
+        ...(escritas >= 0 && escritas < fortificacoes
+            ? [`Falta escrever a ${nomearEstagio(escritas + 1)}.`] : []),
+        ...(escritas > fortificacoes ? [
+            `A ${nomearEstagio(fortificacoes + 1)} está escrita, mas o agente não a tem agora.`,
+        ] : []),
+    ];
+}
+
 /** A Área tem três ou quatro assuntos. Fonte: docs/core/sistema-v5.0.0.md — "Origem". */
 export function validarAreaOrigem(assuntos: readonly string[]): readonly string[] {
     const { minimo, maximo } = ASSUNTOS_AREA;

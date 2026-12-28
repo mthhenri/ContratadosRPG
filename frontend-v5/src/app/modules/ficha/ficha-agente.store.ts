@@ -33,6 +33,9 @@ export class FichaAgenteStore {
   private readonly sessao = inject(SessaoService);
   private readonly notificacoes = inject(NotificacaoService);
 
+  /** O agente ainda está sendo criado: nada se usa, rola nem gasta. */
+  readonly criando: boolean = false;
+
   private sincronia: SincroniaFicha | null = null;
   private id: number | null = null;
   private readonly estado = signal<EstadoSincronia | null>(null);

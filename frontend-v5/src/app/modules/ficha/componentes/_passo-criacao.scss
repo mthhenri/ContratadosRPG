@@ -1,0 +1,7 @@
+// Um passo da criação: os cartões dele, um embaixo do outro.
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-grid);
+    min-width: 0;
+}

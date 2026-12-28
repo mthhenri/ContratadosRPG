@@ -1,10 +1,10 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
-import { provideRouter, Router } from "@angular/router";
-import type { AgenteFichaDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+import { provideRouter } from "@angular/router";
 
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
+import { criarRascunho, gravarRascunho } from "../../rascunho-agente";
 import { AcervoPage } from "./acervo.page";
 
 const resumo = (id: number, nome: string) => ({
@@ -37,7 +37,10 @@ describe("AcervoPage", () => {
     return { api, tela, raiz, responder };
   }
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
 
   it("lista em ordem alfabética, com a classe, o Nível e as duas barras", () => {
     const { raiz, responder } = montar();
@@ -52,25 +55,18 @@ describe("AcervoPage", () => {
     expect(raiz.querySelector("app-cartao-agente a")!.getAttribute("href")).toBe("/fichas/1");
   });
 
-  it("cria um agente de Nível 0 com a Vida e a Energia cheias, e abre a ficha dele", () => {
-    const { api, raiz, responder, tela } = montar();
-    const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-    responder("/ficha/minhas", []);
-    expect(raiz.textContent).toContain("Nenhuma ficha ainda.");
-    raiz.querySelector<HTMLButtonElement>(".acervo__acao")!.click();
-    tela.detectChanges();
-    const campo = raiz.querySelector<HTMLInputElement>("app-criar-agente input")!;
-    campo.value = " Novo ";
-    campo.dispatchEvent(new Event("input"));
-    raiz.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
-    const pedido = api.expectOne(({ url }) => url.endsWith("/ficha/agente"));
-    const { ficha } = pedido.request.body as { ficha: AgenteFichaDto };
-    expect(ficha.nome).toBe("Novo");
-    expect(ficha.escolhas.nivel).toBe(0);
-    expect(ficha.estado.vidaAtual).toBeGreaterThan(0);
-    expect(ficha.estado.energiaAtual).toBeGreaterThan(0);
-    pedido.flush({ sucesso: true, dados: { id: 9 } });
-    expect(navegar).toHaveBeenCalledWith(["/fichas", 9]);
+  it("leva à criação, e diz quando há uma pela metade neste aparelho", () => {
+    const primeira = montar();
+    primeira.responder("/ficha/minhas", []);
+    expect(primeira.raiz.textContent).toContain("Nenhuma ficha ainda.");
+    const acao = primeira.raiz.querySelector(".acervo__acao")!;
+    expect(acao.getAttribute("href")).toBe("/fichas/nova");
+    expect(acao.textContent).toContain("Criar ficha");
+    TestBed.resetTestingModule();
+
+    gravarRascunho(0, criarRascunho());
+    expect(montar().raiz.querySelector(".acervo__acao")!.textContent)
+      .toContain("Continuar a criação");
   });
 
   it("exclui depois de confirmar e tira da lista", async () => {

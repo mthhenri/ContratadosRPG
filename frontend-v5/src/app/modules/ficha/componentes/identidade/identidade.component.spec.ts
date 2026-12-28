@@ -51,7 +51,7 @@ describe("Identidade", () => {
       tela.detectChanges();
     };
     await enviar(new File([new Uint8Array(2 * 1024 * 1024 + 1)], "a.png", { type: "image/png" }));
-    expect(ler(".identidade__dica")).toBe("A imagem passa de 2 MB.");
+    expect(ler(".campo-imagem__dica")).toBe("A imagem passa de 2 MB.");
     expect(store.trocarImagem).not.toHaveBeenCalled();
     const boa = new File(["x"], "b.webp", { type: "image/webp" });
     await enviar(boa);

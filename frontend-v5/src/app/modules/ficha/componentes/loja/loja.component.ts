@@ -37,6 +37,8 @@ export class Loja {
   private readonly inventario = inject(InventarioAgente);
 
   readonly aberto = input.required<boolean>();
+  /** Como os itens entram, até a pessoa trocar. */
+  readonly entradaPadrao = input<EntradaItem>("PAGO");
   readonly fechou = output<void>();
 
   protected readonly busca = signal("");
@@ -106,7 +108,7 @@ export class Loja {
       untracked(() => {
         this.busca.set("");
         this.categoria.set(TODAS);
-        this.entrada.set("PAGO");
+        this.entrada.set(this.entradaPadrao());
       });
     });
   }

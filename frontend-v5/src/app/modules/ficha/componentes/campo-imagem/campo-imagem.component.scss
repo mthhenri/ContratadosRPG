@@ -1,0 +1,18 @@
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+}
+
+.campo-imagem {
+    // O botão ao lado abre o seletor de arquivo do sistema.
+    &__arquivo {
+        display: none;
+    }
+
+    &__dica {
+        font: 12px var(--font-sans);
+        color: var(--text-mute);
+    }
+}

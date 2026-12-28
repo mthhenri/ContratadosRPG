@@ -38,7 +38,10 @@ export class Atributos {
   private readonly store = inject(FichaAgenteStore);
   private readonly jogo = inject(JogoAgente);
 
-  protected readonly podeEditar = this.store.podeEditar;
+  /** Na criação, os pontos mudam no passo deles, que separa a criação dos Níveis. */
+  protected readonly podeEditar = computed(
+    () => this.store.podeEditar() && !this.store.criando,
+  );
   protected readonly editando = signal(false);
   protected readonly PONTOS_MINIMOS = PONTOS_MINIMOS;
   protected readonly PONTOS_MAXIMOS = PONTOS_MAXIMOS;

@@ -1,0 +1,158 @@
+<app-cartao titulo="Como ele entra">
+    <span cartaoIndice>//</span>
+    <div class="formulario">
+        <app-segmentado rotulo="Como ele entra" [fluido]="true">
+            @for (opcao of COMECOS; track opcao.valor) {
+                <button
+                    app-segmentado-item
+                    class="segmento"
+                    type="button"
+                    [ativo]="criacao().comeco === opcao.valor"
+                    (click)="comecar(opcao.valor)"
+                >
+                    {{ opcao.rotulo }}
+                </button>
+            }
+        </app-segmentado>
+        <p class="formulario__nota">{{ texto() }}</p>
+
+        @if (noEsquadrao()) {
+            <ul class="comeco__colegas">
+                @for (colega of criacao().esquadrao; track $index) {
+                    <li class="comeco__colega">
+                        <span class="comeco__nome">Colega {{ $index + 1 }}</span>
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">Nível</span>
+                            <app-step-input
+                                tamanho="compacto"
+                                [ariaRotulo]="'Nível do colega ' + ($index + 1)"
+                                [min]="0"
+                                [max]="NIVEL_MAXIMO"
+                                [valorExterno]="colega.nivel"
+                                (valorAlterado)="mudarColega($index, { nivel: $event })"
+                            />
+                        </div>
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">Prestígio</span>
+                            <app-step-input
+                                tamanho="compacto"
+                                [ariaRotulo]="'Prestígio do colega ' + ($index + 1)"
+                                [min]="-999"
+                                [max]="999"
+                                [valorExterno]="colega.prestigio"
+                                (valorAlterado)="mudarColega($index, { prestigio: $event })"
+                            />
+                        </div>
+                        <button
+                            app-botao-icone
+                            tamanho="compacto"
+                            type="button"
+                            [attr.aria-label]="'Tirar o colega ' + ($index + 1)"
+                            (click)="tirarColega($index)"
+                        >
+                            <app-icone nome="excluir" />
+                        </button>
+                    </li>
+                }
+            </ul>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                class="comeco__por"
+                (click)="porColega()"
+            >
+                + Colega
+            </button>
+        } @else if (!doZero()) {
+            <div class="formulario__dupla">
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">Nível</span>
+                    <app-step-input
+                        ariaRotulo="Nível"
+                        [min]="0"
+                        [max]="NIVEL_MAXIMO"
+                        [valorExterno]="criacao().escolhido.nivel"
+                        (valorAlterado)="escolher({ nivel: $event })"
+                    />
+                </div>
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">Prestígio</span>
+                    <app-step-input
+                        ariaRotulo="Prestígio"
+                        [min]="-999"
+                        [max]="999"
+                        [valorExterno]="criacao().escolhido.prestigio"
+                        (valorAlterado)="escolher({ prestigio: $event })"
+                    />
+                </div>
+            </div>
+        }
+    </div>
+</app-cartao>
+
+@if (!doZero()) {
+    <app-cartao titulo="De quem ele vem depois">
+        <span cartaoIndice>//</span>
+        <div class="formulario">
+            <app-escolha
+                rotulo="Por que ele entra"
+                [opcoes]="SITUACOES"
+                [valor]="criacao().situacao"
+                (escolheu)="escolherSituacao($event)"
+            />
+            <div class="formulario__dupla">
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">
+                        Pontos de atributo a mais
+                    </span>
+                    <app-step-input
+                        ariaRotulo="Pontos de atributo a mais"
+                        [min]="0"
+                        [max]="PONTOS_EXTRAS_MAXIMOS"
+                        [valorExterno]="criacao().pontosExtras"
+                        (valorAlterado)="store.mudarCriacao({ pontosExtras: $event })"
+                    />
+                </div>
+                <app-stat rotulo="Dinheiro deixado" tamanho="fino">
+                    <span appStatValor>
+                        D$&ngsp;<app-numero-digitado
+                            rotulo="Dinheiro deixado"
+                            [valor]="criacao().dinheiroHerdado"
+                            [max]="9999999"
+                            [podeEditar]="true"
+                            (mudou)="store.mudarCriacao({ dinheiroHerdado: $event })"
+                        />
+                    </span>
+                </app-stat>
+            </div>
+            <p class="formulario__nota">
+                Os pontos vêm do Treinamento de quem Saiu da Fundação ou do Instrutor de Esquadrão.
+                O item de herança entra pela ficha, depois de criada.
+            </p>
+            @if (resultado().amaldicoado) {
+                <app-aviso-ficha icone="info">
+                    Quem sucede um Experimento contido recebe Amaldiçoado pelo Passado. A ficha já
+                    nasce com ela.
+                </app-aviso-ficha>
+            }
+        </div>
+    </app-cartao>
+}
+
+<app-cartao titulo="Com o que ele começa">
+    <span cartaoIndice>//</span>
+    <div class="comeco__resultado" role="status">
+        <app-stat rotulo="Nível" tamanho="fino" [valor]="resultado().nivel" />
+        <app-stat rotulo="Prestígio" tamanho="fino" [valor]="resultado().prestigio" />
+        <app-stat rotulo="Patente" tamanho="fino" [valor]="resultado().patente" />
+        <app-stat rotulo="Bônus Monetário" tamanho="fino" [valor]="bonus()" />
+    </div>
+    @if (resultado().prestigio < 0 && criacao().comeco !== "ESCOLHIDO") {
+        <p class="resumo comeco__nota">
+            Com o esquadrão em 0 de Prestígio ou menos, o Experimento começa com −1.
+        </p>
+    }
+</app-cartao>

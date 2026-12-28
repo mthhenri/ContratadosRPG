@@ -61,16 +61,6 @@
         gap: var(--space-8) var(--space-12);
     }
 
-    // O botão ao lado abre o seletor de arquivo do sistema.
-    &__arquivo {
-        display: none;
-    }
-
-    &__dica {
-        font: 12px var(--font-sans);
-        color: var(--text-mute);
-    }
-
     &__salvar {
         align-self: flex-end;
     }

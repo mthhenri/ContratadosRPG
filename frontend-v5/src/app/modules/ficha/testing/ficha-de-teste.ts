@@ -25,6 +25,44 @@ export interface FichaDeTeste {
   readonly podeEditar?: boolean;
 }
 
+/** Desenha uma parte já configurada, com jeitos curtos de ler e mexer nela. */
+export function montarTela<T>(parte: Type<T>, entradas: Readonly<Record<string, unknown>> = {}) {
+  const tela = TestBed.createComponent(parte);
+  Object.entries(entradas).forEach(([nome, valor]) => tela.componentRef.setInput(nome, valor));
+  const raiz = tela.nativeElement as HTMLElement;
+  tela.detectChanges();
+  const limpar = (texto?: string | null) => texto?.replace(/\s+/g, " ").trim() ?? "";
+  const achar = (nome: string) => [...raiz.querySelectorAll<HTMLButtonElement>("button")]
+    .find((botao) => (botao.getAttribute("aria-label") ?? limpar(botao.textContent)) === nome);
+  return {
+    tela, raiz, achar,
+    ler: (seletor: string) => limpar(raiz.querySelector(seletor)?.textContent),
+    clicar: (nome: string) => {
+      const botao = achar(nome);
+      if (!botao) throw new Error(`Não há botão "${nome}".`);
+      botao.click();
+      tela.detectChanges();
+    },
+    escolher: (rotulo: string, valor: string) => {
+      const escolha = tela.debugElement.queryAll(By.css("app-escolha"))
+        .find(({ componentInstance }) => componentInstance.rotulo() === rotulo);
+      if (!escolha) throw new Error(`Não há escolha "${rotulo}".`);
+      escolha.triggerEventHandler("escolheu", valor);
+      tela.detectChanges();
+    },
+    digitar: (seletor: string, valor: string) => {
+      const campo = raiz.querySelector<HTMLInputElement | HTMLTextAreaElement>(seletor)!;
+      campo.value = valor;
+      campo.dispatchEvent(new Event("input"));
+      tela.detectChanges();
+    },
+    salvar: () => {
+      raiz.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+      tela.detectChanges();
+    },
+  };
+}
+
 /** Monta uma parte sobre uma ficha de verdade: as mudanças valem, e as contas se refazem. */
 export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
   const vazia = criarFichaVazia("Agente");
@@ -53,37 +91,5 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
       { provide: FichaAgenteStore, useValue: store },
     ],
   });
-  const tela = TestBed.createComponent(parte);
-  const raiz = tela.nativeElement as HTMLElement;
-  tela.detectChanges();
-  const limpar = (texto?: string | null) => texto?.replace(/\s+/g, " ").trim() ?? "";
-  const achar = (nome: string) => [...raiz.querySelectorAll<HTMLButtonElement>("button")]
-    .find((botao) => (botao.getAttribute("aria-label") ?? limpar(botao.textContent)) === nome);
-  return {
-    ficha, store, mudar, tela, raiz, achar,
-    ler: (seletor: string) => limpar(raiz.querySelector(seletor)?.textContent),
-    clicar: (nome: string) => {
-      const botao = achar(nome);
-      if (!botao) throw new Error(`Não há botão "${nome}".`);
-      botao.click();
-      tela.detectChanges();
-    },
-    escolher: (rotulo: string, valor: string) => {
-      const escolha = tela.debugElement.queryAll(By.css("app-escolha"))
-        .find(({ componentInstance }) => componentInstance.rotulo() === rotulo);
-      if (!escolha) throw new Error(`Não há escolha "${rotulo}".`);
-      escolha.triggerEventHandler("escolheu", valor);
-      tela.detectChanges();
-    },
-    digitar: (seletor: string, valor: string) => {
-      const campo = raiz.querySelector<HTMLInputElement | HTMLTextAreaElement>(seletor)!;
-      campo.value = valor;
-      campo.dispatchEvent(new Event("input"));
-      tela.detectChanges();
-    },
-    salvar: () => {
-      raiz.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
-      tela.detectChanges();
-    },
-  };
+  return { ficha, store, mudar, ...montarTela(parte) };
 }

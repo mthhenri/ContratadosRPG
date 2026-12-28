@@ -22,7 +22,14 @@
                 </div>
             }
             <p class="formulario__nota">
-                A Fundação paga {{ dados.parte }} do preço, que é D$&ngsp;<app-numero-avulso
+                @if (criando && dados.item.inicial) {
+                    Volta para a conta do equipamento inicial. O preço é
+                } @else if (criando) {
+                    Na criação, o que foi comprado volta pelo preço inteiro, que é
+                } @else {
+                    A Fundação paga {{ dados.parte }} do preço, que é
+                }
+                D$&ngsp;<app-numero-avulso
                     [conta]="dados.preco"
                     [titulo]="dados.nome + ': Preço'"
                 />{{ dados.item.quantidade > 1 ? " cada" : "" }}.
@@ -41,15 +48,17 @@
                 >
                     Só tirar
                 </button>
-                <button
-                    app-botao
-                    variante="primario"
-                    tamanho="medio"
-                    type="button"
-                    (click)="vender(dados.item, dados.quantidade)"
-                >
-                    Vender por {{ dados.venda }}
-                </button>
+                @if (!criando || !dados.item.inicial) {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="vender(dados.item, dados.quantidade)"
+                    >
+                        {{ criando ? "Devolver" : "Vender" }} por {{ dados.venda }}
+                    </button>
+                }
             </div>
         </div>
     }
