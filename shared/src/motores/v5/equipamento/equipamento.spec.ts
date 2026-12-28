@@ -4,18 +4,22 @@ import { ItemEnum, NumeroAgenteEnum, PatenteEnum, TipoDanoEnum } from "../enums"
 import { calcularResistencias } from "../defesa";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
+import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import { listarBonusEquipamento, validarItensEmUso } from "./bonus";
 import {
     calcularAplicacaoCampo, calcularCustoReparoBase, calcularMontagemExplosivo,
     calcularReparoCampo,
 } from "./campo";
 import type { ItemAgenteDto } from "./equipamento.dtos";
+import { ITENS } from "./itens.dados";
 import {
-    calcularPrecoItem, calcularVendaItem, contarVagas, listarModificacoesAceitas, validarItem,
+    calcularPrecoItem, calcularTrocaModificacoes, calcularVendaItem, contarVagas,
+    listarModificacoesAceitas, validarItem,
 } from "./modificacoes";
 import {
     calcularInventarioMaximo, calcularPesoCarregado, calcularPesoItem, estaSobrecarregado,
 } from "./peso";
+import { calcularCenasMunicao, contarUsosItem, gastarUso, OPERACIONAIS_CONSUMIVEIS } from "./usos";
 
 const { FISICO, BALISTICO, MENTAL } = TipoDanoEnum;
 
@@ -118,6 +122,67 @@ describe("calcularPrecoItem — livro, Custo, Peso e Aplicação em Campo", () =
         expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 }, true)).toBe(2 * 1500);
         expect(calcularVendaItem(1500)).toBe(750);
     });
+});
+
+describe("calcularTrocaModificacoes — livro, Custo, Peso e Aplicação em Campo", () => {
+    const trocar = (
+        antes: ItemAgenteDto["modificacoes"], depois: ItemAgenteDto["modificacoes"],
+    ) => calcularTrocaModificacoes({
+        item: { item: ItemEnum.PISTOLA, modificacoes: antes }, modificacoes: depois,
+    });
+
+    it("cobra o que entra e soma à parte o que sai", () => {
+        const { custo, retirado } = trocar(
+            { CALIBRE: 2, MIRA_LASER: 1 }, { CALIBRE: 3, POTENCIA: 2 },
+        );
+        expect(custo).toEqual({
+            total: 1000,
+            parcelas: [{ origem: "Calibre", valor: 500 }, { origem: "Potência", valor: 500 }],
+        });
+        expect(retirado).toBe(500);
+        expect(trocar({ CALIBRE: 2 }, { CALIBRE: 2 }))
+            .toMatchObject({ custo: { total: 0 }, retirado: 0 });
+    });
+
+    it("o Akimbo depois das outras custa o mesmo que antes", () => {
+        const depois = trocar({}, { CALIBRE: 2 }).custo.total
+            + trocar({ CALIBRE: 2 }, { CALIBRE: 2, AKIMBO: 1 }).custo.total;
+        const antes = trocar({}, { AKIMBO: 1 }).custo.total
+            + trocar({ AKIMBO: 1 }, { AKIMBO: 1, CALIBRE: 2 }).custo.total;
+        expect(depois).toBe(antes);
+        expect(antes).toBe(500 + 2 * 750);
+    });
+});
+
+describe("usos — livro, Munições, Consumíveis e Kits", () => {
+    const usos = (item: ItemEnum, modificacoes = {}) => contarUsosItem({ item, modificacoes });
+
+    it("a munição dura cenas, e a Munição Extra soma 1 e 2", () => {
+        expect(usos(ItemEnum.MUNICAO_9MM)).toBe(3);
+        expect(calcularCenasMunicao({
+            item: ItemEnum.GASOLINA, modificacoes: { MUNICAO_EXTRA: 2 },
+        })).toBe(3);
+        expect(usos(ItemEnum.GASOLINA, { MUNICAO_EXTRA: 3 })).toBe(4);
+    });
+
+    it("os Consumíveis são os do livro, e o Lockpick tem 3 usos", () => {
+        const doLivro = lerTabelas(lerSecao("Consumíveis"))[0].slice(1).map(([nome]) => nome);
+        expect(OPERACIONAIS_CONSUMIVEIS.map((item) => ITENS[item].nome)).toEqual(doLivro);
+        expect(usos(ItemEnum.LOCKPICK)).toBe(3);
+        expect(lerTexto("Kits e Ferramentas")).toContain("3 usos; falhar gasta um uso");
+        expect([ItemEnum.BANDAGEM, ItemEnum.MOLOTOV, ItemEnum.REFEICAO].map((item) => usos(item)))
+            .toEqual([1, 1, 1]);
+        expect([ItemEnum.DESFIBRILADOR, ItemEnum.KIT_DE_REPARO, ItemEnum.PISTOLA]
+            .map((item) => usos(item))).toEqual([null, null, null]);
+    });
+
+    it.each([
+        [{ quantidade: 2, gastos: 0, usos: 3, gasto: 1 }, { quantidade: 2, gastos: 1 }],
+        [{ quantidade: 2, gastos: 2, usos: 3, gasto: 1 }, { quantidade: 1, gastos: 0 }],
+        [{ quantidade: 2, gastos: 2, usos: 3, gasto: 2 }, { quantidade: 1, gastos: 1 }],
+        [{ quantidade: 1, gastos: 2, usos: 3, gasto: 2 }, { quantidade: 0, gastos: 0 }],
+        [{ quantidade: 5, gastos: 0, usos: 1, gasto: 1 }, { quantidade: 4, gastos: 0 }],
+    ])("gasta %o e sobra %o", (dto, sobra) => expect(gastarUso(dto)).toEqual(sobra));
 });
 
 describe("peso — livro, Custo, Peso, Akimbo e Armazenamento", () => {

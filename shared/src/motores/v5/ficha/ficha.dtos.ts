@@ -1,6 +1,6 @@
 import type { AtributosDto } from "../atributos";
 import type { FormacaoDto } from "../classes";
-import type { AjusteDto, BonusDto, ContaDto, DadoDto } from "../comum";
+import type { AjusteDto, BonusDto, ContaDto, ContaFormulaDto, DadoDto } from "../comum";
 import type {
     CondicaoAtaqueDto, DanoAtaqueDto, DanoTipadoDto, ExplosivoCalculadoDto,
 } from "../dano";
@@ -220,6 +220,33 @@ export interface ExplosivoAgenteCalculadoDto {
     /** O crítico já repartido pelos tipos; vazio na Fumaça. */
     readonly danoCritico: readonly DanoTipadoDto[];
     readonly condicoes: readonly CondicaoAtaqueAgenteDto[];
+}
+
+/** Entrada de `calcularNumerosItem`. */
+export interface NumerosItemCalcularDto {
+    readonly agente: AgenteCalcularDto;
+    /** O `calcularAgente` do mesmo agente. */
+    readonly calculado: AgenteCalculadoDto;
+    /** Do agente ou da loja: um que não está em `agente.itens` entra na conta sozinho. */
+    readonly item: ItemAgenteDto;
+}
+
+/** Um número que a ficha mostra ao lado de um item. */
+export interface NumeroItemDto {
+    readonly rotulo: string;
+    readonly valor: ContaDto | ContaFormulaDto;
+    /** O tipo de um dano. */
+    readonly tipos: readonly TipoDanoCompletoDto[];
+    /** Soma em um número da ficha, no lugar de ser um. */
+    readonly soma: boolean;
+}
+
+export interface NumerosItemDto {
+    readonly numeros: readonly NumeroItemDto[];
+    /** `null` no que não ataca. */
+    readonly alcance: AlcanceEnum | null;
+    /** Metros da explosão; `null` no resto. */
+    readonly raio: number | null;
 }
 
 /** O que listas e combate mostram de um agente. */

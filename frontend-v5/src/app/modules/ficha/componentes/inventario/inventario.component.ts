@@ -1,0 +1,213 @@
+import { Component, computed, inject, signal } from "@angular/core";
+import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
+import { CategoriaItemEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  calcularReparoCampo,
+  contarUsosItem,
+  ITENS,
+  listarModificacoes,
+  listarModificacoesAceitas,
+  NOME_CATEGORIA_ITEM,
+  NOME_MODIFICACAO,
+  validarItem,
+  type ItemAgenteDto,
+} from "@contratados-rpg/shared/motores/v5/equipamento";
+import type { AgenteItemDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+import { TEXTOS_ITENS } from "@contratados-rpg/shared/motores/v5/textos";
+
+import { Icone } from "../../../../shared/icone/icone.component";
+import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
+import { Empilhamento } from "../../../../shared/ui/empilhamento/empilhamento.component";
+import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
+import { FichaAgenteStore } from "../../ficha-agente.store";
+import { formatarDinheiro, formatarNumero } from "../../formatar-numero";
+import {
+  chamarItem, ehItemDoLivro, InventarioAgente, nomearItem, podeUsarItem,
+} from "../../inventario-agente";
+import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { DadosItem } from "../dados-item/dados-item.component";
+import { EditarItem } from "../editar-item/editar-item.component";
+import { GrupoLista } from "../grupo-lista/grupo-lista.component";
+import { ItemLista } from "../item-lista/item-lista.component";
+import { criarRascunhoItem, ItemMesa, type RascunhoItem } from "../item-mesa/item-mesa.component";
+import { Loja } from "../loja/loja.component";
+import { ModificarItem } from "../modificar-item/modificar-item.component";
+import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
+import { TextoRegra } from "../texto-regra/texto-regra.component";
+import { VenderItem } from "../vender-item/vender-item.component";
+
+const ORDEM = Object.values(CategoriaItemEnum);
+
+/** A janela aberta sobre um item da lista. */
+type Janela = "EDITAR" | "MODIFICAR" | "TIRAR";
+
+/** O que o agente carrega: o peso, os limites e cada item com o que faz. */
+@Component({
+  selector: "app-inventario",
+  imports: [
+    AvisoFicha, Botao, BotaoIcone, Cartao, DadosItem, EditarItem, Empilhamento, EstadoVazio,
+    GrupoLista, Icone, ItemLista, ItemMesa, Loja, ModificarItem, NumeroFicha, TextoRegra,
+    VenderItem,
+  ],
+  templateUrl: "./inventario.component.html",
+  styleUrls: ["../formulario-ficha.scss", "./inventario.component.scss"],
+})
+export class Inventario {
+  private readonly store = inject(FichaAgenteStore);
+  private readonly inventario = inject(InventarioAgente);
+
+  protected readonly podeEditar = this.store.podeEditar;
+  protected readonly lojaAberta = signal(false);
+  protected readonly rascunho = signal<RascunhoItem | null>(null);
+  private readonly aberto = signal<{ readonly id: string; readonly janela: Janela } | null>(null);
+  /** O item da janela, sempre como está na ficha. Se alguém o tirar, a janela fecha. */
+  private readonly itemAberto = computed(() => {
+    const aberto = this.aberto();
+    return this.inventario.itens().find(({ id }) => id === aberto?.id) ?? null;
+  });
+  protected readonly editando = computed(() => this.obterDoLivro("EDITAR"));
+  protected readonly modificando = computed(() => this.obterDoLivro("MODIFICAR"));
+  protected readonly tirando = computed(
+    () => (this.aberto()?.janela === "TIRAR" ? this.itemAberto() : null),
+  );
+
+  protected readonly INVENTARIO = { numero: NumeroAgenteEnum.INVENTARIO } as const;
+  protected readonly criarRascunhoItem = criarRascunhoItem;
+  protected readonly avisosDeUso = this.inventario.avisosDeUso;
+  protected readonly sobrecarregado = computed(
+    () => this.store.agente()?.sobrecarregado ?? false,
+  );
+  protected readonly peso = computed(() => formatarNumero(this.inventario.peso()));
+  protected readonly enchimento = computed(() => {
+    const maximo = this.inventario.pesoMaximo();
+    const peso = this.inventario.peso();
+    return maximo > 0 ? Math.min(100, (peso / maximo) * 100) : peso > 0 ? 100 : 0;
+  });
+  protected readonly resumo = computed(() => {
+    const { nome, empilhamentos, vagas } = obterPatente(this.inventario.patente());
+    return `${formatarDinheiro(this.inventario.dinheiro())}. ${nome}: até ${vagas} vagas por item `
+      + `e ${empilhamentos} de cada modificação.`;
+  });
+
+  protected readonly grupos = computed(() => {
+    const linhas = [...this.inventario.itens()]
+      .sort((primeiro, segundo) => this.ordenar(primeiro) - this.ordenar(segundo))
+      .map((item) => this.descrever(item));
+    const emUso = linhas.filter(({ item }) =>
+      (item.armaId !== undefined || podeUsarItem(item) && item.emUso));
+    return [
+      { titulo: "Em uso", marca: "positiva" as const, linhas: emUso },
+      {
+        titulo: "Guardado", marca: "neutra" as const,
+        linhas: linhas.filter((linha) => !emUso.includes(linha)),
+      },
+    ].filter((grupo) => grupo.linhas.length > 0);
+  });
+
+  protected abrir(janela: Janela, item: AgenteItemDto): void {
+    if (janela === "EDITAR" && item.personalizado) {
+      const { id, personalizado, quantidade, quebrado } = item;
+      this.rascunho.set({ id, personalizado, quantidade, quebrado });
+      return;
+    }
+    this.aberto.set({ id: item.id, janela });
+  }
+
+  protected fechar(): void {
+    this.aberto.set(null);
+  }
+
+  protected alternarUso(item: AgenteItemDto): void {
+    this.inventario.alternarUso(item);
+  }
+
+  protected gastar(item: AgenteItemDto): void {
+    if (ehItemDoLivro(item)) this.inventario.gastar(item);
+  }
+
+  protected consertar(item: AgenteItemDto, pagar: boolean): void {
+    this.inventario.consertar(item, pagar);
+  }
+
+  private obterDoLivro(janela: Janela): (AgenteItemDto & ItemAgenteDto) | null {
+    const item = this.itemAberto();
+    return this.aberto()?.janela === janela && item && ehItemDoLivro(item) ? item : null;
+  }
+
+  private ordenar({ item }: AgenteItemDto): number {
+    return item ? ORDEM.indexOf(ITENS[item].categoria) : ORDEM.length;
+  }
+
+  private descrever(item: AgenteItemDto) {
+    const { apelido, armaId, naPochete, quantidade } = item;
+    const doLivro = ehItemDoLivro(item) ? item : null;
+    const nome = chamarItem(item);
+    const arma = armaId && this.inventario.doLivro().find(({ id }) => id === armaId);
+    return {
+      item, nome,
+      titulo: quantidade > 1 ? `${nome} × ${formatarNumero(quantidade)}` : nome,
+      etiqueta: [
+        doLivro ? NOME_CATEGORIA_ITEM[ITENS[doLivro.item].categoria] : "Da mesa",
+        apelido && nomearItem(item),
+        arma && `na ${chamarItem(arma)}`,
+        naPochete && (naPochete < quantidade ? `${naPochete} na Pochete` : "na Pochete"),
+        item.inicial && "equipamento inicial",
+        item.heranca && "herança",
+        item.montado && "montado com sucata",
+      ].filter(Boolean).join(", "),
+      podeUsar: podeUsarItem(item),
+      usos: doLivro && this.descreverUsos(doLivro),
+      modificacoes: doLivro ? this.descreverModificacoes(doLivro) : [],
+      modificavel: doLivro !== null
+        && Object.keys(listarModificacoesAceitas(doLivro.item)).length > 0,
+      avisos: doLivro ? validarItem({
+        item: { ...doLivro, montado: doLivro.montado || doLivro.irregular },
+        patente: this.inventario.patente(),
+      }).join(" ") : "",
+      conserto: item.quebrado ? this.descreverConserto(item) : null,
+      texto: item.item ? TEXTOS_ITENS[item.item] ?? "" : item.personalizado!.texto,
+    };
+  }
+
+  /** O que falta gastar da unidade aberta e o nome do gasto. */
+  private descreverUsos(item: ItemAgenteDto & AgenteItemDto) {
+    const usos = contarUsosItem(item);
+    if (usos === null) return null;
+    const restam = usos - (item.gastos ?? 0);
+    if (ITENS[item.item].categoria === CategoriaItemEnum.MUNICAO) {
+      const arma = this.inventario.doLivro().find(({ id }) => id === item.armaId);
+      return {
+        texto: `${restam} de ${usos} ${usos === 1 ? "cena" : "cenas"}`,
+        acao: arma?.modificacoes.AKIMBO ? "Gastar 2 cenas" : "Gastar 1 cena",
+      };
+    }
+    return usos > 1
+      ? { texto: `${restam} de ${usos} usos`, acao: "Gastar 1 uso" }
+      : { texto: "", acao: "Gastar 1" };
+  }
+
+  private descreverModificacoes({ item, modificacoes }: ItemAgenteDto) {
+    const aceitas = listarModificacoesAceitas(item, modificacoes);
+    return listarModificacoes(modificacoes).map(([codigo, quantos]) => ({
+      codigo, quantos,
+      nome: NOME_MODIFICACAO[codigo],
+      inicial: aceitas[codigo]?.inicial ?? 1,
+      maximo: Math.max(quantos, aceitas[codigo]?.maximo ?? quantos),
+    }));
+  }
+
+  private descreverConserto(item: AgenteItemDto) {
+    const { dt, tentativas } = calcularReparoCampo({
+      item: item as ItemAgenteDto, intelecto: this.inventario.intelecto(),
+    });
+    return {
+      preco: formatarDinheiro(this.inventario.calcularConserto(item)),
+      campo: tentativas === 0
+        ? "Em campo, com Intelecto 0 ou menos, o agente não conserta."
+        : `Em campo, com um Kit de Reparo: Intelecto, DT ${dt}, até ${tentativas} `
+          + `${tentativas === 1 ? "tentativa" : "tentativas"} por descanso.`,
+    };
+  }
+}

@@ -1,6 +1,9 @@
 import { NOME_ATRIBUTO } from "../atributos";
 import type { ContaDto, NumeroAlvoDto } from "../comum";
-import { AtributoEnum, NumeroAgenteEnum, TipoDanoEnum } from "../enums";
+import {
+    AlcanceEnum, AtributoEnum, NumeroAgenteEnum, SubtipoDanoEnum, TipoDanoEnum,
+} from "../enums";
+import type { TipoDanoCompletoDto } from "../equipamento";
 import type { AgenteCalculadoDto } from "./ficha.dtos";
 
 const {
@@ -23,6 +26,30 @@ export const NOME_TIPO_DANO: Readonly<Record<TipoDanoEnum, string>> = {
     [TipoDanoEnum.QUIMICO]: "Químico",
     [TipoDanoEnum.MENTAL]: "Mental",
 };
+
+export const NOME_SUBTIPO_DANO: Readonly<Record<SubtipoDanoEnum, string>> = {
+    [SubtipoDanoEnum.CORTE]: "Corte",
+    [SubtipoDanoEnum.IMPACTO]: "Impacto",
+    [SubtipoDanoEnum.PERFURACAO]: "Perfuração",
+    [SubtipoDanoEnum.FOGO]: "Fogo",
+    [SubtipoDanoEnum.FRIO]: "Frio",
+    [SubtipoDanoEnum.ELETRICO]: "Elétrico",
+    [SubtipoDanoEnum.ACIDO]: "Ácido",
+    [SubtipoDanoEnum.TOXICO]: "Tóxico",
+};
+
+export const NOME_ALCANCE: Readonly<Record<AlcanceEnum, string>> = {
+    [AlcanceEnum.CORPO_A_CORPO]: "Corpo a corpo",
+    [AlcanceEnum.CURTO]: "Curto",
+    [AlcanceEnum.MEDIO]: "Médio",
+    [AlcanceEnum.LONGO]: "Longo",
+    [AlcanceEnum.LONGINQUO]: "Longínquo",
+};
+
+/** O tipo de um dano como no livro: "Químico[Fogo]". */
+export function nomearTipoDano({ tipo, subtipo }: TipoDanoCompletoDto): string {
+    return NOME_TIPO_DANO[tipo] + (subtipo ? `[${NOME_SUBTIPO_DANO[subtipo]}]` : "");
+}
 
 const NOME_NUMERO: Readonly<Record<NumeroAgenteEnum, string>> = {
     [VIDA_MAXIMA]: "Vida máxima",

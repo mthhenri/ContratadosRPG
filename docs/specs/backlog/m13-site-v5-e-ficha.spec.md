@@ -133,7 +133,7 @@ Cada mudança fica registrada com a sua revisão, e dá para voltar a ficha a um
 | --- | --- | --- | --- |
 | [m13-08](../done/m13-08-ficha-principal.spec.md) Ficha principal | 26 | Atributos, Vida, Energia, Defesa, condições, lesões e Sanidade | m13-07 |
 | [m13-09](../done/m13-09-habilidades-e-identidade.spec.md) Habilidades e identidade | 27 | Habilidades, trocas, Maestria, Personalidade e Origem | m13-08 |
-| m13-10 Inventário e loja | 28 | Itens, modificações, peso, compra e venda | m13-08 |
+| [m13-10](../done/m13-10-inventario-e-loja.spec.md) Inventário e loja | 28 | Itens, modificações, peso, compra e venda | m13-08 |
 | m13-11 Fragmentos e Amplificadores | 29 | Instalar, consumir, usar e remover. Forjado em par Akimbo só volta a ser um item em descanso longo | m13-10 |
 | m13-12 Rolagens e reações | 30 | Testes, ataques, reações e combos, com os efeitos que só existem na hora da rolagem (lista na verificação da m12-15) | m13-09 e m13-10 |
 | m13-13 Criação de agente | 31 | O passo a passo com as regras novas | m13-09 a m13-11 |

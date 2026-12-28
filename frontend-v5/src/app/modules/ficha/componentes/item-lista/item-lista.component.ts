@@ -20,6 +20,7 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
       }
       @if (podeEditar()) {
         <div class="item__acoes">
+          <ng-content select="[itemAcao]" />
           @if (editavel()) {
             <button
               app-botao-icone

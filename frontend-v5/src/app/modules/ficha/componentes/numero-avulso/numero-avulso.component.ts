@@ -4,7 +4,7 @@ import {
 } from "@contratados-rpg/shared/motores/v5/comum";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
-import { formatarNumero } from "../../formatar-numero";
+import { formatarComSinal, formatarNumero } from "../../formatar-numero";
 import { ContasAbertasService } from "../conta-aberta/contas-abertas.service";
 
 /** Um número que não é da ficha, como o de uma habilidade ou o dano de um item. Abre a conta. */
@@ -33,10 +33,13 @@ export class NumeroAvulso {
   readonly conta = input.required<ContaDto | ContaFormulaDto>();
   /** O nome da conta aberta. */
   readonly titulo = input.required<string>();
+  /** Põe "+" nos positivos, para o que soma em outro número. */
+  readonly comSinal = input(false);
 
   protected readonly texto = computed(() => {
     const conta = this.conta();
-    return "total" in conta ? formatarNumero(conta.total) : escreverFormula(conta);
+    if (!("total" in conta)) return escreverFormula(conta);
+    return (this.comSinal() ? formatarComSinal : formatarNumero)(conta.total);
   });
 
   protected abrir(): void {

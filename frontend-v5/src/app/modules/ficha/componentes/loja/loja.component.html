@@ -1,0 +1,75 @@
+<app-modal
+    titulo="Loja"
+    largura="min(94vw, 860px)"
+    posicao="inferior"
+    [aberto]="aberto()"
+    (fechou)="fechou.emit()"
+>
+    @if (aberto()) {
+        <div class="loja">
+            <div class="loja__filtros">
+                <app-campo rotulo="Buscar no nome e no texto" icone="busca">
+                    <input
+                        class="campo__controle"
+                        type="search"
+                        autocomplete="off"
+                        [value]="busca()"
+                        (input)="lerBusca($event)"
+                    />
+                </app-campo>
+                <app-escolha
+                    rotulo="Categoria"
+                    [opcoes]="CATEGORIAS"
+                    [valor]="categoria()"
+                    (escolheu)="categoria.set($event)"
+                />
+                <app-escolha
+                    rotulo="Como entra na ficha"
+                    [opcoes]="ENTRADAS"
+                    [valor]="entrada()"
+                    (escolheu)="escolherEntrada($event)"
+                />
+            </div>
+            <p class="loja__situacao" role="status">{{ situacao() }}</p>
+            <ul class="loja__lista">
+                @for (linha of linhas(); track linha.codigo) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.nome"
+                        [etiqueta]="linha.etiqueta"
+                        [valor]="linha.preco"
+                    >
+                        <app-dados-item [item]="linha.item" />
+                        @if (linha.texto) {
+                            <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
+                        }
+                        <div class="loja__fim">
+                            <span class="loja__nota">
+                                {{ linha.naFicha }}
+                                @if (linha.avisos) {
+                                    <span class="loja__nota--aviso">{{ linha.avisos }}</span>
+                                }
+                            </span>
+                            <button
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="pequeno"
+                                type="button"
+                                [attr.aria-label]="
+                                    (entrada() === 'PAGO' ? 'Comprar ' : 'Pôr ') + linha.nome
+                                "
+                                (click)="adicionar(linha.codigo)"
+                            >
+                                {{ entrada() === "PAGO" ? "Comprar" : "Pôr" }}
+                            </button>
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (linhas().length === 0) {
+                <app-estado-vazio tamanho="compacto" titulo="Nenhum item encontrado." />
+            }
+        </div>
+    }
+</app-modal>

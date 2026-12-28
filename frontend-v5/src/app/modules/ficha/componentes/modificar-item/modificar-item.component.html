@@ -1,0 +1,116 @@
+<app-modal
+    largura="min(94vw, 860px)"
+    posicao="inferior"
+    [titulo]="'Modificar ' + nome()"
+    [aberto]="item() !== null"
+    (fechou)="fechar()"
+>
+    @if (novo(); as novo) {
+        <div class="formulario">
+            <div>
+                <p class="resumo">{{ vagas() }}</p>
+                <app-dados-item [item]="novo" />
+            </div>
+            @if (novo.heranca) {
+                <app-aviso-ficha icone="info">
+                    O item de herança não recebe modificações. Ele só muda quando o Mestre decide.
+                </app-aviso-ficha>
+            }
+            <ul class="modificar__lista">
+                @for (linha of linhas(); track linha.codigo) {
+                    <li app-item-lista [nome]="linha.nome" [podeEditar]="true"
+                        [editavel]="false" [tiravel]="false">
+                        <app-step-input
+                            itemAcao
+                            tamanho="compacto"
+                            [digitavel]="false"
+                            [ariaRotulo]="'Empilhamentos de ' + linha.nome"
+                            [min]="0"
+                            [max]="linha.maximo"
+                            [valorExterno]="linha.quantos"
+                            (valorAlterado)="mudar(linha, $event)"
+                        />
+                        <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
+                        @if (linha.bloqueia) {
+                            <p class="modificar__bloqueia">{{ linha.bloqueia }}</p>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (avisos().length > 0) {
+                <app-aviso-ficha>{{ avisos().join(" ") }}</app-aviso-ficha>
+            }
+            @if (podeFicar()) {
+                <app-aviso-ficha icone="patente">
+                    Este item passa do limite da Patente. No fim da missão, o agente entrega o que
+                    passa ou fica com ele e perde 1 de Prestígio.
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="ficar()"
+                    >
+                        Ficar com ele (−1 de Prestígio)
+                    </button>
+                </app-aviso-ficha>
+            }
+            @if (troca(); as troca) {
+                <div class="formulario__dupla">
+                    <app-escolha
+                        rotulo="Onde"
+                        [opcoes]="LUGARES"
+                        [valor]="lugar()"
+                        (escolheu)="lugar.set($event)"
+                    />
+                    @if (troca.retirado > 0) {
+                        <app-escolha
+                            rotulo="O que volta do que saiu"
+                            [opcoes]="DEVOLUCOES"
+                            [valor]="devolucao()"
+                            (escolheu)="escolherDevolucao($event)"
+                        />
+                    }
+                </div>
+                @if (testes()) {
+                    <p class="formulario__nota">{{ testes() }}</p>
+                }
+                <div class="modificar__fim">
+                    <p class="modificar__conta">
+                        @if (troca.total > 0) {
+                            <span>
+                                Custa D$&ngsp;<app-numero-avulso
+                                    [conta]="troca.custo"
+                                    titulo="Preço da troca"
+                                />
+                                @if (troca.quantidade > 1) {
+                                    cada, {{ formatarDinheiro(troca.total) }} no total
+                                }
+                            </span>
+                        }
+                        @if (troca.volta > 0) {
+                            <span>Voltam {{ formatarDinheiro(troca.volta) }}</span>
+                        }
+                        @if (troca.falta > 0) {
+                            <span class="modificar__falta">
+                                Faltam {{ formatarDinheiro(troca.falta) }}
+                            </span>
+                        }
+                    </p>
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        [disabled]="!troca.mudou"
+                        (click)="aplicar()"
+                    >
+                        Aplicar
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</app-modal>

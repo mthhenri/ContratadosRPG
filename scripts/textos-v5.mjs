@@ -38,6 +38,57 @@ function lerMaestria(nome) {
     return lerParagrafo(inicio + 2).map(limpar).join("\n");
 }
 
+/** As linhas de um título até o próximo do mesmo tamanho ou maior. */
+function lerSecao(titulo) {
+    const inicio = linhas.findIndex((linha) => /^#+ (.*)$/.exec(linha)?.[1] === titulo);
+    if (inicio < 0) throw new Error(`O livro não tem a seção "${titulo}".`);
+    const tamanho = linhas[inicio].indexOf(" ");
+    const fim = linhas.findIndex((linha, indice) =>
+        indice > inicio && /^#+ /.test(linha) && linha.indexOf(" ") <= tamanho);
+    return linhas.slice(inicio + 1, fim);
+}
+
+const COLUNAS_ITEM = ["Efeito", "Propriedade", "Espaços e efeito"];
+
+/** O que cada linha das tabelas de equipamento diz do item, pelo nome dele. */
+function lerItens(titulos) {
+    const textos = new Map();
+    for (const titulo of titulos) {
+        let coluna = -1;
+        for (const linha of lerSecao(titulo)) {
+            if (!linha.startsWith("|")) {
+                coluna = -1;
+                continue;
+            }
+            const celulas = linha.slice(1, -1).split(/(?<!\\)\|/).map(limpar);
+            if (coluna < 0) coluna = celulas.findIndex((celula) => COLUNAS_ITEM.includes(celula));
+            else if (celulas[coluna] !== "—") textos.set(celulas[0], celulas[coluna]);
+        }
+    }
+    return textos;
+}
+
+/**
+ * O texto de cada modificação de uma categoria. As que dividem um título dividem o texto, que as
+ * cita na ordem do título: por isso ele vai na frente.
+ */
+function lerModificacoes(categoria) {
+    const secao = lerSecao(categoria);
+    const textos = new Map();
+    secao.forEach((linha, indice) => {
+        if (!/^■[■□]*$/.test(linha.trim())) return;
+        const fim = secao.findIndex((outra, onde) =>
+            onde > indice && outra.startsWith("*Bloqueia:*"));
+        const corpo = secao.slice(indice + 1, fim).filter((outra) => outra.trim() !== "")
+            .map(limpar).join("\n");
+        const titulo = limpar(secao[indice - 2]);
+        const nomes = titulo.split(" · ");
+        const texto = nomes.length > 1 ? `${titulo}: ${corpo}` : corpo;
+        for (const nome of nomes) textos.set(nome, texto);
+    });
+    return textos;
+}
+
 /** Um literal de texto em pedaços que cabem na largura do repositório. */
 function escreverTexto(texto) {
     const pedacos = [];
@@ -52,10 +103,13 @@ function escreverTexto(texto) {
     return [...pedacos, atual].map((pedaco) => JSON.stringify(pedaco)).join("\n        + ");
 }
 
-function gravar(arquivo, nomeConstante, tipo, fonte, textos) {
-    const corpo = Object.entries(textos)
-        .map(([chave, texto]) => `    [${tipo}.${chave}]:\n        ${escreverTexto(texto)},\n`)
-        .join("");
+const escreverLinhas = (tipo, textos, recuo = "") => Object.entries(textos)
+    .map(([chave, texto]) => `    [${tipo}.${chave}]:\n        ${escreverTexto(texto)},\n`)
+    .join("").replace(/^(?=.)/gm, recuo);
+
+function gravar(arquivo, nomeConstante, tipo, fonte, textos, parcial = false) {
+    const corpo = escreverLinhas(tipo, textos);
+    const registro = `Record<${tipo}, string>`;
     const destino = new URL(`shared/src/motores/v5/textos/${arquivo}.dados.ts`, RAIZ);
     writeFileSync(destino, `import { ${tipo} } from "../enums";
 
@@ -65,7 +119,7 @@ function gravar(arquivo, nomeConstante, tipo, fonte, textos) {
  * Fonte: docs/core/sistema-v5.0.0.md —
  * ${fonte}.
  */
-export const ${nomeConstante}: Readonly<Record<${tipo}, string>> = {
+export const ${nomeConstante}: Readonly<${parcial ? `Partial<${registro}>` : registro}> = {
 ${corpo}};
 `);
 }
@@ -81,4 +135,47 @@ gravar(
 gravar(
     "maestrias", "TEXTOS_MAESTRIAS", "MaestriaEnum", "\"Maestrias\"",
     mapear(motor("maestrias").MAESTRIAS, ({ nome }) => lerMaestria(nome)),
+);
+
+const { ITENS, MODIFICACOES, NOME_CATEGORIA_ITEM, NOME_MODIFICACAO } = motor("equipamento");
+const textosItens = lerItens(Object.values(NOME_CATEGORIA_ITEM));
+gravar(
+    "itens", "TEXTOS_ITENS", "ItemEnum",
+    "tabelas de \"Equipamentos\". Fica fora quem não tem texto na tabela, como as armas",
+    Object.fromEntries(Object.entries(ITENS).flatMap(([item, { nome }]) =>
+        (textosItens.has(nome) ? [[item, textosItens.get(nome)]] : []))),
+    true,
+);
+
+const corpoModificacoes = Object.entries(MODIFICACOES)
+    .filter(([, lista]) => Object.keys(lista).length > 0)
+    .map(([categoria, lista]) => {
+        const textos = lerModificacoes(NOME_CATEGORIA_ITEM[categoria]);
+        const linhasModificacao = escreverLinhas(
+            "ModificacaoEnum",
+            Object.fromEntries(Object.keys(lista).map((modificacao) => {
+                const texto = textos.get(NOME_MODIFICACAO[modificacao]);
+                if (!texto) throw new Error(`O livro não tem ${modificacao} em ${categoria}.`);
+                return [modificacao, texto];
+            })),
+            "    ",
+        );
+        return `    [CategoriaItemEnum.${categoria}]: {\n${linhasModificacao}    },\n`;
+    }).join("");
+writeFileSync(
+    new URL("shared/src/motores/v5/textos/modificacoes.dados.ts", RAIZ),
+    `import { CategoriaItemEnum, ModificacaoEnum } from "../enums";
+
+/**
+ * Gerado por \`npm run regras:textos-v5\`. Não edite: mude o livro e gere de novo.
+ *
+ * A mesma modificação pode dizer outra coisa em outra categoria.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — as listas de cada categoria de "Equipamentos".
+ */
+export const TEXTOS_MODIFICACOES: Readonly<Partial<Record<
+    CategoriaItemEnum, Readonly<Partial<Record<ModificacaoEnum, string>>>
+>>> = {
+${corpoModificacoes}};
+`,
 );

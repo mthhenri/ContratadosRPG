@@ -1,9 +1,9 @@
 import type { DadoDto } from "../comum";
 import {
-    ARMAS, CENAS_MUNICAO, EXPLOSIVOS, listarModificacoes, NOME_MODIFICACAO,
-    type CondicaoFabricaDto, type ItemAgenteDto, type ModificacoesItemDto,
+    ARMAS, calcularCenasMunicao, EXPLOSIVOS, listarModificacoes, NOME_MODIFICACAO,
+    type CondicaoFabricaDto, type ItemAgenteDto,
 } from "../equipamento";
-import { CategoriaItemEnum, CondicaoEnum, ItemEnum, ModificacaoEnum } from "../enums";
+import { CategoriaItemEnum, CondicaoEnum, ModificacaoEnum } from "../enums";
 import { obterBonusDtEmpilhamento } from "../testes";
 import type {
     CondicaoAtaqueDto, CondicaoDanoCalcularDto, CondicoesAtaqueListarDto,
@@ -122,18 +122,13 @@ export function calcularMaximoAcumulos(intelecto: number): number {
     return Math.max(0, intelecto);
 }
 
-/** Cenas que a munição dura: Munição Extra soma 1 na compra e 2 no 3º empilhamento. */
-function calcularCenas(item: ItemEnum, modificacoes: ModificacoesItemDto): number {
-    return (CENAS_MUNICAO[item] ?? 0) + Math.max(0, (modificacoes.MUNICAO_EXTRA ?? 0) - 1);
-}
-
 /** Fonte: docs/core/sistema-v5.0.0.md — "Munições". */
 export function obterEfeitoMunicao(
     { item, modificacoes }: Pick<ItemAgenteDto, "item" | "modificacoes">,
 ): EfeitoMunicaoDto {
     const supressora = modificacoes.SUPRESSORA ?? 0;
     return {
-        cenas: calcularCenas(item, modificacoes),
+        cenas: calcularCenasMunicao({ item, modificacoes }),
         turnosSelante: modificacoes.SELANTE ?? 0,
         supressora: supressora >= 3 ? "ACERTO" : supressora > 0 ? "CRITICO" : null,
     };

@@ -1,0 +1,65 @@
+@use "tema/breakpoints" as bp;
+
+.inventario {
+    // Cartões da mesma fileira com a mesma altura: eles variam demais de tamanho.
+    --lista-alinhar: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    &__carga {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 6px var(--space-8);
+    }
+
+    &__rotulo {
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-dim);
+    }
+
+    &__valor {
+        font: 700 14px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__trilho {
+        grid-column: 1 / -1;
+        height: 5px;
+        overflow: hidden;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__enchimento {
+        display: block;
+        height: 100%;
+        background: var(--text-dim);
+
+        .inventario__trilho--cheio & {
+            background: var(--warning);
+        }
+    }
+
+    &__modificacao {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--text);
+    }
+
+    &__aviso,
+    app-texto-regra {
+        margin-top: 6px;
+    }
+}

@@ -1,7 +1,14 @@
-/** Um número como a ficha o escreve: vírgula nas casas, até duas, e o sinal de menos do livro. */
+/** Um número como o livro o escreve: ponto no milhar, vírgula nas casas, até duas, e o menos. */
 export function formatarNumero(valor: number): string {
   const arredondado = Math.round(valor * 100) / 100;
-  return String(Math.abs(arredondado)).replace(".", ",").replace(/^/, arredondado < 0 ? "−" : "");
+  const [inteiro, casas] = String(Math.abs(arredondado)).split(".");
+  const milhar = inteiro.replace(/\B(?=(\d{3})+$)/g, ".");
+  return `${arredondado < 0 ? "−" : ""}${milhar}${casas ? `,${casas}` : ""}`;
+}
+
+/** Um valor em dinheiro: "D$ 4.200". */
+export function formatarDinheiro(valor: number): string {
+  return `D$ ${formatarNumero(valor)}`;
 }
 
 /** O mesmo, com "+" quando não tira: serve para o que soma ou tira de um número. */

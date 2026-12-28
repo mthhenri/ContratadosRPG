@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-10: inventário e loja na ficha 5.0.0
+
+A aba Inventário mostra o peso, o que está em uso e o que está guardado, e cada item traz o dano, a cura ou o bônus já
+calculado para aquele agente. Dela se compra, usa, gasta, modifica, conserta e vende, e nela entram itens da mesa.
+
+- **Dinheiro e item vão numa mudança só**, para nenhum preço ser cobrado duas vezes.
+- **`calcularTrocaModificacoes` cobra só o que entrou.** O Akimbo posto depois paga a diferença das outras, e a ordem
+  das compras não muda o total.
+- **Passar da Patente avisa e não proíbe.** No fim da missão dá para entregar o que passa (75%) ou ficar com o item e
+  perder 1 de Prestígio.
+- **O livro não diz quanto vale uma munição já começada.** A venda usa o preço cheio dela, e a mesa decide.
+- **Os textos dos itens e das modificações** também são gerados por `npm run regras:textos-v5`.
+- **Os números do site novo ganharam ponto no milhar.**
+- Evidências: [verificacao.md](../specs/done/m13-10-inventario-e-loja/verificacao.md).
+
 ## 2026-12-28 — m13-09: habilidades, Maestria, Personalidade e Origem na ficha 5.0.0
 
 A ficha ganhou abas: Em jogo, Habilidades e História. A de habilidades separa por origem, mostra o texto do livro e os

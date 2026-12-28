@@ -1,0 +1,121 @@
+<app-modal
+    largura="min(92vw, 560px)"
+    posicao="inferior"
+    [titulo]="'Editar ' + titulo()"
+    [aberto]="item() !== null"
+    (fechou)="fechou.emit()"
+>
+    @if (vista(); as vista) {
+        @if (rascunho(); as atual) {
+            <form class="formulario" novalidate (submit)="salvar($event)">
+                <app-campo rotulo="Nome dado pelo agente (opcional)">
+                    <input
+                        class="campo__controle"
+                        type="text"
+                        maxlength="120"
+                        autocomplete="off"
+                        [placeholder]="vista.nome"
+                        [value]="atual.apelido ?? ''"
+                        (input)="lerApelido($event)"
+                    />
+                </app-campo>
+                <div class="formulario__dupla">
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">Quantidade</span>
+                        <app-step-input
+                            ariaRotulo="Quantidade"
+                            [min]="1"
+                            [max]="999"
+                            [valorExterno]="atual.quantidade"
+                            (valorAlterado)="preencher({ quantidade: $event })"
+                        />
+                    </div>
+                    @if (vista.usos > 1) {
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">
+                                {{ vista.rotuloGastos }}
+                            </span>
+                            <app-step-input
+                                [ariaRotulo]="vista.rotuloGastos"
+                                [min]="0"
+                                [max]="vista.usos - 1"
+                                [valorExterno]="atual.gastos ?? 0"
+                                (valorAlterado)="preencher({ gastos: $event })"
+                            />
+                        </div>
+                    }
+                    @if (vista.pochete !== null) {
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">Na Pochete</span>
+                            <app-step-input
+                                ariaRotulo="Quantos na Pochete"
+                                [min]="0"
+                                [max]="vista.pochete"
+                                [valorExterno]="atual.naPochete ?? 0"
+                                (valorAlterado)="preencher({ naPochete: $event })"
+                            />
+                        </div>
+                    }
+                </div>
+                @if (vista.armas) {
+                    <app-escolha
+                        rotulo="Em qual arma"
+                        [opcoes]="vista.armas"
+                        [valor]="atual.armaId ?? NENHUM"
+                        (escolheu)="escolherArma($event)"
+                    />
+                }
+                @if (vista.subtipo) {
+                    <app-escolha
+                        rotulo="Tipo do dano Físico"
+                        [opcoes]="SUBTIPOS"
+                        [valor]="atual.subtipo ?? NENHUM"
+                        (escolheu)="escolherSubtipo($event)"
+                    />
+                }
+                @for (linha of vista.compartimentos; track linha.categoria) {
+                    <app-escolha
+                        [rotulo]="linha.rotulo"
+                        [opcoes]="linha.opcoes"
+                        [valor]="linha.valor"
+                        (escolheu)="escolherAlvo(linha.categoria, $event)"
+                    />
+                }
+                @if (vista.marcas.length > 0) {
+                    <div class="editar__marcas">
+                        @for (marca of vista.marcas; track marca.campo) {
+                            <button
+                                app-botao
+                                tamanho="pequeno"
+                                type="button"
+                                [variante]="marca.ativa ? 'primario' : 'secundario'"
+                                [estilo]="marca.ativa ? undefined : 'contorno'"
+                                [attr.aria-pressed]="marca.ativa"
+                                (click)="alternar(marca)"
+                            >
+                                {{ marca.nome }}
+                            </button>
+                        }
+                    </div>
+                }
+                <div class="formulario__acoes">
+                    @if ((item()?.quantidade ?? 1) > 1) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="separar()"
+                        >
+                            Separar uma
+                        </button>
+                    }
+                    <button app-botao variante="primario" tamanho="medio" type="submit">
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        }
+    }
+</app-modal>

@@ -47,7 +47,7 @@
     &__valor {
         flex: none;
         font: 700 12px var(--font-mono);
-        color: var(--energy-texto);
+        color: var(--item-valor, var(--energy-texto));
     }
 
     &__acoes {

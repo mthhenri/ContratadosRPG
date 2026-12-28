@@ -7,3 +7,4 @@ export * from "./itens.dados";
 export * from "./modificacoes";
 export * from "./modificacoes.dados";
 export * from "./peso";
+export * from "./usos";

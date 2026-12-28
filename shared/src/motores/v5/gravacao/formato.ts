@@ -123,6 +123,10 @@ const doItem = objeto<AgenteItemDto>({
     forjado: opcional(booleano),
     montado: opcional(booleano),
     heranca: opcional(booleano),
+    apelido: opcional(nome),
+    gastos: opcional(inteiro(0, 99)),
+    inicial: opcional(booleano),
+    irregular: opcional(booleano),
 }, regraOrigem("item"));
 
 const molde = <TMolde extends MoldeDomEnum>(valor: TMolde): Conferencia<TMolde> => umDe([valor]);

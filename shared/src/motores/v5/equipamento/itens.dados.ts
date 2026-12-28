@@ -7,6 +7,28 @@ const {
 } = CategoriaItemEnum;
 const { UMA_MAO, DUAS_MAOS, UMA_OU_DUAS_MAOS, CORPO } = PorteEnum;
 
+/** Nome de cada categoria, como nos títulos do livro. */
+export const NOME_CATEGORIA_ITEM: Readonly<Record<CategoriaItemEnum, string>> = {
+    [CORPO_A_CORPO]: "Corpo a Corpo",
+    [EXPLOSIVO]: "Explosivos",
+    [ARMA_DE_FOGO]: "Armas de Fogo",
+    [MUNICAO]: "Munições",
+    [PROTECAO]: "Proteções",
+    [ESCUDO]: "Escudos",
+    [EXOTICO]: "Exóticos",
+    [ARMAZENAMENTO]: "Armazenamento",
+    [OPERACIONAL]: "Itens Operacionais",
+    [MEDICINAL]: "Itens Medicinais",
+};
+
+/** Porte por extenso. */
+export const NOME_PORTE: Readonly<Record<PorteEnum, string>> = {
+    [UMA_MAO]: "Uma mão",
+    [DUAS_MAOS]: "Duas mãos",
+    [UMA_OU_DUAS_MAOS]: "Uma ou duas mãos",
+    [CORPO]: "Corpo",
+};
+
 /**
  * Loja da Fundação: nome, categoria, preço, peso e porte. Porte `null` é o que o livro não informa.
  *

@@ -73,14 +73,14 @@ describe("AgentePage", () => {
     tela.detectChanges();
     const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     expect(abas.map(({ textContent }) => textContent!.trim()))
-      .toEqual(["Em jogo", "Habilidades", "História"]);
+      .toEqual(["Em jogo", "Inventário", "Habilidades", "História"]);
     expect(raiz.querySelector("app-habilidades")).toBeNull();
-    abas[1].click();
+    abas[2].click();
     tela.detectChanges();
     expect(raiz.querySelector("app-habilidades")).not.toBeNull();
     expect(raiz.querySelector("#painel-EM_JOGO")!.hasAttribute("hidden")).toBe(true);
-    abas[1].focus();
-    abas[1].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    abas[2].focus();
+    abas[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     tela.detectChanges();
     expect(raiz.querySelectorAll("app-historia")).toHaveLength(3);
     expect(raiz.querySelector("app-habilidades")).not.toBeNull();

@@ -2,7 +2,10 @@ import { obterPatente } from "../carreira";
 import { montarContaLivre, type ContaDto, type ParcelaDto } from "../comum";
 import { CategoriaItemEnum, ItemEnum, ModificacaoEnum } from "../enums";
 import { ARMAS } from "./armas.dados";
-import type { ItemAgenteDto, ItemValidarDto, ModificacoesItemDto } from "./equipamento.dtos";
+import type {
+    ItemAgenteDto, ItemValidarDto, ModificacoesItemDto, TrocaModificacoesCalcularDto,
+    TrocaModificacoesDto,
+} from "./equipamento.dtos";
 import { ITENS } from "./itens.dados";
 import {
     MODIFICACOES, NOME_MODIFICACAO, type ModificacoesCategoriaDto,
@@ -153,6 +156,30 @@ export function calcularPrecoItem(
         parcelas.push({ origem: NOME_MODIFICACAO[modificacao], valor: compras * preco });
     }
     return montarContaLivre(parcelas);
+}
+
+/**
+ * O que muda no preço de uma unidade ao trocar as modificações dela. Uma que sai não paga a que
+ * entra. O Akimbo posto depois cobra a diferença das que já estavam no item, e por isso a ordem das
+ * compras não muda o total.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Custo, Peso e Aplicação em Campo" e "Akimbo".
+ */
+export function calcularTrocaModificacoes(
+    { item, modificacoes }: TrocaModificacoesCalcularDto,
+): TrocaModificacoesDto {
+    const antes = calcularPrecoItem(item).parcelas;
+    const depois = calcularPrecoItem({ ...item, modificacoes }).parcelas;
+    const origens = [...new Set([...antes, ...depois].map(({ origem }) => origem))];
+    const valorDe = (parcelas: readonly ParcelaDto[], origem: string): number =>
+        parcelas.find((parcela) => parcela.origem === origem)?.valor ?? 0;
+    const diferencas = origens.map((origem) => ({
+        origem, valor: valorDe(depois, origem) - valorDe(antes, origem),
+    }));
+    return {
+        custo: montarContaLivre(diferencas.filter(({ valor }) => valor > 0)),
+        retirado: diferencas.reduce((total, { valor }) => total + Math.max(0, -valor), 0),
+    };
 }
 
 /** A Fundação compra um item da loja pela metade do preço. */

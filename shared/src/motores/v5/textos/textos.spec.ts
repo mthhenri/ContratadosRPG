@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { HabilidadeEnum, MaestriaEnum } from "../enums";
+import {
+    CategoriaItemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum, ModificacaoEnum,
+} from "../enums";
+import { ITENS, MODIFICACOES, NOME_CATEGORIA_ITEM, NOME_MODIFICACAO } from "../equipamento";
 import { HABILIDADES } from "../habilidades";
 import { MAESTRIAS } from "../maestrias";
-import { lerLivro, lerSecao, limparTexto } from "../_livro/livro";
-import { TEXTOS_HABILIDADES, TEXTOS_MAESTRIAS } from ".";
+import { lerLivro, lerSecao, lerTabelas, limparTexto } from "../_livro/livro";
+import { TEXTOS_HABILIDADES, TEXTOS_ITENS, TEXTOS_MAESTRIAS, TEXTOS_MODIFICACOES } from ".";
 
 const REFAZER = "Texto velho: rode `npm run regras:textos-v5`.";
 
 /** Parágrafos do livro, com as linhas de cada um separadas. */
 const PARAGRAFOS = lerLivro().join("\n").split(/\n\s*\n/)
     .map((paragrafo) => paragrafo.split("\n").map(limparTexto).join("\n"));
+
+const TABELAS = Object.values(NOME_CATEGORIA_ITEM)
+    .flatMap((titulo) => lerTabelas(lerSecao(titulo)));
 
 describe("textos — iguais ao livro", () => {
     it.each(Object.values(HabilidadeEnum))("habilidade %s", (habilidade) => {
@@ -27,5 +33,31 @@ describe("textos — iguais ao livro", () => {
         const nome = linhas.indexOf(MAESTRIAS[maestria].nome);
         expect(TEXTOS_MAESTRIAS[maestria], REFAZER).toBe(linhas[nome + 2]);
         expect(TEXTOS_MAESTRIAS[maestria].length).toBeGreaterThan(10);
+    });
+
+    it.each(Object.values(ItemEnum))("item %s", (item) => {
+        const { nome } = ITENS[item];
+        const tabela = TABELAS
+            .find((linhas) => linhas.some(([primeira]) => primeira === nome))!;
+        const coluna = tabela[0].findIndex((titulo) =>
+            ["Efeito", "Propriedade", "Espaços e efeito"].includes(titulo));
+        const texto = tabela.find(([primeira]) => primeira === nome)![coluna];
+        expect(TEXTOS_ITENS[item] ?? "—", REFAZER).toBe(texto ?? "—");
+    });
+
+    it.each(Object.values(CategoriaItemEnum))("modificações em %s", (categoria) => {
+        const secao = lerSecao(NOME_CATEGORIA_ITEM[categoria]).map(limparTexto);
+        for (const modificacao of Object.keys(MODIFICACOES[categoria]) as ModificacaoEnum[]) {
+            const nome = NOME_MODIFICACAO[modificacao];
+            const titulo = secao.findIndex((linha, indice) =>
+                linha.split(" · ").includes(nome) && /^■[■□]*$/.test(secao[indice + 2]));
+            const fim = secao.findIndex((linha, indice) =>
+                indice > titulo && linha.startsWith("Bloqueia:"));
+            const corpo = secao.slice(titulo + 3, fim).filter(Boolean).join("\n");
+            const doLivro = secao[titulo] === nome ? corpo : `${secao[titulo]}: ${corpo}`;
+            expect(TEXTOS_MODIFICACOES[categoria]![modificacao], `${nome}. ${REFAZER}`)
+                .toBe(doLivro);
+            expect(corpo.length, nome).toBeGreaterThan(10);
+        }
     });
 });

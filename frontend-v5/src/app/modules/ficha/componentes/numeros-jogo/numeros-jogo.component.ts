@@ -1,5 +1,6 @@
 import { Component, computed, inject } from "@angular/core";
-import { AlcanceEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { NOME_ALCANCE } from "@contratados-rpg/shared/motores/v5/ficha";
 
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Stat, StatValor } from "../../../../shared/ui/stat/stat.component";
@@ -7,14 +8,6 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarNumero } from "../../formatar-numero";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
-
-const NOME_ALCANCE: Readonly<Record<AlcanceEnum, string>> = {
-  [AlcanceEnum.CORPO_A_CORPO]: "Corpo a corpo",
-  [AlcanceEnum.CURTO]: "Curto",
-  [AlcanceEnum.MEDIO]: "Médio",
-  [AlcanceEnum.LONGO]: "Longo",
-  [AlcanceEnum.LONGINQUO]: "Longínquo",
-};
 
 /** O resto do que se consulta em jogo: movimento, Iniciativa, percepção, DT e inventário. */
 @Component({

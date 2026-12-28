@@ -14,6 +14,7 @@ import { vi } from "vitest";
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
 import { FichaAgenteStore } from "../ficha-agente.store";
 import { HabilidadesAgente } from "../habilidades-agente";
+import { InventarioAgente } from "../inventario-agente";
 
 export interface FichaDeTeste {
   readonly escolhas?: Partial<AgenteFichaDto["escolhas"]>;
@@ -35,6 +36,7 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
     ficha,
     mudar,
     aberta: () => ({ id: 7 }),
+    entrada: () => montarAgente(ficha()),
     agente: () => calcularAgente(montarAgente(ficha())),
     podeEditar: signal(dados.podeEditar ?? true),
     imagemUrl: signal<string | null>(null),
@@ -43,7 +45,8 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
   };
   TestBed.configureTestingModule({
     providers: [
-      ContasAbertasService, HabilidadesAgente, { provide: FichaAgenteStore, useValue: store },
+      ContasAbertasService, HabilidadesAgente, InventarioAgente,
+      { provide: FichaAgenteStore, useValue: store },
     ],
   });
   const tela = TestBed.createComponent(parte);

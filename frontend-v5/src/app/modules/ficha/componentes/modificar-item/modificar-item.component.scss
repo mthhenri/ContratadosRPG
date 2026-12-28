@@ -1,0 +1,42 @@
+@use "tema/breakpoints" as bp;
+
+.modificar {
+    &__lista {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        align-content: start;
+        gap: 6px;
+        max-height: 46vh;
+        overflow-y: auto;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__bloqueia {
+        margin: 6px 0 0;
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__fim {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-8) var(--space-16);
+    }
+
+    &__conta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        margin: 0;
+        font: 13px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__falta {
+        color: var(--warning-texto);
+    }
+}

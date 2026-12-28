@@ -7,21 +7,9 @@ import { lerSecao, lerTabelas } from "../_livro/livro";
 import {
     ARMAS, CENAS_MUNICAO, ESCUDOS, EXPLOSIVOS, INVENTARIO_MOCHILA, PROTECOES,
 } from "./armas.dados";
-import { ITENS } from "./itens.dados";
+import { ITENS, NOME_CATEGORIA_ITEM } from "./itens.dados";
 import { MODIFICACOES, NOME_MODIFICACAO } from "./modificacoes.dados";
 
-const SECAO: Readonly<Record<CategoriaItemEnum, string>> = {
-    [CategoriaItemEnum.CORPO_A_CORPO]: "Corpo a Corpo",
-    [CategoriaItemEnum.EXPLOSIVO]: "Explosivos",
-    [CategoriaItemEnum.ARMA_DE_FOGO]: "Armas de Fogo",
-    [CategoriaItemEnum.MUNICAO]: "Munições",
-    [CategoriaItemEnum.PROTECAO]: "Proteções",
-    [CategoriaItemEnum.ESCUDO]: "Escudos",
-    [CategoriaItemEnum.EXOTICO]: "Exóticos",
-    [CategoriaItemEnum.ARMAZENAMENTO]: "Armazenamento",
-    [CategoriaItemEnum.OPERACIONAL]: "Itens Operacionais",
-    [CategoriaItemEnum.MEDICINAL]: "Itens Medicinais",
-};
 const CATEGORIAS = Object.values(CategoriaItemEnum);
 const itens = Object.values(ItemEnum);
 
@@ -29,7 +17,7 @@ type Linha = Readonly<Record<string, string>>;
 
 /** Linhas das tabelas de loja de uma categoria: as que têm preço e peso. */
 function lerLoja(categoria: CategoriaItemEnum): readonly Linha[] {
-    return lerTabelas(lerSecao(SECAO[categoria])).flatMap(([cabecalho, ...linhas]) =>
+    return lerTabelas(lerSecao(NOME_CATEGORIA_ITEM[categoria])).flatMap(([cabecalho, ...linhas]) =>
         linhas.map((celulas): Linha =>
             Object.fromEntries(cabecalho.map((titulo, indice) => [titulo, celulas[indice]]))))
         .filter((linha) => /^D\$/.test(linha.Custo ?? "") && Boolean(linha.Peso));
@@ -71,7 +59,7 @@ describe("MODIFICACOES — livro, listas de cada categoria", () => {
     const TROCAS = /Plasma|Explosiva|Ácida|Criogênica|Galvânica|Estilhaços/;
 
     it.each(CATEGORIAS)("tem os empilhamentos e os bloqueios do livro em %s", (categoria) => {
-        const texto = lerSecao(SECAO[categoria]).join("\n");
+        const texto = lerSecao(NOME_CATEGORIA_ITEM[categoria]).join("\n");
         const blocos = [...texto.matchAll(
             /(?:^|\n)\*\*([^*\n]+)\*\*\n+(■[■□]*)\n([\s\S]*?)(?=\n\*\*[^*\n]+\*\*\n|$)/g,
         )];

@@ -1,0 +1,9 @@
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 6px;
+    font: 12px var(--font-sans);
+    color: var(--text-dim);
+}

@@ -98,6 +98,7 @@ export class ContaAberta {
     const diferenca = total - daRegra.reduce((soma, { valor }) => soma + valor, 0);
     return {
       titulo: "titulo" in aberta ? aberta.titulo : nomearNumero(aberta),
+      rotuloTotal: "titulo" in aberta ? "Total" : "Total na ficha",
       cor: "numero" in aberta ? (COR[aberta.numero] ?? "neutra") : "neutra",
       linhas: daRegra.map((parcela, indice) => ({
         ...parcela,

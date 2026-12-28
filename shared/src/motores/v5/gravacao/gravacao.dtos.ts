@@ -79,6 +79,14 @@ export interface ItemPersonalizadoDto {
 export interface AgenteItemDto extends Omit<ItemAgenteDto, "item"> {
     readonly item?: ItemEnum;
     readonly personalizado?: ItemPersonalizadoDto;
+    /** O nome que o agente dá a ele. */
+    readonly apelido?: string;
+    /** Cenas da munição, ou usos do item, já gastos da unidade aberta. */
+    readonly gastos?: number;
+    /** Veio no equipamento inicial. */
+    readonly inicial?: boolean;
+    /** Passou do limite da Patente no fim da missão, e o agente ficou com ele. */
+    readonly irregular?: boolean;
 }
 
 /** Uma condição sofrida. Machucado e Sobrecarregado são contas, e não entram aqui. */

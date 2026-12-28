@@ -29,6 +29,7 @@ import { Habilidades } from "../../componentes/habilidades/habilidades.component
 import { Historia } from "../../componentes/historia/historia.component";
 import { HistoricoFicha } from "../../componentes/historico-ficha/historico-ficha.component";
 import { Identidade } from "../../componentes/identidade/identidade.component";
+import { Inventario } from "../../componentes/inventario/inventario.component";
 import { Lesoes } from "../../componentes/lesoes/lesoes.component";
 import {
   NiveisHabilidades,
@@ -39,6 +40,7 @@ import { Sanidade } from "../../componentes/sanidade/sanidade.component";
 import { Saude } from "../../componentes/saude/saude.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
+import { InventarioAgente } from "../../inventario-agente";
 import { criarTelaEstreita } from "../../tela-estreita";
 
 const GRAVACAO = {
@@ -47,7 +49,7 @@ const GRAVACAO = {
   SEM_CONEXAO: { texto: "Sem conexão. Guardado aqui", classe: "agente__gravacao--erro" },
 } as const;
 
-type AbaFicha = "AGENTE" | "EM_JOGO" | "HABILIDADES" | "HISTORIA";
+type AbaFicha = "AGENTE" | "EM_JOGO" | "INVENTARIO" | "HABILIDADES" | "HISTORIA";
 
 interface OpcaoAba {
   readonly valor: AbaFicha;
@@ -58,6 +60,7 @@ interface OpcaoAba {
 const ABAS: readonly OpcaoAba[] = [
   { valor: "AGENTE", rotulo: "Agente", icone: "agente" },
   { valor: "EM_JOGO", rotulo: "Em jogo", icone: "visao-geral" },
+  { valor: "INVENTARIO", rotulo: "Inventário", icone: "inventario" },
   { valor: "HABILIDADES", rotulo: "Habilidades", icone: "habilidades" },
   { valor: "HISTORIA", rotulo: "História", icone: "anotacoes" },
 ];
@@ -68,10 +71,10 @@ const ABAS: readonly OpcaoAba[] = [
   imports: [
     Aba, AbaPainel, Abas, Atributos, Botao, BotaoIcone, ColunaAcoes, ColunaAcoesItem,
     ColunaAcoesRegiao, Condicoes, ContaAberta, Defesas, Esqueleto, EstadoVazio, Habilidades,
-    Historia, HistoricoFicha, Icone, Identidade, Lesoes, NgTemplateOutlet, NiveisHabilidades,
-    NumerosJogo, Origem, RouterLink, Sanidade, Saude, Tooltip,
+    Historia, HistoricoFicha, Icone, Identidade, Inventario, Lesoes, NgTemplateOutlet,
+    NiveisHabilidades, NumerosJogo, Origem, RouterLink, Sanidade, Saude, Tooltip,
   ],
-  providers: [ContasAbertasService, FichaAgenteStore, HabilidadesAgente],
+  providers: [ContasAbertasService, FichaAgenteStore, HabilidadesAgente, InventarioAgente],
   templateUrl: "./agente.page.html",
   styleUrl: "./agente.page.scss",
 })

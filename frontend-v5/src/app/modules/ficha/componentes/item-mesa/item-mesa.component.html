@@ -1,0 +1,154 @@
+<app-modal
+    largura="min(92vw, 560px)"
+    posicao="inferior"
+    [titulo]="rascunho()?.id ? 'Mudar item' : 'Item da mesa'"
+    [aberto]="rascunho() !== null"
+    (fechou)="fechou.emit()"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            <app-campo rotulo="Nome">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    [value]="atual.personalizado.nome"
+                    (input)="ler('nome', $event)"
+                />
+            </app-campo>
+            <app-campo rotulo="O que faz">
+                <textarea
+                    class="campo__controle"
+                    rows="4"
+                    maxlength="4000"
+                    [value]="atual.personalizado.texto"
+                    (input)="ler('texto', $event)"
+                ></textarea>
+            </app-campo>
+            <div class="formulario__dupla">
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">Quantidade</span>
+                    <app-step-input
+                        ariaRotulo="Quantidade"
+                        [min]="1"
+                        [max]="999"
+                        [valorExterno]="atual.quantidade"
+                        (valorAlterado)="mudar({ quantidade: $event })"
+                    />
+                </div>
+                <app-campo rotulo="Peso de cada">
+                    <input
+                        class="campo__controle"
+                        type="number"
+                        inputmode="decimal"
+                        min="0"
+                        max="999"
+                        step="0.1"
+                        [value]="atual.personalizado.peso"
+                        (change)="lerPeso($event)"
+                    />
+                </app-campo>
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">Preço de cada (D$)</span>
+                    <app-step-input
+                        ariaRotulo="Preço de cada"
+                        [min]="0"
+                        [max]="9999999"
+                        [passo]="50"
+                        [valorExterno]="atual.personalizado.custo"
+                        (valorAlterado)="preencher({ custo: $event })"
+                    />
+                </div>
+            </div>
+            <div class="convite">
+                <button
+                    app-botao
+                    tamanho="pequeno"
+                    type="button"
+                    [variante]="atual.personalizado.ataque ? 'primario' : 'secundario'"
+                    [estilo]="atual.personalizado.ataque ? undefined : 'contorno'"
+                    [attr.aria-pressed]="!!atual.personalizado.ataque"
+                    (click)="alternarAtaque()"
+                >
+                    Serve para atacar
+                </button>
+                @if (atual.id) {
+                    <button
+                        app-botao
+                        tamanho="pequeno"
+                        type="button"
+                        [variante]="atual.quebrado ? 'primario' : 'secundario'"
+                        [estilo]="atual.quebrado ? undefined : 'contorno'"
+                        [attr.aria-pressed]="!!atual.quebrado"
+                        (click)="mudar({ quebrado: !atual.quebrado })"
+                    >
+                        Quebrado
+                    </button>
+                }
+            </div>
+            @if (atual.personalizado.ataque; as ataque) {
+                <div class="formulario__dupla">
+                    <app-escolha
+                        rotulo="Atributo do teste"
+                        [opcoes]="ATRIBUTOS"
+                        [valor]="ataque.atributo"
+                        (escolheu)="escolherAtributo($event)"
+                    />
+                    <app-escolha
+                        rotulo="Alcance"
+                        [opcoes]="ALCANCES"
+                        [valor]="ataque.alcance"
+                        (escolheu)="escolherAlcance($event)"
+                    />
+                    <app-escolha
+                        rotulo="Tipo do dano"
+                        [opcoes]="TIPOS"
+                        [valor]="tipo()"
+                        (escolheu)="escolherTipo($event)"
+                    />
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">Dados de dano</span>
+                        <app-step-input
+                            ariaRotulo="Dados de dano"
+                            [min]="0"
+                            [max]="99"
+                            [valorExterno]="dado().quantidade"
+                            (valorAlterado)="mudarDado({ quantidade: $event })"
+                        />
+                    </div>
+                    <app-escolha
+                        rotulo="Dado"
+                        [opcoes]="FACES"
+                        [valor]="'' + dado().faces"
+                        (escolheu)="mudarDado({ faces: +$event })"
+                    />
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">Dano fixo</span>
+                        <app-step-input
+                            ariaRotulo="Dano fixo"
+                            [min]="-99"
+                            [max]="999"
+                            [valorExterno]="ataque.dano.fixo"
+                            (valorAlterado)="mudarFixo($event)"
+                        />
+                    </div>
+                </div>
+            }
+            <app-bonus-mesa
+                [bonus]="atual.personalizado.bonus"
+                (mudou)="preencher({ bonus: $event })"
+            />
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!atual.personalizado.nome.trim()"
+            >
+                {{ atual.id ? "Salvar" : "Adicionar" }}
+            </button>
+        </form>
+    }
+</app-modal>

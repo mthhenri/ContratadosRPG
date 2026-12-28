@@ -1,5 +1,5 @@
 import type { AtributosDto } from "../atributos";
-import type { DadoDto, ParcelaDto } from "../comum";
+import type { ContaDto, DadoDto, ParcelaDto } from "../comum";
 import type {
     AlcanceEnum, AtributoEnum, CategoriaItemEnum, CondicaoEnum, ItemEnum, ModificacaoEnum,
     PatenteEnum, PorteEnum, SubtipoDanoEnum, TipoDanoEnum,
@@ -134,6 +134,31 @@ export interface BonusEquipamentoListarDto {
     readonly itens: readonly ItemAgenteDto[];
     /** Soma em cada resistência de loja das proteções e dos escudos, como o Tanque. */
     readonly resistenciaPorItem?: readonly ParcelaDto[];
+}
+
+/** Entrada de `calcularTrocaModificacoes`. */
+export interface TrocaModificacoesCalcularDto {
+    readonly item: Pick<ItemAgenteDto, "item" | "modificacoes" | "forjado">;
+    /** Como o item vai ficar. */
+    readonly modificacoes: ModificacoesItemDto;
+}
+
+export interface TrocaModificacoesDto {
+    /** Preço, por unidade, do que entra. */
+    readonly custo: ContaDto;
+    /** Valor, por unidade, do que sai. Quanto dele volta depende de como o agente o entrega. */
+    readonly retirado: number;
+}
+
+/** Entrada de `gastarUso`. */
+export interface UsoItemGastarDto {
+    readonly quantidade: number;
+    /** Cenas ou usos já gastos da unidade aberta. */
+    readonly gastos: number;
+    /** Quantos cada unidade tem. */
+    readonly usos: number;
+    /** Quantos saem agora: 2 na munição de um par. */
+    readonly gasto: number;
 }
 
 /** Entrada de `calcularAplicacaoCampo`. */

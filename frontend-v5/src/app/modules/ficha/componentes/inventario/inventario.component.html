@@ -1,0 +1,190 @@
+<app-cartao titulo="Inventário" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <div cartaoFim class="inventario__acoes">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="pequeno"
+                type="button"
+                (click)="lojaAberta.set(true)"
+            >
+                + Da loja
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                (click)="rascunho.set(criarRascunhoItem())"
+            >
+                + Da mesa
+            </button>
+        </div>
+    }
+
+    <div class="inventario">
+        <div class="inventario__carga">
+            <span class="inventario__rotulo">Peso</span>
+            <span class="inventario__valor">
+                {{ peso() }} /&ngsp;<app-numero-ficha [alvo]="INVENTARIO" />
+            </span>
+            <span
+                class="inventario__trilho"
+                [class.inventario__trilho--cheio]="sobrecarregado()"
+                aria-hidden="true"
+            >
+                <span class="inventario__enchimento" [style.width.%]="enchimento()"></span>
+            </span>
+        </div>
+        <p class="resumo">{{ resumo() }}</p>
+        @if (sobrecarregado()) {
+            <app-aviso-ficha>
+                Sobrecarregado: o agente carrega mais do que aguenta. Os números da ficha já contam
+                isso.
+            </app-aviso-ficha>
+        }
+        @if (avisosDeUso().length > 0) {
+            <app-aviso-ficha>{{ avisosDeUso().join(" ") }}</app-aviso-ficha>
+        }
+
+        @for (grupo of grupos(); track grupo.titulo) {
+            <app-grupo-lista
+                [titulo]="grupo.titulo"
+                [contagem]="'' + grupo.linhas.length"
+                [marca]="grupo.marca"
+            >
+                @for (linha of grupo.linhas; track linha.item.id) {
+                    <li
+                        app-item-lista
+                        [nome]="linha.titulo"
+                        [etiqueta]="linha.etiqueta"
+                        [apagado]="!!linha.item.quebrado"
+                        [podeEditar]="podeEditar()"
+                        (editar)="abrir('EDITAR', linha.item)"
+                        (tirar)="abrir('TIRAR', linha.item)"
+                    >
+                        @if (linha.podeUsar) {
+                            <button
+                                itemAcao
+                                app-botao-icone
+                                tamanho="compacto"
+                                type="button"
+                                [ativo]="linha.item.emUso"
+                                [attr.aria-pressed]="linha.item.emUso"
+                                [attr.aria-label]="'Usar ' + linha.nome"
+                                [appTooltip]="linha.item.emUso ? 'Em uso' : 'Guardado'"
+                                (click)="alternarUso(linha.item)"
+                            >
+                                <app-icone [nome]="linha.item.emUso ? 'vestida' : 'guardada'" />
+                            </button>
+                        }
+                        <app-dados-item [item]="linha.item" />
+                        @if (linha.modificacoes.length > 0) {
+                            <div class="linha-extra">
+                                @for (mod of linha.modificacoes; track mod.codigo) {
+                                    <span class="inventario__modificacao">
+                                        {{ mod.nome }}
+                                        <app-empilhamento
+                                            [rotulo]="mod.nome"
+                                            [iniciais]="mod.inicial"
+                                            [atuais]="mod.quantos"
+                                            [maximo]="mod.maximo"
+                                        />
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (linha.texto) {
+                            <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
+                        }
+                        @if (linha.avisos) {
+                            <app-aviso-ficha class="inventario__aviso">
+                                {{ linha.avisos }}
+                            </app-aviso-ficha>
+                        }
+                        @if (linha.conserto; as conserto) {
+                            <app-aviso-ficha class="inventario__aviso">
+                                Quebrado, não tem efeito até o conserto. {{ conserto.campo }}
+                                @if (podeEditar()) {
+                                    <ng-container ngProjectAs="[avisoAcoes]">
+                                        <button
+                                            app-botao
+                                            variante="secundario"
+                                            estilo="contorno"
+                                            tamanho="pequeno"
+                                            type="button"
+                                            (click)="consertar(linha.item, true)"
+                                        >
+                                            No Arsenal, por {{ conserto.preco }}
+                                        </button>
+                                        <button
+                                            app-botao
+                                            variante="secundario"
+                                            estilo="contorno"
+                                            tamanho="pequeno"
+                                            type="button"
+                                            (click)="consertar(linha.item, false)"
+                                        >
+                                            Consertado em campo
+                                        </button>
+                                    </ng-container>
+                                }
+                            </app-aviso-ficha>
+                        }
+                        @if (linha.usos || (podeEditar() && linha.modificavel)) {
+                            <div class="linha-extra">
+                                @if (linha.usos; as usos) {
+                                    @if (usos.texto) {
+                                        <strong>{{ usos.texto }}</strong>
+                                    }
+                                    @if (podeEditar()) {
+                                        <button
+                                            app-botao
+                                            variante="secundario"
+                                            estilo="contorno"
+                                            tamanho="pequeno"
+                                            type="button"
+                                            [attr.aria-label]="usos.acao + ' de ' + linha.nome"
+                                            (click)="gastar(linha.item)"
+                                        >
+                                            {{ usos.acao }}
+                                        </button>
+                                    }
+                                }
+                                @if (podeEditar() && linha.modificavel) {
+                                    <button
+                                        app-botao
+                                        variante="secundario"
+                                        estilo="contorno"
+                                        tamanho="pequeno"
+                                        type="button"
+                                        [attr.aria-label]="'Modificar ' + linha.nome"
+                                        (click)="abrir('MODIFICAR', linha.item)"
+                                    >
+                                        Modificar
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </app-grupo-lista>
+        } @empty {
+            <app-estado-vazio
+                tamanho="compacto"
+                icone="inventario"
+                titulo="O agente não carrega nada."
+            />
+        }
+    </div>
+</app-cartao>
+
+@if (podeEditar()) {
+    <app-loja [aberto]="lojaAberta()" (fechou)="lojaAberta.set(false)" />
+    <app-item-mesa [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
+    <app-editar-item [item]="editando()" (fechou)="fechar()" />
+    <app-modificar-item [item]="modificando()" (fechou)="fechar()" />
+    <app-vender-item [item]="tirando()" (fechou)="fechar()" />
+}

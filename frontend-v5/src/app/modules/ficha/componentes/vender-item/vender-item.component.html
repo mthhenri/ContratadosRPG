@@ -1,0 +1,56 @@
+<app-modal
+    largura="min(92vw, 420px)"
+    posicao="inferior"
+    [titulo]="'Tirar ' + (dados()?.nome ?? '')"
+    [aberto]="item() !== null"
+    (fechou)="fechou.emit()"
+>
+    @if (dados(); as dados) {
+        <div class="formulario">
+            @if (dados.item.quantidade > 1) {
+                <div class="formulario__grupo">
+                    <span class="formulario__rotulo" aria-hidden="true">
+                        Quantos, de {{ dados.item.quantidade }}
+                    </span>
+                    <app-step-input
+                        ariaRotulo="Quantos saem"
+                        [min]="1"
+                        [max]="dados.item.quantidade"
+                        [valorExterno]="dados.quantidade"
+                        (valorAlterado)="quantidade.set($event)"
+                    />
+                </div>
+            }
+            <p class="formulario__nota">
+                A Fundação paga {{ dados.parte }} do preço, que é D$&ngsp;<app-numero-avulso
+                    [conta]="dados.preco"
+                    [titulo]="dados.nome + ': Preço'"
+                />{{ dados.item.quantidade > 1 ? " cada" : "" }}.
+            </p>
+            @if (dados.avisos) {
+                <app-aviso-ficha>{{ dados.avisos }}</app-aviso-ficha>
+            }
+            <div class="formulario__acoes">
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="tirar(dados.item, dados.quantidade)"
+                >
+                    Só tirar
+                </button>
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="vender(dados.item, dados.quantidade)"
+                >
+                    Vender por {{ dados.venda }}
+                </button>
+            </div>
+        </div>
+    }
+</app-modal>
