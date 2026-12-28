@@ -3,10 +3,13 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { calcularAgente } from "@contratados-rpg/shared/motores/v5/ficha";
 import { montarAgente, type MudancaDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { firstValueFrom } from "rxjs";
+
 import { chaveNavegador } from "../../core/navegador/chave-navegador";
 import { SessaoService } from "../../core/services/sessao.service";
 import { TempoRealService } from "../../core/services/tempo-real.service";
 import { NotificacaoService } from "../../shared/ui/notificacao/notificacao.service";
+import { AcervoService } from "./acervo.service";
 import { FichaAgenteService } from "./ficha-agente.service";
 import type { Envio } from "./sincronia/envio";
 import { nomearPartes } from "./sincronia/nomes-das-partes";
@@ -25,6 +28,7 @@ import {
 @Injectable()
 export class FichaAgenteStore {
   private readonly transporte = inject(FichaAgenteService);
+  private readonly acervo = inject(AcervoService);
   private readonly tempoReal = inject(TempoRealService);
   private readonly sessao = inject(SessaoService);
   private readonly notificacoes = inject(NotificacaoService);
@@ -33,10 +37,16 @@ export class FichaAgenteStore {
   private id: number | null = null;
   private readonly estado = signal<EstadoSincronia | null>(null);
   private readonly _falha = signal<string | null>(null);
+  /** A imagem posta nesta tela; `undefined` enquanto vale a da abertura. */
+  private readonly imagemTrocada = signal<string | null | undefined>(undefined);
 
   readonly aberta = computed(() => this.estado()?.aberta ?? null);
   readonly ficha = computed(() => this.estado()?.ficha ?? null);
   readonly podeEditar = computed(() => this.estado()?.aberta.podeEditar ?? false);
+  readonly imagemUrl = computed(() => {
+    const trocada = this.imagemTrocada();
+    return trocada === undefined ? (this.estado()?.aberta.imagemUrl ?? null) : trocada;
+  });
   readonly situacao = computed(() => this.estado()?.situacao ?? "SALVA");
   /** Por que a ficha não abriu, ou deixou de abrir. */
   readonly falha = this._falha.asReadonly();
@@ -104,12 +114,29 @@ export class FichaAgenteStore {
     this.sincronia?.mudar(mudancas);
   }
 
+  /** A imagem fica fora do histórico: ela tem rota própria e muda na hora. */
+  async trocarImagem(arquivo: File | null): Promise<void> {
+    if (this.id === null || !this.podeEditar()) return;
+    this.imagemTrocada.set(await firstValueFrom(this.acervo.trocarImagem(this.id, arquivo)));
+  }
+
+  /** Volta a ficha inteira a uma revisão. A volta também entra no histórico. */
+  async restaurar(revisao: number): Promise<void> {
+    const { id, sincronia } = this;
+    if (id === null || !sincronia) return;
+    await sincronia.sincronizar();
+    sincronia.receber(await firstValueFrom(
+      this.transporte.restaurar({ id, codigo: crypto.randomUUID(), revisao }),
+    ));
+  }
+
   private fechar(): void {
     if (this.id !== null) this.tempoReal.sairSalaFichaAgente(this.id);
     this.sincronia?.encerrar();
     this.sincronia = null;
     this.id = null;
     this.estado.set(null);
+    this.imagemTrocada.set(undefined);
   }
 
   /** Por aba e por pessoa: outra conta no mesmo navegador não manda as mudanças desta. */

@@ -20,7 +20,12 @@ export const routes: Routes = [
     pathMatch: "full",
     redirectTo: "/fichas",
   },
-  { ...rotaAreaDesligada("fichas"), canActivate: COM_ACESSO },
+  {
+    path: "fichas",
+    canActivate: COM_ACESSO,
+    loadChildren: () =>
+      import("./modules/ficha/ficha.routes").then((modulo) => modulo.fichaRoutes),
+  },
   { ...rotaAreaDesligada("campanhas"), canActivate: COM_ACESSO },
   rotaAreaDesligada("simulacao"),
   rotaAreaDesligada("regras"),

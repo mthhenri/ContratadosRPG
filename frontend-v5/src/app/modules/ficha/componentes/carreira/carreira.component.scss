@@ -1,0 +1,22 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.carreira {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: var(--space-8);
+
+    &__patente,
+    &__aviso {
+        grid-column: 1 / -1;
+    }
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

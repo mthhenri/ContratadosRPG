@@ -18,6 +18,36 @@ export const LIMITE_LESOES_MORTAIS = 3;
 export const PESO_PROTESE_PESADA: Readonly<Record<GrauLesaoEnum, number>> = {
     [LEVE]: 1, [GRAVE]: 2, [MORTAL]: 3,
 };
+export const NOME_LESAO: Readonly<Record<GrauLesaoEnum, string>> = {
+    [LEVE]: "Lesão Leve", [GRAVE]: "Lesão Grave", [MORTAL]: "Lesão Mortal",
+};
+/** O que cada grau faz, sem prótese. */
+export const EFEITO_LESAO: Readonly<Record<GrauLesaoEnum, string>> = {
+    [LEVE]: "−1 dado nos testes do atributo.",
+    [GRAVE]: "−3 nos testes do atributo.",
+    [MORTAL]: "−2 pontos no atributo e uma Perda, que o Mestre narra.",
+};
+export const NOME_PROTESE: Readonly<Record<TipoProteseEnum, string>> = {
+    [REPARO]: "Reparo", [CONVERSAO]: "Conversão",
+};
+/** Fonte: docs/core/sistema-v5.0.0.md — "Próteses e Neuropróteses". */
+export const DESVANTAGENS_PROTESE: Readonly<Record<DesvantagemProteseEnum, {
+    readonly nome: string; readonly efeito: string;
+}>> = {
+    [DesvantagemProteseEnum.PESADA]: {
+        nome: "Pesada", efeito: "Ocupa inventário: 1 na Leve, 2 na Grave e 3 na Mortal.",
+    },
+    [DesvantagemProteseEnum.RUIDOSA]: {
+        nome: "Ruidosa",
+        efeito: "−1 dado em Destreza para entrar em furtivo, e 1 de Ruído por rodada.",
+    },
+    [DesvantagemProteseEnum.EXIGENTE]: {
+        nome: "Exigente", efeito: "−1 no limite de gasto.",
+    },
+    [DesvantagemProteseEnum.QUEBRADICA]: {
+        nome: "Quebradiça", efeito: "Pode ser Quebrada, e aí a lesão volta inteira.",
+    },
+};
 /** O que a prótese Ruidosa tira de Destreza no furtivo e soma de Ruído por rodada. */
 export const PROTESE_RUIDOSA = { dados: -1, ruidoPorRodada: 1 } as const;
 
@@ -76,10 +106,6 @@ export function obterEfeitoLesao(lesao: LesaoDto): EfeitoLesaoDto {
     return { ...efeito, perda: efeito.perda && lesao.protese?.tipo !== REPARO };
 }
 
-const NOME_GRAU: Readonly<Record<GrauLesaoEnum, string>> = {
-    [LEVE]: "Lesão Leve", [GRAVE]: "Lesão Grave", [MORTAL]: "Lesão Mortal",
-};
-
 /**
  * Um atributo: os pontos, os −2 de cada Mortal e o ajuste na mão. Tudo o que usa o atributo parte
  * daqui: Vida, Energia, reações, inventário, deslocamento e habilidades.
@@ -94,7 +120,7 @@ export function calcularAtributo(
         base: [
             { origem: "Pontos", valor: pontos },
             ...lesoes.filter((lesao) => lesao.atributo === atributo)
-                .map((lesao) => ({ origem: NOME_GRAU[lesao.grau], valor: obterEfeitoLesao(lesao).pontos }))
+                .map((lesao) => ({ origem: NOME_LESAO[lesao.grau], valor: obterEfeitoLesao(lesao).pontos }))
                 .filter(({ valor }) => valor !== 0),
         ],
         bonus,
@@ -107,7 +133,7 @@ export function listarBonusLesoes(lesoes: readonly LesaoDto[]): readonly BonusDt
     return lesoes.flatMap((lesao): BonusDto[] => {
         const { atributo } = lesao;
         const { dados, valor } = obterEfeitoLesao(lesao);
-        const origem = NOME_GRAU[obterGrauVigente(lesao)];
+        const origem = NOME_LESAO[obterGrauVigente(lesao)];
         const bonus: BonusDto[] = [];
         if (dados) {
             bonus.push({ origem, valor: dados, numero: NumeroAgenteEnum.DADOS_TESTE, atributo });

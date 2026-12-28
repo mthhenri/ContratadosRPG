@@ -1,0 +1,76 @@
+@use "tema/breakpoints" as bp;
+
+.acervo {
+    max-width: 90vw;
+    margin: 0 auto;
+
+    @include bp.mobile {
+        max-width: none;
+        margin: 0;
+    }
+
+    &__contagem {
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__acoes {
+        margin-bottom: 20px;
+    }
+
+    &__acao {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+
+        @include bp.mobile {
+            width: 100%;
+            justify-content: center;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__lista {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: var(--gap-grid);
+        margin: 0;
+        padding: 2px;
+        list-style: none;
+
+        @include bp.tablet {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include bp.mobile {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__esqueleto {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 120px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    &__esqueleto-titulo {
+        width: 65%;
+        max-width: 180px;
+        height: 16px;
+    }
+
+    &__esqueleto-linha {
+        width: 55%;
+        height: 12px;
+    }
+}

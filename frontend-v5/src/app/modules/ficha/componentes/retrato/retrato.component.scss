@@ -1,0 +1,23 @@
+:host {
+    --retrato-cor: var(--cor-ficha, var(--border-strong));
+    position: relative;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--retrato-cor) 14%, var(--surface));
+    background-image: repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--retrato-cor) 14%, transparent) 0 3px,
+        transparent 3px 9px
+    );
+    border: 1px solid var(--retrato-cor);
+    border-radius: var(--radius-control);
+}
+
+.retrato__imagem {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

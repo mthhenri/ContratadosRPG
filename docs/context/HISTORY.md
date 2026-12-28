@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m13-08: a ficha 5.0.0 abre e dá para jogar com a parte principal
+
+O site novo ganhou a lista de fichas e a página do agente: identidade, Vida, Energia e gasto do turno, Defesa e
+reações, resistências, atributos, condições, lesões, Sanidade e histórico. As contas continuam no motor, e a gravação,
+no `FichaAgenteStore`; cada cartão da página só mostra e manda mudanças.
+
+- **A ficha avisa e não proíbe.** O aviso mora ao lado do que explica, com o botão que resolve.
+- **O motor ganhou os textos curtos** de condições, penalidades de Energia e próteses, a evolução das lesões e a conta
+  dos pontos de atributo do Nível.
+- **A linha de Vida não usa `app-barra-recurso`:** ele não aceita Energia negativa nem abre a conta do máximo. Nada
+  novo entrou em `shared/ui/`.
+- **Achado só ao usar:** um seletor que emite sem mudar o valor recebido ficava preso na opção. `escolha` agora volta
+  sozinho ao valor da ficha.
+- Evidências: [verificacao.md](../specs/done/m13-08-ficha-principal/verificacao.md).
+
 ## 2026-12-28 — Livro da 5.0.0: a Torreta ganha a frase dos Braços Pesados
 
 Cópia nova do livro (página 1798459492-86f6), aprovada pelo autor: "Braços Pesados não afeta o dano dela." O motor já

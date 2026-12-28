@@ -8,6 +8,8 @@ import type {
 export interface CondicaoDto {
     readonly nome: string;
     readonly grupo: "FISICA" | "MENTAL" | null;
+    /** O que ela faz, em uma frase. */
+    readonly efeito: string;
     /** Atributos do teste; vazio quando a condição não tem teste próprio. */
     readonly resiste: readonly AtributoEnum[];
 }

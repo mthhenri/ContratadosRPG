@@ -28,3 +28,18 @@ export interface AtributosNivelValidarDto {
     readonly nivel: number;
     readonly temMaestria: boolean;
 }
+
+/** Entrada de `contarPontosAtributo`. */
+export interface PontosAtributoContarDto {
+    readonly atributos: AtributosDto;
+    readonly nivel: number;
+    /** Quantos pontos a classe ou o arquétipo deu na criação. */
+    readonly bonusCriacao: number;
+    readonly temMaestria: boolean;
+}
+
+export interface PontosAtributoDto {
+    readonly usados: number;
+    readonly previstos: number;
+    readonly acimaDoTeto: readonly AtributoEnum[];
+}

@@ -1,0 +1,130 @@
+<app-painel-lista
+    titulo="Medos e Traumas"
+    marca="neutra"
+    vazio="Nenhum Medo ou Trauma."
+    rotuloAdicionar="Adicionar um Medo ou Trauma"
+    [contagem]="contagem()"
+    [podeEditar]="podeEditar()"
+    (adicionar)="abrirNova()"
+>
+    @if (acimaDoLimite()) {
+        <app-aviso-ficha>
+            São {{ traumas() }} Traumas sem tratamento, acima do limite. O Tratamento na Base tira o
+            Trauma da conta.
+        </app-aviso-ficha>
+    }
+    <p painelResumo class="resumo">
+        Traumas sem tratamento: {{ traumas() }} de&ngsp;<app-numero-ficha [alvo]="LIMITE" />
+    </p>
+    @for (linha of linhas(); track linha.marca.id) {
+        <li
+            app-item-lista
+            [nome]="linha.marca.gatilho"
+            [etiqueta]="linha.etiqueta"
+            [descricao]="linha.efeito"
+            [apagado]="!linha.marca.presente"
+            [podeEditar]="podeEditar()"
+            (editar)="rascunho.set(linha.marca)"
+            (tirar)="tirar(linha.marca)"
+        >
+            <div class="linha-extra">
+                @if (podeEditar()) {
+                    <button
+                        app-botao
+                        tamanho="pequeno"
+                        type="button"
+                        [variante]="!!linha.marca.presente ? 'primario' : 'secundario'"
+                        [estilo]="!!linha.marca.presente ? undefined : 'contorno'"
+                        [attr.aria-pressed]="!!linha.marca.presente"
+                        (click)="mudarPresenca(linha.marca, !linha.marca.presente)"
+                    >
+                        Diante do gatilho
+                    </button>
+                } @else if (linha.marca.presente) {
+                    <strong>Diante do gatilho agora</strong>
+                }
+            </div>
+        </li>
+    }
+</app-painel-lista>
+
+<app-modal
+    largura="min(92vw, 460px)"
+    posicao="inferior"
+    [titulo]="rascunho()?.id ? 'Mudar Medo ou Trauma' : 'Adicionar Medo ou Trauma'"
+    [aberto]="rascunho() !== null"
+    (fechou)="rascunho.set(null)"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            <div class="formulario__dupla">
+                <app-escolha
+                    rotulo="Tipo"
+                    [opcoes]="TIPOS"
+                    [valor]="atual.tipo"
+                    (escolheu)="escolherTipo($event)"
+                />
+                <app-escolha
+                    rotulo="Peso da cena"
+                    [opcoes]="PESOS"
+                    [valor]="atual.peso"
+                    (escolheu)="escolherPeso($event)"
+                />
+            </div>
+            <app-campo rotulo="Gatilho" dica="O que traz a cena de volta.">
+                <textarea
+                    class="campo__controle"
+                    rows="2"
+                    maxlength="400"
+                    [value]="atual.gatilho"
+                    (input)="lerGatilho($event)"
+                ></textarea>
+            </app-campo>
+            @if (atual.id) {
+                @if (atual.tipo === "TRAUMA") {
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">
+                            Tratamento na Base
+                        </span>
+                        <app-segmentado rotulo="Tratamento na Base" [fluido]="true">
+                            <button
+                                app-segmentado-item
+                                class="segmento"
+                                type="button"
+                                [ativo]="!atual.tratado"
+                                (click)="preencher({ tratado: undefined })"
+                            >
+                                Sem tratamento
+                            </button>
+                            <button
+                                app-segmentado-item
+                                class="segmento"
+                                type="button"
+                                [ativo]="!!atual.tratado"
+                                (click)="preencher({ tratado: true })"
+                            >
+                                Tratado
+                            </button>
+                        </app-segmentado>
+                    </div>
+                }
+                <app-escolha
+                    rotulo="Remédio em efeito"
+                    [opcoes]="REMEDIOS"
+                    [valor]="atual.suprimido ?? 'VALE'"
+                    (escolheu)="escolherRemedio($event)"
+                />
+            }
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!atual.gatilho.trim()"
+            >
+                {{ atual.id ? "Salvar" : "Adicionar" }}
+            </button>
+        </form>
+    }
+</app-modal>

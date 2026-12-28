@@ -1,0 +1,15 @@
+@use "tema/breakpoints" as bp;
+
+:host:empty {
+    display: none;
+}
+
+app-escolha {
+    flex: 1 1 200px;
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

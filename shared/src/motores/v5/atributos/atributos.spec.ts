@@ -4,8 +4,8 @@ import { AtributoEnum, MelhoriaNivelEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import { lerSecao, lerTabelas } from "../_livro/livro";
 import {
-    calcularPontosAtributo, contarMelhorias, converterAtributoEmDados, validarAtributosCriacao,
-    validarAtributosNivel,
+    calcularPontosAtributo, contarMelhorias, contarPontosAtributo, converterAtributoEmDados,
+    validarAtributosCriacao, validarAtributosNivel,
 } from "./atributos";
 import { NIVEIS_AGENTE, NIVEL_MAXIMO } from "./niveis.dados";
 
@@ -100,5 +100,23 @@ describe("validarAtributosNivel", () => {
         const atributos = { ...criacao, LUTA: 7, VIGOR: 0 };
         expect(validarAtributosNivel({ criacao, atributos, nivel: 2, temMaestria: false }))
             .toHaveLength(2);
+    });
+});
+
+describe("contarPontosAtributo — livro, Atributos, Maestrias e Níveis", () => {
+    it("soma a criação e os Níveis, e desconta a Maestria", () => {
+        const atributos = criarAtributos({ LUTA: 5, VIGOR: 4, FORCA: 3, DESTREZA: 3 });
+        const dto = { atributos, nivel: 7, bonusCriacao: 2 };
+        expect(contarPontosAtributo({ ...dto, temMaestria: false }))
+            .toEqual({ usados: 21, previstos: 26, acimaDoTeto: [] });
+        expect(contarPontosAtributo({ ...dto, temMaestria: true }).previstos).toBe(24);
+    });
+
+    it("aponta o atributo acima de 6", () => {
+        const atributos = criarAtributos({ LUTA: 7, VIGOR: 6 });
+        const { acimaDoTeto } = contarPontosAtributo({
+            atributos, nivel: 20, bonusCriacao: 2, temMaestria: false,
+        });
+        expect(acimaDoTeto).toEqual([AtributoEnum.LUTA]);
     });
 });

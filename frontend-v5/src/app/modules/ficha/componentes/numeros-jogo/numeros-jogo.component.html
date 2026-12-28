@@ -1,0 +1,41 @@
+@if (agente(); as agente) {
+    <app-cartao titulo="Em jogo">
+        <span cartaoIndice>//</span>
+        <div class="numeros">
+            @if (restricoes(); as restricoes) {
+                <app-aviso-ficha class="numeros__aviso">{{ restricoes }}</app-aviso-ficha>
+            }
+            <app-stat rotulo="Deslocamento" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="DESLOCAMENTO" unidade=" m" />
+            </app-stat>
+            <app-stat rotulo="Iniciativa" tamanho="fino" [nota]="notaIniciativa()">
+                <span appStatValor>
+                    <app-numero-ficha
+                        [alvo]="DADOS_INICIATIVA"
+                        unidade="D6"
+                    />&ngsp;<app-numero-ficha [alvo]="VALOR_INICIATIVA" [comSinal]="true" />
+                </span>
+            </app-stat>
+            <app-stat
+                rotulo="Percepção"
+                tamanho="fino"
+                [valor]="percepcao()?.area"
+                [nota]="percepcao()?.nota ?? ''"
+            />
+            <app-stat rotulo="DT de personagem" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="DT_PERSONAGEM" />
+            </app-stat>
+            <app-stat
+                rotulo="Inventário"
+                tamanho="fino"
+                [nota]="agente.sobrecarregado ? 'Sobrecarregado' : ''"
+            >
+                <span appStatValor>
+                    {{ formatarNumero(agente.pesoCarregado) }} /&ngsp;<app-numero-ficha
+                        [alvo]="INVENTARIO"
+                    />
+                </span>
+            </app-stat>
+        </div>
+    </app-cartao>
+}

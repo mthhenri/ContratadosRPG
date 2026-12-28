@@ -1,0 +1,138 @@
+@use "tema/breakpoints" as bp;
+
+// A coluna de ações encosta na borda da página: cancela o respiro de `.conteudo`, e o conteúdo da
+// ficha refaz o dele.
+:host {
+    display: block;
+    margin: -24px -20px;
+
+    @include bp.mobile {
+        margin: -16px -12px;
+    }
+}
+
+.agente {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100dvh - var(--altura-topbar));
+
+    @include bp.mobile {
+        display: block;
+        min-height: 0;
+    }
+
+    &__conteudo {
+        flex: 1;
+        min-width: 0;
+        padding: 24px var(--space-20) var(--space-20);
+
+        // Embaixo, o lugar da barra de ações, que no celular fica presa no rodapé.
+        @include bp.mobile {
+            padding: 10px 12px calc(85px + env(safe-area-inset-bottom));
+        }
+    }
+
+    &__cabecalho {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+        margin-bottom: var(--space-16);
+    }
+
+    &__voltar {
+        flex: none;
+        width: 30px;
+        height: 26px;
+        text-decoration: none;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+
+    &__indice {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        font: 700 12px var(--font-mono);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-compact);
+    }
+
+    &__titulo {
+        min-width: 0;
+        margin: 0;
+        font: 700 20px/1.2 var(--font-mono);
+        color: var(--text);
+        overflow-wrap: anywhere;
+
+        @include bp.mobile {
+            font-size: 16px;
+        }
+    }
+
+    &__regua {
+        flex: 1;
+        min-width: 0;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__gravacao {
+        flex: none;
+        max-width: 50%;
+        font: 600 10px var(--font-mono);
+        text-align: right;
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+
+        &--salva {
+            color: var(--positive);
+        }
+
+        &--erro {
+            color: var(--erro);
+        }
+    }
+
+    &__colunas {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+        gap: var(--gap-grid);
+
+        @include bp.tablet {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__coluna {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-grid);
+        min-width: 0;
+    }
+
+    &__listas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        align-items: start;
+        gap: var(--gap-grid);
+    }
+
+    &__esqueleto {
+        width: 100%;
+        height: 420px;
+    }
+
+    &__esqueleto-titulo {
+        width: 180px;
+        height: 20px;
+    }
+}

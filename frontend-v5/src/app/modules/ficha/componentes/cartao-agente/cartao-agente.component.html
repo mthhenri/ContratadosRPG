@@ -1,0 +1,39 @@
+<div class="cartao-agente">
+    <a class="cartao-agente__link" [routerLink]="['/fichas', agente().id]">
+        <app-retrato
+            class="cartao-agente__retrato"
+            [imagemUrl]="agente().imagemUrl"
+            [cor]="agente().cor"
+        />
+        <span class="cartao-agente__textos">
+            <span class="cartao-agente__nome">{{ agente().nome }}</span>
+            <span class="cartao-agente__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
+            <span class="cartao-agente__vitais">
+                <span>
+                    <app-icone nome="vida" /> Vida {{ agente().vidaAtual }}/{{
+                        agente().vidaMaxima ?? "—"
+                    }}
+                </span>
+                <span>
+                    <app-icone nome="energia" /> Energia {{ agente().energiaAtual }}/{{
+                        agente().energiaMaxima ?? "—"
+                    }}
+                </span>
+            </span>
+        </span>
+    </a>
+    <div class="cartao-agente__rodape">
+        <span class="cartao-agente__regua"></span>
+        <button
+            app-botao-icone
+            tamanho="padrao"
+            class="cartao-agente__menu"
+            type="button"
+            aria-haspopup="menu"
+            [attr.aria-label]="'Ações de ' + agente().nome"
+            (click)="abrirMenu($event)"
+        >
+            <app-icone nome="menu-acoes" />
+        </button>
+    </div>
+</div>

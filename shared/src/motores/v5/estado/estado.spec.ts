@@ -51,6 +51,22 @@ describe("condições — livro, Resistindo às Condições", () => {
             else if (nome !== "Enlouquecido") expect(semTeste).toContain(nome);
         }
     });
+
+    it("diz em cada efeito os dados e a Defesa que o motor tira", () => {
+        for (const condicao of Object.values(CondicaoEnum)) {
+            const { efeito } = CONDICOES[condicao];
+            const proprios = listarBonusCondicoes({ condicoes: [condicao] })
+                .filter(({ origem }) => origem === CONDICOES[condicao].nome);
+            for (const { numero, valor } of proprios) {
+                if (numero === NumeroAgenteEnum.DADOS_TESTE) {
+                    expect(efeito).toMatch(new RegExp(`${Math.abs(valor)} dado`));
+                }
+                if (numero === NumeroAgenteEnum.DEFESA) {
+                    expect(efeito).toContain(`${Math.abs(valor)} de Defesa`);
+                }
+            }
+        }
+    });
 });
 
 describe("listarBonusCondicoes — livro, Condições", () => {

@@ -1,0 +1,36 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: inline-flex;
+    min-width: 0;
+}
+
+.numero-digitado {
+    width: 5ch;
+    min-width: 3ch;
+    max-width: 100%;
+    field-sizing: content;
+    padding: 1px var(--space-4);
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    outline: none;
+    appearance: textfield;
+
+    &:focus {
+        border-color: var(--accent-border);
+    }
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+
+    @include bp.mobile {
+        min-width: bp.$alvo-toque;
+        min-height: bp.$alvo-toque;
+    }
+}

@@ -1,0 +1,50 @@
+<div class="linha-vital__topo">
+    <span class="linha-vital__rotulo">
+        <app-icone class="linha-vital__icone" [nome]="icone()" />
+        {{ rotulo() }}
+    </span>
+    <span class="linha-vital__valores">
+        <app-numero-digitado
+            class="linha-vital__atual"
+            [valor]="atual()"
+            [rotulo]="rotulo()"
+            [min]="minimo()"
+            [max]="teto()"
+            [podeEditar]="podeEditar()"
+            (mudou)="somar($event - atual())"
+        />
+        <span class="linha-vital__barra" aria-hidden="true">/</span>
+        <app-numero-ficha [alvo]="alvo()" />
+    </span>
+</div>
+<div class="linha-vital__faixa">
+    @if (podeEditar()) {
+        <button
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            [attr.aria-label]="rotuloMenos()"
+            [disabled]="atual() <= minimo()"
+            appHoldRepeat
+            (passo)="somar(-1)"
+        >
+            −
+        </button>
+    }
+    <span class="linha-vital__trilho" aria-hidden="true">
+        <span class="linha-vital__cheio" [style.width.%]="parte()"></span>
+    </span>
+    @if (podeEditar()) {
+        <button
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            [attr.aria-label]="rotuloMais()"
+            [disabled]="atual() >= teto()"
+            appHoldRepeat
+            (passo)="somar(1)"
+        >
+            +
+        </button>
+    }
+</div>

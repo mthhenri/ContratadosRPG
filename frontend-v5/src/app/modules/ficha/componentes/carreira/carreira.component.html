@@ -1,0 +1,87 @@
+@if (estado(); as estado) {
+    <div class="carreira">
+        <app-stat rotulo="Nível" tamanho="fino">
+            <span appStatValor>
+                @if (podeEditar()) {
+                    <app-step-input
+                        tamanho="mini"
+                        variante="discreto"
+                        ariaRotulo="Nível"
+                        [min]="0"
+                        [max]="NIVEL_MAXIMO"
+                        [valorExterno]="nivel()"
+                        (valorAlterado)="definirNivel($event)"
+                    />
+                } @else {
+                    {{ nivel() }}
+                }
+            </span>
+        </app-stat>
+        <app-stat rotulo="Prestígio" tamanho="fino">
+            <app-numero-digitado
+                appStatValor
+                rotulo="Prestígio"
+                [valor]="estado.prestigio"
+                [min]="-999"
+                [podeEditar]="podeEditar()"
+                (mudou)="somar('prestigio', $event)"
+            />
+        </app-stat>
+        <app-stat rotulo="Dinheiro" tamanho="fino">
+            <span appStatValor>
+                D$&ngsp;<app-numero-digitado
+                    rotulo="Dinheiro"
+                    [valor]="estado.dinheiro"
+                    [min]="-9999999"
+                    [max]="9999999"
+                    [podeEditar]="podeEditar()"
+                    (mudou)="somar('dinheiro', $event)"
+                />
+            </span>
+        </app-stat>
+        <app-stat rotulo="Dívida" tamanho="fino">
+            <span appStatValor>
+                D$&ngsp;<app-numero-digitado
+                    rotulo="Dívida"
+                    [valor]="estado.divida"
+                    [max]="9999999"
+                    [podeEditar]="podeEditar()"
+                    (mudou)="somar('divida', $event)"
+                />
+            </span>
+        </app-stat>
+        <div class="carreira__patente">
+            @if (podeEditar()) {
+                <app-escolha
+                    rotulo="Patente"
+                    [opcoes]="patentes"
+                    [valor]="estado.patente"
+                    (escolheu)="definirPatente($event)"
+                />
+            } @else {
+                <app-stat rotulo="Patente" tamanho="fino" [valor]="nomePatente()" />
+            }
+        </div>
+        @if (diferenca(); as diferenca) {
+            <app-aviso-ficha class="carreira__aviso" icone="patente">
+                O Prestígio é de {{ diferenca.nome }}.
+                @if (diferenca.caiu) {
+                    Quem cai mantém a Patente por mais uma missão.
+                }
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="definirPatente(diferenca.patente)"
+                    >
+                        Passar a {{ diferenca.nome }}
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+    </div>
+}

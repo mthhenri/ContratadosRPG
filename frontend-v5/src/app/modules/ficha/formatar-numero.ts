@@ -4,9 +4,9 @@ export function formatarNumero(valor: number): string {
   return String(Math.abs(arredondado)).replace(".", ",").replace(/^/, arredondado < 0 ? "−" : "");
 }
 
-/** O mesmo, com "+" nos positivos: serve para o que soma ou tira de um número. */
+/** O mesmo, com "+" quando não tira: serve para o que soma ou tira de um número. */
 export function formatarComSinal(valor: number): string {
-  return `${valor > 0 ? "+" : ""}${formatarNumero(valor)}`;
+  return `${valor >= 0 ? "+" : ""}${formatarNumero(valor)}`;
 }
 
 /** O número da regra e o que foi mudado na mão: "100 − 10". */

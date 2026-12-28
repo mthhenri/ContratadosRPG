@@ -5,7 +5,7 @@ describe("números da ficha", () => {
     "%d vira %s", (valor, texto) => expect(formatarNumero(valor)).toBe(texto));
 
   it("põe o sinal no que soma e no que tira", () => {
-    expect([4, 0, -4].map(formatarComSinal)).toEqual(["+4", "0", "−4"]);
+    expect([4, 0, -4].map(formatarComSinal)).toEqual(["+4", "+0", "−4"]);
   });
 
   it("mostra a regra e a diferença", () => {

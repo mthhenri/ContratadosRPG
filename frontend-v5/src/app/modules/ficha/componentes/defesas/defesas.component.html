@@ -1,0 +1,61 @@
+@if (agente(); as agente) {
+    <app-cartao titulo="Defesa">
+        <span cartaoIndice>//</span>
+        <div class="defesas">
+            <div class="defesas__reacoes">
+                <app-stat rotulo="Defesa" icone="defesa" tamanho="fino">
+                    <app-numero-ficha appStatValor [alvo]="DEFESA" />
+                </app-stat>
+                @for (reacao of reacoes(); track reacao.nome) {
+                    <app-stat
+                        tamanho="fino"
+                        [rotulo]="reacao.nome"
+                        [nota]="reacao.impedida ? 'Não pode agora' : ''"
+                        [class.defesas__impedida]="reacao.impedida"
+                    >
+                        <app-numero-ficha appStatValor [alvo]="reacao.alvo" />
+                    </app-stat>
+                }
+                @if (agente.aparar; as aparar) {
+                    <app-stat rotulo="Aparar" tamanho="fino" nota="Corpo a corpo">
+                        <button
+                            appStatValor
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            class="defesas__aparar"
+                            type="button"
+                            [attr.aria-label]="'Aparar: ' + aparar.total + '. Abrir a conta'"
+                            (click)="abrirAparar()"
+                        >
+                            {{ formatarNumero(aparar.total) }}
+                        </button>
+                    </app-stat>
+                }
+            </div>
+
+            <h3 class="defesas__titulo">Resistências</h3>
+            <div class="defesas__resistencias">
+                <div class="defesas__resistencia defesas__resistencia--dano">
+                    <span class="defesas__tipo">Dano</span>
+                    <app-numero-ficha class="defesas__numero" [alvo]="RESISTENCIA_DANO" />
+                </div>
+                @for (tipo of resistencias(); track tipo.nome) {
+                    <div
+                        class="defesas__resistencia"
+                        [class]="'defesas__resistencia--' + tipo.classe"
+                    >
+                        <span class="defesas__tipo">{{ tipo.nome }}</span>
+                        <app-numero-ficha class="defesas__numero" [alvo]="tipo.alvo" />
+                        @if (tipo.fraqueza) {
+                            <span class="defesas__fraqueza">Fraqueza {{ tipo.fraqueza }}</span>
+                        }
+                    </div>
+                }
+            </div>
+            <p class="defesas__dica">
+                A resistência a dano soma com a de cada tipo, menos a Mental.
+            </p>
+        </div>
+    </app-cartao>
+}

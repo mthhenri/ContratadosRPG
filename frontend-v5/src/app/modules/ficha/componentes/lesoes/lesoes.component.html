@@ -1,0 +1,141 @@
+<app-painel-lista
+    titulo="Lesões"
+    marca="vida"
+    vazio="Nenhuma lesão."
+    rotuloAdicionar="Adicionar uma lesão"
+    [contagem]="contagem()"
+    [podeEditar]="podeEditar()"
+    (adicionar)="abrirNova()"
+>
+    @if (incapacitado()) {
+        <app-aviso-ficha tom="vida">
+            Com {{ LIMITE_MORTAIS }} Lesões Mortais ativas, o agente fica Incapacitado. Uma prótese
+            de Conversão tira a lesão desta conta.
+        </app-aviso-ficha>
+    }
+    @for (linha of linhas(); track linha.lesao.id) {
+        <li
+            app-item-lista
+            [nome]="linha.nome"
+            [etiqueta]="linha.etiqueta"
+            [descricao]="linha.efeito"
+            [apagado]="linha.apagada"
+            [podeEditar]="podeEditar()"
+            (editar)="tratada.set(linha.lesao)"
+            (tirar)="tirar(linha.lesao)"
+        >
+            @if (podeEditar()) {
+                <div class="linha-extra">
+                    <button
+                        app-botao
+                        tamanho="pequeno"
+                        type="button"
+                        [variante]="!!linha.lesao.suprimida ? 'primario' : 'secundario'"
+                        [estilo]="!!linha.lesao.suprimida ? undefined : 'contorno'"
+                        [attr.aria-pressed]="!!linha.lesao.suprimida"
+                        (click)="suprimir(linha.lesao, !linha.lesao.suprimida)"
+                    >
+                        Com remédio
+                    </button>
+                    @if (linha.quebravel) {
+                        <button
+                            app-botao
+                            tamanho="pequeno"
+                            type="button"
+                            [variante]="!!linha.lesao.protese?.quebrada ? 'primario' : 'secundario'"
+                            [estilo]="!!linha.lesao.protese?.quebrada ? undefined : 'contorno'"
+                            [attr.aria-pressed]="!!linha.lesao.protese?.quebrada"
+                            (click)="quebrar(linha.lesao, !linha.lesao.protese?.quebrada)"
+                        >
+                            Prótese Quebrada
+                        </button>
+                    }
+                </div>
+            }
+        </li>
+    }
+</app-painel-lista>
+
+<app-modal
+    titulo="Adicionar lesão"
+    largura="min(92vw, 460px)"
+    posicao="inferior"
+    [aberto]="nova() !== null"
+    (fechou)="nova.set(null)"
+>
+    @if (nova(); as nova) {
+        <form class="formulario" novalidate (submit)="adicionar($event)">
+            <div class="formulario__dupla">
+                <app-escolha
+                    rotulo="Atributo"
+                    [opcoes]="ATRIBUTOS"
+                    [valor]="nova.atributo"
+                    (escolheu)="escolherAtributo($event)"
+                />
+                <app-escolha
+                    rotulo="Grau"
+                    [opcoes]="GRAUS"
+                    [valor]="nova.grau"
+                    (escolheu)="escolherGrau($event)"
+                />
+            </div>
+            <p class="formulario__nota">{{ EFEITO_LESAO[nova.grau] }}</p>
+            @if (evolucao(); as evolucao) {
+                <app-aviso-ficha>{{ evolucao }}</app-aviso-ficha>
+            }
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+            >
+                Adicionar lesão
+            </button>
+        </form>
+    }
+</app-modal>
+
+<app-modal
+    titulo="Prótese"
+    largura="min(92vw, 460px)"
+    posicao="inferior"
+    [aberto]="tratada() !== null"
+    (fechou)="tratada.set(null)"
+>
+    @if (tratada(); as lesao) {
+        <form class="formulario" novalidate (submit)="salvarProtese($event)">
+            <div class="formulario__dupla">
+                <app-escolha
+                    rotulo="Prótese"
+                    [opcoes]="opcoesProtese()"
+                    [valor]="lesao.protese?.tipo ?? 'SEM_PROTESE'"
+                    (escolheu)="escolherProtese($event)"
+                />
+                @if (lesao.protese?.tipo === CONVERSAO) {
+                    <app-escolha
+                        rotulo="Desvantagem"
+                        [opcoes]="OPCOES_DESVANTAGEM"
+                        [valor]="lesao.protese?.desvantagem ?? ''"
+                        (escolheu)="escolherDesvantagem($event)"
+                    />
+                }
+            </div>
+            @if (lesao.protese?.desvantagem; as desvantagem) {
+                <p class="formulario__nota">{{ DESVANTAGENS[desvantagem].efeito }}</p>
+            }
+            <p class="formulario__nota">
+                O preço é só um lembrete: a ficha não desconta o Dinheiro.
+            </p>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+            >
+                Salvar
+            </button>
+        </form>
+    }
+</app-modal>

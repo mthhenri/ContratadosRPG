@@ -1,7 +1,8 @@
 import { dividirParaBaixo } from "../comum";
 import { AtributoEnum, type MelhoriaNivelEnum } from "../enums";
 import type {
-    AtributosCriacaoValidarDto, AtributosDto, AtributosNivelValidarDto,
+    AtributosCriacaoValidarDto, AtributosDto, AtributosNivelValidarDto, PontosAtributoContarDto,
+    PontosAtributoDto,
 } from "./atributos.dtos";
 import { NIVEIS_AGENTE } from "./niveis.dados";
 
@@ -111,4 +112,19 @@ export function validarAtributosNivel(dto: AtributosNivelValidarDto): readonly s
         problemas.push(`Foram gastos ${gastos} pontos de atributo, e o Nível ${dto.nivel} dá ${ganhos}.`);
     }
     return problemas;
+}
+
+/**
+ * Pontos que o agente tem contra os que o Nível dá: os 10 atributos em 1, os livres e os bônus da
+ * criação e os ganhos de cada Nível, menos a Maestria. Os pontos de um sucessor ficam de fora.
+ *
+ * Fonte: docs/core/sistema-v5.0.0.md — "Atributos", "Maestrias" e "Níveis e Melhorias de Agente".
+ */
+export function contarPontosAtributo(dto: PontosAtributoContarDto): PontosAtributoDto {
+    return {
+        usados: somarPontos(dto.atributos),
+        previstos: ATRIBUTOS.length + PONTOS_LIVRES_CRIACAO + dto.bonusCriacao
+            + calcularPontosAtributo(dto.nivel) - (dto.temMaestria ? CUSTO_MAESTRIA : 0),
+        acimaDoTeto: ATRIBUTOS.filter((atributo) => dto.atributos[atributo] > TETO_ATRIBUTO),
+    };
 }

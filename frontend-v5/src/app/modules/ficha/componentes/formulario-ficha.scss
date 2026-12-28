@@ -1,0 +1,69 @@
+@use "tema/breakpoints" as bp;
+
+// O miolo das listas da ficha e os formulários curtos que elas abrem num modal.
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+
+    &__dupla {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+        align-items: end;
+        gap: var(--space-12);
+    }
+
+    &__grupo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    &__rotulo {
+        font: 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-mute);
+    }
+
+    &__nota {
+        margin: 0;
+        font: 13px/1.45 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__salvar {
+        align-self: flex-end;
+
+        @include bp.mobile {
+            align-self: stretch;
+        }
+    }
+}
+
+.linha-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 6px;
+    font: 12px var(--font-sans);
+    color: var(--text-dim);
+}
+
+.resumo {
+    margin: 0;
+    font: 12px var(--font-sans);
+    color: var(--text-dim);
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}
+
+.segmento {
+    padding: 6px 10px;
+    font-size: 12px;
+}

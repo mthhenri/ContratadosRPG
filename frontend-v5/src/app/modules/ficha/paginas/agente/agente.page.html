@@ -1,0 +1,110 @@
+<section class="agente">
+    @if (podeEditar()) {
+        <app-coluna-acoes id="ficha-agente" rotulo="Ações da ficha">
+            <app-coluna-acoes-regiao tipo="nesta-tela">
+                <button
+                    app-coluna-acoes-item
+                    icone="desfazer"
+                    appTooltip="Histórico"
+                    [pressionado]="historicoAberto()"
+                    (click)="historicoAberto.set(true)"
+                >
+                    Histórico
+                </button>
+                <button
+                    app-coluna-acoes-item
+                    icone="duplicar"
+                    appTooltip="Duplicar ficha"
+                    (click)="duplicar()"
+                >
+                    Duplicar ficha
+                </button>
+                <button
+                    app-coluna-acoes-item
+                    icone="excluir"
+                    appTooltip="Excluir ficha"
+                    [perigo]="true"
+                    (click)="excluir()"
+                >
+                    Excluir ficha
+                </button>
+            </app-coluna-acoes-regiao>
+        </app-coluna-acoes>
+    }
+
+    <div class="agente__conteudo">
+        <header class="agente__cabecalho">
+            <a
+                app-botao-icone
+                class="agente__voltar"
+                routerLink="/fichas"
+                aria-label="Voltar às fichas"
+                appTooltip="Voltar às fichas"
+            >
+                <app-icone nome="voltar" />
+            </a>
+            <span class="agente__indice" aria-hidden="true">//</span>
+            @if (ficha(); as ficha) {
+                <h1 class="agente__titulo">{{ ficha.nome }}</h1>
+                <span class="agente__regua"></span>
+                @if (podeEditar()) {
+                    <span class="agente__gravacao" role="status" [class]="gravacao().classe">
+                        {{ gravacao().texto }}
+                    </span>
+                } @else {
+                    <span class="agente__gravacao">Só leitura</span>
+                }
+            } @else {
+                @if (!falha()) {
+                    <app-esqueleto class="agente__esqueleto-titulo" />
+                }
+                <span class="agente__regua"></span>
+            }
+        </header>
+
+        @if (ficha()) {
+            <div class="agente__colunas">
+                <div class="agente__coluna">
+                    <app-identidade />
+                    <app-saude />
+                    <app-defesas />
+                </div>
+                <div class="agente__coluna">
+                    <app-atributos />
+                    <app-numeros-jogo />
+                    <div class="agente__listas">
+                        <app-condicoes />
+                        <app-lesoes />
+                        <app-sanidade />
+                    </div>
+                </div>
+            </div>
+            <app-conta-aberta />
+            @if (podeEditar()) {
+                <app-historico-ficha
+                    [aberto]="historicoAberto()"
+                    (fechou)="historicoAberto.set(false)"
+                />
+            }
+        } @else if (falha(); as falha) {
+            <app-estado-vazio icone="alerta" titulo="A ficha não abriu." [linhaApoio]="falha">
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="tentarDeNovo()"
+                >
+                    Tentar de novo
+                </button>
+            </app-estado-vazio>
+        } @else {
+            <div class="agente__colunas" role="status" aria-label="Carregando ficha">
+                <app-esqueleto class="agente__esqueleto" />
+                <app-esqueleto class="agente__esqueleto" />
+            </div>
+        }
+    </div>
+</section>

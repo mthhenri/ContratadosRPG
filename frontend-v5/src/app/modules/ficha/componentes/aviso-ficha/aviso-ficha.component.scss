@@ -1,0 +1,41 @@
+:host {
+    --aviso-cor: var(--warning);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+    padding: var(--space-8) var(--space-12);
+    background: color-mix(in srgb, var(--aviso-cor) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--aviso-cor) 40%, transparent);
+    border-radius: var(--radius-control);
+}
+
+:host(.aviso--vida) {
+    --aviso-cor: var(--vida);
+}
+
+.aviso {
+    &__icone {
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--aviso-cor);
+    }
+
+    &__texto {
+        font: 13px/1.4 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__acoes {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--space-8);
+
+        &:empty {
+            display: none;
+        }
+    }
+}

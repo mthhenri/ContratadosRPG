@@ -1,0 +1,78 @@
+<section class="acervo">
+    <app-cartao titulo="Fichas" nivelTitulo="h1">
+        <span cartaoIndice>//</span>
+        @if (agentes().length > 0) {
+            <span cartaoFim class="acervo__contagem" aria-hidden="true">
+                {{ agentes().length }}
+            </span>
+        }
+
+        <div class="acervo__acoes">
+            <button
+                app-botao
+                variante="primario"
+                class="acervo__acao"
+                type="button"
+                (click)="criando.set(true)"
+            >
+                <app-icone nome="novo-agente" />
+                Criar ficha
+            </button>
+        </div>
+
+        @if (situacao() === "FALHOU") {
+            <app-estado-vazio
+                icone="alerta"
+                titulo="As fichas não abriram."
+                linhaApoio="Confira a sua internet e tente de novo."
+            >
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="carregar()"
+                >
+                    Tentar de novo
+                </button>
+            </app-estado-vazio>
+        } @else if (agentes().length > 0) {
+            <ul class="acervo__lista">
+                @for (agente of agentes(); track agente.id) {
+                    <li>
+                        <app-cartao-agente [agente]="agente" (menu)="abrirMenu(agente, $event)" />
+                    </li>
+                }
+            </ul>
+        } @else if (situacao() === "CARREGANDO") {
+            <div class="acervo__lista" role="status" aria-label="Carregando fichas">
+                @for (i of [0, 1, 2]; track i) {
+                    <div class="acervo__esqueleto">
+                        <app-esqueleto class="acervo__esqueleto-titulo" />
+                        <app-esqueleto class="acervo__esqueleto-linha" />
+                        <app-esqueleto class="acervo__esqueleto-linha" />
+                    </div>
+                }
+            </div>
+        } @else {
+            <app-estado-vazio
+                icone="agente"
+                titulo="Nenhuma ficha ainda."
+                linhaApoio="As suas fichas da 4.1.4 continuam no site de sempre."
+            />
+        }
+    </app-cartao>
+</section>
+
+<app-menu-acoes
+    rotulo="Ações da ficha"
+    [contextual]="true"
+    [itens]="acoes"
+    (escolheu)="executar($event)"
+/>
+
+@if (criando()) {
+    <app-criar-agente (criou)="abrir($event)" (fechou)="criando.set(false)" />
+}

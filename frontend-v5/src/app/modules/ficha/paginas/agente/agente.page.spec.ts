@@ -1,0 +1,97 @@
+import { signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
+import { calcularAgente } from "@contratados-rpg/shared/motores/v5/ficha";
+import {
+  criarFichaVazia, montarAgente, type AgenteFichaDto,
+} from "@contratados-rpg/shared/motores/v5/gravacao";
+
+import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
+import { AcervoService } from "../../acervo.service";
+import {
+  ContasAbertasService,
+} from "../../componentes/conta-aberta/contas-abertas.service";
+import { FichaAgenteService } from "../../ficha-agente.service";
+import { FichaAgenteStore } from "../../ficha-agente.store";
+import { AgentePage } from "./agente.page";
+
+describe("AgentePage", () => {
+  function montar() {
+    const ficha = signal<AgenteFichaDto | null>(null);
+    const store = {
+      ficha,
+      abrir: vi.fn(() => Promise.resolve()),
+      agente: () => {
+        const atual = ficha();
+        return atual && calcularAgente(montarAgente(atual));
+      },
+      aberta: () => null,
+      imagemUrl: () => null,
+      podeEditar: signal(true),
+      falha: signal<string | null>(null),
+      situacao: signal("SALVA"),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AcervoService, useValue: {} },
+        { provide: FichaAgenteService, useValue: {} },
+      ],
+    });
+    TestBed.overrideComponent(AgentePage, {
+      set: {
+        providers: [ContasAbertasService, { provide: FichaAgenteStore, useValue: store }],
+      },
+    });
+    const tela = TestBed.createComponent(AgentePage);
+    tela.componentRef.setInput("id", "7");
+    tela.detectChanges();
+    return { store, tela, raiz: tela.nativeElement as HTMLElement };
+  }
+
+  it("abre a ficha do endereço e mostra as partes, com o nome no topo", () => {
+    const { raiz, store, tela } = montar();
+    expect(store.abrir).toHaveBeenCalledExactlyOnceWith(7);
+    expect(raiz.querySelector("app-saude")).toBeNull();
+    store.ficha.set(criarFichaVazia("Agente"));
+    tela.detectChanges();
+    for (const parte of [
+      "identidade", "saude", "defesas", "atributos", "numeros-jogo", "condicoes", "lesoes",
+      "sanidade", "conta-aberta", "historico-ficha",
+    ]) expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
+    expect(TestBed.inject(TopbarContextoService).contexto()).toBe("Agente");
+    tela.destroy();
+    expect(TestBed.inject(TopbarContextoService).contexto()).toBeNull();
+  });
+
+  it("mostra a gravação o tempo todo", () => {
+    const { raiz, store, tela } = montar();
+    store.ficha.set(criarFichaVazia("Agente"));
+    for (const [situacao, texto] of [
+      ["SALVA", "Salvo"], ["SALVANDO", "Salvando…"], ["SEM_CONEXAO", "Sem conexão. Guardado aqui"],
+    ]) {
+      store.situacao.set(situacao);
+      tela.detectChanges();
+      expect(raiz.querySelector(".agente__gravacao")!.textContent!.trim()).toBe(texto);
+    }
+  });
+
+  it("não dá as ações a quem só visualiza", () => {
+    const { raiz, store, tela } = montar();
+    store.ficha.set(criarFichaVazia("Agente"));
+    store.podeEditar.set(false);
+    tela.detectChanges();
+    expect(raiz.querySelector("app-coluna-acoes")).toBeNull();
+    expect(raiz.querySelector("app-historico-ficha")).toBeNull();
+    expect(raiz.querySelector(".agente__gravacao")!.textContent).toBe("Só leitura");
+  });
+
+  it("diz por que não abriu e tenta de novo", () => {
+    const { raiz, store, tela } = montar();
+    store.falha.set("Ficha não encontrada.");
+    tela.detectChanges();
+    expect(raiz.textContent).toContain("Ficha não encontrada.");
+    raiz.querySelector<HTMLButtonElement>("[estadoVazioAcao]")!.click();
+    expect(store.abrir).toHaveBeenCalledTimes(2);
+  });
+});

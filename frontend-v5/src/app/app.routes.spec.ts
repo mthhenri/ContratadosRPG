@@ -65,7 +65,7 @@ describe('Rotas — autenticação', () => {
     expect(elemento.querySelector('.perfil')).not.toBeNull();
   });
 
-  it.each(['/fichas', '/fichas/12', '/campanhas', '/campanhas/1/ficha/nova'])(
+  it.each(['/campanhas', '/campanhas/1/ficha/nova'])(
     'pede sessão em %s e, com ela, diz que a área ainda não chegou',
     async (url) => {
       expect((await navegar(url)).urlFinal).toBe(`/login?retorno=${encodeURIComponent(url)}`);

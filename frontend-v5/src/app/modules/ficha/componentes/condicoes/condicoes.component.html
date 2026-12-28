@@ -1,0 +1,127 @@
+<app-painel-lista
+    titulo="Condições"
+    marca="aviso"
+    vazio="Nenhuma condição."
+    rotuloAdicionar="Pôr uma condição"
+    [contagem]="contagem()"
+    [podeEditar]="podeEditar()"
+    (adicionar)="abrirNova()"
+>
+    @for (linha of linhas(); track linha.sofrida.id) {
+        <li
+            app-item-lista
+            [nome]="linha.nome"
+            [etiqueta]="linha.etiqueta"
+            [descricao]="linha.efeito"
+            [podeEditar]="podeEditar() && !linha.daSaude"
+            [editavel]="linha.editavel"
+            (editar)="rascunho.set(linha.sofrida)"
+            (tirar)="tirar(linha.sofrida)"
+        >
+            @if (linha.deDano) {
+                <div class="linha-extra">
+                    <span>Acúmulos</span>
+                    @if (podeEditar()) {
+                        <app-step-input
+                            tamanho="compacto"
+                            [ariaRotulo]="'Acúmulos de ' + linha.nome"
+                            [min]="1"
+                            [max]="99"
+                            [valorExterno]="linha.acumulos"
+                            (valorAlterado)="mudarAcumulos(linha.sofrida, $event)"
+                        />
+                    } @else {
+                        <strong>{{ linha.acumulos }}</strong>
+                    }
+                </div>
+            }
+        </li>
+    }
+    @for (linha of derivadas(); track linha.condicao) {
+        <li
+            app-item-lista
+            [nome]="linha.nome"
+            [etiqueta]="linha.etiqueta"
+            [descricao]="linha.efeito"
+        ></li>
+    }
+</app-painel-lista>
+
+<app-modal
+    largura="min(92vw, 460px)"
+    posicao="inferior"
+    [titulo]="rascunho()?.id ? 'Mudar condição' : 'Pôr condição'"
+    [aberto]="rascunho() !== null"
+    (fechou)="rascunho.set(null)"
+>
+    @if (rascunho(); as atual) {
+        <form class="formulario" novalidate (submit)="salvar($event)">
+            @if (atual.id) {
+                <strong>{{ escolhida()?.nome }}</strong>
+            } @else {
+                <app-escolha
+                    rotulo="Condição"
+                    [opcoes]="opcoes()"
+                    [valor]="atual.condicao ?? ''"
+                    (escolheu)="escolher($event)"
+                />
+            }
+            @if (escolhida(); as escolhida) {
+                <p class="formulario__nota">{{ escolhida.efeito }}</p>
+                <div class="formulario__dupla">
+                    @if (escolhida.deDano) {
+                        <app-escolha
+                            rotulo="Dado por acúmulo"
+                            [opcoes]="FACES"
+                            [valor]="'' + (atual.faces ?? '')"
+                            (escolheu)="preencher({ faces: comoFaces($event) })"
+                        />
+                        @if (!atual.id) {
+                            <div class="formulario__grupo">
+                                <span class="formulario__rotulo" aria-hidden="true">Acúmulos</span>
+                                <app-step-input
+                                    ariaRotulo="Acúmulos"
+                                    [min]="1"
+                                    [max]="99"
+                                    [valorExterno]="atual.acumulos ?? 1"
+                                    (valorAlterado)="preencher({ acumulos: $event })"
+                                />
+                            </div>
+                        }
+                    }
+                    @if (escolhida.corroido) {
+                        <app-escolha
+                            rotulo="Tipo do golpe"
+                            [opcoes]="TIPOS_DANO"
+                            [valor]="atual.tipoDano ?? ''"
+                            (escolheu)="preencher({ tipoDano: comoTipo($event) })"
+                        />
+                    }
+                    @if (escolhida.temTeste) {
+                        <app-campo rotulo="DT do teste (opcional)">
+                            <input
+                                class="campo__controle"
+                                type="number"
+                                inputmode="numeric"
+                                min="1"
+                                max="999"
+                                [value]="atual.dt ?? ''"
+                                (input)="lerDt($event)"
+                            />
+                        </app-campo>
+                    }
+                </div>
+            }
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="submit"
+                class="formulario__salvar"
+                [disabled]="!atual.condicao"
+            >
+                {{ atual.id ? "Salvar" : "Pôr condição" }}
+            </button>
+        </form>
+    }
+</app-modal>

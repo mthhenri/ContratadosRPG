@@ -11,6 +11,7 @@ import type {
 } from "./estado.dtos";
 
 export interface PesoCenaDto {
+    readonly nome: string;
     readonly dt: number;
     /** Corte no limite de gasto diante do gatilho. */
     readonly corte: number;
@@ -18,12 +19,12 @@ export interface PesoCenaDto {
 
 /** Fonte: docs/core/sistema-v5.0.0.md — "Teste de Medo". */
 export const PESOS_CENA: Readonly<Record<PesoCenaEnum, PesoCenaDto>> = {
-    [PesoCenaEnum.INQUIETANTE]: { dt: 15, corte: 0 },
-    [PesoCenaEnum.PERTURBADORA]: { dt: 20, corte: 0 },
-    [PesoCenaEnum.TRAUMATICA]: { dt: 25, corte: 1 },
-    [PesoCenaEnum.DEVASTADORA]: { dt: 30, corte: 2 },
-    [PesoCenaEnum.AVASSALADORA]: { dt: 35, corte: 4 },
-    [PesoCenaEnum.INCONCEBIVEL]: { dt: 40, corte: 6 },
+    [PesoCenaEnum.INQUIETANTE]: { nome: "Inquietante", dt: 15, corte: 0 },
+    [PesoCenaEnum.PERTURBADORA]: { nome: "Perturbadora", dt: 20, corte: 0 },
+    [PesoCenaEnum.TRAUMATICA]: { nome: "Traumática", dt: 25, corte: 1 },
+    [PesoCenaEnum.DEVASTADORA]: { nome: "Devastadora", dt: 30, corte: 2 },
+    [PesoCenaEnum.AVASSALADORA]: { nome: "Avassaladora", dt: 35, corte: 4 },
+    [PesoCenaEnum.INCONCEBIVEL]: { nome: "Inconcebível", dt: 40, corte: 6 },
 };
 
 /**

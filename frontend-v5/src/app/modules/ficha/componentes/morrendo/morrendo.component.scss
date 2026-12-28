@@ -1,0 +1,30 @@
+@use "tema/breakpoints" as bp;
+
+:host:empty {
+    display: none;
+}
+
+.morrendo {
+    &__lesao {
+        flex: 1 1 160px;
+    }
+
+    &__teste {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-4) var(--space-12);
+        margin: 0 0 var(--space-4);
+    }
+
+    &__conta {
+        font: 700 14px var(--font-mono);
+    }
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

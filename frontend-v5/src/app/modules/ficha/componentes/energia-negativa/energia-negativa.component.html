@@ -1,0 +1,60 @@
+@if (vista(); as vista) {
+    <app-painel-lista
+        titulo="Energia negativa"
+        marca="aviso"
+        vazio="Nenhuma penalidade anotada."
+        rotuloAdicionar=""
+        [contagem]="vista.contagem"
+        [podeEditar]="false"
+    >
+        @if (vista.faltam > 0) {
+            <app-aviso-ficha>
+                Cada {{ vista.tamanho }} de Energia abaixo de 0 traz uma penalidade.
+                {{
+                    vista.faltam === 1
+                        ? "Falta 1: role 1D12."
+                        : "Faltam " + vista.faltam + ": role 1D12 para cada."
+                }}
+                @if (podeEditar()) {
+                    <app-escolha
+                        avisoAcoes
+                        rotulo="Saiu no 1D12"
+                        placeholder="Escolha a penalidade"
+                        valor=""
+                        [opcoes]="opcoes()"
+                        (escolheu)="por($event)"
+                    />
+                }
+            </app-aviso-ficha>
+        }
+        @if (vista.sobra; as sobra) {
+            <app-aviso-ficha icone="info">
+                A Energia subiu, e a penalidade mais funda sai.
+                @if (podeEditar()) {
+                    <button
+                        avisoAcoes
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="tirar(sobra.id)"
+                    >
+                        Tirar {{ nomear(sobra.penalidade) }}
+                    </button>
+                }
+            </app-aviso-ficha>
+        }
+        @for (item of vista.itens; track item.id) {
+            <li
+                app-item-lista
+                [etiqueta]="item.faixa"
+                [nome]="item.nome"
+                [descricao]="item.efeito"
+                [editavel]="false"
+                [podeEditar]="podeEditar()"
+                (tirar)="tirar(item.id)"
+            ></li>
+        }
+    </app-painel-lista>
+}

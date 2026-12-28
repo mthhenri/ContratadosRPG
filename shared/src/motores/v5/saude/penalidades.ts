@@ -3,16 +3,45 @@ import { AtributoEnum, CondicaoEnum, NumeroAgenteEnum, PenalidadeEnergiaEnum } f
 
 const { FORCA, LUTA, MEDICINA, PONTARIA, SENTIDOS } = AtributoEnum;
 
-/** Penalidades que tiram 1 dado de alguns testes. */
-const DADO_PERDIDO: Readonly<Partial<Record<PenalidadeEnergiaEnum, {
-    readonly nome: string;
-    readonly atributos: readonly AtributoEnum[];
-}>>> = {
-    [PenalidadeEnergiaEnum.CAIMBRA]: { nome: "Cãimbra", atributos: [FORCA, LUTA] },
-    [PenalidadeEnergiaEnum.MAOS_TREMENDO]: {
-        nome: "Mãos Tremendo", atributos: [LUTA, PONTARIA, MEDICINA],
+/** Fonte: docs/core/sistema-v5.0.0.md — "Energia Negativa". */
+export const PENALIDADES_ENERGIA: Readonly<Record<PenalidadeEnergiaEnum, {
+    readonly nome: string; readonly efeito: string;
+}>> = {
+    [PenalidadeEnergiaEnum.CAIMBRA]: { nome: "Cãimbra", efeito: "−1 dado em Força e Luta." },
+    [PenalidadeEnergiaEnum.FORA_DE_RITMO]: {
+        nome: "Fora de Ritmo", efeito: "As habilidades custam +1 E.",
     },
-    [PenalidadeEnergiaEnum.VISAO_TURVA]: { nome: "Visão Turva", atributos: [SENTIDOS, PONTARIA] },
+    [PenalidadeEnergiaEnum.FRAGIL]: { nome: "Frágil", efeito: "Fica Frágil." },
+    [PenalidadeEnergiaEnum.BRACOS_PESADOS]: {
+        nome: "Braços Pesados", efeito: "−1 dado de dano nos ataques.",
+    },
+    [PenalidadeEnergiaEnum.GUARDA_BAIXA]: { nome: "Guarda Baixa", efeito: "Fica Exposto." },
+    [PenalidadeEnergiaEnum.INSOLACAO]: {
+        nome: "Insolação", efeito: "Perde a ação padrão do próximo turno.",
+    },
+    [PenalidadeEnergiaEnum.ENRIJECIDO]: {
+        nome: "Enrijecido", efeito: "Fica Enrijecido: −2 m de deslocamento.",
+    },
+    [PenalidadeEnergiaEnum.MAOS_TREMENDO]: {
+        nome: "Mãos Tremendo", efeito: "−1 dado em Luta, Pontaria e Medicina.",
+    },
+    [PenalidadeEnergiaEnum.OFEGANTE]: {
+        nome: "Ofegante", efeito: "O limite de gasto cai 1, até o mínimo de 1.",
+    },
+    [PenalidadeEnergiaEnum.PRESSAO_BAIXA]: {
+        nome: "Pressão Baixa", efeito: "Fica Inconsciente até o fim do próximo turno.",
+    },
+    [PenalidadeEnergiaEnum.VISAO_TURVA]: {
+        nome: "Visão Turva", efeito: "−1 dado em Sentidos e Pontaria.",
+    },
+    [PenalidadeEnergiaEnum.ZONZO]: { nome: "Zonzo", efeito: "Fica Abalado." },
+};
+
+/** Atributos em que a penalidade tira 1 dado. */
+const DADO_PERDIDO: Readonly<Partial<Record<PenalidadeEnergiaEnum, readonly AtributoEnum[]>>> = {
+    [PenalidadeEnergiaEnum.CAIMBRA]: [FORCA, LUTA],
+    [PenalidadeEnergiaEnum.MAOS_TREMENDO]: [LUTA, PONTARIA, MEDICINA],
+    [PenalidadeEnergiaEnum.VISAO_TURVA]: [SENTIDOS, PONTARIA],
 };
 
 /**
@@ -42,12 +71,13 @@ export function contarPenalidade(
 export function listarBonusPenalidades(
     penalidades: readonly PenalidadeEnergiaEnum[],
 ): readonly BonusDto[] {
-    return penalidades.flatMap((penalidade) => {
-        const perda = DADO_PERDIDO[penalidade];
-        return (perda?.atributos ?? []).map((atributo) => ({
-            origem: perda!.nome, valor: -1, numero: NumeroAgenteEnum.DADOS_TESTE, atributo,
-        }));
-    });
+    return penalidades.flatMap((penalidade) =>
+        (DADO_PERDIDO[penalidade] ?? []).map((atributo) => ({
+            origem: PENALIDADES_ENERGIA[penalidade].nome,
+            valor: -1,
+            numero: NumeroAgenteEnum.DADOS_TESTE,
+            atributo,
+        })));
 }
 
 /** Condições que as penalidades trazem. Fonte: docs/core/sistema-v5.0.0.md — "Energia Negativa". */

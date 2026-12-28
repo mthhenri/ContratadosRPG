@@ -125,7 +125,7 @@ export interface AgenteEstadoDto {
     readonly condicoes: readonly AgenteCondicaoDto[];
     /** Em Morrendo, depois de um crítico no teste. */
     readonly acordado: boolean;
-    /** DT do próximo teste de Morrendo; `null` fora dele. */
+    /** DT do próximo teste de Morrendo. Fica até o fim da cena; `null` quando não houve queda. */
     readonly dtMorrendo: number | null;
     readonly lesoes: readonly LesaoDto[];
     readonly marcasSanidade: readonly MarcaSanidadeDto[];

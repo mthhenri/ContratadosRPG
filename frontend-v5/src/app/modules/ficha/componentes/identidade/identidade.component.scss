@@ -1,0 +1,77 @@
+@use "tema/breakpoints" as bp;
+
+.identidade {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--space-12) var(--space-16);
+
+    @include bp.mobile {
+        grid-template-columns: 72px minmax(0, 1fr);
+    }
+
+    &__retrato {
+        grid-row: 1 / span 2;
+        width: 120px;
+        height: 150px;
+
+        @include bp.mobile {
+            grid-row: 1;
+            width: 72px;
+            height: 72px;
+        }
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-8);
+        min-width: 0;
+    }
+
+    &__nome {
+        margin: 0;
+        font: 700 24px/1.15 var(--font-mono);
+        color: var(--text);
+        overflow-wrap: anywhere;
+
+        @include bp.mobile {
+            font-size: 20px;
+        }
+    }
+
+    &__carreira {
+        min-width: 0;
+
+        @include bp.mobile {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+    }
+
+    &__linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8) var(--space-12);
+    }
+
+    // O botão ao lado abre o seletor de arquivo do sistema.
+    &__arquivo {
+        display: none;
+    }
+
+    &__dica {
+        font: 12px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__salvar {
+        align-self: flex-end;
+    }
+}

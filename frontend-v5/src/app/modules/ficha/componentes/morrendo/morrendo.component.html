@@ -1,0 +1,116 @@
+@switch (situacao()) {
+    @case ("ZERADA") {
+        <app-aviso-ficha tom="vida" icone="morrendo">
+            <strong>A Vida chegou a 0.</strong> O agente entra em Morrendo. Se o golpe foi Mental,
+            fica Enlouquecido e ganha um Medo ligado à fonte.
+            @if (podeEditar()) {
+                <ng-container ngProjectAs="[avisoAcoes]">
+                    <app-escolha
+                        class="morrendo__lesao"
+                        rotulo="Lesão deste golpe"
+                        [opcoes]="opcoesLesao"
+                        [valor]="lesao()"
+                        (escolheu)="lesao.set($event)"
+                    />
+                    <button
+                        app-botao
+                        variante="perigo"
+                        tamanho="medio"
+                        type="button"
+                        (click)="cair()"
+                    >
+                        Morrendo, DT {{ dtAoCair() }}
+                    </button>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="enlouquecer()"
+                    >
+                        Enlouquecido
+                    </button>
+                </ng-container>
+            }
+        </app-aviso-ficha>
+    }
+    @case ("MORRENDO") {
+        <app-aviso-ficha tom="vida" icone="morrendo">
+            <p class="morrendo__teste">
+                <strong>{{ acordado() ? "Morrendo, acordado" : "Morrendo" }}</strong>
+                <span class="morrendo__conta">
+                    Vigor&ngsp;<app-numero-ficha
+                        [alvo]="DADOS"
+                        unidade="D20"
+                    />&ngsp;<app-numero-ficha
+                        [alvo]="BONUS"
+                        [comSinal]="true"
+                    />&ngsp;contra DT&ngsp;<app-numero-digitado
+                        rotulo="DT do próximo teste"
+                        [valor]="dt()"
+                        [max]="999"
+                        [podeEditar]="podeEditar()"
+                        (mudou)="mudarDt($event)"
+                    />
+                </span>
+            </p>
+            Teste a cada turno: falhar é morrer. Dano sofrido pede um teste extra, contra a DT do
+            turno. Um aliado estabiliza com Medicina contra a mesma DT.
+            @if (podeEditar()) {
+                <ng-container ngProjectAs="[avisoAcoes]">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="passar(false)"
+                    >
+                        Passou no turno
+                    </button>
+                    @if (!acordado()) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="passar(true)"
+                        >
+                            Passou com crítico
+                        </button>
+                    }
+                    <button
+                        app-botao
+                        variante="positivo"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="estabilizar()"
+                    >
+                        Estabilizado
+                    </button>
+                </ng-container>
+            }
+        </app-aviso-ficha>
+    }
+    @case ("FORA") {
+        <app-aviso-ficha icone="info">
+            Se cair de novo nesta cena, a DT continua em {{ dt() }}, mais a lesão do golpe.
+            @if (podeEditar()) {
+                <button
+                    avisoAcoes
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="encerrarCena()"
+                >
+                    Fim da cena
+                </button>
+            }
+        </app-aviso-ficha>
+    }
+}

@@ -1,0 +1,115 @@
+@if (ficha(); as ficha) {
+    <app-cartao titulo="Identidade">
+        <span cartaoIndice>//</span>
+        @if (podeEditar()) {
+            <button
+                cartaoFim
+                app-botao-icone
+                tamanho="compacto"
+                type="button"
+                aria-label="Editar identidade"
+                (click)="abrir()"
+            >
+                <app-icone nome="editar" />
+            </button>
+        }
+
+        <div class="identidade">
+            <app-retrato
+                class="identidade__retrato"
+                [imagemUrl]="imagemUrl()"
+                [cor]="ficha.cor"
+            />
+            <div class="identidade__textos">
+                <h2 class="identidade__nome">{{ ficha.nome }}</h2>
+                <app-chip variante="sutil" [quebravel]="true">{{ formacaoTexto() }}</app-chip>
+            </div>
+            <app-carreira class="identidade__carreira" />
+        </div>
+    </app-cartao>
+
+    <app-modal
+        titulo="Editar identidade"
+        largura="min(92vw, 520px)"
+        posicao="inferior"
+        [aberto]="editando()"
+        (fechou)="editando.set(false)"
+    >
+        @if (editando() && formacao(); as formacao) {
+            <form class="identidade__form" novalidate (submit)="salvar($event)">
+                <app-campo rotulo="Nome" [erro]="podeSalvar() ? '' : 'Escreva um nome.'">
+                    <input
+                        class="campo__controle"
+                        type="text"
+                        maxlength="120"
+                        autocomplete="off"
+                        [formControl]="nome"
+                    />
+                </app-campo>
+                <app-campos-formacao [formacao]="formacao" (mudou)="this.formacao.set($event)" />
+                <div class="identidade__linha">
+                    <app-seletor-cor rotulo="Cor da ficha" [formControl]="cor" />
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="cor.setValue(null)"
+                    >
+                        Tirar a cor
+                    </button>
+                </div>
+                <div class="identidade__linha">
+                    <input
+                        #arquivo
+                        class="identidade__arquivo"
+                        type="file"
+                        tabindex="-1"
+                        aria-label="Escolher imagem"
+                        [accept]="tiposImagem"
+                        (change)="escolherImagem($event)"
+                    />
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        [carregando]="enviandoImagem()"
+                        (click)="arquivo.click()"
+                    >
+                        <app-icone nome="imagem" />
+                        {{ imagemUrl() ? "Trocar imagem" : "Pôr imagem" }}
+                    </button>
+                    @if (imagemUrl()) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="medio"
+                            type="button"
+                            [disabled]="enviandoImagem()"
+                            (click)="trocarImagem(null)"
+                        >
+                            Tirar imagem
+                        </button>
+                    }
+                    <span class="identidade__dica" role="status">
+                        {{ erroImagem() || "A imagem muda na hora. Até 2 MB." }}
+                    </span>
+                </div>
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="submit"
+                    class="identidade__salvar"
+                    [disabled]="!podeSalvar()"
+                >
+                    Salvar
+                </button>
+            </form>
+        }
+    </app-modal>
+}

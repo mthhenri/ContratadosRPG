@@ -8,6 +8,7 @@ import {
     calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, contarFaixasNegativas,
     estaMachucado, obterPenalidadeEnergia,
 } from "./saude";
+import { PENALIDADES_ENERGIA } from "./penalidades";
 
 const { COMBATENTE, SUPORTE, ESPECIALISTA } = ClasseEnum;
 
@@ -117,6 +118,13 @@ describe("Energia negativa — livro, Energia Negativa", () => {
         expect(doMotor).toEqual(doLivro);
         expect(Object.values(PenalidadeEnergiaEnum)).toHaveLength(12);
         expect(() => obterPenalidadeEnergia(13)).toThrow(RangeError);
+    });
+
+    it("chama cada penalidade pelo nome do livro", () => {
+        const [tabela] = lerTabelas(lerSecao("Energia Negativa"));
+        for (const [dado, nome] of tabela.slice(1)) {
+            expect(PENALIDADES_ENERGIA[obterPenalidadeEnergia(Number(dado))].nome).toBe(nome);
+        }
     });
 });
 

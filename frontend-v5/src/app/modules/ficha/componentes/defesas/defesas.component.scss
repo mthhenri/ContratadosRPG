@@ -1,0 +1,100 @@
+@use "tema/breakpoints" as bp;
+
+.defesas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+
+    &__reacoes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        gap: var(--space-8);
+
+        @include bp.mobile {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &__impedida {
+        opacity: 0.6;
+    }
+
+    &__aparar {
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        text-decoration: underline dotted 1px;
+        text-underline-offset: 0.22em;
+    }
+
+    &__titulo {
+        margin: var(--space-4) 0 0;
+        font: 600 10px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+    }
+
+    &__resistencias {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+
+        @include bp.mobile {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    &__resistencia {
+        --cor: var(--dano-geral);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
+        padding: 5px 4px;
+        background: var(--surface-2);
+        border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+        border-radius: var(--radius-control);
+
+        &--fisico {
+            --cor: var(--dano-fisico);
+        }
+        &--balistico {
+            --cor: var(--dano-balistico);
+        }
+        &--explosao {
+            --cor: var(--dano-explosao);
+        }
+        &--quimico {
+            --cor: var(--dano-quimico);
+        }
+        // O tema ainda não tem uma cor para o dano Mental: o violeta de ajuda é o que sobra livre.
+        &--mental {
+            --cor: var(--help);
+        }
+    }
+
+    &__tipo {
+        font: 9px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-mute);
+    }
+
+    &__numero {
+        font: 700 15px var(--font-mono);
+        color: var(--cor);
+    }
+
+    &__fraqueza {
+        font: 10px var(--font-sans);
+        color: var(--warning-texto);
+    }
+
+    &__dica {
+        margin: 0;
+        font: 12px/1.4 var(--font-sans);
+        color: var(--text-mute);
+    }
+}

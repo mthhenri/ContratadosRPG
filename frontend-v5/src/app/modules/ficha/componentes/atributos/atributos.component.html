@@ -1,0 +1,70 @@
+@if (pontos(); as pontos) {
+    <app-cartao titulo="Atributos">
+        <span cartaoIndice>//</span>
+        <span cartaoFim class="atributos__fim">
+            <span class="atributos__contagem">{{ contagem()?.resumo }}</span>
+            @if (podeEditar()) {
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    [ativo]="editando()"
+                    [attr.aria-label]="editando() ? 'Terminar a mudança' : 'Mudar os pontos'"
+                    (click)="editando.set(!editando())"
+                >
+                    <app-icone [nome]="editando() ? 'check' : 'editar'" />
+                </button>
+            }
+        </span>
+
+        <div class="atributos">
+            @if (contagem()?.aviso; as aviso) {
+                <app-aviso-ficha>{{ aviso }}</app-aviso-ficha>
+            }
+            @for (grupo of grupos; track grupo.nome) {
+                <section class="atributos__grupo">
+                    <h3 class="atributos__titulo">{{ grupo.nome }}</h3>
+                    <div class="atributos__grade">
+                        @for (item of grupo.atributos; track item.atributo) {
+                            <div class="atributos__ladrilho">
+                                <span class="atributos__nome">{{ item.nome }}</span>
+                                @if (editando()) {
+                                    <app-step-input
+                                        tamanho="compacto"
+                                        [ariaRotulo]="'Pontos de ' + item.nome"
+                                        [min]="PONTOS_MINIMOS"
+                                        [max]="PONTOS_MAXIMOS"
+                                        [valorExterno]="pontos[item.atributo]"
+                                        (valorAlterado)="definir(item.atributo, $event)"
+                                    />
+                                } @else {
+                                    <app-numero-ficha
+                                        class="atributos__valor"
+                                        [alvo]="item.valor"
+                                    />
+                                }
+                                <span class="atributos__teste">
+                                    <app-numero-ficha
+                                        [alvo]="item.dados"
+                                        unidade="D20"
+                                    />&ngsp;<app-numero-ficha
+                                        [alvo]="item.bonus"
+                                        [comSinal]="true"
+                                    />
+                                </span>
+                                @if (piores()[item.atributo]; as piores) {
+                                    <span class="atributos__pior">
+                                        Rola {{ piores }}D20, o pior
+                                    </span>
+                                }
+                                <span class="atributos__dt">
+                                    DT&ngsp;<app-numero-ficha [alvo]="item.dt" />
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </app-cartao>
+}

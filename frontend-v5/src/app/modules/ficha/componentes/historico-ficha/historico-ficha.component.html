@@ -1,0 +1,87 @@
+<app-modal
+    titulo="Histórico da ficha"
+    largura="min(94vw, 620px)"
+    posicao="inferior"
+    [aberto]="aberto()"
+    (fechou)="fechou.emit()"
+>
+    @if (aberto()) {
+        <ol class="historico">
+            @for (revisao of revisoes(); track revisao.revisao; let atual = $first) {
+                <li class="historico__item">
+                    <div class="historico__textos">
+                        <span class="historico__quando">
+                            {{ revisao.revisao }}. {{ revisao.data | date: "dd/MM/yyyy HH:mm" }}
+                        </span>
+                        <span class="historico__oque">{{ descrever(revisao) }}</span>
+                        <span class="historico__quem">{{ revisao.autorNome }}</span>
+                    </div>
+                    @if (atual) {
+                        <span class="historico__atual">Como está agora</span>
+                    } @else {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            type="button"
+                            [attr.aria-label]="'Voltar ao ponto ' + revisao.revisao"
+                            (click)="voltarA(revisao)"
+                        >
+                            Voltar aqui
+                        </button>
+                    }
+                </li>
+            }
+        </ol>
+        @switch (situacao()) {
+            @case ("CARREGANDO") {
+                <div class="historico__esqueletos" role="status" aria-label="Carregando histórico">
+                    @for (i of [0, 1, 2]; track i) {
+                        <app-esqueleto class="historico__esqueleto" />
+                    }
+                </div>
+            }
+            @case ("FALHOU") {
+                <app-estado-vazio
+                    icone="alerta"
+                    tamanho="compacto"
+                    titulo="O histórico não abriu."
+                >
+                    <button
+                        estadoVazioAcao
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="carregarMais()"
+                    >
+                        Tentar de novo
+                    </button>
+                </app-estado-vazio>
+            }
+            @default {
+                @if (revisoes().length === 0) {
+                    <app-estado-vazio
+                        tamanho="compacto"
+                        titulo="Nada mudou ainda."
+                        linhaApoio="Cada mudança na ficha aparece aqui, com quem fez."
+                    />
+                } @else if (temMais()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="medio"
+                        type="button"
+                        class="historico__mais"
+                        (click)="carregarMais()"
+                    >
+                        Ver mais antigas
+                    </button>
+                }
+            }
+        }
+    }
+</app-modal>

@@ -28,9 +28,10 @@
 > [m13-04](../specs/done/m13-04-passagem-entre-os-sites.spec.md) (passar de um site ao outro já logado), a
 > [m13-05](../specs/done/m13-05-formato-e-gravacao.spec.md) (a ficha 5.0.0 tem formato, muda aos pedaços por
 > `ficha/agente`, guarda cada mudança e volta a um ponto anterior), a
-> [m13-06](../specs/done/m13-06-tempo-real-da-ficha.spec.md) (mudança na hora em todas as telas e fila sem internet) e a
-> [m13-07](../specs/done/m13-07-conta-aberta-e-ajuste.spec.md) (todo número abre a conta e aceita ajuste na mão; falta
-> a página que as usa, m13-08). Nada desta branch vai à `master` sem autorização do autor.
+> [m13-06](../specs/done/m13-06-tempo-real-da-ficha.spec.md) (mudança na hora em todas as telas e fila sem internet), a
+> [m13-07](../specs/done/m13-07-conta-aberta-e-ajuste.spec.md) (todo número abre a conta e aceita ajuste na mão) e a
+> [m13-08](../specs/done/m13-08-ficha-principal.spec.md) (lista de fichas e a ficha principal, jogável sem habilidades
+> nem itens). A próxima é a m13-09. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

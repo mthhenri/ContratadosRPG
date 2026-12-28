@@ -1,0 +1,168 @@
+import { Component, computed, inject, signal } from "@angular/core";
+import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
+import { CondicaoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
+import { NOME_TIPO_DANO } from "@contratados-rpg/shared/motores/v5/ficha";
+import type { AgenteCondicaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+
+import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { Campo } from "../../../../shared/ui/campo/campo.component";
+import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
+import { FichaAgenteStore } from "../../ficha-agente.store";
+import { Escolha } from "../escolha/escolha.component";
+import { ItemLista } from "../item-lista/item-lista.component";
+import { PainelLista } from "../painel-lista/painel-lista.component";
+
+type CondicaoSofrida = AgenteCondicaoDto["condicao"];
+
+const FACES = [3, 4, 6, 8, 10, 12, 20].map((faces) => ({
+  valor: String(faces), rotulo: `1D${faces}`,
+}));
+const TIPOS_DANO = Object.values(TipoDanoEnum)
+  .map((tipo) => ({ valor: tipo, rotulo: NOME_TIPO_DANO[tipo] }));
+/** Estas a ficha põe e tira sozinha, ou têm o próprio lugar na Saúde. */
+const FORA_DA_ESCOLHA: readonly CondicaoEnum[] = [
+  CondicaoEnum.MACHUCADO, CondicaoEnum.SOBRECARREGADO, CondicaoEnum.MORRENDO,
+];
+
+/**
+ * As condições do agente. As que o jogador pôs podem mudar e sair; as que vêm de outra, ou da
+ * própria ficha, aparecem com a causa.
+ */
+@Component({
+  selector: "app-condicoes",
+  imports: [Botao, Campo, Escolha, ItemLista, Modal, PainelLista, StepInput],
+  templateUrl: "./condicoes.component.html",
+  styleUrl: "../formulario-ficha.scss",
+})
+export class Condicoes {
+  private readonly store = inject(FichaAgenteStore);
+
+  protected readonly podeEditar = this.store.podeEditar;
+  protected readonly FACES = FACES;
+  protected readonly TIPOS_DANO = TIPOS_DANO;
+
+  private readonly sofridas = computed(() => this.store.ficha()?.estado.condicoes ?? []);
+  protected readonly linhas = computed(() => this.sofridas().map((sofrida) => {
+    const { condicao, faces, dt, tipoDano } = sofrida;
+    const { nome, efeito } = CONDICOES[condicao];
+    return {
+      sofrida,
+      nome: tipoDano ? `${nome} (${NOME_TIPO_DANO[tipoDano]})` : nome,
+      efeito,
+      deDano: ehCondicaoDeDano(condicao),
+      acumulos: sofrida.acumulos ?? 1,
+      etiqueta: [faces && `1D${faces} por acúmulo`, dt && `DT ${dt}`].filter(Boolean).join(", "),
+      daSaude: condicao === CondicaoEnum.MORRENDO,
+      editavel: this.temCampos(condicao),
+    };
+  }));
+  protected readonly derivadas = computed(() => {
+    const sofridas = new Set<CondicaoEnum>(this.sofridas().map(({ condicao }) => condicao));
+    return (this.store.agente()?.condicoes ?? [])
+      .filter(({ condicao }) => !sofridas.has(condicao))
+      .map(({ condicao, causa }) => ({
+        condicao,
+        nome: CONDICOES[condicao].nome,
+        efeito: CONDICOES[condicao].efeito,
+        etiqueta: causa ? `Vem de ${CONDICOES[causa].nome}` : "A ficha põe sozinha",
+      }));
+  });
+  protected readonly contagem = computed(
+    () => String(this.linhas().length + this.derivadas().length),
+  );
+
+  /** O que está no formulário; `null` com ele fechado. */
+  protected readonly rascunho = signal<Partial<AgenteCondicaoDto> | null>(null);
+  protected readonly escolhida = computed(() => {
+    const condicao = this.rascunho()?.condicao;
+    if (!condicao) return null;
+    return {
+      ...CONDICOES[condicao],
+      deDano: ehCondicaoDeDano(condicao),
+      corroido: condicao === CondicaoEnum.CORROIDO,
+      temTeste: CONDICOES[condicao].resiste.length > 0,
+    };
+  });
+  /** Só o Corroído se repete: um por tipo de dano. */
+  protected readonly opcoes = computed(() => {
+    const sofridas = this.sofridas();
+    return Object.values(CondicaoEnum)
+      .filter((condicao) => !FORA_DA_ESCOLHA.includes(condicao)
+        && (condicao === CondicaoEnum.CORROIDO
+          || !sofridas.some((sofrida) => sofrida.condicao === condicao)))
+      .map((condicao) => ({ valor: condicao, rotulo: CONDICOES[condicao].nome }))
+      .sort((uma, outra) => uma.rotulo.localeCompare(outra.rotulo, "pt-BR"));
+  });
+
+  protected abrirNova(): void {
+    this.rascunho.set({});
+  }
+
+  protected escolher(condicao: string): void {
+    this.rascunho.set({
+      condicao: condicao as CondicaoSofrida,
+      ...(ehCondicaoDeDano(condicao as CondicaoEnum) && { acumulos: 1, faces: 6 }),
+    });
+  }
+
+  protected preencher(campos: Partial<AgenteCondicaoDto>): void {
+    this.rascunho.update((atual) => ({ ...atual, ...campos }));
+  }
+
+  protected lerDt(evento: Event): void {
+    const valor = Math.trunc(Number((evento.target as HTMLInputElement).value));
+    this.preencher({ dt: valor > 0 ? Math.min(valor, 999) : undefined });
+  }
+
+  protected salvar(evento: Event): void {
+    evento.preventDefault();
+    const rascunho = this.rascunho();
+    if (!rascunho?.condicao) return;
+    const { id, condicao, acumulos, tipoDano, faces, dt } = rascunho;
+    if (id) {
+      // O acúmulo muda na linha, como diferença.
+      this.store.mudar({
+        tipo: "ALTERAR",
+        parte: "estado.condicoes",
+        id,
+        campos: { tipoDano: tipoDano ?? null, faces: faces ?? null, dt: dt ?? null },
+      });
+    } else {
+      const elemento: AgenteCondicaoDto = {
+        id: crypto.randomUUID(),
+        condicao,
+        ...(acumulos !== undefined && { acumulos }),
+        ...(tipoDano !== undefined && { tipoDano }),
+        ...(faces !== undefined && { faces }),
+        ...(dt !== undefined && { dt }),
+      };
+      this.store.mudar({ tipo: "POR", parte: "estado.condicoes", elemento });
+    }
+    this.rascunho.set(null);
+  }
+
+  protected mudarAcumulos({ id, acumulos = 1 }: AgenteCondicaoDto, novos: number): void {
+    if (novos === acumulos) return;
+    this.store.mudar({
+      tipo: "SOMAR", parte: "estado.condicoes", id, campo: "acumulos", diferenca: novos - acumulos,
+    });
+  }
+
+  protected tirar({ id }: AgenteCondicaoDto): void {
+    this.store.mudar({ tipo: "TIRAR", parte: "estado.condicoes", id });
+  }
+
+  protected comoFaces(faces: string): number {
+    return Number(faces);
+  }
+
+  protected comoTipo(tipo: string): TipoDanoEnum {
+    return tipo as TipoDanoEnum;
+  }
+
+  private temCampos(condicao: CondicaoEnum): boolean {
+    return ehCondicaoDeDano(condicao) || CONDICOES[condicao].resiste.length > 0;
+  }
+}

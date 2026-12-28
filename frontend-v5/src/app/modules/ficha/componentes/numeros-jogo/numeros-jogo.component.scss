@@ -1,0 +1,19 @@
+@use "tema/breakpoints" as bp;
+
+.numeros {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-8);
+
+    @include bp.tablet {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include bp.mobile {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__aviso {
+        grid-column: 1 / -1;
+    }
+}

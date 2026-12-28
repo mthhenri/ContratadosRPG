@@ -8,45 +8,134 @@ import type {
 const { DESTREZA, FORCA, LUTA, MEDICINA, PONTARIA, SENTIDOS, VIGOR, VONTADE } = AtributoEnum;
 
 function criarCondicao(
-    nome: string, grupo: CondicaoDto["grupo"], ...resiste: readonly AtributoEnum[]
+    nome: string, grupo: CondicaoDto["grupo"], efeito: string, ...resiste: readonly AtributoEnum[]
 ): CondicaoDto {
-    return { nome, grupo, resiste };
+    return { nome, grupo, efeito, resiste };
 }
 
 /**
- * Todas as condições, com o grupo e o atributo do teste.
+ * Todas as condições, com o grupo, o efeito em uma frase e o atributo do teste.
  *
- * Fonte: docs/core/sistema-v5.0.0.md — "Resistindo às Condições".
+ * Fonte: docs/core/sistema-v5.0.0.md — "Resistindo às Condições" e "Condições".
  */
 export const CONDICOES: Readonly<Record<CondicaoEnum, CondicaoDto>> = {
-    [CondicaoEnum.SANGRAMENTO]: criarCondicao("Sangramento", "FISICA", VIGOR),
-    [CondicaoEnum.EM_CHAMAS]: criarCondicao("Em Chamas", "FISICA", DESTREZA),
-    [CondicaoEnum.ENVENENADO]: criarCondicao("Envenenado", "FISICA", VIGOR),
-    [CondicaoEnum.CORROIDO]: criarCondicao("Corroído", "FISICA", DESTREZA),
-    [CondicaoEnum.ATORDOADO]: criarCondicao("Atordoado", "FISICA", VIGOR),
-    [CondicaoEnum.ELETRIFICADO]: criarCondicao("Eletrificado", "FISICA", VIGOR),
-    [CondicaoEnum.ENRIJECIDO]: criarCondicao("Enrijecido", "FISICA", FORCA),
-    [CondicaoEnum.IMOBILIZADO]: criarCondicao("Imobilizado", "FISICA", LUTA, FORCA),
-    [CondicaoEnum.VULNERAVEL]: criarCondicao("Vulnerável", "FISICA"),
-    [CondicaoEnum.EXPOSTO]: criarCondicao("Exposto", "FISICA"),
-    [CondicaoEnum.FLANQUEANDO]: criarCondicao("Flanqueando", null),
-    [CondicaoEnum.FRAGIL]: criarCondicao("Frágil", "FISICA"),
-    [CondicaoEnum.ABALADO]: criarCondicao("Abalado", "MENTAL", VONTADE),
-    [CondicaoEnum.AGARRADO]: criarCondicao("Agarrado", "FISICA", LUTA, FORCA),
-    [CondicaoEnum.BREU]: criarCondicao("Breu", null),
-    [CondicaoEnum.CAIDO]: criarCondicao("Caído", "FISICA"),
-    [CondicaoEnum.CANSADO]: criarCondicao("Cansado", "FISICA"),
-    [CondicaoEnum.ENLOUQUECIDO]: criarCondicao("Enlouquecido", "MENTAL"),
-    [CondicaoEnum.ESCURIDAO]: criarCondicao("Escuridão", null),
-    [CondicaoEnum.CEGO]: criarCondicao("Cego", "FISICA"),
-    [CondicaoEnum.FURTIVO]: criarCondicao("Furtivo", null),
-    [CondicaoEnum.HESITANTE]: criarCondicao("Hesitante", "MENTAL", VONTADE),
-    [CondicaoEnum.INCONSCIENTE]: criarCondicao("Inconsciente", null),
-    [CondicaoEnum.LENTO]: criarCondicao("Lento", "FISICA"),
-    [CondicaoEnum.SOBRECARREGADO]: criarCondicao("Sobrecarregado", null),
-    [CondicaoEnum.SURDO]: criarCondicao("Surdo", "FISICA"),
-    [CondicaoEnum.MACHUCADO]: criarCondicao("Machucado", null),
-    [CondicaoEnum.MORRENDO]: criarCondicao("Morrendo", null),
+    [CondicaoEnum.SANGRAMENTO]: criarCondicao(
+        "Sangramento", "FISICA",
+        "Perde Vida no início do turno: 1 dado Físico por acúmulo.", VIGOR,
+    ),
+    [CondicaoEnum.EM_CHAMAS]: criarCondicao(
+        "Em Chamas", "FISICA",
+        "Perde Vida no início do turno: 1 dado Químico de Fogo por acúmulo. Uma ação de "
+            + "movimento tira 1 acúmulo.", DESTREZA,
+    ),
+    [CondicaoEnum.ENVENENADO]: criarCondicao(
+        "Envenenado", "FISICA",
+        "Perde Vida no início do turno: 1 dado Químico Tóxico por acúmulo.", VIGOR,
+    ),
+    [CondicaoEnum.CORROIDO]: criarCondicao(
+        "Corroído", "FISICA",
+        "Perde Vida no início do turno: 1 dado Químico Ácido por acúmulo. Cada acúmulo "
+            + "tira 1 da resistência ao tipo do golpe que o aplicou.", DESTREZA,
+    ),
+    [CondicaoEnum.ATORDOADO]: criarCondicao(
+        "Atordoado", "FISICA",
+        "−1 dado em todos os testes.", VIGOR,
+    ),
+    [CondicaoEnum.ELETRIFICADO]: criarCondicao(
+        "Eletrificado", "FISICA",
+        "Não pode Esquivar.", VIGOR,
+    ),
+    [CondicaoEnum.ENRIJECIDO]: criarCondicao(
+        "Enrijecido", "FISICA",
+        "−2 m de deslocamento.", FORCA,
+    ),
+    [CondicaoEnum.IMOBILIZADO]: criarCondicao(
+        "Imobilizado", "FISICA",
+        "Não se desloca, não ataca e não reage. Só pode gastar a ação de movimento para "
+            + "tentar se soltar.", LUTA, FORCA,
+    ),
+    [CondicaoEnum.VULNERAVEL]: criarCondicao(
+        "Vulnerável", "FISICA",
+        "Não pode reagir e perde 5 de Defesa.",
+    ),
+    [CondicaoEnum.EXPOSTO]: criarCondicao(
+        "Exposto", "FISICA",
+        "Pode reagir, mas perde 2 de Defesa.",
+    ),
+    [CondicaoEnum.FLANQUEANDO]: criarCondicao(
+        "Flanqueando", null,
+        "Os ataques corpo a corpo contra o alvo causam +1 dado da base da arma.",
+    ),
+    [CondicaoEnum.FRAGIL]: criarCondicao(
+        "Frágil", "FISICA",
+        "Todo golpe com base que recebe causa +1 dado da base de quem ataca.",
+    ),
+    [CondicaoEnum.ABALADO]: criarCondicao(
+        "Abalado", "MENTAL",
+        "−1 dado nos testes de atributos mentais.", VONTADE,
+    ),
+    [CondicaoEnum.AGARRADO]: criarCondicao(
+        "Agarrado", "FISICA",
+        "Não se desloca nem ataca, e ainda pode reagir. Só pode gastar a ação de movimento "
+            + "para tentar se soltar.", LUTA, FORCA,
+    ),
+    [CondicaoEnum.BREU]: criarCondicao(
+        "Breu", null,
+        "−1 dado em Luta, Pontaria, Medicina e Sentidos pela visão.",
+    ),
+    [CondicaoEnum.CAIDO]: criarCondicao(
+        "Caído", "FISICA",
+        "Fica Exposto. Levantar gasta a ação de movimento.",
+    ),
+    [CondicaoEnum.CANSADO]: criarCondicao(
+        "Cansado", "FISICA",
+        "−1 dado nos testes de atributos físicos.",
+    ),
+    [CondicaoEnum.ENLOUQUECIDO]: criarCondicao(
+        "Enlouquecido", "MENTAL",
+        "Faz uma só ação no turno e só pode Esquivar. Fica Abalado e Exposto.",
+    ),
+    [CondicaoEnum.ESCURIDAO]: criarCondicao(
+        "Escuridão", null,
+        "−2 dados em Luta, Pontaria, Medicina e Sentidos pela visão. Não pode Mirar.",
+    ),
+    [CondicaoEnum.CEGO]: criarCondicao(
+        "Cego", "FISICA",
+        "−2 dados em Luta, Pontaria, Medicina e Sentidos pela visão. Não pode Mirar.",
+    ),
+    [CondicaoEnum.FURTIVO]: criarCondicao(
+        "Furtivo", null,
+        "Os inimigos não sabem onde ele está.",
+    ),
+    [CondicaoEnum.HESITANTE]: criarCondicao(
+        "Hesitante", "MENTAL",
+        "Não reage e faz só uma ação, padrão ou de movimento.", VONTADE,
+    ),
+    [CondicaoEnum.INCONSCIENTE]: criarCondicao(
+        "Inconsciente", null,
+        "Não pode agir e fica Vulnerável.",
+    ),
+    [CondicaoEnum.LENTO]: criarCondicao(
+        "Lento", "FISICA",
+        "O deslocamento cai pela metade.",
+    ),
+    [CondicaoEnum.SOBRECARREGADO]: criarCondicao(
+        "Sobrecarregado", null,
+        "Fica Exposto e Lento, e perde 2 dados em Luta, Força, Vigor, Destreza, Pontaria e "
+            + "Medicina.",
+    ),
+    [CondicaoEnum.SURDO]: criarCondicao(
+        "Surdo", "FISICA",
+        "Não ouve: a audição não conta na percepção.",
+    ),
+    [CondicaoEnum.MACHUCADO]: criarCondicao(
+        "Machucado", null,
+        "Está com menos da metade da Vida. É só um marcador.",
+    ),
+    [CondicaoEnum.MORRENDO]: criarCondicao(
+        "Morrendo", null,
+        "Fica Inconsciente e testa Vigor a cada turno. Falhar é morrer.",
+    ),
 };
 
 /** Condições que vêm junto com outra. */

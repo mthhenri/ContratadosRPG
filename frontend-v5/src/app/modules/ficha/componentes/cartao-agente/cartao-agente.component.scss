@@ -1,0 +1,96 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+    height: 100%;
+}
+
+.cartao-agente {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 16px 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+
+    &__link {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+        min-width: 0;
+        text-decoration: none;
+
+        &:hover .cartao-agente__nome {
+            color: var(--accent);
+        }
+
+        @include bp.mobile {
+            align-items: flex-start;
+        }
+    }
+
+    &__retrato {
+        flex: none;
+        width: 52px;
+        min-height: 60px;
+
+        @include bp.mobile {
+            height: 64px;
+        }
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__nome {
+        font: 700 15px var(--font-mono);
+        color: var(--text);
+        transition: color 0.15s ease;
+    }
+
+    &__meta {
+        font: 12px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__vitais {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 2px;
+        font: 11px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__rodape {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    &__regua {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    &__menu {
+        flex: none;
+        width: 26px;
+        height: 22px;
+        font-size: 15px;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+    }
+}
