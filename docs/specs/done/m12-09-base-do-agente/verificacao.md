@@ -11,15 +11,15 @@
 | Bordas | Nível 0 e 20, atributo 0 e negativo em dados, Vida, Energia, DT, Iniciativa e Deslocamento |
 | Bônus de Defesa | sobe as três reações vindo de escudo, fragmento, habilidade, condição e ajuste |
 | Conta aberta | parcelas somam o total; a ordem dos bônus não muda nada |
-| `shared` | 1.534 de 1.534 testes: os 1.443 de antes e 91 novos. Lint sem erro, build ok |
+| `shared` | 1.535 de 1.535 testes: os 1.443 de antes e 92 novos. Lint sem erro, build ok |
 
 A pasta `_livro/` lê o livro só para os testes e fica fora do build.
 
 ## Leituras feitas aqui
 
 - **Metade de um golpe de dois tipos:** metade do golpe inteiro, repartida sem perder ponto (5 + 5 vira 2 + 3).
-- **[ABERTO] Resistência a dano num golpe de dois tipos:** desconta uma vez, do golpe inteiro. O livro só diz que
-  cada parte enfrenta a resistência do seu tipo. A pergunta está com o autor.
+- **Resistência a dano num golpe de dois tipos:** desconta em cada parte, decisão do autor em 28/12/2026. Partes
+  do mesmo tipo contam como uma só.
 - **Corte de Medo ou Trauma e Ofegante juntos:** o primeiro para em 2, o segundo em 1, como cada texto diz.
 
 ## Limites

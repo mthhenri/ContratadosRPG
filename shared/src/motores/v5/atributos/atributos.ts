@@ -8,6 +8,19 @@ import { NIVEIS_AGENTE } from "./niveis.dados";
 /** Todos os atributos, na ordem do livro. */
 export const ATRIBUTOS: readonly AtributoEnum[] = Object.values(AtributoEnum);
 
+export const NOME_ATRIBUTO: Readonly<Record<AtributoEnum, string>> = {
+    [AtributoEnum.DESTREZA]: "Destreza",
+    [AtributoEnum.INTELECTO]: "Intelecto",
+    [AtributoEnum.FORCA]: "Força",
+    [AtributoEnum.MEDICINA]: "Medicina",
+    [AtributoEnum.LUTA]: "Luta",
+    [AtributoEnum.SENTIDOS]: "Sentidos",
+    [AtributoEnum.PONTARIA]: "Pontaria",
+    [AtributoEnum.SOCIAL]: "Social",
+    [AtributoEnum.VIGOR]: "Vigor",
+    [AtributoEnum.VONTADE]: "Vontade",
+};
+
 export const ATRIBUTOS_FISICOS: readonly AtributoEnum[] = [
     AtributoEnum.DESTREZA, AtributoEnum.FORCA, AtributoEnum.LUTA, AtributoEnum.PONTARIA,
     AtributoEnum.VIGOR,

@@ -1,0 +1,291 @@
+import { describe, expect, it } from "vitest";
+
+import { ItemEnum, NumeroAgenteEnum, PatenteEnum, TipoDanoEnum } from "../enums";
+import { calcularResistencias } from "../defesa";
+import { criarAtributos } from "../_livro/atributos";
+import { criarItem } from "../_livro/itens";
+import { listarBonusEquipamento, validarItensEmUso } from "./bonus";
+import {
+    calcularAplicacaoCampo, calcularCustoReparoBase, calcularMontagemExplosivo,
+    calcularReparoCampo,
+} from "./campo";
+import type { ItemAgenteDto } from "./equipamento.dtos";
+import {
+    calcularPrecoItem, calcularVendaItem, contarVagas, listarModificacoesAceitas, validarItem,
+} from "./modificacoes";
+import {
+    calcularInventarioMaximo, calcularPesoCarregado, calcularPesoItem, estaSobrecarregado,
+} from "./peso";
+
+const { FISICO, BALISTICO, MENTAL } = TipoDanoEnum;
+
+describe("listarModificacoesAceitas — livro, Akimbo, Escudos, Exóticos e Armazenamento", () => {
+    const aceita = (...args: Parameters<typeof listarModificacoesAceitas>): string[] =>
+        Object.keys(listarModificacoesAceitas(...args));
+
+    it("Akimbo só em item de uma mão da lista", () => {
+        const comPar = Object.values(ItemEnum).filter((item) => aceita(item).includes("AKIMBO"));
+        expect(comPar).toEqual([
+            "ARMA_LEVE", "ARMA_MEDIANA", "PISTOLA", "SUBMETRALHADORA", "ESCUDO_LEVE",
+            "ESCUDO_MEDIO",
+        ]);
+    });
+
+    it("o Acessório não aceita Letal", () => {
+        expect(aceita(ItemEnum.ACESSORIO_DE_COMBATE)).not.toContain("LETAL");
+        expect(aceita(ItemEnum.ACESSORIO_DE_COMBATE)).toContain("REFORCADA");
+    });
+
+    it("a exótica só abre a lista de referência com a Faz Parte", () => {
+        expect(aceita(ItemEnum.MOTOSSERRA)).toEqual(["FAZ_PARTE"]);
+        expect(aceita(ItemEnum.MOTOSSERRA, { FAZ_PARTE: 2 })).toContain("LETAL");
+        expect(aceita(ItemEnum.TORRETA, { FAZ_PARTE: 2 })).toContain("CALIBRE");
+        expect(aceita(ItemEnum.BAZUCA).sort())
+            .toEqual(["ALCANCE", "MIRA_DOT", "MIRA_LASER", "TATICA"]);
+    });
+
+    it("o escudo só recebe as de corpo a corpo com o Combativo", () => {
+        expect(aceita(ItemEnum.ESCUDO_PESADO)).not.toContain("REFORCADA");
+        expect(aceita(ItemEnum.ESCUDO_PESADO, { COMBATIVO: 1 })).toContain("REFORCADA");
+        expect(aceita(ItemEnum.POCHETE)).toEqual(["BOLSO_TATICO"]);
+    });
+});
+
+describe("validarItem — livro, Patentes e Restrições", () => {
+    const validar = (
+        item: ItemEnum, modificacoes: ItemAgenteDto["modificacoes"], patente: PatenteEnum,
+    ): readonly string[] => validarItem({ item: criarItem(item, { modificacoes }), patente });
+
+    it("limita empilhamentos e vagas pela patente", () => {
+        const { VETERANO, AGENTE } = PatenteEnum;
+        const seis = { POTENCIA: 2, CALIBRE: 2, MIRA_DOT: 2 };
+        expect(validar(ItemEnum.PISTOLA, seis, VETERANO)).toEqual([]);
+        expect(validar(ItemEnum.PISTOLA, { ...seis, TATICA: 1 }, VETERANO)).toHaveLength(1);
+        expect(validar(ItemEnum.PISTOLA, { CALIBRE: 3 }, VETERANO)).toHaveLength(1);
+        expect(validar(ItemEnum.PISTOLA, { POTENCIA: 2 }, AGENTE)).toHaveLength(1);
+        expect(contarVagas(seis)).toBe(6);
+    });
+
+    it("acusa bloqueio, modificação de outra categoria e compra incompleta", () => {
+        const lider = PatenteEnum.LIDER_OPERACIONAL;
+        expect(validar(ItemEnum.ARMA_GRANDE, { PESADA: 2, VELOZ: 1 }, lider)).toHaveLength(1);
+        expect(validar(ItemEnum.ARMA_GRANDE, { PLASMA: 2, GALVANICA: 2 }, lider)).toHaveLength(1);
+        expect(validar(ItemEnum.ARMA_GRANDE, { CALIBRE: 1 }, lider)).toHaveLength(1);
+        expect(validar(ItemEnum.ARMA_GRANDE, { PESADA: 1 }, lider)).toHaveLength(1);
+        const municao = { INSTAVEL: 1, POLVORA_DENSA: 1 };
+        expect(validar(ItemEnum.MUNICAO_9MM, municao, lider)).toHaveLength(1);
+    });
+
+    it("não limita o item de herança", () => {
+        const item = criarItem(ItemEnum.PISTOLA, { modificacoes: { CALIBRE: 3 }, heranca: true });
+        expect(validarItem({ item, patente: PatenteEnum.AGENTE })).toEqual([]);
+    });
+});
+
+describe("calcularPrecoItem — livro, Custo, Peso e Aplicação em Campo", () => {
+    const calcular = (item: ItemEnum, modificacoes = {}, forjado = false): number =>
+        calcularPrecoItem({ item, modificacoes, forjado }).total;
+
+    it("cobra por categoria, e uma vez só o que começa com 2 empilhamentos", () => {
+        expect(calcular(ItemEnum.PISTOLA, { POTENCIA: 2, CALIBRE: 2 })).toBe(500 + 500 + 1000);
+        expect(calcular(ItemEnum.PISTOLA, { POTENCIA: 3 })).toBe(1500);
+        expect(calcular(ItemEnum.MUNICAO_9MM, { INSTAVEL: 2 })).toBe(300);
+        expect(calcular(ItemEnum.MISSIL, { POTENTE: 1 })).toBe(1250);
+        expect(calcular(ItemEnum.MOCHILA_MEDIANA, { CAMADAS_EXTRAS: 2 })).toBe(1350);
+        expect(calcular(ItemEnum.TORRETA, { FAZ_PARTE: 2, CALIBRE: 1 })).toBe(8500);
+    });
+
+    it("o par custa mais um item e encarece as outras em 50%", () => {
+        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1 })).toBe(1000);
+        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 })).toBe(2500);
+    });
+
+    it("o Forjado sai de graça, com as modificações pelo dobro; a venda é a metade", () => {
+        expect(calcular(ItemEnum.ARMA_GRANDE, { REFORCADA: 1 }, true)).toBe(1000);
+        expect(calcular(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 }, true)).toBe(1000 + 3000);
+        expect(calcularVendaItem(1500)).toBe(750);
+    });
+});
+
+describe("peso — livro, Custo, Peso, Akimbo e Armazenamento", () => {
+    const pesar = (item: ItemAgenteDto, itens: ItemAgenteDto[] = [], paiol = false): number =>
+        calcularPesoItem({ item, itens, paiol }).total;
+    const comModificacoes = (
+        item: ItemEnum, modificacoes: ItemAgenteDto["modificacoes"],
+    ): number => pesar(criarItem(item, { modificacoes }));
+
+    it("soma 0,2 por empilhamento, e 0,5 na Blindada e na Pesada", () => {
+        expect(comModificacoes(ItemEnum.PISTOLA, { CALIBRE: 3 })).toBe(1.6);
+        expect(comModificacoes(ItemEnum.ARMA_GRANDE, { PESADA: 3, LETAL: 1 })).toBe(4.7);
+        expect(comModificacoes(ItemEnum.COLETE_DE_KEVLAR, { BLINDADA: 2 })).toBe(3);
+    });
+
+    it("no par, só a arma dobra; as modificações contam uma vez", () => {
+        expect(comModificacoes(ItemEnum.PISTOLA, { AKIMBO: 1, CALIBRE: 2 })).toBe(2.4);
+        expect(comModificacoes(ItemEnum.ESCUDO_MEDIO, { AKIMBO: 1 })).toBe(4);
+    });
+
+    it("alivia até 1, sem nunca aumentar quem já pesava menos", () => {
+        expect(comModificacoes(ItemEnum.ARMADURA_PESADA, { CAMUFLADA: 2 })).toBe(2);
+        expect(comModificacoes(ItemEnum.COLETE_DE_KEVLAR, { CAMUFLADA: 3 })).toBe(1);
+        expect(comModificacoes(ItemEnum.COLETE_LEVE, { CAMUFLADA: 1 })).toBe(0.5);
+        expect(comModificacoes(ItemEnum.FUZIL_DE_ASSALTO, { FURTIVA: 2, CALIBRE: 1 })).toBe(1.2);
+        expect(comModificacoes(ItemEnum.ESCUDO_MEDIO, { AKIMBO: 1, DISFARCADA: 2 })).toBe(2);
+    });
+
+    it("corta pela metade com o Paiol e com o Compartimento, com mínimo de 0,5", () => {
+        const granada = criarItem(ItemEnum.GRANADA_DE_MAO);
+        expect(pesar(granada, [], true)).toBe(0.5);
+        expect(pesar(criarItem(ItemEnum.MISSIL), [], true)).toBe(3);
+        const kit = criarItem(ItemEnum.KIT_MEDICO);
+        const mochila = criarItem(ItemEnum.MOCHILA_MEDIANA, {
+            modificacoes: { COMPARTIMENTO_MEDICO: 2 }, alvos: [ItemEnum.KIT_MEDICO],
+        });
+        expect(pesar(kit, [mochila])).toBe(1);
+        expect(pesar(kit, [{ ...mochila, emUso: false }])).toBe(2);
+        expect(pesar(criarItem(ItemEnum.REANIMADOR), [mochila])).toBe(3);
+        const trocada = { ...mochila, alvos: [ItemEnum.REANIMADOR] };
+        expect(pesar(criarItem(ItemEnum.REANIMADOR), [trocada])).toBe(1);
+    });
+
+    it("a mochila vestida não pesa, nem as modificações dela; guardada, pesa", () => {
+        const mochila = criarItem(ItemEnum.MOCHILA_CARGUEIRA, {
+            modificacoes: { CAMADAS_EXTRAS: 2 },
+        });
+        expect(pesar(mochila)).toBe(0);
+        expect(pesar({ ...mochila, emUso: false })).toBe(1.4);
+    });
+
+    it("soma as unidades, tira as da Pochete e conta 1 por fragmento solto", () => {
+        const itens = [
+            criarItem(ItemEnum.BANDAGEM, { quantidade: 3 }),
+            criarItem(ItemEnum.GRANADA_DE_MAO, { quantidade: 5, naPochete: 4 }),
+            criarItem(ItemEnum.POCHETE),
+        ];
+        expect(calcularPesoCarregado({ itens, fragmentosSoltos: 2 })).toBe(3.6);
+    });
+
+    it.each([[-1, 0], [0, 3], [1, 5], [6, 30]])("Força %i carrega %i", (forca, total) => {
+        expect(calcularInventarioMaximo({ forca }).total).toBe(total);
+    });
+
+    it("lotado não é Sobrecarregado; 0,1 a mais já é", () => {
+        expect(estaSobrecarregado(5, 5)).toBe(false);
+        expect(estaSobrecarregado(5.1, 5)).toBe(true);
+        expect(estaSobrecarregado(0.1 + 0.2, 0.3)).toBe(false);
+    });
+});
+
+describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
+    const resistir = (itens: readonly ItemAgenteDto[], tanque = 0) => {
+        const { tipos } = calcularResistencias({
+            bonus: listarBonusEquipamento({
+                itens, resistenciaPorItem: tanque ? [{ origem: "Tanque", valor: tanque }] : [],
+            }),
+        });
+        return [FISICO, BALISTICO].map((tipo) => tipos[tipo].total);
+    };
+
+    it("dá 14 no exemplo do livro: Armadura com Blindada 2 e Escudo-Barreira", () => {
+        const armadura = criarItem(ItemEnum.ARMADURA_PESADA, { modificacoes: { BLINDADA: 2 } });
+        expect(resistir([armadura, criarItem(ItemEnum.ESCUDO_BARREIRA_MOVEL)])).toEqual([14, 14]);
+    });
+
+    it("o Tanque soma também no escudo: 7 + 4 = 11", () => {
+        const itens = [criarItem(ItemEnum.ARMADURA_PESADA), criarItem(ItemEnum.ESCUDO_PESADO)];
+        expect(resistir(itens, 1)).toEqual([11, 11]);
+    });
+
+    it("o par dobra só a base do escudo", () => {
+        const par = criarItem(ItemEnum.ESCUDO_MEDIO, { modificacoes: { AKIMBO: 1, REVESTIDA: 2 } });
+        expect(resistir([par])).toEqual([6, 6]);
+    });
+
+    it("Camuflada não leva a resistência abaixo de 0 nem cria outra", () => {
+        const colete = criarItem(ItemEnum.COLETE_LEVE, { modificacoes: { CAMUFLADA: 3 } });
+        expect(resistir([colete])).toEqual([0, 0]);
+    });
+
+    it("conta um item de cada lugar, só em uso e inteiro", () => {
+        const kevlar = criarItem(ItemEnum.COLETE_DE_KEVLAR);
+        const armadura = criarItem(ItemEnum.ARMADURA_PESADA);
+        expect(resistir([kevlar, armadura])).toEqual([6, 6]);
+        expect(resistir([kevlar, { ...armadura, emUso: false }])).toEqual([3, 3]);
+        expect(resistir([kevlar, { ...armadura, quebrado: true }])).toEqual([3, 3]);
+        expect(validarItensEmUso([kevlar, armadura])).toHaveLength(1);
+    });
+
+    it("Ajustada, Sintonizador, penalidades, mochila e Tática caem no número certo", () => {
+        const bonus = listarBonusEquipamento({
+            itens: [
+                criarItem(ItemEnum.ARMADURA_PESADA, {
+                    modificacoes: { AJUSTADA: 3, SINTONIZADOR_NEURAL: 2 },
+                }),
+                criarItem(ItemEnum.ESCUDO_LEVE, { modificacoes: { AJUSTADA: 2 } }),
+                criarItem(ItemEnum.MOCHILA_PEQUENA, {
+                    modificacoes: { COMPARTIMENTOS_EXTRAS: 2, CAMADAS_EXTRAS: 1 },
+                }),
+                criarItem(ItemEnum.PISTOLA, { modificacoes: { TATICA: 1 }, emUso: false }),
+                criarItem(ItemEnum.ARMA_LEVE, { modificacoes: { TATICA: 1 } }),
+            ],
+        });
+        const somar = (numero: NumeroAgenteEnum): number => bonus
+            .filter((item) => item.numero === numero)
+            .reduce((total, { valor }) => total + valor, 0);
+        expect(somar(NumeroAgenteEnum.DEFESA)).toBe(3);
+        expect(somar(NumeroAgenteEnum.RESISTIR)).toBe(2);
+        expect(somar(NumeroAgenteEnum.ESQUIVAR)).toBe(-2);
+        expect(somar(NumeroAgenteEnum.DADOS_TESTE)).toBe(-1);
+        expect(somar(NumeroAgenteEnum.INVENTARIO)).toBe(7);
+        expect(somar(NumeroAgenteEnum.DADOS_INICIATIVA)).toBe(1);
+        const mental = listarBonusEquipamento({
+            itens: [criarItem(ItemEnum.FONES_DE_RUIDO_BRANCO, { quantidade: 2 })],
+        });
+        expect(calcularResistencias({ bonus: mental }).tipos[MENTAL].total).toBe(2);
+    });
+});
+
+describe("validarItensEmUso — livro, Armazenamento", () => {
+    it("confere a Pochete: 4 itens de até 1 de peso", () => {
+        const pochete = criarItem(ItemEnum.POCHETE);
+        const bandagens = criarItem(ItemEnum.BANDAGEM, { quantidade: 5, naPochete: 4 });
+        expect(validarItensEmUso([pochete, bandagens])).toEqual([]);
+        expect(validarItensEmUso([bandagens])).toHaveLength(1);
+        expect(validarItensEmUso([pochete, { ...bandagens, naPochete: 5 }])).toHaveLength(1);
+        const kit = criarItem(ItemEnum.KIT_MEDICO, { naPochete: 1 });
+        expect(validarItensEmUso([pochete, kit])).toHaveLength(1);
+    });
+});
+
+describe("em campo — livro, Aplicação em Campo, Reparo e Montar Explosivo", () => {
+    it("aplica com DT 10, 20 e 30, até Intelecto vezes", () => {
+        expect([1, 2, 3].map((empilhamento) =>
+            calcularAplicacaoCampo({ empilhamento, intelecto: 2 }).dt)).toEqual([10, 20, 30]);
+        expect(calcularAplicacaoCampo({ empilhamento: 1, intelecto: -1 }).tentativas).toBe(0);
+    });
+
+    it("repara pelo maior empilhamento, e na base pelo peso", () => {
+        const dts = [{}, { CALIBRE: 1 }, { CALIBRE: 1, MIRA_DOT: 2 }, { CALIBRE: 3 }]
+            .map((modificacoes) => calcularReparoCampo({
+                item: criarItem(ItemEnum.PISTOLA, { modificacoes }), intelecto: 3,
+            }).dt);
+        expect(dts).toEqual([10, 15, 25, 35]);
+        expect(calcularCustoReparoBase(2.4)).toBe(120);
+    });
+
+    it("monta com a DT do explosivo, e +10 sem o Explosivo Caseiro", () => {
+        const base = {
+            explosivo: ItemEnum.GRANADA_DE_FRAGMENTACAO,
+            atributos: criarAtributos({ INTELECTO: 4 }),
+        };
+        expect(calcularMontagemExplosivo({ ...base, resultado: 32, explosivoCaseiro: true }))
+            .toEqual({
+                dt: 20, sucesso: true, empilhamentos: 2, modificacoesDiferentes: 3, defeitos: 0,
+            });
+        expect(calcularMontagemExplosivo({ ...base, resultado: 19 }))
+            .toMatchObject({ dt: 30, sucesso: false, defeitos: 3 });
+        expect(() => calcularMontagemExplosivo({
+            ...base, explosivo: ItemEnum.GRANADA_DE_IMPACTO, resultado: 30,
+        })).toThrow(RangeError);
+    });
+});

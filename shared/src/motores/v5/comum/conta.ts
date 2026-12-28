@@ -40,3 +40,8 @@ export function montarConta(dto: ContaMontarDto): ContaDto {
 
     return { total: somarParcelas(parcelas), parcelas };
 }
+
+/** Conta aberta de um valor que não é um número da ficha, como o preço e o peso de um item. */
+export function montarContaLivre(parcelas: readonly ParcelaDto[]): ContaDto {
+    return { total: somarParcelas(parcelas), parcelas };
+}

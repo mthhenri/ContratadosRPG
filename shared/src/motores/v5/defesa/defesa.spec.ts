@@ -102,13 +102,23 @@ describe("calcularDanoRecebido — livro, Resistências", () => {
         expect(partes.map(({ dano }) => dano)).toEqual([2, 3]);
     });
 
-    it("cada parte enfrenta a resistência do seu tipo; a resistência a dano vale uma vez", () => {
-        const { total, partes } = calcularDanoRecebido({
+    it("num golpe de dois tipos, a resistência a dano desconta em cada parte", () => {
+        const dto = { resistenciaDano: 5, resistencias: {} };
+        expect(calcularDanoRecebido({
+            ...dto, partes: [golpe(10, FISICO), golpe(10, QUIMICO)],
+        }).total).toBe(10);
+        const { partes } = calcularDanoRecebido({
             partes: [golpe(10, FISICO), golpe(10, QUIMICO)],
             resistenciaDano: 5, resistencias: { [FISICO]: 2 },
         });
-        expect(partes.map(({ dano }) => dano)).toEqual([3, 10]);
-        expect(total).toBe(13);
+        expect(partes.map(({ dano }) => dano)).toEqual([3, 5]);
+    });
+
+    it("duas partes do mesmo tipo contam como uma", () => {
+        expect(calcularDanoRecebido({
+            partes: [golpe(10, BALISTICO), golpe(6, BALISTICO)],
+            resistenciaDano: 5, resistencias: { [BALISTICO]: 2 },
+        }).total).toBe(9);
     });
 
     it("a Fraqueza soma no golpe daquele tipo, e não cria dano do nada", () => {

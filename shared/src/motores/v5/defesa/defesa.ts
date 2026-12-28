@@ -67,6 +67,13 @@ export function calcularResistencias(dto: ModificadoresDto): ResistenciasDto {
     };
 }
 
+/** Junta as partes de um mesmo tipo: contra a resistência, elas são uma só. */
+function juntarPorTipo(partes: readonly GolpeParteDto[]): readonly GolpeParteDto[] {
+    const danos = new Map<TipoDanoEnum | undefined, number>();
+    for (const { dano, tipo } of partes) danos.set(tipo, (danos.get(tipo) ?? 0) + dano);
+    return [...danos].map(([tipo, dano]) => ({ dano, ...(tipo && { tipo }) }));
+}
+
 /** Metade do golpe inteiro, para baixo, repartida entre as partes sem perder ponto na divisão. */
 function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParteDto[] {
     let somado = 0;
@@ -78,30 +85,28 @@ function cortarPelaMetade(partes: readonly GolpeParteDto[]): readonly GolpeParte
 }
 
 /**
- * Dano que passa de um golpe. A ordem é a do livro: primeiro o que corta pela metade; depois, cada
- * parte contra a resistência do seu tipo; por fim, o que vale uma vez no golpe inteiro: a
- * resistência a dano, que não age no Mental, e as reduções fixas.
+ * Dano que passa de um golpe. A ordem é a do livro: primeiro o que corta pela metade; depois, em
+ * cada tipo do golpe, a resistência àquele tipo somada à resistência a dano; por fim, as reduções
+ * fixas, que valem uma vez no golpe inteiro.
  *
+ * - Num golpe de dois tipos, a resistência a dano desconta em cada parte (autor, 28/12/2026).
+ * - Contra Mental, só a resistência Mental reduz.
  * - Ignorar resistência age só na resistência ao tipo, nunca na resistência a dano.
  * - A Fraqueza soma o valor dela a cada golpe daquele tipo.
  *
  * Fonte: docs/core/sistema-v5.0.0.md — "Resistências" e "Cálculos".
  */
 export function calcularDanoRecebido(dto: DanoRecebidoCalcularDto): DanoRecebidoDto {
-    let resistenciaDano = dto.resistenciaDano;
     let reducoes = dto.reducoes ?? 0;
-    const inteiras = dto.metade ? cortarPelaMetade(dto.partes) : dto.partes;
+    const juntas = juntarPorTipo(dto.partes);
+    const inteiras = dto.metade ? cortarPelaMetade(juntas) : juntas;
     const partes = inteiras.map(({ dano, tipo }): GolpeParteDto => {
-        let passa = dano;
-        if (tipo && passa > 0) {
-            const resistencia = (dto.resistencias[tipo] ?? 0) - (dto.resistenciaIgnorada ?? 0);
-            passa = Math.max(0, passa + (dto.fraquezas?.[tipo] ?? 0) - Math.max(0, resistencia));
-        }
-        if (tipo !== TipoDanoEnum.MENTAL) {
-            const barrado = Math.min(resistenciaDano, passa);
-            resistenciaDano -= barrado;
-            passa -= barrado;
-        }
+        const doTipo = tipo
+            ? Math.max(0, (dto.resistencias[tipo] ?? 0) - (dto.resistenciaIgnorada ?? 0))
+            : 0;
+        const geral = tipo === TipoDanoEnum.MENTAL ? 0 : dto.resistenciaDano;
+        const fraqueza = tipo && dano > 0 ? dto.fraquezas?.[tipo] ?? 0 : 0;
+        const passa = Math.max(0, dano + fraqueza - doTipo - geral);
         const reduzido = Math.min(reducoes, passa);
         reducoes -= reduzido;
         return { dano: passa - reduzido, ...(tipo && { tipo }) };

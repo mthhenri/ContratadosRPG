@@ -1,0 +1,163 @@
+import type { AtributosDto } from "../atributos";
+import type { DadoDto, ParcelaDto } from "../comum";
+import type {
+    AlcanceEnum, AtributoEnum, CategoriaItemEnum, CondicaoEnum, ItemEnum, ModificacaoEnum,
+    PatenteEnum, PorteEnum, SubtipoDanoEnum, TipoDanoEnum,
+} from "../enums";
+
+/** Um item como a loja vende. */
+export interface ItemDefinicaoDto {
+    readonly nome: string;
+    readonly categoria: CategoriaItemEnum;
+    readonly custo: number;
+    readonly peso: number;
+    readonly porte: PorteEnum | null;
+}
+
+export interface ModificacaoDefinicaoDto {
+    /** Empilhamentos que a compra já ocupa. */
+    readonly inicial: number;
+    readonly maximo: number;
+    readonly bloqueia: readonly ModificacaoEnum[];
+}
+
+/** Tipo de um dano, com o subtipo quando existe. */
+export interface TipoDanoCompletoDto {
+    readonly tipo: TipoDanoEnum;
+    readonly subtipo?: SubtipoDanoEnum;
+}
+
+/** Condição que o item aplica de fábrica. */
+export interface CondicaoFabricaDto {
+    readonly condicao: CondicaoEnum;
+    readonly turnos?: number;
+}
+
+/** Arma corpo a corpo, de fogo ou exótica. O Acessório de Combate e a Bazuca têm conta própria. */
+export interface ArmaDefinicaoDto {
+    readonly referencia: CategoriaItemEnum.CORPO_A_CORPO | CategoriaItemEnum.ARMA_DE_FOGO;
+    readonly base: DadoDto;
+    readonly tipo: TipoDanoCompletoDto;
+    readonly atributoDano?: AtributoEnum;
+    readonly alcance: AlcanceEnum;
+    readonly municao?: ItemEnum;
+    readonly condicao?: CondicaoFabricaDto;
+}
+
+export interface ExplosivoDefinicaoDto {
+    /** `null` na Fumaça, que não causa dano. */
+    readonly base: DadoDto | null;
+    readonly tipo: TipoDanoCompletoDto | null;
+    /** `null` no Míssil: o livro não informa o alcance da Bazuca. */
+    readonly alcance: AlcanceEnum | null;
+    readonly raio: number;
+    readonly condicao?: CondicaoFabricaDto;
+    readonly dadosReacaoAlvo?: number;
+    /** Turnos em que a área continua. */
+    readonly turnosArea?: number;
+    /** DT de Intelecto para montar com Sucata; ausente em quem não pode ser montado. */
+    readonly dtMontagem?: number;
+}
+
+export interface EscudoDefinicaoDto {
+    /** Resistência a Físico e a Balístico. */
+    readonly resistencia: number;
+    readonly golpe: DadoDto;
+    readonly base: DadoDto;
+}
+
+/** Empilhamentos de cada modificação de um item. */
+export type ModificacoesItemDto = Readonly<Partial<Record<ModificacaoEnum, number>>>;
+
+/** Um item que o agente carrega. */
+export interface ItemAgenteDto {
+    readonly id: string;
+    readonly item: ItemEnum;
+    readonly quantidade: number;
+    readonly modificacoes: ModificacoesItemDto;
+    /** Em mãos, vestido ou ativo. Fora de uso, ele só pesa. */
+    readonly emUso: boolean;
+    /** Quebrado não tem efeito nenhum até o reparo. */
+    readonly quebrado?: boolean;
+    /** Arma que usa esta munição. */
+    readonly armaId?: string;
+    /** Itens escolhidos nos Compartimentos Médico e Operacional desta mochila. */
+    readonly alvos?: readonly ItemEnum[];
+    /** Quantas unidades estão na Pochete, fora do inventário. */
+    readonly naPochete?: number;
+    /** O Acessório de Combate usado com as duas mãos. */
+    readonly duasMaos?: boolean;
+    /** Subtipo Físico escolhido na compra da arma corpo a corpo. */
+    readonly subtipo?: SubtipoDanoEnum;
+    /** Fragmento Forjado: o item saiu de graça, e as modificações custam o dobro. */
+    readonly forjado?: boolean;
+    /** Item de herança: fora dos limites da patente. */
+    readonly heranca?: boolean;
+}
+
+/** Entrada de `validarItem`. */
+export interface ItemValidarDto {
+    readonly item: ItemAgenteDto;
+    readonly patente: PatenteEnum;
+}
+
+/** Entrada de `calcularPesoItem`. */
+export interface PesoItemCalcularDto {
+    readonly item: ItemAgenteDto;
+    /** Todos os itens do agente: as mochilas em uso podem cortar o peso deste. */
+    readonly itens: readonly ItemAgenteDto[];
+    /** Habilidade Paiol: os explosivos pesam metade. */
+    readonly paiol?: boolean;
+}
+
+/** Entrada de `calcularPesoCarregado`. */
+export interface PesoCarregadoCalcularDto {
+    readonly itens: readonly ItemAgenteDto[];
+    readonly paiol?: boolean;
+    /** Fragmentos soltos no inventário: cada um pesa 1. */
+    readonly fragmentosSoltos?: number;
+}
+
+/** Entrada de `listarBonusEquipamento`. */
+export interface BonusEquipamentoListarDto {
+    readonly itens: readonly ItemAgenteDto[];
+    /** Soma em cada resistência de loja das proteções e dos escudos, como o Tanque. */
+    readonly resistenciaPorItem?: readonly ParcelaDto[];
+}
+
+/** Entrada de `calcularAplicacaoCampo`. */
+export interface AplicacaoCampoCalcularDto {
+    readonly empilhamento: number;
+    readonly intelecto: number;
+}
+
+/** Teste de Intelecto repetível entre descansos. */
+export interface TesteCampoDto {
+    readonly dt: number;
+    readonly tentativas: number;
+}
+
+/** Entrada de `calcularReparoCampo`. */
+export interface ReparoCampoCalcularDto {
+    readonly item: ItemAgenteDto;
+    readonly intelecto: number;
+}
+
+/** Entrada de `calcularMontagemExplosivo`. */
+export interface MontagemExplosivoCalcularDto {
+    readonly explosivo: ItemEnum;
+    readonly resultado: number;
+    readonly atributos: AtributosDto;
+    /** Habilidade Explosivo Caseiro. */
+    readonly explosivoCaseiro?: boolean;
+}
+
+export interface MontagemExplosivoDto {
+    readonly dt: number;
+    readonly sucesso: boolean;
+    /** Empilhamentos ganhos por passar da DT. */
+    readonly empilhamentos: number;
+    readonly modificacoesDiferentes: number;
+    /** Quantos D8 o Mestre rola na tabela de defeitos. */
+    readonly defeitos: number;
+}

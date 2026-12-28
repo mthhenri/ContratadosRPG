@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-10: dano e equipamento na 5.0.0
+
+A loja inteira da 5.0.0 e as contas de item e de dano, em `shared/src/motores/v5/equipamento` e `dano`: o que cada
+item aceita, preço, peso, inventário, bônus de proteção, ataque, crítico, condições, munição e explosivos. Nada as
+usa ainda.
+
+- **A loja é comparada com o livro por teste**, item a item, com modificações, bloqueios e patentes.
+- **A fórmula de dano guarda as parcelas**, como as outras contas: "4D8 + 2D6 + 30" abre em arma, Força e cada
+  modificação.
+- Cinco pontos que o livro não define seguem uma leitura provisória, marcada com `[ABERTO]` no código.
+- `shared` 1.623. Evidências: [verificacao.md](../specs/done/m12-10-dano-e-equipamento/verificacao.md).
+
 ## 2026-12-28 — m12-09: base do agente na 5.0.0
 
 Primeiras contas da 5.0.0, em `shared/src/motores/v5`: atributos, testes, DTs, Vida, Energia, limite de gasto,
@@ -8,7 +20,8 @@ Defesa, reações, resistências e dano recebido. Nada as usa ainda.
 - **Todo número sai com a conta aberta:** total e parcelas com a origem. Bônus vem de fora e o ajuste na mão é a
   última parcela, só com a diferença. A reação parte das parcelas da Defesa, então nenhum bônus se perde.
 - **O livro é lido pelos testes** (`motores/v5/_livro`, fora do build), que comparam as tabelas do motor com ele.
-- `shared` 1.534. Evidências: [verificacao.md](../specs/done/m12-09-base-do-agente/verificacao.md).
+- **Decisão do autor:** num golpe de dois tipos, a resistência a dano desconta em cada parte.
+- `shared` 1.535. Evidências: [verificacao.md](../specs/done/m12-09-base-do-agente/verificacao.md).
 
 ## 2026-12-28 — m12-07: API com os dois motores
 
