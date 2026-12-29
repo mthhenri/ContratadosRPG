@@ -24,10 +24,12 @@ import {
 } from "./fragmentos.dados";
 import type { DomDto, FragmentoAgenteDto } from "./fragmentos.dtos";
 import {
-    calcularCustoFragmento, calcularCustoFragmentos, calcularModuloCriatura, deixaModuloZero,
-    extrairFragmento, listarFragmentosVigentes, podeCarregarFragmento,
-    podeComprarFragmento, validarFragmentos,
+    calcularCustoFragmento, calcularCustoFragmentos, podeCarregarFragmento, validarFragmentos,
+} from "./custos";
+import {
+    calcularModuloCriatura, deixaModuloZero, extrairFragmento, podeComprarFragmento,
 } from "./modulos";
+import { listarFragmentosVigentes } from "./usos";
 
 const { VII, VI, V, IV, III, II, I, ZERO } = ModuloFragmentoEnum;
 const { NA_CARNE, ACOPLADO, FORJADO, SOLTO, NO_ESTOJO } = UsoFragmentoEnum;

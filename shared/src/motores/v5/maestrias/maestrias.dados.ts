@@ -1,12 +1,13 @@
-import { AtributoEnum, MaestriaEnum } from "../enums";
+import { AtributoEnum, CondicaoEnum, MaestriaEnum } from "../enums";
 
-export interface MaestriaDefinicaoDto {
+// O nome de uma Maestria e o atributo em que ela pede 6.
+export interface Maestria {
     readonly nome: string;
     readonly atributo: AtributoEnum;
 }
 
-/** Fonte: docs/core/sistema-v5.0.0.md — "Maestrias". */
-export const MAESTRIAS: Readonly<Record<MaestriaEnum, MaestriaDefinicaoDto>> = {
+// Livro: "Maestrias".
+export const MAESTRIAS: Readonly<Record<MaestriaEnum, Maestria>> = {
     [MaestriaEnum.LIGEIRO]: { nome: "Ligeiro", atributo: AtributoEnum.DESTREZA },
     [MaestriaEnum.REFLEXO]: { nome: "Reflexo", atributo: AtributoEnum.DESTREZA },
     [MaestriaEnum.MAOS_VELOZES]: { nome: "Mãos Velozes", atributo: AtributoEnum.DESTREZA },
@@ -38,3 +39,9 @@ export const MAESTRIAS: Readonly<Record<MaestriaEnum, MaestriaDefinicaoDto>> = {
     [MaestriaEnum.FORCA_INTERIOR]: { nome: "Força Interior", atributo: AtributoEnum.VONTADE },
     [MaestriaEnum.VONTADE_DE_FERRO]: { nome: "Vontade de Ferro", atributo: AtributoEnum.VONTADE },
 };
+
+// Condições entre as quais o Organismo Teimoso escolhe a imunidade.
+export const CONDICOES_ORGANISMO_TEIMOSO: readonly CondicaoEnum[] = [
+    CondicaoEnum.SANGRAMENTO, CondicaoEnum.ENVENENADO, CondicaoEnum.ATORDOADO,
+    CondicaoEnum.ELETRIFICADO,
+];

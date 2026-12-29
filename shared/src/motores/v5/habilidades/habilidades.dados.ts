@@ -2,7 +2,21 @@ import { ARQUETIPOS, NOME_CLASSE } from "../classes";
 import {
     GrupoHabilidadeEnum, HabilidadeEnum, MomentoHabilidadeEnum, type ArquetipoEnum, type ClasseEnum,
 } from "../enums";
-import type { HabilidadeDefinicaoDto } from "./habilidades.dtos";
+
+// O que o livro diz de uma habilidade em números.
+export interface Habilidade {
+    readonly nome: string;
+    readonly grupo: GrupoHabilidadeEnum;
+
+    // Energia; `null` quando o custo tem conta própria, em `CalculadorHabilidade`.
+    readonly custo: number | null;
+
+    // Tag da habilidade; `null` quando ela não tem.
+    readonly momento: MomentoHabilidadeEnum | null;
+
+    // Habilidade inicial do arquétipo ou da subclasse: ninguém de fora a escolhe.
+    readonly inicial?: boolean;
+}
 
 const { PREPARACAO, INTENSIFICACAO, REFINAMENTO, REACAO, PASSIVA } = MomentoHabilidadeEnum;
 
@@ -17,18 +31,17 @@ export const NOME_MOMENTO: Readonly<Record<MomentoHabilidadeEnum, string>> = {
 /** Nome da lista a que uma habilidade pertence: "Geral", "Combatente", "Guerreiro". */
 export function nomearGrupo(grupo: GrupoHabilidadeEnum): string {
     if (grupo === GrupoHabilidadeEnum.GERAL) return "Geral";
+
+    // As outras listas têm o nome de uma classe ou de um arquétipo.
     const nome: string = grupo;
+
     return ARQUETIPOS[nome as ArquetipoEnum]?.nome ?? NOME_CLASSE[nome as ClasseEnum];
 }
 
-/**
- * Nome, grupo, custo e momento de cada habilidade. O custo é `null` quando ele tem conta própria
- * (`calcularCustoHabilidade`), e o momento, quando a habilidade não tem tag.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Classes e Arquétipos", "Subclasse: Experimentos" e
- * "Habilidades Gerais".
- */
-export const HABILIDADES: Readonly<Record<HabilidadeEnum, HabilidadeDefinicaoDto>> = {
+// Todas as habilidades do livro.
+//
+// Livro: "Classes e Arquétipos", "Subclasse: Experimentos" e "Habilidades Gerais".
+export const HABILIDADES: Readonly<Record<HabilidadeEnum, Habilidade>> = {
     [HabilidadeEnum.ABRIR_CABECAS]: {
         nome: "Abrir Cabeças", grupo: GrupoHabilidadeEnum.COMBATENTE,
         custo: 2, momento: INTENSIFICACAO,

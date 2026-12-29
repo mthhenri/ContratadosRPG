@@ -3,4 +3,5 @@ export * from "./base-agente";
 export * from "./conta";
 export * from "./conta.dtos";
 export * from "./formula";
+export * from "./reacoes.dados";
 export * from "./sorteio";

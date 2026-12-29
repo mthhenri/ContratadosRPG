@@ -1,5 +1,27 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, parte 13: motores de Habilidades, Maestrias, Fragmentos e Amplificadores
+
+Dez motores. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e os nomes, que a lista não definia.
+
+- **`habilidades/`:** `LeitorHabilidades` diz de onde a habilidade é e quais o agente pode ter; `ConferidorMelhorias`, se cada
+  Nível fechou, com as trocas e as Fortificações; `CalculadorHabilidade`, o custo e os números ao lado dela;
+  `CalculadorPassivas`, o que as passivas e a Maestria somam na ficha; `CalculadorEfeito`, o que um efeito ligado soma e quanto
+  dura; `CalculadorEfeitosAtaque`, o que as habilidades mudam num ataque.
+- **`fragmentos/`:** `LeitorDom` dá os números de um Dom, Adormecido e Desperto; `CalculadorDoms`, quais Doms valem e o que
+  somam; `CalculadorFragmentos`, o custo em Energia e se cabe mais um; `ConferidorFragmentos`, o que está fora da regra.
+- **Sem classe:** Maestrias e Amplificadores são poucas contas curtas e ficaram em funções soltas, assim como as mutações, os
+  Experimentos, a extração e a Metamorfose.
+- **Tabelas:** muita regra que estava no meio do código foi para arquivos `.dados.ts`. O número que cada reação usa ficou em
+  `comum/reacoes.dados.ts`.
+- **Repasses:** as funções antigas continuam nas mesmas pastas e só chamam os motores.
+- **À espera da parte 14:** `CalculadorEfeitosAtaque` ainda usa as contas de `dano/`.
+- **Conferência:** antes do repasse, respostas iguais às antigas em até 25 mil casos sorteados por função, com atributos
+  negativos; a comparação acusou os 23 erros plantados. Os 2.679 testes do motor passam, com as fichas de prova. Lint e build do
+  `shared` sem erro; API e `frontend-v5` compilam sem mudança, os contratos gerados da API saem idênticos, e passam os 307
+  testes de ficha do site novo e os 525 de ficha e encontro da API (18 pulados). O resto dessas suítes não foi rodado, e o site
+  não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, parte 12: motores de Itens e Inventário
 
 Cinco motores em `equipamento/`: `LeitorModificacoes` diz o que o item aceita e o que não fecha; `CalculadorPreco`, o preço e a

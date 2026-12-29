@@ -26,6 +26,9 @@ export interface NumeroAlvoDto {
 /** Bônus ou penalidade num número da ficha. Sai junto com a origem. */
 export interface BonusDto extends NumeroAlvoDto, Omit<ParcelaDto, "detalhe"> {}
 
+// Um bônus ainda sem o nome de quem o deu.
+export type BonusSemOrigem = Omit<BonusDto, "origem">;
+
 /** Ajuste feito na mão: guarda só a diferença para a conta da regra. */
 export interface AjusteDto extends NumeroAlvoDto {
     readonly diferenca: number;

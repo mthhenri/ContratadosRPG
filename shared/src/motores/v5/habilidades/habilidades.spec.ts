@@ -18,14 +18,16 @@ import {
     obterFraquezasMutacoes, validarMutacoes,
 } from "./bonus";
 import {
-    conferirMelhorias, contarFortificacoes, escolherNivelHabilidade, listarHabilidadesDisponiveis, obterCamadaHabilidade,
-    obterHabilidadeInicial, validarHabilidades,
+    conferirMelhorias, contarFortificacoes, escolherNivelHabilidade,
+    listarHabilidadesDisponiveis, obterCamadaHabilidade, obterHabilidadeInicial,
+    validarHabilidades,
 } from "./escolhas";
 import { HABILIDADES, nomearGrupo, NOME_MOMENTO } from "./habilidades.dados";
 import type { EfeitosAtaqueCalcularDto, EscolhaNivelDto, MutacaoDto } from "./habilidades.dtos";
+import { dividirCondicaoEnxerto, dividirDanoConexao } from "./experimentos";
 import {
     calcularCustoHabilidade, calcularDtArremessoBrutal, calcularNumerosHabilidade,
-    dividirCondicaoEnxerto, dividirDanoConexao, podeSacarSemprePreparado,
+    podeSacarSemprePreparado,
 } from "./numeros";
 
 const H = HabilidadeEnum;

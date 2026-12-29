@@ -4,9 +4,12 @@ import { NOME_ATRIBUTO } from "../atributos";
 import { AmplificadorEnum, CondicaoEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
-    AMPLIFICADORES, calcularLimiteAmplificadores, deveRepetirCondicao, obterCondicaoRepeticao,
-    PRECO_AMPLIFICADOR, validarAmplificadores, VENDA_AMPLIFICADOR,
+    calcularLimiteAmplificadores, deveRepetirCondicao, obterCondicaoRepeticao,
+    validarAmplificadores,
 } from "./amplificadores";
+import {
+    AMPLIFICADORES, PRECO_AMPLIFICADOR, VENDA_AMPLIFICADOR,
+} from "./amplificadores.dados";
 
 describe("amplificadores — livro, Amplificadores", () => {
     it("são os treze do livro, com os atributos que refazem", () => {
