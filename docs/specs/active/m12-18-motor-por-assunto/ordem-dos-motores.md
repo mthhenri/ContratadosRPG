@@ -9,7 +9,7 @@ Cada linha usa só o que está acima dela. As pastas são de `shared/src/motores
 | 0 | Conta aberta | As parcelas de um número, com bônus e ajuste. Já existe e não se reescreve | `comum/conta.ts` |
 | 1 | `CalculadorAtributos` | Quanto vale cada atributo, quantos dados ele rola e os pontos | `atributos/`, `estado/lesoes.ts` |
 | 2 | Lesões | O efeito de cada lesão e as próteses. Até a vez dele, o motor 1 chama as funções de hoje | `estado/lesoes.ts` |
-| 3 | `LeitorExpressao` | Lê o texto e devolve os passos, sem rolar | Não existe |
+| 3 | `LeitorExpressao` | Lê o texto e devolve os passos, sem rolar | Não existia |
 | 4 | `RoladorDados` | Segue os passos e sorteia | `rolagem/`, `comum/` |
 | 5 | `CalculadorTestes` | Dados, valor fixo, DT, crítico e percepção | `testes/` |
 | 6 | `CalculadorDeslocamento` | Quanto o agente anda | `testes/` |
@@ -39,11 +39,11 @@ calculado no arquivo das lesões.
 3. Rodar as fichas de prova.
 4. Parar e mostrar ao autor.
 
-## O que o leitor de expressão ainda não lê
+## O que o leitor de expressão lê
 
-Tipo de dano, margem de crítico, dado que explode, repetição e `LUTd20` como teste. O site da 4.1.4 lê tudo isso, em
-`motores/v4/rolagem/`, que serve de referência e não pode ser importado. Na 5.0.0 um atributo rola 1 + atributo ÷ 2 dados:
-**perguntar ao autor o que `LUTd20` deve fazer.**
+O leitor da amostra não lia tudo. O autor decidiu o que faltava em 28/12/2026:
 
-O que ele já lê foi comparado com a 4.1.4 em 20 mil expressões sorteadas, com os mesmos dados: o total foi igual, fora o +2 do
-crítico.
+- `LUTd20` rola tantos D20 quanto a Luta e soma. O teste vai entre chaves: `{LUT}d20`, ou `{LUT+1}d20` com um dado a mais.
+- Entram tipo e subtipo de dano, margem de crítico, dado que explode, repetição e os sinais ×, ÷ e − do livro.
+
+**Para o motor 4:** o leitor não limita quantos dados uma expressão pede. Quem rola precisa de um limite.

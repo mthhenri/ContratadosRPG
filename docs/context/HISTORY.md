@@ -1,5 +1,23 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 3: `LeitorExpressao`
+
+A 5.0.0 não tinha quem lesse uma expressão de dados. Agora um motor só lê o texto, como `2d8 + FOR [Corte]`, e devolve os
+passos até o resultado, sem rolar nada. Nenhuma tela o usa ainda, e o autor aprovou o motor.
+
+- **Decidido pelo autor:** `LUTd20` rola tantos D20 quanto a Luta e soma. O teste vai entre chaves, `{LUT+1}d20`: ali o
+  atributo entra convertido em dados, e o resto soma ou tira dados. Valor fixo, como o Nível, fica fora das chaves.
+- **Também lê:** tipo e subtipo de dano, margem de crítico (`cm2`), dado que explode (`1d6!`), repetição (`(1d6+2)#3`) e os
+  sinais ×, ÷ e − do livro.
+- **Diferente da 4.1.4:** o que vem depois do último tipo de dano fica sem tipo, e não vira Físico; uma letra só (`[F]`) não
+  basta, porque serviria a Físico, Fogo e Frio; cada divisão arredonda para baixo na hora; `PROF` não é lido, por ser igual ao
+  Nível.
+- **Para o `RoladorDados`:** o leitor não limita quantos dados uma expressão pede.
+- **Conferência:** mesmos totais da 4.1.4 em 19.994 expressões sorteadas, com os mesmos dados e atributos de 1 a 10. As chaves
+  e o `cm` ficaram fora dela e têm só o teste próprio. As 65 escritas de dados achadas no livro foram lidas sem erro. Os 2.463
+  testes do motor passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança.
+  O site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 2: `CalculadorLesoes`
 
 Um motor só responde que lesão um golpe causa, o que ela tira do agente, como ela sobe de grau e o que a prótese muda. Nenhuma
