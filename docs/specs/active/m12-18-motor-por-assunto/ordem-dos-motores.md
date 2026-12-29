@@ -46,4 +46,4 @@ O leitor da amostra não lia tudo. O autor decidiu o que faltava em 28/12/2026:
 - `LUTd20` rola tantos D20 quanto a Luta e soma. O teste vai entre chaves: `{LUT}d20`, ou `{LUT+1}d20` com um dado a mais.
 - Entram tipo e subtipo de dano, margem de crítico, dado que explode, repetição e os sinais ×, ÷ e − do livro.
 
-**Para o motor 4:** o leitor não limita quantos dados uma expressão pede. Quem rola precisa de um limite.
+O leitor não limita quantos dados uma expressão pede. Quem limita é o `RoladorDados`: até 100 em cada passo.

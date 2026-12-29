@@ -1,5 +1,23 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 4: `RoladorDados`
+
+Um motor só rola os dados: teste, dano, cura e, agora, uma expressão lida pelo `LeitorExpressao`. Também aplica o que mexe em
+dados que já saíram: Segunda Chance, Mimado e Memória Perfeita. Nenhuma regra e nenhum número mudaram, e o autor aprovou o
+motor.
+
+- **Repasses:** as sete funções antigas continuam em `rolagem/rolagem.ts` e só chamam o motor; os nomes com `Dto` viraram
+  outro nome dos formatos novos. Quantos D20 rolar e como ler o crítico seguem em `testes/`, até o `CalculadorTestes`.
+- **Expressão:** sai um resultado por repetição, com o valor de cada passo, os dados que saíram e o dano de cada tipo. Nenhuma
+  tela usa isso ainda.
+- **Escolhas aprovadas:** cada passo rola até 100 dados, e pedir mais dá erro; um dado que explode para no centésimo. No
+  crítico, nada explode. O total de uma expressão pode ser negativo; dano e cura fora dela continuam parando em 0.
+- **Conferência:** antes do repasse, igual às funções antigas em 20 mil testes e 20 mil danos sorteados, e aos mesmos dados e
+  totais da 4.1.4 em 19.993 expressões, fora o +2 do crítico, que nas expressões da 5.0.0 só vale entre chaves. Os 2.490
+  testes do motor passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança.
+  O site não foi aberto: nenhuma tela mudou.
+- **Achado:** 47 testes da Biblioteca do Mestre falham no `frontend-v5` desde a m15-07 (`P-155`).
+
 ## 2026-12-28 — m12-18, motor 3: `LeitorExpressao`
 
 A 5.0.0 não tinha quem lesse uma expressão de dados. Agora um motor só lê o texto, como `2d8 + FOR [Corte]`, e devolve os

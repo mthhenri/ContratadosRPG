@@ -17,3 +17,6 @@ export const TIPO_POR_SUBTIPO: Readonly<Record<SubtipoDanoEnum, TipoDanoEnum>> =
 // Limites do site, e não do livro: uma expressão absurda não pode travar quem a lê.
 export const TAMANHO_MAXIMO_EXPRESSAO = 200;
 export const REPETICOES_MAXIMAS = 20;
+
+// Quantos dados um passo pode rolar, já com os que explodem.
+export const DADOS_MAXIMOS = 100;

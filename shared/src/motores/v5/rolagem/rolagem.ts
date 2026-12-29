@@ -1,102 +1,47 @@
-import { sortearDado } from "../comum";
-import { CriterioRolagemEnum } from "../enums";
-import { lerTeste, montarRolagemTeste } from "../testes";
 import type {
-    DadoRoladoDto, FormulaRoladaDto, FormulaRolarDto, SorteioDado, TesteRoladoDto, TesteRolarDto,
+    FormulaRoladaDto, FormulaRolarDto, TesteRoladoDto, TesteRolarDto,
 } from "./rolagem.dtos";
+import { RoladorDados, type SorteioDado } from "./rolador-dados";
 
-function montarTesteRolado(
-    { dados, valorFixo, margemCritico }: TesteRolarDto, rolados: readonly number[],
-): TesteRoladoDto {
-    const { criterio } = montarRolagemTeste(dados);
-    return {
-        dados, valorFixo, margemCritico, rolados, criterio,
-        ...lerTeste({ rolados, criterio, valorFixo, margemCritico }),
-    };
+// As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
+
+/** Repassa ao motor um teste, para rolar. */
+export function rolarTeste(teste: TesteRolarDto, sortear?: SorteioDado): TesteRoladoDto {
+    return new RoladorDados(sortear).rolarTeste(teste);
 }
 
-/**
- * Rola um teste: os D20, o que vale, o crítico e o valor fixo.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Testes" e "Crítico".
- */
-export function rolarTeste(
-    dto: TesteRolarDto, sortear: SorteioDado = sortearDado,
-): TesteRoladoDto {
-    const { quantidade } = montarRolagemTeste(dto.dados);
-    return montarTesteRolado(dto, Array.from({ length: quantidade }, () => sortear(20)));
+/** Repassa ao motor um teste que usa o dado guardado da Memória Perfeita. */
+export function usarDadoGuardado(teste: TesteRolarDto, valor: number): TesteRoladoDto {
+    return new RoladorDados().usarDadoGuardado(teste, valor);
 }
 
-/** Memória Perfeita: o teste não é rolado, e o resultado do dado é o valor guardado. */
-export function usarDadoGuardado(dto: TesteRolarDto, valor: number): TesteRoladoDto {
-    const rolado = montarTesteRolado({ ...dto, dados: 1 }, [valor]);
-    return { ...rolado, dados: dto.dados };
+/** Repassa ao motor um teste que já saiu, para usar a Segunda Chance. */
+export function usarSegundaChance(teste: TesteRoladoDto, sortear?: SorteioDado): TesteRoladoDto {
+    return new RoladorDados(sortear).usarSegundaChance(teste);
 }
 
-/**
- * Segunda Chance: mais 1D20, como se ele estivesse no teste desde o início. Com 0
- * dados ou menos, em vez disso ela descarta o pior que saiu, e a regra segue com os que sobram.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Especialista".
- */
-export function usarSegundaChance(
-    teste: TesteRoladoDto, sortear: SorteioDado = sortearDado,
-): TesteRoladoDto {
-    const { criterio, margemCritico, rolados, valorFixo } = teste;
-    const pior = rolados.indexOf(Math.min(...rolados));
-    const novos = criterio === CriterioRolagemEnum.PIOR
-        ? rolados.filter((_, indice) => indice !== pior) : [...rolados, sortear(20)];
-    return {
-        ...teste, rolados: novos,
-        ...lerTeste({ rolados: novos, criterio, valorFixo, margemCritico }),
-    };
-}
-
-/** Mimado: troca um dos dados do teste. */
+/** Repassa ao motor um teste que já saiu, para trocar um dado. */
 export function rerolarDadoTeste(
-    teste: TesteRoladoDto, indice: number, sortear: SorteioDado = sortearDado,
+    teste: TesteRoladoDto, indice: number, sortear?: SorteioDado,
 ): TesteRoladoDto {
-    const rolados = teste.rolados.map((dado, posicao) => (posicao === indice ? sortear(20) : dado));
-    const { criterio, margemCritico, valorFixo } = teste;
-    return { ...teste, rolados, ...lerTeste({ rolados, criterio, valorFixo, margemCritico }) };
+    return new RoladorDados(sortear).rerolarDadoTeste(teste, indice);
 }
 
-function somarRolados(
-    dados: readonly DadoRoladoDto[], fixo: number, maximizada?: boolean,
-): FormulaRoladaDto {
-    /** Um valor fixo negativo não transforma dano nem cura em número abaixo de 0. */
-    const total = Math.max(0, dados.reduce((soma, { valor }) => soma + valor, fixo));
-    return { dados, fixo, total, ...(maximizada && { maximizada }) };
+/** Repassa ao motor um dano ou uma cura, para rolar. */
+export function rolarFormula(entrada: FormulaRolarDto, sortear?: SorteioDado): FormulaRoladaDto {
+    return new RoladorDados(sortear).rolarFormula(entrada);
 }
 
-/**
- * Rola um dano ou uma cura. O crítico põe todos os dados no máximo, e o valor fixo não muda.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Crítico".
- */
-export function rolarFormula(
-    { formula, maximizar }: FormulaRolarDto, sortear: SorteioDado = sortearDado,
-): FormulaRoladaDto {
-    const dados = formula.dados.flatMap(({ quantidade, faces }) =>
-        Array.from({ length: quantidade }, (): DadoRoladoDto =>
-            ({ faces, valor: maximizar ? faces : sortear(faces) })));
-    return somarRolados(dados, formula.fixo, maximizar);
-}
-
-/** Troca um dado que já saiu, e o novo vale. */
+/** Repassa ao motor um dano ou uma cura que já saiu, para trocar um dado. */
 export function rerolarDadoFormula(
-    rolada: FormulaRoladaDto, indice: number, sortear: SorteioDado = sortearDado,
+    rolada: FormulaRoladaDto, indice: number, sortear?: SorteioDado,
 ): FormulaRoladaDto {
-    const dados = rolada.dados.map((dado, posicao) => (posicao === indice
-        ? { faces: dado.faces, valor: sortear(dado.faces), rerolado: true } : dado));
-    return somarRolados(dados, rolada.fixo, rolada.maximizada);
+    return new RoladorDados(sortear).rerolarDadoFormula(rolada, indice);
 }
 
-/** Junta outra rolagem na mesma conta, como o dano furtivo no dano da arma. */
+/** Repassa ao motor duas rolagens, para juntar numa conta só. */
 export function juntarRoladas(
     primeira: FormulaRoladaDto, segunda: FormulaRoladaDto,
 ): FormulaRoladaDto {
-    return somarRolados(
-        [...primeira.dados, ...segunda.dados], primeira.fixo + segunda.fixo, primeira.maximizada,
-    );
+    return new RoladorDados().juntarRoladas(primeira, segunda);
 }
