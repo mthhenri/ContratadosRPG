@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 9: `CalculadorVida` e `CalculadorEnergia`
+
+Um motor responde a Vida máxima; o outro, a Energia máxima, o piso que os Fragmentos respeitam, o limite de gasto por rodada e
+as faixas de Energia negativa. Nenhuma regra e nenhum número mudaram, e o autor aprovou os motores.
+
+- **Classe do agente:** os dois a recebem à parte, e não no `BaseAgente`, porque só eles precisam dela.
+- **Funções soltas:** `estaMachucado` fica no arquivo da Vida. As penalidades da Energia negativa seguem em
+  `saude/penalidades.ts`, agora com o sorteio do 1D12, e a tabela delas foi para `saude/penalidades.dados.ts`.
+- **Repasses:** sete funções antigas continuam em `saude/saude.ts` e só chamam os motores.
+- **Conferência:** antes do repasse, contas iguais às antigas, linha por linha, em 40 mil agentes sorteados, com Fragmentos,
+  cortes de Medo, Ofegante e ajustes; as penalidades também dão as mesmas respostas. Os 2.576 testes do motor passam, com as
+  fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança, e passam os 307 testes de ficha
+  do site novo. O resto da suíte dele não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 8: `LeitorClasse`
 
 O motor de Classes diz se o agente é um Experimento, de que classe ele vem, se o arquétipo é daquela classe e que pontos bônus

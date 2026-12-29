@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 import { SAUDE_POR_CLASSE } from "../classes";
 import { ClasseEnum, CondicaoEnum, NumeroAgenteEnum, PenalidadeEnergiaEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
+import { estaMachucado } from "./calculador-vida";
+import {
+    deveRepetirPenalidade, manterPenalidades, obterPenalidadeEnergia,
+} from "./penalidades";
+import { PENALIDADES_ENERGIA } from "./penalidades.dados";
 import {
     calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularFaixaEnergiaNegativa,
     calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, contarFaixasNegativas,
-    estaMachucado, obterPenalidadeEnergia,
 } from "./saude";
-import { deveRepetirPenalidade, manterPenalidades, PENALIDADES_ENERGIA } from "./penalidades";
 
 const { COMBATENTE, SUPORTE, ESPECIALISTA } = ClasseEnum;
 

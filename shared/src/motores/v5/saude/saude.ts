@@ -1,135 +1,68 @@
-import { SAUDE_POR_CLASSE } from "../classes";
-import { dividirParaBaixo, filtrarBonus, montarConta, type ContaDto, type ParcelaDto } from "../comum";
-import { NumeroAgenteEnum, PenalidadeEnergiaEnum } from "../enums";
+import { repetirAtributo } from "../atributos";
+import { BaseAgente, type ContaDto } from "../comum";
+import { ClasseEnum } from "../enums";
+import { CalculadorEnergia } from "./calculador-energia";
+import { CalculadorVida } from "./calculador-vida";
 import type {
-    EnergiaMaximaCalcularDto, FaixasNegativasContarDto, LimiteGastoCalcularDto, MachucadoAvaliarDto,
+    EnergiaMaximaCalcularDto, FaixasNegativasContarDto, LimiteGastoCalcularDto,
     VidaMaximaCalcularDto,
 } from "./saude.dtos";
 
-/** O corte da Sanidade nunca leva o limite de gasto abaixo disto. */
-const LIMITE_GASTO_MINIMO_SANIDADE = 2;
-/** O Ofegante, da Energia negativa, tem mínimo próprio. */
-const LIMITE_GASTO_MINIMO_OFEGANTE = 1;
+// As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
 
-function montarPorNivel(origem: string, nivel: number, porNivel: number): ParcelaDto {
-    return { origem, valor: nivel * porNivel, detalhe: `${nivel} Níveis × ${porNivel}` };
-}
-
-/**
- * Vida máxima = Base + VIG × 3 + Nível × (Progressão + VIG ÷ 2). A divisão vai para baixo dentro
- * do ganho por Nível, antes de multiplicar. Bônus por Nível, como o do Tanque, valem para todos os
- * Níveis.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Vida".
- */
-export function calcularVidaMaxima(dto: VidaMaximaCalcularDto): ContaDto {
-    const { vidaBase, vidaProgressao } = SAUDE_POR_CLASSE[dto.classe];
-    const porNivel = filtrarBonus({ numero: NumeroAgenteEnum.VIDA_POR_NIVEL }, dto);
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.VIDA_MAXIMA },
-        base: [
-            { origem: "Base da classe", valor: vidaBase },
-            { origem: "Vigor", valor: dto.vigor * 3, detalhe: `${dto.vigor} × 3` },
-            montarPorNivel("Progressão da classe", dto.nivel, vidaProgressao),
-            montarPorNivel("Vigor por Nível", dto.nivel, dividirParaBaixo(dto.vigor, 2)),
-            ...porNivel.map(({ origem, valor }) => montarPorNivel(origem, dto.nivel, valor)),
-        ],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/** Piso da Energia máxima: Nível ÷ 2 + 1. Limita só o que os fragmentos tiram. */
-export function calcularPisoEnergia(nivel: number): number {
-    return dividirParaBaixo(nivel, 2) + 1;
-}
-
-/**
- * Parcelas da Energia máxima antes de fragmentos, bônus e ajuste. É com este número que a Anomalia
- * compara.
- */
-function montarEnergiaDaRegra(dto: EnergiaMaximaCalcularDto): ParcelaDto[] {
-    const { energiaBase, energiaProgressao } = SAUDE_POR_CLASSE[dto.classe];
-    return [
-        { origem: "Base da classe", valor: energiaBase },
-        { origem: "Destreza", valor: dto.destreza * 2, detalhe: `${dto.destreza} × 2` },
-        montarPorNivel("Progressão da classe", dto.nivel, energiaProgressao),
-        montarPorNivel("Destreza por Nível", dto.nivel, dividirParaBaixo(dto.destreza, 3)),
-    ];
-}
-
-/** Energia máxima sem descontar os fragmentos. */
-export function calcularEnergiaSemFragmentos(dto: EnergiaMaximaCalcularDto): number {
-    return montarEnergiaDaRegra(dto).reduce((total, parcela) => total + parcela.valor, 0);
-}
-
-/**
- * Energia máxima = Base + DES × 2 + Nível × (Progressão + DES ÷ 3), menos os fragmentos, que nunca
- * a levam abaixo do piso.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Energia e Limites de Energia" e "Anomalia Biológica e
- * Metamorfose".
- */
-export function calcularEnergiaMaxima(dto: EnergiaMaximaCalcularDto): ContaDto {
-    const base = montarEnergiaDaRegra(dto);
-    const cheia = calcularEnergiaSemFragmentos(dto);
-    const desconto = Math.min(
-        dto.custoFragmentos ?? 0,
-        Math.max(0, cheia - calcularPisoEnergia(dto.nivel)),
+/** Monta o motor de Energia para as contas que só leem o Nível: a classe não muda nenhuma delas. */
+function criarMotorNivel(nivel: number): CalculadorEnergia {
+    return new CalculadorEnergia(
+        new BaseAgente(nivel, repetirAtributo(0)), ClasseEnum.COMBATENTE,
     );
-    if (desconto > 0) base.push({ origem: "Fragmentos", valor: -desconto });
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.ENERGIA_MAXIMA },
-        base,
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
 }
 
-/** Machucado é ter menos da metade da Vida máxima; na metade exata, ainda não está. */
-export function estaMachucado(dto: MachucadoAvaliarDto): boolean {
-    return dto.vidaAtual * 2 < dto.vidaMaxima;
+/** Repassa ao motor o Vigor, a classe e o Nível, para saber a Vida máxima. */
+export function calcularVidaMaxima(dto: VidaMaximaCalcularDto): ContaDto {
+    const { nivel, classe, vigor, bonus, ajustes } = dto;
+    const agente = new BaseAgente(nivel, repetirAtributo(vigor), { bonus, ajustes });
+
+    return new CalculadorVida(agente, classe).calcularMaxima();
 }
 
-/**
- * Limite de gasto por rodada = 2 + Nível, mais os bônus. O corte da Sanidade para em 2, e o
- * Ofegante, em 1.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Limite de Gasto", "Energia Negativa" e "Medo".
- */
+/** Repassa ao motor a Destreza, a classe e o Nível, para saber a Energia máxima. */
+export function calcularEnergiaMaxima(dto: EnergiaMaximaCalcularDto): ContaDto {
+    const { nivel, classe, destreza, custoFragmentos, bonus, ajustes } = dto;
+    const agente = new BaseAgente(nivel, repetirAtributo(destreza), { bonus, ajustes });
+
+    return new CalculadorEnergia(agente, classe).calcularMaxima(custoFragmentos);
+}
+
+/** Repassa ao motor o agente, para saber a Energia sem descontar os Fragmentos. */
+export function calcularEnergiaSemFragmentos(
+    { nivel, classe, destreza }: EnergiaMaximaCalcularDto,
+): number {
+    const agente = new BaseAgente(nivel, repetirAtributo(destreza));
+
+    return new CalculadorEnergia(agente, classe).calcularSemFragmentos();
+}
+
+/** Repassa ao motor o Nível, para saber o piso da Energia máxima. */
+export function calcularPisoEnergia(nivel: number): number {
+    return criarMotorNivel(nivel).calcularPiso();
+}
+
+/** Repassa ao motor o Nível, os bônus e os cortes, para saber o limite de gasto. */
 export function calcularLimiteGasto(dto: LimiteGastoCalcularDto): ContaDto {
-    const alvo = { numero: NumeroAgenteEnum.LIMITE_GASTO };
-    const base: ParcelaDto[] = [{ origem: "Base", valor: 2 }, { origem: "Nível", valor: dto.nivel }];
-    for (const { origem, valor } of filtrarBonus(alvo, dto)) base.push({ origem, valor });
+    const { nivel, corteSanidade, ofegantes, bonus, ajustes } = dto;
+    const agente = new BaseAgente(nivel, repetirAtributo(0), { bonus, ajustes });
 
-    let total = base.reduce((soma, parcela) => soma + parcela.valor, 0);
-    const descontar = (origem: string, valor: number, minimo: number): void => {
-        const desconto = Math.min(valor, Math.max(0, total - minimo));
-        if (desconto === 0) return;
-        base.push({ origem, valor: -desconto });
-        total -= desconto;
-    };
-    descontar("Medo ou Trauma", dto.corteSanidade ?? 0, LIMITE_GASTO_MINIMO_SANIDADE);
-    descontar("Ofegante", dto.ofegantes ?? 0, LIMITE_GASTO_MINIMO_OFEGANTE);
-    return montarConta({ alvo, base, ajustes: dto.ajustes });
+    // O limite de gasto é igual em todas as classes.
+    return new CalculadorEnergia(agente, ClasseEnum.COMBATENTE)
+        .calcularLimiteGasto({ corteSanidade, ofegantes });
 }
 
-/**
- * Tamanho de uma faixa de Energia negativa: 2 + Nível. Os bônus do limite de gasto não mexem nela.
- */
+/** Repassa ao motor o Nível, para saber o tamanho de uma faixa de Energia negativa. */
 export function calcularFaixaEnergiaNegativa(nivel: number): number {
-    return 2 + nivel;
+    return criarMotorNivel(nivel).calcularFaixaNegativa();
 }
 
-/** Quantas faixas de Energia negativa estão completas. Cada uma tem uma penalidade. */
-export function contarFaixasNegativas(dto: FaixasNegativasContarDto): number {
-    if (dto.energiaAtual >= 0) return 0;
-    return dividirParaBaixo(-dto.energiaAtual, calcularFaixaEnergiaNegativa(dto.nivel));
-}
-
-/** Penalidade de Energia negativa que saiu no 1D12. */
-export function obterPenalidadeEnergia(d12: number): PenalidadeEnergiaEnum {
-    const penalidade = Object.values(PenalidadeEnergiaEnum)[d12 - 1];
-    if (!penalidade) throw new RangeError(`Resultado de D12 inválido: ${d12}`);
-    return penalidade;
+/** Repassa ao motor o Nível e a Energia, para saber quantas faixas negativas o agente completou. */
+export function contarFaixasNegativas({ energiaAtual, nivel }: FaixasNegativasContarDto): number {
+    return criarMotorNivel(nivel).contarFaixasNegativas(energiaAtual);
 }

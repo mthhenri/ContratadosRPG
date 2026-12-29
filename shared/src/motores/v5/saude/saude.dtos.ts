@@ -1,5 +1,6 @@
 import type { ModificadoresDto } from "../comum";
 import type { ClasseEnum } from "../enums";
+import type { CortesGasto } from "./calculador-energia";
 
 /** Entrada de `calcularVidaMaxima`. */
 export interface VidaMaximaCalcularDto extends ModificadoresDto {
@@ -20,18 +21,8 @@ export interface EnergiaMaximaCalcularDto extends ModificadoresDto {
 }
 
 /** Entrada de `calcularLimiteGasto`. */
-export interface LimiteGastoCalcularDto extends ModificadoresDto {
+export interface LimiteGastoCalcularDto extends ModificadoresDto, CortesGasto {
     readonly nivel: number;
-    /** Maior corte entre os Medos e Traumas com o gatilho presente (número positivo). */
-    readonly corteSanidade?: number;
-    /** Quantas penalidades Ofegante a Energia negativa deu. */
-    readonly ofegantes?: number;
-}
-
-/** Entrada de `estaMachucado`. */
-export interface MachucadoAvaliarDto {
-    readonly vidaAtual: number;
-    readonly vidaMaxima: number;
 }
 
 /** Entrada de `contarFaixasNegativas`. */
