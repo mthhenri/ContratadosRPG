@@ -2797,7 +2797,8 @@ A mesma janela oferece busca textual unificada com fontes combináveis conforme 
 mestre, cadernos dos jogadores e anotações das fichas. A autorização é aplicada no backend antes da
 consulta; um resultado de página abre o caderno correspondente e um resultado de ficha navega para
 a visualização completa em `#anotacoes`. A implementação usa full-text search português do
-PostgreSQL (`websearch_to_tsquery`, `tsvector` e índices GIN); o banco continua autoritativo.
+PostgreSQL (`websearch_to_tsquery`, `tsvector` e índices GIN); o banco continua autoritativo. O termo passa
+por `backend/src/core/busca`, que aceita também o outro número de cada palavra e o começo dela.
 
 O Caderno tem um terceiro modo, **Esquadrão** (`caderno-esquadrao-colaborativo.spec.md`): uma
 página por campanha, editada em tempo real por todos os membros ativos ao mesmo tempo, com o mesmo
@@ -3537,7 +3538,7 @@ armazenamento:faxinar`, I-038: simula por padrão, carência de 30 dias). O
 **Busca (`m9-03`):** `GET campanha/:campanhaId/documento/busca?termo=&pagina=&limite=` →
 `PaginatedResult<DocumentoBuscaResultadoDto>` (com `revelado`, para o mestre distinguir o oculto).
 Endpoint próprio, fora da busca do caderno (`campanha/:id/busca`): papel e recorte são outros — o
-espectador busca o revelado. Mesmo molde (`websearch_to_tsquery` com `contratados_portugues`,
+espectador busca o revelado. Mesmo molde (`consultaBusca`, com `contratados_portugues`,
 `ts_rank`, trecho com `⟦ ⟧`) e os mesmos limites `BUSCA_CAMPANHA_*`. O recorte
 `apenasRevelados = !podeLerNaoReveladas(papel)` está no `WHERE` que a contagem também usa, então o
 total não revela quantos ocultos existem.

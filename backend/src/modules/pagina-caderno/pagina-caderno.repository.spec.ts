@@ -2,6 +2,7 @@ import type { Knex } from 'knex';
 import { BuscaCampanhaFonteEnum } from '@contratados-rpg/shared/enums';
 import { describe, expect, it, vi } from 'vitest';
 
+import { parametrosBusca } from '../../core/busca';
 import { PaginaCadernoRepository } from './pagina-caderno.repository';
 
 const paginaPersistida = {
@@ -231,7 +232,7 @@ describe('PaginaCadernoRepository', () => {
     expect(parametrosContagem).toEqual({
       campanhaId: 3,
       usuarioAtivoId: 7,
-      termo: 'contenção',
+      ...parametrosBusca('contenção'),
       papelJogador: 'JOGADOR',
     });
     expect(parametrosItens).toEqual({

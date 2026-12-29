@@ -19,6 +19,7 @@ import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import type { Knex } from 'knex';
 
 import { BaseRepository } from '../../core/base/base.repository';
+import { consultaBusca, parametrosBusca, relevanciaBusca } from '../../core/busca';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /** Persistência SQL das páginas; permissões e validações permanecem na service. */
@@ -340,18 +341,13 @@ export class PaginaCadernoRepository extends BaseRepository {
     dto: BuscaCampanhaInternoDto,
   ): Promise<PaginatedResult<BuscaCampanhaResultadoDto>> {
     const ramos = this.montarRamosBusca(dto.fontes);
-    const consultaComum = `WITH consulta AS (
-      SELECT websearch_to_tsquery(
-        'public.contratados_portugues'::regconfig,
-        :termo
-      ) AS valor
-    ), resultados AS (
+    const consultaComum = `WITH ${consultaBusca()}, resultados AS (
       ${ramos.join('\nUNION ALL\n')}
     )`;
     const parametrosSql = {
       campanhaId: dto.campanhaId,
       usuarioAtivoId: dto.usuarioAtivoId,
-      termo: dto.termo,
+      ...parametrosBusca(dto.termo),
       papelJogador: TipoCampanhaMembroPapelEnum.JOGADOR,
     };
 
@@ -422,7 +418,7 @@ export class PaginaCadernoRepository extends BaseRepository {
         usuario.nome AS "autorNome",
         NULL::varchar AS "fichaNome",
         pagina_caderno.updated_date AS "updatedDate",
-        ts_rank(pagina_caderno.busca, consulta.valor) AS relevancia
+        ${relevanciaBusca('pagina_caderno.busca')}
       FROM pagina_caderno
       CROSS JOIN consulta
       ${this.juncoesAutorAtivo()}
@@ -442,7 +438,7 @@ export class PaginaCadernoRepository extends BaseRepository {
         NULL::varchar AS "autorNome",
         NULL::varchar AS "fichaNome",
         pagina_caderno.updated_date AS "updatedDate",
-        ts_rank(pagina_caderno.busca, consulta.valor) AS relevancia
+        ${relevanciaBusca('pagina_caderno.busca')}
       FROM pagina_caderno
       CROSS JOIN consulta
       INNER JOIN campanha
@@ -462,7 +458,7 @@ export class PaginaCadernoRepository extends BaseRepository {
       WHERE ficha.campanha_id = :campanhaId
         AND ficha.usuario_id = :usuarioAtivoId
         AND ficha.is_deleted = false
-        AND NULLIF(btrim(ficha.dados->>'anotacoes'), '') IS NOT NULL
+        AND btrim(${this.anotacoesFicha()}) <> ''
         AND ${this.vetorBuscaFicha()} @@ consulta.valor`;
   }
 
@@ -470,7 +466,7 @@ export class PaginaCadernoRepository extends BaseRepository {
     return `${this.selecaoFicha()}
       WHERE ficha.campanha_id = :campanhaId
         AND ficha.is_deleted = false
-        AND NULLIF(btrim(ficha.dados->>'anotacoes'), '') IS NOT NULL
+        AND btrim(${this.anotacoesFicha()}) <> ''
         AND ${this.vetorBuscaFicha()} @@ consulta.valor`;
   }
 
@@ -480,14 +476,14 @@ export class PaginaCadernoRepository extends BaseRepository {
         ficha.nome AS titulo,
         ts_headline(
           'public.contratados_portugues'::regconfig,
-          COALESCE(ficha.dados->>'anotacoes', ''),
+          ${this.anotacoesFicha()},
           consulta.valor,
           'StartSel=⟦, StopSel=⟧, MaxWords=28, MinWords=12'
         ) AS trecho,
         usuario.nome AS "autorNome",
         ficha.nome AS "fichaNome",
         ficha.updated_date AS "updatedDate",
-        ts_rank(${this.vetorBuscaFicha()}, consulta.valor) AS relevancia
+        ${relevanciaBusca(this.vetorBuscaFicha())}
       FROM ficha
       CROSS JOIN consulta
       INNER JOIN campanha
@@ -498,6 +494,11 @@ export class PaginaCadernoRepository extends BaseRepository {
        AND usuario.is_deleted = false`;
   }
 
+  /** As anotações na 4.1.4 ficam em `anotacoes`; na 5.0.0, em `textos.anotacoes`. */
+  private anotacoesFicha(): string {
+    return "COALESCE(ficha.dados->>'anotacoes', ficha.dados->'textos'->>'anotacoes', '')";
+  }
+
   private vetorBuscaFicha(): string {
     return `(setweight(
       to_tsvector('public.contratados_portugues'::regconfig, COALESCE(ficha.nome, '')),
@@ -505,7 +506,7 @@ export class PaginaCadernoRepository extends BaseRepository {
     ) || setweight(
       to_tsvector(
         'public.contratados_portugues'::regconfig,
-        COALESCE(ficha.dados->>'anotacoes', '')
+        ${this.anotacoesFicha()}
       ),
       'B'
     ))`;

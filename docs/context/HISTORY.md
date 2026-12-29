@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — Busca: plural, palavra pela metade e anotações da ficha 5.0.0
+
+Dois defeitos achados na revisão das pesquisas do banco. Corrigidos só na API, sem migration.
+
+- **Ficha 5.0.0:** a busca do Caderno lia só o lugar das anotações da 4.1.4. Agora lê os dois.
+- **Plural e começo:** no Caderno e na Biblioteca, "missão" acha "missões", "arma" acha "armas" e "quaren" acha "quarentena". O que
+  tem a palavra como foi escrita vem antes. Aspas, `-palavra` e `or` continuam exatos.
+- **Permissões:** iguais. Vale também para o site atual quando a API for publicada.
+- **Conferido:** [verificação](../specs/done/busca-plural-comeco-e-ficha-v5/verificacao.md).
+
 ## 2026-12-29 — m15-13: a transcrição sai do código e do banco
 
 O autor decidiu remover tudo o que sobrou da integração, desligada desde 17/10, inclusive as tabelas, sem guardar os dados.

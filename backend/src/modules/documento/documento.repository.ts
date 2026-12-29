@@ -17,6 +17,7 @@ import type {
 } from '@contratados-rpg/shared/dtos/documento';
 import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import { BaseRepository } from '../../core/base/base.repository';
+import { consultaBusca, parametrosBusca, relevanciaBusca } from '../../core/busca';
 import { KNEX_CONNECTION } from '../../database/database.provider';
 
 /**
@@ -113,8 +114,8 @@ export class DocumentoRepository extends BaseRepository {
   }
 
   /**
-   * Busca textual na biblioteca (m9-03), no molde da busca do caderno: `websearch_to_tsquery` com a
-   * configuração `contratados_portugues` sobre o vetor `busca` (título peso `A`, markdown `B`; um
+   * Busca textual na biblioteca (m9-03), no molde da busca do caderno: `consultaBusca`, com a
+   * configuração `contratados_portugues`, sobre o vetor `busca` (título peso `A`, markdown `B`; um
    * `IMAGEM` só tem o título), `ts_rank` e o trecho com o termo entre `⟦ ⟧`. O recorte de
    * `apenasRevelados` está no **mesmo `WHERE`** que a contagem usa — o total e o número de páginas
    * nunca deixam adivinhar quantos ocultos existem.
@@ -122,12 +123,7 @@ export class DocumentoRepository extends BaseRepository {
   async buscarDocumentos(
     dto: DocumentoBuscaInternoDto,
   ): Promise<PaginatedResult<DocumentoBuscaResultadoDto>> {
-    const consultaComum = `WITH consulta AS (
-      SELECT websearch_to_tsquery(
-        'public.contratados_portugues'::regconfig,
-        :termo
-      ) AS valor
-    ), resultados AS (
+    const consultaComum = `WITH ${consultaBusca()}, resultados AS (
       SELECT documento.id,
              documento.titulo,
              tipo_documento.codigo AS tipo,
@@ -139,7 +135,7 @@ export class DocumentoRepository extends BaseRepository {
              ) AS trecho,
              documento.revelado,
              ${this.dataComoTexto('documento.updated_date')} AS "updatedDate",
-             ts_rank(documento.busca, consulta.valor) AS relevancia
+             ${relevanciaBusca('documento.busca')}
       FROM documento
       CROSS JOIN consulta
       ${this.juncaoTipo()}
@@ -154,7 +150,7 @@ export class DocumentoRepository extends BaseRepository {
       sqlContagem: `${consultaComum} SELECT COUNT(*) AS total FROM resultados`,
       parametrosSql: {
         campanhaId: dto.campanhaId,
-        termo: dto.termo,
+        ...parametrosBusca(dto.termo),
         apenasRevelados: dto.apenasRevelados,
       },
       pagina: dto.pagina,

@@ -1,5 +1,6 @@
 -- Prova local dos índices de busca. Tudo roda dentro de uma transação e termina em ROLLBACK.
 -- Resultado esperado nos dois planos: Bitmap Index Scan no índice GIN correspondente.
+-- A busca da API já não usa o índice da ficha: ela lê também as anotações da 5.0.0, em outro campo.
 
 BEGIN;
 

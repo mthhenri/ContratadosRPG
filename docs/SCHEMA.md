@@ -321,9 +321,10 @@ CREATE TABLE pagina_caderno (
 
 `fn_pagina_caderno_busca` mantém o vetor com `titulo` em peso A e `conteudo_markdown` em peso B.
 A configuração `contratados_portugues` encadeia `unaccent` e `portuguese_stem`, permitindo que uma
-consulta sem acento encontre texto acentuado. As anotações existentes em `ficha.dados.anotacoes`
-permanecem no JSONB e usam o índice parcial de expressão `ix_ficha_anotacoes_busca`, que combina o
-nome da ficha em peso A com as anotações em peso B.
+consulta sem acento encontre texto acentuado. As anotações da ficha ficam no JSONB: em
+`dados.anotacoes` na 4.1.4 e em `dados.textos.anotacoes` na 5.0.0. A busca lê as duas, com o nome da
+ficha em peso A e as anotações em peso B, e por isso não usa o índice parcial
+`ix_ficha_anotacoes_busca`, que só cobre a 4.1.4.
 
 ## Quadro de investigação (quadro-01 — migration 0042)
 

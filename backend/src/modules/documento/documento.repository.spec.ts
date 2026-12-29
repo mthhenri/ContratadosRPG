@@ -1,6 +1,7 @@
 import type { Knex } from 'knex';
 import { TipoDocumentoEnum } from '@contratados-rpg/shared/enums';
 import { describe, expect, it, vi } from 'vitest';
+import { parametrosBusca } from '../../core/busca';
 import { DocumentoRepository } from './documento.repository';
 
 describe('DocumentoRepository', () => {
@@ -102,11 +103,13 @@ describe('DocumentoRepository', () => {
     expect(sqlContagem).toContain('SELECT COUNT(*) AS total FROM resultados');
     expect(sqlSelecao).toContain("'StartSel=⟦, StopSel=⟧, MaxWords=28, MinWords=12'");
     expect(sqlSelecao).toContain('ORDER BY relevancia DESC, "updatedDate" DESC, id DESC');
-    expect(parametrosContagem).toEqual({ campanhaId: 5, termo: 'carta', apenasRevelados: true });
-    expect(parametrosSelecao).toEqual({
+    expect(parametrosContagem).toEqual({
       campanhaId: 5,
-      termo: 'carta',
+      ...parametrosBusca('carta'),
       apenasRevelados: true,
+    });
+    expect(parametrosSelecao).toEqual({
+      ...parametrosContagem,
       itensPorPagina: 10,
       deslocamento: 10,
     });
