@@ -1,5 +1,15 @@
 import { CategoriaItemEnum, ItemEnum, PorteEnum } from "../enums";
-import type { ItemDefinicaoDto } from "./equipamento.dtos";
+
+// Um item como a loja vende.
+export interface ItemLoja {
+    readonly nome: string;
+    readonly categoria: CategoriaItemEnum;
+    readonly custo: number;
+    readonly peso: number;
+
+    // Vazio quando o livro não informa.
+    readonly porte: PorteEnum | null;
+}
 
 const {
     CORPO_A_CORPO, EXPLOSIVO, ARMA_DE_FOGO, MUNICAO, PROTECAO, ESCUDO, EXOTICO, ARMAZENAMENTO,
@@ -7,7 +17,7 @@ const {
 } = CategoriaItemEnum;
 const { UMA_MAO, DUAS_MAOS, UMA_OU_DUAS_MAOS, CORPO } = PorteEnum;
 
-/** Nome de cada categoria, como nos títulos do livro. */
+// Nome de cada categoria, como nos títulos do livro.
 export const NOME_CATEGORIA_ITEM: Readonly<Record<CategoriaItemEnum, string>> = {
     [CORPO_A_CORPO]: "Corpo a Corpo",
     [EXPLOSIVO]: "Explosivos",
@@ -21,7 +31,7 @@ export const NOME_CATEGORIA_ITEM: Readonly<Record<CategoriaItemEnum, string>> = 
     [MEDICINAL]: "Itens Medicinais",
 };
 
-/** Porte por extenso. */
+// Porte por extenso.
 export const NOME_PORTE: Readonly<Record<PorteEnum, string>> = {
     [UMA_MAO]: "Uma mão",
     [DUAS_MAOS]: "Duas mãos",
@@ -29,12 +39,10 @@ export const NOME_PORTE: Readonly<Record<PorteEnum, string>> = {
     [CORPO]: "Corpo",
 };
 
-/**
- * Loja da Fundação: nome, categoria, preço, peso e porte. Porte `null` é o que o livro não informa.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — tabelas de "Equipamento".
- */
-export const ITENS: Readonly<Record<ItemEnum, ItemDefinicaoDto>> = {
+// Loja da Fundação: nome, categoria, preço, peso e porte.
+//
+// Livro: tabelas de "Equipamento".
+export const ITENS: Readonly<Record<ItemEnum, ItemLoja>> = {
     [ItemEnum.ACESSORIO_DE_COMBATE]: {
         nome: "Acessório de Combate", categoria: CORPO_A_CORPO, custo: 250, peso: 0.5,
         porte: UMA_OU_DUAS_MAOS,

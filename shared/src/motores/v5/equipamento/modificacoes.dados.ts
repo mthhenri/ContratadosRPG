@@ -1,5 +1,4 @@
-import { CategoriaItemEnum, ModificacaoEnum } from "../enums";
-import type { ModificacaoDefinicaoDto } from "./equipamento.dtos";
+import { CategoriaItemEnum, ItemEnum, ModificacaoEnum } from "../enums";
 
 export const NOME_MODIFICACAO: Readonly<Record<ModificacaoEnum, string>> = {
     [ModificacaoEnum.PESADA]: "Pesada",
@@ -69,23 +68,28 @@ export const NOME_MODIFICACAO: Readonly<Record<ModificacaoEnum, string>> = {
     [ModificacaoEnum.COMPARTIMENTO_OPERACIONAL]: "Compartimento Operacional",
 };
 
-/** Modificações de uma categoria, com os empilhamentos e os bloqueios dela. */
-export type ModificacoesCategoriaDto =
-    Readonly<Partial<Record<ModificacaoEnum, ModificacaoDefinicaoDto>>>;
+// Quantos empilhamentos uma modificação aceita e com quais ela não convive.
+export interface LimitesModificacao {
+    // Empilhamentos que a compra já ocupa.
+    readonly inicial: number;
 
-/** `■■□` é `inicial` 2 e `maximo` 3. */
+    readonly maximo: number;
+    readonly bloqueia: readonly ModificacaoEnum[];
+}
+
+export type ModificacoesCategoria = Readonly<Partial<Record<ModificacaoEnum, LimitesModificacao>>>;
+
+/** No livro, ■■□ começa em 2 e vai até 3. */
 function definir(
     inicial: number, maximo: number, bloqueia: readonly ModificacaoEnum[] = [],
-): ModificacaoDefinicaoDto {
+): LimitesModificacao {
     return { inicial, maximo, bloqueia };
 }
 
-/**
- * Modificações por categoria. A troca de tipo bloqueia as outras trocas da mesma categoria.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Modificações" e as listas de cada categoria.
- */
-export const MODIFICACOES: Readonly<Record<CategoriaItemEnum, ModificacoesCategoriaDto>> = {
+// Modificações por categoria. A troca de tipo bloqueia as outras trocas da mesma categoria.
+//
+// Livro: "Modificações" e as listas de cada categoria.
+export const MODIFICACOES: Readonly<Record<CategoriaItemEnum, ModificacoesCategoria>> = {
     [CategoriaItemEnum.CORPO_A_CORPO]: {
         [ModificacaoEnum.PESADA]: definir(2, 3, [
             ModificacaoEnum.TATICA, ModificacaoEnum.VELOZ, ModificacaoEnum.FURTIVA,
@@ -251,3 +255,81 @@ export const MODIFICACOES: Readonly<Record<CategoriaItemEnum, ModificacoesCatego
     [CategoriaItemEnum.OPERACIONAL]: {},
     [CategoriaItemEnum.MEDICINAL]: {},
 };
+
+// Os itens de uma mão que podem virar um par.
+//
+// Livro: "Akimbo".
+export const ACEITAM_AKIMBO: readonly ItemEnum[] = [
+    ItemEnum.ARMA_LEVE, ItemEnum.ARMA_MEDIANA, ItemEnum.PISTOLA, ItemEnum.SUBMETRALHADORA,
+    ItemEnum.ESCUDO_LEVE, ItemEnum.ESCUDO_MEDIO,
+];
+
+// Os itens que só aceitam parte da lista da categoria.
+//
+// Livro: "Exóticos" (Bazuca) e "Armazenamento" (Pochete).
+export const LISTA_PROPRIA: Readonly<Partial<Record<ItemEnum, readonly ModificacaoEnum[]>>> = {
+    [ItemEnum.BAZUCA]: [
+        ModificacaoEnum.MIRA_LASER, ModificacaoEnum.MIRA_DOT, ModificacaoEnum.ALCANCE,
+        ModificacaoEnum.TATICA,
+    ],
+    [ItemEnum.POCHETE]: [ModificacaoEnum.BOLSO_TATICO],
+    [ItemEnum.SUCATA_DE_EXPLOSIVOS]: [],
+};
+
+// Quanto custa cada compra de modificação, pela categoria do item.
+//
+// Livro: "Custo, Peso e Aplicação em Campo".
+export const PRECO_MODIFICACAO: Readonly<Partial<Record<CategoriaItemEnum, number>>> = {
+    [CategoriaItemEnum.CORPO_A_CORPO]: 500,
+    [CategoriaItemEnum.ARMA_DE_FOGO]: 500,
+    [CategoriaItemEnum.EXOTICO]: 500,
+    [CategoriaItemEnum.PROTECAO]: 500,
+    [CategoriaItemEnum.ESCUDO]: 500,
+    [CategoriaItemEnum.ARMAZENAMENTO]: 300,
+    [CategoriaItemEnum.EXPLOSIVO]: 250,
+    [CategoriaItemEnum.MUNICAO]: 100,
+};
+
+// Quanto pesa cada empilhamento, salvo os da tabela de baixo.
+export const PESO_MODIFICACAO = 0.2;
+
+// O que cada empilhamento pesa quando a descrição diz outra coisa.
+export const PESO_PROPRIO: Readonly<Partial<Record<ModificacaoEnum, number>>> = {
+    [ModificacaoEnum.BLINDADA]: 0.5,
+    [ModificacaoEnum.PESADA]: 0.5,
+
+    // Já entra no peso dobrado do par.
+    [ModificacaoEnum.AKIMBO]: 0,
+
+    // Estas aliviam o item no lugar de pesar.
+    [ModificacaoEnum.FURTIVA]: 0,
+    [ModificacaoEnum.CAMUFLADA]: 0,
+    [ModificacaoEnum.DISFARCADA]: 0,
+};
+
+// Qual Compartimento da mochila corta o peso de cada categoria.
+//
+// Livro: "Armazenamento".
+export const COMPARTIMENTOS: Readonly<Partial<Record<CategoriaItemEnum, ModificacaoEnum>>> = {
+    [CategoriaItemEnum.MEDICINAL]: ModificacaoEnum.COMPARTIMENTO_MEDICO,
+    [CategoriaItemEnum.OPERACIONAL]: ModificacaoEnum.COMPARTIMENTO_OPERACIONAL,
+};
+
+// As que têm um número para o Sobrecarregar dobrar em qualquer empilhamento.
+//
+// Livro: "Engenheiro" (Sobrecarregar).
+export const COM_NUMERO: readonly ModificacaoEnum[] = [
+    ModificacaoEnum.POTENCIA, ModificacaoEnum.PESADA, ModificacaoEnum.CALIBRE,
+    ModificacaoEnum.REFORCADA, ModificacaoEnum.LETAL, ModificacaoEnum.BALANCEADA,
+    ModificacaoEnum.MIRA_LASER, ModificacaoEnum.EMPUNHADURA_SOFISTICADA, ModificacaoEnum.MIRA_DOT,
+    ModificacaoEnum.LACERANTE, ModificacaoEnum.ALCANCE, ModificacaoEnum.TATICA,
+    ModificacaoEnum.POTENTE, ModificacaoEnum.DETONANTE, ModificacaoEnum.ADESIVA,
+    ModificacaoEnum.AERODINAMICA, ModificacaoEnum.ESTABILIZADA, ModificacaoEnum.PERSISTENTE,
+];
+
+// As que só dão um número, na DT ou no alcance, do 2º empilhamento em diante.
+export const COM_NUMERO_NO_SEGUNDO: readonly ModificacaoEnum[] = [
+    ModificacaoEnum.SANGRAMENTO, ModificacaoEnum.VENENOSA, ModificacaoEnum.FERVENTE,
+    ModificacaoEnum.CAUSTICA, ModificacaoEnum.ATORDOANTE, ModificacaoEnum.ATORDOAMENTO,
+    ModificacaoEnum.ELETRIFICADA, ModificacaoEnum.POSICIONAVEL,
+];

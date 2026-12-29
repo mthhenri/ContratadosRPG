@@ -6,19 +6,19 @@ import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import { listarBonusEquipamento, validarItensEmUso } from "./bonus";
+import { estaSobrecarregado } from "./calculador-inventario";
+import { calcularVendaItem } from "./calculador-preco";
 import {
     calcularAplicacaoCampo, calcularCustoReparoBase, calcularMontagemExplosivo,
     calcularReparoCampo,
 } from "./campo";
 import type { ItemAgenteDto } from "./equipamento.dtos";
+import { contarVagas } from "./item-agente";
 import { ITENS } from "./itens.dados";
 import {
-    calcularPrecoItem, calcularTrocaModificacoes, calcularVendaItem, contarVagas,
-    listarModificacoesAceitas, validarItem,
+    calcularPrecoItem, calcularTrocaModificacoes, listarModificacoesAceitas, validarItem,
 } from "./modificacoes";
-import {
-    calcularInventarioMaximo, calcularPesoCarregado, calcularPesoItem, estaSobrecarregado,
-} from "./peso";
+import { calcularInventarioMaximo, calcularPesoCarregado, calcularPesoItem } from "./peso";
 import { calcularCenasMunicao, contarUsosItem, gastarUso, OPERACIONAIS_CONSUMIVEIS } from "./usos";
 
 const { FISICO, BALISTICO, MENTAL } = TipoDanoEnum;

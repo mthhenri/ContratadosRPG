@@ -4,10 +4,10 @@ import { calcularDanoAtaque } from "../dano";
 import { ItemEnum, ModificacaoEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
+import { calcularReativacao } from "./campo";
 import type { ItemAgenteDto } from "./equipamento.dtos";
 import {
-    calcularReativacao, contarVezes, listarModificacoesVigentes, listarSobrecarregaveis,
-    podeSobrecarregar,
+    contarVezes, listarModificacoesVigentes, listarSobrecarregaveis, podeSobrecarregar,
 } from "./sobrecarga";
 
 const { CALIBRE, MIRA_LASER, SANGRAMENTO } = ModificacaoEnum;

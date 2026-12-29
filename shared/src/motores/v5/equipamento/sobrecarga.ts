@@ -1,82 +1,52 @@
-import { CategoriaItemEnum, ModificacaoEnum } from "../enums";
-import type {
-    ItemAgenteDto, ModificacoesItemDto, ReativacaoCalcularDto, TesteCampoDto,
-} from "./equipamento.dtos";
+import { CategoriaItemEnum, type ModificacaoEnum } from "../enums";
+import { listarModificacoes, type ItemAgente, type Modificacoes } from "./item-agente";
 import { ITENS } from "./itens.dados";
-import { listarModificacoes } from "./modificacoes";
+import { COM_NUMERO, COM_NUMERO_NO_SEGUNDO } from "./modificacoes.dados";
 
-const M = ModificacaoEnum;
-const {
-    ARMA_DE_FOGO, CORPO_A_CORPO, ESCUDO, EXOTICO, EXPLOSIVO,
-} = CategoriaItemEnum;
-
-/** DT de Intelecto para reativar, com 1, 2 ou 3 empilhamentos. */
-const DT_REATIVACAO: readonly number[] = [22, 27, 35];
-
-/** Dão um número em qualquer empilhamento. */
-const COM_NUMERO: readonly ModificacaoEnum[] = [
-    M.POTENCIA, M.PESADA, M.CALIBRE, M.REFORCADA, M.LETAL, M.BALANCEADA, M.MIRA_LASER,
-    M.EMPUNHADURA_SOFISTICADA, M.MIRA_DOT, M.LACERANTE, M.ALCANCE, M.TATICA, M.POTENTE, M.DETONANTE,
-    M.ADESIVA, M.AERODINAMICA, M.ESTABILIZADA, M.PERSISTENTE,
-];
-/** Só dão um número, na DT ou no alcance, do 2º empilhamento em diante. */
-const COM_NUMERO_NO_SEGUNDO: readonly ModificacaoEnum[] = [
-    M.SANGRAMENTO, M.VENENOSA, M.FERVENTE, M.CAUSTICA, M.ATORDOANTE, M.ATORDOAMENTO, M.ELETRIFICADA,
-    M.POSICIONAVEL,
-];
+// O Sobrecarregar dobra o efeito de uma modificação até o fim da cena. Depois ela fica desativada
+// até alguém passar no teste de `calcularReativacao`.
+//
+// Livro: "Engenheiro" (Sobrecarregar).
 
 /** Se o item é uma arma ou um Explosivo. O escudo só é arma com o Combativo. */
-export function podeSobrecarregar({ item, modificacoes }: ItemAgenteDto): boolean {
+export function podeSobrecarregar({ item, modificacoes }: ItemAgente): boolean {
+    const { ARMA_DE_FOGO, CORPO_A_CORPO, ESCUDO, EXOTICO, EXPLOSIVO } = CategoriaItemEnum;
     const { categoria } = ITENS[item];
-    return [ARMA_DE_FOGO, CORPO_A_CORPO, EXOTICO, EXPLOSIVO].includes(categoria)
-        || (categoria === ESCUDO && Boolean(modificacoes.COMBATIVO));
+
+    if (categoria === ESCUDO) return Boolean(modificacoes.COMBATIVO);
+
+    return [ARMA_DE_FOGO, CORPO_A_CORPO, EXOTICO, EXPLOSIVO].includes(categoria);
+}
+
+/** As modificações que o Sobrecarregar pode escolher neste item: as que têm um número. */
+export function listarSobrecarregaveis(item: ItemAgente): readonly ModificacaoEnum[] {
+    if (!podeSobrecarregar(item)) return [];
+
+    return listarModificacoes(item.modificacoes)
+        .filter(([modificacao, empilhamentos]) => {
+            if (modificacao === item.desativada) return false;
+            if (COM_NUMERO.includes(modificacao)) return true;
+
+            return empilhamentos > 1 && COM_NUMERO_NO_SEGUNDO.includes(modificacao);
+        })
+        .map(([modificacao]) => modificacao);
 }
 
 /** Quantas vezes o número de uma modificação conta: 2 na sobrecarregada, 0 na desativada. */
 export function contarVezes(
-    { desativada, sobrecarregada }: Pick<ItemAgenteDto, "desativada" | "sobrecarregada">,
+    { desativada, sobrecarregada }: Pick<ItemAgente, "desativada" | "sobrecarregada">,
     modificacao: ModificacaoEnum,
 ): 0 | 1 | 2 {
     if (desativada === modificacao) return 0;
+
     return sobrecarregada === modificacao ? 2 : 1;
 }
 
-/** As modificações do item que funcionam agora. */
+/** As modificações do item que funcionam agora: todas, menos a desativada. */
 export function listarModificacoesVigentes(
-    { desativada, modificacoes }: Pick<ItemAgenteDto, "desativada" | "modificacoes">,
-): ModificacoesItemDto {
-    return desativada && modificacoes[desativada]
-        ? { ...modificacoes, [desativada]: undefined } : modificacoes;
-}
+    { desativada, modificacoes }: Pick<ItemAgente, "desativada" | "modificacoes">,
+): Modificacoes {
+    if (!desativada || !modificacoes[desativada]) return modificacoes;
 
-/** A modificação tem um número para dobrar. A Furtiva, a troca de tipo e o Akimbo não têm. */
-function temNumero(modificacao: ModificacaoEnum, empilhamentos: number): boolean {
-    return COM_NUMERO.includes(modificacao)
-        || (empilhamentos > 1 && COM_NUMERO_NO_SEGUNDO.includes(modificacao));
-}
-
-/**
- * As modificações que o Sobrecarregar pode escolher num item.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Engenheiro" (Sobrecarregar).
- */
-export function listarSobrecarregaveis(item: ItemAgenteDto): readonly ModificacaoEnum[] {
-    if (!podeSobrecarregar(item)) return [];
-    return listarModificacoes(item.modificacoes)
-        .filter(([modificacao, quantos]) =>
-            modificacao !== item.desativada && temNumero(modificacao, quantos))
-        .map(([modificacao]) => modificacao);
-}
-
-/**
- * Teste para reativar a modificação sobrecarregada.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Engenheiro" (Sobrecarregar).
- */
-export function calcularReativacao({ item, intelecto }: ReativacaoCalcularDto): TesteCampoDto {
-    const empilhamentos = item.desativada ? item.modificacoes[item.desativada] ?? 1 : 1;
-    return {
-        dt: DT_REATIVACAO[Math.min(empilhamentos, DT_REATIVACAO.length) - 1],
-        tentativas: Math.max(0, intelecto),
-    };
+    return { ...modificacoes, [desativada]: undefined };
 }

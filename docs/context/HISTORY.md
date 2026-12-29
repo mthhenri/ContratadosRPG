@@ -1,5 +1,28 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, parte 12: motores de Itens e Inventário
+
+Cinco motores em `equipamento/`: `LeitorModificacoes` diz o que o item aceita e o que não fecha; `CalculadorPreco`, o preço e a
+troca de modificações; `CalculadorInventario`, o peso e o inventário máximo; `CalculadorEquipamento`, o que o equipamento soma e
+tira na ficha; `ConferidorEquipamento`, as mãos, os itens repetidos, os Compartimentos e a Pochete. O autor aprovou os motores e
+os nomes, que a lista não definia.
+
+- **Um número mudou, por decisão do autor:** pôr a modificação Pesada numa arma Pesada saía de graça, porque a conta da troca
+  comparava pelo nome, e os dois nomes são iguais. Agora custa D$ 500, como no livro, e tirá-la conta no valor retirado. Nenhuma
+  outra regra e nenhum outro número mudaram.
+- **Funções soltas:** aplicação em campo, reparo, reativação e montagem de explosivo ficam em `campo.ts`; o resto, em `usos.ts`,
+  `sobrecarga.ts` e `inicial.ts`. O formato do item está em `item-agente.ts`, e as tabelas de modificações, em
+  `modificacoes.dados.ts`.
+- **Repasses:** nove funções antigas continuam em `modificacoes.ts`, `peso.ts` e `bonus.ts` e só chamam os motores.
+- **Exceção ao padrão de comentários:** os campos de `ItemAgente` usam `/** */`, e não `//`, porque os contratos gerados da API
+  copiam o texto deles. Vale para todo formato do motor que a gravação usa.
+- **Conferência:** antes do repasse, respostas iguais às antigas em 25 mil fichas sorteadas, fora a arma Pesada. O sorteio da
+  primeira rodada se repetia cedo e deixou passar dois erros plantados; com o das etapas anteriores, a comparação achou um erro
+  na Blindada com empilhamento negativo, corrigido, e acusou os nove erros plantados. Os 2.632 testes do motor passam, com as
+  fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança, os contratos gerados da API saem
+  idênticos, e passam os 307 testes de ficha do site novo e os 525 de ficha e encontro da API (18 pulados). O resto dessas
+  suítes não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, parte 11: tabela de patentes
 
 A tabela diz o que cada patente libera: empilhamentos, vagas, salário e crédito. Nenhuma regra e nenhum número mudaram, e o

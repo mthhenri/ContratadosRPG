@@ -18,7 +18,7 @@ Cada linha usa só o que está acima dela. As pastas são de `shared/src/motores
 | 9 | `CalculadorVida`, `CalculadorEnergia` | Máximos, limite de gasto e Energia negativa | `saude/` |
 | 10 | `CalculadorCondicoes`, `CalculadorMorrendo`, `CalculadorSanidade` | O que cada estado tira do agente e o que ele ainda pode fazer | `estado/` |
 | 11 | Tabela de patentes | O limite de modificações de cada patente. O resto da Carreira fica na linha 16 | `carreira/patentes.ts` |
-| 12 | Itens e Inventário | Modificações, preço, reparo, usos e peso | `equipamento/` |
+| 12 | Itens e Inventário: `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento` e `ConferidorEquipamento` | Modificações, preço, reparo, usos e peso | `equipamento/` |
 | 13 | Habilidades, Maestrias, Fragmentos e Amplificadores | O que pode ter, o custo e o efeito em números | Pastas de mesmo nome |
 | 14 | Ataque e Explosivo | Teste, dano, alcance e área | `dano/`, `ficha/ataque.ts` |
 | 15 | Motor da ficha | Ver [motor-da-ficha.md](motor-da-ficha.md) | `gravacao/`, `criacao/`, `identidade/`, `ficha/` |
