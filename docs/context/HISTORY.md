@@ -1,5 +1,23 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18, parte 18: prova geral
+
+Um combate inteiro só com as contas do motor, a última linha da lista. O motor não mudou, e o autor aprovou a parte. A spec
+continua em `active/`: o fechamento depende do ok dele.
+
+- **A prova** (`combate/combate-inteiro.spec.ts`): quatro fichas de prova de Nível 7 contra uma criatura inventada pelas regras
+  do Guia e um Bando de quatro Operativos. Vai do Teste de Medo e da Iniciativa ao descanso, com crítico, veneno, granada,
+  Contra-Ataque, golpe carregado, lesão, Morrendo e extração do fragmento. Cada valor esperado foi calculado à mão pelo livro e
+  pelo Guia, com a conta ao lado. Os 24 testes são em sequência: se um falhar, comece pelo primeiro.
+- **A mesa** (`_livro/mesa.ts`): guarda as fichas e a criatura, aplica as mudanças e entrega dados já escolhidos. Sobrar ou
+  faltar um dado é erro, e assim a prova confere também quantos dados o motor rola.
+- **O que ela mostrou que falta no motor:** o subtipo do dano das condições (`P-156`); a conta de somar um acúmulo até o máximo e
+  renovar o prazo (`P-157`); pôr o agente em Morrendo e guardar a DT, e o ponto de Fúria ao acertar, que ficam com quem chama.
+- **Conferência:** 35 erros plantados no motor, um por vez: a prova acusou 33, e os testes de cada motor acusam os outros 2.
+  Uma varredura temporária, fora do repositório, rodou 400 combates sorteados com as 24 fichas, sem falha. Os 3.034 testes do
+  motor passam. Lint e build do `shared` sem erro; API e `frontend-v5` compilam. As suítes do site e da API não foram rodadas, e
+  o site não foi aberto: só entraram arquivos de teste.
+
 ## 2026-12-29 — m12-18, parte 17: Criatura, NPC e Bando
 
 As contas do Guia de Mestre da 5.0.0, que não existiam no motor. O autor aprovou a parte. A fonte é o Guia que ele mantém numa

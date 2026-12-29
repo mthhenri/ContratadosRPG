@@ -29,6 +29,18 @@
 
 ## Ativos
 
+### P-157 — O acúmulo de uma condição passa do máximo na ficha da 5.0.0 · `ABERTO` · motor 5/frontend-v5
+- **Sintoma:** a janela de resistir soma 1 acúmulo a cada falha, sem olhar o máximo do ataque (o Intelecto de quem ataca).
+  **Causa:** o motor diz o máximo (`maximoAcumulos`), mas não tem a conta de somar um acúmulo e renovar o prazo; quem faz é a
+  tela (`janela-resistir.component.ts`). **Contorno:** corrigir os acúmulos na mão. **Correção:** pôr a conta no motor, ao lado
+  de `combate/condicoes-combate.ts`, e a tela chamá-la. **Desde:** m13-12, visto na prova geral da m12-18 (2026-12-29).
+
+### P-156 — O dano das condições sai sem o subtipo · `ABERTO` · motor 5
+- **Sintoma:** Envenenado, Em Chamas e Corroído contam como Químico, e uma resistência ou Fraqueza só a Tóxico, Fogo ou Ácido
+  não entra na conta. **Causa:** `obterTipoCondicaoDano` (`dano/condicoes.ts`) devolve só o tipo. **Contorno:** quem chama
+  informa o subtipo, como faz a prova geral. **Correção:** devolver também o subtipo. **Desde:** visto na prova geral da m12-18
+  (2026-12-29).
+
 ### P-155 — 47 testes da Biblioteca do Mestre falham no `frontend-v5` · `ABERTO` · testes/frontend-v5
 - **Sintoma:** `biblioteca-mestre.page.spec.ts` falha com `Cannot read properties of undefined (reading 'pipe')`, em
   `cenas-da-campanha.ts`. **Causa:** a coluna "Ir para" passou a ler as cenas na m15-07, e o `TempoRealService` de mentira do
