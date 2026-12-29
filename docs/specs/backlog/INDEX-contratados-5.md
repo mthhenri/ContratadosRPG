@@ -37,7 +37,7 @@ Escrever a primeira spec obrigou a conferir o plano contra as regras do reposit�
 | --- | --- | --- |
 | Site atual | Apontar os arquivos dele para a pasta nova | Um apelido na configuração resolve. Nenhuma tela é tocada |
 | Marca de versão | Uma coluna com 4 ou 5 | Uma tabela tipo_motor e uma referência a ela, porque o repositório proíbe número solto |
-| Troca do banco | Uma vez | Duas vezes. A API antiga ainda cria fichas sem a marca enquanto a nova sobe |
+| Troca do banco | Uma vez | Uma vez, como no plano. A coluna aceita vazio, porque a API antiga ainda cria fichas sem a marca enquanto a nova sobe. A segunda troca, que a tornaria obrigatória, saiu em 29/12 |
 | Texto das regras | Entra no passo 43 | Uma cópia entra já na fase 1, porque toda conta do site é testada contra o livro |
 | Listas e formato da ficha | Não citados | A 5.0.0 ganha os seus. Os de hoje têm classes, itens e campos da 4.1.4 |
 | Versão trocada | Cada site informa a sua | Quem não informa nada é 4.1.4. Assim, o site atual não muda |

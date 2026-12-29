@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-08: uma publicação só, a versão das regras não fica obrigatória
+
+O autor decidiu que `tipo_motor_id` continua aceitando vazio, em `campanha` e em `ficha`.
+
+- **Saiu da spec** a segunda publicação, que só existia para preencher o vazio e tornar a coluna obrigatória, e a
+  migration dela, que nunca entrou na pasta.
+- **Nada dependia disso.** Toda leitura passa por `motor.sql.ts`, que lê vazio como `V4`, e um teste já cobre esse caso.
+- **O comentário da migration `0048`** ainda cita a segunda. Fica como está, porque migration já criada não se edita.
+
 ## 2026-12-29 — m12-19: o motor da ficha atualiza a que foi guardada num formato antigo
 
 Uma ficha guardada antes de uma mudança do sistema era recusada. Agora o `PreparadorFicha` tem um passo antes dos outros.

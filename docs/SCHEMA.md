@@ -197,7 +197,7 @@ CREATE TABLE campanha (
 ```
 
 **`tipo_motor_id`, em `campanha` e em `ficha` (m12-06).** Diz com quais regras o registro é calculado.
-Aceita vazio só até a m12-08, porque a API anterior ainda cria registros enquanto a nova sobe. Vazio
+Aceita vazio, porque a API anterior ainda cria registros enquanto a nova sobe, e fica assim. Vazio
 **vale `V4`**, e quem resolve é o SQL do repositório (`colunaMotor`, em `backend/src/core/motor/`): fora
 dele a marca é sempre o código, no campo `motor`.
 

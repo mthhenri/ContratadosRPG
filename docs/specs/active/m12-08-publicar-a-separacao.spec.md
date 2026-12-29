@@ -1,7 +1,7 @@
 # m12-08-publicar-a-separacao.spec.md
 
 > Task 8/15 do milestone [`m12-motores-e-contas.spec.md`](../backlog/m12-motores-e-contas.spec.md), passo 10 do
-> plano. **Cada publicação só anda com a autorização do autor na hora.**
+> plano. **A publicação só anda com a autorização do autor na hora.**
 
 ## Objetivo
 
@@ -10,23 +10,20 @@ fica marcado como 4.1.4, e nada muda para quem joga.
 
 ## Entregáveis
 
-1. **Primeira publicação.** A `contratados-5` entra na `master`. O Cloud Build roda as migrations da `0048` em diante e
+1. **Publicação.** A `contratados-5` entra na `master`. O Cloud Build roda as migrations da `0048` em diante e
    depois troca a API. O site é compilado de novo, igual ao de hoje.
-2. **Segunda publicação.** A migration
-   ["Motor de regras obrigatório"](m12-08-publicar-a-separacao/Motor%20de%20regras%20obrigatorio%20em%20campanha%20e%20ficha.sql)
-   marca o que sobrou e torna a marca obrigatória. Ela fica aqui, fora da pasta das migrations, até a primeira ter um
-   dia no ar sem defeito: antes disso, a API anterior ainda pode voltar. O número dela sai quando entrar na pasta.
-3. **[Passo a passo](m12-08-publicar-a-separacao/passo-a-passo.md)** com a cópia de segurança e o caminho de volta, e o
+2. **[Passo a passo](m12-08-publicar-a-separacao/passo-a-passo.md)** com a cópia de segurança e o caminho de volta, e o
    [ensaio](m12-08-publicar-a-separacao/verificacao.md) num banco local.
 
-Junto da segunda, o `explain-busca-campanha.sql`, que cria campanha sem marca, passa a informá-la. Os três testes da
-transcrição que faziam o mesmo saíram na [`m15-13`](../done/m15-13-transcricao.spec.md).
+> **Uma publicação só, por decisão do autor em 29/12/2026.** Havia uma segunda, que preenchia o `tipo_motor_id` vazio e
+> o tornava obrigatório. Ela saiu: a coluna continua aceitando vazio, e vazio vale `V4`, resolvido em
+> `backend/src/core/motor/motor.sql.ts`. Nenhum código dependia da coluna obrigatória.
 
 ## Critérios de Aceite
 
-- Ensaio das duas publicações e das duas voltas, com as imagens do `Dockerfile`, sem falha.
+- Ensaio da publicação e da volta, com as imagens do `Dockerfile`, sem falha.
 - Site compilado antes e depois: iguais, fora nomes gerados.
-- No ar, depois de cada publicação: entrar, abrir uma ficha, mudar a Vida e recarregar.
+- No ar, depois da publicação: entrar, abrir uma ficha, mudar a Vida e recarregar.
 - Uma sessão no site no ar corre sem diferença.
 
 ## Fora de Escopo
@@ -36,11 +33,9 @@ transcrição que faziam o mesmo saíram na [`m15-13`](../done/m15-13-transcrica
 
 ## Dependências
 
-m12-04 a m12-07 em `done/`. Autorização do autor para cada publicação.
+m12-04 a m12-07 em `done/`. Autorização do autor na hora.
 
 ## Riscos e Mitigação
 
 - **A API nova falhar no ar.** Volta pelo Cloud Run, sem mexer no banco: a API anterior funciona com a coluna nova.
-- **Voltar depois da segunda.** A API anterior não cria nada com a marca obrigatória. É preciso desfazer
-  essa migration antes.
 - **Dia de jogo.** Publicar longe da sessão.

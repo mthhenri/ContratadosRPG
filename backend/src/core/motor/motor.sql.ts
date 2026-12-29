@@ -5,8 +5,8 @@ const MOTOR_SEM_MARCA = "'V4'";
 /**
  * O motor de uma campanha ou ficha: o `codigo` de `tipo_motor`, nunca o id (§10.2.12).
  *
- * Sem marca é `V4` (4.1.4). A coluna aceita vazio até a segunda publicação do banco (m12-08), porque a
- * API anterior ainda cria registros sem ela durante a troca. Este é o único arquivo que decide isso.
+ * Sem marca é `V4` (4.1.4). A coluna aceita vazio, porque a API anterior ainda cria registros sem ela
+ * durante a troca na publicação (m12-08). Este é o único arquivo que decide isso.
  */
 export function expressaoMotor(tabela: "campanha" | "ficha"): string {
     return `COALESCE((SELECT tipo_motor.codigo FROM tipo_motor

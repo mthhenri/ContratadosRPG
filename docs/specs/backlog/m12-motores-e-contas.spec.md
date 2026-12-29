@@ -56,12 +56,11 @@ Ele recebe `V4` ou `V5` e devolve as funções que a API usa hoje em ficha, comb
 - Coluna `tipo_motor_id` em `campanha` e em `ficha`, com chave estrangeira.
 - Os códigos viajam para os sites. O número interno fica só no banco.
 
-A mudança entra em duas migrations, porque a publicação no Google Cloud atualiza o banco antes de trocar a API. Nesse intervalo, a API antiga ainda cria fichas sem a marca.
+A mudança entra em uma migration, que cria a tabela e as colunas e marca tudo o que existe como V4. As colunas aceitam vazio, porque a publicação no Google Cloud atualiza o banco antes de trocar a API, e nesse intervalo a API antiga ainda cria fichas sem a marca. A API nova grava a marca e lê vazio como V4.
 
-1. **Primeira publicação:** cria a tabela e as colunas, que aceitam vazio, e marca tudo o que existe como V4. A API nova passa a gravar a marca e lê vazio como V4.
-2. **Segunda publicação:** marca como V4 o que tiver ficado vazio e torna a coluna obrigatória.
+Havia uma segunda migration, para tornar a coluna obrigatória. O autor a descartou em 29/12: a coluna continua aceitando vazio.
 
-As duas desligam o gatilho de `updated_date` enquanto marcam. Sem isso, todas as fichas e campanhas apareceriam como editadas naquele dia. A próxima migration livre é a 0048.
+A migration desliga o gatilho de `updated_date` enquanto marca. Sem isso, todas as fichas e campanhas apareceriam como editadas naquele dia. A próxima migration livre é a 0048.
 
 ### Proteção contra conta errada
 
@@ -89,7 +88,7 @@ As quinze tarefas abaixo, na ordem das dependências.
 
 ### Preparar e separar a 4.1.4
 
-[APROVADO em 27/12] As tarefas m12-03 a m12-08, com as duas publicações do banco e a recusa de misturar versões. O ambiente de teste e a publicação ainda pedem a autorização do autor na hora.
+[APROVADO em 27/12] As tarefas m12-03 a m12-08, com a publicação do banco (eram duas; a segunda saiu em 29/12) e a recusa de misturar versões. O ambiente de teste e a publicação ainda pedem a autorização do autor na hora.
 
 | Tarefa | Passos | Entrega | Depende de |
 | --- | --- | --- | --- |
@@ -100,7 +99,7 @@ As quinze tarefas abaixo, na ordem das dependências.
 | m12-05 Seletor | 5 | `motor.ts`, com o resumo da ficha | m12-04 |
 | m12-06 Marca no banco | 6 | `tipo_motor`, as duas colunas e a primeira migration. Criar, duplicar, importar e listar campanhas e fichas passam a levar a marca | m12-05 |
 | m12-07 API com dois motores | 7 e 8 | Os 5 arquivos de ficha, combate e cena usam o motor da marca. A API recusa salvar por um site da outra versão e pôr ficha em campanha de versão diferente | m12-06 |
-| m12-08 Publicar a separação | 10 | Cópia de segurança pelo Exportar campanha, as duas publicações e uma sessão conferida | m12-04, m12-07 e autorização do autor |
+| m12-08 Publicar a separação | 10 | Cópia de segurança pelo Exportar campanha, a publicação e uma sessão conferida | m12-04, m12-07 e autorização do autor |
 
 ### Escrever a 5.0.0
 
@@ -188,7 +187,7 @@ Toda conta tem teste feito a partir do texto da Oficina. Os exemplos do próprio
 | Risco | Como evitar |
 | --- | --- |
 | A mudança de pasta alterar uma conta da 4.1.4 | A m12-04 não muda nenhuma conta e termina com os mesmos 1.403 testes |
-| A API quebrar durante a troca do banco | Duas publicações, com a coluna aceitando vazio na primeira |
+| A API quebrar durante a troca do banco | A coluna aceita vazio, e vazio vale V4 |
 | Um erro da publicação cair num dia de jogo | Publicar longe da sessão, com cópia de segurança e caminho de volta ensaiado |
 | O texto da Oficina mudar no meio da fase | A cópia guarda a versão da página, e a diferença aparece nos testes |
 | Uma lista da 4.1.4 ser reaproveitada por engano na 5.0.0 | O motor V5 só usa as próprias listas, e o lint barra o resto |

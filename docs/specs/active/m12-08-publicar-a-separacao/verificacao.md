@@ -4,7 +4,10 @@
 > rodou.
 
 > **Depois deste ensaio** a M13 trouxe outras migrations, a partir da `0049`
-> ([m13-04](../../done/m13-04-passagem-entre-os-sites.spec.md)). A que aqui se chama `0049` espera sem número. A primeira publicação precisa de um ensaio novo.
+> ([m13-04](../../done/m13-04-passagem-entre-os-sites.spec.md)). A publicação precisa de um ensaio novo.
+>
+> **29/12:** a migration que aqui se chama `0049`, a que tornava a marca obrigatória, foi descartada pelo autor. As linhas
+> dela na tabela ficam só como registro do que foi ensaiado.
 
 Banco separado, cópia do banco de desenvolvimento com o esquema que a `master` tem hoje (16 campanhas, 36 fichas, 19
 delas excluídas, 2 livros). Imagens feitas com o `Dockerfile` da `master` e da `contratados-5`, na ordem do
