@@ -8,7 +8,8 @@ import type { ItemAgenteDto } from "../equipamento";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { calcularAgente } from "./agente";
-import type { AgenteCalcularDto, NumeroItemDto } from "./ficha.dtos";
+import type { NumeroItem } from "./calculador-numeros-item";
+import type { AgenteCalcularDto } from "./ficha.dtos";
 import { calcularNumerosItem } from "./item";
 
 function calcular(
@@ -22,7 +23,7 @@ function calcular(
     };
     return calcularNumerosItem({ agente, calculado: calcularAgente(agente), item });
 }
-const escrever = ({ rotulo, valor }: NumeroItemDto): string =>
+const escrever = ({ rotulo, valor }: NumeroItem): string =>
     `${rotulo} ${"total" in valor ? valor.total : escreverFormula(valor)}`;
 
 describe("calcularNumerosItem", () => {

@@ -5,7 +5,6 @@ export * from "./calculador-furtividade";
 export * from "./calculador-perseguicao";
 export * from "./calculador-resistencia";
 export * from "./cena";
-export * from "./cena.dtos";
 export * from "./furtiva.dados";
 export * from "./furtividade";
 export * from "./investigacao";

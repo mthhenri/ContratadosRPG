@@ -1,5 +1,5 @@
 import type { PatenteEnum } from "../enums";
-import type { CondicaoFabrica, TipoDanoCompleto } from "./armas.dados";
+import type { TipoDanoCompleto } from "./armas.dados";
 import type { ItemPreco, TrocaModificacoes } from "./calculador-preco";
 import type { EquipamentoConferido } from "./conferidor-equipamento";
 import type { ItemAgente, Modificacoes } from "./item-agente";
@@ -8,7 +8,6 @@ import type { ItemAgente, Modificacoes } from "./item-agente";
 export type ItemAgenteDto = ItemAgente;
 export type ModificacoesItemDto = Modificacoes;
 export type TipoDanoCompletoDto = TipoDanoCompleto;
-export type CondicaoFabricaDto = CondicaoFabrica;
 export type TrocaModificacoesDto = TrocaModificacoes;
 export type ItensEmUsoValidarDto = EquipamentoConferido;
 

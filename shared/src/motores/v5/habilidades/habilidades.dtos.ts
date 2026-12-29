@@ -1,9 +1,7 @@
 import type { AtributosDto } from "../atributos";
 import type { ModificadoresDto } from "../comum";
 import type { AtributoEnum, HabilidadeEnum } from "../enums";
-import type {
-    AutorHabilidade, EfeitoAtivo, PotencialExtraido,
-} from "./calculador-efeito";
+import type { AutorHabilidade, EfeitoAtivo } from "./calculador-efeito";
 import type { EntradaCusto, NumeroHabilidade } from "./calculador-habilidade";
 import type { EscolhasAgente, MelhoriaConferida } from "./conferidor-melhorias";
 import type { Mutacao } from "./mutacoes";
@@ -16,7 +14,6 @@ export type HabilidadesValidarDto = EscolhasAgente;
 export type MelhoriaConferidaDto = MelhoriaConferida;
 export type MutacaoDto = Mutacao;
 export type NumeroHabilidadeDto = NumeroHabilidade;
-export type PotencialExtraidoDto = PotencialExtraido;
 export type UsoHabilidadeDto = UsoHabilidade;
 
 // Daqui para baixo, o que só as funções antigas recebem.

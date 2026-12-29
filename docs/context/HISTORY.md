@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — Motor 5: saem os outros 26 `Dto` sem uso
+
+Eram os que já não tinham uso fora dos testes antes da saída das 98 funções. O autor pediu para tirar também.
+
+- **Saíram:** os 26, todos nomes antigos de um formato do motor, e o `cena/cena.dtos.ts`, que ficou vazio. Três ainda apareciam nos
+  testes e nas fichas de prova, que agora usam o formato do motor.
+- **Conferido:** os 3.341 testes do `shared`, com lint e build; build da API e do `frontend-v5`, com os tipos dos testes dos dois. São
+  só tipos: nada muda no site aberto.
+
 ## 2026-12-29 — Motor 5: saem as 98 funções antigas sem uso
 
 O autor decidiu tirar já as funções antigas que nem o site nem a API usavam. As outras continuam até a tela de cada uma ser refeita.

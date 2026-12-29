@@ -9,7 +9,8 @@ import { MODULOS, type DomDto, type FragmentoAgenteDto } from "../fragmentos";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { calcularAgente } from "./agente";
-import type { AgenteCalcularDto, NumeroItemDto } from "./ficha.dtos";
+import type { NumeroItem } from "./calculador-numeros-item";
+import type { AgenteCalcularDto } from "./ficha.dtos";
 import { calcularNumerosFragmento } from "./fragmento";
 
 const { ACOPLADO, FORJADO, NA_CARNE, NO_ESTOJO, SOLTO } = UsoFragmentoEnum;
@@ -38,7 +39,7 @@ function calcular(fragmento: FragmentoAgenteDto, parcial: Partial<AgenteCalcular
     return { calculado, ...calcularNumerosFragmento({ agente, calculado, fragmento }) };
 }
 
-const ler = (numeros: readonly NumeroItemDto[]) => numeros.map(({ rotulo, valor }) =>
+const ler = (numeros: readonly NumeroItem[]) => numeros.map(({ rotulo, valor }) =>
     [rotulo, "total" in valor ? valor.total : escreverFormula(valor)]);
 
 describe("calcularNumerosFragmento", () => {

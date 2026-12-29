@@ -1,26 +1,21 @@
 import type { ItemAgente } from "../equipamento";
 import type { FragmentoAgente } from "../fragmentos";
-import type { Agente, AgenteCalculado, TesteAgente } from "./agente-ficha";
+import type { Agente, AgenteCalculado } from "./agente-ficha";
 import type {
-    AtaqueAgente, AtaquePersonalizado, CondicaoAgente, ExplosivoAgente, SituacaoAtaque,
-    TesteAtaque, UsoArma, UsoExplosivo,
+    AtaqueAgente, AtaquePersonalizado, ExplosivoAgente, SituacaoAtaque, UsoArma, UsoExplosivo,
 } from "./ataque-agente";
 import type {
     NumerosDomFicha, NumerosFragmento,
 } from "./calculador-numeros-fragmento";
-import type { NumeroItem, NumerosItem } from "./calculador-numeros-item";
+import type { NumerosItem } from "./calculador-numeros-item";
 
 // Os nomes antigos dos formatos da ficha. Cada um sai quando ninguém mais o usar.
 export type AgenteCalcularDto = Agente;
 export type AgenteCalculadoDto = AgenteCalculado;
-export type TesteAgenteDto = TesteAgente;
-export type NumeroItemDto = NumeroItem;
 export type NumerosItemDto = NumerosItem;
 export type NumerosDomDto = NumerosDomFicha;
 export type NumerosFragmentoDto = NumerosFragmento;
 export type SituacaoAtaqueDto = SituacaoAtaque;
-export type TesteAtaqueAgenteDto = TesteAtaque;
-export type CondicaoAtaqueAgenteDto = CondicaoAgente;
 export type AtaqueAgenteCalculadoDto = AtaqueAgente;
 export type ExplosivoAgenteCalculadoDto = ExplosivoAgente;
 

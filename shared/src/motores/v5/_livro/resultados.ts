@@ -21,7 +21,7 @@ import {
 import { calcularLesaoGolpe, CONDICOES } from "../estado";
 import {
     calcularAgente, calcularAtaqueAgente, calcularExplosivoAgente, type AgenteCalculadoDto,
-    type AtaqueAgenteCalculadoDto, type CondicaoAtaqueAgenteDto, type TesteAtaqueAgenteDto,
+    type AtaqueAgenteCalculadoDto, type CondicaoAgente, type TesteAtaque,
 } from "../ficha";
 import {
     CalculadorDoms, CalculadorFragmentos, DEFESA_DOM_COM_REACAO, LeitorDom, podeCarregarFragmento,
@@ -70,7 +70,7 @@ function escreverRolagem(dados: number): string {
     return `${quantidade}D20, ${criterio === CriterioRolagemEnum.MAIOR ? "maior" : "pior"}`;
 }
 
-function escreverTeste({ dados, valor }: Pick<TesteAtaqueAgenteDto, "dados" | "valor">): string {
+function escreverTeste({ dados, valor }: Pick<TesteAtaque, "dados" | "valor">): string {
     const fixo = valor.total;
     const texto = fixo === 0 ? "" : `, ${fixo > 0 ? "+" : ""}${escrever(fixo)}`;
     return escreverRolagem(dados.total) + texto;
@@ -301,7 +301,7 @@ function anotarDano(
 }
 
 function anotarCondicoes(
-    rotulo: string, condicoes: readonly CondicaoAtaqueAgenteDto[], anotar: Anotar,
+    rotulo: string, condicoes: readonly CondicaoAgente[], anotar: Anotar,
 ): void {
     for (const { condicao, dt, dadoPorAcumulo, turnos } of condicoes) {
         anotar("Ataques", `${rotulo}: ${CONDICOES[condicao].nome}`, `DT ${dt}, `
