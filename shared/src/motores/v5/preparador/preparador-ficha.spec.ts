@@ -3,14 +3,17 @@ import { describe, expect, it } from "vitest";
 import { criarAtributos } from "../_livro/atributos";
 import { guardarFichaDeProva } from "../_livro/ficha-guardada";
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
+import { NOME_CLASSE } from "../classes";
 import {
     AmplificadorEnum, ArquetipoEnum, CicatrizEnum, ClasseEnum, HabilidadeEnum, ItemEnum,
     MaestriaEnum, ModuloFragmentoEnum, MoldeDomEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
+import { CalculadorFicha } from "../ficha";
 import type {
     AgenteEscolhasDto as Escolhas, AgenteFichaDto as Ficha, AgenteItemDto as Item,
 } from "../gravacao";
 import { criarFichaVazia } from "./ficha-vazia";
+import { LeitorFicha } from "./leitor-ficha";
 import { PreparadorFicha, type Problema } from "./preparador-ficha";
 
 const VAZIA = criarFichaVazia("Prova");
@@ -120,6 +123,32 @@ describe("estrutura", () => {
         });
     });
 
+    it("a classe sem arquétipo é recusada, porque a ficha não tem conta sem ele", () => {
+        const { COMBATENTE, ESPECIALISTA, SUPORTE } = ClasseEnum;
+
+        for (const classe of Object.values(ClasseEnum)) {
+            const { ficha, problemas } = preparar(
+                criarFicha({ formacao: { classe, arquetipo: null } }),
+            );
+
+            const calcular = (pronta: Ficha): unknown =>
+                new CalculadorFicha(new LeitorFicha(pronta).montarAgente()).calcular();
+
+            if ([COMBATENTE, ESPECIALISTA, SUPORTE].includes(classe)) {
+                expect(ficha).toBeNull();
+                expect(problemas).toEqual([{
+                    lugar: "escolhas.formacao",
+                    texto: `a classe ${NOME_CLASSE[classe]} precisa de um arquétipo`,
+                    tipo: "estrutura",
+                }]);
+            } else {
+                // Os três Experimentos passam, e têm conta.
+                expect(ficha).not.toBeNull();
+                expect(() => calcular(ficha!)).not.toThrow();
+            }
+        }
+    });
+
     it("com problema de estrutura, as regras nem são lidas", () => {
         const { problemas } = preparar({ ...criarFicha({ personalidade: null }), cor: "azul" });
 
@@ -172,15 +201,13 @@ describe("regras: só avisam", () => {
     });
 
     it("a formação errada não impede o resto da conferência", () => {
-        const formacao = { classe: ClasseEnum.COMBATENTE, arquetipo: null };
+        const formacao = { classe: ClasseEnum.SUPORTE, arquetipo: ArquetipoEnum.GUERREIRO };
         const lugares = listarLugares(criarFicha({ formacao, origem: null }));
 
         expect(lugares).toContain("escolhas.formacao");
         expect(lugares).toContain("escolhas.origem");
 
-        expect(avisar({
-            formacao: { classe: ClasseEnum.SUPORTE, arquetipo: ArquetipoEnum.GUERREIRO },
-        })[0].texto).toBe("Guerreiro não é da classe Suporte.");
+        expect(avisar({ formacao })[0].texto).toBe("Guerreiro não é da classe Suporte.");
     });
 
     it("cada assunto aponta o lugar dele", () => {

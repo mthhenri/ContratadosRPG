@@ -43,6 +43,12 @@ export function conferirDados(dados: readonly Dado[]): readonly string[] {
         .map(({ faces }) => `D${faces} não tem preço no Guia.`);
 }
 
+/** Avisa quando os dados e a condição custam mais que os pontos que podem comprar. */
+export function conferirGasto(gasto: number, limite: number): readonly string[] {
+    return gasto > limite
+        ? [`Os dados e a condição custam ${gasto} pontos, e há ${limite}.`] : [];
+}
+
 /** O que impede a condição de entrar no ataque. */
 export function conferirCondicao(
     { condicao, dado }: CondicaoAtaque, emArea = false,

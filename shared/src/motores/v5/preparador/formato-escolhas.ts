@@ -1,5 +1,6 @@
 import { NIVEL_MAXIMO, type PontosHerdadosDto as PontosHerdados } from "../atributos";
 import { INSTRUTOR_MAXIMO, TREINAMENTO_MAXIMO } from "../carreira";
+import { LeitorClasse, NOME_CLASSE } from "../classes";
 import type { DadoDto as Dado, FormulaDto as Formula } from "../comum";
 import {
     AlcanceEnum, AmplificadorEnum, ArquetipoEnum, CicatrizEnum, ClasseEnum, HabilidadeEnum,
@@ -33,6 +34,11 @@ import {
 const FORMACAO = objeto<FormacaoGuardada>({
     classe: umDe(Object.values(ClasseEnum)),
     arquetipo: ouNulo(umDe(Object.values(ArquetipoEnum))),
+}, ({ classe, arquetipo }) => {
+    // Sem o arquétipo a ficha não tem conta. Só o Experimento fica sem.
+    if (arquetipo || new LeitorClasse({ classe }).ehExperimento()) return null;
+
+    return `a classe ${NOME_CLASSE[classe]} precisa de um arquétipo`;
 });
 
 const PONTOS_HERDADOS = objeto<PontosHerdados>({

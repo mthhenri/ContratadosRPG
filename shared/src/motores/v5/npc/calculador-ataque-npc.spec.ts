@@ -117,3 +117,57 @@ describe("A Arma, por Categoria — Guia", () => {
         expect(montar(true)).toBe("1D8 + 2D6 + 25");
     });
 });
+
+describe("o que não fecha com o Guia", () => {
+    const { HESITANTE, IMOBILIZADO, SANGRAMENTO } = CondicaoEnum;
+
+    const conferir = (
+        npc: CalculadorAtaqueNpc, condicao: CondicaoEnum, emArea = false,
+    ): readonly string[] => npc.listarProblemas(PISTOLA, { condicao: { condicao }, emArea });
+
+    it("nenhuma arma da tabela passa dos pontos sozinha, em nenhum Nível", () => {
+        for (const categoria of Object.values(CategoriaNpcEnum)) {
+            GUIA_PONTOS_NPC.forEach((_, nivel) => {
+                for (const arma of Object.values(ArmaNpcEnum)) {
+                    expect(criarMotor(categoria, nivel).listarProblemas(arma)).toEqual([]);
+                }
+            });
+        }
+    });
+
+    it("avisa quando os dados e a condição passam dos pontos", () => {
+        // Civil de Nível 0: 7 pontos. A pistola custa 3, e Hesitante, 5.
+        expect(conferir(criarMotor(CIVIL, 0), HESITANTE))
+            .toEqual(["Os dados e a condição custam 8 pontos, e há 7."]);
+
+        // No Nível 2 são 10 pontos. Em área, a condição custa o dobro: 3 + 10.
+        expect(conferir(criarMotor(CIVIL, 2), HESITANTE)).toEqual([]);
+        expect(conferir(criarMotor(CIVIL, 2), HESITANTE, true))
+            .toEqual(["Os dados e a condição custam 13 pontos, e há 10."]);
+    });
+
+    it("gastar todos os pontos ainda cabe", () => {
+        // Operativo de Nível 0: 15 pontos. A pistola custa 6, e 3D6 de Sangramento, 9.
+        const gastar = (quantidade: number, faces: number): readonly string[] =>
+            criarMotor(OPERATIVO, 0).listarProblemas(PISTOLA, {
+                condicao: { condicao: SANGRAMENTO, dado: { quantidade, faces } },
+            });
+
+        expect(gastar(3, 6)).toEqual([]);
+        expect(gastar(2, 10)).toEqual(["Os dados e a condição custam 16 pontos, e há 15."]);
+    });
+
+    it("avisa da condição sem preço, do dado que falta e de Imobilizado em área", () => {
+        const veterano = criarMotor(VETERANO, 7);
+
+        expect(conferir(veterano, CondicaoEnum.FRAGIL)).toEqual(["Frágil não tem preço no Guia."]);
+        expect(conferir(veterano, SANGRAMENTO)).toEqual(["Falta o dado de Sangramento."]);
+        expect(conferir(veterano, IMOBILIZADO)).toEqual([]);
+        expect(conferir(veterano, IMOBILIZADO, true))
+            .toEqual(["Imobilizado não entra em ataque em área."]);
+    });
+
+    it("a arma que a Categoria não usa não tem ataque para conferir", () => {
+        expect(criarMotor(CIVIL, 4).listarProblemas(FUZIL)).toEqual([]);
+    });
+});

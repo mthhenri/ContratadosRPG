@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — Motor 5: avisos do ataque de NPC e classe sem arquétipo
+
+Dois pontos que o autor achou depois do fecho da m12-18.
+
+- **Ataque de NPC:** o `CalculadorAtaqueNpc` ganhou `listarProblemas`, como o da criatura. Avisa quando os dados e a condição passam
+  dos pontos, quando a condição não tem preço ou falta o dado dela, e de Imobilizado em área. O aviso dos pontos virou
+  `conferirGasto`, em `criatura/preco-ataque.ts`, para os dois.
+- **Classe sem arquétipo:** a conta da ficha dá erro sem ele, e antes era só um aviso de regra. Agora é problema de estrutura em
+  `escolhas.formacao`; os Experimentos passam, e o arquétipo de outra classe continua só avisando. A regra está no formato da
+  ficha, então a API também recusa criar uma ficha assim ou mudar a formação para isso. O site sempre preenche o arquétipo.
+- **Conferido:** os 3.341 testes do `shared`, lint e build; os testes de ficha da API e do `frontend-v5`. Cinco erros plantados foram
+  acusados. O site não foi aberto.
+- **Com o autor:** há 98 funções antigas que só repassam e que nem o site nem a API usam. Falta decidir se saem.
+
 ## 2026-12-29 — m12-18 concluída: o motor da 5.0.0 reescrito por assunto
 
 Com o ok do autor, a spec e a pasta dela foram para `done/`. São 18 partes, cada uma lida e aprovada por ele antes da seguinte.

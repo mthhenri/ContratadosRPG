@@ -4,7 +4,7 @@ import {
     BASES_POR_TURNO, BASES_POR_TURNO_CARREGADO, CADENCIAS, DIVISOR_AREA, PONTOS_POR_BASE,
 } from "./ataques.dados";
 import {
-    calcularPrecoCondicao, calcularPrecoDados, conferirCondicao, conferirDados,
+    calcularPrecoCondicao, calcularPrecoDados, conferirCondicao, conferirDados, conferirGasto,
     type CondicaoAtaque,
 } from "./preco-ataque";
 
@@ -60,16 +60,10 @@ export class CalculadorAtaqueCriatura {
     listarProblemas(): readonly string[] {
         const { area, condicao, dados } = this.ataque;
 
-        const gasto = this.calcularGasto();
-        const limite = this.calcularLimiteGasto();
-        const estouro = gasto > limite
-            ? [`Os dados e a condição custam ${gasto} pontos, e há ${limite}.`]
-            : [];
-
         return [
             ...conferirDados(dados),
             ...(condicao ? conferirCondicao(condicao, Boolean(area)) : []),
-            ...estouro,
+            ...conferirGasto(this.calcularGasto(), this.calcularLimiteGasto()),
         ];
     }
 

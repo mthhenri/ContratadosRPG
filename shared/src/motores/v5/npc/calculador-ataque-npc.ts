@@ -1,5 +1,7 @@
-import { dividirParaBaixo, type FormulaDto as Formula } from "../comum";
-import { calcularPrecoCondicao, calcularPrecoDados, type CondicaoAtaque } from "../criatura";
+import { dividirParaBaixo, type DadoDto as Dado, type FormulaDto as Formula } from "../comum";
+import {
+    calcularPrecoCondicao, calcularPrecoDados, conferirCondicao, conferirGasto, type CondicaoAtaque,
+} from "../criatura";
 import { CategoriaNpcEnum, type ArmaNpcEnum } from "../enums";
 import { ARMAS_NPC, CRITICO_FIXO, PONTOS_ATAQUE_NPC } from "./ataques-npc.dados";
 import type { Npc } from "./calculador-npc";
@@ -64,16 +66,37 @@ export class CalculadorAtaqueNpc {
 
     /** Dano = dados da arma + o que sobra dos pontos depois dos dados e da condição. */
     montarFormula(arma: ArmaNpcEnum, opcoes: OpcoesAtaqueNpc = {}): Formula | null {
-        const { condicao, emArea } = opcoes;
         const propria = this.obterArma(arma);
 
         if (!propria) return null;
 
-        const gasto = calcularPrecoDados(propria.dados)
-            + (condicao ? calcularPrecoCondicao(condicao, emArea) : 0);
+        const { dados } = propria;
 
-        return { dados: propria.dados, fixo: this.calcularPontos() - gasto };
+        return { dados, fixo: this.calcularPontos() - calcularGasto(dados, opcoes) };
     }
+
+    /**
+     * O que não fecha com o Guia. Nada disso impede de usar o ataque. Vazio também quando a
+     * Categoria não usa a arma: aí não há ataque.
+     */
+    listarProblemas(arma: ArmaNpcEnum, opcoes: OpcoesAtaqueNpc = {}): readonly string[] {
+        const { condicao, emArea } = opcoes;
+        const propria = this.obterArma(arma);
+
+        if (!propria) return [];
+
+        return [
+            ...(condicao ? conferirCondicao(condicao, emArea) : []),
+            ...conferirGasto(calcularGasto(propria.dados, opcoes), this.calcularPontos()),
+        ];
+    }
+}
+
+/** Gasto = preço dos dados da arma + preço da condição. */
+function calcularGasto(
+    dados: readonly Dado[], { condicao, emArea }: OpcoesAtaqueNpc,
+): number {
+    return calcularPrecoDados(dados) + (condicao ? calcularPrecoCondicao(condicao, emArea) : 0);
 }
 
 /** Quanto a arma causa, na medida dos pontos: preço dos dados + dano fixo, sem o atributo. */
