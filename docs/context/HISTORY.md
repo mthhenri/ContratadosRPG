@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18: as seis leituras do Guia de Mestre
+
+O autor respondeu aos pontos ambíguos anotados na parte 17. Duas respostas mudaram o motor da criatura.
+
+- **Limite de resistência (mudou):** 3 + Nível vale para cada tipo de um golpe, e não para o golpe inteiro. 33 de Físico e 34 de
+  Explosão, no Nível 7 com resistência 10 aos dois, passam 47; antes passavam 57. A resistência a dano entra no limite de cada
+  tipo, e dois subtipos do mesmo tipo dividem um limite só (`criatura/calculador-dano-criatura.ts`).
+- **Imunidade a um tipo com Fraqueza a um subtipo dele (mudou):** não pode, e a conferência avisa; usada assim mesmo, passa 0
+  (`criatura/calculador-resistencias.ts`). Fraqueza a um tipo com imunidade a um subtipo dele continua permitida.
+- **Ficam como estavam:** a arma do NPC é comparada com os pontos do Nível sem o atributo; condição em área de NPC custa o dobro;
+  resistência a subtipo e Regeneração arredondam para baixo; fases com Vida ímpar perdem 1, como num exemplo do próprio Guia.
+- **Pendente no Guia, com o autor:** o texto ainda fala do limite "contra um mesmo golpe" e não proíbe a combinação acima.
+- **Conferência:** dois testes novos e dois ajustados à regra do limite; quatro erros plantados, todos acusados, um deles depois de
+  ganhar um caso a mais. A prova geral dá os mesmos números. Os 3.044 testes do motor passam. Lint e build do `shared` sem erro;
+  API e `frontend-v5` compilam. As suítes do site e da API não foram rodadas: nada deles usa estes motores.
+
 ## 2026-12-29 — m12-18: subtipo do dano das condições e conta dos acúmulos
 
 Os dois defeitos que a prova geral achou, corrigidos só no motor. As telas continuam como estavam, e o autor aprovou.

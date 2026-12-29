@@ -39,8 +39,8 @@ export class CalculadorDanoCriatura {
     // A conta, linha por linha.
     readonly parcelas: Parcela[] = [];
 
-    // Quanto as resistências ainda podem segurar deste golpe.
-    private restaLimite: number;
+    // Quanto as resistências ainda podem segurar do tipo que está na conta.
+    private restaLimite = 0;
 
     /** Na ordem: metades, imunidades, Fraquezas e resistências. */
     constructor(
@@ -49,7 +49,6 @@ export class CalculadorDanoCriatura {
         nivel: number,
     ) {
         this.partes = golpe.partes.map((parte) => ({ ...parte }));
-        this.restaLimite = calcularLimiteResistencia(nivel);
 
         for (const { dano, subtipo, tipo } of this.partes) {
             this.anotar(tipo ? `Dano ${nomearAlvo({ tipo, subtipo })}` : "Dano", dano);
@@ -62,8 +61,11 @@ export class CalculadorDanoCriatura {
         this.zerarImunes();
         this.somarFraquezas();
 
-        // Cada tipo do golpe passa pela resistência a ele e pela resistência a dano.
+        // Cada tipo do golpe passa pela resistência a ele e pela resistência a dano. O limite é de
+        // cada tipo, por decisão do autor: o Guia fala só em "um mesmo golpe".
         for (const tipo of new Set(this.partes.map((parte) => parte.tipo))) {
+            this.restaLimite = calcularLimiteResistencia(nivel);
+
             if (tipo) this.descontarResistencias(tipo);
             this.descontarResistenciaDano(tipo);
         }
@@ -133,7 +135,7 @@ export class CalculadorDanoCriatura {
         this.descontar(atingidas, this.protecao.resistenciaDano ?? 0, "Resistência a dano", detalhe);
     }
 
-    /** Tira de cada parte o que der, sem passar do limite do golpe. */
+    /** Tira de cada parte o que der, sem passar do limite do tipo. */
     private descontar(
         atingidas: readonly ParteContraCriatura[], valor: number, origem: string, detalhe = "",
     ): void {

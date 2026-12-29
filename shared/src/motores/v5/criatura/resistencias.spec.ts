@@ -92,6 +92,17 @@ describe("CalculadorResistencias — Guia, Resistências e Fraquezas", () => {
         expect(comFraqueza(CORTE)).toEqual([]);
     });
 
+    it("não deixa a imunidade a um tipo andar com a Fraqueza a um subtipo dele", () => {
+        const conferir = (subtipo?: SubtipoDanoEnum): readonly string[] =>
+            criarMotor({ resistencias: [], imunidades: [{ tipo: QUIMICO, subtipo }] })
+                .listarProblemas();
+
+        const aviso = "Há imunidade a Químico e Fraqueza a Químico[Fogo].";
+
+        expect(conferir()).toContain(aviso);
+        expect(conferir(ACIDO)).toEqual([]);
+    });
+
     it("só aceita uma imunidade a um tipo, e nada contra o dano Mental", () => {
         const imunidades = [{ tipo: FISICO }, { tipo: BALISTICO }];
         const problemas = criarMotor({ resistencias: [], imunidades }, 20).listarProblemas();
@@ -137,10 +148,30 @@ describe("CalculadorDanoCriatura — Guia, Resistências e Fraquezas", () => {
         expect(calcularTotal({ partes: [{ dano: 40, tipo: FISICO }] }, { resistencias })).toBe(32);
     });
 
-    it("um golpe de dois tipos também para no limite", () => {
-        const partes = [{ dano: 20, tipo: FISICO }, { dano: 20, tipo: BALISTICO }];
+    it("num golpe de dois tipos, cada um tem o seu limite", () => {
+        const partes = [{ dano: 33, tipo: FISICO }, { dano: 34, tipo: EXPLOSAO }];
 
-        expect(calcularTotal({ partes })).toBe(30);
+        // 67 − 10 − 10. Com a resistência a dano, cada tipo já está no limite.
+        expect(calcularTotal({ partes })).toBe(47);
+        expect(calcularTotal({ partes }, { resistenciaDano: 5 })).toBe(47);
+
+        // O que sobra do limite de um tipo não muda o do outro: 67 − 4 − 10.
+        const resistencias = [{ tipo: FISICO, valor: 4 }, { tipo: EXPLOSAO, valor: 10 }];
+
+        expect(calcularTotal({ partes }, { resistencias })).toBe(53);
+    });
+
+    it("dois subtipos do mesmo tipo dividem um limite só", () => {
+        const resistencias = [
+            { tipo: FISICO, subtipo: CORTE, valor: 8 },
+            { tipo: FISICO, subtipo: IMPACTO, valor: 8 },
+        ];
+        const partes = [
+            { dano: 20, tipo: FISICO, subtipo: CORTE },
+            { dano: 20, tipo: FISICO, subtipo: IMPACTO },
+        ];
+
+        expect(calcularTotal({ partes }, { resistencias })).toBe(30);
     });
 
     it("o que ignora resistência age antes do limite e poupa a resistência a dano", () => {
@@ -190,8 +221,9 @@ describe("CalculadorDanoCriatura — Guia, Resistências e Fraquezas", () => {
             { origem: "Metade do dano", valor: -31, detalhe: "61 ÷ 2" },
             { origem: "Fraqueza a Químico[Fogo]", valor: 17 },
             { origem: "Resistência a Físico", valor: -10 },
+            { origem: "Resistência a dano", valor: -2, detalhe: "em Químico" },
         ]);
-        expect(dano.total).toBe(37);
+        expect(dano.total).toBe(35);
         expect(golpe.partes.map((parte) => parte.dano)).toEqual([41, 20]);
     });
 

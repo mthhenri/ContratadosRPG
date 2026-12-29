@@ -56,9 +56,10 @@
 > patentes, `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento`,
 > `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo, o Motor da
 > ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, os de Combate, Cenas, Descanso e Carreira e os de
-> Criatura, NPC e Bando. A prova geral, um combate inteiro só pelo motor, também está pronta: a lista acabou, e falta o
-> autor decidir o fechamento da spec e as seis leituras do Guia de Mestre anotadas na parte 17 do
-> `HISTORY.md`. O Guia da 5.0.0 ainda não tem cópia em `docs/core/`. Nada desta branch vai à `master` sem autorização do autor.
+> Criatura, NPC e Bando. A prova geral, um combate inteiro só pelo motor, também está pronta: a lista acabou, e falta só o
+> autor decidir o fechamento da spec. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`, e o texto dele está atrás
+> do motor em dois pontos decididos em 29/12: o limite de resistência vale para cada tipo do golpe, e imunidade a um tipo não
+> anda com Fraqueza a um subtipo dele. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

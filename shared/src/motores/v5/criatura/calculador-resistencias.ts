@@ -80,9 +80,20 @@ export class CalculadorResistencias {
             }
         }
 
-        if (imunidades.filter(({ subtipo }) => !subtipo).length > 1) {
-            problemas.push("Só pode haver imunidade a um tipo.");
+        const tiposImunes = imunidades.filter(({ subtipo }) => !subtipo);
+
+        // Imune ao tipo é imune a todos os subtipos: a Fraqueza a um deles nunca valeria.
+        for (const fraqueza of fraquezas) {
+            const imune = tiposImunes.find(({ tipo }) => tipo === fraqueza.tipo);
+
+            if (imune && fraqueza.subtipo) {
+                problemas.push(
+                    `Há imunidade a ${nomearAlvo(imune)} e Fraqueza a ${nomearAlvo(fraqueza)}.`,
+                );
+            }
         }
+
+        if (tiposImunes.length > 1) problemas.push("Só pode haver imunidade a um tipo.");
 
         if ([...resistencias, ...imunidades, ...fraquezas].some(ehMental)) {
             problemas.push("Criaturas não sofrem dano Mental.");
@@ -92,7 +103,7 @@ export class CalculadorResistencias {
     }
 }
 
-/** Limite = 3 + Nível. Contra um mesmo golpe, a soma das resistências não passa disso. */
+/** Limite = 3 + Nível. Em cada tipo de um golpe, a soma das resistências não passa disso. */
 export function calcularLimiteResistencia(nivel: number): number {
     return 3 + nivel;
 }
