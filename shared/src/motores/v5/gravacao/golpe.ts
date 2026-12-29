@@ -1,9 +1,7 @@
-import { HabilidadeEnum, ItemEnum, type GrauLesaoEnum } from "../enums";
-import { calcularLesaoGolpe } from "../estado";
+import { AplicadorGolpe, tirarVida, type CuraAplicada } from "../combate/aplicador-golpe";
+import type { GrauLesaoEnum } from "../enums";
 import type { AgenteCalculadoDto } from "../ficha";
 import type { AgenteEstadoDto, MudancaDto } from "./gravacao.dtos";
-
-const VIDA_EXTRA_POR_VIGOR = 5;
 
 /** Entrada de `aplicarGolpe` e de `aplicarCura`. */
 export interface VidaMudarDto {
@@ -23,66 +21,21 @@ export interface GolpeAplicadoDto {
     readonly vidaDepois: number;
 }
 
-/** Tira dano da Vida extra e, depois, da Vida. */
+// As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
+
+/** Repassa ao motor um dano, para saber o que sai da Vida extra e o que sai da Vida. */
 export function listarMudancasDano(
     { vidaExtra }: Pick<AgenteEstadoDto, "vidaExtra">, dano: number,
 ): readonly MudancaDto[] {
-    const daExtra = Math.min(vidaExtra, dano);
-    return [
-        ...(daExtra > 0
-            ? [{ tipo: "SOMAR", parte: "estado.vidaExtra", diferenca: -daExtra } as const] : []),
-        ...(dano > daExtra ? [{
-            tipo: "SOMAR", parte: "estado.vidaAtual", diferenca: daExtra - dano,
-        } as const] : []),
-    ];
+    return tirarVida(vidaExtra, dano);
 }
 
-/**
- * O que um golpe muda na ficha: a Vida extra sai primeiro, e com a Anestesia o dano espera, sem
- * causar lesão.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Experimento Bestial" (Carapaça Excessiva), "Outros Itens
- * Medicinais" (Anestesia) e "Lesões".
- */
+/** Repassa ao motor um golpe, para saber o que ele muda na ficha. */
 export function aplicarGolpe({ estado, calculado, valor }: VidaMudarDto): GolpeAplicadoDto {
-    const anestesia = estado.itensAtivos.find(({ item }) => item === ItemEnum.ANESTESIA);
-    const { vidaAtual, vidaMaxima } = calculado;
-    if (anestesia) {
-        return {
-            mudancas: valor > 0 ? [{
-                tipo: "SOMAR", parte: "estado.itensAtivos", id: anestesia.id, campo: "dano",
-                diferenca: valor,
-            }] : [],
-            daVidaExtra: 0, anestesiado: true, lesao: null, vidaDepois: vidaAtual,
-        };
-    }
-    const daVidaExtra = Math.min(estado.vidaExtra, valor);
-    return {
-        mudancas: listarMudancasDano(estado, valor),
-        daVidaExtra,
-        anestesiado: false,
-        lesao: calcularLesaoGolpe({ dano: valor, vidaMaxima: vidaMaxima.total }),
-        vidaDepois: Math.max(0, vidaAtual - (valor - daVidaExtra)),
-    };
+    return new AplicadorGolpe(estado, calculado).aplicarDano(valor);
 }
 
-/** O que uma cura muda: o que passa da Vida máxima vira Vida extra na Carapaça Excessiva. */
-export function aplicarCura(
-    { estado, calculado, valor }: VidaMudarDto,
-): { readonly mudancas: readonly MudancaDto[]; readonly vidaExtra: number } {
-    const falta = Math.max(0, calculado.vidaMaxima.total - calculado.vidaAtual);
-    const naVida = Math.min(valor, falta);
-    const teto = calculado.habilidades.includes(HabilidadeEnum.CARAPACA_EXCESSIVA)
-        ? Math.max(0, calculado.atributos.VIGOR * VIDA_EXTRA_POR_VIGOR) : 0;
-    const vidaExtra = Math.max(0, Math.min(valor - naVida, teto - estado.vidaExtra));
-    return {
-        vidaExtra,
-        mudancas: [
-            ...(naVida > 0
-                ? [{ tipo: "SOMAR", parte: "estado.vidaAtual", diferenca: naVida } as const] : []),
-            ...(vidaExtra > 0
-                ? [{ tipo: "SOMAR", parte: "estado.vidaExtra", diferenca: vidaExtra } as const]
-                : []),
-        ],
-    };
+/** Repassa ao motor uma cura, para saber o que ela muda na ficha. */
+export function aplicarCura({ estado, calculado, valor }: VidaMudarDto): CuraAplicada {
+    return new AplicadorGolpe(estado, calculado).aplicarCura(valor);
 }

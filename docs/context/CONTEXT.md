@@ -54,10 +54,10 @@
 > `CalculadorTestes`, `CalculadorDeslocamento`, `CalculadorDefesa`, `CalculadorDano`, `LeitorClasse`, `CalculadorVida`,
 > `CalculadorEnergia`, `CalculadorCondicoes`, `CalculadorMorrendo`, `CalculadorSanidade`, a tabela de
 > patentes, `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento`,
-> `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo e o Motor da
-> ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda; os próximos da lista são Combate, Cenas, Descanso e
-> Carreira, quando o autor pedir. Criatura, NPC e Bando só depois, já no formato novo. Nada desta branch vai à `master` sem
-> autorização do autor.
+> `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo, o Motor da
+> ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, e os de Combate, Cenas, Descanso e Carreira; os
+> próximos da lista são Criatura, NPC e Bando, já no formato novo, quando o autor pedir, e depois a prova geral. Nada desta
+> branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

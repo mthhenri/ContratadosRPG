@@ -1,59 +1,17 @@
-import type {
-    AbordagemSocialEnum, AcaoInvestigacaoEnum, AtributoEnum, ModoFurtivoEnum, NivelCooperacaoEnum,
-    RitmoPerseguicaoEnum, TipoAcaoEnum,
-} from "../enums";
-
-/** Um teste já rolado contra a dificuldade que o Mestre disse. */
-export interface TesteCenaDto {
-    readonly resultado: number;
-    readonly dt: number;
-    readonly critico?: boolean;
-}
-
-export interface AcaoInvestigacaoDefinicaoDto {
-    readonly nome: string;
-    /** Os atributos mais comuns; a mesa pode usar outro. */
-    readonly atributos: readonly AtributoEnum[];
-    /** Turnos seguidos que a ação leva. */
-    readonly turnos: number;
-    readonly dados: number;
-}
-
-/** Entrada de `calcularAcaoInvestigacao`. */
-export interface AcaoInvestigacaoCalcularDto {
-    readonly acao: AcaoInvestigacaoEnum;
-    readonly emCombate?: boolean;
-    /** Vasculhar gastando a ação completa. */
-    readonly completa?: boolean;
-    /** Habilidade Olho Clínico: vira uma ação livre. */
-    readonly olhoClinico?: boolean;
-}
-
-export interface AcaoInvestigacaoCalculadaDto {
-    /** O que gasta do turno de combate; `null` fora dele, onde vale um turno de investigação. */
-    readonly gasta: TipoAcaoEnum | null;
-    readonly turnos: number;
-    readonly dados: number;
-    readonly valor: number;
-    /** Examinar em combate: qualquer dano até o próximo turno a interrompe. */
-    readonly danoInterrompe: boolean;
-}
+import type { AbordagemSocialEnum, ModoFurtivoEnum } from "../enums";
+import type { ConversaAvaliada, TesteConversa } from "./calculador-conversa";
+import type { Passo, Perseguidor, VezAgente } from "./calculador-perseguicao";
+import type { CenaResistencia, RodadaFechada, RodadaResistencia } from "./calculador-resistencia";
+import type { ManobraFurtiva } from "./furtiva.dados";
+import type { AgenteEscondido } from "./furtividade";
+import type { AcaoCalculada, AcaoInvestigacao } from "./investigacao";
+import type { DefinicaoAcao } from "./investigacao.dados";
+import type { Ritmo } from "./perseguicao.dados";
+import type { TesteCena } from "./teste-cena";
 
 /** Entrada de `avaliarConversa`. */
-export interface ConversaAvaliarDto extends TesteCenaDto {
+export interface ConversaAvaliarDto extends TesteConversa {
     readonly cooperacao: number;
-    /** Maestria Boa Impressão. */
-    readonly boaImpressao?: boolean;
-    /** Eloquência Persuasiva: a falha não conta. */
-    readonly falhaIgnorada?: boolean;
-}
-
-export interface ConversaAvaliadaDto {
-    readonly cooperacao: number;
-    readonly nivel: NivelCooperacaoEnum;
-    readonly responde: boolean;
-    /** A Cooperação chegou a 0. */
-    readonly encerrada: boolean;
 }
 
 /** Entrada de `podeConversar`. */
@@ -81,16 +39,8 @@ export interface DadosEsconderCalcularDto {
     readonly sombraExtra?: boolean;
 }
 
-/** Entrada de `esconderAgente`. */
-export interface AgenteEsconderDto {
-    readonly furtividade: number;
-    readonly reserva: number;
-    /** Os D10 que saíram. */
-    readonly rolados: readonly number[];
-}
-
 /** Entrada de `calcularRuido`. */
-export interface RuidoCalcularDto extends TesteCenaDto {
+export interface RuidoCalcularDto extends TesteCena {
     readonly modo: ModoFurtivoEnum;
     readonly passosFurtivos?: boolean;
 }
@@ -107,15 +57,9 @@ export interface PerdaFurtividadeCalcularDto {
 }
 
 /** Entrada de `calcularCasas`. */
-export interface CasasCalcularDto {
-    readonly ritmo: RitmoPerseguicaoEnum;
-    readonly passou: boolean;
-    readonly critico?: boolean;
+export interface CasasCalcularDto extends Omit<VezAgente, "dianteMedo"> {
     /** A próxima casa é de Medo, e o teste foi o Teste de Medo. */
     readonly dianteDoMedo?: boolean;
-    readonly segundoFolego?: boolean;
-    /** Casas do Empurrão e da Formação Tática. */
-    readonly extras?: number;
 }
 
 /** Entrada de `andarNaTrilha`. As casas contam de 1 até a última; 0 é antes da primeira. */
@@ -128,34 +72,31 @@ export interface TrilhaAndarDto {
     readonly venceuMedo?: boolean;
 }
 
-/** Entrada de `avancarPerseguidor`. */
-export interface PerseguidorAvancarDto {
-    readonly posicao: number;
-    readonly passo: number;
-    /** Quantos agentes passaram no Atrapalhar nesta rodada. */
-    readonly atrapalharam?: number;
-    /** Casas de quem ainda foge, sem os escondidos. */
-    readonly agentes: readonly number[];
+/** Entrada de `andarPresa`. */
+export interface PresaAndarDto extends Passo {
+    readonly ultimaCasa: number;
 }
 
-/** O que cada agente fez na rodada de uma Cena de Resistência. */
-export type ResultadoResistencia = "CRITICO" | "SUCESSO" | "FALHA" | "OUTRA_ACAO";
+/** Entrada de `podeSeEsconder`. */
+export interface EsconderijoUsarDto {
+    readonly posicao: number;
+    readonly perseguidor: number;
+    /** Chegou nesta mesma vez: só o Gatuno se esconde. */
+    readonly acabouDeChegar?: boolean;
+    readonly gatuno?: boolean;
+}
 
 /** Entrada de `fecharRodadaResistencia`. */
-export interface RodadaResistenciaFecharDto {
-    readonly progresso: number;
-    readonly objetivo: number;
-    readonly dificuldade: number;
-    /** Rodada que está acabando, a partir de 1. */
-    readonly rodada: number;
-    /** Rodadas que o grupo tem. */
-    readonly prazo: number;
-    /** Um por agente do grupo. */
-    readonly resultados: readonly ResultadoResistencia[];
-}
+export interface RodadaResistenciaFecharDto extends CenaResistencia, RodadaResistencia {}
 
-export interface RodadaResistenciaFechadaDto {
-    readonly progresso: number;
-    readonly dificuldade: number;
-    readonly situacao: "SEGUE" | "CONSEGUIU" | "PRAZO_ACABOU";
-}
+// Os nomes antigos dos formatos. Saem quando ninguém mais os usar.
+export type TesteCenaDto = TesteCena;
+export type AcaoInvestigacaoDefinicaoDto = DefinicaoAcao;
+export type AcaoInvestigacaoCalcularDto = AcaoInvestigacao;
+export type AcaoInvestigacaoCalculadaDto = AcaoCalculada;
+export type ConversaAvaliadaDto = ConversaAvaliada;
+export type AgenteEsconderDto = AgenteEscondido;
+export type ManobraFurtivaDto = ManobraFurtiva;
+export type PerseguidorAvancarDto = Perseguidor;
+export type RitmoDto = Ritmo;
+export type RodadaResistenciaFechadaDto = RodadaFechada;

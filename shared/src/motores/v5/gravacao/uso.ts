@@ -1,4 +1,5 @@
-import type { AgenteEstadoDto, AgenteUsoDto, MudancaDto } from "./gravacao.dtos";
+import { cobrarHabilidades } from "../combate/cobranca";
+import type { AgenteEstadoDto, MudancaDto } from "./gravacao.dtos";
 
 /** Uma habilidade que sai agora. */
 export interface UsoCobrarDto {
@@ -9,32 +10,11 @@ export interface UsoCobrarDto {
     readonly foraDoLimite?: boolean;
 }
 
-/**
- * Cobra as habilidades usadas de uma vez: a Energia, o limite de gasto e quantas vezes cada uma já
- * saiu no turno e na cena.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Energia e Limites de Energia" e "Personalidade".
- */
+// As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
+
+/** Repassa ao motor as habilidades usadas de uma vez, para saber o que elas gastam. */
 export function cobrarUsos(
     { usos }: Pick<AgenteEstadoDto, "usos">, cobrados: readonly UsoCobrarDto[],
 ): readonly MudancaDto[] {
-    const somar = (lista: readonly UsoCobrarDto[]): number =>
-        lista.reduce((total, { custo }) => total + custo, 0);
-    const energia = somar(cobrados);
-    const noLimite = somar(cobrados.filter(({ foraDoLimite }) => !foraDoLimite));
-    const vezes = new Map<string, number>();
-    for (const { codigo } of cobrados) vezes.set(codigo, (vezes.get(codigo) ?? 0) + 1);
-    return [
-        ...(energia > 0
-            ? [{ tipo: "SOMAR", parte: "estado.energiaAtual", diferenca: -energia } as const] : []),
-        ...(noLimite > 0
-            ? [{ tipo: "SOMAR", parte: "estado.gastoTurno", diferenca: noLimite } as const] : []),
-        ...[...vezes].map(([id, quantas]): MudancaDto => {
-            const uso = usos.find((atual) => atual.id === id) ?? { turno: 0, cena: 0 };
-            const elemento: AgenteUsoDto = {
-                id, turno: uso.turno + quantas, cena: uso.cena + quantas,
-            };
-            return { tipo: "POR", parte: "estado.usos", elemento };
-        }),
-    ];
+    return cobrarHabilidades(usos, cobrados);
 }

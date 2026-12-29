@@ -18,14 +18,14 @@ import {
     obterEfeitoFuncao, obterModuloDaCarne,
 } from "./aposentadoria";
 import {
-    avaliarPedidoApoio, calcularPrecoSuprimento, calcularRecompensa, calcularValorEntrega,
-    calcularVendaIrregular, PEDIDOS_APOIO,
+    avaliarPedidoApoio, avaliarQuedaPatente, calcularPrecoSuprimento, calcularRecompensa,
+    calcularValorEntrega, calcularVendaIrregular, cobreGastoCivil, PEDIDOS_APOIO,
 } from "./missao";
 import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
     calcularPrestigioNovoAgente, DEGRAUS_HERANCA, obterDegrauHeranca,
 } from "./novo-agente";
-import { avaliarQuedaPatente, cobreGastoCivil, obterPatentePorPrestigio } from "./patentes";
+import { obterPatentePorPrestigio } from "./patentes";
 import { PATENTES } from "./patentes.dados";
 
 const {

@@ -1,5 +1,33 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18, parte 16: Combate, Cenas, Descanso e Carreira
+
+Quinze motores em quatro pastas. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e os nomes, que a lista não
+definia.
+
+- **Dois tipos de nome:** o `Calculador` faz uma conta; o `Aplicador` diz o que muda na ficha guardada e devolve a lista, sem
+  gravar nada. A lista é montada por `preparador/criar-mudancas.ts`.
+- **`combate/`:** `CalculadorIniciativa`, `AplicadorGolpe` (dano e cura) e `AplicadorTurno` (começo e fim do turno). A ordem da
+  rodada, a rerolagem, a cobrança das habilidades e as condições de quem não tem ficha ficaram em funções soltas.
+- **`cena/`:** `CalculadorFurtividade`, `CalculadorBusca`, `CalculadorPerseguicao`, `CalculadorResistencia`,
+  `CalculadorConversa` e `AplicadorFimCena`. A investigação é uma função solta.
+- **`recuperacao/`:** `CalculadorDescanso`, `CalculadorCura` e `AplicadorDescanso`; os itens tomados em funções soltas.
+- **`carreira/`:** `CalculadorCarreira` (missão, pedido de apoio, queda e gasto civil), `CalculadorNovoAgente` e
+  `CalculadorAposentadoria`; função na Base, legados e preços de missão em funções soltas.
+- **O que saiu de `gravacao/`:** as regras de turno, golpe, uso e descanso foram para o assunto de cada uma. Os formatos que a
+  API copia ficaram onde estavam.
+- **Ficha:** `CalculadorFicha`, `LeitorBonus` e `CalculadorNumerosItem` chamam direto os motores de Iniciativa, descanso e
+  cura, pelo arquivo e não pelo `index`, porque os `Aplicador` já usam a ficha e o `index` faria um círculo.
+- **Repasses:** as funções antigas continuam e só chamam os motores. `avaliarQuedaPatente` e `cobreGastoCivil` foram de
+  `carreira/patentes.ts` para `carreira/missao.ts`, também para não fazer círculo; por isso mudaram as linhas de importação de
+  `carreira.spec.ts`.
+- **Conferência:** respostas iguais às antigas em até 70 mil casos sorteados por conta (cerca de 47 mil nas que usam a ficha
+  guardada), antes do repasse, e cada função antiga comparada de novo depois dele; a comparação acusou os 29 erros plantados.
+  Os 2.883 testes do motor passam, com as fichas de prova e 87 novos. Lint e build do `shared` sem erro; API e `frontend-v5`
+  compilam sem mudança, os contratos gerados da API saem idênticos, e passam os 307 testes de ficha e os 143 de campanha e cena
+  do site novo, e na API os 525 de ficha e encontro (18 pulados) e os 540 de campanha, cena, motor e contas (13 pulados). O
+  resto dessas suítes não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, parte 15: Motor da ficha
 
 O preparador que o autor pediu e a conta da ficha inteira. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e

@@ -1,3 +1,4 @@
+import type { Participante } from "../combate/ordem-rodada";
 import type { AtributosDto } from "../atributos";
 import type { ModificadoresDto } from "../comum";
 import type { EntradaDeslocamento } from "../deslocamento/calculador-deslocamento";
@@ -33,12 +34,7 @@ export interface IniciativaCalcularDto extends ModificadoresDto {
 }
 
 /** Quem entra na ordem da rodada, com os dados já rolados e somados. */
-export interface IniciativaParticipanteDto {
-    readonly id: string;
-    readonly destreza: number;
-    readonly resultado: number;
-    readonly ehJogador: boolean;
-}
+export type IniciativaParticipanteDto = Participante;
 
 /** Entrada de `calcularDeslocamento`. */
 export interface DeslocamentoCalcularDto extends ModificadoresDto, EntradaDeslocamento {

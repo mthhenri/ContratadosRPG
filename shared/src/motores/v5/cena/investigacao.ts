@@ -1,55 +1,66 @@
-import { AcaoInvestigacaoEnum, AtributoEnum, TipoAcaoEnum } from "../enums";
-import type {
-    AcaoInvestigacaoCalculadaDto, AcaoInvestigacaoCalcularDto, AcaoInvestigacaoDefinicaoDto,
-} from "./cena.dtos";
+import { AcaoInvestigacaoEnum, TipoAcaoEnum } from "../enums";
+import { ACOES_INVESTIGACAO } from "./investigacao.dados";
 
-const { DESTREZA, INTELECTO, MEDICINA, SENTIDOS, SOCIAL } = AtributoEnum;
+// Exposta aqui também, para quem já a importava deste arquivo.
+export { ACOES_INVESTIGACAO };
 
-function criarAcao(
-    nome: string, atributos: readonly AtributoEnum[], turnos = 1, dados = 0,
-): AcaoInvestigacaoDefinicaoDto {
-    return { nome, atributos, turnos, dados };
+// Uma ação que o agente quer fazer.
+export interface AcaoInvestigacao {
+    readonly acao: AcaoInvestigacaoEnum;
+    readonly emCombate?: boolean;
+
+    // Vasculhar gastando a ação completa.
+    readonly completa?: boolean;
+
+    // Habilidade Olho Clínico: vira uma ação livre.
+    readonly olhoClinico?: boolean;
 }
 
-/** Fonte: docs/core/sistema-v5.0.0.md — "Ações de Investigação". */
-export const ACOES_INVESTIGACAO:
-Readonly<Record<AcaoInvestigacaoEnum, AcaoInvestigacaoDefinicaoDto>> = {
-    [AcaoInvestigacaoEnum.VASCULHAR]: criarAcao("Vasculhar", [SENTIDOS, DESTREZA]),
-    [AcaoInvestigacaoEnum.EXAMINAR]: criarAcao("Examinar", [INTELECTO, MEDICINA]),
-    [AcaoInvestigacaoEnum.VIGIAR]: criarAcao("Vigiar", [SENTIDOS], 2, 2),
-    [AcaoInvestigacaoEnum.PESQUISAR]: criarAcao("Pesquisar", [INTELECTO]),
-    [AcaoInvestigacaoEnum.RECONHECIMENTO]: criarAcao("Reconhecimento", [SENTIDOS, INTELECTO]),
-    [AcaoInvestigacaoEnum.INTERROGAR]: criarAcao("Interrogar", [SOCIAL]),
-};
+// O que ela custa e o que muda no teste.
+export interface AcaoCalculada {
+    // O que gasta do turno de combate. Fora dele é `null`, e vale um turno de investigação.
+    readonly gasta: TipoAcaoEnum | null;
 
-/** O que a ação gasta do turno de combate. */
-function obterGasto(dto: AcaoInvestigacaoCalcularDto): TipoAcaoEnum {
-    if (dto.olhoClinico) return TipoAcaoEnum.LIVRE;
-    if (dto.acao === AcaoInvestigacaoEnum.PESQUISAR) return TipoAcaoEnum.TURNO;
-    return dto.acao === AcaoInvestigacaoEnum.VASCULHAR && dto.completa
-        ? TipoAcaoEnum.COMPLETA : TipoAcaoEnum.PADRAO;
+    readonly turnos: number;
+    readonly dados: number;
+    readonly valor: number;
+
+    // Examinar em combate: qualquer dano até o próximo turno a interrompe.
+    readonly danoInterrompe: boolean;
 }
+
+// O que Vasculhar perde em combate sem gastar a ação completa.
+const PRESSA = -5;
 
 /**
- * O que uma ação de investigação gasta e muda no teste. `null` quando não dá para fazer: Vigiar no
- * meio de um combate.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Ações de Investigação" e "Investigação durante Combate".
+ * Em combate, toda ação perde 1 dado e gasta a ação padrão, e algumas têm regra própria. Vigiar não
+ * é possível, e a resposta é `null`. Livro: "Ações de Investigação" e "Investigação durante
+ * Combate".
  */
-export function calcularAcaoInvestigacao(
-    dto: AcaoInvestigacaoCalcularDto,
-): AcaoInvestigacaoCalculadaDto | null {
-    const { dados, turnos } = ACOES_INVESTIGACAO[dto.acao];
-    if (!dto.emCombate) return { gasta: null, turnos, dados, valor: 0, danoInterrompe: false };
-    if (dto.acao === AcaoInvestigacaoEnum.VIGIAR) return null;
-    const gasta = obterGasto(dto);
-    const apressada = dto.acao === AcaoInvestigacaoEnum.VASCULHAR
+export function calcularAcaoInvestigacao(acao: AcaoInvestigacao): AcaoCalculada | null {
+    const { dados, turnos } = ACOES_INVESTIGACAO[acao.acao];
+
+    if (!acao.emCombate) return { gasta: null, turnos, dados, valor: 0, danoInterrompe: false };
+    if (acao.acao === AcaoInvestigacaoEnum.VIGIAR) return null;
+
+    const gasta = obterGasto(acao);
+    const apressada = acao.acao === AcaoInvestigacaoEnum.VASCULHAR
         && gasta !== TipoAcaoEnum.COMPLETA;
+
     return {
         gasta,
         turnos,
         dados: dados - 1,
-        valor: apressada ? -5 : 0,
-        danoInterrompe: dto.acao === AcaoInvestigacaoEnum.EXAMINAR,
+        valor: apressada ? PRESSA : 0,
+        danoInterrompe: acao.acao === AcaoInvestigacaoEnum.EXAMINAR,
     };
+}
+
+/** O que a ação gasta do turno de combate. */
+function obterGasto({ acao, completa, olhoClinico }: AcaoInvestigacao): TipoAcaoEnum {
+    if (olhoClinico) return TipoAcaoEnum.LIVRE;
+    if (acao === AcaoInvestigacaoEnum.PESQUISAR) return TipoAcaoEnum.TURNO;
+
+    return acao === AcaoInvestigacaoEnum.VASCULHAR && completa
+        ? TipoAcaoEnum.COMPLETA : TipoAcaoEnum.PADRAO;
 }

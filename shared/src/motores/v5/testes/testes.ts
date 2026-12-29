@@ -1,7 +1,8 @@
 import { repetirAtributo } from "../atributos";
-import { BaseAgente, montarConta, type ContaDto } from "../comum";
+import { CalculadorIniciativa, limitarRerolagens } from "../combate/calculador-iniciativa";
+import { ordenarRodada } from "../combate/ordem-rodada";
+import { BaseAgente, type ContaDto } from "../comum";
 import { CalculadorDeslocamento } from "../deslocamento/calculador-deslocamento";
-import { NumeroAgenteEnum } from "../enums";
 import { CalculadorTestes } from "./calculador-testes";
 import type {
     DeslocamentoCalcularDto, DtAtributoCalcularDto, DtPersonagemCalcularDto, IniciativaCalcularDto,
@@ -67,56 +68,32 @@ export function calcularDeslocamento(
     return new CalculadorDeslocamento(agente).calcularMetros({ lento, furtivo });
 }
 
-// Daqui para baixo, a Iniciativa, que espera a vez do motor de Combate.
-
-/**
- * Quantos D6 a Iniciativa rola: o valor da Destreza, sem conversão, e os dados de outras fontes.
- * Com Destreza 0 ou negativa, só rolam os dados de fora, e eles não tiram o agente do fim da
- * rodada.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
- */
-export function calcularDadosIniciativa(dto: IniciativaCalcularDto): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.DADOS_INICIATIVA },
-        base: [{ origem: "Destreza", valor: Math.max(0, dto.destreza) }],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/**
- * Quantos dados da Iniciativa o agente pode rerolar: até os Sentidos, uma vez cada dado, seja da
- * Destreza ou de fora. Vale o novo resultado, mesmo se for pior.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
- */
-export function calcularRerolagensIniciativa(dados: number, sentidos: number): number {
-    return Math.max(0, Math.min(dados, sentidos));
-}
-
-/** O que soma no resultado da Iniciativa, depois dos dados. */
-export function calcularValorIniciativa(
-    { bonus, ajustes }: Omit<IniciativaCalcularDto, "destreza">,
+/** Repassa ao motor a Destreza, para saber quantos D6 a Iniciativa rola. */
+export function calcularDadosIniciativa(
+    { ajustes, bonus, destreza }: IniciativaCalcularDto,
 ): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.VALOR_INICIATIVA }, base: [], bonus, ajustes,
-    });
+    const agente = new BaseAgente(0, repetirAtributo(destreza), { bonus, ajustes });
+
+    return new CalculadorIniciativa(agente).calcularDados();
 }
 
-/**
- * Ordena a rodada: Destreza 0 ou negativa vai para o fim; depois valem o resultado, a Destreza e,
- * entre um jogador e outro ser, o jogador. Dois jogadores ainda empatados ficam na ordem em que
- * chegaram, e a mesa decide.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
- */
+/** Repassa ao motor os dados e os Sentidos, para saber quantos podem ser rolados de novo. */
+export function calcularRerolagensIniciativa(dados: number, sentidos: number): number {
+    return limitarRerolagens(dados, sentidos);
+}
+
+/** Repassa ao motor os bônus, para saber o que soma depois dos dados da Iniciativa. */
+export function calcularValorIniciativa(
+    modificadores: Omit<IniciativaCalcularDto, "destreza">,
+): ContaDto {
+    const agente = new BaseAgente(0, repetirAtributo(0), modificadores);
+
+    return new CalculadorIniciativa(agente).calcularValor();
+}
+
+/** Repassa ao motor quem está na rodada, para saber a ordem. */
 export function ordenarIniciativa(
     participantes: readonly IniciativaParticipanteDto[],
 ): readonly IniciativaParticipanteDto[] {
-    return [...participantes].sort((primeiro, segundo) =>
-        Number(primeiro.destreza <= 0) - Number(segundo.destreza <= 0)
-        || segundo.resultado - primeiro.resultado
-        || segundo.destreza - primeiro.destreza
-        || Number(segundo.ehJogador) - Number(primeiro.ehJogador));
+    return ordenarRodada(participantes);
 }

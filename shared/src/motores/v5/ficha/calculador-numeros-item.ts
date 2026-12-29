@@ -9,7 +9,8 @@ import {
     type TipoDanoCompleto,
 } from "../equipamento";
 import { CalculadorPassivas } from "../habilidades";
-import { calcularCura, ITENS_CURA } from "../recuperacao";
+import { CalculadorCura } from "../recuperacao/calculador-cura";
+import { ITENS_CURA } from "../recuperacao/cura.dados";
 import type { Agente, AgenteCalculado } from "./agente-ficha";
 import { CalculadorAtaqueAgente } from "./calculador-ataque-agente";
 import { nomearNumero } from "./numeros";
@@ -92,7 +93,9 @@ export class CalculadorNumerosItem {
     }
 
     private calcularCura({ item }: ItemAgente): NumeroItem {
-        const valor = calcularCura({ item, atributos: this.calculado.atributos });
+        // As habilidades de cura entram na hora do uso, e não no número do item.
+        const { atributos } = this.calculado;
+        const valor = new CalculadorCura(item, { atributos }).calcular();
 
         return { rotulo: "Cura", valor, tipos: [], soma: false };
     }

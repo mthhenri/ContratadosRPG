@@ -1,7 +1,6 @@
-import type { CondicaoEnum } from "../enums";
 import type { FormulaDto } from "../comum";
-import type { AgenteCondicaoDto } from "../gravacao";
-import type { FormulaRoladaDto } from "../rolagem";
+import type { CondicaoCombate, CondicaoLida } from "./condicoes-combate";
+import type { Rerolagem } from "./rerolagem";
 
 /** O que um inimigo avulso precisa para agir na ordem, até a M17 trazer as criaturas. */
 export interface AvulsoIniciativaDto {
@@ -15,25 +14,7 @@ export interface AvulsoIniciativaCalculadaDto {
     readonly rerolagens: number;
 }
 
-/** Entrada de `rerolarIniciativa`. */
-export interface IniciativaRerolarDto {
-    readonly rolada: FormulaRoladaDto;
-    /** A posição de cada dado escolhido. */
-    readonly escolhidos: readonly number[];
-    /** Quantos dados podem ser rolados de novo. */
-    readonly rerolagens: number;
-}
-
-/** Uma condição como o combate a mostra, seja da ficha de um agente ou de um avulso. */
-export interface CondicaoEmCombateDto {
-    readonly nome: string;
-    readonly condicao: CondicaoEnum;
-    /** Fins de turno que faltam; `null` é até alguém tirar. */
-    readonly rodadasRestantes: number | null;
-    readonly perdeTurno: boolean;
-    readonly acumulos?: number;
-    readonly faces?: number;
-}
-
-export type CondicaoEmCombateMontarDto =
-    Pick<AgenteCondicaoDto, "condicao" | "turnos" | "acumulos" | "faces">;
+// Os nomes antigos dos formatos. Saem quando ninguém mais os usar.
+export type IniciativaRerolarDto = Rerolagem;
+export type CondicaoEmCombateDto = CondicaoCombate;
+export type CondicaoEmCombateMontarDto = CondicaoLida;

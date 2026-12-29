@@ -1,100 +1,59 @@
-import { sortearDado } from "../comum";
-import { CONDICOES } from "../estado";
-import {
-    rerolarDadoFormula, type FormulaRoladaDto, type SorteioDado,
-} from "../rolagem";
-import {
-    calcularDadosIniciativa, calcularRerolagensIniciativa, type IniciativaParticipanteDto,
-} from "../testes";
+import { repetirAtributo } from "../atributos";
+import { BaseAgente } from "../comum";
+import type { FormulaRoladaDto, SorteioDado } from "../rolagem";
+import type { IniciativaParticipanteDto } from "../testes";
+import { CalculadorIniciativa } from "./calculador-iniciativa";
 import type {
     AvulsoIniciativaCalculadaDto, AvulsoIniciativaDto, CondicaoEmCombateDto,
     CondicaoEmCombateMontarDto, IniciativaRerolarDto,
 } from "./combate.dtos";
+import { contarTurnoCondicoes, montarCondicaoCombate } from "./condicoes-combate";
+import { estaoEmpatados } from "./ordem-rodada";
+import { rerolarDados, rerolarPiores } from "./rerolagem";
 
-/** Abaixo disto, o dado novo tende a ser melhor que o que saiu. */
-const DADO_QUE_COMPENSA = 4;
+// As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
 
-/** Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações". */
+/** Repassa ao motor um inimigo avulso, para saber o que ele rola na Iniciativa. */
 export function calcularIniciativaAvulso(
     { destreza, sentidos }: AvulsoIniciativaDto,
 ): AvulsoIniciativaCalculadaDto {
-    const { total } = calcularDadosIniciativa({ destreza });
-    return {
-        formula: { dados: [{ quantidade: total, faces: 6 }], fixo: 0 },
-        rerolagens: calcularRerolagensIniciativa(total, sentidos),
-    };
+    const atributos = { ...repetirAtributo(destreza), SENTIDOS: sentidos };
+    const iniciativa = new CalculadorIniciativa(new BaseAgente(0, atributos));
+
+    return { formula: iniciativa.montarFormula(), rerolagens: iniciativa.contarRerolagens() };
 }
 
-/**
- * Rola de novo os dados que a pessoa escolheu, uma vez cada, até o limite dos Sentidos. O novo vale
- * mesmo se for pior.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Combate: Iniciativa e Reações".
- */
+/** Repassa ao motor os dados que a pessoa quer rolar de novo. */
 export function rerolarIniciativa(
-    { rolada, escolhidos, rerolagens }: IniciativaRerolarDto, sortear: SorteioDado = sortearDado,
+    dto: IniciativaRerolarDto, sortear?: SorteioDado,
 ): FormulaRoladaDto {
-    return [...new Set(escolhidos)]
-        .filter((indice) => rolada.dados[indice] !== undefined)
-        .slice(0, Math.max(0, rerolagens))
-        .reduce((atual, indice) => rerolarDadoFormula(atual, indice, sortear), rolada);
+    return rerolarDados(dto, sortear);
 }
 
-/**
- * Rola de novo os piores dados, até o limite, quando o Mestre rola por todos de uma vez. Um dado de
- * 4 ou mais fica. É só para a tela de hoje: a regra deixa a escolha com a pessoa, e quem a segue é
- * `rerolarIniciativa`.
- */
+/** Repassa ao motor a Iniciativa rolada, para trocar os piores dados. */
 export function rerolarPioresIniciativa(
-    rolada: FormulaRoladaDto, rerolagens: number, sortear: SorteioDado = sortearDado,
+    rolada: FormulaRoladaDto, rerolagens: number, sortear?: SorteioDado,
 ): FormulaRoladaDto {
-    const escolhidos = rolada.dados
-        .map(({ valor }, indice) => ({ indice, valor }))
-        .filter(({ valor }) => valor < DADO_QUE_COMPENSA)
-        .sort((primeiro, segundo) => primeiro.valor - segundo.valor)
-        .map(({ indice }) => indice);
-    return rerolarIniciativa({ rolada, escolhidos, rerolagens }, sortear);
+    return rerolarPiores(rolada, rerolagens, sortear);
 }
 
-/** Se a regra não separa os dois, e a ordem entre eles é da mesa. */
+/** Repassa ao motor os dois, para saber se a ordem entre eles é da mesa. */
 export function empatamNaIniciativa(
     primeiro: IniciativaParticipanteDto, segundo: IniciativaParticipanteDto,
 ): boolean {
-    return primeiro.resultado === segundo.resultado
-        && primeiro.destreza === segundo.destreza
-        && primeiro.ehJogador === segundo.ehJogador;
+    return estaoEmpatados(primeiro, segundo);
 }
 
-export function montarCondicaoEmCombate(
-    { acumulos, condicao, faces, turnos }: CondicaoEmCombateMontarDto,
-): CondicaoEmCombateDto {
-    return {
-        nome: CONDICOES[condicao].nome,
-        condicao,
-        rodadasRestantes: turnos ?? null,
-        /** Na 5.0.0 ninguém perde o turno sozinho: o site avisa e a mesa decide. */
-        perdeTurno: false,
-        ...(acumulos === undefined ? {} : { acumulos }),
-        ...(faces === undefined ? {} : { faces }),
-    };
+/** Repassa ao motor uma condição da ficha, para mostrar no combate. */
+export function montarCondicaoEmCombate(dto: CondicaoEmCombateMontarDto): CondicaoEmCombateDto {
+    return montarCondicaoCombate(dto);
 }
 
-/**
- * O fim do turno de quem não tem ficha: cada condição com tempo conta um, e a que chega ao fim sai.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Condições".
- */
+/** Repassa ao motor as condições de quem não tem ficha, para contar um turno. */
 export function passarTurnoCondicoes<
     TCondicao extends { readonly rodadasRestantes: number | null },
 >(condicoes: readonly TCondicao[]): {
     readonly condicoes: readonly TCondicao[]; readonly expiradas: readonly TCondicao[];
 } {
-    const expira = ({ rodadasRestantes }: TCondicao): boolean =>
-        rodadasRestantes !== null && rodadasRestantes <= 1;
-    return {
-        expiradas: condicoes.filter(expira),
-        condicoes: condicoes.filter((condicao) => !expira(condicao)).map((condicao) =>
-            (condicao.rodadasRestantes === null ? condicao
-                : { ...condicao, rodadasRestantes: condicao.rodadasRestantes - 1 })),
-    };
+    return contarTurnoCondicoes(condicoes);
 }

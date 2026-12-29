@@ -18,7 +18,7 @@ A pasta `shared/src/motores/v5/gravacao/` misturava as duas coisas. Nada nela ac
 | `montar.ts` | Cria a ficha vazia, completa a que veio sem uma parte e a entrega às contas | Motor da ficha |
 | `criacao/pendencias.ts` | Diz o que falta ou não fecha nas regras | Motor da ficha |
 | `ajustes.ts` | Confere se um ajuste na mão aponta para um número que existe | Motor da ficha |
-| `turno.ts`, `golpe.ts`, `uso.ts`, `passagem.ts` | O que um turno, um golpe, um uso ou um descanso muda na ficha | Motor do assunto de cada um |
+| `turno.ts`, `golpe.ts`, `uso.ts`, `passagem.ts` | O que um turno, um golpe, um uso ou um descanso muda na ficha | Motor do assunto de cada um, na parte 16: `combate/`, `cena/` e `recuperacao/` |
 | `mudancas.ts`, `comparar.ts`, `envio.ts`, `privado.ts`, `registro.dtos.ts` | Mudança por partes, histórico e o que cada um pode ver | Fora do motor, quando a gravação for repensada |
 
 **Uma diferença do que ele pediu:** `conferirFicha` para no primeiro problema de estrutura. O `PreparadorFicha` devolve

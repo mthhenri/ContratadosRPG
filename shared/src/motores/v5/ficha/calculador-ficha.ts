@@ -2,6 +2,7 @@ import { calcularLimiteInstalados } from "../amplificadores";
 import { ATRIBUTOS, CalculadorAtributos, type Atributos } from "../atributos";
 import { DADOS_MEDO_AMALDICOADO } from "../carreira";
 import { LeitorClasse } from "../classes";
+import { CalculadorIniciativa } from "../combate/calculador-iniciativa";
 import {
     BaseAgente, montarContaLivre, montarRegistro, normalizarPeso, type BonusDto as Bonus,
     type ContaDto as Conta,
@@ -18,14 +19,11 @@ import {
     CalculadorDoms, CalculadorFragmentos, listarFragmentosVigentes, type FragmentosAgente,
 } from "../fragmentos";
 import { calcularFraquezas, LeitorHabilidades } from "../habilidades";
-import { calcularUnidadesDescanso } from "../recuperacao";
+import { CalculadorDescanso } from "../recuperacao/calculador-descanso";
 import {
     CalculadorEnergia, CalculadorVida, contarPenalidade, estaMachucado, listarCondicoesPenalidades,
 } from "../saude";
-import {
-    CalculadorTestes, calcularDadosIniciativa, calcularRerolagensIniciativa,
-    calcularValorIniciativa, type Percepcao,
-} from "../testes";
+import { CalculadorTestes, type Percepcao } from "../testes";
 import type { Agente, AgenteCalculado, TesteAgente } from "./agente-ficha";
 import { LeitorBonus } from "./leitor-bonus";
 
@@ -128,9 +126,7 @@ export class CalculadorFicha {
             percepcao: this.calcularPercepcao(base, condicoes),
             limiteAmplificadores: calcularLimiteInstalados(base),
             limiteTraumas: this.sanidade.calcularLimiteTraumas(base),
-            unidadesDescanso: calcularUnidadesDescanso({
-                nivel: base.nivel, vigor: this.atributos.VIGOR, ...base.modificadores,
-            }),
+            unidadesDescanso: new CalculadorDescanso(base).calcularUnidades(),
         };
     }
 
@@ -307,14 +303,13 @@ export class CalculadorFicha {
     private calcularIniciativa(base: BaseAgente): Parte<
         "dadosIniciativa" | "rerolagensIniciativa" | "valorIniciativa" | "agePorUltimo"
     > {
-        const { DESTREZA: destreza, SENTIDOS: sentidos } = this.atributos;
-        const dados = calcularDadosIniciativa({ destreza, ...base.modificadores });
+        const iniciativa = new CalculadorIniciativa(base);
 
         return {
-            dadosIniciativa: dados,
-            rerolagensIniciativa: calcularRerolagensIniciativa(dados.total, sentidos),
-            valorIniciativa: calcularValorIniciativa(base.modificadores),
-            agePorUltimo: destreza <= 0,
+            dadosIniciativa: iniciativa.calcularDados(),
+            rerolagensIniciativa: iniciativa.contarRerolagens(),
+            valorIniciativa: iniciativa.calcularValor(),
+            agePorUltimo: iniciativa.ageNoFim(),
         };
     }
 

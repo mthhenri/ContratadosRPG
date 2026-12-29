@@ -12,7 +12,7 @@ import type { ItemAgente } from "../equipamento";
 import type { CondicaoVigente, Lesao, MarcaSanidade, Restricoes } from "../estado";
 import type { CustoFragmentos, DomAtivo, FragmentoAgente } from "../fragmentos";
 import type { EfeitoAtivo, Fraquezas, Mutacao } from "../habilidades";
-import type { UnidadesDescansoDto as UnidadesDescanso } from "../recuperacao";
+import type { UnidadesDescanso } from "../recuperacao/calculador-descanso";
 import type { Percepcao } from "../testes";
 
 // Tudo o que muda um número da ficha. Só escolhas e estado: nenhum número pronto entra aqui, e é
