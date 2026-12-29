@@ -48,18 +48,15 @@
 > [m15-05](../specs/done/m15-05-iniciativa-e-turno.spec.md) (o combate) e a
 > [m15-06](../specs/done/m15-06-dano.spec.md) (o dano). **Desde 28/12, por decisão do autor, só o motor anda**
 > (`shared/src/motores/v5`): telas, API, gravação e modelagem da 5.0.0 esperam o visual novo, inclusive a
-> [m15-07](../specs/backlog/m15-07-cenas.spec.md) (cenas), guardada quase pronta. **Próxima tarefa:** a
-> [m12-18](../specs/active/m12-18-motor-por-assunto.spec.md), o motor reescrito por assunto, conduzida pelo autor no
-> computador dele. Prontos `CalculadorAtributos`, `CalculadorLesoes`, `LeitorExpressao`, `RoladorDados`,
-> `CalculadorTestes`, `CalculadorDeslocamento`, `CalculadorDefesa`, `CalculadorDano`, `LeitorClasse`, `CalculadorVida`,
-> `CalculadorEnergia`, `CalculadorCondicoes`, `CalculadorMorrendo`, `CalculadorSanidade`, a tabela de
-> patentes, `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento`,
-> `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo, o Motor da
-> ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, os de Combate, Cenas, Descanso e Carreira e os de
-> Criatura, NPC e Bando. A prova geral, um combate inteiro só pelo motor, também está pronta: a lista acabou, e falta só o
-> autor decidir o fechamento da spec. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`, e o texto dele está atrás
-> do motor em dois pontos decididos em 29/12: o limite de resistência vale para cada tipo do golpe, e imunidade a um tipo não
-> anda com Fraqueza a um subtipo dele. Nada desta branch vai à `master` sem autorização do autor.
+> [m15-07](../specs/backlog/m15-07-cenas.spec.md) (cenas), guardada quase pronta. A
+> [m12-18](../specs/done/m12-18-motor-por-assunto.spec.md), o motor reescrito para uma pessoa ler, está concluída: um motor
+> por assunto, na [lista](../specs/done/m12-18-motor-por-assunto/ordem-dos-motores.md), o `PreparadorFicha`, que confere uma
+> ficha e que nenhuma tela ou API usa ainda, os de Criatura, NPC e Bando e a prova geral, um combate inteiro só pelo motor.
+> As funções antigas só chamam os motores e saem quando a tela que as usa for refeita. O Guia de Mestre da 5.0.0 ainda não
+> tem cópia em `docs/core/`, e o texto dele está atrás do motor em dois pontos decididos em 29/12: o limite de resistência
+> vale para cada tipo do golpe, e imunidade a um tipo não anda com Fraqueza a um subtipo dele. **Próxima tarefa:** não há
+> outra de motor; o resto da 5.0.0 espera o visual novo ou a autorização para publicar a m12-08. Nada desta branch vai à
+> `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

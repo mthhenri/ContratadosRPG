@@ -34,7 +34,7 @@ servem de modelo.
 
 ## Dependências
 
-- [m12-17](../done/m12-17-divergencias-e-efeitos.spec.md): o Sistema inteiro já está no motor.
+- [m12-17](m12-17-divergencias-e-efeitos.spec.md): o Sistema inteiro já está no motor.
 - [Livro 5.0.0](../../core/sistema-v5.0.0.md), fonte das regras.
 
 ## Riscos e Mitigação

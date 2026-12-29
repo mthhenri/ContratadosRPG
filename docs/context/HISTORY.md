@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18 concluída: o motor da 5.0.0 reescrito por assunto
+
+Com o ok do autor, a spec e a pasta dela foram para `done/`. São 18 partes, cada uma lida e aprovada por ele antes da seguinte.
+
+- **Entregue:** os motores de cálculo na ordem da [lista](../specs/done/m12-18-motor-por-assunto/ordem-dos-motores.md); o motor da
+  ficha, com o `PreparadorFicha`; os de Criatura, NPC e Bando, que não existiam; e a prova geral. As telas e a API seguem nas
+  funções antigas, que só chamam os motores.
+- **Critérios:** as 24 fichas de prova dão os mesmos 1.430 números, e os 3.044 testes do motor passam. Lint e build do `shared`
+  sem erro. O autor leu e aprovou cada parte.
+- **Suítes inteiras no fechamento:** API com 1.764 testes passando e 132 pulados. `frontend-v5` com 1.755 de 1.803: 47 falhas são as
+  do `P-155`, e uma, em `app.routes.spec.ts`, foi tempo esgotado com as duas suítes juntas; sozinho, o arquivo passa. O site não
+  foi aberto.
+- **Fica para depois:** `P-157` e `P-158`, que dependem das telas e do formato da ficha; tirar as funções antigas quando as telas
+  forem refeitas; e a cópia do Guia de Mestre em `docs/core/`, com os dois pontos do texto que estão atrás do motor.
+
 ## 2026-12-29 — m12-18: as seis leituras do Guia de Mestre
 
 O autor respondeu aos pontos ambíguos anotados na parte 17. Duas respostas mudaram o motor da criatura.
@@ -362,8 +377,8 @@ regra e nenhum número mudaram, e o autor aprovou o motor.
 O valor de um atributo era calculado no arquivo das lesões. Agora um motor só responde quanto vale cada atributo, quantos
 dados ele rola e os pontos. Nenhuma regra e nenhum número mudaram, e o autor aprovou o motor.
 
-- **Decidido pelo autor:** a [lista de motores](../specs/active/m12-18-motor-por-assunto/ordem-dos-motores.md), com Lesões
-  logo depois de Atributos, e as seis sugestões do [padrão de código](../specs/active/m12-18-motor-por-assunto/padrao-de-codigo.md).
+- **Decidido pelo autor:** a [lista de motores](../specs/done/m12-18-motor-por-assunto/ordem-dos-motores.md), com Lesões
+  logo depois de Atributos, e as seis sugestões do [padrão de código](../specs/done/m12-18-motor-por-assunto/padrao-de-codigo.md).
   Dentro do motor 5, os formatos ficam sem o final `Dto`.
 - **Repasses:** `calcularAtributo` (agora em `estado/atributo.ts`), `converterAtributoEmDados` e `contarPontosAtributo` só
   chamam o motor. Conferir a criação e os Níveis continua em `atributos.ts`, à espera do motor da ficha.
@@ -380,7 +395,7 @@ dados ele rola e os pontos. Nenhuma regra e nenhum número mudaram, e o autor ap
 O autor quer que o motor atenda também quem lê o código, e aprovou o jeito de uma amostra com quatro motores. Em vez de
 funções soltas, cada assunto ganha um motor com objetivo claro, e entra um motor da ficha, que confere e não grava.
 
-- **Spec:** [m12-18](../specs/active/m12-18-motor-por-assunto.spec.md), com o padrão de código, o motor da ficha, a ordem e a
+- **Spec:** [m12-18](../specs/done/m12-18-motor-por-assunto.spec.md), com o padrão de código, o motor da ficha, a ordem e a
   amostra. O código do motor ainda não mudou.
 - **O autor conduz** no computador dele, um motor por vez. Criatura, NPC e Bando esperam e nascem no formato novo.
 - **A amostra** foi comparada com o motor atual em 4 mil agentes e 20 mil golpes sorteados, sem diferença.
