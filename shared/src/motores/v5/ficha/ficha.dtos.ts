@@ -1,11 +1,8 @@
 import type { AtributosDto } from "../atributos";
 import type { FormacaoDto } from "../classes";
 import type {
-    AjusteDto, BonusDto, ContaDto, ContaFormulaDto, DadoDto, FormulaDto,
+    AjusteDto, BonusDto, ContaDto, ContaFormulaDto,
 } from "../comum";
-import type {
-    CondicaoAtaqueDto, DanoAtaqueDto, DanoTipadoDto, ExplosivoCalculadoDto,
-} from "../dano";
 import type { ResistenciasDto } from "../defesa";
 import type {
     AlcanceEnum, AtributoEnum, CondicaoEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
@@ -16,12 +13,16 @@ import type {
     CondicaoVigenteDto, LesaoDto, MarcaSanidadeDto, RestricoesDto,
 } from "../estado";
 import type {
-    CustoFragmentosDto, DanoFragmentoDto, DomAtivoDto, DomDto, DomNumerosDto, FragmentoAgenteDto,
+    CustoFragmentosDto, DomAtivoDto, DomDto, DomNumerosDto, FragmentoAgenteDto,
     SituacaoDomDto,
 } from "../fragmentos";
-import type { EfeitoAtivoDto, MutacaoDto, UsoHabilidadeDto } from "../habilidades";
+import type { EfeitoAtivoDto, MutacaoDto } from "../habilidades";
 import type { UnidadesDescansoDto } from "../recuperacao";
 import type { PercepcaoDto } from "../testes";
+import type {
+    AtaqueAgente, AtaquePersonalizado, CondicaoAgente, ExplosivoAgente, SituacaoAtaque,
+    TesteAtaque, UsoArma, UsoExplosivo,
+} from "./ataque-agente";
 
 /**
  * Tudo que muda um número da ficha. Só escolhas e estado: nenhum número pronto entra aqui, e é por
@@ -143,32 +144,20 @@ export interface AgenteCalculadoDto {
     readonly unidadesDescanso: UnidadesDescansoDto;
 }
 
-/** O que muda um ataque e não está na ficha: as habilidades usadas e a situação do alvo. */
-export interface SituacaoAtaqueDto {
-    readonly usadas?: readonly UsoHabilidadeDto[];
-    /** Quem ataca está Flanqueando este alvo; sem dizer, vale a condição da ficha. */
-    readonly flanqueando?: boolean;
-    /** Alvo na mira (Treinamento Avançado). */
-    readonly naMira?: boolean;
-    /** O alvo está Frágil. */
-    readonly alvoFragil?: boolean;
-    /** Alvo em até alcance curto (Ver Sem Olhos). */
-    readonly alvoEmCurto?: boolean;
-    /** Intelecto do mestre em Ponto Fraco que marcou o alvo. */
-    readonly intelectoPontoFraco?: number;
-}
+// Os nomes antigos dos formatos do ataque. Cada um sai quando ninguém mais o usar.
+export type SituacaoAtaqueDto = SituacaoAtaque;
+export type TesteAtaqueAgenteDto = TesteAtaque;
+export type CondicaoAtaqueAgenteDto = CondicaoAgente;
+export type AtaqueAgenteCalculadoDto = AtaqueAgente;
+export type ExplosivoAgenteCalculadoDto = ExplosivoAgente;
 
 /** Entrada de `calcularAtaqueAgente`. */
-export interface AtaqueAgenteCalcularDto extends SituacaoAtaqueDto {
+export interface AtaqueAgenteCalcularDto extends SituacaoAtaqueDto, Omit<UsoArma, "armaId"> {
     readonly agente: AgenteCalcularDto;
     /** O `calcularAgente` do mesmo agente. */
     readonly calculado: AgenteCalculadoDto;
     /** Item que ataca; ausente no soco. A munição é a que aponta para ele. */
     readonly armaId?: string;
-    /** Escudo arremessado no lugar de golpear. */
-    readonly arremesso?: boolean;
-    /** Alvo adjacente (Queima-Roupa). */
-    readonly adjacente?: boolean;
 }
 
 /** Entrada de `calcularAtaquePersonalizado`. */
@@ -178,72 +167,16 @@ export interface AtaquePersonalizadoCalcularDto extends SituacaoAtaqueDto {
     readonly calculado: AgenteCalculadoDto;
     /** O que a mesa escreveu do ataque de um item dela. */
     readonly nome: string;
-    readonly ataque: {
-        readonly atributo: AtributoEnum;
-        readonly dano: FormulaDto;
-        readonly tipo: TipoDanoCompletoDto | null;
-        readonly alcance: AlcanceEnum;
-    };
+    readonly ataque: Omit<AtaquePersonalizado, "nome">;
     /** Alvo adjacente (Queima-Roupa). */
     readonly adjacente?: boolean;
 }
 
-/** O teste de um ataque, com tudo que soma nele. */
-export interface TesteAtaqueAgenteDto {
-    readonly atributo: AtributoEnum;
-    readonly dados: ContaDto;
-    readonly valor: ContaDto;
-}
-
-/** Condição do ataque, com o limite de acúmulos de quem ataca. */
-export interface CondicaoAtaqueAgenteDto extends Omit<CondicaoAtaqueDto, "dt"> {
-    /** `null` com a Dose Certa: a condição de dano entra sem teste. */
-    readonly dt: number | null;
-    /** `null` nas condições de controle, que não acumulam. */
-    readonly maximoAcumulos: number | null;
-}
-
-/** Um ataque pronto para rolar. */
-export interface AtaqueAgenteCalculadoDto {
-    readonly teste: TesteAtaqueAgenteDto;
-    /** Margem de crítico; 1 é só o 20. */
-    readonly margemCritico: number;
-    readonly alcance: AlcanceEnum;
-    readonly dano: DanoAtaqueDto;
-    /** Cada um com o tipo do próprio fragmento. */
-    readonly danoFragmentos: readonly DanoFragmentoDto[];
-    /** O crítico inteiro, já repartido pelos tipos. */
-    readonly danoCritico: readonly DanoTipadoDto[];
-    /** O que um ataque furtivo soma. */
-    readonly danoFurtivo: {
-        readonly dado: DadoDto; readonly tipo: TipoDanoCompletoDto | null;
-    };
-    readonly resistenciaIgnorada: ContaDto;
-    readonly condicoes: readonly CondicaoAtaqueAgenteDto[];
-}
-
 /** Entrada de `calcularExplosivoAgente`. */
-export interface ExplosivoAgenteCalcularDto extends SituacaoAtaqueDto {
+export interface ExplosivoAgenteCalcularDto extends SituacaoAtaqueDto, UsoExplosivo {
     readonly agente: AgenteCalcularDto;
     /** O `calcularAgente` do mesmo agente. */
     readonly calculado: AgenteCalculadoDto;
-    readonly explosivoId: string;
-    /** Bazuca que dispara o Míssil. */
-    readonly lancadorId?: string;
-}
-
-/** Um explosivo pronto para o arremesso ou o disparo do agente. */
-export interface ExplosivoAgenteCalculadoDto {
-    readonly explosivo: ExplosivoCalculadoDto;
-    readonly teste: TesteAtaqueAgenteDto;
-    /** Margem de crítico; 1 é só o 20. */
-    readonly margemCritico: number;
-    readonly resistenciaIgnorada: ContaDto;
-    /** DT de Sentidos para perceber o Posicionável instalado; `null` sem ele. */
-    readonly dtPerceber: number | null;
-    /** O crítico já repartido pelos tipos; vazio na Fumaça. */
-    readonly danoCritico: readonly DanoTipadoDto[];
-    readonly condicoes: readonly CondicaoAtaqueAgenteDto[];
 }
 
 /** Entrada de `calcularNumerosItem`. */

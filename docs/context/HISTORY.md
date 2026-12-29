@@ -1,5 +1,29 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, parte 14: motores de Ataque e Explosivo
+
+Quatro motores. O autor aprovou a parte e os nomes, que a lista não definia.
+
+- **`dano/`:** `LeitorArma` diz o que o item é como arma (da loja, escudo ou Acessório de Combate); `CalculadorAtaque`, o dano,
+  o teste, o alcance, a resistência ignorada e as condições; `CalculadorExplosivo`, o mesmo para o explosivo e para o Míssil da
+  Bazuca, com a área.
+- **`ficha/`:** `CalculadorAtaqueAgente` junta o item, a ficha, as habilidades usadas e os Fragmentos. Os formatos estão em
+  `ataque-agente.ts`.
+- **Um número mudou, por decisão do autor:** o Sobrecarregar da arma dobrava, e a modificação desativada nela apagava, também a
+  modificação igual da munição. Agora só mexe na da arma. Motosserra com Cáustica 2 e Gasolina com Cáustica 3, DT 20 de
+  Intelecto: o Corroído fica em 25 nos três estados; antes dava 25, 30 (sobrecarregada) e 20 (desativada).
+- **Caso extremo:** com o Dilacerar, uma DT de Força igual a 0 caía na de Intelecto; agora vale o 0. Só aconteceria com um
+  atributo muito negativo, e a comparação não cobriu esse caso.
+- **Funções soltas:** o soco em `corpo.ts`; troca de tipo, crítico, Dano Furtivo e Espinhos em `golpe.ts`; `condicoes.ts` e
+  `municao.ts`. As tabelas foram para `dano.dados.ts`, e `perfil.ts` saiu.
+- **Repasses:** as funções antigas continuam em `dano/ataque.ts`, `dano/explosivo.ts` e `ficha/ataque.ts` e só chamam os
+  motores. `ehCondicaoDeDano` virou `ehCondicaoDano`, e o nome antigo segue valendo.
+- **Conferência:** antes do repasse, respostas iguais às antigas em até 25 mil casos sorteados por função, fora a munição; a
+  comparação acusou os 25 erros plantados. Os 2.722 testes do motor passam, com as fichas de prova. Lint e build do `shared` sem
+  erro; API e `frontend-v5` compilam sem mudança, os contratos gerados da API saem idênticos, e passam os 307 testes de ficha do
+  site novo e os 525 de ficha e encontro da API (18 pulados). O resto dessas suítes não foi rodado, e o site não foi aberto:
+  nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, parte 13: motores de Habilidades, Maestrias, Fragmentos e Amplificadores
 
 Dez motores. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e os nomes, que a lista não definia.

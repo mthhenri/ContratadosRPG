@@ -4,8 +4,8 @@ import {
     type ParcelaDto as Parcela, type ParcelaFormulaDto as ParcelaFormula,
 } from "../comum";
 import {
-    calcularDanoCorpo, calcularPontuacaoCorporal, montarPerfilArma, obterDadoAtual,
-    type AtaqueMontarDto as AtaqueArma, type ExplosivoCalculadoDto as ExplosivoCalculado,
+    CalculadorAtaque, calcularDanoCorpo, calcularPontuacaoCorporal, type AtaqueArma,
+    type ExplosivoCalculado,
 } from "../dano";
 import { AtributoEnum, CategoriaItemEnum, HabilidadeEnum, MaestriaEnum } from "../enums";
 import { DADOS_DANO, TROCAS_ATRIBUTO } from "./ataque.dados";
@@ -133,11 +133,12 @@ export class CalculadorEfeitosAtaque {
     }
 
     private montarGolpeArma(ataque: AtaqueArma): GolpeBase {
-        const { base, referencia, atributoTeste } = montarPerfilArma(ataque);
+        const calculador = new CalculadorAtaque(ataque);
+        const { base, referencia, atributoTeste } = calculador.perfil;
         const ehCorpoACorpo = referencia === CategoriaItemEnum.CORPO_A_CORPO;
 
         return {
-            faces: obterDadoAtual(ataque)?.faces,
+            faces: calculador.obterDadoAtual()?.faces,
             facesBase: base.quantidade > 0 ? base.faces : undefined,
             corpoACorpo: ehCorpoACorpo && !ataque.arremesso,
             atributo: atributoTeste,

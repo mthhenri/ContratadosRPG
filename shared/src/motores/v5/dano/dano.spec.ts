@@ -7,17 +7,17 @@ import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas } from "../_livro/livro";
 import {
-    calcularAlcanceAtaque, calcularDanoAtaque, calcularDanoCritico, calcularDanoFurtivo,
-    calcularDanoSoco, calcularEspinhos, calcularResistenciaIgnorada, calcularTesteAtaque,
-    repartirDano,
+    calcularAlcanceAtaque, calcularDanoAtaque, calcularResistenciaIgnorada, calcularTesteAtaque,
+    listarCondicoesAtaque,
 } from "./ataque";
-import {
-    calcularDanoCondicao, calcularGastoMunicao, listarCondicoesAtaque, listarCondicoesExplosivo,
-    obterEfeitoMunicao, obterTipoCondicaoDano,
-} from "./condicoes";
-import { calcularDanoCorpo } from "./corpo";
+import { calcularDanoCondicao, obterTipoCondicaoDano } from "./condicoes";
+import { calcularDanoCorpo, calcularDanoSoco } from "./corpo";
 import type { AtaqueMontarDto } from "./dano.dtos";
-import { calcularExplosivo } from "./explosivo";
+import { calcularExplosivo, listarCondicoesExplosivo } from "./explosivo";
+import {
+    calcularDanoCritico, calcularDanoFurtivo, calcularEspinhos, repartirDano,
+} from "./golpe";
+import { calcularGastoMunicao, obterEfeitoMunicao } from "./municao";
 
 type Modificacoes = ItemAgenteDto["modificacoes"];
 

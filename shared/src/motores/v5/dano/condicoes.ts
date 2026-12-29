@@ -1,151 +1,127 @@
-import type { DadoDto } from "../comum";
-import {
-    ARMAS, calcularCenasMunicao, contarVezes, EXPLOSIVOS, listarModificacoes, NOME_MODIFICACAO,
-    type CondicaoFabricaDto, type ItemAgenteDto,
-} from "../equipamento";
-import { CategoriaItemEnum, CondicaoEnum, ModificacaoEnum, TipoDanoEnum } from "../enums";
+import type { DadoDto as Dado } from "../comum";
+import { NOME_MODIFICACAO, type CondicaoFabrica } from "../equipamento";
+import { CondicaoEnum, TipoDanoEnum, type ModificacaoEnum } from "../enums";
 import { obterBonusDtEmpilhamento } from "../testes";
-import type {
-    CondicaoAtaqueDto, CondicaoDanoCalcularDto, CondicoesAtaqueListarDto,
-    CondicoesExplosivoListarDto, EfeitoMunicaoDto,
-} from "./dano.dtos";
-import { montarPerfilArma } from "./perfil";
+import { CONDICAO_MODIFICACAO, CONDICOES_DANO, TURNOS_CONDICAO_DANO } from "./dano.dados";
 
-/** Condição que cada modificação aplica. Fonte: livro, "Modificações" de cada categoria. */
-const CONDICAO_DA_MODIFICACAO: Readonly<Partial<Record<ModificacaoEnum, CondicaoEnum>>> = {
-    [ModificacaoEnum.SANGRAMENTO]: CondicaoEnum.SANGRAMENTO,
-    [ModificacaoEnum.PONTA_OCA]: CondicaoEnum.SANGRAMENTO,
-    [ModificacaoEnum.VENENOSA]: CondicaoEnum.ENVENENADO,
-    [ModificacaoEnum.TOXICA]: CondicaoEnum.ENVENENADO,
-    [ModificacaoEnum.FERVENTE]: CondicaoEnum.EM_CHAMAS,
-    [ModificacaoEnum.INCENDIARIA]: CondicaoEnum.EM_CHAMAS,
-    [ModificacaoEnum.CAUSTICA]: CondicaoEnum.CORROIDO,
-    [ModificacaoEnum.ATORDOANTE]: CondicaoEnum.ATORDOADO,
-    [ModificacaoEnum.ATORDOAMENTO]: CondicaoEnum.ATORDOADO,
-    [ModificacaoEnum.ELETRIFICADA]: CondicaoEnum.ELETRIFICADO,
-    [ModificacaoEnum.CONGELANTE]: CondicaoEnum.ENRIJECIDO,
-};
+// As condições que um golpe aplica e o dano que elas causam.
+//
+// Livro: "Resistindo às Condições", "Condições de Dano" e "Condições de Controle".
 
-const CONDICOES_DE_DANO: readonly CondicaoEnum[] = [
-    CondicaoEnum.EM_CHAMAS, CondicaoEnum.SANGRAMENTO, CondicaoEnum.ENVENENADO,
-    CondicaoEnum.CORROIDO,
-];
-const TURNOS_CONDICAO_DE_DANO = 3;
+// Uma condição que o ataque aplica.
+export interface CondicaoAtaque {
+    readonly condicao: CondicaoEnum;
+    readonly origem: string;
+    readonly dt: number;
 
-/** Se a condição acumula e causa dano no início do turno do alvo. */
-export function ehCondicaoDeDano(condicao: CondicaoEnum): boolean {
-    return CONDICOES_DE_DANO.includes(condicao);
+    // O dado de cada acúmulo. Vazio nas de controle, que não acumulam.
+    readonly dadoPorAcumulo: Dado | null;
+
+    readonly turnos: number;
 }
 
-/** O tipo do dano por turno. Fonte: docs/core/sistema-v5.0.0.md — "Condições de Dano". */
+// Uma modificação do golpe e quantas vezes o número dela conta: 2 com o Sobrecarregar.
+export interface ModificacaoGolpe {
+    readonly modificacao: ModificacaoEnum;
+    readonly empilhamentos: number;
+    readonly vezes: number;
+}
+
+// O que a conta das condições precisa saber de um golpe.
+export interface GolpeCondicoes {
+    // Vazia na Fumaça: sem dado, não há condição de dano.
+    readonly base: Dado | null;
+
+    readonly fabrica?: CondicaoFabrica;
+    readonly modificacoes: readonly ModificacaoGolpe[];
+
+    // A DT de quem causa, antes dos empilhamentos.
+    readonly obterDt: (condicao: CondicaoEnum) => number;
+}
+
+// O dano que uma condição rolou no turno do alvo e o que o alvo tem contra ele.
+export interface TurnoCondicao {
+    // Soma dos dados de todos os acúmulos.
+    readonly dano: number;
+
+    // Resistência ao tipo + resistência a dano.
+    readonly resistencia: number;
+
+    readonly fraqueza?: number;
+}
+
+/** Se a condição acumula e causa dano no início do turno do alvo. */
+export function ehCondicaoDano(condicao: CondicaoEnum): boolean {
+    return CONDICOES_DANO.includes(condicao);
+}
+
+/** O tipo do dano por turno: Físico no Sangramento e Químico nas outras. */
 export function obterTipoCondicaoDano(condicao: CondicaoEnum): TipoDanoEnum {
     return condicao === CondicaoEnum.SANGRAMENTO ? TipoDanoEnum.FISICO : TipoDanoEnum.QUIMICO;
 }
 
-/** Condições de um golpe: as de fábrica e as das modificações. Repetida, vale a de maior DT. */
-function montarCondicoes(dto: {
-    readonly base: DadoDto;
-    readonly modificacoes: readonly (readonly [ModificacaoEnum, number])[];
-    readonly fabrica?: CondicaoFabricaDto;
-    /** A arma ou o Explosivo: a modificação sobrecarregada dobra o que soma na DT. */
-    readonly item: ItemAgenteDto;
-    readonly obterDt: (condicao: CondicaoEnum) => number;
-}): readonly CondicaoAtaqueDto[] {
-    const achadas = new Map<CondicaoEnum, CondicaoAtaqueDto>();
-    const guardar = (
-        condicao: CondicaoEnum, origem: string, empilhamentos: number, turnos = 1, vezes = 1,
-    ): void => {
-        const dt = dto.obterDt(condicao) + obterBonusDtEmpilhamento(empilhamentos) * vezes;
-        if ((achadas.get(condicao)?.dt ?? -Infinity) >= dt) return;
-        const deDano = ehCondicaoDeDano(condicao);
-        achadas.set(condicao, {
-            condicao, origem, dt,
-            dadoPorAcumulo: deDano ? { quantidade: 1, faces: dto.base.faces } : null,
-            turnos: deDano ? TURNOS_CONDICAO_DE_DANO : turnos,
-        });
-    };
-    if (dto.fabrica) guardar(dto.fabrica.condicao, "De fábrica", 1, dto.fabrica.turnos);
-    for (const [modificacao, empilhamentos] of dto.modificacoes) {
-        const condicao = CONDICAO_DA_MODIFICACAO[modificacao];
-        if (!condicao) continue;
-        const vezes = contarVezes(dto.item, modificacao);
-        guardar(condicao, NOME_MODIFICACAO[modificacao], empilhamentos, 1, vezes);
+/** As condições de um golpe, de fábrica e das modificações. Na repetida, vale a de maior DT. */
+export function listarCondicoesGolpe(golpe: GolpeCondicoes): readonly CondicaoAtaque[] {
+    const maiores = new Map<CondicaoEnum, CondicaoAtaque>();
+
+    for (const nova of [...lerFabrica(golpe), ...lerModificacoes(golpe)]) {
+        const atual = maiores.get(nova.condicao);
+
+        if (!atual || nova.dt > atual.dt) maiores.set(nova.condicao, nova);
     }
-    return [...achadas.values()];
+
+    return [...maiores.values()];
 }
 
-/**
- * Condições que um ataque aplica, com a DT e o dado por acúmulo (1 dado da base da arma). No
- * escudo, só contam com o Combativo.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Condições de Dano", "Condições de Controle" e "Exóticos".
- */
-export function listarCondicoesAtaque(
-    { ataque, dtIntelecto, dtForcaSangramento }: CondicoesAtaqueListarDto,
-): readonly CondicaoAtaqueDto[] {
-    const { base, modificacoes, referencia } = montarPerfilArma(ataque);
-    const corpoACorpo = referencia === CategoriaItemEnum.CORPO_A_CORPO;
-    return montarCondicoes({
-        base,
-        item: ataque.arma,
-        modificacoes: [
-            ...listarModificacoes(modificacoes),
-            ...listarModificacoes(ataque.municao?.modificacoes ?? {}),
-        ],
-        fabrica: ARMAS[ataque.arma.item]?.condicao,
-        obterDt: (condicao) =>
-            (corpoACorpo && condicao === CondicaoEnum.SANGRAMENTO && dtForcaSangramento)
-            || dtIntelecto,
-    });
+/** Dano no turno = dados + Fraqueza − resistência, uma vez só, e não por acúmulo. */
+export function calcularDanoCondicao({ dano, fraqueza = 0, resistencia }: TurnoCondicao): number {
+    if (dano <= 0) return 0;
+
+    return Math.max(0, dano + fraqueza - resistencia);
 }
 
-/** Condições que um explosivo aplica a quem falha no teste. */
-export function listarCondicoesExplosivo(
-    { explosivo, dtIntelecto }: CondicoesExplosivoListarDto,
-): readonly CondicaoAtaqueDto[] {
-    const definicao = EXPLOSIVOS[explosivo.item];
-    if (!definicao) return [];
-    return montarCondicoes({
-        item: explosivo,
-        /** A Fumaça não tem base: ela não aplica condição de dano. */
-        base: definicao.base ?? { quantidade: 0, faces: 0 },
-        modificacoes: listarModificacoes(explosivo.modificacoes)
-            .filter(([modificacao]) => definicao.base !== null
-                || !ehCondicaoDeDano(CONDICAO_DA_MODIFICACAO[modificacao]!)),
-        fabrica: definicao.condicao,
-        obterDt: () => dtIntelecto,
-    });
-}
-
-/**
- * Dano que uma condição causa no turno: a resistência desconta uma vez do total, e não uma vez por
- * acúmulo.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Condições de Dano" e "Resistências".
- */
-export function calcularDanoCondicao(dto: CondicaoDanoCalcularDto): number {
-    if (dto.dano <= 0) return 0;
-    return Math.max(0, dto.dano + (dto.fraqueza ?? 0) - dto.resistencia);
-}
-
-/** Máximo de acúmulos por condição: o Intelecto de quem causa. */
+/** Máximo de acúmulos por condição = o Intelecto de quem causa. */
 export function calcularMaximoAcumulos(intelecto: number): number {
     return Math.max(0, intelecto);
 }
 
-/** Fonte: docs/core/sistema-v5.0.0.md — "Munições". */
-export function obterEfeitoMunicao(
-    { item, modificacoes }: Pick<ItemAgenteDto, "item" | "modificacoes">,
-): EfeitoMunicaoDto {
-    const supressora = modificacoes.SUPRESSORA ?? 0;
-    return {
-        cenas: calcularCenasMunicao({ item, modificacoes }),
-        turnosSelante: modificacoes.SELANTE ?? 0,
-        supressora: supressora >= 3 ? "ACERTO" : supressora > 0 ? "CRITICO" : null,
-    };
+function lerFabrica({ base, fabrica, obterDt }: GolpeCondicoes): readonly CondicaoAtaque[] {
+    if (!fabrica) return [];
+
+    const { condicao, turnos } = fabrica;
+
+    return montarCondicao({ condicao, origem: "De fábrica", dt: obterDt(condicao), turnos }, base);
 }
 
-/** Quanto de munição um ataque gasta: o par gasta o dobro. */
-export function calcularGastoMunicao(arma: ItemAgenteDto): number {
-    return arma.modificacoes.AKIMBO ? 2 : 1;
+/** DT da modificação = a de quem causa + 0 na compra, 2 no 2º e 5 no 3º empilhamento. */
+function lerModificacoes(
+    { base, modificacoes, obterDt }: GolpeCondicoes,
+): readonly CondicaoAtaque[] {
+    return modificacoes.flatMap(({ modificacao, empilhamentos, vezes }) => {
+        const condicao = CONDICAO_MODIFICACAO[modificacao];
+
+        if (!condicao) return [];
+
+        const origem = NOME_MODIFICACAO[modificacao];
+        const dt = obterDt(condicao) + obterBonusDtEmpilhamento(empilhamentos) * vezes;
+
+        return montarCondicao({ condicao, origem, dt }, base);
+    });
+}
+
+/** Põe a duração e o dado. A de dano dura 3 turnos e só existe em golpe com base. */
+function montarCondicao(
+    { turnos = 1, ...condicao }: Pick<CondicaoAtaque, "condicao" | "origem" | "dt">
+        & { readonly turnos?: number },
+    base: Dado | null,
+): readonly CondicaoAtaque[] {
+    if (!ehCondicaoDano(condicao.condicao)) {
+        return [{ ...condicao, dadoPorAcumulo: null, turnos }];
+    }
+
+    if (!base) return [];
+
+    const dadoPorAcumulo = { quantidade: 1, faces: base.faces };
+
+    return [{ ...condicao, dadoPorAcumulo, turnos: TURNOS_CONDICAO_DANO }];
 }
