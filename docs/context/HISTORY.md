@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — P-155: os 47 testes da Biblioteca do Mestre voltam a passar
+
+A coluna "Ir para" lê as cenas da campanha desde a m15-07, e o teste não sabia disso.
+
+- **Correção, só no teste:** `biblioteca-mestre.page.spec.ts` ganhou os dois avisos que a coluna escuta e um `CenaService` de mentira.
+- **Achado depois disso:** um dos 47 ainda falhava, porque esperava a coluna sem "Cenas". A lista esperada foi atualizada, na ordem
+  que o teste da própria coluna já confere.
+- **Conferido:** os 1.803 testes do `frontend-v5` passam. No site, a Biblioteca abre sem erro e mostra "Cenas" na coluna.
+
 ## 2026-12-29 — Motor 5: avisos do ataque de NPC e classe sem arquétipo
 
 Dois pontos que o autor achou depois do fecho da m12-18.

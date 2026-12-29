@@ -41,12 +41,6 @@
   tela chamar `acumularCondicao` (`combate/condicoes-combate.ts`), já pronta no motor; ela precisa saber o máximo de quem causa.
   **Desde:** m13-12, visto na prova geral da m12-18 (2026-12-29).
 
-### P-155 — 47 testes da Biblioteca do Mestre falham no `frontend-v5` · `ABERTO` · testes/frontend-v5
-- **Sintoma:** `biblioteca-mestre.page.spec.ts` falha com `Cannot read properties of undefined (reading 'pipe')`, em
-  `cenas-da-campanha.ts`. **Causa:** a coluna "Ir para" passou a ler as cenas na m15-07, e o `TempoRealService` de mentira do
-  teste não tem os avisos delas. **Contorno:** a tela não é afetada, só o teste. **Correção:** pôr os avisos das cenas no
-  serviço de mentira do teste. **Desde:** m15-07 (`f845c33e`), visto na m12-18 (2026-12-28).
-
 ### P-154 — No Windows, 95 testes do motor 5 falham se o livro vier em CRLF · `CONTORNADO` · testes/ambiente
 - **Sintoma:** "O livro não tem a seção …" em 17 arquivos de teste de `motores/v5`. **Causa:** com `core.autocrlf=true`, o
   Git grava `docs/core/sistema-v5.0.0.md` em CRLF, e `_livro/livro.ts` separa as linhas só por LF. **Contorno:** devolver o

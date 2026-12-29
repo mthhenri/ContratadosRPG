@@ -24,6 +24,7 @@ import { ConfirmacaoService } from '../../../../shared/ui/confirmacao/confirmaca
 import { EditorMarkdown } from '../../../../shared/ui/editor-markdown/editor-markdown.component';
 import { NotificacaoService } from '../../../../shared/ui/notificacao/notificacao.service';
 import { CampanhaService } from '../../../campanha/campanha.service';
+import { CenaService } from '../../../cena/cena.service';
 import { DocumentoCriarDialog } from '../../componentes/documento-criar-dialog/documento-criar-dialog.component';
 import { BibliotecaLayout } from '../../componentes/biblioteca-layout/biblioteca-layout.component';
 import { DocumentoService } from '../../documento.service';
@@ -124,6 +125,9 @@ describe('BibliotecaMestre', () => {
       documentoLeitores$,
       // A janela de ficha das Ferramentas (ui-43) escuta a revogação desde que nasce.
       acessoRevogado$: new Subject<never>(),
+      // A coluna "Ir para" lê as cenas da campanha (m15-07) e escuta estes dois avisos.
+      cenaAlterada$: new Subject<never>(),
+      campanhaIngressada$: new Subject<never>(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -136,6 +140,7 @@ describe('BibliotecaMestre', () => {
             listarMembros: vi.fn(() => of([...membros])),
           },
         },
+        { provide: CenaService, useValue: { listar: vi.fn(() => of([])) } },
         { provide: TempoRealService, useValue: tempoReal },
         {
           provide: ActivatedRoute,
@@ -221,7 +226,7 @@ describe('BibliotecaMestre', () => {
     expect(coluna).not.toBeNull();
     expect(
       Array.from(coluna!.querySelectorAll('.coluna-acoes__item:not(.coluna-acoes__mais)')).map((item) => texto(item)),
-    ).toEqual(['Campanha', 'Quadro', 'Biblioteca', 'Calendário', 'Caderno']);
+    ).toEqual(['Campanha', 'Cenas', 'Quadro', 'Biblioteca', 'Calendário', 'Caderno']);
     expect(raiz.querySelector('.biblioteca')?.classList.contains('biblioteca--sem-coluna')).toBe(
       false,
     );
