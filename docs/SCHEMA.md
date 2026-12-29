@@ -359,6 +359,7 @@ CREATE TABLE quadro_lugar (      -- a presença de um item num quadro
 );
 -- chk_quadro_lugar_uma_referencia; trg_quadro_lugar_validar_item (referência coerente com o tipo)
 -- uix_quadro_lugar_{nota,documento,pagina}_ativo: um lugar ativo por item e quadro
+-- ix_quadro_lugar_categoria e ix_quadro_lugar_zona_linha: só ativos e preenchidos (0054)
 CREATE TABLE quadro_fio (
   quadro_lugar_origem_id INTEGER NOT NULL, quadro_lugar_destino_id INTEGER NOT NULL,
   rotulo VARCHAR(60), duvida BOOLEAN NOT NULL,
@@ -409,6 +410,7 @@ CREATE TABLE calendario_anexo (
   pagina_caderno_id        INTEGER            -- …ou para uma página: chk_calendario_anexo_alvo (exatamente um)
 );
 -- uix_calendario_anexo_lugar_alvo_ativo: um anexo ativo por (lugar, alvo), com COALESCE nas quatro colunas
+-- ix_calendario_anexo_pagina: (pagina_caderno_id), só ativos e preenchidos (0054)
 ```
 
 Datas são de calendário **puras**: `DATE`, sufixo `_data`, texto `AAAA-MM-DD` na API; o repositório lê
@@ -437,8 +439,8 @@ CREATE TABLE rolagem (
   tipo_rolagem_visibilidade_id INTEGER NOT NULL,   -- fk_rolagem_tipo_rolagem_visibilidade
   resultado                    JSONB   NOT NULL    -- ResultadoRolagemDto — forma abaixo
 );
--- ix_rolagem_ficha:               (ficha_id)
--- ix_rolagem_campanha:            (campanha_id)
+-- ix_rolagem_ficha_criacao:       (ficha_id, created_date DESC) WHERE is_deleted = false (0054)
+-- ix_rolagem_campanha_criacao:    (campanha_id, created_date DESC), com a visibilidade junto, WHERE is_deleted = false (0054)
 -- ix_rolagem_encontro_combatente: (encontro_combatente_id)
 -- chk_rolagem_origem (0030, P-076):
 --   NOT (ficha_id IS NOT NULL AND encontro_combatente_id IS NOT NULL)

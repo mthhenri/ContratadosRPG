@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — Índices dos filtros e a regra dos checks
+
+O autor pediu que os filtros das tabelas tenham índice e aprovou escrever que regra do jogo fica na API.
+
+- **Conferidas as 271 consultas dos repositórios** num banco cheio, com 400 mil rolagens. As rolagens da campanha caem de
+  42 ms para 0,3 ms, e o histórico da ficha, de 10 ms para 0,1 ms.
+- **Migration `0054`:** seis índices, dois deles no lugar dos antigos das rolagens. Nenhum confere regra.
+- **Quadro:** tirar os fios de um item apagado não lê mais os fios de todas as campanhas.
+- **SYSTEM.SPEC §10.2:** regra 13, sem CHECK, gatilho ou índice para conferir regra do jogo em tabela nova; regra 14,
+  filtro de tela tem índice, com ganho medido.
+- **Tamanho dos campos:** nada muda, porque não daria velocidade.
+- **Conferido:** [verificação](../specs/done/indices-dos-filtros/verificacao.md). Nada foi publicado.
+
 ## 2026-12-29 — m12-08: uma publicação só, a versão das regras não fica obrigatória
 
 O autor decidiu que `tipo_motor_id` continua aceitando vazio, em `campanha` e em `ficha`.

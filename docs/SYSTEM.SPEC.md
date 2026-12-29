@@ -465,6 +465,12 @@ Sem DEFAULT — todos os valores fornecidos explicitamente no INSERT.
 12. **Enums de coluna** são tabelas de referência `tipo_<tabela>_<complemento?>`
     (`codigo` + `descricao`), coluna INTEGER FK — nunca `VARCHAR + CHECK` nem ENUM nativo.
     O repositório traduz `codigo ↔ id` no SQL; DTOs/services/frontend só veem o `codigo`.
+13. **Regra do jogo fica na API.** Tabela nova não leva CHECK, gatilho nem índice para conferir regra
+    do jogo. Chaves, unicidade de identidade (login, convite, vínculo) e o gatilho de `updated_date`
+    continuam. O que já existia em 29/12/2026 fica
+14. **Filtro de tela tem índice.** Consulta que filtra ou ordena tabela que cresce usa um índice com as
+    colunas do filtro e, depois, a da ordem. Conferir com `EXPLAIN ANALYZE` num banco cheio; índice sem
+    ganho medido não entra, porque cada gravação o atualiza
 
 ### 10.3 Exceção de escopo — enums de conteúdo de jogo
 

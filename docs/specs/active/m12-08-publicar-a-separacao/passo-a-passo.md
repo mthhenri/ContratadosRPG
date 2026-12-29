@@ -6,7 +6,7 @@
    criaturas e NPCs, e **não** traz cenas, documentos, quadro nem calendário. O plano gratuito do Supabase
    [não faz cópia automática](https://supabase.com/kb/faqs/platform/free-plan-backups). As migrations
    da `0048` à `0052` só acrescentam tabelas e colunas. A `0053` **apaga as dez tabelas da transcrição e o que houver
-   nelas**, por decisão do autor em 29/12; o resto do conteúdo não muda. A cópia é para o imprevisto.
+   nelas**, por decisão do autor em 29/12; o resto do conteúdo não muda. A `0054` só troca índices. A cópia é para o imprevisto.
 2. Conferir que a `master` não andou desde o ensaio. Se andou, trazer para a `contratados-5` e rodar os testes de novo.
 3. **Ensaiar de novo.** O ensaio foi antes da M13, que mudou a API e o site e trouxe outras migrations.
 

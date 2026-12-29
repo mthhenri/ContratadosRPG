@@ -327,13 +327,15 @@ export class QuadroRepository extends BaseRepository {
   /** Exclusão lógica de todos os lugares de um item, e dos fios deles, nos dois quadros. */
   async excluirLugaresDoItem(dto: QuadroItemInternoListarDto): Promise<void> {
     const coluna = COLUNA_ITEM[dto.tipoItem];
+    // `ANY (ARRAY(...))` acha os lugares primeiro e usa o índice de cada ponta do fio; com `EXISTS` ou
+    // `IN`, o Postgres lê os fios de todas as campanhas.
+    const lugaresDoItem = `ARRAY(SELECT quadro_lugar.id FROM quadro_lugar
+         WHERE quadro_lugar.${coluna} = :itemId AND quadro_lugar.is_deleted = false)`;
     await this.executarComando(
       `UPDATE quadro_fio SET is_deleted = true, deleted_date = NOW(), updated_date = NOW()
-       WHERE is_deleted = false AND EXISTS (
-         SELECT 1 FROM quadro_lugar
-         WHERE quadro_lugar.${coluna} = :itemId AND quadro_lugar.is_deleted = false
-           AND quadro_lugar.id IN
-             (quadro_fio.quadro_lugar_origem_id, quadro_fio.quadro_lugar_destino_id))`,
+       WHERE is_deleted = false
+         AND (quadro_lugar_origem_id = ANY (${lugaresDoItem})
+           OR quadro_lugar_destino_id = ANY (${lugaresDoItem}))`,
       { itemId: dto.itemId },
     );
     await this.executarComando(

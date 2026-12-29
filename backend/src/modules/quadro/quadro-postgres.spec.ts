@@ -133,12 +133,38 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
               origemOculta: false,
               destinoOculta: false,
             });
+            // Some o fio que chega ao item e o que sai dele; o que liga outros dois lugares fica.
+            const terceiraNotaId = await repositorio.criarNota({
+              campanhaId,
+              quadroOrigem: quadro,
+              usuarioAutorId: usuarioId,
+              titulo: 'Terceira',
+              conteudoMarkdown: '',
+              privado: false,
+            });
+            const terceiroLugarId = (await repositorio.criarLugar({
+              ...novoLugar,
+              itemId: terceiraNotaId,
+            })) as number;
+            const fioSimples = { campanhaId, quadro, rotulo: null, duvida: false, ancoraOrigem: null };
+            const fioQueSaiId = await repositorio.criarFio({
+              ...fioSimples,
+              lugarOrigemId: outroLugarId,
+              lugarDestinoId: terceiroLugarId,
+            });
+            const fioAlheioId = await repositorio.criarFio({
+              ...fioSimples,
+              lugarOrigemId: lugarId,
+              lugarDestinoId: terceiroLugarId,
+            });
             await repositorio.excluirLugaresDoItem({
               tipoItem: TipoQuadroItemEnum.NOTA,
               itemId: outraNotaId,
             });
             await expect(repositorio.recuperarFio(fioId)).resolves.toBeNull();
             await expect(repositorio.recuperarLugar(outroLugarId)).resolves.toBeNull();
+            await expect(repositorio.recuperarFio(fioQueSaiId)).resolves.toBeNull();
+            await expect(repositorio.recuperarFio(fioAlheioId)).resolves.not.toBeNull();
 
             // Violações em savepoint, para a transação externa continuar utilizável.
             const violar = (sql: string) =>
