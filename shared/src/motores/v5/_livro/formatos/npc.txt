@@ -1,0 +1,56 @@
+formato 1
+formato
+categoria
+categoria = CIVIL
+categoria = OPERATIVO
+categoria = VETERANO
+categoria = ELITE
+categoria = LENDARIO
+nivel
+ataques
+ataques[].id (obrigatório)
+ataques[].arma (obrigatório)
+ataques[].arma = PISTOLA
+ataques[].arma = FUZIL
+ataques[].arma = RIFLE
+ataques[].arma = CORPO_A_CORPO
+ataques[].condicao
+ataques[].condicao.condicao (obrigatório)
+ataques[].condicao.condicao = SANGRAMENTO
+ataques[].condicao.condicao = EM_CHAMAS
+ataques[].condicao.condicao = ENVENENADO
+ataques[].condicao.condicao = CORROIDO
+ataques[].condicao.condicao = ATORDOADO
+ataques[].condicao.condicao = ELETRIFICADO
+ataques[].condicao.condicao = ENRIJECIDO
+ataques[].condicao.condicao = IMOBILIZADO
+ataques[].condicao.condicao = VULNERAVEL
+ataques[].condicao.condicao = EXPOSTO
+ataques[].condicao.condicao = FLANQUEANDO
+ataques[].condicao.condicao = FRAGIL
+ataques[].condicao.condicao = ABALADO
+ataques[].condicao.condicao = AGARRADO
+ataques[].condicao.condicao = BREU
+ataques[].condicao.condicao = CAIDO
+ataques[].condicao.condicao = CANSADO
+ataques[].condicao.condicao = ENLOUQUECIDO
+ataques[].condicao.condicao = ESCURIDAO
+ataques[].condicao.condicao = CEGO
+ataques[].condicao.condicao = FURTIVO
+ataques[].condicao.condicao = HESITANTE
+ataques[].condicao.condicao = INCONSCIENTE
+ataques[].condicao.condicao = LENTO
+ataques[].condicao.condicao = SOBRECARREGADO
+ataques[].condicao.condicao = SURDO
+ataques[].condicao.condicao = MACHUCADO
+ataques[].condicao.condicao = MORRENDO
+ataques[].condicao.dado
+ataques[].condicao.dado.quantidade (obrigatório)
+ataques[].condicao.dado.faces (obrigatório)
+ataques[].emArea
+vidaAtual
+paraResolver
+paraResolver[].id (obrigatório)
+paraResolver[].lugar (obrigatório)
+paraResolver[].nome (obrigatório)
+paraResolver[].motivo (obrigatório)

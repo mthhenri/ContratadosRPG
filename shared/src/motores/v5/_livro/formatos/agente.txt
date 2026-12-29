@@ -1,0 +1,1677 @@
+formato 1
+formato
+nome
+cor
+escolhas
+escolhas.formacao
+escolhas.formacao.classe (obrigatório)
+escolhas.formacao.classe = COMBATENTE
+escolhas.formacao.classe = ESPECIALISTA
+escolhas.formacao.classe = SUPORTE
+escolhas.formacao.classe = EXPERIMENTO_BESTIAL
+escolhas.formacao.classe = EXPERIMENTO_ARTIFICIAL
+escolhas.formacao.classe = EXPERIMENTO_HIBRIDO
+escolhas.formacao.arquetipo (obrigatório)
+escolhas.formacao.arquetipo = GUERREIRO
+escolhas.formacao.arquetipo = ARTILHEIRO
+escolhas.formacao.arquetipo = VANGUARDA
+escolhas.formacao.arquetipo = ENGENHEIRO
+escolhas.formacao.arquetipo = ASSASSINO
+escolhas.formacao.arquetipo = ANALISTA
+escolhas.formacao.arquetipo = PARAMEDICO
+escolhas.formacao.arquetipo = DIPLOMATA
+escolhas.formacao.arquetipo = COMANDANTE
+escolhas.nivel
+escolhas.atributos
+escolhas.atributos.DESTREZA (obrigatório)
+escolhas.atributos.INTELECTO (obrigatório)
+escolhas.atributos.FORCA (obrigatório)
+escolhas.atributos.MEDICINA (obrigatório)
+escolhas.atributos.LUTA (obrigatório)
+escolhas.atributos.SENTIDOS (obrigatório)
+escolhas.atributos.PONTARIA (obrigatório)
+escolhas.atributos.SOCIAL (obrigatório)
+escolhas.atributos.VIGOR (obrigatório)
+escolhas.atributos.VONTADE (obrigatório)
+escolhas.pontosHerdados
+escolhas.pontosHerdados.treinamento (obrigatório)
+escolhas.pontosHerdados.instrutor (obrigatório)
+escolhas.maestria
+escolhas.maestria = LIGEIRO
+escolhas.maestria = REFLEXO
+escolhas.maestria = MAOS_VELOZES
+escolhas.maestria = PESO_DO_CORPO
+escolhas.maestria = MAO_PESADA
+escolhas.maestria = QUEBRA_GUARDA
+escolhas.maestria = PONTO_FRACO
+escolhas.maestria = DOSE_CERTA
+escolhas.maestria = CALCULO_PERFEITO
+escolhas.maestria = INSISTENCIA
+escolhas.maestria = APARAR
+escolhas.maestria = MARCACAO_CERRADA
+escolhas.maestria = MAOS_FIRMES
+escolhas.maestria = CURATIVO_REFORCADO
+escolhas.maestria = NADA_SE_PERDE
+escolhas.maestria = OLHO_FIXO
+escolhas.maestria = TIRO_LIMPO
+escolhas.maestria = FOGO_DE_COBERTURA
+escolhas.maestria = SEXTO_SENTIDO
+escolhas.maestria = ANTECIPAR
+escolhas.maestria = VER_SEM_OLHOS
+escolhas.maestria = PALAVRA_CERTA
+escolhas.maestria = PRESENCA
+escolhas.maestria = BOA_IMPRESSAO
+escolhas.maestria = CASCA_GROSSA
+escolhas.maestria = DE_PE
+escolhas.maestria = ORGANISMO_TEIMOSO
+escolhas.maestria = MENTE_BLINDADA
+escolhas.maestria = FORCA_INTERIOR
+escolhas.maestria = VONTADE_DE_FERRO
+escolhas.condicaoMaestria
+escolhas.condicaoMaestria = SANGRAMENTO
+escolhas.condicaoMaestria = ENVENENADO
+escolhas.condicaoMaestria = ATORDOADO
+escolhas.condicaoMaestria = ELETRIFICADO
+escolhas.personalidade
+escolhas.personalidade.palavra (obrigatório)
+escolhas.personalidade.significado (obrigatório)
+escolhas.personalidade.estagios (obrigatório)
+escolhas.personalidade.estagios[].custo (obrigatório)
+escolhas.personalidade.estagios[].texto (obrigatório)
+escolhas.origem
+escolhas.origem.nome (obrigatório)
+escolhas.origem.area (obrigatório)
+escolhas.origem.areaExtra
+escolhas.origem.cicatriz (obrigatório)
+escolhas.origem.cicatriz.tipo (obrigatório)
+escolhas.origem.cicatriz.tipo = FOBIA
+escolhas.origem.cicatriz.tipo = LACO
+escolhas.origem.cicatriz.tipo = HABITO
+escolhas.origem.cicatriz.texto (obrigatório)
+escolhas.habilidades
+escolhas.habilidades[].id (obrigatório)
+escolhas.habilidades[].habilidade
+escolhas.habilidades[].habilidade = ABRIR_CABECAS
+escolhas.habilidades[].habilidade = COURO_GROSSO
+escolhas.habilidades[].habilidade = ESCUDO_HUMANO
+escolhas.habilidades[].habilidade = ESTILO_LIVRE
+escolhas.habilidades[].habilidade = GOLPE_ESMAGADOR
+escolhas.habilidades[].habilidade = NA_BASE_DO_ODIO
+escolhas.habilidades[].habilidade = RUPTURA
+escolhas.habilidades[].habilidade = SACUDIR
+escolhas.habilidades[].habilidade = VEM_PRA_CIMA
+escolhas.habilidades[].habilidade = FORCA_BRUTA
+escolhas.habilidades[].habilidade = COLADO
+escolhas.habilidades[].habilidade = CONTRA_ATAQUE
+escolhas.habilidades[].habilidade = EMENDAR
+escolhas.habilidades[].habilidade = GOLPE_CERTEIRO
+escolhas.habilidades[].habilidade = MUNICAO_EFICIENTE
+escolhas.habilidades[].habilidade = PISTOLEIRO
+escolhas.habilidades[].habilidade = RICOCHETE
+escolhas.habilidades[].habilidade = TREINAMENTO_AVANCADO
+escolhas.habilidades[].habilidade = VIGILIA
+escolhas.habilidades[].habilidade = TANQUE
+escolhas.habilidades[].habilidade = JOGO_DE_CORPO
+escolhas.habilidades[].habilidade = MURALHA
+escolhas.habilidades[].habilidade = NAO_VOU_CAIR
+escolhas.habilidades[].habilidade = PELE_DE_FERRO
+escolhas.habilidades[].habilidade = ANALISE_DE_CAMPO
+escolhas.habilidades[].habilidade = CAMUFLAGEM_RAPIDA
+escolhas.habilidades[].habilidade = DEDUCAO
+escolhas.habilidades[].habilidade = ECLETICO
+escolhas.habilidades[].habilidade = ENGENHOSIDADE
+escolhas.habilidades[].habilidade = FISICA_APLICADA
+escolhas.habilidades[].habilidade = INTERFERENCIA_CALCULADA
+escolhas.habilidades[].habilidade = INVESTIGADOR_NATO
+escolhas.habilidades[].habilidade = SEGUNDA_CHANCE
+escolhas.habilidades[].habilidade = MODIFICACAO_IMPROVISADA
+escolhas.habilidades[].habilidade = EXPLOSIVO_CASEIRO
+escolhas.habilidades[].habilidade = PAIOL
+escolhas.habilidades[].habilidade = REFORCO
+escolhas.habilidades[].habilidade = SOBRECARREGAR
+escolhas.habilidades[].habilidade = INSTINTO_ASSASSINO
+escolhas.habilidades[].habilidade = GATUNO
+escolhas.habilidades[].habilidade = PREDADOR_INVISIVEL
+escolhas.habilidades[].habilidade = PRESSENTIMENTO
+escolhas.habilidades[].habilidade = SOMBRA
+escolhas.habilidades[].habilidade = MENTE_AFIADA
+escolhas.habilidades[].habilidade = CLASSIFICACAO_DE_CAMPO
+escolhas.habilidades[].habilidade = CONTROLE_DE_VARIAVEIS
+escolhas.habilidades[].habilidade = ENCICLOPEDIA_VIVA
+escolhas.habilidades[].habilidade = OLHO_CLINICO
+escolhas.habilidades[].habilidade = COMPETENTE
+escolhas.habilidades[].habilidade = ELOQUENCIA_PERSUASIVA
+escolhas.habilidades[].habilidade = INCENTIVO
+escolhas.habilidades[].habilidade = INSPIRADOR_NATO
+escolhas.habilidades[].habilidade = MARCAR_ALVO
+escolhas.habilidades[].habilidade = MOTIVACAO
+escolhas.habilidades[].habilidade = PLANEJAMENTO_TATICO
+escolhas.habilidades[].habilidade = SEMPRE_PREPARADO
+escolhas.habilidades[].habilidade = SOCORRO_IMEDIATO
+escolhas.habilidades[].habilidade = CURANDEIRO
+escolhas.habilidades[].habilidade = AUTOPRESERVACAO
+escolhas.habilidades[].habilidade = ESTANCAR
+escolhas.habilidades[].habilidade = RESPOSTA_RAPIDA
+escolhas.habilidades[].habilidade = TECNICO_DE_EMERGENCIA
+escolhas.habilidades[].habilidade = TOM_CERTO
+escolhas.habilidades[].habilidade = ACESSO_PRIVILEGIADO
+escolhas.habilidades[].habilidade = CARTA_NA_MESA
+escolhas.habilidades[].habilidade = INTERVENCAO
+escolhas.habilidades[].habilidade = QUEBRAR_A_VONTADE
+escolhas.habilidades[].habilidade = COMANDO
+escolhas.habilidades[].habilidade = ANALISE_TATICA
+escolhas.habilidades[].habilidade = EXTRAIR_POTENCIAL
+escolhas.habilidades[].habilidade = FORMACAO_TATICA
+escolhas.habilidades[].habilidade = RECUAR
+escolhas.habilidades[].habilidade = MUSCULATURA_DE_IMPACTO
+escolhas.habilidades[].habilidade = ARREMESSO_BRUTAL
+escolhas.habilidades[].habilidade = CARAPACA_EXCESSIVA
+escolhas.habilidades[].habilidade = DILACERAR
+escolhas.habilidades[].habilidade = REGENERACAO
+escolhas.habilidades[].habilidade = SALTO_BESTIAL
+escolhas.habilidades[].habilidade = MEMORIA_PERFEITA
+escolhas.habilidades[].habilidade = ANOMALIA
+escolhas.habilidades[].habilidade = COLAPSO
+escolhas.habilidades[].habilidade = DESCARGA_ELETRICA
+escolhas.habilidades[].habilidade = PANE
+escolhas.habilidades[].habilidade = ESTATICA
+escolhas.habilidades[].habilidade = TRANSFUSAO
+escolhas.habilidades[].habilidade = CONEXAO_BIZARRA
+escolhas.habilidades[].habilidade = ENXERTO
+escolhas.habilidades[].habilidade = EXOESQUELETO
+escolhas.habilidades[].habilidade = FLUIDO_MEDICINAL
+escolhas.habilidades[].habilidade = MUTAVEL
+escolhas.habilidades[].habilidade = ADAPTAR_SE
+escolhas.habilidades[].habilidade = ATAQUE_CALCULADO
+escolhas.habilidades[].habilidade = ATAQUE_DUPLO
+escolhas.habilidades[].habilidade = CARREGAR_FERIDO
+escolhas.habilidades[].habilidade = COMBATER_COM_DUAS_ARMAS
+escolhas.habilidades[].habilidade = DESENGAJAR
+escolhas.habilidades[].habilidade = ESFORCO_EXTRA
+escolhas.habilidades[].habilidade = EVASAO
+escolhas.habilidades[].habilidade = FINTAR
+escolhas.habilidades[].habilidade = GOLPE_CRITICO
+escolhas.habilidades[].habilidade = GOLPE_DE_OPORTUNIDADE
+escolhas.habilidades[].habilidade = GUARDA
+escolhas.habilidades[].habilidade = INABALAVEL
+escolhas.habilidades[].habilidade = LABIA
+escolhas.habilidades[].habilidade = MAOS_RAPIDAS
+escolhas.habilidades[].habilidade = MIRA_RELAMPAGO
+escolhas.habilidades[].habilidade = MIMADO
+escolhas.habilidades[].habilidade = PASSOS_FURTIVOS
+escolhas.habilidades[].habilidade = PRIMEIROS_SOCORROS
+escolhas.habilidades[].habilidade = QUEIMA_ROUPA
+escolhas.habilidades[].habilidade = REDE_DE_CONEXOES
+escolhas.habilidades[].habilidade = REPOSICIONAR
+escolhas.habilidades[].habilidade = RESISTIR_A_DOR
+escolhas.habilidades[].habilidade = SANGUE_FRIO
+escolhas.habilidades[].habilidade = TOMAR_INICIATIVA
+escolhas.habilidades[].habilidade = ULTIMO_ESFORCO
+escolhas.habilidades[].personalizado
+escolhas.habilidades[].personalizado.nome (obrigatório)
+escolhas.habilidades[].personalizado.texto (obrigatório)
+escolhas.habilidades[].personalizado.custo (obrigatório)
+escolhas.habilidades[].personalizado.momento (obrigatório)
+escolhas.habilidades[].personalizado.momento = PREPARACAO
+escolhas.habilidades[].personalizado.momento = INTENSIFICACAO
+escolhas.habilidades[].personalizado.momento = REFINAMENTO
+escolhas.habilidades[].personalizado.momento = REACAO
+escolhas.habilidades[].personalizado.momento = PASSIVA
+escolhas.habilidades[].personalizado.bonus (obrigatório)
+escolhas.habilidades[].personalizado.bonus[].numero (obrigatório)
+escolhas.habilidades[].personalizado.bonus[].numero = VIDA_MAXIMA
+escolhas.habilidades[].personalizado.bonus[].numero = VIDA_POR_NIVEL
+escolhas.habilidades[].personalizado.bonus[].numero = ENERGIA_MAXIMA
+escolhas.habilidades[].personalizado.bonus[].numero = LIMITE_GASTO
+escolhas.habilidades[].personalizado.bonus[].numero = UNIDADE_ENERGIA
+escolhas.habilidades[].personalizado.bonus[].numero = DEFESA
+escolhas.habilidades[].personalizado.bonus[].numero = ESQUIVAR
+escolhas.habilidades[].personalizado.bonus[].numero = BLOQUEAR
+escolhas.habilidades[].personalizado.bonus[].numero = RESISTIR
+escolhas.habilidades[].personalizado.bonus[].numero = RESISTENCIA_DANO
+escolhas.habilidades[].personalizado.bonus[].numero = DT_PERSONAGEM
+escolhas.habilidades[].personalizado.bonus[].numero = DESLOCAMENTO
+escolhas.habilidades[].personalizado.bonus[].numero = INVENTARIO
+escolhas.habilidades[].personalizado.bonus[].numero = DADOS_INICIATIVA
+escolhas.habilidades[].personalizado.bonus[].numero = VALOR_INICIATIVA
+escolhas.habilidades[].personalizado.bonus[].numero = LIMITE_AMPLIFICADORES
+escolhas.habilidades[].personalizado.bonus[].numero = LIMITE_TRAUMAS
+escolhas.habilidades[].personalizado.bonus[].numero = ATRIBUTO
+escolhas.habilidades[].personalizado.bonus[].numero = DADOS_TESTE
+escolhas.habilidades[].personalizado.bonus[].numero = VALOR_TESTE
+escolhas.habilidades[].personalizado.bonus[].numero = DT_ATRIBUTO
+escolhas.habilidades[].personalizado.bonus[].numero = RESISTENCIA_TIPO
+escolhas.habilidades[].personalizado.bonus[].atributo
+escolhas.habilidades[].personalizado.bonus[].atributo = DESTREZA
+escolhas.habilidades[].personalizado.bonus[].atributo = INTELECTO
+escolhas.habilidades[].personalizado.bonus[].atributo = FORCA
+escolhas.habilidades[].personalizado.bonus[].atributo = MEDICINA
+escolhas.habilidades[].personalizado.bonus[].atributo = LUTA
+escolhas.habilidades[].personalizado.bonus[].atributo = SENTIDOS
+escolhas.habilidades[].personalizado.bonus[].atributo = PONTARIA
+escolhas.habilidades[].personalizado.bonus[].atributo = SOCIAL
+escolhas.habilidades[].personalizado.bonus[].atributo = VIGOR
+escolhas.habilidades[].personalizado.bonus[].atributo = VONTADE
+escolhas.habilidades[].personalizado.bonus[].tipoDano
+escolhas.habilidades[].personalizado.bonus[].tipoDano = FISICO
+escolhas.habilidades[].personalizado.bonus[].tipoDano = BALISTICO
+escolhas.habilidades[].personalizado.bonus[].tipoDano = EXPLOSAO
+escolhas.habilidades[].personalizado.bonus[].tipoDano = QUIMICO
+escolhas.habilidades[].personalizado.bonus[].tipoDano = MENTAL
+escolhas.habilidades[].personalizado.bonus[].valor (obrigatório)
+escolhas.habilidades[].personalizado.peculiaridade
+escolhas.habilidades[].nivel
+escolhas.mutacoes
+escolhas.mutacoes[]<MENTE>
+escolhas.mutacoes[]<MENTE>.id (obrigatório)
+escolhas.mutacoes[]<MENTE>.tipo (obrigatório)
+escolhas.mutacoes[]<MENTE>.tipo = MENTE
+escolhas.mutacoes[]<MENTE>.ganho (obrigatório)
+escolhas.mutacoes[]<MENTE>.ganho = DESTREZA
+escolhas.mutacoes[]<MENTE>.ganho = INTELECTO
+escolhas.mutacoes[]<MENTE>.ganho = FORCA
+escolhas.mutacoes[]<MENTE>.ganho = MEDICINA
+escolhas.mutacoes[]<MENTE>.ganho = LUTA
+escolhas.mutacoes[]<MENTE>.ganho = SENTIDOS
+escolhas.mutacoes[]<MENTE>.ganho = PONTARIA
+escolhas.mutacoes[]<MENTE>.ganho = SOCIAL
+escolhas.mutacoes[]<MENTE>.ganho = VIGOR
+escolhas.mutacoes[]<MENTE>.ganho = VONTADE
+escolhas.mutacoes[]<MENTE>.perda (obrigatório)
+escolhas.mutacoes[]<MENTE>.perda = DESTREZA
+escolhas.mutacoes[]<MENTE>.perda = INTELECTO
+escolhas.mutacoes[]<MENTE>.perda = FORCA
+escolhas.mutacoes[]<MENTE>.perda = MEDICINA
+escolhas.mutacoes[]<MENTE>.perda = LUTA
+escolhas.mutacoes[]<MENTE>.perda = SENTIDOS
+escolhas.mutacoes[]<MENTE>.perda = PONTARIA
+escolhas.mutacoes[]<MENTE>.perda = SOCIAL
+escolhas.mutacoes[]<MENTE>.perda = VIGOR
+escolhas.mutacoes[]<MENTE>.perda = VONTADE
+escolhas.mutacoes[]<CORPO>
+escolhas.mutacoes[]<CORPO>.id (obrigatório)
+escolhas.mutacoes[]<CORPO>.tipo (obrigatório)
+escolhas.mutacoes[]<CORPO>.tipo = CORPO
+escolhas.mutacoes[]<CORPO>.ganho (obrigatório)
+escolhas.mutacoes[]<CORPO>.ganho = FISICO
+escolhas.mutacoes[]<CORPO>.ganho = BALISTICO
+escolhas.mutacoes[]<CORPO>.ganho = EXPLOSAO
+escolhas.mutacoes[]<CORPO>.ganho = QUIMICO
+escolhas.mutacoes[]<CORPO>.ganho = MENTAL
+escolhas.mutacoes[]<CORPO>.perda (obrigatório)
+escolhas.mutacoes[]<CORPO>.perda = FISICO
+escolhas.mutacoes[]<CORPO>.perda = BALISTICO
+escolhas.mutacoes[]<CORPO>.perda = EXPLOSAO
+escolhas.mutacoes[]<CORPO>.perda = QUIMICO
+escolhas.mutacoes[]<CORPO>.perda = MENTAL
+escolhas.itens
+escolhas.itens[].id (obrigatório)
+escolhas.itens[].item
+escolhas.itens[].item = ACESSORIO_DE_COMBATE
+escolhas.itens[].item = ARMA_LEVE
+escolhas.itens[].item = ARMA_MEDIANA
+escolhas.itens[].item = ARMA_GRANDE
+escolhas.itens[].item = ARMA_PESADA
+escolhas.itens[].item = GRANADA_DE_MAO
+escolhas.itens[].item = GRANADA_DE_FRAGMENTACAO
+escolhas.itens[].item = GRANADA_DE_IMPACTO
+escolhas.itens[].item = GRANADA_INCENDIARIA
+escolhas.itens[].item = MOLOTOV
+escolhas.itens[].item = GRANADA_DE_CONGELAMENTO
+escolhas.itens[].item = GRANADA_DE_FUMACA
+escolhas.itens[].item = SUCATA_DE_EXPLOSIVOS
+escolhas.itens[].item = PISTOLA
+escolhas.itens[].item = SUBMETRALHADORA
+escolhas.itens[].item = ESCOPETA
+escolhas.itens[].item = FUZIL_DE_ASSALTO
+escolhas.itens[].item = BALESTRA
+escolhas.itens[].item = RIFLE_DE_PRECISAO
+escolhas.itens[].item = METRALHADORA
+escolhas.itens[].item = MUNICAO_9MM
+escolhas.itens[].item = MUNICAO_10MM
+escolhas.itens[].item = CARTUCHOS_12GA
+escolhas.itens[].item = MUNICAO_5_56MM
+escolhas.itens[].item = MUNICAO_7_62MM
+escolhas.itens[].item = MUNICAO_12_7MM
+escolhas.itens[].item = VIROTES
+escolhas.itens[].item = CELULAS_DE_PLASMA
+escolhas.itens[].item = TANQUE_DE_PROPANO
+escolhas.itens[].item = GASOLINA
+escolhas.itens[].item = MISSIL
+escolhas.itens[].item = COLETE_LEVE
+escolhas.itens[].item = COLETE_TATICO
+escolhas.itens[].item = COLETE_DE_KEVLAR
+escolhas.itens[].item = ROUPA_ANTI_QUIMICO
+escolhas.itens[].item = ARMADURA_PESADA
+escolhas.itens[].item = ESCUDO_LEVE
+escolhas.itens[].item = ESCUDO_MEDIO
+escolhas.itens[].item = ESCUDO_PESADO
+escolhas.itens[].item = ESCUDO_BARREIRA_MOVEL
+escolhas.itens[].item = QUEBRA_ATOMOS
+escolhas.itens[].item = LANCA_CHAMAS
+escolhas.itens[].item = TORRETA
+escolhas.itens[].item = MOTOSSERRA
+escolhas.itens[].item = BAZUCA
+escolhas.itens[].item = POCHETE
+escolhas.itens[].item = MOCHILA_PEQUENA
+escolhas.itens[].item = MOCHILA_MEDIANA
+escolhas.itens[].item = MOCHILA_CARGUEIRA
+escolhas.itens[].item = REFEICAO
+escolhas.itens[].item = RACAO_ENERGETICA
+escolhas.itens[].item = REFEICAO_PROTEICA
+escolhas.itens[].item = REFEICAO_COMPLETA
+escolhas.itens[].item = ENERGETICO_SIMPLES
+escolhas.itens[].item = ENERGETICO_REFORCADO
+escolhas.itens[].item = ENERGETICO_CONCENTRADO
+escolhas.itens[].item = PILULA_DE_ADRENALINA
+escolhas.itens[].item = ADESIVO_DE_LIBERACAO_LENTA
+escolhas.itens[].item = CARGA_VITAL
+escolhas.itens[].item = CONFORTO_PESSOAL
+escolhas.itens[].item = TANQUE_DE_OXIGENIO
+escolhas.itens[].item = SINALIZADOR
+escolhas.itens[].item = ALGEMAS
+escolhas.itens[].item = CONTINGENCIA_VIVA
+escolhas.itens[].item = CORDA_COM_GANCHO
+escolhas.itens[].item = DISPOSITIVO_DE_DISTRACAO
+escolhas.itens[].item = EQUIPAMENTO_DE_DESCANSO
+escolhas.itens[].item = KIT_DE_REPARO
+escolhas.itens[].item = LOCKPICK
+escolhas.itens[].item = SENSOR_DE_MOVIMENTO
+escolhas.itens[].item = TRAVA_DE_PORTA
+escolhas.itens[].item = BANDOLEIRA
+escolhas.itens[].item = BINOCULOS
+escolhas.itens[].item = KIT_DE_TRANSMISSAO_DE_RADIO
+escolhas.itens[].item = LANTERNA
+escolhas.itens[].item = LANTERNA_TATICA
+escolhas.itens[].item = MASCARA_DE_RESPIRACAO
+escolhas.itens[].item = MEDIDOR_DE_CAMPO
+escolhas.itens[].item = OCULOS_DE_VISAO_NOTURNA
+escolhas.itens[].item = OCULOS_DE_VISAO_TERMICA
+escolhas.itens[].item = PONTO_DE_COMUNICACAO
+escolhas.itens[].item = RADIO_COMUNICADOR
+escolhas.itens[].item = ANCORA_MNEMONICA
+escolhas.itens[].item = FONES_DE_RUIDO_BRANCO
+escolhas.itens[].item = ESTOJO_DE_CONTENCAO
+escolhas.itens[].item = BANDAGEM
+escolhas.itens[].item = SPRAY_MEDICINAL
+escolhas.itens[].item = GEL_CICATRIZANTE
+escolhas.itens[].item = POMADA_MEDICA
+escolhas.itens[].item = KIT_MEDICO
+escolhas.itens[].item = REANIMADOR
+escolhas.itens[].item = MALHA_REGENERATIVA
+escolhas.itens[].item = UNIDADE_MEDICA_PORTATIL
+escolhas.itens[].item = ADRENALINA
+escolhas.itens[].item = AMPOLA_DE_ESTIMULO_NEUROLOGICO
+escolhas.itens[].item = ANALGESICO
+escolhas.itens[].item = ANESTESIA
+escolhas.itens[].item = CALMANTE
+escolhas.itens[].item = COMPRESSOR_DE_FERIDA
+escolhas.itens[].item = DESFIBRILADOR
+escolhas.itens[].item = ESTABILIZADOR_DE_LESAO
+escolhas.itens[].item = ESTERILIZANTE_MEDICINAL
+escolhas.itens[].item = ESTIMULANTE_POTENTE
+escolhas.itens[].item = INALADOR_MEDICINAL
+escolhas.itens[].item = KIT_DE_TRATAMENTO
+escolhas.itens[].item = MORFINA
+escolhas.itens[].item = SUPRESSOR_COGNITIVO
+escolhas.itens[].item = SOLUCAO_ENERGIZANTE
+escolhas.itens[].personalizado
+escolhas.itens[].personalizado.nome (obrigatório)
+escolhas.itens[].personalizado.texto (obrigatório)
+escolhas.itens[].personalizado.peso (obrigatório)
+escolhas.itens[].personalizado.custo (obrigatório)
+escolhas.itens[].personalizado.bonus (obrigatório)
+escolhas.itens[].personalizado.bonus[].numero (obrigatório)
+escolhas.itens[].personalizado.bonus[].numero = VIDA_MAXIMA
+escolhas.itens[].personalizado.bonus[].numero = VIDA_POR_NIVEL
+escolhas.itens[].personalizado.bonus[].numero = ENERGIA_MAXIMA
+escolhas.itens[].personalizado.bonus[].numero = LIMITE_GASTO
+escolhas.itens[].personalizado.bonus[].numero = UNIDADE_ENERGIA
+escolhas.itens[].personalizado.bonus[].numero = DEFESA
+escolhas.itens[].personalizado.bonus[].numero = ESQUIVAR
+escolhas.itens[].personalizado.bonus[].numero = BLOQUEAR
+escolhas.itens[].personalizado.bonus[].numero = RESISTIR
+escolhas.itens[].personalizado.bonus[].numero = RESISTENCIA_DANO
+escolhas.itens[].personalizado.bonus[].numero = DT_PERSONAGEM
+escolhas.itens[].personalizado.bonus[].numero = DESLOCAMENTO
+escolhas.itens[].personalizado.bonus[].numero = INVENTARIO
+escolhas.itens[].personalizado.bonus[].numero = DADOS_INICIATIVA
+escolhas.itens[].personalizado.bonus[].numero = VALOR_INICIATIVA
+escolhas.itens[].personalizado.bonus[].numero = LIMITE_AMPLIFICADORES
+escolhas.itens[].personalizado.bonus[].numero = LIMITE_TRAUMAS
+escolhas.itens[].personalizado.bonus[].numero = ATRIBUTO
+escolhas.itens[].personalizado.bonus[].numero = DADOS_TESTE
+escolhas.itens[].personalizado.bonus[].numero = VALOR_TESTE
+escolhas.itens[].personalizado.bonus[].numero = DT_ATRIBUTO
+escolhas.itens[].personalizado.bonus[].numero = RESISTENCIA_TIPO
+escolhas.itens[].personalizado.bonus[].atributo
+escolhas.itens[].personalizado.bonus[].atributo = DESTREZA
+escolhas.itens[].personalizado.bonus[].atributo = INTELECTO
+escolhas.itens[].personalizado.bonus[].atributo = FORCA
+escolhas.itens[].personalizado.bonus[].atributo = MEDICINA
+escolhas.itens[].personalizado.bonus[].atributo = LUTA
+escolhas.itens[].personalizado.bonus[].atributo = SENTIDOS
+escolhas.itens[].personalizado.bonus[].atributo = PONTARIA
+escolhas.itens[].personalizado.bonus[].atributo = SOCIAL
+escolhas.itens[].personalizado.bonus[].atributo = VIGOR
+escolhas.itens[].personalizado.bonus[].atributo = VONTADE
+escolhas.itens[].personalizado.bonus[].tipoDano
+escolhas.itens[].personalizado.bonus[].tipoDano = FISICO
+escolhas.itens[].personalizado.bonus[].tipoDano = BALISTICO
+escolhas.itens[].personalizado.bonus[].tipoDano = EXPLOSAO
+escolhas.itens[].personalizado.bonus[].tipoDano = QUIMICO
+escolhas.itens[].personalizado.bonus[].tipoDano = MENTAL
+escolhas.itens[].personalizado.bonus[].valor (obrigatório)
+escolhas.itens[].personalizado.ataque
+escolhas.itens[].personalizado.ataque.atributo (obrigatório)
+escolhas.itens[].personalizado.ataque.atributo = DESTREZA
+escolhas.itens[].personalizado.ataque.atributo = INTELECTO
+escolhas.itens[].personalizado.ataque.atributo = FORCA
+escolhas.itens[].personalizado.ataque.atributo = MEDICINA
+escolhas.itens[].personalizado.ataque.atributo = LUTA
+escolhas.itens[].personalizado.ataque.atributo = SENTIDOS
+escolhas.itens[].personalizado.ataque.atributo = PONTARIA
+escolhas.itens[].personalizado.ataque.atributo = SOCIAL
+escolhas.itens[].personalizado.ataque.atributo = VIGOR
+escolhas.itens[].personalizado.ataque.atributo = VONTADE
+escolhas.itens[].personalizado.ataque.dano (obrigatório)
+escolhas.itens[].personalizado.ataque.dano.dados (obrigatório)
+escolhas.itens[].personalizado.ataque.dano.dados[].quantidade (obrigatório)
+escolhas.itens[].personalizado.ataque.dano.dados[].faces (obrigatório)
+escolhas.itens[].personalizado.ataque.dano.fixo (obrigatório)
+escolhas.itens[].personalizado.ataque.tipo (obrigatório)
+escolhas.itens[].personalizado.ataque.tipo.tipo (obrigatório)
+escolhas.itens[].personalizado.ataque.tipo.tipo = FISICO
+escolhas.itens[].personalizado.ataque.tipo.tipo = BALISTICO
+escolhas.itens[].personalizado.ataque.tipo.tipo = EXPLOSAO
+escolhas.itens[].personalizado.ataque.tipo.tipo = QUIMICO
+escolhas.itens[].personalizado.ataque.tipo.tipo = MENTAL
+escolhas.itens[].personalizado.ataque.tipo.subtipo
+escolhas.itens[].personalizado.ataque.tipo.subtipo = CORTE
+escolhas.itens[].personalizado.ataque.tipo.subtipo = IMPACTO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = PERFURACAO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = FOGO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = FRIO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = ELETRICO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = ACIDO
+escolhas.itens[].personalizado.ataque.tipo.subtipo = TOXICO
+escolhas.itens[].personalizado.ataque.alcance (obrigatório)
+escolhas.itens[].personalizado.ataque.alcance = CORPO_A_CORPO
+escolhas.itens[].personalizado.ataque.alcance = CURTO
+escolhas.itens[].personalizado.ataque.alcance = MEDIO
+escolhas.itens[].personalizado.ataque.alcance = LONGO
+escolhas.itens[].personalizado.ataque.alcance = LONGINQUO
+escolhas.itens[].quantidade (obrigatório)
+escolhas.itens[].modificacoes (obrigatório)
+escolhas.itens[].modificacoes.PESADA
+escolhas.itens[].modificacoes.REFORCADA
+escolhas.itens[].modificacoes.LETAL
+escolhas.itens[].modificacoes.PLASMA
+escolhas.itens[].modificacoes.EXPLOSIVA
+escolhas.itens[].modificacoes.ACIDA
+escolhas.itens[].modificacoes.CRIOGENICA
+escolhas.itens[].modificacoes.GALVANICA
+escolhas.itens[].modificacoes.SANGRAMENTO
+escolhas.itens[].modificacoes.VENENOSA
+escolhas.itens[].modificacoes.FERVENTE
+escolhas.itens[].modificacoes.CAUSTICA
+escolhas.itens[].modificacoes.ATORDOANTE
+escolhas.itens[].modificacoes.ELETRIFICADA
+escolhas.itens[].modificacoes.AKIMBO
+escolhas.itens[].modificacoes.BALANCEADA
+escolhas.itens[].modificacoes.EMPUNHADURA_SOFISTICADA
+escolhas.itens[].modificacoes.LACERANTE
+escolhas.itens[].modificacoes.TATICA
+escolhas.itens[].modificacoes.VELOZ
+escolhas.itens[].modificacoes.FURTIVA
+escolhas.itens[].modificacoes.POTENTE
+escolhas.itens[].modificacoes.DETONANTE
+escolhas.itens[].modificacoes.ESTILHACOS
+escolhas.itens[].modificacoes.ATORDOAMENTO
+escolhas.itens[].modificacoes.ADESIVA
+escolhas.itens[].modificacoes.AERODINAMICA
+escolhas.itens[].modificacoes.ESTABILIZADA
+escolhas.itens[].modificacoes.PERSISTENTE
+escolhas.itens[].modificacoes.POSICIONAVEL
+escolhas.itens[].modificacoes.POTENCIA
+escolhas.itens[].modificacoes.CALIBRE
+escolhas.itens[].modificacoes.MIRA_LASER
+escolhas.itens[].modificacoes.MIRA_DOT
+escolhas.itens[].modificacoes.ALCANCE
+escolhas.itens[].modificacoes.SILENCIADA
+escolhas.itens[].modificacoes.INSTAVEL
+escolhas.itens[].modificacoes.POLVORA_DENSA
+escolhas.itens[].modificacoes.MUNICAO_EXTRA
+escolhas.itens[].modificacoes.INCENDIARIA
+escolhas.itens[].modificacoes.PONTA_OCA
+escolhas.itens[].modificacoes.TOXICA
+escolhas.itens[].modificacoes.CONGELANTE
+escolhas.itens[].modificacoes.SUPRESSORA
+escolhas.itens[].modificacoes.SELANTE
+escolhas.itens[].modificacoes.PERFURANTE
+escolhas.itens[].modificacoes.BLINDADA
+escolhas.itens[].modificacoes.REVESTIDA
+escolhas.itens[].modificacoes.HAZMAT
+escolhas.itens[].modificacoes.ANTIBOMBAS
+escolhas.itens[].modificacoes.AJUSTADA
+escolhas.itens[].modificacoes.REVESTIMENTO_COGNITIVO
+escolhas.itens[].modificacoes.SINTONIZADOR_NEURAL
+escolhas.itens[].modificacoes.CAMUFLADA
+escolhas.itens[].modificacoes.ISOLANTE
+escolhas.itens[].modificacoes.DISFARCADA
+escolhas.itens[].modificacoes.COMBATIVO
+escolhas.itens[].modificacoes.ARREMESSO
+escolhas.itens[].modificacoes.ESPINHOS
+escolhas.itens[].modificacoes.FAZ_PARTE
+escolhas.itens[].modificacoes.COMPARTIMENTOS_EXTRAS
+escolhas.itens[].modificacoes.CAMADAS_EXTRAS
+escolhas.itens[].modificacoes.BOLSO_TATICO
+escolhas.itens[].modificacoes.COMPARTIMENTO_MEDICO
+escolhas.itens[].modificacoes.COMPARTIMENTO_OPERACIONAL
+escolhas.itens[].emUso (obrigatório)
+escolhas.itens[].quebrado
+escolhas.itens[].armaId
+escolhas.itens[].alvos
+escolhas.itens[].alvos[] = ACESSORIO_DE_COMBATE
+escolhas.itens[].alvos[] = ARMA_LEVE
+escolhas.itens[].alvos[] = ARMA_MEDIANA
+escolhas.itens[].alvos[] = ARMA_GRANDE
+escolhas.itens[].alvos[] = ARMA_PESADA
+escolhas.itens[].alvos[] = GRANADA_DE_MAO
+escolhas.itens[].alvos[] = GRANADA_DE_FRAGMENTACAO
+escolhas.itens[].alvos[] = GRANADA_DE_IMPACTO
+escolhas.itens[].alvos[] = GRANADA_INCENDIARIA
+escolhas.itens[].alvos[] = MOLOTOV
+escolhas.itens[].alvos[] = GRANADA_DE_CONGELAMENTO
+escolhas.itens[].alvos[] = GRANADA_DE_FUMACA
+escolhas.itens[].alvos[] = SUCATA_DE_EXPLOSIVOS
+escolhas.itens[].alvos[] = PISTOLA
+escolhas.itens[].alvos[] = SUBMETRALHADORA
+escolhas.itens[].alvos[] = ESCOPETA
+escolhas.itens[].alvos[] = FUZIL_DE_ASSALTO
+escolhas.itens[].alvos[] = BALESTRA
+escolhas.itens[].alvos[] = RIFLE_DE_PRECISAO
+escolhas.itens[].alvos[] = METRALHADORA
+escolhas.itens[].alvos[] = MUNICAO_9MM
+escolhas.itens[].alvos[] = MUNICAO_10MM
+escolhas.itens[].alvos[] = CARTUCHOS_12GA
+escolhas.itens[].alvos[] = MUNICAO_5_56MM
+escolhas.itens[].alvos[] = MUNICAO_7_62MM
+escolhas.itens[].alvos[] = MUNICAO_12_7MM
+escolhas.itens[].alvos[] = VIROTES
+escolhas.itens[].alvos[] = CELULAS_DE_PLASMA
+escolhas.itens[].alvos[] = TANQUE_DE_PROPANO
+escolhas.itens[].alvos[] = GASOLINA
+escolhas.itens[].alvos[] = MISSIL
+escolhas.itens[].alvos[] = COLETE_LEVE
+escolhas.itens[].alvos[] = COLETE_TATICO
+escolhas.itens[].alvos[] = COLETE_DE_KEVLAR
+escolhas.itens[].alvos[] = ROUPA_ANTI_QUIMICO
+escolhas.itens[].alvos[] = ARMADURA_PESADA
+escolhas.itens[].alvos[] = ESCUDO_LEVE
+escolhas.itens[].alvos[] = ESCUDO_MEDIO
+escolhas.itens[].alvos[] = ESCUDO_PESADO
+escolhas.itens[].alvos[] = ESCUDO_BARREIRA_MOVEL
+escolhas.itens[].alvos[] = QUEBRA_ATOMOS
+escolhas.itens[].alvos[] = LANCA_CHAMAS
+escolhas.itens[].alvos[] = TORRETA
+escolhas.itens[].alvos[] = MOTOSSERRA
+escolhas.itens[].alvos[] = BAZUCA
+escolhas.itens[].alvos[] = POCHETE
+escolhas.itens[].alvos[] = MOCHILA_PEQUENA
+escolhas.itens[].alvos[] = MOCHILA_MEDIANA
+escolhas.itens[].alvos[] = MOCHILA_CARGUEIRA
+escolhas.itens[].alvos[] = REFEICAO
+escolhas.itens[].alvos[] = RACAO_ENERGETICA
+escolhas.itens[].alvos[] = REFEICAO_PROTEICA
+escolhas.itens[].alvos[] = REFEICAO_COMPLETA
+escolhas.itens[].alvos[] = ENERGETICO_SIMPLES
+escolhas.itens[].alvos[] = ENERGETICO_REFORCADO
+escolhas.itens[].alvos[] = ENERGETICO_CONCENTRADO
+escolhas.itens[].alvos[] = PILULA_DE_ADRENALINA
+escolhas.itens[].alvos[] = ADESIVO_DE_LIBERACAO_LENTA
+escolhas.itens[].alvos[] = CARGA_VITAL
+escolhas.itens[].alvos[] = CONFORTO_PESSOAL
+escolhas.itens[].alvos[] = TANQUE_DE_OXIGENIO
+escolhas.itens[].alvos[] = SINALIZADOR
+escolhas.itens[].alvos[] = ALGEMAS
+escolhas.itens[].alvos[] = CONTINGENCIA_VIVA
+escolhas.itens[].alvos[] = CORDA_COM_GANCHO
+escolhas.itens[].alvos[] = DISPOSITIVO_DE_DISTRACAO
+escolhas.itens[].alvos[] = EQUIPAMENTO_DE_DESCANSO
+escolhas.itens[].alvos[] = KIT_DE_REPARO
+escolhas.itens[].alvos[] = LOCKPICK
+escolhas.itens[].alvos[] = SENSOR_DE_MOVIMENTO
+escolhas.itens[].alvos[] = TRAVA_DE_PORTA
+escolhas.itens[].alvos[] = BANDOLEIRA
+escolhas.itens[].alvos[] = BINOCULOS
+escolhas.itens[].alvos[] = KIT_DE_TRANSMISSAO_DE_RADIO
+escolhas.itens[].alvos[] = LANTERNA
+escolhas.itens[].alvos[] = LANTERNA_TATICA
+escolhas.itens[].alvos[] = MASCARA_DE_RESPIRACAO
+escolhas.itens[].alvos[] = MEDIDOR_DE_CAMPO
+escolhas.itens[].alvos[] = OCULOS_DE_VISAO_NOTURNA
+escolhas.itens[].alvos[] = OCULOS_DE_VISAO_TERMICA
+escolhas.itens[].alvos[] = PONTO_DE_COMUNICACAO
+escolhas.itens[].alvos[] = RADIO_COMUNICADOR
+escolhas.itens[].alvos[] = ANCORA_MNEMONICA
+escolhas.itens[].alvos[] = FONES_DE_RUIDO_BRANCO
+escolhas.itens[].alvos[] = ESTOJO_DE_CONTENCAO
+escolhas.itens[].alvos[] = BANDAGEM
+escolhas.itens[].alvos[] = SPRAY_MEDICINAL
+escolhas.itens[].alvos[] = GEL_CICATRIZANTE
+escolhas.itens[].alvos[] = POMADA_MEDICA
+escolhas.itens[].alvos[] = KIT_MEDICO
+escolhas.itens[].alvos[] = REANIMADOR
+escolhas.itens[].alvos[] = MALHA_REGENERATIVA
+escolhas.itens[].alvos[] = UNIDADE_MEDICA_PORTATIL
+escolhas.itens[].alvos[] = ADRENALINA
+escolhas.itens[].alvos[] = AMPOLA_DE_ESTIMULO_NEUROLOGICO
+escolhas.itens[].alvos[] = ANALGESICO
+escolhas.itens[].alvos[] = ANESTESIA
+escolhas.itens[].alvos[] = CALMANTE
+escolhas.itens[].alvos[] = COMPRESSOR_DE_FERIDA
+escolhas.itens[].alvos[] = DESFIBRILADOR
+escolhas.itens[].alvos[] = ESTABILIZADOR_DE_LESAO
+escolhas.itens[].alvos[] = ESTERILIZANTE_MEDICINAL
+escolhas.itens[].alvos[] = ESTIMULANTE_POTENTE
+escolhas.itens[].alvos[] = INALADOR_MEDICINAL
+escolhas.itens[].alvos[] = KIT_DE_TRATAMENTO
+escolhas.itens[].alvos[] = MORFINA
+escolhas.itens[].alvos[] = SUPRESSOR_COGNITIVO
+escolhas.itens[].alvos[] = SOLUCAO_ENERGIZANTE
+escolhas.itens[].naPochete
+escolhas.itens[].duasMaos
+escolhas.itens[].subtipo
+escolhas.itens[].subtipo = CORTE
+escolhas.itens[].subtipo = IMPACTO
+escolhas.itens[].subtipo = PERFURACAO
+escolhas.itens[].subtipo = FOGO
+escolhas.itens[].subtipo = FRIO
+escolhas.itens[].subtipo = ELETRICO
+escolhas.itens[].subtipo = ACIDO
+escolhas.itens[].subtipo = TOXICO
+escolhas.itens[].forjado
+escolhas.itens[].montado
+escolhas.itens[].heranca
+escolhas.itens[].apelido
+escolhas.itens[].gastos
+escolhas.itens[].inicial
+escolhas.itens[].irregular
+escolhas.itens[].sobrecarregada
+escolhas.itens[].sobrecarregada = PESADA
+escolhas.itens[].sobrecarregada = REFORCADA
+escolhas.itens[].sobrecarregada = LETAL
+escolhas.itens[].sobrecarregada = PLASMA
+escolhas.itens[].sobrecarregada = EXPLOSIVA
+escolhas.itens[].sobrecarregada = ACIDA
+escolhas.itens[].sobrecarregada = CRIOGENICA
+escolhas.itens[].sobrecarregada = GALVANICA
+escolhas.itens[].sobrecarregada = SANGRAMENTO
+escolhas.itens[].sobrecarregada = VENENOSA
+escolhas.itens[].sobrecarregada = FERVENTE
+escolhas.itens[].sobrecarregada = CAUSTICA
+escolhas.itens[].sobrecarregada = ATORDOANTE
+escolhas.itens[].sobrecarregada = ELETRIFICADA
+escolhas.itens[].sobrecarregada = AKIMBO
+escolhas.itens[].sobrecarregada = BALANCEADA
+escolhas.itens[].sobrecarregada = EMPUNHADURA_SOFISTICADA
+escolhas.itens[].sobrecarregada = LACERANTE
+escolhas.itens[].sobrecarregada = TATICA
+escolhas.itens[].sobrecarregada = VELOZ
+escolhas.itens[].sobrecarregada = FURTIVA
+escolhas.itens[].sobrecarregada = POTENTE
+escolhas.itens[].sobrecarregada = DETONANTE
+escolhas.itens[].sobrecarregada = ESTILHACOS
+escolhas.itens[].sobrecarregada = ATORDOAMENTO
+escolhas.itens[].sobrecarregada = ADESIVA
+escolhas.itens[].sobrecarregada = AERODINAMICA
+escolhas.itens[].sobrecarregada = ESTABILIZADA
+escolhas.itens[].sobrecarregada = PERSISTENTE
+escolhas.itens[].sobrecarregada = POSICIONAVEL
+escolhas.itens[].sobrecarregada = POTENCIA
+escolhas.itens[].sobrecarregada = CALIBRE
+escolhas.itens[].sobrecarregada = MIRA_LASER
+escolhas.itens[].sobrecarregada = MIRA_DOT
+escolhas.itens[].sobrecarregada = ALCANCE
+escolhas.itens[].sobrecarregada = SILENCIADA
+escolhas.itens[].sobrecarregada = INSTAVEL
+escolhas.itens[].sobrecarregada = POLVORA_DENSA
+escolhas.itens[].sobrecarregada = MUNICAO_EXTRA
+escolhas.itens[].sobrecarregada = INCENDIARIA
+escolhas.itens[].sobrecarregada = PONTA_OCA
+escolhas.itens[].sobrecarregada = TOXICA
+escolhas.itens[].sobrecarregada = CONGELANTE
+escolhas.itens[].sobrecarregada = SUPRESSORA
+escolhas.itens[].sobrecarregada = SELANTE
+escolhas.itens[].sobrecarregada = PERFURANTE
+escolhas.itens[].sobrecarregada = BLINDADA
+escolhas.itens[].sobrecarregada = REVESTIDA
+escolhas.itens[].sobrecarregada = HAZMAT
+escolhas.itens[].sobrecarregada = ANTIBOMBAS
+escolhas.itens[].sobrecarregada = AJUSTADA
+escolhas.itens[].sobrecarregada = REVESTIMENTO_COGNITIVO
+escolhas.itens[].sobrecarregada = SINTONIZADOR_NEURAL
+escolhas.itens[].sobrecarregada = CAMUFLADA
+escolhas.itens[].sobrecarregada = ISOLANTE
+escolhas.itens[].sobrecarregada = DISFARCADA
+escolhas.itens[].sobrecarregada = COMBATIVO
+escolhas.itens[].sobrecarregada = ARREMESSO
+escolhas.itens[].sobrecarregada = ESPINHOS
+escolhas.itens[].sobrecarregada = FAZ_PARTE
+escolhas.itens[].sobrecarregada = COMPARTIMENTOS_EXTRAS
+escolhas.itens[].sobrecarregada = CAMADAS_EXTRAS
+escolhas.itens[].sobrecarregada = BOLSO_TATICO
+escolhas.itens[].sobrecarregada = COMPARTIMENTO_MEDICO
+escolhas.itens[].sobrecarregada = COMPARTIMENTO_OPERACIONAL
+escolhas.itens[].desativada
+escolhas.itens[].desativada = PESADA
+escolhas.itens[].desativada = REFORCADA
+escolhas.itens[].desativada = LETAL
+escolhas.itens[].desativada = PLASMA
+escolhas.itens[].desativada = EXPLOSIVA
+escolhas.itens[].desativada = ACIDA
+escolhas.itens[].desativada = CRIOGENICA
+escolhas.itens[].desativada = GALVANICA
+escolhas.itens[].desativada = SANGRAMENTO
+escolhas.itens[].desativada = VENENOSA
+escolhas.itens[].desativada = FERVENTE
+escolhas.itens[].desativada = CAUSTICA
+escolhas.itens[].desativada = ATORDOANTE
+escolhas.itens[].desativada = ELETRIFICADA
+escolhas.itens[].desativada = AKIMBO
+escolhas.itens[].desativada = BALANCEADA
+escolhas.itens[].desativada = EMPUNHADURA_SOFISTICADA
+escolhas.itens[].desativada = LACERANTE
+escolhas.itens[].desativada = TATICA
+escolhas.itens[].desativada = VELOZ
+escolhas.itens[].desativada = FURTIVA
+escolhas.itens[].desativada = POTENTE
+escolhas.itens[].desativada = DETONANTE
+escolhas.itens[].desativada = ESTILHACOS
+escolhas.itens[].desativada = ATORDOAMENTO
+escolhas.itens[].desativada = ADESIVA
+escolhas.itens[].desativada = AERODINAMICA
+escolhas.itens[].desativada = ESTABILIZADA
+escolhas.itens[].desativada = PERSISTENTE
+escolhas.itens[].desativada = POSICIONAVEL
+escolhas.itens[].desativada = POTENCIA
+escolhas.itens[].desativada = CALIBRE
+escolhas.itens[].desativada = MIRA_LASER
+escolhas.itens[].desativada = MIRA_DOT
+escolhas.itens[].desativada = ALCANCE
+escolhas.itens[].desativada = SILENCIADA
+escolhas.itens[].desativada = INSTAVEL
+escolhas.itens[].desativada = POLVORA_DENSA
+escolhas.itens[].desativada = MUNICAO_EXTRA
+escolhas.itens[].desativada = INCENDIARIA
+escolhas.itens[].desativada = PONTA_OCA
+escolhas.itens[].desativada = TOXICA
+escolhas.itens[].desativada = CONGELANTE
+escolhas.itens[].desativada = SUPRESSORA
+escolhas.itens[].desativada = SELANTE
+escolhas.itens[].desativada = PERFURANTE
+escolhas.itens[].desativada = BLINDADA
+escolhas.itens[].desativada = REVESTIDA
+escolhas.itens[].desativada = HAZMAT
+escolhas.itens[].desativada = ANTIBOMBAS
+escolhas.itens[].desativada = AJUSTADA
+escolhas.itens[].desativada = REVESTIMENTO_COGNITIVO
+escolhas.itens[].desativada = SINTONIZADOR_NEURAL
+escolhas.itens[].desativada = CAMUFLADA
+escolhas.itens[].desativada = ISOLANTE
+escolhas.itens[].desativada = DISFARCADA
+escolhas.itens[].desativada = COMBATIVO
+escolhas.itens[].desativada = ARREMESSO
+escolhas.itens[].desativada = ESPINHOS
+escolhas.itens[].desativada = FAZ_PARTE
+escolhas.itens[].desativada = COMPARTIMENTOS_EXTRAS
+escolhas.itens[].desativada = CAMADAS_EXTRAS
+escolhas.itens[].desativada = BOLSO_TATICO
+escolhas.itens[].desativada = COMPARTIMENTO_MEDICO
+escolhas.itens[].desativada = COMPARTIMENTO_OPERACIONAL
+escolhas.itens[].reforcado
+escolhas.itens[].improvisada
+escolhas.itens[].improvisada.modificacao (obrigatório)
+escolhas.itens[].improvisada.modificacao = PESADA
+escolhas.itens[].improvisada.modificacao = REFORCADA
+escolhas.itens[].improvisada.modificacao = LETAL
+escolhas.itens[].improvisada.modificacao = PLASMA
+escolhas.itens[].improvisada.modificacao = EXPLOSIVA
+escolhas.itens[].improvisada.modificacao = ACIDA
+escolhas.itens[].improvisada.modificacao = CRIOGENICA
+escolhas.itens[].improvisada.modificacao = GALVANICA
+escolhas.itens[].improvisada.modificacao = SANGRAMENTO
+escolhas.itens[].improvisada.modificacao = VENENOSA
+escolhas.itens[].improvisada.modificacao = FERVENTE
+escolhas.itens[].improvisada.modificacao = CAUSTICA
+escolhas.itens[].improvisada.modificacao = ATORDOANTE
+escolhas.itens[].improvisada.modificacao = ELETRIFICADA
+escolhas.itens[].improvisada.modificacao = AKIMBO
+escolhas.itens[].improvisada.modificacao = BALANCEADA
+escolhas.itens[].improvisada.modificacao = EMPUNHADURA_SOFISTICADA
+escolhas.itens[].improvisada.modificacao = LACERANTE
+escolhas.itens[].improvisada.modificacao = TATICA
+escolhas.itens[].improvisada.modificacao = VELOZ
+escolhas.itens[].improvisada.modificacao = FURTIVA
+escolhas.itens[].improvisada.modificacao = POTENTE
+escolhas.itens[].improvisada.modificacao = DETONANTE
+escolhas.itens[].improvisada.modificacao = ESTILHACOS
+escolhas.itens[].improvisada.modificacao = ATORDOAMENTO
+escolhas.itens[].improvisada.modificacao = ADESIVA
+escolhas.itens[].improvisada.modificacao = AERODINAMICA
+escolhas.itens[].improvisada.modificacao = ESTABILIZADA
+escolhas.itens[].improvisada.modificacao = PERSISTENTE
+escolhas.itens[].improvisada.modificacao = POSICIONAVEL
+escolhas.itens[].improvisada.modificacao = POTENCIA
+escolhas.itens[].improvisada.modificacao = CALIBRE
+escolhas.itens[].improvisada.modificacao = MIRA_LASER
+escolhas.itens[].improvisada.modificacao = MIRA_DOT
+escolhas.itens[].improvisada.modificacao = ALCANCE
+escolhas.itens[].improvisada.modificacao = SILENCIADA
+escolhas.itens[].improvisada.modificacao = INSTAVEL
+escolhas.itens[].improvisada.modificacao = POLVORA_DENSA
+escolhas.itens[].improvisada.modificacao = MUNICAO_EXTRA
+escolhas.itens[].improvisada.modificacao = INCENDIARIA
+escolhas.itens[].improvisada.modificacao = PONTA_OCA
+escolhas.itens[].improvisada.modificacao = TOXICA
+escolhas.itens[].improvisada.modificacao = CONGELANTE
+escolhas.itens[].improvisada.modificacao = SUPRESSORA
+escolhas.itens[].improvisada.modificacao = SELANTE
+escolhas.itens[].improvisada.modificacao = PERFURANTE
+escolhas.itens[].improvisada.modificacao = BLINDADA
+escolhas.itens[].improvisada.modificacao = REVESTIDA
+escolhas.itens[].improvisada.modificacao = HAZMAT
+escolhas.itens[].improvisada.modificacao = ANTIBOMBAS
+escolhas.itens[].improvisada.modificacao = AJUSTADA
+escolhas.itens[].improvisada.modificacao = REVESTIMENTO_COGNITIVO
+escolhas.itens[].improvisada.modificacao = SINTONIZADOR_NEURAL
+escolhas.itens[].improvisada.modificacao = CAMUFLADA
+escolhas.itens[].improvisada.modificacao = ISOLANTE
+escolhas.itens[].improvisada.modificacao = DISFARCADA
+escolhas.itens[].improvisada.modificacao = COMBATIVO
+escolhas.itens[].improvisada.modificacao = ARREMESSO
+escolhas.itens[].improvisada.modificacao = ESPINHOS
+escolhas.itens[].improvisada.modificacao = FAZ_PARTE
+escolhas.itens[].improvisada.modificacao = COMPARTIMENTOS_EXTRAS
+escolhas.itens[].improvisada.modificacao = CAMADAS_EXTRAS
+escolhas.itens[].improvisada.modificacao = BOLSO_TATICO
+escolhas.itens[].improvisada.modificacao = COMPARTIMENTO_MEDICO
+escolhas.itens[].improvisada.modificacao = COMPARTIMENTO_OPERACIONAL
+escolhas.itens[].improvisada.empilhamentos (obrigatório)
+escolhas.fragmentos
+escolhas.fragmentos[].id (obrigatório)
+escolhas.fragmentos[].modulo (obrigatório)
+escolhas.fragmentos[].modulo = VII
+escolhas.fragmentos[].modulo = VI
+escolhas.fragmentos[].modulo = V
+escolhas.fragmentos[].modulo = IV
+escolhas.fragmentos[].modulo = III
+escolhas.fragmentos[].modulo = II
+escolhas.fragmentos[].modulo = I
+escolhas.fragmentos[].modulo = ZERO
+escolhas.fragmentos[].doms (obrigatório)
+escolhas.fragmentos[].doms[]<DANO>
+escolhas.fragmentos[].doms[]<DANO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<DANO>.molde = DANO
+escolhas.fragmentos[].doms[]<DANO>.tipo (obrigatório)
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo (obrigatório)
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo = FISICO
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo = BALISTICO
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo = EXPLOSAO
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo = QUIMICO
+escolhas.fragmentos[].doms[]<DANO>.tipo.tipo = MENTAL
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = CORTE
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = IMPACTO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = PERFURACAO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = FOGO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = FRIO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = ELETRICO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = ACIDO
+escolhas.fragmentos[].doms[]<DANO>.tipo.subtipo = TOXICO
+escolhas.fragmentos[].doms[]<TESTE>
+escolhas.fragmentos[].doms[]<TESTE>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<TESTE>.molde = TESTE
+escolhas.fragmentos[].doms[]<TESTE>.atributo (obrigatório)
+escolhas.fragmentos[].doms[]<TESTE>.atributo = DESTREZA
+escolhas.fragmentos[].doms[]<TESTE>.atributo = INTELECTO
+escolhas.fragmentos[].doms[]<TESTE>.atributo = FORCA
+escolhas.fragmentos[].doms[]<TESTE>.atributo = MEDICINA
+escolhas.fragmentos[].doms[]<TESTE>.atributo = LUTA
+escolhas.fragmentos[].doms[]<TESTE>.atributo = SENTIDOS
+escolhas.fragmentos[].doms[]<TESTE>.atributo = PONTARIA
+escolhas.fragmentos[].doms[]<TESTE>.atributo = SOCIAL
+escolhas.fragmentos[].doms[]<TESTE>.atributo = VIGOR
+escolhas.fragmentos[].doms[]<TESTE>.atributo = VONTADE
+escolhas.fragmentos[].doms[]<PROTECAO>
+escolhas.fragmentos[].doms[]<PROTECAO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<PROTECAO>.molde = PROTECAO
+escolhas.fragmentos[].doms[]<PROTECAO>.opcao (obrigatório)
+escolhas.fragmentos[].doms[]<PROTECAO>.opcao = RD
+escolhas.fragmentos[].doms[]<PROTECAO>.opcao = DEFESA
+escolhas.fragmentos[].doms[]<PROTECAO>.opcao = MENTAL
+escolhas.fragmentos[].doms[]<PROTECAO>.reacao
+escolhas.fragmentos[].doms[]<PROTECAO>.reacao = ESQUIVAR
+escolhas.fragmentos[].doms[]<PROTECAO>.reacao = BLOQUEAR
+escolhas.fragmentos[].doms[]<PROTECAO>.reacao = RESISTIR
+escolhas.fragmentos[].doms[]<SUSTENTO>
+escolhas.fragmentos[].doms[]<SUSTENTO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<SUSTENTO>.molde = SUSTENTO
+escolhas.fragmentos[].doms[]<SUSTENTO>.opcao (obrigatório)
+escolhas.fragmentos[].doms[]<SUSTENTO>.opcao = VIDA
+escolhas.fragmentos[].doms[]<SUSTENTO>.opcao = ENERGIA
+escolhas.fragmentos[].doms[]<SUSTENTO>.opcao = MENTAL
+escolhas.fragmentos[].doms[]<DOMINIO>
+escolhas.fragmentos[].doms[]<DOMINIO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<DOMINIO>.molde = DOMINIO
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo (obrigatório)
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = DESTREZA
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = INTELECTO
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = FORCA
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = MEDICINA
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = LUTA
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = SENTIDOS
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = PONTARIA
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = SOCIAL
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = VIGOR
+escolhas.fragmentos[].doms[]<DOMINIO>.atributo = VONTADE
+escolhas.fragmentos[].doms[]<CONTROLE>
+escolhas.fragmentos[].doms[]<CONTROLE>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<CONTROLE>.molde = CONTROLE
+escolhas.fragmentos[].doms[]<PERCEPCAO>
+escolhas.fragmentos[].doms[]<PERCEPCAO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<PERCEPCAO>.molde = PERCEPCAO
+escolhas.fragmentos[].doms[]<MOVIMENTO>
+escolhas.fragmentos[].doms[]<MOVIMENTO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<MOVIMENTO>.molde = MOVIMENTO
+escolhas.fragmentos[].doms[]<VITALIDADE>
+escolhas.fragmentos[].doms[]<VITALIDADE>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<VITALIDADE>.molde = VITALIDADE
+escolhas.fragmentos[].doms[]<FENOMENO>
+escolhas.fragmentos[].doms[]<FENOMENO>.molde (obrigatório)
+escolhas.fragmentos[].doms[]<FENOMENO>.molde = FENOMENO
+escolhas.fragmentos[].uso (obrigatório)
+escolhas.fragmentos[].uso = NA_CARNE
+escolhas.fragmentos[].uso = ACOPLADO
+escolhas.fragmentos[].uso = FORJADO
+escolhas.fragmentos[].uso = SOLTO
+escolhas.fragmentos[].uso = NO_ESTOJO
+escolhas.fragmentos[].formaNatural
+escolhas.fragmentos[].desperto
+escolhas.fragmentos[].itemId
+escolhas.fragmentos[].nome
+escolhas.fragmentos[].forma
+escolhas.fragmentos[].forma = NA_CARNE
+escolhas.fragmentos[].forma = ACOPLADO
+escolhas.fragmentos[].forma = FORJADO
+escolhas.fragmentos[].efeito
+escolhas.fragmentos[].fome
+escolhas.fragmentos[].exigencia
+escolhas.fragmentos[].exigenciaQuebrada
+escolhas.fragmentos[].usosCena
+escolhas.amplificadores
+escolhas.amplificadores[].id (obrigatório)
+escolhas.amplificadores[].amplificador (obrigatório)
+escolhas.amplificadores[].amplificador = CONDICIONAMENTO
+escolhas.amplificadores[].amplificador = CONSERVADOR
+escolhas.amplificadores[].amplificador = DEFESA
+escolhas.amplificadores[].amplificador = INTERPESSOAL
+escolhas.amplificadores[].amplificador = INVENTARIO
+escolhas.amplificadores[].amplificador = LETALIDADE
+escolhas.amplificadores[].amplificador = MUSCULAR
+escolhas.amplificadores[].amplificador = PRECISAO
+escolhas.amplificadores[].amplificador = REFLEXOS
+escolhas.amplificadores[].amplificador = RESILIENCIA
+escolhas.amplificadores[].amplificador = RESISTENTE
+escolhas.amplificadores[].amplificador = SINAPSES
+escolhas.amplificadores[].amplificador = VIDA
+escolhas.amplificadores[].desligado
+escolhas.amplificadores[].usosCena
+escolhas.combos
+escolhas.combos[].id (obrigatório)
+escolhas.combos[].nome (obrigatório)
+escolhas.combos[].golpes (obrigatório)
+escolhas.combos[].golpes[].id (obrigatório)
+escolhas.combos[].golpes[].itemId
+escolhas.combos[].golpes[].arremesso
+escolhas.combos[].golpes[].habilidades (obrigatório)
+escolhas.combos[].golpes[].habilidades[].habilidade (obrigatório)
+escolhas.combos[].golpes[].habilidades[].habilidade = ABRIR_CABECAS
+escolhas.combos[].golpes[].habilidades[].habilidade = COURO_GROSSO
+escolhas.combos[].golpes[].habilidades[].habilidade = ESCUDO_HUMANO
+escolhas.combos[].golpes[].habilidades[].habilidade = ESTILO_LIVRE
+escolhas.combos[].golpes[].habilidades[].habilidade = GOLPE_ESMAGADOR
+escolhas.combos[].golpes[].habilidades[].habilidade = NA_BASE_DO_ODIO
+escolhas.combos[].golpes[].habilidades[].habilidade = RUPTURA
+escolhas.combos[].golpes[].habilidades[].habilidade = SACUDIR
+escolhas.combos[].golpes[].habilidades[].habilidade = VEM_PRA_CIMA
+escolhas.combos[].golpes[].habilidades[].habilidade = FORCA_BRUTA
+escolhas.combos[].golpes[].habilidades[].habilidade = COLADO
+escolhas.combos[].golpes[].habilidades[].habilidade = CONTRA_ATAQUE
+escolhas.combos[].golpes[].habilidades[].habilidade = EMENDAR
+escolhas.combos[].golpes[].habilidades[].habilidade = GOLPE_CERTEIRO
+escolhas.combos[].golpes[].habilidades[].habilidade = MUNICAO_EFICIENTE
+escolhas.combos[].golpes[].habilidades[].habilidade = PISTOLEIRO
+escolhas.combos[].golpes[].habilidades[].habilidade = RICOCHETE
+escolhas.combos[].golpes[].habilidades[].habilidade = TREINAMENTO_AVANCADO
+escolhas.combos[].golpes[].habilidades[].habilidade = VIGILIA
+escolhas.combos[].golpes[].habilidades[].habilidade = TANQUE
+escolhas.combos[].golpes[].habilidades[].habilidade = JOGO_DE_CORPO
+escolhas.combos[].golpes[].habilidades[].habilidade = MURALHA
+escolhas.combos[].golpes[].habilidades[].habilidade = NAO_VOU_CAIR
+escolhas.combos[].golpes[].habilidades[].habilidade = PELE_DE_FERRO
+escolhas.combos[].golpes[].habilidades[].habilidade = ANALISE_DE_CAMPO
+escolhas.combos[].golpes[].habilidades[].habilidade = CAMUFLAGEM_RAPIDA
+escolhas.combos[].golpes[].habilidades[].habilidade = DEDUCAO
+escolhas.combos[].golpes[].habilidades[].habilidade = ECLETICO
+escolhas.combos[].golpes[].habilidades[].habilidade = ENGENHOSIDADE
+escolhas.combos[].golpes[].habilidades[].habilidade = FISICA_APLICADA
+escolhas.combos[].golpes[].habilidades[].habilidade = INTERFERENCIA_CALCULADA
+escolhas.combos[].golpes[].habilidades[].habilidade = INVESTIGADOR_NATO
+escolhas.combos[].golpes[].habilidades[].habilidade = SEGUNDA_CHANCE
+escolhas.combos[].golpes[].habilidades[].habilidade = MODIFICACAO_IMPROVISADA
+escolhas.combos[].golpes[].habilidades[].habilidade = EXPLOSIVO_CASEIRO
+escolhas.combos[].golpes[].habilidades[].habilidade = PAIOL
+escolhas.combos[].golpes[].habilidades[].habilidade = REFORCO
+escolhas.combos[].golpes[].habilidades[].habilidade = SOBRECARREGAR
+escolhas.combos[].golpes[].habilidades[].habilidade = INSTINTO_ASSASSINO
+escolhas.combos[].golpes[].habilidades[].habilidade = GATUNO
+escolhas.combos[].golpes[].habilidades[].habilidade = PREDADOR_INVISIVEL
+escolhas.combos[].golpes[].habilidades[].habilidade = PRESSENTIMENTO
+escolhas.combos[].golpes[].habilidades[].habilidade = SOMBRA
+escolhas.combos[].golpes[].habilidades[].habilidade = MENTE_AFIADA
+escolhas.combos[].golpes[].habilidades[].habilidade = CLASSIFICACAO_DE_CAMPO
+escolhas.combos[].golpes[].habilidades[].habilidade = CONTROLE_DE_VARIAVEIS
+escolhas.combos[].golpes[].habilidades[].habilidade = ENCICLOPEDIA_VIVA
+escolhas.combos[].golpes[].habilidades[].habilidade = OLHO_CLINICO
+escolhas.combos[].golpes[].habilidades[].habilidade = COMPETENTE
+escolhas.combos[].golpes[].habilidades[].habilidade = ELOQUENCIA_PERSUASIVA
+escolhas.combos[].golpes[].habilidades[].habilidade = INCENTIVO
+escolhas.combos[].golpes[].habilidades[].habilidade = INSPIRADOR_NATO
+escolhas.combos[].golpes[].habilidades[].habilidade = MARCAR_ALVO
+escolhas.combos[].golpes[].habilidades[].habilidade = MOTIVACAO
+escolhas.combos[].golpes[].habilidades[].habilidade = PLANEJAMENTO_TATICO
+escolhas.combos[].golpes[].habilidades[].habilidade = SEMPRE_PREPARADO
+escolhas.combos[].golpes[].habilidades[].habilidade = SOCORRO_IMEDIATO
+escolhas.combos[].golpes[].habilidades[].habilidade = CURANDEIRO
+escolhas.combos[].golpes[].habilidades[].habilidade = AUTOPRESERVACAO
+escolhas.combos[].golpes[].habilidades[].habilidade = ESTANCAR
+escolhas.combos[].golpes[].habilidades[].habilidade = RESPOSTA_RAPIDA
+escolhas.combos[].golpes[].habilidades[].habilidade = TECNICO_DE_EMERGENCIA
+escolhas.combos[].golpes[].habilidades[].habilidade = TOM_CERTO
+escolhas.combos[].golpes[].habilidades[].habilidade = ACESSO_PRIVILEGIADO
+escolhas.combos[].golpes[].habilidades[].habilidade = CARTA_NA_MESA
+escolhas.combos[].golpes[].habilidades[].habilidade = INTERVENCAO
+escolhas.combos[].golpes[].habilidades[].habilidade = QUEBRAR_A_VONTADE
+escolhas.combos[].golpes[].habilidades[].habilidade = COMANDO
+escolhas.combos[].golpes[].habilidades[].habilidade = ANALISE_TATICA
+escolhas.combos[].golpes[].habilidades[].habilidade = EXTRAIR_POTENCIAL
+escolhas.combos[].golpes[].habilidades[].habilidade = FORMACAO_TATICA
+escolhas.combos[].golpes[].habilidades[].habilidade = RECUAR
+escolhas.combos[].golpes[].habilidades[].habilidade = MUSCULATURA_DE_IMPACTO
+escolhas.combos[].golpes[].habilidades[].habilidade = ARREMESSO_BRUTAL
+escolhas.combos[].golpes[].habilidades[].habilidade = CARAPACA_EXCESSIVA
+escolhas.combos[].golpes[].habilidades[].habilidade = DILACERAR
+escolhas.combos[].golpes[].habilidades[].habilidade = REGENERACAO
+escolhas.combos[].golpes[].habilidades[].habilidade = SALTO_BESTIAL
+escolhas.combos[].golpes[].habilidades[].habilidade = MEMORIA_PERFEITA
+escolhas.combos[].golpes[].habilidades[].habilidade = ANOMALIA
+escolhas.combos[].golpes[].habilidades[].habilidade = COLAPSO
+escolhas.combos[].golpes[].habilidades[].habilidade = DESCARGA_ELETRICA
+escolhas.combos[].golpes[].habilidades[].habilidade = PANE
+escolhas.combos[].golpes[].habilidades[].habilidade = ESTATICA
+escolhas.combos[].golpes[].habilidades[].habilidade = TRANSFUSAO
+escolhas.combos[].golpes[].habilidades[].habilidade = CONEXAO_BIZARRA
+escolhas.combos[].golpes[].habilidades[].habilidade = ENXERTO
+escolhas.combos[].golpes[].habilidades[].habilidade = EXOESQUELETO
+escolhas.combos[].golpes[].habilidades[].habilidade = FLUIDO_MEDICINAL
+escolhas.combos[].golpes[].habilidades[].habilidade = MUTAVEL
+escolhas.combos[].golpes[].habilidades[].habilidade = ADAPTAR_SE
+escolhas.combos[].golpes[].habilidades[].habilidade = ATAQUE_CALCULADO
+escolhas.combos[].golpes[].habilidades[].habilidade = ATAQUE_DUPLO
+escolhas.combos[].golpes[].habilidades[].habilidade = CARREGAR_FERIDO
+escolhas.combos[].golpes[].habilidades[].habilidade = COMBATER_COM_DUAS_ARMAS
+escolhas.combos[].golpes[].habilidades[].habilidade = DESENGAJAR
+escolhas.combos[].golpes[].habilidades[].habilidade = ESFORCO_EXTRA
+escolhas.combos[].golpes[].habilidades[].habilidade = EVASAO
+escolhas.combos[].golpes[].habilidades[].habilidade = FINTAR
+escolhas.combos[].golpes[].habilidades[].habilidade = GOLPE_CRITICO
+escolhas.combos[].golpes[].habilidades[].habilidade = GOLPE_DE_OPORTUNIDADE
+escolhas.combos[].golpes[].habilidades[].habilidade = GUARDA
+escolhas.combos[].golpes[].habilidades[].habilidade = INABALAVEL
+escolhas.combos[].golpes[].habilidades[].habilidade = LABIA
+escolhas.combos[].golpes[].habilidades[].habilidade = MAOS_RAPIDAS
+escolhas.combos[].golpes[].habilidades[].habilidade = MIRA_RELAMPAGO
+escolhas.combos[].golpes[].habilidades[].habilidade = MIMADO
+escolhas.combos[].golpes[].habilidades[].habilidade = PASSOS_FURTIVOS
+escolhas.combos[].golpes[].habilidades[].habilidade = PRIMEIROS_SOCORROS
+escolhas.combos[].golpes[].habilidades[].habilidade = QUEIMA_ROUPA
+escolhas.combos[].golpes[].habilidades[].habilidade = REDE_DE_CONEXOES
+escolhas.combos[].golpes[].habilidades[].habilidade = REPOSICIONAR
+escolhas.combos[].golpes[].habilidades[].habilidade = RESISTIR_A_DOR
+escolhas.combos[].golpes[].habilidades[].habilidade = SANGUE_FRIO
+escolhas.combos[].golpes[].habilidades[].habilidade = TOMAR_INICIATIVA
+escolhas.combos[].golpes[].habilidades[].habilidade = ULTIMO_ESFORCO
+escolhas.combos[].golpes[].habilidades[].escolha
+escolhas.combos[].golpes[].habilidades[].escolha = DADO
+escolhas.combos[].golpes[].habilidades[].escolha = VALOR
+escolhas.combos[].golpes[].habilidades[].pontos
+estado
+estado.vidaAtual
+estado.energiaAtual
+estado.gastoTurno
+estado.emTurno
+estado.acaoPadraoPerdida
+estado.acaoPadraoPerdida = PROXIMO
+estado.acaoPadraoPerdida = AGORA
+estado.furia
+estado.vidaExtra
+estado.dadosGuardados
+estado.dadosGuardados[].id (obrigatório)
+estado.dadosGuardados[].valor (obrigatório)
+estado.usos
+estado.usos[].id (obrigatório)
+estado.usos[].turno (obrigatório)
+estado.usos[].cena (obrigatório)
+estado.energeticosDia
+estado.dinheiro
+estado.divida
+estado.prestigio
+estado.patente
+estado.patente = AGENTE
+estado.patente = OPERADOR
+estado.patente = EXPERIENTE
+estado.patente = VETERANO
+estado.patente = FORCA_TAREFA
+estado.patente = FORCA_TAREFA_ESPECIAL
+estado.patente = OPERACOES_ESPECIAIS
+estado.patente = LIDER_OPERACIONAL
+estado.segundaChanceUsada
+estado.condicoes
+estado.condicoes[].id (obrigatório)
+estado.condicoes[].condicao (obrigatório)
+estado.condicoes[].condicao = SANGRAMENTO
+estado.condicoes[].condicao = EM_CHAMAS
+estado.condicoes[].condicao = ENVENENADO
+estado.condicoes[].condicao = CORROIDO
+estado.condicoes[].condicao = ATORDOADO
+estado.condicoes[].condicao = ELETRIFICADO
+estado.condicoes[].condicao = ENRIJECIDO
+estado.condicoes[].condicao = IMOBILIZADO
+estado.condicoes[].condicao = VULNERAVEL
+estado.condicoes[].condicao = EXPOSTO
+estado.condicoes[].condicao = FLANQUEANDO
+estado.condicoes[].condicao = FRAGIL
+estado.condicoes[].condicao = ABALADO
+estado.condicoes[].condicao = AGARRADO
+estado.condicoes[].condicao = BREU
+estado.condicoes[].condicao = CAIDO
+estado.condicoes[].condicao = CANSADO
+estado.condicoes[].condicao = ENLOUQUECIDO
+estado.condicoes[].condicao = ESCURIDAO
+estado.condicoes[].condicao = CEGO
+estado.condicoes[].condicao = FURTIVO
+estado.condicoes[].condicao = HESITANTE
+estado.condicoes[].condicao = INCONSCIENTE
+estado.condicoes[].condicao = LENTO
+estado.condicoes[].condicao = SURDO
+estado.condicoes[].condicao = MORRENDO
+estado.condicoes[].acumulos
+estado.condicoes[].tipoDano
+estado.condicoes[].tipoDano = FISICO
+estado.condicoes[].tipoDano = BALISTICO
+estado.condicoes[].tipoDano = EXPLOSAO
+estado.condicoes[].tipoDano = QUIMICO
+estado.condicoes[].tipoDano = MENTAL
+estado.condicoes[].faces
+estado.condicoes[].dt
+estado.condicoes[].turnos
+estado.condicoes[].ateFimDaCena
+estado.acordado
+estado.dtMorrendo
+estado.lesoes
+estado.lesoes[].id (obrigatório)
+estado.lesoes[].atributo (obrigatório)
+estado.lesoes[].atributo = DESTREZA
+estado.lesoes[].atributo = INTELECTO
+estado.lesoes[].atributo = FORCA
+estado.lesoes[].atributo = MEDICINA
+estado.lesoes[].atributo = LUTA
+estado.lesoes[].atributo = SENTIDOS
+estado.lesoes[].atributo = PONTARIA
+estado.lesoes[].atributo = SOCIAL
+estado.lesoes[].atributo = VIGOR
+estado.lesoes[].atributo = VONTADE
+estado.lesoes[].grau (obrigatório)
+estado.lesoes[].grau = LEVE
+estado.lesoes[].grau = GRAVE
+estado.lesoes[].grau = MORTAL
+estado.lesoes[].protese
+estado.lesoes[].protese.tipo (obrigatório)
+estado.lesoes[].protese.tipo = REPARO
+estado.lesoes[].protese.tipo = CONVERSAO
+estado.lesoes[].protese.desvantagem
+estado.lesoes[].protese.desvantagem = PESADA
+estado.lesoes[].protese.desvantagem = RUIDOSA
+estado.lesoes[].protese.desvantagem = EXIGENTE
+estado.lesoes[].protese.desvantagem = QUEBRADICA
+estado.lesoes[].protese.quebrada
+estado.lesoes[].suprimida
+estado.marcasSanidade
+estado.marcasSanidade[].id (obrigatório)
+estado.marcasSanidade[].tipo (obrigatório)
+estado.marcasSanidade[].tipo = MEDO
+estado.marcasSanidade[].tipo = TRAUMA
+estado.marcasSanidade[].gatilho (obrigatório)
+estado.marcasSanidade[].peso (obrigatório)
+estado.marcasSanidade[].peso = INQUIETANTE
+estado.marcasSanidade[].peso = PERTURBADORA
+estado.marcasSanidade[].peso = TRAUMATICA
+estado.marcasSanidade[].peso = DEVASTADORA
+estado.marcasSanidade[].peso = AVASSALADORA
+estado.marcasSanidade[].peso = INCONCEBIVEL
+estado.marcasSanidade[].presente
+estado.marcasSanidade[].tratado
+estado.marcasSanidade[].suprimido
+estado.marcasSanidade[].suprimido = DADO
+estado.marcasSanidade[].suprimido = TUDO
+estado.fobiaPresente
+estado.habitoPendente
+estado.penalidadesEnergia
+estado.penalidadesEnergia[].id (obrigatório)
+estado.penalidadesEnergia[].penalidade (obrigatório)
+estado.penalidadesEnergia[].penalidade = CAIMBRA
+estado.penalidadesEnergia[].penalidade = FORA_DE_RITMO
+estado.penalidadesEnergia[].penalidade = FRAGIL
+estado.penalidadesEnergia[].penalidade = BRACOS_PESADOS
+estado.penalidadesEnergia[].penalidade = GUARDA_BAIXA
+estado.penalidadesEnergia[].penalidade = INSOLACAO
+estado.penalidadesEnergia[].penalidade = ENRIJECIDO
+estado.penalidadesEnergia[].penalidade = MAOS_TREMENDO
+estado.penalidadesEnergia[].penalidade = OFEGANTE
+estado.penalidadesEnergia[].penalidade = PRESSAO_BAIXA
+estado.penalidadesEnergia[].penalidade = VISAO_TURVA
+estado.penalidadesEnergia[].penalidade = ZONZO
+estado.emAnomaliaBiologica
+estado.sustentoMentalAtivo
+estado.rejeicaoBiologica
+estado.machucadoRemovido
+estado.amaldicoado
+estado.posCargaVital
+estado.cargaVitalNestaCena
+estado.efeitos
+estado.efeitos[].id (obrigatório)
+estado.efeitos[].efeito (obrigatório)
+estado.efeitos[].efeito = ABRIR_CABECAS
+estado.efeitos[].efeito = COURO_GROSSO
+estado.efeitos[].efeito = ESCUDO_HUMANO
+estado.efeitos[].efeito = ESTILO_LIVRE
+estado.efeitos[].efeito = GOLPE_ESMAGADOR
+estado.efeitos[].efeito = NA_BASE_DO_ODIO
+estado.efeitos[].efeito = RUPTURA
+estado.efeitos[].efeito = SACUDIR
+estado.efeitos[].efeito = VEM_PRA_CIMA
+estado.efeitos[].efeito = FORCA_BRUTA
+estado.efeitos[].efeito = COLADO
+estado.efeitos[].efeito = CONTRA_ATAQUE
+estado.efeitos[].efeito = EMENDAR
+estado.efeitos[].efeito = GOLPE_CERTEIRO
+estado.efeitos[].efeito = MUNICAO_EFICIENTE
+estado.efeitos[].efeito = PISTOLEIRO
+estado.efeitos[].efeito = RICOCHETE
+estado.efeitos[].efeito = TREINAMENTO_AVANCADO
+estado.efeitos[].efeito = VIGILIA
+estado.efeitos[].efeito = TANQUE
+estado.efeitos[].efeito = JOGO_DE_CORPO
+estado.efeitos[].efeito = MURALHA
+estado.efeitos[].efeito = NAO_VOU_CAIR
+estado.efeitos[].efeito = PELE_DE_FERRO
+estado.efeitos[].efeito = ANALISE_DE_CAMPO
+estado.efeitos[].efeito = CAMUFLAGEM_RAPIDA
+estado.efeitos[].efeito = DEDUCAO
+estado.efeitos[].efeito = ECLETICO
+estado.efeitos[].efeito = ENGENHOSIDADE
+estado.efeitos[].efeito = FISICA_APLICADA
+estado.efeitos[].efeito = INTERFERENCIA_CALCULADA
+estado.efeitos[].efeito = INVESTIGADOR_NATO
+estado.efeitos[].efeito = SEGUNDA_CHANCE
+estado.efeitos[].efeito = MODIFICACAO_IMPROVISADA
+estado.efeitos[].efeito = EXPLOSIVO_CASEIRO
+estado.efeitos[].efeito = PAIOL
+estado.efeitos[].efeito = REFORCO
+estado.efeitos[].efeito = SOBRECARREGAR
+estado.efeitos[].efeito = INSTINTO_ASSASSINO
+estado.efeitos[].efeito = GATUNO
+estado.efeitos[].efeito = PREDADOR_INVISIVEL
+estado.efeitos[].efeito = PRESSENTIMENTO
+estado.efeitos[].efeito = SOMBRA
+estado.efeitos[].efeito = MENTE_AFIADA
+estado.efeitos[].efeito = CLASSIFICACAO_DE_CAMPO
+estado.efeitos[].efeito = CONTROLE_DE_VARIAVEIS
+estado.efeitos[].efeito = ENCICLOPEDIA_VIVA
+estado.efeitos[].efeito = OLHO_CLINICO
+estado.efeitos[].efeito = COMPETENTE
+estado.efeitos[].efeito = ELOQUENCIA_PERSUASIVA
+estado.efeitos[].efeito = INCENTIVO
+estado.efeitos[].efeito = INSPIRADOR_NATO
+estado.efeitos[].efeito = MARCAR_ALVO
+estado.efeitos[].efeito = MOTIVACAO
+estado.efeitos[].efeito = PLANEJAMENTO_TATICO
+estado.efeitos[].efeito = SEMPRE_PREPARADO
+estado.efeitos[].efeito = SOCORRO_IMEDIATO
+estado.efeitos[].efeito = CURANDEIRO
+estado.efeitos[].efeito = AUTOPRESERVACAO
+estado.efeitos[].efeito = ESTANCAR
+estado.efeitos[].efeito = RESPOSTA_RAPIDA
+estado.efeitos[].efeito = TECNICO_DE_EMERGENCIA
+estado.efeitos[].efeito = TOM_CERTO
+estado.efeitos[].efeito = ACESSO_PRIVILEGIADO
+estado.efeitos[].efeito = CARTA_NA_MESA
+estado.efeitos[].efeito = INTERVENCAO
+estado.efeitos[].efeito = QUEBRAR_A_VONTADE
+estado.efeitos[].efeito = COMANDO
+estado.efeitos[].efeito = ANALISE_TATICA
+estado.efeitos[].efeito = EXTRAIR_POTENCIAL
+estado.efeitos[].efeito = FORMACAO_TATICA
+estado.efeitos[].efeito = RECUAR
+estado.efeitos[].efeito = MUSCULATURA_DE_IMPACTO
+estado.efeitos[].efeito = ARREMESSO_BRUTAL
+estado.efeitos[].efeito = CARAPACA_EXCESSIVA
+estado.efeitos[].efeito = DILACERAR
+estado.efeitos[].efeito = REGENERACAO
+estado.efeitos[].efeito = SALTO_BESTIAL
+estado.efeitos[].efeito = MEMORIA_PERFEITA
+estado.efeitos[].efeito = ANOMALIA
+estado.efeitos[].efeito = COLAPSO
+estado.efeitos[].efeito = DESCARGA_ELETRICA
+estado.efeitos[].efeito = PANE
+estado.efeitos[].efeito = ESTATICA
+estado.efeitos[].efeito = TRANSFUSAO
+estado.efeitos[].efeito = CONEXAO_BIZARRA
+estado.efeitos[].efeito = ENXERTO
+estado.efeitos[].efeito = EXOESQUELETO
+estado.efeitos[].efeito = FLUIDO_MEDICINAL
+estado.efeitos[].efeito = MUTAVEL
+estado.efeitos[].efeito = ADAPTAR_SE
+estado.efeitos[].efeito = ATAQUE_CALCULADO
+estado.efeitos[].efeito = ATAQUE_DUPLO
+estado.efeitos[].efeito = CARREGAR_FERIDO
+estado.efeitos[].efeito = COMBATER_COM_DUAS_ARMAS
+estado.efeitos[].efeito = DESENGAJAR
+estado.efeitos[].efeito = ESFORCO_EXTRA
+estado.efeitos[].efeito = EVASAO
+estado.efeitos[].efeito = FINTAR
+estado.efeitos[].efeito = GOLPE_CRITICO
+estado.efeitos[].efeito = GOLPE_DE_OPORTUNIDADE
+estado.efeitos[].efeito = GUARDA
+estado.efeitos[].efeito = INABALAVEL
+estado.efeitos[].efeito = LABIA
+estado.efeitos[].efeito = MAOS_RAPIDAS
+estado.efeitos[].efeito = MIRA_RELAMPAGO
+estado.efeitos[].efeito = MIMADO
+estado.efeitos[].efeito = PASSOS_FURTIVOS
+estado.efeitos[].efeito = PRIMEIROS_SOCORROS
+estado.efeitos[].efeito = QUEIMA_ROUPA
+estado.efeitos[].efeito = REDE_DE_CONEXOES
+estado.efeitos[].efeito = REPOSICIONAR
+estado.efeitos[].efeito = RESISTIR_A_DOR
+estado.efeitos[].efeito = SANGUE_FRIO
+estado.efeitos[].efeito = TOMAR_INICIATIVA
+estado.efeitos[].efeito = ULTIMO_ESFORCO
+estado.efeitos[].efeito = LIGEIRO
+estado.efeitos[].efeito = REFLEXO
+estado.efeitos[].efeito = MAOS_VELOZES
+estado.efeitos[].efeito = PESO_DO_CORPO
+estado.efeitos[].efeito = MAO_PESADA
+estado.efeitos[].efeito = QUEBRA_GUARDA
+estado.efeitos[].efeito = PONTO_FRACO
+estado.efeitos[].efeito = DOSE_CERTA
+estado.efeitos[].efeito = CALCULO_PERFEITO
+estado.efeitos[].efeito = INSISTENCIA
+estado.efeitos[].efeito = APARAR
+estado.efeitos[].efeito = MARCACAO_CERRADA
+estado.efeitos[].efeito = MAOS_FIRMES
+estado.efeitos[].efeito = CURATIVO_REFORCADO
+estado.efeitos[].efeito = NADA_SE_PERDE
+estado.efeitos[].efeito = OLHO_FIXO
+estado.efeitos[].efeito = TIRO_LIMPO
+estado.efeitos[].efeito = FOGO_DE_COBERTURA
+estado.efeitos[].efeito = SEXTO_SENTIDO
+estado.efeitos[].efeito = ANTECIPAR
+estado.efeitos[].efeito = VER_SEM_OLHOS
+estado.efeitos[].efeito = PALAVRA_CERTA
+estado.efeitos[].efeito = PRESENCA
+estado.efeitos[].efeito = BOA_IMPRESSAO
+estado.efeitos[].efeito = CASCA_GROSSA
+estado.efeitos[].efeito = DE_PE
+estado.efeitos[].efeito = ORGANISMO_TEIMOSO
+estado.efeitos[].efeito = MENTE_BLINDADA
+estado.efeitos[].efeito = FORCA_INTERIOR
+estado.efeitos[].efeito = VONTADE_DE_FERRO
+estado.efeitos[].autor (obrigatório)
+estado.efeitos[].autor.atributos (obrigatório)
+estado.efeitos[].autor.atributos.DESTREZA (obrigatório)
+estado.efeitos[].autor.atributos.INTELECTO (obrigatório)
+estado.efeitos[].autor.atributos.FORCA (obrigatório)
+estado.efeitos[].autor.atributos.MEDICINA (obrigatório)
+estado.efeitos[].autor.atributos.LUTA (obrigatório)
+estado.efeitos[].autor.atributos.SENTIDOS (obrigatório)
+estado.efeitos[].autor.atributos.PONTARIA (obrigatório)
+estado.efeitos[].autor.atributos.SOCIAL (obrigatório)
+estado.efeitos[].autor.atributos.VIGOR (obrigatório)
+estado.efeitos[].autor.atributos.VONTADE (obrigatório)
+estado.efeitos[].autor.nivel (obrigatório)
+estado.efeitos[].machucado
+estado.efeitos[].furia
+estado.efeitos[].furia.uso (obrigatório)
+estado.efeitos[].furia.uso = RESISTENCIA
+estado.efeitos[].furia.uso = DEFESA
+estado.efeitos[].furia.pontos (obrigatório)
+estado.efeitos[].tiposDano
+estado.efeitos[].tiposDano[] = FISICO
+estado.efeitos[].tiposDano[] = BALISTICO
+estado.efeitos[].tiposDano[] = EXPLOSAO
+estado.efeitos[].tiposDano[] = QUIMICO
+estado.efeitos[].tiposDano[] = MENTAL
+estado.efeitos[].reacao
+estado.efeitos[].reacao = ESQUIVAR
+estado.efeitos[].reacao = BLOQUEAR
+estado.efeitos[].reacao = RESISTIR
+estado.efeitos[].rolado
+estado.efeitos[].potencial
+estado.efeitos[].potencial<TESTE>
+estado.efeitos[].potencial<TESTE>.tipo (obrigatório)
+estado.efeitos[].potencial<TESTE>.tipo = TESTE
+estado.efeitos[].potencial<TESTE>.atributo (obrigatório)
+estado.efeitos[].potencial<TESTE>.atributo = DESTREZA
+estado.efeitos[].potencial<TESTE>.atributo = INTELECTO
+estado.efeitos[].potencial<TESTE>.atributo = FORCA
+estado.efeitos[].potencial<TESTE>.atributo = MEDICINA
+estado.efeitos[].potencial<TESTE>.atributo = LUTA
+estado.efeitos[].potencial<TESTE>.atributo = SENTIDOS
+estado.efeitos[].potencial<TESTE>.atributo = PONTARIA
+estado.efeitos[].potencial<TESTE>.atributo = SOCIAL
+estado.efeitos[].potencial<TESTE>.atributo = VIGOR
+estado.efeitos[].potencial<TESTE>.atributo = VONTADE
+estado.efeitos[].potencial<DADO_DE_DANO>
+estado.efeitos[].potencial<DADO_DE_DANO>.tipo (obrigatório)
+estado.efeitos[].potencial<DADO_DE_DANO>.tipo = DADO_DE_DANO
+estado.efeitos[].potencial<DESLOCAMENTO>
+estado.efeitos[].potencial<DESLOCAMENTO>.tipo (obrigatório)
+estado.efeitos[].potencial<DESLOCAMENTO>.tipo = DESLOCAMENTO
+estado.efeitos[].potencial<RESISTENCIA>
+estado.efeitos[].potencial<RESISTENCIA>.tipo (obrigatório)
+estado.efeitos[].potencial<RESISTENCIA>.tipo = RESISTENCIA
+estado.efeitos[].potencial<DEFESA>
+estado.efeitos[].potencial<DEFESA>.tipo (obrigatório)
+estado.efeitos[].potencial<DEFESA>.tipo = DEFESA
+estado.efeitos[].potencial<GASTO>
+estado.efeitos[].potencial<GASTO>.tipo (obrigatório)
+estado.efeitos[].potencial<GASTO>.tipo = GASTO
+estado.efeitos[].turnos
+estado.itensAtivos
+estado.itensAtivos[].id (obrigatório)
+estado.itensAtivos[].item (obrigatório)
+estado.itensAtivos[].item = ACESSORIO_DE_COMBATE
+estado.itensAtivos[].item = ARMA_LEVE
+estado.itensAtivos[].item = ARMA_MEDIANA
+estado.itensAtivos[].item = ARMA_GRANDE
+estado.itensAtivos[].item = ARMA_PESADA
+estado.itensAtivos[].item = GRANADA_DE_MAO
+estado.itensAtivos[].item = GRANADA_DE_FRAGMENTACAO
+estado.itensAtivos[].item = GRANADA_DE_IMPACTO
+estado.itensAtivos[].item = GRANADA_INCENDIARIA
+estado.itensAtivos[].item = MOLOTOV
+estado.itensAtivos[].item = GRANADA_DE_CONGELAMENTO
+estado.itensAtivos[].item = GRANADA_DE_FUMACA
+estado.itensAtivos[].item = SUCATA_DE_EXPLOSIVOS
+estado.itensAtivos[].item = PISTOLA
+estado.itensAtivos[].item = SUBMETRALHADORA
+estado.itensAtivos[].item = ESCOPETA
+estado.itensAtivos[].item = FUZIL_DE_ASSALTO
+estado.itensAtivos[].item = BALESTRA
+estado.itensAtivos[].item = RIFLE_DE_PRECISAO
+estado.itensAtivos[].item = METRALHADORA
+estado.itensAtivos[].item = MUNICAO_9MM
+estado.itensAtivos[].item = MUNICAO_10MM
+estado.itensAtivos[].item = CARTUCHOS_12GA
+estado.itensAtivos[].item = MUNICAO_5_56MM
+estado.itensAtivos[].item = MUNICAO_7_62MM
+estado.itensAtivos[].item = MUNICAO_12_7MM
+estado.itensAtivos[].item = VIROTES
+estado.itensAtivos[].item = CELULAS_DE_PLASMA
+estado.itensAtivos[].item = TANQUE_DE_PROPANO
+estado.itensAtivos[].item = GASOLINA
+estado.itensAtivos[].item = MISSIL
+estado.itensAtivos[].item = COLETE_LEVE
+estado.itensAtivos[].item = COLETE_TATICO
+estado.itensAtivos[].item = COLETE_DE_KEVLAR
+estado.itensAtivos[].item = ROUPA_ANTI_QUIMICO
+estado.itensAtivos[].item = ARMADURA_PESADA
+estado.itensAtivos[].item = ESCUDO_LEVE
+estado.itensAtivos[].item = ESCUDO_MEDIO
+estado.itensAtivos[].item = ESCUDO_PESADO
+estado.itensAtivos[].item = ESCUDO_BARREIRA_MOVEL
+estado.itensAtivos[].item = QUEBRA_ATOMOS
+estado.itensAtivos[].item = LANCA_CHAMAS
+estado.itensAtivos[].item = TORRETA
+estado.itensAtivos[].item = MOTOSSERRA
+estado.itensAtivos[].item = BAZUCA
+estado.itensAtivos[].item = POCHETE
+estado.itensAtivos[].item = MOCHILA_PEQUENA
+estado.itensAtivos[].item = MOCHILA_MEDIANA
+estado.itensAtivos[].item = MOCHILA_CARGUEIRA
+estado.itensAtivos[].item = REFEICAO
+estado.itensAtivos[].item = RACAO_ENERGETICA
+estado.itensAtivos[].item = REFEICAO_PROTEICA
+estado.itensAtivos[].item = REFEICAO_COMPLETA
+estado.itensAtivos[].item = ENERGETICO_SIMPLES
+estado.itensAtivos[].item = ENERGETICO_REFORCADO
+estado.itensAtivos[].item = ENERGETICO_CONCENTRADO
+estado.itensAtivos[].item = PILULA_DE_ADRENALINA
+estado.itensAtivos[].item = ADESIVO_DE_LIBERACAO_LENTA
+estado.itensAtivos[].item = CARGA_VITAL
+estado.itensAtivos[].item = CONFORTO_PESSOAL
+estado.itensAtivos[].item = TANQUE_DE_OXIGENIO
+estado.itensAtivos[].item = SINALIZADOR
+estado.itensAtivos[].item = ALGEMAS
+estado.itensAtivos[].item = CONTINGENCIA_VIVA
+estado.itensAtivos[].item = CORDA_COM_GANCHO
+estado.itensAtivos[].item = DISPOSITIVO_DE_DISTRACAO
+estado.itensAtivos[].item = EQUIPAMENTO_DE_DESCANSO
+estado.itensAtivos[].item = KIT_DE_REPARO
+estado.itensAtivos[].item = LOCKPICK
+estado.itensAtivos[].item = SENSOR_DE_MOVIMENTO
+estado.itensAtivos[].item = TRAVA_DE_PORTA
+estado.itensAtivos[].item = BANDOLEIRA
+estado.itensAtivos[].item = BINOCULOS
+estado.itensAtivos[].item = KIT_DE_TRANSMISSAO_DE_RADIO
+estado.itensAtivos[].item = LANTERNA
+estado.itensAtivos[].item = LANTERNA_TATICA
+estado.itensAtivos[].item = MASCARA_DE_RESPIRACAO
+estado.itensAtivos[].item = MEDIDOR_DE_CAMPO
+estado.itensAtivos[].item = OCULOS_DE_VISAO_NOTURNA
+estado.itensAtivos[].item = OCULOS_DE_VISAO_TERMICA
+estado.itensAtivos[].item = PONTO_DE_COMUNICACAO
+estado.itensAtivos[].item = RADIO_COMUNICADOR
+estado.itensAtivos[].item = ANCORA_MNEMONICA
+estado.itensAtivos[].item = FONES_DE_RUIDO_BRANCO
+estado.itensAtivos[].item = ESTOJO_DE_CONTENCAO
+estado.itensAtivos[].item = BANDAGEM
+estado.itensAtivos[].item = SPRAY_MEDICINAL
+estado.itensAtivos[].item = GEL_CICATRIZANTE
+estado.itensAtivos[].item = POMADA_MEDICA
+estado.itensAtivos[].item = KIT_MEDICO
+estado.itensAtivos[].item = REANIMADOR
+estado.itensAtivos[].item = MALHA_REGENERATIVA
+estado.itensAtivos[].item = UNIDADE_MEDICA_PORTATIL
+estado.itensAtivos[].item = ADRENALINA
+estado.itensAtivos[].item = AMPOLA_DE_ESTIMULO_NEUROLOGICO
+estado.itensAtivos[].item = ANALGESICO
+estado.itensAtivos[].item = ANESTESIA
+estado.itensAtivos[].item = CALMANTE
+estado.itensAtivos[].item = COMPRESSOR_DE_FERIDA
+estado.itensAtivos[].item = DESFIBRILADOR
+estado.itensAtivos[].item = ESTABILIZADOR_DE_LESAO
+estado.itensAtivos[].item = ESTERILIZANTE_MEDICINAL
+estado.itensAtivos[].item = ESTIMULANTE_POTENTE
+estado.itensAtivos[].item = INALADOR_MEDICINAL
+estado.itensAtivos[].item = KIT_DE_TRATAMENTO
+estado.itensAtivos[].item = MORFINA
+estado.itensAtivos[].item = SUPRESSOR_COGNITIVO
+estado.itensAtivos[].item = SOLUCAO_ENERGIZANTE
+estado.itensAtivos[].turnos
+estado.itensAtivos[].dano
+estado.itensAtivos[].lesaoId
+estado.legados
+estado.legados[].id (obrigatório)
+estado.legados[].resultado (obrigatório)
+ajustes
+ajustes[].numero (obrigatório)
+ajustes[].numero = ATRIBUTO
+ajustes[].numero = VIDA_MAXIMA
+ajustes[].numero = ENERGIA_MAXIMA
+ajustes[].numero = LIMITE_GASTO
+ajustes[].numero = DEFESA
+ajustes[].numero = ESQUIVAR
+ajustes[].numero = BLOQUEAR
+ajustes[].numero = RESISTIR
+ajustes[].numero = RESISTENCIA_DANO
+ajustes[].numero = RESISTENCIA_TIPO
+ajustes[].numero = DESLOCAMENTO
+ajustes[].numero = INVENTARIO
+ajustes[].numero = DT_ATRIBUTO
+ajustes[].numero = DT_PERSONAGEM
+ajustes[].atributo
+ajustes[].atributo = DESTREZA
+ajustes[].atributo = INTELECTO
+ajustes[].atributo = FORCA
+ajustes[].atributo = MEDICINA
+ajustes[].atributo = LUTA
+ajustes[].atributo = SENTIDOS
+ajustes[].atributo = PONTARIA
+ajustes[].atributo = SOCIAL
+ajustes[].atributo = VIGOR
+ajustes[].atributo = VONTADE
+ajustes[].tipoDano
+ajustes[].tipoDano = FISICO
+ajustes[].tipoDano = BALISTICO
+ajustes[].tipoDano = EXPLOSAO
+ajustes[].tipoDano = QUIMICO
+ajustes[].tipoDano = MENTAL
+ajustes[].id (obrigatório)
+ajustes[].diferenca (obrigatório)
+ajustes[].motivo
+ajustes[].autorId
+ajustes[].autorNome
+ajustes[].data
+textos
+textos.aparencia
+textos.historia
+textos.anotacoes
+paraResolver
+paraResolver[].id (obrigatório)
+paraResolver[].lugar (obrigatório)
+paraResolver[].nome (obrigatório)
+paraResolver[].motivo (obrigatório)

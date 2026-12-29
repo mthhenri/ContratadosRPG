@@ -11,6 +11,7 @@ import type { LesaoDto, MarcaSanidadeDto } from "../estado";
 import type { AgenteResumoDto } from "../ficha";
 import type { FragmentoAgenteDto } from "../fragmentos";
 import type { EfeitoAtivoDto, MutacaoDto, UsoHabilidadeDto } from "../habilidades";
+import type { EscolhaPerdida } from "../preparador/atualizador-ficha";
 
 /** Tudo que mora numa lista da ficha tem código próprio, criado por quem o pôs. */
 export interface ComCodigoDto {
@@ -266,12 +267,16 @@ export interface AgenteTextosDto {
  * `montarAgente` e `calcularAgente` a cada leitura.
  */
 export interface AgenteFichaDto {
+    /** O formato em que ela foi guardada. O motor da ficha a leva até o de hoje. */
+    readonly formato: number;
     readonly nome: string;
     readonly cor: string | null;
     readonly escolhas: AgenteEscolhasDto;
     readonly estado: AgenteEstadoDto;
     readonly ajustes: readonly AgenteAjusteDto[];
     readonly textos: AgenteTextosDto;
+    /** O que saiu do jogo sem substituto. Não entra em conta nenhuma. */
+    readonly paraResolver: readonly EscolhaPerdida[];
 }
 
 /** O que vai no JSONB: a ficha sem o que tem coluna própria. */

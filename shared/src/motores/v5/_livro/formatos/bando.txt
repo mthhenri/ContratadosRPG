@@ -1,0 +1,58 @@
+formato 1
+formato
+membros
+membro
+membro.categoria
+membro.categoria = CIVIL
+membro.categoria = OPERATIVO
+membro.categoria = VETERANO
+membro.categoria = ELITE
+membro.categoria = LENDARIO
+membro.nivel
+membro.ataques
+membro.ataques[].id (obrigatório)
+membro.ataques[].arma (obrigatório)
+membro.ataques[].arma = PISTOLA
+membro.ataques[].arma = FUZIL
+membro.ataques[].arma = RIFLE
+membro.ataques[].arma = CORPO_A_CORPO
+membro.ataques[].condicao
+membro.ataques[].condicao.condicao (obrigatório)
+membro.ataques[].condicao.condicao = SANGRAMENTO
+membro.ataques[].condicao.condicao = EM_CHAMAS
+membro.ataques[].condicao.condicao = ENVENENADO
+membro.ataques[].condicao.condicao = CORROIDO
+membro.ataques[].condicao.condicao = ATORDOADO
+membro.ataques[].condicao.condicao = ELETRIFICADO
+membro.ataques[].condicao.condicao = ENRIJECIDO
+membro.ataques[].condicao.condicao = IMOBILIZADO
+membro.ataques[].condicao.condicao = VULNERAVEL
+membro.ataques[].condicao.condicao = EXPOSTO
+membro.ataques[].condicao.condicao = FLANQUEANDO
+membro.ataques[].condicao.condicao = FRAGIL
+membro.ataques[].condicao.condicao = ABALADO
+membro.ataques[].condicao.condicao = AGARRADO
+membro.ataques[].condicao.condicao = BREU
+membro.ataques[].condicao.condicao = CAIDO
+membro.ataques[].condicao.condicao = CANSADO
+membro.ataques[].condicao.condicao = ENLOUQUECIDO
+membro.ataques[].condicao.condicao = ESCURIDAO
+membro.ataques[].condicao.condicao = CEGO
+membro.ataques[].condicao.condicao = FURTIVO
+membro.ataques[].condicao.condicao = HESITANTE
+membro.ataques[].condicao.condicao = INCONSCIENTE
+membro.ataques[].condicao.condicao = LENTO
+membro.ataques[].condicao.condicao = SOBRECARREGADO
+membro.ataques[].condicao.condicao = SURDO
+membro.ataques[].condicao.condicao = MACHUCADO
+membro.ataques[].condicao.condicao = MORRENDO
+membro.ataques[].condicao.dado
+membro.ataques[].condicao.dado.quantidade (obrigatório)
+membro.ataques[].condicao.dado.faces (obrigatório)
+membro.ataques[].emArea
+vidaAtual
+paraResolver
+paraResolver[].id (obrigatório)
+paraResolver[].lugar (obrigatório)
+paraResolver[].nome (obrigatório)
+paraResolver[].motivo (obrigatório)

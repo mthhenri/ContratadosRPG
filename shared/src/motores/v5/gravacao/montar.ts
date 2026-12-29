@@ -11,8 +11,10 @@ export { criarFichaVazia, listarEscolhasNivel } from "../preparador";
 export function lerFicha(
     nome: string, cor: string | null, dados: Partial<AgenteDadosDto>,
 ): AgenteFichaDto {
-    const { ajustes, escolhas, estado, textos } = dados;
-    const completa = completarFicha({ escolhas, estado, ajustes, textos }) as AgenteFichaDto;
+    const { ajustes, escolhas, estado, formato, paraResolver, textos } = dados;
+    const completa = completarFicha({
+        formato, escolhas, estado, ajustes, textos, paraResolver,
+    }) as AgenteFichaDto;
 
     // As colunas ficam como vieram. É pela falta da cor que o site recusa um rascunho estragado.
     return { ...completa, nome, cor };
@@ -20,9 +22,9 @@ export function lerFicha(
 
 /** O que vai para o banco num bloco só. O nome e a cor são colunas. */
 export function separarDados(
-    { escolhas, estado, ajustes, textos }: AgenteFichaDto,
+    { formato, escolhas, estado, ajustes, textos, paraResolver }: AgenteFichaDto,
 ): AgenteDadosDto {
-    return { escolhas, estado, ajustes, textos };
+    return { formato, escolhas, estado, ajustes, textos, paraResolver };
 }
 
 /** Repassa ao motor da ficha a ficha guardada, para as contas a lerem. */

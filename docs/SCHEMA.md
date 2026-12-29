@@ -754,9 +754,10 @@ três funções delas. Decisão do autor em 2026-12-29, sem guardar os dados. Ve
 > recortes implementados; `ValidationPipe` genérico permanece adiado (P-003).
 > Campos de jogo nunca viram colunas — listagens usam `dados->>'campo'`.
 
-**Ficha 5.0.0:** `dados` é um `AgenteDadosDto` (`escolhas`, `estado`, `ajustes`, `textos`), de
-`shared/src/motores/v5/gravacao/`. Não guarda nenhum total, e parte ausente vale a de uma ficha vazia. As formas
-abaixo são as da 4.1.x.
+**Ficha 5.0.0:** `dados` é um `AgenteDadosDto` (`formato`, `escolhas`, `estado`, `ajustes`, `textos`,
+`paraResolver`), de `shared/src/motores/v5/gravacao/`. Não guarda nenhum total, e parte ausente vale a de uma ficha vazia.
+`formato` é o número do formato em que ela foi guardada, e ausente vale 1. `paraResolver` é o que saiu do jogo sem
+substituto. Quem tira ou renomeia algo da ficha escreve uma atualização (m12-19). As formas abaixo são as da 4.1.x.
 
 ### FichaJogadorDadosDto (final — m3-01)
 

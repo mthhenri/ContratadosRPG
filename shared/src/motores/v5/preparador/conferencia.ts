@@ -30,6 +30,12 @@ export interface Conferencia<TValor> {
     // O que cada campo de um objeto aceita.
     readonly campos?: Readonly<Record<string, Conferencia<never>>>;
 
+    // Os códigos que um valor de lista fechada aceita.
+    readonly valores?: readonly string[];
+
+    // Os formatos que o valor pode ter, pelo nome. Sem nome no que só pode ficar em branco.
+    readonly opcoes?: Readonly<Record<string, Conferencia<never>>>;
+
     // Só para o compilador: nunca é preenchido.
     readonly tipo?: (valor: TValor) => void;
 }
@@ -41,6 +47,11 @@ type CamposDe<TValor> = {
 /** Se o valor é um conjunto de campos, e não uma lista ou um valor solto. */
 export function ehObjeto(valor: unknown): valor is Readonly<Record<string, unknown>> {
     return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+
+/** Os problemas que um motor achou, todos no mesmo lugar da ficha. */
+export function apontar(lugar: string, textos: readonly string[]): readonly Falha[] {
+    return textos.map((texto) => ({ lugar, texto }));
 }
 
 export const booleano: Conferencia<boolean> = criarSimples(
@@ -92,7 +103,10 @@ export function formato(padrao: RegExp, descricao: string): Conferencia<string> 
 export function umDe<TValor extends string>(valores: readonly TValor[]): Conferencia<TValor> {
     const aceitos = new Set<unknown>(valores);
 
-    return criarSimples((valor) => (aceitos.has(valor) ? null : descreverInexistente(valor)));
+    const conferencia = criarSimples<TValor>((valor) =>
+        (aceitos.has(valor) ? null : descreverInexistente(valor)));
+
+    return { ...conferencia, valores };
 }
 
 /** O campo pode faltar. */
@@ -102,8 +116,10 @@ export function opcional<TValor>(conferencia: Conferencia<TValor>): Conferencia<
 
 /** O campo pode estar vazio de propósito. */
 export function ouNulo<TValor>(conferencia: Conferencia<TValor>): Conferencia<TValor | null> {
-    return criarConferencia((valor, lugar) =>
+    const comNulo = criarConferencia<TValor | null>((valor, lugar) =>
         (valor === null ? [] : conferencia.listarProblemas(valor, lugar)));
+
+    return { ...comNulo, opcoes: { "": conferencia } };
 }
 
 export function lista<TValor>(
@@ -173,7 +189,7 @@ export function registroParcial<TChave extends string, TValor>(
 export function conforme<TValor extends object>(
     campo: keyof TValor & string, opcoes: Readonly<Record<string, Conferencia<never>>>,
 ): Conferencia<TValor> {
-    return criarConferencia((valor, lugar) => {
+    const conferencia = criarConferencia<TValor>((valor, lugar) => {
         if (!ehObjeto(valor)) return [{ lugar, texto: "esperava um conjunto de campos" }];
 
         const escolha = valor[campo];
@@ -183,6 +199,8 @@ export function conforme<TValor extends object>(
 
         return [{ lugar: juntarLugar(lugar, campo), texto: descreverInexistente(escolha) }];
     });
+
+    return { ...conferencia, opcoes };
 }
 
 /** Uma conferência que só olha o próprio valor, e tem no máximo um problema. */

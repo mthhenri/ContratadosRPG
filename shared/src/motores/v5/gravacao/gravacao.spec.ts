@@ -427,8 +427,10 @@ describe("o que só o dono e o mestre veem", () => {
     });
 });
 
-it("toda parte da ficha tem um endereço só", () => {
-    const { escolhas, estado, textos, ...avulsas } = criarFichaVazia("Recruta");
+it("toda parte da ficha tem um endereço só, menos o formato, que ninguém muda na mão", () => {
+    const { formato, escolhas, estado, textos, ...avulsas } = criarFichaVazia("Recruta");
+
+    expect(formato).toBe(1);
     const { atributos, ...outras } = escolhas;
     const enderecar = (grupo: string, partes: object): readonly string[] =>
         Object.keys(partes).map((parte) => `${grupo}.${parte}`);

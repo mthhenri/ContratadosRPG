@@ -3,6 +3,7 @@ const NOMES: Readonly<Record<string, string>> = {
   nome: "nome",
   cor: "cor",
   ajustes: "ajustes",
+  paraResolver: "o que falta resolver",
   "escolhas.formacao": "classe e arquétipo",
   "escolhas.nivel": "Nível",
   "escolhas.atributos": "atributos",

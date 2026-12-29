@@ -3,11 +3,14 @@ import type {
 } from "../gravacao/gravacao.dtos";
 import { NUMEROS_AJUSTAVEIS } from "../ficha";
 import { conferirAlvo, montarIdAjuste } from "./ajustes";
+import { ATUALIZADOR_AGENTE } from "./atualizacoes-agente";
+import { PRIMEIRO_FORMATO } from "./atualizador-ficha";
 import {
     formato, inteiro, lista, objeto, opcional, ouNulo, texto, umDe, type Conferencia,
 } from "./conferencia";
 import {
-    CAMPOS_ALVO, CODIGO, MAXIMO_TEXTO, MAXIMO_TEXTO_LONGO, NOME_OBRIGATORIO, PONTOS_ATRIBUTOS,
+    CAMPOS_ALVO, CODIGO, MAXIMO_TEXTO, MAXIMO_TEXTO_LONGO, NOME_OBRIGATORIO, PARA_RESOLVER,
+    PONTOS_ATRIBUTOS,
 } from "./formato-comum";
 import { ESCOLHAS } from "./formato-escolhas";
 import { ESTADO } from "./formato-estado";
@@ -38,18 +41,21 @@ const AJUSTE = objeto<Ajuste>({
 });
 
 export const FICHA = objeto<Ficha>({
+    formato: inteiro(PRIMEIRO_FORMATO, ATUALIZADOR_AGENTE.formato),
     nome: NOME_OBRIGATORIO,
     cor: ouNulo(formato(/^#[0-9a-fA-F]{6}$/, "uma cor como #aabbcc")),
     escolhas: ESCOLHAS,
     estado: ESTADO,
     ajustes: lista(AJUSTE, 80),
     textos: TEXTOS,
+    paraResolver: PARA_RESOLVER,
 });
 
 // O que cada parte aceita, pelo endereço dela. Os atributos têm um endereço cada: duas pessoas
-// mexem em dois deles sem se cruzar.
+// mexem em dois deles sem se cruzar. O número do formato não tem endereço: ninguém o muda na mão.
 const PARTES: ReadonlyMap<string, Conferencia<never>> = new Map([
-    ...listarPartes("", FICHA).filter(([, { campos }]) => !campos),
+    ...listarPartes("", FICHA)
+        .filter(([parte, { campos }]) => parte !== "formato" && !campos),
     ...listarPartes("escolhas.", ESCOLHAS).filter(([parte]) => parte !== "escolhas.atributos"),
     ...listarPartes("estado.", ESTADO),
     ...listarPartes("textos.", TEXTOS),

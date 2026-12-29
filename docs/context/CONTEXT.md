@@ -53,9 +53,10 @@
 > por assunto, na [lista](../specs/done/m12-18-motor-por-assunto/ordem-dos-motores.md), o `PreparadorFicha`, que confere uma
 > ficha e que nenhuma tela ou API usa ainda, os de Criatura, NPC e Bando e a prova geral, um combate inteiro só pelo motor.
 > As funções antigas que sobraram só chamam os motores, e cada uma sai quando a tela que a usa for refeita; as 98 que nem o
-> site nem a API usavam já saíram. O Guia de Mestre da 5.0.0 ainda não
-> tem cópia em `docs/core/`, e o texto dele está atrás do motor em dois pontos decididos em 29/12: o limite de resistência
-> vale para cada tipo do golpe, e imunidade a um tipo não anda com Fraqueza a um subtipo dele. **Próxima tarefa:** não há
+> site nem a API usavam já saíram. A
+> [m12-19](../specs/done/m12-19-atualizar-ficha.spec.md) deu a ele o passo Atualizar, que leva uma ficha guardada ao formato
+> de hoje, e o preparador de criatura, NPC e Bando; **tirar ou renomear um campo ou código da ficha agora pede uma
+> atualização**, e um teste cobra. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`. **Próxima tarefa:** não há
 > outra de motor; o resto da 5.0.0 espera o visual novo ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor.
 

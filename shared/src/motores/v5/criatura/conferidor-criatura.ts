@@ -14,30 +14,37 @@ export class ConferidorCriatura {
 
     /** O que não fecha com o Guia. */
     listarProblemas(): readonly string[] {
-        return [...this.conferirBase(), ...this.conferirAtributos()];
+        return [
+            ...this.conferirNivel(), ...this.conferirEfetivo(), ...this.conferirTenacidade(),
+            ...this.conferirAtributos(),
+        ];
     }
 
-    private conferirBase(): readonly string[] {
-        const { efetivo, multiplicador, nivel, tenacidade } = this.criatura;
-        const problemas: string[] = [];
+    conferirNivel(): readonly string[] {
+        const { nivel } = this.criatura;
+        const cabe = nivel >= 0 && nivel <= NIVEL_MAXIMO_CRIATURA;
 
-        if (nivel < 0 || nivel > NIVEL_MAXIMO_CRIATURA) {
-            problemas.push(`O Nível vai de 0 a ${NIVEL_MAXIMO_CRIATURA}.`);
-        }
+        return cabe ? [] : [`O Nível vai de 0 a ${NIVEL_MAXIMO_CRIATURA}.`];
+    }
 
-        if (efetivo < 1) problemas.push("O Efetivo é 1 ou mais.");
+    conferirEfetivo(): readonly string[] {
+        return this.criatura.efetivo < 1 ? ["O Efetivo é 1 ou mais."] : [];
+    }
 
+    /** O multiplicador só existe na Absoluta. */
+    conferirTenacidade(): readonly string[] {
+        const { multiplicador, tenacidade } = this.criatura;
         const minimo = TENACIDADES[TenacidadeEnum.ABSOLUTA].multiplicador;
 
-        if (tenacidade === TenacidadeEnum.ABSOLUTA && (multiplicador ?? minimo) < minimo) {
-            problemas.push(`A Tenacidade Absoluta multiplica a Vida por ${minimo} ou mais.`);
-        }
+        const ficouBaixo = tenacidade === TenacidadeEnum.ABSOLUTA
+            && (multiplicador ?? minimo) < minimo;
 
-        return problemas;
+        return ficouBaixo
+            ? [`A Tenacidade Absoluta multiplica a Vida por ${minimo} ou mais.`] : [];
     }
 
     /** Pontos que sobram não são problema: o Guia deixa ignorá-los. */
-    private conferirAtributos(): readonly string[] {
+    conferirAtributos(): readonly string[] {
         const { atributos, nivel } = this.criatura;
         const { limite, pontos } = obterNivelCriatura(nivel);
 

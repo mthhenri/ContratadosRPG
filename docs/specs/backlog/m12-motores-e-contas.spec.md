@@ -118,6 +118,7 @@ As quinze tarefas abaixo, na ordem das dependências.
 | [m12-16](../done/m12-16-contas-das-cenas.spec.md) Contas das cenas | | Investigação, Interação Social, Furtiva, Perseguição e Resistência, só como contas | m12-15 |
 | [m12-17](../done/m12-17-divergencias-e-efeitos.spec.md) Divergências e efeitos | | O que divergia do livro e os números que só existem na mesa | m12-16 |
 | [m12-18](../done/m12-18-motor-por-assunto.spec.md) Motor por assunto | | O motor reescrito para uma pessoa ler, mais o motor da ficha | m12-17 |
+| [m12-19](../done/m12-19-atualizar-ficha.spec.md) Atualizar a ficha | | A ficha guardada num formato antigo passa para o de hoje, e o preparador de criatura, NPC e Bando | m12-18 |
 
 A separação e a escrita da 5.0.0 podem andar juntas a partir da m12-05. A publicação da m12-08 não espera a 5.0.0 ficar pronta.
 

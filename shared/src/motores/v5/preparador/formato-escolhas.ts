@@ -1,7 +1,7 @@
 import { NIVEL_MAXIMO, type PontosHerdadosDto as PontosHerdados } from "../atributos";
 import { INSTRUTOR_MAXIMO, TREINAMENTO_MAXIMO } from "../carreira";
 import { LeitorClasse, NOME_CLASSE } from "../classes";
-import type { DadoDto as Dado, FormulaDto as Formula } from "../comum";
+import type { FormulaDto as Formula } from "../comum";
 import {
     AlcanceEnum, AmplificadorEnum, ArquetipoEnum, CicatrizEnum, ClasseEnum, HabilidadeEnum,
     MaestriaEnum, ModificacaoEnum, ModuloFragmentoEnum, MoldeDomEnum, MomentoHabilidadeEnum,
@@ -25,8 +25,8 @@ import {
     umDe, type Conferencia,
 } from "./conferencia";
 import {
-    ATRIBUTO, CAMPOS_ALVO, CODIGO, ITEM, MAXIMO_LISTA, NOME, NOME_OBRIGATORIO, NUMERO, PARAGRAFO,
-    PONTOS_ATRIBUTOS, REACAO, TIPO_COMPLETO, TIPO_DANO,
+    ATRIBUTO, CAMPOS_ALVO, CODIGO, DADO, ITEM, MAXIMO_LISTA, NOME, NOME_OBRIGATORIO, NUMERO,
+    PARAGRAFO, PONTOS_ATRIBUTOS, REACAO, TIPO_COMPLETO, TIPO_DANO,
 } from "./formato-comum";
 
 // O que cada campo das escolhas do jogador aceita.
@@ -101,7 +101,7 @@ const MUTACAO = conforme<Mutacao & { readonly id: string }>("tipo", {
 });
 
 const DANO_MESA = objeto<Formula>({
-    dados: lista(objeto<Dado>({ quantidade: inteiro(1, 99), faces: inteiro(2, 100) }), 10),
+    dados: lista(DADO, 10),
     fixo: NUMERO,
 });
 

@@ -9,7 +9,8 @@ import type { AgenteFichaDto as Ficha } from "../gravacao/gravacao.dtos";
 import { conferirMutacoes, ConferidorMelhorias } from "../habilidades";
 import { conferirOrigem, conferirPersonalidade } from "../identidade";
 import { conferirMaestria } from "../maestrias";
-import type { Falha } from "./conferencia";
+import { apontarPerdidas } from "./atualizador-ficha";
+import { apontar, type Falha } from "./conferencia";
 import { LeitorFicha } from "./leitor-ficha";
 
 // Passa uma ficha que já está no formato pelas regras do livro. Cada motor confere o próprio
@@ -33,9 +34,10 @@ export class ConferidorRegras {
         });
     }
 
-    /** O que não segue o livro, na ordem da ficha. Vazio quando está tudo certo. */
+    /** O que falta resolver e, na ordem da ficha, o que não segue o livro. */
     listarFalhas(): readonly Falha[] {
         return [
+            ...apontarPerdidas(this.ficha.paraResolver),
             ...apontar("escolhas.formacao", this.classe.conferirArquetipo()),
             ...apontar("escolhas.atributos", this.conferirAtributos()),
             ...apontar("escolhas.maestria", this.conferirMaestria()),
@@ -134,8 +136,4 @@ export class ConferidorRegras {
 
         return conferirInstalados(amplificadores, limiteAmplificadores.total);
     }
-}
-
-function apontar(lugar: string, textos: readonly string[]): readonly Falha[] {
-    return textos.map((texto) => ({ lugar, texto }));
 }

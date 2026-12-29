@@ -1,9 +1,11 @@
 import { ATRIBUTOS, type Atributos } from "../atributos";
+import type { DadoDto as Dado } from "../comum";
 import {
     AtributoEnum, ItemEnum, NumeroAgenteEnum, ReacaoEnum, SubtipoDanoEnum, TipoDanoEnum,
 } from "../enums";
 import type { TipoDanoCompleto } from "../equipamento";
-import { formato, inteiro, objeto, opcional, texto, umDe } from "./conferencia";
+import type { EscolhaPerdida } from "./atualizador-ficha";
+import { formato, inteiro, lista, objeto, opcional, texto, umDe } from "./conferencia";
 
 // O que mais de uma parte da ficha usa no formato dela.
 
@@ -32,6 +34,8 @@ export const PONTOS_ATRIBUTOS = objeto<Atributos>(Object.fromEntries(
     ATRIBUTOS.map((atributo) => [atributo, inteiro(-20, 99)]),
 ) as never);
 
+export const DADO = objeto<Dado>({ quantidade: inteiro(1, 99), faces: inteiro(2, 100) });
+
 export const TIPO_COMPLETO = objeto<TipoDanoCompleto>({
     tipo: TIPO_DANO, subtipo: opcional(umDe(Object.values(SubtipoDanoEnum))),
 });
@@ -42,6 +46,14 @@ export const CAMPOS_ALVO = {
     atributo: opcional(ATRIBUTO),
     tipoDano: opcional(TIPO_DANO),
 };
+
+// O que saiu do jogo e espera a pessoa escolher outra coisa.
+export const PARA_RESOLVER = lista(objeto<EscolhaPerdida>({
+    id: CODIGO,
+    lugar: texto(200, 1),
+    nome: NOME_OBRIGATORIO,
+    motivo: PARAGRAFO,
+}), MAXIMO_LISTA);
 
 // Quantos fins de turno faltam para algo acabar sozinho.
 export const TURNOS = opcional(inteiro(1, 99));

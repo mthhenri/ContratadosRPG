@@ -1,0 +1,143 @@
+formato 1
+formato
+nivel
+efetivo
+atributos
+atributos.DESTREZA (obrigatório)
+atributos.INTELECTO (obrigatório)
+atributos.FORCA (obrigatório)
+atributos.MEDICINA (obrigatório)
+atributos.LUTA (obrigatório)
+atributos.SENTIDOS (obrigatório)
+atributos.PONTARIA (obrigatório)
+atributos.SOCIAL (obrigatório)
+atributos.VIGOR (obrigatório)
+atributos.VONTADE (obrigatório)
+tenacidade
+tenacidade = DESCARTAVEL
+tenacidade = QUEBRADICA
+tenacidade = PADRAO
+tenacidade = ROBUSTA
+tenacidade = RESISTENTE
+tenacidade = IMPLACAVEL
+tenacidade = ABSOLUTA
+multiplicador
+resistenciaDano
+resistencias
+resistencias[].tipo (obrigatório)
+resistencias[].tipo = FISICO
+resistencias[].tipo = BALISTICO
+resistencias[].tipo = EXPLOSAO
+resistencias[].tipo = QUIMICO
+resistencias[].tipo = MENTAL
+resistencias[].subtipo
+resistencias[].subtipo = CORTE
+resistencias[].subtipo = IMPACTO
+resistencias[].subtipo = PERFURACAO
+resistencias[].subtipo = FOGO
+resistencias[].subtipo = FRIO
+resistencias[].subtipo = ELETRICO
+resistencias[].subtipo = ACIDO
+resistencias[].subtipo = TOXICO
+resistencias[].valor (obrigatório)
+imunidades
+imunidades[].tipo (obrigatório)
+imunidades[].tipo = FISICO
+imunidades[].tipo = BALISTICO
+imunidades[].tipo = EXPLOSAO
+imunidades[].tipo = QUIMICO
+imunidades[].tipo = MENTAL
+imunidades[].subtipo
+imunidades[].subtipo = CORTE
+imunidades[].subtipo = IMPACTO
+imunidades[].subtipo = PERFURACAO
+imunidades[].subtipo = FOGO
+imunidades[].subtipo = FRIO
+imunidades[].subtipo = ELETRICO
+imunidades[].subtipo = ACIDO
+imunidades[].subtipo = TOXICO
+fraquezas
+fraquezas[].tipo (obrigatório)
+fraquezas[].tipo = FISICO
+fraquezas[].tipo = BALISTICO
+fraquezas[].tipo = EXPLOSAO
+fraquezas[].tipo = QUIMICO
+fraquezas[].tipo = MENTAL
+fraquezas[].subtipo
+fraquezas[].subtipo = CORTE
+fraquezas[].subtipo = IMPACTO
+fraquezas[].subtipo = PERFURACAO
+fraquezas[].subtipo = FOGO
+fraquezas[].subtipo = FRIO
+fraquezas[].subtipo = ELETRICO
+fraquezas[].subtipo = ACIDO
+fraquezas[].subtipo = TOXICO
+fraquezas[].valor (obrigatório)
+cadencia
+cadencia = SINGULAR
+cadencia = DUPLA
+cadencia = TRIPLICE
+cadencia = FRENETICA
+ataques
+ataques[].id (obrigatório)
+ataques[].bases (obrigatório)
+ataques[].dados (obrigatório)
+ataques[].dados[].quantidade (obrigatório)
+ataques[].dados[].faces (obrigatório)
+ataques[].condicao
+ataques[].condicao.condicao (obrigatório)
+ataques[].condicao.condicao = SANGRAMENTO
+ataques[].condicao.condicao = EM_CHAMAS
+ataques[].condicao.condicao = ENVENENADO
+ataques[].condicao.condicao = CORROIDO
+ataques[].condicao.condicao = ATORDOADO
+ataques[].condicao.condicao = ELETRIFICADO
+ataques[].condicao.condicao = ENRIJECIDO
+ataques[].condicao.condicao = IMOBILIZADO
+ataques[].condicao.condicao = VULNERAVEL
+ataques[].condicao.condicao = EXPOSTO
+ataques[].condicao.condicao = FLANQUEANDO
+ataques[].condicao.condicao = FRAGIL
+ataques[].condicao.condicao = ABALADO
+ataques[].condicao.condicao = AGARRADO
+ataques[].condicao.condicao = BREU
+ataques[].condicao.condicao = CAIDO
+ataques[].condicao.condicao = CANSADO
+ataques[].condicao.condicao = ENLOUQUECIDO
+ataques[].condicao.condicao = ESCURIDAO
+ataques[].condicao.condicao = CEGO
+ataques[].condicao.condicao = FURTIVO
+ataques[].condicao.condicao = HESITANTE
+ataques[].condicao.condicao = INCONSCIENTE
+ataques[].condicao.condicao = LENTO
+ataques[].condicao.condicao = SOBRECARREGADO
+ataques[].condicao.condicao = SURDO
+ataques[].condicao.condicao = MACHUCADO
+ataques[].condicao.condicao = MORRENDO
+ataques[].condicao.dado
+ataques[].condicao.dado.quantidade (obrigatório)
+ataques[].condicao.dado.faces (obrigatório)
+ataques[].mental
+ataques[].area
+ataques[].area = CORPO_A_CORPO
+ataques[].area = CURTO
+ataques[].area = MEDIO
+ataques[].area = LONGO
+ataques[].area = LONGINQUO
+deslocamento
+jeito
+jeito = PERSISTENTE
+jeito = FRENETICA
+jeito = FAMINTA
+jeito = EMBOSCADORA
+jeito = BRINCALHONA
+jeito = ATRAIDA_PELO_RUIDO
+jeito = CERCADORA
+jeito = ENXAME
+fases
+vidaAtual
+paraResolver
+paraResolver[].id (obrigatório)
+paraResolver[].lugar (obrigatório)
+paraResolver[].nome (obrigatório)
+paraResolver[].motivo (obrigatório)

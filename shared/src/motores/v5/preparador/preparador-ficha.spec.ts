@@ -14,6 +14,7 @@ import type {
 } from "../gravacao";
 import { criarFichaVazia } from "./ficha-vazia";
 import { LeitorFicha } from "./leitor-ficha";
+import { PADRAO_AGENTE } from "./padroes";
 import { PreparadorFicha, type Problema } from "./preparador-ficha";
 
 const VAZIA = criarFichaVazia("Prova");
@@ -46,7 +47,7 @@ function criarFicha(mudancas: Partial<Escolhas> = {}): Ficha {
     };
 }
 
-const preparar = (ficha: unknown) => new PreparadorFicha().preparar(ficha);
+const preparar = (ficha: unknown) => new PreparadorFicha(PADRAO_AGENTE).preparar(ficha);
 
 /** Os avisos de uma ficha certa em que só isto mudou. */
 const avisar = (mudancas: Partial<Escolhas>): readonly Problema[] =>
@@ -60,7 +61,7 @@ describe("a ficha certa", () => {
     it("passa sem nenhum problema e sai igual", () => {
         const ficha = criarFicha();
 
-        expect(preparar(ficha)).toEqual({ ficha, problemas: [] });
+        expect(preparar(ficha)).toEqual({ ficha, problemas: [], trocas: [] });
     });
 
     it.each(FICHAS_DE_PROVA)("$id está no formato, e os pontos dela fecham", (prova) => {
@@ -120,6 +121,7 @@ describe("estrutura", () => {
             problemas: [{
                 lugar: "ficha", texto: "esperava um conjunto de campos", tipo: "estrutura",
             }],
+            trocas: [],
         });
     });
 

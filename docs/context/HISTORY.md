@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-19: o motor da ficha atualiza a que foi guardada num formato antigo
+
+Uma ficha guardada antes de uma mudança do sistema era recusada. Agora o `PreparadorFicha` tem um passo antes dos outros.
+
+- **Atualizar:** a ficha guarda o número do formato. O motor aplica, em ordem, só as mudanças que faltam e conta o que
+  trocou. A lista nasce vazia, porque nenhuma ficha da 5.0.0 foi publicada.
+- **Para resolver:** a escolha que saiu do jogo sem substituto certo sai das contas e vira aviso. O motor não escolhe no
+  lugar da pessoa.
+- **Criatura, NPC e Bando** ganharam ficha guardada e preparador, só com os campos que os motores já usam.
+- **A trava:** um retrato de cada formato fica no repositório. Tirar ou renomear um campo ou código sem escrever a
+  atualização faz o teste falhar.
+- **Continua fora:** nenhuma tela ou rota chama o preparador, e quando a ficha atualizada é salva se decide na gravação.
+- **Conferido:** [verificação](../specs/done/m12-19-atualizar-ficha/verificacao.md).
+
 ## 2026-12-29 — Busca: plural, palavra pela metade e anotações da ficha 5.0.0
 
 Dois defeitos achados na revisão das pesquisas do banco. Corrigidos só na API, sem migration.

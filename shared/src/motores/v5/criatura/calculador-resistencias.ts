@@ -41,7 +41,8 @@ export class CalculadorResistencias {
         ];
     }
 
-    private conferirPontos(): readonly string[] {
+    /** As resistências e as imunidades não custam mais que os pontos. */
+    conferirPontos(): readonly string[] {
         const custo = this.calcularCusto();
         const pontos = this.calcularPontos();
 
@@ -49,7 +50,7 @@ export class CalculadorResistencias {
     }
 
     /** A primeira vale 10 + Nível ou mais. As outras, de 5 até 10 + Nível. */
-    private conferirFraquezas(): readonly string[] {
+    conferirFraquezas(): readonly string[] {
         const [primeira, ...extras] = this.protecao.fraquezas;
         const inteira = calcularFraqueza(this.nivel);
 
@@ -69,7 +70,8 @@ export class CalculadorResistencias {
         return problemas;
     }
 
-    private conferirAlvos(): readonly string[] {
+    /** O mesmo dano não pode ser resistido e ferir mais. */
+    conferirAlvos(): readonly string[] {
         const { fraquezas, imunidades = [], resistencias } = this.protecao;
         const problemas: string[] = [];
 
