@@ -20,10 +20,14 @@ function descreverSobra(sobra: number, origem: string): string {
         ? `Falta distribuir ${pontos} ${origem}.` : `${pontos} a mais que os ${origem}.`;
 }
 
+/** Põe o mesmo valor nos dez atributos, para os repasses de contas que só leem um ou nenhum. */
+export function repetirAtributo(valor: number): AtributosDto {
+    return Object.fromEntries(ATRIBUTOS.map((nome) => [nome, valor])) as AtributosDto;
+}
+
 /** Repassa ao motor um atributo já calculado, fora da ficha. */
 export function converterAtributoEmDados(atributo: number): number {
-    // O motor pede os dez atributos. Aqui só um é lido.
-    const pontos = Object.fromEntries(ATRIBUTOS.map((nome) => [nome, atributo])) as AtributosDto;
+    const pontos = repetirAtributo(atributo);
 
     return new CalculadorAtributos({ pontos, lesoes: [] }).calcularDados(ATRIBUTOS[0]);
 }

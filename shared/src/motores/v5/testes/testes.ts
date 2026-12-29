@@ -1,4 +1,4 @@
-import { ATRIBUTOS, type Atributos } from "../atributos";
+import { repetirAtributo } from "../atributos";
 import { BaseAgente, montarConta, type ContaDto } from "../comum";
 import { CalculadorDeslocamento } from "../deslocamento/calculador-deslocamento";
 import { NumeroAgenteEnum } from "../enums";
@@ -25,11 +25,6 @@ export function obterBonusDtEmpilhamento(empilhamentos: number): number {
 /** Monta o agente de um teste para entregar ao motor. */
 function criarBase({ nivel, atributos, bonus, ajustes }: TesteCalcularDto): BaseAgente {
     return new BaseAgente(nivel, atributos, { bonus, ajustes });
-}
-
-/** Põe o mesmo valor nos dez atributos, para a conta que só lê um ou nenhum. */
-function repetirAtributo(valor: number): Atributos {
-    return Object.fromEntries(ATRIBUTOS.map((atributo) => [atributo, valor])) as Atributos;
 }
 
 /** Repassa ao motor o agente, para saber quantos dados um teste rola. */

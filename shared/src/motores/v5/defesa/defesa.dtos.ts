@@ -1,6 +1,12 @@
 import type { AtributosDto } from "../atributos";
-import type { ContaDto, ModificadoresDto, ParcelaDto } from "../comum";
-import type { ReacaoEnum, TipoDanoEnum } from "../enums";
+import type { ModificadoresDto, ParcelaDto } from "../comum";
+import type { ReacaoEnum } from "../enums";
+import type { Golpe, ParteGolpe, Protecao } from "./calculador-dano";
+import type { Resistencias } from "./calculador-defesa";
+
+// Os nomes antigos dos formatos do motor. Saem quando ninguém mais os usar.
+export type ResistenciasDto = Resistencias;
+export type GolpeParteDto = Readonly<ParteGolpe>;
 
 /** Entrada de `calcularDefesa`. */
 export interface DefesaCalcularDto extends ModificadoresDto {
@@ -14,32 +20,8 @@ export interface ReacaoCalcularDto extends DefesaCalcularDto {
     readonly atributos: AtributosDto;
 }
 
-/** Resistências do agente. A resistência a dano vale contra tudo, menos Mental. */
-export interface ResistenciasDto {
-    readonly dano: ContaDto;
-    readonly tipos: Readonly<Record<TipoDanoEnum, ContaDto>>;
-}
-
-/** Uma parte de um golpe. Sem `tipo`, é dano sem tipo, e só a resistência a dano o reduz. */
-export interface GolpeParteDto {
-    readonly dano: number;
-    readonly tipo?: TipoDanoEnum;
-}
-
 /** Entrada de `calcularDanoRecebido`. */
-export interface DanoRecebidoCalcularDto {
-    /** Um golpe com dois tipos tem duas partes. */
-    readonly partes: readonly GolpeParteDto[];
-    readonly resistenciaDano: number;
-    readonly resistencias: Readonly<Partial<Record<TipoDanoEnum, number>>>;
-    readonly fraquezas?: Readonly<Partial<Record<TipoDanoEnum, number>>>;
-    /** Quanto o ataque ignora da resistência ao tipo (Perfurante, Lacerante, Tiro Limpo). */
-    readonly resistenciaIgnorada?: number;
-    /** Quantas fontes cortam pela metade: Reflexo, Resistente ou o teste contra um explosivo. */
-    readonly metades?: number;
-    /** Reduções fixas do golpe, como Couro Grosso e Evasão. */
-    readonly reducoes?: number;
-}
+export interface DanoRecebidoCalcularDto extends Golpe, Protecao {}
 
 export interface DanoRecebidoDto {
     readonly total: number;

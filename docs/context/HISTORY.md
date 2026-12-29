@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 7: `CalculadorDefesa` e `CalculadorDano`
+
+Um motor responde a Defesa, as três reações e as resistências do agente; o outro, quanto passa de um golpe, com a conta aberta.
+Os dois vieram da amostra. Nenhuma regra e nenhum número mudaram, e o autor aprovou os motores.
+
+- **Diferenças para a amostra:** as resistências entraram no `CalculadorDefesa`. Uma resistência a um tipo que um ajuste na mão
+  deixou negativa vale 0, como na conta antiga; na amostra, ela aumentava o dano.
+- **Repasses:** `calcularDefesa`, `calcularReacao`, `calcularResistencias` e `calcularDanoRecebido` continuam em
+  `defesa/defesa.ts` e só chamam os motores. `repetirAtributo` foi de `testes/` para `atributos/atributos.ts`, porque três
+  arquivos a usam.
+- **Aparar** (Defesa + Luta) segue calculado na ficha, porque depende da Maestria.
+- **Conferência:** antes do repasse, contas iguais às antigas, linha por linha, em 30 mil agentes e 200 mil golpes sorteados,
+  com resistências negativas. Os 2.548 testes do motor passam, com as fichas de prova. Lint e build do `shared` sem erro; API e
+  `frontend-v5` compilam sem mudança, e passam os 419 testes de ficha e campanha do site novo e os 120 de encontro da API. O
+  resto dessas suítes não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 6: `CalculadorDeslocamento`
 
 Um motor só responde quantos metros o agente anda com uma ação de movimento. Saiu de `testes/` para a pasta `deslocamento/`.
