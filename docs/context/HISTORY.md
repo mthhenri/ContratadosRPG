@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18: subtipo do dano das condições e conta dos acúmulos
+
+Os dois defeitos que a prova geral achou, corrigidos só no motor. As telas continuam como estavam, e o autor aprovou.
+
+- **`P-156`, resolvido:** `obterTipoCondicao` (`dano/condicoes.ts`) devolve tipo e subtipo, da tabela "Condições de Dano" do
+  livro. A função antiga, só com o tipo, chama a nova; numa condição que não causa dano, ela agora dá erro em vez de responder
+  Químico, e nenhuma tela chega a esse caso.
+- **`P-157`, resolvido no motor:** `acumularCondicao` (`combate/condicoes-combate.ts`) soma 1 acúmulo até o máximo de quem causa
+  e renova o prazo. A tela ainda não a chama.
+- **Decisões do autor,** onde o livro não era claro: no máximo de acúmulos, outro acerto ainda renova o prazo; e um golpe de prazo
+  menor não encurta a condição.
+- **Limite achado:** a ficha guarda um dado só por condição (`P-158`).
+- **Conferência:** oito testes novos, e os oito erros plantados nas contas foram acusados. A prova geral passou a usar as duas
+  funções, com os mesmos números. Os 3.042 testes do motor passam. Lint e build do `shared` sem erro; API e `frontend-v5`
+  compilam. As suítes do site e da API não foram rodadas, e o site não foi aberto.
+
 ## 2026-12-29 — m12-18, parte 18: prova geral
 
 Um combate inteiro só com as contas do motor, a última linha da lista. O motor não mudou, e o autor aprovou a parte. A spec

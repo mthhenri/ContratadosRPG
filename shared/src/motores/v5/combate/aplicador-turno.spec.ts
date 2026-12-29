@@ -5,7 +5,9 @@ import type { AgenteEstadoDto as Estado } from "../gravacao/gravacao.dtos";
 import { criarFichaVazia } from "../preparador";
 import { AplicadorTurno, contarFinsTurno } from "./aplicador-turno";
 import { cobrarHabilidades } from "./cobranca";
-import { contarTurnoCondicoes, montarCondicaoCombate } from "./condicoes-combate";
+import {
+    acumularCondicao, contarTurnoCondicoes, montarCondicaoCombate,
+} from "./condicoes-combate";
 
 function criarMotor(estado: Partial<Estado>): AplicadorTurno {
     const vazia = criarFichaVazia("Agente");
@@ -91,6 +93,40 @@ describe("cobrarHabilidades — livro, Energia e Limites de Energia", () => {
 
     it("uma Passiva só conta a vez", () => {
         expect(cobrarHabilidades([], [{ codigo: "a", custo: 0 }])).toHaveLength(1);
+    });
+});
+
+describe("acumularCondicao — livro, Condições de Dano", () => {
+    const novo = { faces: 8, turnos: 3, maximo: 2 };
+
+    it("começa em 1, soma até o máximo e renova o prazo", () => {
+        const primeiro = acumularCondicao(null, novo);
+
+        expect(primeiro).toEqual({ acumulos: 1, faces: 8, turnos: 3 });
+        expect(acumularCondicao({ ...primeiro!, turnos: 1 }, novo))
+            .toEqual({ acumulos: 2, faces: 8, turnos: 3 });
+    });
+
+    it("no máximo, só o prazo renova, e o dado continua o mesmo", () => {
+        expect(acumularCondicao({ acumulos: 2, faces: 8, turnos: 1 }, { ...novo, faces: 4 }))
+            .toEqual({ acumulos: 2, faces: 8, turnos: 3 });
+    });
+
+    it("quem tem máximo menor não tira os acúmulos que outro pôs", () => {
+        expect(acumularCondicao({ acumulos: 5, faces: 8, turnos: 2 }, novo)?.acumulos).toBe(5);
+    });
+
+    it("um golpe de prazo menor não encurta a condição", () => {
+        expect(acumularCondicao({ acumulos: 1, faces: 8, turnos: 4 }, novo)?.turnos).toBe(4);
+    });
+
+    it("com Intelecto 0, nada entra", () => {
+        expect(acumularCondicao(null, { ...novo, maximo: 0 })).toBeNull();
+    });
+
+    it("no Corroído, os acúmulos de outro tipo contam para o mesmo máximo", () => {
+        expect(acumularCondicao(null, { ...novo, emOutroTipo: 1 })?.acumulos).toBe(1);
+        expect(acumularCondicao(null, { ...novo, emOutroTipo: 2 })).toBeNull();
     });
 });
 

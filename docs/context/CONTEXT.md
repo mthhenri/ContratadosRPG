@@ -57,7 +57,7 @@
 > `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo, o Motor da
 > ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, os de Combate, Cenas, Descanso e Carreira e os de
 > Criatura, NPC e Bando. A prova geral, um combate inteiro só pelo motor, também está pronta: a lista acabou, e falta o
-> autor decidir o fechamento da spec, os `P-156` e `P-157` e as seis leituras do Guia de Mestre anotadas na parte 17 do
+> autor decidir o fechamento da spec e as seis leituras do Guia de Mestre anotadas na parte 17 do
 > `HISTORY.md`. O Guia da 5.0.0 ainda não tem cópia em `docs/core/`. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)

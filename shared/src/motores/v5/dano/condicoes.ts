@@ -1,8 +1,12 @@
 import type { DadoDto as Dado } from "../comum";
-import { NOME_MODIFICACAO, type CondicaoFabrica } from "../equipamento";
-import { CondicaoEnum, TipoDanoEnum, type ModificacaoEnum } from "../enums";
+import {
+    NOME_MODIFICACAO, type CondicaoFabrica, type TipoDanoCompleto,
+} from "../equipamento";
+import type { CondicaoEnum, ModificacaoEnum, TipoDanoEnum } from "../enums";
 import { obterBonusDtEmpilhamento } from "../testes";
-import { CONDICAO_MODIFICACAO, CONDICOES_DANO, TURNOS_CONDICAO_DANO } from "./dano.dados";
+import {
+    CONDICAO_MODIFICACAO, CONDICOES_DANO, TIPO_CONDICAO_DANO, TURNOS_CONDICAO_DANO,
+} from "./dano.dados";
 
 // As condições que um golpe aplica e o dano que elas causam.
 //
@@ -55,9 +59,18 @@ export function ehCondicaoDano(condicao: CondicaoEnum): boolean {
     return CONDICOES_DANO.includes(condicao);
 }
 
-/** O tipo do dano por turno: Físico no Sangramento e Químico nas outras. */
+/** O tipo e o subtipo do dano por turno, como Químico[Fogo] no Em Chamas. */
+export function obterTipoCondicao(condicao: CondicaoEnum): TipoDanoCompleto {
+    const tipo = TIPO_CONDICAO_DANO[condicao];
+
+    if (!tipo) throw new RangeError(`${condicao} não causa dano por turno.`);
+
+    return tipo;
+}
+
+/** Só o tipo, sem o subtipo. Função antiga: sai quando as telas usarem a de cima. */
 export function obterTipoCondicaoDano(condicao: CondicaoEnum): TipoDanoEnum {
-    return condicao === CondicaoEnum.SANGRAMENTO ? TipoDanoEnum.FISICO : TipoDanoEnum.QUIMICO;
+    return obterTipoCondicao(condicao).tipo;
 }
 
 /** As condições de um golpe, de fábrica e das modificações. Na repetida, vale a de maior DT. */

@@ -6,7 +6,7 @@ import {
     contarBasesCarregadas, estaMachucada, intercalarTurnos, type AtaqueCriatura,
     type ProtecaoCriatura,
 } from "../criatura";
-import { repartirDano, type DanoTipado } from "../dano";
+import { obterTipoCondicao, repartirDano, type DanoTipado } from "../dano";
 import { CalculadorDano } from "../defesa";
 import {
     AlcanceEnum, ArmaNpcEnum, AtributoEnum, CadenciaEnum, CategoriaNpcEnum, CondicaoEnum,
@@ -26,7 +26,7 @@ import {
     AgenteMesa, CriaturaMesa, montarTeste, rolarFormula, rolarTeste, separarPartes, usarDados,
     type Iniciativa,
 } from "../_livro/mesa";
-import { montarCondicaoCombate, type CondicaoLida } from "./condicoes-combate";
+import { acumularCondicao, montarCondicaoCombate, type CondicaoLida } from "./condicoes-combate";
 import { ordenarRodada } from "./ordem-rodada";
 import { rerolarDados } from "./rerolagem";
 
@@ -127,32 +127,34 @@ function rolarDano(
 }
 
 /** A criatura sofre uma condição de dano no começo do turno dela. */
-function sofrerCondicao(
-    condicao: CondicaoEnum, tipo: DanoTipado["tipo"], ...dados: readonly number[]
-): number {
+function sofrerCondicao(condicao: CondicaoEnum, ...dados: readonly number[]): number {
     const { acumulos = 0, faces = 0 } = criatura.lerCondicao(condicao)!;
     const formula = { dados: [{ quantidade: acumulos, faces }], fixo: 0 };
+    const { total } = rolarFormula(formula, ...dados);
 
-    return criatura.sofrer({
-        partes: separarPartes([{ dano: rolarFormula(formula, ...dados).total, tipo }]),
-    });
+    return criatura.sofrer({ partes: [{ dano: total, ...obterTipoCondicao(condicao) }] });
 }
 
-/** Mais um acúmulo da condição que o ataque leva, até o limite de quem ataca. */
-function acumular({ condicoes: [levada] }: AtaqueAgente): void {
-    const { condicao, dadoPorAcumulo, maximoAcumulos, turnos } = levada;
-    const atual = criatura.lerCondicao(condicao)?.acumulos ?? 0;
+/** Põe na criatura a condição que o ataque leva. A de dano soma um acúmulo. */
+function porCondicaoGolpe({ condicoes: [levada] }: AtaqueAgente): void {
+    const { dadoPorAcumulo, maximoAcumulos, turnos } = levada;
+    const condicao = levada.condicao as CondicaoLida["condicao"];
 
-    criatura.porCondicao(montarCondicaoCombate({
-        condicao: condicao as CondicaoLida["condicao"],
-        turnos,
-        ...(dadoPorAcumulo && {
-            acumulos: Math.min(maximoAcumulos ?? Infinity, atual + 1), faces: dadoPorAcumulo.faces,
-        }),
-    }));
+    if (!dadoPorAcumulo || maximoAcumulos === null) {
+        criatura.porCondicao(montarCondicaoCombate({ condicao, turnos }));
+
+        return;
+    }
+
+    const antes = criatura.lerCondicao(condicao);
+    const atual = antes && {
+        acumulos: antes.acumulos!, faces: antes.faces!, turnos: antes.rodadasRestantes!,
+    };
+    const { faces } = dadoPorAcumulo;
+    const acumulada = acumularCondicao(atual ?? null, { faces, turnos, maximo: maximoAcumulos });
+
+    if (acumulada) criatura.porCondicao(montarCondicaoCombate({ condicao, ...acumulada }));
 }
-
-const TOXICO = { tipo: QUIMICO, subtipo: SubtipoDanoEnum.TOXICO };
 
 describe("Prova geral — um combate inteiro só pelo motor", () => {
     it("antes da luta: as barras de todos e os ataques da criatura", () => {
@@ -364,7 +366,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
             expect(criatura.vida).toBe(207);
 
             // No crítico, o acúmulo entra sem teste.
-            acumular(ataque);
+            porCondicaoGolpe(ataque);
             artilheiro.terminarTurno();
 
             expect(criatura.lerCondicao(ENVENENADO)).toMatchObject({
@@ -375,7 +377,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
 
         it("a criatura sofre o veneno com a Fraqueza, erra as Garras e morde o Engenheiro", () => {
             // 4 + 17 da Fraqueza − 2.
-            expect(sofrerCondicao(ENVENENADO, TOXICO, 4)).toBe(19);
+            expect(sofrerCondicao(ENVENENADO, 4)).toBe(19);
             expect(criatura.vida).toBe(188);
 
             const { reacoes } = artilheiro.calculado;
@@ -449,7 +451,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
 
         it("no segundo turno, a criatura regenera e carrega um golpe", () => {
             // 5 + 17 − 2.
-            expect(sofrerCondicao(ENVENENADO, TOXICO, 5)).toBe(20);
+            expect(sofrerCondicao(ENVENENADO, 5)).toBe(20);
 
             // Residual, por ter acertado no turno anterior: 10% de 277.
             const cura = criatura.numeros.calcularRegeneracao(RegeneracaoEnum.RESIDUAL, true);
@@ -597,7 +599,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
             // DT 10 + 7 + 2 × 6 + 2 da Atordoante, contra 12 + 7 + 1.
             expect(ataque.condicoes[0]).toMatchObject({ condicao: ATORDOADO, dt: 31 });
             expect(rolarTeste(criatura.montarTeste(VIGOR), 12, 6).total).toBe(20);
-            acumular(ataque);
+            porCondicaoGolpe(ataque);
             comandante.terminarTurno();
 
             expect(criatura.vida).toBe(189);
@@ -630,7 +632,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
             // DT 10 + 7 + 2 × 2 + 2 da Tóxica. Atordoada, ela rola 1D20 em vez de 2: 9 + 8.
             expect(ataque.condicoes[0].dt).toBe(23);
             expect(rolarTeste(criatura.montarTeste(VIGOR), 9).total).toBe(17);
-            acumular(ataque);
+            porCondicaoGolpe(ataque);
             artilheiro.terminarTurno();
 
             expect(criatura.vida).toBe(130);
@@ -642,7 +644,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
 
         it("o golpe carregado derruba o Engenheiro com uma lesão Leve", () => {
             // 3 + 4 + 17 − 2: a Fraqueza e a resistência entram uma vez, e não por acúmulo.
-            expect(sofrerCondicao(ENVENENADO, TOXICO, 3, 4)).toBe(22);
+            expect(sofrerCondicao(ENVENENADO, 3, 4)).toBe(22);
             expect(criatura.vida).toBe(108);
             expect(estaMachucada(criatura.vida, criatura.numeros.calcularVida())).toBe(true);
 
@@ -753,7 +755,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
                 condicao: SANGRAMENTO, dt: 29, maximoAcumulos: 6,
             });
             expect(rolarTeste(criatura.montarTeste(VIGOR), 10, 13).total).toBe(21);
-            acumular(ataque);
+            porCondicaoGolpe(ataque);
 
             // Cada acerto corpo a corpo dá 1 de Fúria.
             bestial.mudar(...somarEstado("furia", 1));
@@ -770,8 +772,8 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
 
         it("a criatura sofre as duas condições e devolve um crítico", () => {
             // 3 + 17 − 2, e o Sangramento à parte: 6 − 2.
-            expect(sofrerCondicao(ENVENENADO, TOXICO, 1, 2)).toBe(18);
-            expect(sofrerCondicao(SANGRAMENTO, { tipo: FISICO }, 6)).toBe(4);
+            expect(sofrerCondicao(ENVENENADO, 1, 2)).toBe(18);
+            expect(sofrerCondicao(SANGRAMENTO, 6)).toBe(4);
             criatura.curar(criatura.numeros.calcularRegeneracao(RegeneracaoEnum.RESIDUAL, true));
 
             // 67 − 18 − 4 + 27.
@@ -869,7 +871,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
             expect(criatura.vida).toBe(2);
 
             // O máximo é o Intelecto 2: o prazo volta a 3, e os acúmulos não sobem.
-            acumular(ataque);
+            porCondicaoGolpe(ataque);
             expect(criatura.lerCondicao(ENVENENADO)).toMatchObject({
                 acumulos: 2, rodadasRestantes: 3,
             });
@@ -882,7 +884,7 @@ describe("Prova geral — um combate inteiro só pelo motor", () => {
             expect(artilheiro.estado.efeitos.map(({ turnos }) => turnos)).toEqual([3]);
 
             // 1 + 1 + 17 − 2.
-            expect(sofrerCondicao(ENVENENADO, TOXICO, 1, 1)).toBe(17);
+            expect(sofrerCondicao(ENVENENADO, 1, 1)).toBe(17);
             expect(criatura.vida).toBe(0);
         });
 

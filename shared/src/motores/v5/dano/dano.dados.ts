@@ -34,6 +34,14 @@ export const CONDICOES_DANO: readonly CondicaoEnum[] = [
     CondicaoEnum.CORROIDO,
 ];
 
+// O tipo do dano que cada uma causa. Livro: "Condições de Dano".
+export const TIPO_CONDICAO_DANO: Readonly<Partial<Record<CondicaoEnum, TipoDanoCompleto>>> = {
+    [CondicaoEnum.EM_CHAMAS]: { tipo: QUIMICO, subtipo: SubtipoDanoEnum.FOGO },
+    [CondicaoEnum.SANGRAMENTO]: { tipo: FISICO },
+    [CondicaoEnum.ENVENENADO]: { tipo: QUIMICO, subtipo: SubtipoDanoEnum.TOXICO },
+    [CondicaoEnum.CORROIDO]: { tipo: QUIMICO, subtipo: SubtipoDanoEnum.ACIDO },
+};
+
 export const TURNOS_CONDICAO_DANO = 3;
 
 // Metros até onde o Posicionável é detonado: 30, e mais 5 por empilhamento extra.

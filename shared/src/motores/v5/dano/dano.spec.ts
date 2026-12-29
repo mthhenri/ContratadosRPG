@@ -3,15 +3,18 @@ import { describe, expect, it } from "vitest";
 import { calcularMedia, criarParcelaDados, escreverFormula } from "../comum";
 import type { ItemAgenteDto } from "../equipamento";
 import { AlcanceEnum, AtributoEnum, CondicaoEnum, ItemEnum, TipoDanoEnum } from "../enums";
+import { CONDICOES } from "../estado";
+import { nomearTipoDano } from "../ficha";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
-import { lerSecao, lerTabelas } from "../_livro/livro";
+import { lerSecao, lerTabelas, limparTexto } from "../_livro/livro";
 import {
     calcularAlcanceAtaque, calcularDanoAtaque, calcularResistenciaIgnorada, calcularTesteAtaque,
     listarCondicoesAtaque,
 } from "./ataque";
-import { calcularDanoCondicao, obterTipoCondicaoDano } from "./condicoes";
+import { calcularDanoCondicao, obterTipoCondicao, obterTipoCondicaoDano } from "./condicoes";
 import { calcularDanoCorpo, calcularDanoSoco } from "./corpo";
+import { CONDICOES_DANO } from "./dano.dados";
 import type { AtaqueMontarDto } from "./dano.dtos";
 import { calcularExplosivo, listarCondicoesExplosivo } from "./explosivo";
 import {
@@ -293,5 +296,19 @@ describe("calcularExplosivo — livro, Explosivos e Exóticos", () => {
         for (const condicao of [
             CondicaoEnum.EM_CHAMAS, CondicaoEnum.ENVENENADO, CondicaoEnum.CORROIDO,
         ]) expect(obterTipoCondicaoDano(condicao)).toBe(TipoDanoEnum.QUIMICO);
+    });
+
+    it("cada condição de dano tem o tipo e o subtipo da tabela do livro", () => {
+        const [[, ...linhas]] = lerTabelas(lerSecao("Condições de Dano"));
+
+        const doLivro = linhas.map(([nome, tipo]) => [limparTexto(nome), limparTexto(tipo)]);
+        const doMotor = CONDICOES_DANO.map((condicao) =>
+            [CONDICOES[condicao].nome, nomearTipoDano(obterTipoCondicao(condicao))]);
+
+        expect(doMotor).toEqual(doLivro);
+    });
+
+    it("uma condição que não causa dano não tem tipo", () => {
+        expect(() => obterTipoCondicao(CondicaoEnum.ATORDOADO)).toThrow(RangeError);
     });
 });
