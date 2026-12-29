@@ -25,8 +25,8 @@ import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
     calcularPrestigioNovoAgente, DEGRAUS_HERANCA, obterDegrauHeranca,
 } from "./novo-agente";
-import { avaliarQuedaPatente, cobreGastoCivil } from "./patentes";
-import { obterPatentePorPrestigio, PATENTES } from "./patentes.dados";
+import { avaliarQuedaPatente, cobreGastoCivil, obterPatentePorPrestigio } from "./patentes";
+import { PATENTES } from "./patentes.dados";
 
 const {
     AGENTE, OPERADOR, EXPERIENTE, VETERANO, FORCA_TAREFA, OPERACOES_ESPECIAIS, LIDER_OPERACIONAL,

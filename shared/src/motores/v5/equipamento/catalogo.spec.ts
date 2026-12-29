@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { PATENTES } from "../carreira";
 import { escreverFormula } from "../comum";
 import { CategoriaItemEnum, ItemEnum, ModificacaoEnum, PorteEnum } from "../enums";
 import { lerSecao, lerTabelas } from "../_livro/livro";
@@ -162,25 +161,5 @@ describe("dano e resistência de fábrica — livro", () => {
         for (const [codigo, valor] of Object.entries(INVENTARIO_MOCHILA)) {
             expect(lerItem(codigo as ItemEnum)["Espaços e efeito"]).toBe(`+${valor} de inventário`);
         }
-    });
-});
-
-describe("PATENTES — livro, Patentes e Salário", () => {
-    it("tem Prestígio, empilhamentos, vagas, salário e crédito do livro", () => {
-        const [limites] = lerTabelas(lerSecao("Patentes e Limite de Modificações"));
-        const [salarios, creditos] = lerTabelas(lerSecao("Salário e Limite de Crédito"));
-        PATENTES.forEach((patente, indice) => {
-            const [nome, prestigio, , empilhamentos, vagas] = limites[indice + 1];
-            expect(nome).toBe(`${indice + 1}º ${patente.nome}`);
-            expect(Number(/^\d+/.exec(prestigio)![0])).toBe(patente.prestigioMinimo);
-            expect([Number(empilhamentos), Number(vagas)])
-                .toEqual([patente.empilhamentos, patente.vagas]);
-            expect(Number(salarios[indice + 1][2].replace(/\D/g, ""))).toBe(patente.salario);
-            const credito = creditos[indice + 1];
-            expect(credito[1]).toBe(patente.nome);
-            expect(credito[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase())
-                .toBe(patente.limiteCredito);
-        });
-        expect(limites).toHaveLength(PATENTES.length + 1);
     });
 });

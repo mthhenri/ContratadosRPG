@@ -52,9 +52,9 @@
 > [m12-18](../specs/active/m12-18-motor-por-assunto.spec.md), o motor reescrito por assunto, conduzida pelo autor no
 > computador dele. Prontos `CalculadorAtributos`, `CalculadorLesoes`, `LeitorExpressao`, `RoladorDados`,
 > `CalculadorTestes`, `CalculadorDeslocamento`, `CalculadorDefesa`, `CalculadorDano`, `LeitorClasse`, `CalculadorVida`,
-> `CalculadorEnergia`, `CalculadorCondicoes`, `CalculadorMorrendo` e `CalculadorSanidade`; o próximo da lista é a tabela de
-> patentes, quando o autor pedir. Criatura, NPC e Bando só depois, já no formato novo. Nada desta branch vai à `master` sem
-> autorização do autor.
+> `CalculadorEnergia`, `CalculadorCondicoes`, `CalculadorMorrendo`, `CalculadorSanidade` e a tabela de
+> patentes; os próximos da lista são os de Itens e Inventário, quando o autor pedir. Criatura, NPC e Bando só depois, já no
+> formato novo. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe

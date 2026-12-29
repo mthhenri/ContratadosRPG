@@ -2,8 +2,7 @@ import { PatenteEnum, SigiloApoioEnum, TipoMissaoEnum } from "../enums";
 import type {
     PedidoApoioAvaliarDto, PedidoApoioDto, RecompensaCalcularDto, RecompensaDto,
 } from "./carreira.dtos";
-import { obterOrdemPatente } from "./patentes";
-import { obterPatente } from "./patentes.dados";
+import { obterOrdemPatente, obterPatente } from "./patentes";
 
 /**
  * Salário e Prestígio de uma missão. A Campanha paga 1 salário por dia pago. Na falha, o salário é

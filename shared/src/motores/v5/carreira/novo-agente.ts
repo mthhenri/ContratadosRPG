@@ -3,8 +3,8 @@ import { SituacaoNovoAgenteEnum } from "../enums";
 import type {
     BonusMonetarioCalcularDto, DegrauHerancaDto, PrestigioNovoAgenteCalcularDto,
 } from "./carreira.dtos";
-import { obterOrdemPatente } from "./patentes";
-import { obterPatentePorPrestigio, PATENTES } from "./patentes.dados";
+import { obterOrdemPatente, obterPatentePorPrestigio } from "./patentes";
+import { PATENTES } from "./patentes.dados";
 
 const DINHEIRO_INICIAL = { base: 1000, porPonto: 250 } as const;
 /** Dados do dinheiro inicial. */

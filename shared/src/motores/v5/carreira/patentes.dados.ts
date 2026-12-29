@@ -1,23 +1,30 @@
 import { LimiteCreditoEnum, PatenteEnum } from "../enums";
 
-/** Uma patente: o Prestígio em que começa, os limites de modificação, o salário e o crédito. */
-export interface PatenteDefinicaoDto {
+// O que uma patente libera para o agente.
+export interface Patente {
     readonly patente: PatenteEnum;
     readonly nome: string;
+
+    // O Prestígio em que ela começa.
     readonly prestigioMinimo: number;
+
+    // Até quantos empilhamentos cada modificação pode ter.
     readonly empilhamentos: number;
+
+    // Quantas vagas cada item tem. Cada empilhamento ocupa uma.
     readonly vagas: number;
+
+    // O valor de um salário, em dinheiro.
     readonly salario: number;
+
+    // O padrão de gasto civil que a Fundação cobre.
     readonly limiteCredito: LimiteCreditoEnum;
 }
 
-/**
- * Da patente mais baixa para a mais alta.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Patentes e Limite de Modificações" e "Salário e Limite de
- * Crédito".
- */
-export const PATENTES: readonly PatenteDefinicaoDto[] = [
+// Da patente mais baixa para a mais alta.
+//
+// Livro: "Patentes e Limite de Modificações" e "Salário e Limite de Crédito".
+export const PATENTES: readonly Patente[] = [
     {
         patente: PatenteEnum.AGENTE, nome: "Agente", prestigioMinimo: 0,
         empilhamentos: 1, vagas: 2, salario: 1000, limiteCredito: LimiteCreditoEnum.BAIXO,
@@ -51,14 +58,3 @@ export const PATENTES: readonly PatenteDefinicaoDto[] = [
         empilhamentos: 3, vagas: 12, salario: 6000, limiteCredito: LimiteCreditoEnum.IRRESTRITO,
     },
 ];
-
-/** Patente de um Prestígio, sem a segunda chance de quem está caindo. */
-export function obterPatentePorPrestigio(prestigio: number): PatenteDefinicaoDto {
-    const alcancadas = PATENTES.filter(({ prestigioMinimo }) => prestigio >= prestigioMinimo);
-    return alcancadas[alcancadas.length - 1] ?? PATENTES[0];
-}
-
-/** Dados de uma patente. */
-export function obterPatente(patente: PatenteEnum): PatenteDefinicaoDto {
-    return PATENTES.find((linha) => linha.patente === patente)!;
-}

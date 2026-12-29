@@ -1,11 +1,28 @@
 import { LimiteCreditoEnum, type PatenteEnum } from "../enums";
 import type { QuedaPatenteAvaliarDto } from "./carreira.dtos";
-import { obterPatente, obterPatentePorPrestigio, PATENTES } from "./patentes.dados";
+import { PATENTES, type Patente } from "./patentes.dados";
 
-/** Posição de uma patente, a partir de 0. */
+/** O que uma patente libera: empilhamentos, vagas, salário e crédito. */
+export function obterPatente(patente: PatenteEnum): Patente {
+    return PATENTES.find((linha) => linha.patente === patente)!;
+}
+
+/** O lugar dela na tabela, a partir de 0. Serve para dizer qual de duas é a mais alta. */
 export function obterOrdemPatente(patente: PatenteEnum): number {
     return PATENTES.findIndex((linha) => linha.patente === patente);
 }
+
+/**
+ * A patente de um Prestígio: a mais alta que ele alcança. Abaixo de 0, segue Agente. Não olha a
+ * segunda chance de quem está caindo.
+ */
+export function obterPatentePorPrestigio(prestigio: number): Patente {
+    const alcancadas = PATENTES.filter(({ prestigioMinimo }) => prestigio >= prestigioMinimo);
+
+    return alcancadas.at(-1) ?? PATENTES[0];
+}
+
+// Daqui para baixo, o que espera o motor de Carreira.
 
 /**
  * Patente que vale para um agente e se ele está na segunda chance: quem cai abaixo do Prestígio da

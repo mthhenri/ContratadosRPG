@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, parte 11: tabela de patentes
+
+A tabela diz o que cada patente libera: empilhamentos, vagas, salário e crédito. Nenhuma regra e nenhum número mudaram, e o
+autor aprovou a parte.
+
+- **Sem classe:** é uma tabela, em `carreira/patentes.dados.ts`. As três consultas dela ficam em `carreira/patentes.ts`, com os
+  mesmos nomes de antes.
+- **Nome do formato:** `PatenteDefinicaoDto` virou `Patente`.
+- **À espera do motor de Carreira:** a queda de patente e o gasto civil, no mesmo `patentes.ts`, não mudaram.
+- **Conferência:** respostas iguais às antigas em todas as patentes, com Prestígio de −30 a 120; um erro plantado foi acusado. O
+  teste contra o livro saiu do catálogo de itens para `patentes.spec.ts` e agora confere também o último ponto de cada faixa de
+  Prestígio. Os 2.613 testes do motor passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5`
+  compilam sem mudança, e passam os 307 testes de ficha do site novo. O resto da suíte dele e a da API não foram rodados, e o
+  site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 10: `CalculadorCondicoes`, `CalculadorMorrendo` e `CalculadorSanidade`
 
 O primeiro diz quais condições valem no agente, o que elas tiram e o que ele ainda pode fazer. O segundo, a DT de cada turno em
