@@ -1,6 +1,5 @@
 import type { FormulaDto } from "../comum";
 import type { CondicaoCombate, CondicaoLida } from "./condicoes-combate";
-import type { Rerolagem } from "./rerolagem";
 
 /** O que um inimigo avulso precisa para agir na ordem, até a M17 trazer as criaturas. */
 export interface AvulsoIniciativaDto {
@@ -15,6 +14,5 @@ export interface AvulsoIniciativaCalculadaDto {
 }
 
 // Os nomes antigos dos formatos. Saem quando ninguém mais os usar.
-export type IniciativaRerolarDto = Rerolagem;
 export type CondicaoEmCombateDto = CondicaoCombate;
 export type CondicaoEmCombateMontarDto = CondicaoLida;

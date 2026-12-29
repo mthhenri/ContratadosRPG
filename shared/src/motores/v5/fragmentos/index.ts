@@ -2,7 +2,6 @@ export * from "./calculador-doms";
 export * from "./calculador-fragmentos";
 export * from "./conferidor-fragmentos";
 export * from "./custos";
-export * from "./doms";
 export * from "./fragmento-agente";
 export * from "./fragmentos.dados";
 export * from "./fragmentos.dtos";

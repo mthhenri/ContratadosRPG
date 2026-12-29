@@ -1,4 +1,4 @@
-import { ATRIBUTOS, type Atributos } from "../atributos";
+import { ATRIBUTOS } from "../atributos";
 import { montarRegistro } from "../comum";
 import { ArquetipoEnum, ClasseEnum, ComecoAgenteEnum, SituacaoNovoAgenteEnum } from "../enums";
 import { CalculadorFicha } from "../ficha";
@@ -79,9 +79,4 @@ export function calcularCriacao(
     criacao: AgenteCriacaoDto, temMaestria = false,
 ): AgenteCriacaoCalculadaDto {
     return new CalculadorCriacao(criacao).calcular(temMaestria);
-}
-
-/** Repassa ao motor a criação, para saber os atributos antes dos pontos bônus. */
-export function montarAtributosSemBonus(criacao: AgenteCriacaoDto): Atributos {
-    return new CalculadorCriacao(criacao).montarAtributosSemBonus();
 }

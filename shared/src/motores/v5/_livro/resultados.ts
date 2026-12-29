@@ -24,15 +24,15 @@ import {
     type AtaqueAgenteCalculadoDto, type CondicaoAtaqueAgenteDto, type TesteAtaqueAgenteDto,
 } from "../ficha";
 import {
-    calcularCustoFragmento, DEFESA_DOM_COM_REACAO, listarBonusFragmentos, listarDanoFragmentos,
-    obterNumerosDom, podeCarregarFragmento, type DanoFragmentoDto, type DomDto,
+    CalculadorDoms, CalculadorFragmentos, DEFESA_DOM_COM_REACAO, LeitorDom, podeCarregarFragmento,
+    type DanoFragmento, type DomDto,
 } from "../fragmentos";
 import {
-    calcularCustoHabilidade, calcularEfeitosAtaque, calcularNumerosHabilidade, HABILIDADES,
-    listarBonusEfeitoAtivo,
+    CalculadorEfeito, CalculadorEfeitosAtaque, calcularCustoHabilidade, calcularNumerosHabilidade,
+    HABILIDADES,
 } from "../habilidades";
 import {
-    calcularCura, calcularMultiplicadoresDescanso, calcularRecuperacao, ITENS_CURA,
+    calcularCura, calcularMultiplicadores, calcularRecuperacao, ITENS_CURA,
 } from "../recuperacao";
 import { estaMachucado } from "../saude";
 import { montarRolagemTeste } from "../testes";
@@ -247,7 +247,7 @@ function anotarDtsECorpo(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar
     const controle = doms.find(({ dom }) => dom.molde === MoldeDomEnum.CONTROLE);
     if (controle) {
         anotar(grupo, "DT do Dom de Controle",
-            agente.dtPersonagem.total + obterNumerosDom(controle).bonusDt!);
+            agente.dtPersonagem.total + new LeitorDom(controle).obterNumeros().bonusDt!);
     }
     const pontuacao = calcularPontuacaoCorporal(atributos);
     anotar(grupo, "Pontuação Corporal e soco", escreverFormula(calcularDanoCorpo(pontuacao))
@@ -262,7 +262,7 @@ function anotarDtsECorpo(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar
             atual: 0,
             maxima: barra === "vida" ? agente.vidaMaxima.total : agente.energiaMaxima.total,
             unidade: unidadesDescanso[barra].total,
-            multiplicador: calcularMultiplicadoresDescanso({ tipo })[barra],
+            multiplicador: calcularMultiplicadores({ tipo })[barra],
         });
     const { CURTO, MEDIO, LONGO } = DescansoEnum;
     anotar(grupo, "Descanso: Energia curto, médio, longo", [CURTO, MEDIO, LONGO]
@@ -277,7 +277,7 @@ function anotarDtsECorpo(ficha: FichaDeProva, agente: AgenteCalculadoDto, anotar
 function anotarDano(
     rotulo: string, formula: ContaFormulaDto, critico: readonly DanoTipadoDto[],
     { tipo, troca }: Pick<AtaqueAgenteCalculadoDto["dano"], "tipo" | "troca">,
-    item: ItemAgenteDto | null, dosFragmentos: readonly DanoFragmentoDto[], anotar: Anotar,
+    item: ItemAgenteDto | null, dosFragmentos: readonly DanoFragmento[], anotar: Anotar,
 ): void {
     const grupo = "Ataques";
     anotar(grupo, `${rotulo}: dano`, [
@@ -466,16 +466,16 @@ function anotarHabilidades(
             escreverNumeros(...numeros) + (semNivel ? " + 0" : ""));
     }
     if (ficha.agente.maestria === MaestriaEnum.PONTO_FRACO) {
-        const [parcela] = calcularEfeitosAtaque({
+        const [parcela] = new CalculadorEfeitosAtaque({
             atributos, conhecidas: [], usadas: [], intelectoPontoFraco: atributos.INTELECTO,
-        }).parcelasDano;
+        }).calcular().parcelasDano;
         anotar(grupo, "Ponto Fraco: dano a mais no alvo", parcela.fixo);
     }
     if (ficha.agente.maestria === MaestriaEnum.CURATIVO_REFORCADO) {
-        const [{ valor }] = listarBonusEfeitoAtivo({
+        const [{ valor }] = new CalculadorEfeito({
             efeito: MaestriaEnum.CURATIVO_REFORCADO,
             autor: { atributos, nivel: ficha.agente.nivel },
-        });
+        }).listarBonus();
         anotar(grupo, "Curativo Reforçado: resistência a dano do aliado", valor);
     }
 }
@@ -497,10 +497,10 @@ function anotarFragmentos(
     };
     for (const ativo of agente.doms) {
         const { fragmento, dom, indice } = ativo;
-        const somar = (numero: NumeroAgenteEnum): number => listarBonusFragmentos({
-            fragmentos: [{ ...fragmento, doms: [dom] }], itens, anomalia, sustentoMentalAtivo: true,
-        }).find((bonus) => bonus.numero === numero)!.valor;
-        const { metros, duracao, cura } = obterNumerosDom(ativo);
+        const somar = (numero: NumeroAgenteEnum): number => new CalculadorDoms({
+            fragmentos: [{ ...fragmento, doms: [dom] }], itens, anomalia,
+        }).listarBonus(true).find((bonus) => bonus.numero === numero)!.valor;
+        const { metros, duracao, cura } = new LeitorDom(ativo).obterNumeros();
         const escreverDom = (): string | null => {
             switch (dom.molde) {
                 case MoldeDomEnum.PERCEPCAO: return `${metros} m`;
@@ -530,16 +530,17 @@ function anotarFragmentos(
     }
     for (const fragmento of fragmentos) {
         if (fragmento.uso === UsoFragmentoEnum.NO_ESTOJO) {
-            if (calcularCustoFragmento(fragmento) !== 0) throw new Error("O Estojo não custa.");
+            const guardado = new CalculadorFragmentos({ fragmentos: [fragmento], itens, anomalia });
+            if (guardado.calcularCusto(fragmento) !== 0) throw new Error("O Estojo não custa.");
             anotar(grupo, `Módulo ${fragmento.modulo} no Estojo de Contenção`,
                 "custo 0, sem Dom; o conjunto pesa 1");
             continue;
         }
         const dano = fragmento.doms.find(({ molde }) => molde === MoldeDomEnum.DANO);
         if (!dano) continue;
-        const [{ dados }] = listarDanoFragmentos({
-            fragmentos: [fragmento], itens, anomalia, itemId: fragmento.itemId,
-        });
+        const [{ dados }] = new CalculadorDoms({
+            fragmentos: [fragmento], itens, anomalia,
+        }).listarDano({ itemId: fragmento.itemId });
         anotar(grupo, nomear(dano, fragmento.modulo), escreverDados(dados));
     }
 }

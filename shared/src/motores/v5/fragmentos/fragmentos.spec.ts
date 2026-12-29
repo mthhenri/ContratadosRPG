@@ -1,31 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { escreverFormula, somarFormulas, type DadoDto } from "../comum";
-import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
+import { repetirAtributo } from "../atributos";
+import {
+    BaseAgente, escreverFormula, somarFormulas, type BonusDto as Bonus, type DadoDto,
+} from "../comum";
+import { CalculadorDefesa } from "../defesa";
 import {
     AtributoEnum, ClasseEnum, ItemEnum, ModuloFragmentoEnum, MoldeDomEnum, NumeroAgenteEnum,
     PatenteEnum, ReacaoEnum, SubtipoDanoEnum, TipoDanoEnum, UsoFragmentoEnum,
 } from "../enums";
 import type { ItemAgenteDto } from "../equipamento";
-import {
-    calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularLimiteGasto, calcularVidaMaxima,
-} from "../saude";
-import { calcularDadosTeste, calcularDtPersonagem, calcularValorTeste } from "../testes";
+import { CalculadorEnergia, CalculadorVida } from "../saude";
+import { CalculadorTestes } from "../testes";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas } from "../_livro/livro";
-import {
-    listarBonusAnomaliaBiologica, listarBonusFragmentos, listarDanoFragmentos, listarDomsAtivos,
-    obterDadosDano, obterNumerosDom,
-} from "./doms";
+import { CalculadorDoms, listarBonusAnomalia } from "./calculador-doms";
+import { CalculadorFragmentos } from "./calculador-fragmentos";
+import { podeCarregarFragmento, validarFragmentos } from "./custos";
 import {
     CONTROLE_DOM, CUSTO_MODULO, DANO_DOM, DEFESA_DOM, DEFESA_DOM_COM_REACAO, MERCADO_FRAGMENTO,
     MODULOS, SUSTENTO_VIDA, VITALIDADE_DOM,
 } from "./fragmentos.dados";
 import type { DomDto, FragmentoAgenteDto } from "./fragmentos.dtos";
-import {
-    calcularCustoFragmento, calcularCustoFragmentos, podeCarregarFragmento, validarFragmentos,
-} from "./custos";
+import { LeitorDom } from "./leitor-dom";
 import {
     calcularModuloCriatura, deixaModuloZero, extrairFragmento, podeComprarFragmento,
 } from "./modulos";
@@ -86,10 +84,10 @@ describe("tabelas — livro, Fragmentos", () => {
             ]);
             expect(dominio[1][indice + 1]).toBe(`+${indice + 1}`);
             expect(vida[1][indice + 1]).toBe(`+${VITALIDADE_DOM[indice]}`);
-            const numeros = obterNumerosDom({
+            const numeros = new LeitorDom({
                 fragmento: criarFragmento(VII, []), indice, desperto: false,
                 dom: { molde: MoldeDomEnum.FENOMENO },
-            });
+            }).obterNumeros();
             expect(fenomeno[1][indice + 1]).toBe(`${numeros.metros} m`);
             expect(fenomeno[2][indice + 1]).toBe({
                 "1_TURNO": "1 turno", "1_MINUTO": "1 minuto", CENA: "até o fim da cena",
@@ -133,19 +131,23 @@ describe("extrairFragmento — livro, Extração", () => {
 });
 
 describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológica", () => {
+    type FragmentoCusto = Pick<FragmentoAgenteDto, "modulo" | "uso" | "formaNatural">;
+    const custarUm = (fragmento: FragmentoCusto, anomalia = false): number =>
+        new CalculadorFragmentos({ fragmentos: [], anomalia }).calcularCusto(fragmento);
+
     it("cobra o Módulo anterior na forma natural, dobra na Anomalia e zera no Estojo", () => {
         const custo = (modulo: ModuloFragmentoEnum, formaNatural = false, anomalia = false) =>
-            calcularCustoFragmento({ modulo, uso: NA_CARNE, formaNatural }, anomalia);
+            custarUm({ modulo, uso: NA_CARNE, formaNatural }, anomalia);
         expect([custo(IV), custo(IV, true), custo(VII, true), custo(ZERO, true)])
             .toEqual([7, 5, 1, 18]);
         expect([custo(IV, false, true), custo(IV, true, true)]).toEqual([14, 10]);
-        expect(calcularCustoFragmento({ modulo: I, uso: NO_ESTOJO })).toBe(0);
-        expect(calcularCustoFragmento({ modulo: V, uso: SOLTO })).toBe(5);
+        expect(custarUm({ modulo: I, uso: NO_ESTOJO })).toBe(0);
+        expect(custarUm({ modulo: V, uso: SOLTO })).toBe(5);
     });
 
     it("a forma natural só dá desconto imposto: solto, ele custa o do próprio Módulo", () => {
         const custo = (uso: UsoFragmentoEnum, modulo = V) =>
-            calcularCustoFragmento({ modulo, uso, formaNatural: true });
+            custarUm({ modulo, uso, formaNatural: true });
         expect([NA_CARNE, ACOPLADO, FORJADO].map((uso) => custo(uso))).toEqual([3, 3, 3]);
         expect([custo(SOLTO), custo(SOLTO, VII), custo(NO_ESTOJO)]).toEqual([5, 2, 0]);
     });
@@ -155,10 +157,10 @@ describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológi
         const uma = { ...par, modificacoes: {} };
         const custar = (
             fragmento: Partial<FragmentoAgenteDto>, item = par, anomalia = false,
-        ): number => calcularCustoFragmentos({
+        ): number => new CalculadorFragmentos({
             fragmentos: [criarFragmento(V, [], { uso: FORJADO, itemId: par.id, ...fragmento })],
-            itens: [item], anomalia, energiaSemFragmentos: 100,
-        }).conta.total;
+            itens: [item], anomalia,
+        }).calcularTotal().total;
         expect(MODULOS.map((modulo) => custar({ modulo }))).toEqual([3, 4, 7, 10, 15, 19, 27, 37]);
         expect(MODULOS.map((modulo) => custar({ modulo }, uma))).toEqual(CUSTO_MODULO);
         expect(custar({ uso: ACOPLADO })).toBe(5);
@@ -168,19 +170,20 @@ describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológi
     });
 
     it("compara com a Energia sem fragmentos: metade exata já permite", () => {
-        const avaliar = (energiaSemFragmentos: number) => calcularCustoFragmentos({
-            fragmentos: [criarFragmento(IV, []), criarFragmento(VI, [])], energiaSemFragmentos,
+        const dois = new CalculadorFragmentos({
+            fragmentos: [criarFragmento(IV, []), criarFragmento(VI, [])],
         });
-        expect(avaliar(20).conta.total).toBe(10);
-        expect(avaliar(20).permiteAnomaliaBiologica).toBe(true);
-        expect(avaliar(21).permiteAnomaliaBiologica).toBe(false);
-        expect(calcularCustoFragmentos({ fragmentos: [], energiaSemFragmentos: 0 })
-            .permiteAnomaliaBiologica).toBe(false);
+        expect(dois.calcularTotal().total).toBe(10);
+        expect(dois.permiteAnomalia(20)).toBe(true);
+        expect(dois.permiteAnomalia(21)).toBe(false);
+        expect(new CalculadorFragmentos({ fragmentos: [] }).permiteAnomalia(0)).toBe(false);
     });
 
     it("recusa o fragmento que passaria do piso, e aceita o do Estojo", () => {
-        const base = { classe: ClasseEnum.COMBATENTE, nivel: 7, destreza: 1 };
-        const energiaSemFragmentos = calcularEnergiaSemFragmentos(base);
+        const energia = new CalculadorEnergia(
+            new BaseAgente(7, repetirAtributo(1)), ClasseEnum.COMBATENTE,
+        );
+        const energiaSemFragmentos = energia.calcularSemFragmentos();
         expect(energiaSemFragmentos).toBe(26);
         const carregar = (modulo: ModuloFragmentoEnum, uso = NA_CARNE): boolean =>
             podeCarregarFragmento({
@@ -190,31 +193,34 @@ describe("custo, piso e Anomalia Biológica — livro, Custo e Anomalia Biológi
         expect(carregar(II)).toBe(true);
         expect(carregar(I)).toBe(false);
         expect(carregar(I, NO_ESTOJO)).toBe(true);
-        expect(calcularEnergiaMaxima({ ...base, custoFragmentos: 13 }).total).toBe(13);
+        expect(energia.calcularMaxima(13).total).toBe(13);
     });
 });
 
-describe("listarBonusFragmentos — livro, Dom", () => {
+describe("CalculadorDoms, bônus — livro, Dom", () => {
     const atributos = criarAtributos({ DESTREZA: 4 });
+    const criarBase = (bonus: readonly Bonus[], nivel = 7): BaseAgente =>
+        new BaseAgente(nivel, atributos, { bonus });
 
     it("o fragmento de Defesa sobe as três reações, e a reação escolhida mais uma vez", () => {
         const fragmentos = [criarFragmento(IV, [defesa])];
-        const bonus = listarBonusFragmentos({ fragmentos });
-        const reagir = (reacao: ReacaoEnum): number =>
-            calcularReacao({ reacao, atributos, nivel: 7, bonus }).total;
-        expect(calcularDefesa({ nivel: 7, bonus }).total).toBe(19);
-        expect(reagir(ReacaoEnum.ESQUIVAR)).toBe(19 + 4 + 1);
-        expect(reagir(ReacaoEnum.BLOQUEAR)).toBe(19 + 1);
-        const desperto = listarBonusFragmentos({ fragmentos, emAnomaliaBiologica: true });
-        expect(calcularResistencias({ bonus: desperto }).dano.total).toBe(1);
+        const protegido = new CalculadorDefesa(
+            criarBase(new CalculadorDoms({ fragmentos }).listarBonus()),
+        );
+        expect(protegido.calcularDefesa().total).toBe(19);
+        expect(protegido.calcularEsquivar().total).toBe(19 + 4 + 1);
+        expect(protegido.calcularBloquear().total).toBe(19 + 1);
+        const desperto = new CalculadorDoms({ fragmentos, emAnomaliaBiologica: true });
+        expect(new CalculadorDefesa(criarBase(desperto.listarBonus()))
+            .calcularResistencias().dano.total).toBe(1);
     });
 
     it("em Teste e Vitalidade, o Desperto passa de um Módulo acima, e não de dois", () => {
         const teste: DomDto = { molde: MoldeDomEnum.TESTE, atributo: AtributoEnum.LUTA };
         for (const dom of [teste, { molde: MoldeDomEnum.VITALIDADE } as const]) {
-            const escolher = (modulo: ModuloFragmentoEnum) => listarDomsAtivos({ fragmentos: [
+            const escolher = (modulo: ModuloFragmentoEnum) => new CalculadorDoms({ fragmentos: [
                 criarFragmento(modulo, [dom]), criarFragmento(VII, [dom], { desperto: true }),
-            ] }).map(({ fragmento }) => fragmento.modulo);
+            ] }).listarAtivos().map(({ fragmento }) => fragmento.modulo);
             expect([escolher(VI), escolher(V)]).toEqual([[VII], [V]]);
         }
     });
@@ -223,19 +229,21 @@ describe("listarBonusFragmentos — livro, Dom", () => {
         const rd: DomDto = { molde: MoldeDomEnum.PROTECAO, opcao: "RD" };
         const fragmentos = [criarFragmento(VI, [rd]), criarFragmento(IV, [rd])];
         const resistir = (lista: readonly FragmentoAgenteDto[]): number => {
-            const bonus = listarBonusFragmentos({ fragmentos: lista });
-            return calcularResistencias({ bonus }).dano.total;
+            const bonus = new CalculadorDoms({ fragmentos: lista }).listarBonus();
+            return new CalculadorDefesa(criarBase(bonus)).calcularResistencias().dano.total;
         };
         expect(resistir(fragmentos)).toBe(4);
         expect(resistir([...fragmentos].reverse())).toBe(4);
-        expect(listarDomsAtivos({ fragmentos: [...fragmentos, criarFragmento(VII, [defesa])] }))
+        const comDefesa = [...fragmentos, criarFragmento(VII, [defesa])];
+        expect(new CalculadorDoms({ fragmentos: comDefesa }).listarAtivos())
             .toHaveLength(2);
     });
 
     it("na cura do Sustento, o maior é o de maior média: V Desperto passa de IV Adormecido", () => {
         const vida: DomDto = { molde: MoldeDomEnum.SUSTENTO, opcao: "VIDA" };
         const curar = (...fragmentos: readonly FragmentoAgenteDto[]) =>
-            listarDomsAtivos({ fragmentos }).map((ativo) => obterNumerosDom(ativo).cura);
+            new CalculadorDoms({ fragmentos }).listarAtivos()
+                .map((ativo) => new LeitorDom(ativo).obterNumeros().cura);
         const [quinto, quarto] = [criarFragmento(V, [vida], { desperto: true }),
             criarFragmento(IV, [vida])];
         const esperado = [[{ quantidade: 2, faces: 8 }]];
@@ -248,7 +256,8 @@ describe("listarBonusFragmentos — livro, Dom", () => {
         const ler = (molde: typeof CONTROLE | typeof FENOMENO | typeof MOVIMENTO | typeof PERCEPCAO,
             desperto: boolean) => {
             const fragmentos = [criarFragmento(V, [{ molde }], { desperto })];
-            return obterNumerosDom(listarDomsAtivos({ fragmentos })[0], 13);
+            const [ativo] = new CalculadorDoms({ fragmentos }).listarAtivos();
+            return new LeitorDom(ativo).obterNumeros(13);
         };
         expect(ler(PERCEPCAO, false)).toEqual({ metros: 9, dadosSentidos: 0 });
         expect(ler(PERCEPCAO, true)).toEqual({ metros: 9, dadosSentidos: 1 });
@@ -282,9 +291,9 @@ describe("listarBonusFragmentos — livro, Dom", () => {
     it("cada molde cai no número certo, Adormecido e Desperto", () => {
         const n = NumeroAgenteEnum;
         const listar = (dom: DomDto, desperto = false, sustentoMentalAtivo = false) =>
-            listarBonusFragmentos({
-                fragmentos: [criarFragmento(V, [dom], { desperto })], sustentoMentalAtivo,
-            }).map(({ numero, valor }) => [numero, valor]);
+            new CalculadorDoms({
+                fragmentos: [criarFragmento(V, [dom], { desperto })],
+            }).listarBonus(sustentoMentalAtivo).map(({ numero, valor }) => [numero, valor]);
         const teste: DomDto = { molde: MoldeDomEnum.TESTE, atributo: AtributoEnum.LUTA };
         expect(listar(teste)).toEqual([[n.VALOR_TESTE, 3]]);
         expect(listar(teste, true)).toEqual([[n.VALOR_TESTE, 3], [n.DADOS_TESTE, 1]]);
@@ -308,7 +317,7 @@ describe("listarBonusFragmentos — livro, Dom", () => {
     });
 
     it("chega na Vida, no limite de gasto, no teste e na DT", () => {
-        const bonus = listarBonusFragmentos({
+        const bonus = new CalculadorDoms({
             fragmentos: [
                 criarFragmento(III, [
                     vitalidade, { molde: MoldeDomEnum.SUSTENTO, opcao: "ENERGIA" },
@@ -318,28 +327,30 @@ describe("listarBonusFragmentos — livro, Dom", () => {
                     { molde: MoldeDomEnum.DOMINIO, atributo: null },
                 ]),
             ],
-        });
-        const luta = { atributo: AtributoEnum.LUTA, atributos, nivel: 7, bonus };
-        const vida = { classe: ClasseEnum.COMBATENTE, nivel: 7, vigor: 4, bonus };
-        expect(calcularVidaMaxima(vida).total).toBe(97 + 18);
-        expect(calcularLimiteGasto({ nivel: 7, bonus }).total).toBe(14);
-        expect(calcularValorTeste(luta).total).toBe(14);
-        expect(calcularDtPersonagem({ nivel: 7, bonus }).total).toBe(27);
+        }).listarBonus();
+        const { COMBATENTE } = ClasseEnum;
+        const base = criarBase(bonus);
+        const vigoroso = new BaseAgente(7, repetirAtributo(4), { bonus });
+        expect(new CalculadorVida(vigoroso, COMBATENTE).calcularMaxima().total).toBe(97 + 18);
+        expect(new CalculadorEnergia(base, COMBATENTE).calcularLimiteGasto().total).toBe(14);
+        const testes = new CalculadorTestes(base);
+        expect(testes.calcularValorFixo(AtributoEnum.LUTA).total).toBe(14);
+        expect(testes.calcularDtPersonagem().total).toBe(27);
     });
 
     it("a habilidade Anomalia usa o Módulo acima; o I e o Zero ficam na última linha", () => {
-        const vida = (modulo: ModuloFragmentoEnum): number => listarBonusFragmentos({
+        const vida = (modulo: ModuloFragmentoEnum): number => new CalculadorDoms({
             fragmentos: [criarFragmento(modulo, [vitalidade])], anomalia: true,
-        })[0].valor;
+        }).listarBonus()[0].valor;
         expect([vida(VII), vida(II), vida(I), vida(ZERO)]).toEqual([6, 30, 30, 30]);
     });
 
     it("o Dom de um item só vale com ele em uso e inteiro; solto e no Estojo, nunca", () => {
         const colete = criarItem(ItemEnum.COLETE_LEVE);
-        const contar = (uso: UsoFragmentoEnum, item = colete): number => listarBonusFragmentos({
+        const contar = (uso: UsoFragmentoEnum, item = colete): number => new CalculadorDoms({
             fragmentos: [criarFragmento(V, [vitalidade], { uso, itemId: colete.id })],
             itens: [item],
-        }).length;
+        }).listarBonus().length;
         expect([contar(ACOPLADO), contar(FORJADO), contar(SOLTO), contar(NO_ESTOJO)])
             .toEqual([1, 1, 0, 0]);
         expect(contar(ACOPLADO, { ...colete, emUso: false })).toBe(0);
@@ -347,22 +358,20 @@ describe("listarBonusFragmentos — livro, Dom", () => {
     });
 
     it("em Anomalia Biológica, todo teste perde um dado", () => {
-        const dados = calcularDadosTeste({
-            atributo: AtributoEnum.VIGOR, atributos, nivel: 0,
-            bonus: listarBonusAnomaliaBiologica(),
-        });
+        const dados = new CalculadorTestes(criarBase(listarBonusAnomalia(), 0))
+            .calcularDados(AtributoEnum.VIGOR);
         expect(dados.total).toBe(0);
     });
 });
 
-describe("listarDanoFragmentos — livro, Usos e Dom", () => {
+describe("CalculadorDoms, dano — livro, Usos e Dom", () => {
     const par = criarItem(ItemEnum.PISTOLA, { modificacoes: { AKIMBO: 1 } });
     const fogo: DomDto = {
         molde: MoldeDomEnum.DANO,
         tipo: { tipo: TipoDanoEnum.QUIMICO, subtipo: SubtipoDanoEnum.FOGO },
     };
     const rolar = (fragmentos: readonly FragmentoAgenteDto[], itemId?: string): string[] =>
-        listarDanoFragmentos({ fragmentos, itens: [par], itemId })
+        new CalculadorDoms({ fragmentos, itens: [par] }).listarDano({ itemId })
             .map(({ dados }) => escreverDados(dados));
     const noPar = { uso: ACOPLADO, itemId: par.id };
 
@@ -393,7 +402,7 @@ describe("listarDanoFragmentos — livro, Usos e Dom", () => {
         const [ativo] = [{
             fragmento: fragmentos[0], dom: danoFisico, indice: 5, desperto: true,
         }];
-        expect(escreverDados(obterDadosDano(ativo))).toBe("1D20 + 2D10");
+        expect(escreverDados(new LeitorDom(ativo).obterDadosDano())).toBe("1D20 + 2D10");
     });
 });
 

@@ -5,11 +5,11 @@ import type { IniciativaParticipanteDto } from "../testes";
 import { CalculadorIniciativa } from "./calculador-iniciativa";
 import type {
     AvulsoIniciativaCalculadaDto, AvulsoIniciativaDto, CondicaoEmCombateDto,
-    CondicaoEmCombateMontarDto, IniciativaRerolarDto,
+    CondicaoEmCombateMontarDto,
 } from "./combate.dtos";
 import { contarTurnoCondicoes, montarCondicaoCombate } from "./condicoes-combate";
 import { estaoEmpatados } from "./ordem-rodada";
-import { rerolarDados, rerolarPiores } from "./rerolagem";
+import { rerolarPiores } from "./rerolagem";
 
 // As funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
 
@@ -21,13 +21,6 @@ export function calcularIniciativaAvulso(
     const iniciativa = new CalculadorIniciativa(new BaseAgente(0, atributos));
 
     return { formula: iniciativa.montarFormula(), rerolagens: iniciativa.contarRerolagens() };
-}
-
-/** Repassa ao motor os dados que a pessoa quer rolar de novo. */
-export function rerolarIniciativa(
-    dto: IniciativaRerolarDto, sortear?: SorteioDado,
-): FormulaRoladaDto {
-    return rerolarDados(dto, sortear);
 }
 
 /** Repassa ao motor a Iniciativa rolada, para trocar os piores dados. */

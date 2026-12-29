@@ -8,15 +8,12 @@ import { nomearTipoDano } from "../ficha";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas, limparTexto } from "../_livro/livro";
-import {
-    calcularAlcanceAtaque, calcularDanoAtaque, calcularResistenciaIgnorada, calcularTesteAtaque,
-    listarCondicoesAtaque,
-} from "./ataque";
+import { CalculadorAtaque } from "./calculador-ataque";
+import { CalculadorExplosivo } from "./calculador-explosivo";
 import { calcularDanoCondicao, obterTipoCondicao, obterTipoCondicaoDano } from "./condicoes";
 import { calcularDanoCorpo, calcularDanoSoco } from "./corpo";
 import { CONDICOES_DANO } from "./dano.dados";
-import type { AtaqueMontarDto } from "./dano.dtos";
-import { calcularExplosivo, listarCondicoesExplosivo } from "./explosivo";
+import type { AtaqueMontarDto, DanoAtaqueDto as DanoAtaque } from "./dano.dtos";
 import {
     calcularDanoCritico, calcularDanoFurtivo, calcularEspinhos, repartirDano,
 } from "./golpe";
@@ -36,7 +33,9 @@ function comMunicao(modificacoes: Modificacoes): Partial<AtaqueMontarDto> {
     return { municao: criarItem(ItemEnum.MUNICAO_9MM, { modificacoes }) };
 }
 
-const escrever = (dto: AtaqueMontarDto): string => escreverFormula(calcularDanoAtaque(dto).formula);
+const calcularDano = ({ parcelasDano, ...ataque }: AtaqueMontarDto): DanoAtaque =>
+    new CalculadorAtaque(ataque).calcularDano(parcelasDano);
+const escrever = (dto: AtaqueMontarDto): string => escreverFormula(calcularDano(dto).formula);
 
 describe("calcularDanoCorpo — livro, Corpo e Pontuação Corporal", () => {
     it("segue a tabela, com as pontas", () => {
@@ -51,14 +50,14 @@ describe("calcularDanoCorpo — livro, Corpo e Pontuação Corporal", () => {
     });
 });
 
-describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
+describe("dano do ataque — livro, Modificações e Akimbo", () => {
     it("dá 2D8 + 2D6 + 24, média 40, no par de Subs do livro", () => {
         const dto = montar(
             ItemEnum.SUBMETRALHADORA, { AKIMBO: 1, POTENCIA: 2, CALIBRE: 2 },
             comMunicao({ INSTAVEL: 2 }),
         );
         expect(escrever(dto)).toBe("2D8 + 2D6 + 24");
-        expect(calcularMedia(calcularDanoAtaque(dto).formula)).toBe(40);
+        expect(calcularMedia(calcularDano(dto).formula)).toBe(40);
     });
 
     it("dá 4D8 + 2D6 + 30, média 55, no par de Medianas do livro", () => {
@@ -66,7 +65,7 @@ describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
             ItemEnum.ARMA_MEDIANA, { AKIMBO: 1, PESADA: 2, REFORCADA: 2, LETAL: 2 },
         );
         expect(escrever(dto)).toBe("4D8 + 2D6 + 30");
-        expect(calcularMedia(calcularDanoAtaque(dto).formula)).toBe(55);
+        expect(calcularMedia(calcularDano(dto).formula)).toBe(55);
     });
 
     it("dá média 23,5 na Pistola do exemplo da armadura", () => {
@@ -74,7 +73,7 @@ describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
             ItemEnum.PISTOLA, { POTENCIA: 2, CALIBRE: 2 }, comMunicao({ INSTAVEL: 2 }),
         );
         expect(escrever(dto)).toBe("1D8 + 2D6 + 12");
-        expect(calcularMedia(calcularDanoAtaque(dto).formula)).toBe(23.5);
+        expect(calcularMedia(calcularDano(dto).formula)).toBe(23.5);
     });
 
     it("soma o atributo inteiro até 6, e também quando é negativo", () => {
@@ -91,7 +90,8 @@ describe("calcularDanoAtaque — livro, Modificações e Akimbo", () => {
         expect(escrever(montar(ItemEnum.ARMA_MEDIANA, { VELOZ: 1, REFORCADA: 1 })))
             .toBe("1D6 + 2D4 + 4");
         expect(escrever(montar(ItemEnum.ARMA_MEDIANA, { VELOZ: 2 }))).toBe("2D6 + 4");
-        expect(calcularTesteAtaque(montar(ItemEnum.ARMA_MEDIANA, { VELOZ: 1 })).atributo)
+        const veloz = montar(ItemEnum.ARMA_MEDIANA, { VELOZ: 1 });
+        expect(new CalculadorAtaque(veloz).calcularTeste().atributo)
             .toBe(AtributoEnum.DESTREZA);
     });
 
@@ -135,8 +135,8 @@ describe("escudos — livro, Escudos", () => {
     it("arremessado, testa Força em alcance curto e só soma Força com a modificação", () => {
         const solto = montar(ItemEnum.ESCUDO_MEDIO, {}, { arremesso: true });
         expect(escrever(solto)).toBe("2D3");
-        expect(calcularTesteAtaque(solto).atributo).toBe(AtributoEnum.FORCA);
-        expect(calcularAlcanceAtaque(solto)).toBe(AlcanceEnum.CURTO);
+        expect(new CalculadorAtaque(solto).calcularTeste().atributo).toBe(AtributoEnum.FORCA);
+        expect(new CalculadorAtaque(solto).calcularAlcance()).toBe(AlcanceEnum.CURTO);
         expect(escrever(montar(ItemEnum.ESCUDO_MEDIO, { ARREMESSO: 1 }, { arremesso: true })))
             .toBe("2D4 + 6");
         expect(escrever(montar(ItemEnum.ESCUDO_MEDIO, { ARREMESSO: 1 }))).toBe("2D3");
@@ -152,7 +152,7 @@ describe("escudos — livro, Escudos", () => {
 
 describe("troca de tipo — livro, Troca de Tipo", () => {
     it("a compra divide o dano, com a metade para baixo no tipo novo e o mesmo total", () => {
-        const ataque = calcularDanoAtaque(montar(ItemEnum.ARMA_GRANDE, { PLASMA: 2 }));
+        const ataque = calcularDano(montar(ItemEnum.ARMA_GRANDE, { PLASMA: 2 }));
         expect(ataque.tipo?.tipo).toBe(TipoDanoEnum.FISICO);
         expect(repartirDano(15, ataque)).toEqual([
             { dano: 7, tipo: { tipo: "QUIMICO", subtipo: "FOGO" } },
@@ -161,29 +161,30 @@ describe("troca de tipo — livro, Troca de Tipo", () => {
     });
 
     it("o 3º empilhamento troca tudo", () => {
-        const ataque = calcularDanoAtaque(montar(ItemEnum.PISTOLA, { EXPLOSIVA: 3 }));
+        const ataque = calcularDano(montar(ItemEnum.PISTOLA, { EXPLOSIVA: 3 }));
         expect(repartirDano(15, ataque)).toEqual([{ dano: 15, tipo: { tipo: "EXPLOSAO" } }]);
     });
 });
 
 describe("teste, alcance e resistência ignorada — livro, Corpo a Corpo e Armas de Fogo", () => {
     it("soma dado e valor fixo pelas modificações", () => {
-        const { atributo, dados, valor } = calcularTesteAtaque(
+        const { atributo, dados, valor } = new CalculadorAtaque(
             montar(ItemEnum.PISTOLA, { MIRA_LASER: 1, MIRA_DOT: 3 }),
-        );
+        ).calcularTeste();
         expect(atributo).toBe(AtributoEnum.PONTARIA);
         expect(dados).toEqual([{ origem: "Mira Laser", valor: 1 }]);
         expect(valor).toEqual([{ origem: "Mira Dot", valor: 6 }]);
     });
 
     it("Alcance sobe um nível", () => {
-        expect(calcularAlcanceAtaque(montar(ItemEnum.RIFLE_DE_PRECISAO, { ALCANCE: 2 })))
-            .toBe(AlcanceEnum.LONGINQUO);
+        const rifle = montar(ItemEnum.RIFLE_DE_PRECISAO, { ALCANCE: 2 });
+        expect(new CalculadorAtaque(rifle).calcularAlcance()).toBe(AlcanceEnum.LONGINQUO);
     });
 
     it("ignora metade do máximo da base por empilhamento, e o par dobra a base", () => {
         const ignorar = (item: ItemEnum, modificacoes: Modificacoes, municao: Modificacoes = {}) =>
-            calcularResistenciaIgnorada(montar(item, modificacoes, comMunicao(municao))).total;
+            new CalculadorAtaque(montar(item, modificacoes, comMunicao(municao)))
+                .calcularResistenciaIgnorada().total;
         expect(ignorar(ItemEnum.ARMA_MEDIANA, { LACERANTE: 1 })).toBe(6);
         expect(ignorar(ItemEnum.ARMA_PESADA, { LACERANTE: 1, PESADA: 3 })).toBe(10);
         expect(ignorar(ItemEnum.PISTOLA, {}, { PERFURANTE: 2 })).toBe(6);
@@ -191,7 +192,7 @@ describe("teste, alcance e resistência ignorada — livro, Corpo a Corpo e Arma
     });
 
     it("o crítico maximiza os dados e mantém o fixo", () => {
-        const ataque = calcularDanoAtaque(montar(ItemEnum.ARMA_MEDIANA, { LETAL: 1 }));
+        const ataque = calcularDano(montar(ItemEnum.ARMA_MEDIANA, { LETAL: 1 }));
         expect(calcularDanoCritico(ataque)).toBe(12 + 6 + 6);
     });
 });
@@ -206,10 +207,9 @@ describe("calcularDanoFurtivo — livro, Dano Furtivo", () => {
 
 describe("condições do ataque — livro, Condições de Dano e de Controle", () => {
     it("dá 1 dado da base por acúmulo e soma 0, 2 e 5 na DT", () => {
-        const [sangramento, atordoado] = listarCondicoesAtaque({
-            ataque: montar(ItemEnum.ARMA_GRANDE, { SANGRAMENTO: 3, ATORDOANTE: 2 }),
-            dtIntelecto: 20, dtForcaSangramento: 29,
-        });
+        const [sangramento, atordoado] = new CalculadorAtaque(
+            montar(ItemEnum.ARMA_GRANDE, { SANGRAMENTO: 3, ATORDOANTE: 2 }),
+        ).listarCondicoes({ intelecto: 20, forcaSangramento: 29 });
         expect(sangramento).toEqual({
             condicao: CondicaoEnum.SANGRAMENTO, origem: "Sangramento", dt: 34,
             dadoPorAcumulo: { quantidade: 1, faces: 8 }, turnos: 3,
@@ -218,10 +218,9 @@ describe("condições do ataque — livro, Condições de Dano e de Controle", (
     });
 
     it("a de fábrica e a da munição não viram duas; vale a de maior DT", () => {
-        const condicoes = listarCondicoesAtaque({
-            ataque: montar(ItemEnum.LANCA_CHAMAS, {}, comMunicao({ INCENDIARIA: 2 })),
-            dtIntelecto: 20,
-        });
+        const condicoes = new CalculadorAtaque(
+            montar(ItemEnum.LANCA_CHAMAS, {}, comMunicao({ INCENDIARIA: 2 })),
+        ).listarCondicoes({ intelecto: 20 });
         expect(condicoes).toHaveLength(1);
         expect(condicoes[0]).toMatchObject({ condicao: CondicaoEnum.EM_CHAMAS, dt: 22 });
     });
@@ -244,14 +243,14 @@ describe("condições do ataque — livro, Condições de Dano e de Controle", (
     });
 });
 
-describe("calcularExplosivo — livro, Explosivos e Exóticos", () => {
+describe("CalculadorExplosivo — livro, Explosivos e Exóticos", () => {
     it("soma Potente e Detonante sobre a base", () => {
         const explosivo = criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, {
             modificacoes: {
                 POTENTE: 1, DETONANTE: 1, ESTABILIZADA: 2, AERODINAMICA: 3, ADESIVA: 1,
             },
         });
-        const calculado = calcularExplosivo({ explosivo });
+        const calculado = new CalculadorExplosivo(explosivo).calcular();
         expect(escreverFormula(calculado.dano!.formula)).toBe("4D12 + 18");
         expect(calculado).toMatchObject({
             alcance: AlcanceEnum.LONGO, raio: 5, dadosReacaoAlvo: -1, turnosArea: 0,
@@ -260,31 +259,31 @@ describe("calcularExplosivo — livro, Explosivos e Exóticos", () => {
     });
 
     it("Míssil leva as miras da Bazuca; Fumaça não causa dano", () => {
-        const missil = calcularExplosivo({
-            explosivo: criarItem(ItemEnum.MISSIL),
-            lancador: criarItem(ItemEnum.BAZUCA, { modificacoes: { MIRA_LASER: 1, MIRA_DOT: 2 } }),
-        });
+        const missil = new CalculadorExplosivo(
+            criarItem(ItemEnum.MISSIL),
+            criarItem(ItemEnum.BAZUCA, { modificacoes: { MIRA_LASER: 1, MIRA_DOT: 2 } }),
+        ).calcular();
         expect(missil.teste.dados).toHaveLength(1);
         expect(missil.teste.valor[0].valor).toBe(4);
         expect(missil.raio).toBe(7);
-        const fumaca = calcularExplosivo({
-            explosivo: criarItem(ItemEnum.GRANADA_DE_FUMACA, { modificacoes: { PERSISTENTE: 2 } }),
-        });
+        const fumaca = new CalculadorExplosivo(
+            criarItem(ItemEnum.GRANADA_DE_FUMACA, { modificacoes: { PERSISTENTE: 2 } }),
+        ).calcular();
         expect(fumaca).toMatchObject({ dano: null, turnosArea: 5, raio: 5 });
     });
 
     it("Posicionável detona a 30 m, mais 5 por empilhamento extra", () => {
         const explosivo = criarItem(ItemEnum.GRANADA_DE_MAO, { modificacoes: { POSICIONAVEL: 3 } });
-        expect(calcularExplosivo({ explosivo })).toMatchObject({
+        expect(new CalculadorExplosivo(explosivo).calcular()).toMatchObject({
             metrosDetonacao: 40, bonusDtPerceber: 5,
         });
-        expect(calcularExplosivo({ explosivo: criarItem(ItemEnum.GRANADA_DE_MAO) })
+        expect(new CalculadorExplosivo(criarItem(ItemEnum.GRANADA_DE_MAO)).calcular()
             .bonusDtPerceber).toBeNull();
     });
 
     it("aplica a condição de fábrica com o dado da base do explosivo", () => {
         const listar = (item: ItemEnum) =>
-            listarCondicoesExplosivo({ explosivo: criarItem(item), dtIntelecto: 25 });
+            new CalculadorExplosivo(criarItem(item)).listarCondicoes(25);
         expect(listar(ItemEnum.GRANADA_INCENDIARIA)[0])
             .toMatchObject({ dt: 25, dadoPorAcumulo: { quantidade: 1, faces: 10 } });
         expect(listar(ItemEnum.GRANADA_DE_CONGELAMENTO)[0])

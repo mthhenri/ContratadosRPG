@@ -1,34 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { escreverFormula, type FormulaDto } from "../comum";
-import { calcularDanoAtaque, calcularDanoSoco } from "../dano";
-import { calcularDefesa, calcularReacao, calcularResistencias } from "../defesa";
+import { repetirAtributo } from "../atributos";
+import { BaseAgente, escreverFormula, type BonusDto as Bonus } from "../comum";
+import { CalculadorAtaque, calcularDanoSoco, type AtaqueArma } from "../dano";
+import { CalculadorDefesa } from "../defesa";
 import {
     ArquetipoEnum, AtributoEnum, ClasseEnum, GrupoHabilidadeEnum, HabilidadeEnum, ItemEnum,
     MaestriaEnum, MelhoriaNivelEnum, ReacaoEnum, TipoDanoEnum,
 } from "../enums";
-import { listarBonusEquipamento } from "../equipamento";
-import { calcularLimiteGasto, calcularVidaMaxima } from "../saude";
+import { CalculadorEquipamento } from "../equipamento";
+import { CalculadorEnergia, CalculadorVida } from "../saude";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao } from "../_livro/livro";
-import { calcularEfeitosAtaque } from "./ataque";
-import {
-    listarBonusEfeitoAtivo, listarBonusHabilidades, listarResistenciaPorItem,
-    obterFraquezasMutacoes, validarMutacoes,
-} from "./bonus";
+import { validarMutacoes } from "./bonus";
+import { CalculadorEfeito, type EfeitoAtivo } from "./calculador-efeito";
+import { CalculadorEfeitosAtaque, type EntradaEfeitosAtaque } from "./calculador-efeitos-ataque";
+import { CalculadorHabilidade } from "./calculador-habilidade";
+import { CalculadorPassivas, type PassivasAgente } from "./calculador-passivas";
+import { ConferidorMelhorias, type EscolhaNivel } from "./conferidor-melhorias";
 import {
     conferirMelhorias, contarFortificacoes, escolherNivelHabilidade,
     listarHabilidadesDisponiveis, obterCamadaHabilidade, obterHabilidadeInicial,
-    validarHabilidades,
 } from "./escolhas";
+import { calcularDtArremesso, dividirCondicaoEnxerto, dividirDanoConexao } from "./experimentos";
 import { HABILIDADES, nomearGrupo, NOME_MOMENTO } from "./habilidades.dados";
-import type { EfeitosAtaqueCalcularDto, EscolhaNivelDto, MutacaoDto } from "./habilidades.dtos";
-import { dividirCondicaoEnxerto, dividirDanoConexao } from "./experimentos";
-import {
-    calcularCustoHabilidade, calcularDtArremessoBrutal, calcularNumerosHabilidade,
-    podeSacarSemprePreparado,
-} from "./numeros";
+import type { MutacaoDto } from "./habilidades.dtos";
+import { calcularFraquezas } from "./mutacoes";
+import { calcularCustoHabilidade, calcularNumerosHabilidade } from "./numeros";
 
 const H = HabilidadeEnum;
 
@@ -110,10 +109,10 @@ describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
         expect(obterHabilidadeInicial(BESTIAL)).toBe(H.MUSCULATURA_DE_IMPACTO);
     });
 
-    const escolhas = (...niveis: readonly (readonly HabilidadeEnum[])[]): EscolhaNivelDto[] =>
+    const escolhas = (...niveis: readonly (readonly HabilidadeEnum[])[]): EscolhaNivel[] =>
         niveis.map((habilidades, nivel) => ({ nivel, habilidades }));
-    const validar = (nivel: number, itens: readonly EscolhaNivelDto[]): readonly string[] =>
-        validarHabilidades({ ...GUERREIRO, nivel, escolhas: itens });
+    const validar = (nivel: number, itens: readonly EscolhaNivel[]): readonly string[] =>
+        new ConferidorMelhorias({ ...GUERREIRO, nivel, escolhas: itens }).listarProblemas();
 
     it("aceita as três formas de começar", () => {
         expect(validar(0, escolhas([H.RUPTURA, H.COLADO]))).toEqual([]);
@@ -124,7 +123,7 @@ describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
     });
 
     it("diz como está cada Nível e o que ainda cabe", () => {
-        const conferir = (nivel: number, itens: readonly EscolhaNivelDto[]) =>
+        const conferir = (nivel: number, itens: readonly EscolhaNivel[]) =>
             conferirMelhorias({ ...GUERREIRO, nivel, escolhas: itens })
                 .map(({ situacao, cabem }) => [situacao, cabem.join()]);
         expect(conferir(2, [])).toEqual([
@@ -133,7 +132,7 @@ describe("escolhas — livro, Níveis e Melhorias de Agente", () => {
         expect(conferir(2, escolhas([H.RUPTURA, H.LABIA], [H.EVASAO], [H.GUARDA, H.FINTAR])))
             .toEqual([["FALTA", "GERAL"], ["FALTA", "GERAL"], ["SOBRA", ""]]);
         expect(conferir(7, []).at(-1)).toEqual(["FECHADA", "PROPRIA,GERAL"]);
-        const faltam = (nivel: number, itens: readonly EscolhaNivelDto[]) =>
+        const faltam = (nivel: number, itens: readonly EscolhaNivel[]) =>
             conferirMelhorias({ ...GUERREIRO, nivel, escolhas: itens }).map((um) => um.faltam);
         expect(faltam(2, [])).toEqual([2, 1, 1]);
         // Com uma geral no Nível 0, fecha com uma própria e outra geral.
@@ -190,6 +189,8 @@ const atributos = criarAtributos({
     FORCA: 5, VIGOR: 4, DESTREZA: 5, INTELECTO: 3, SOCIAL: 2, PONTARIA: 4, VONTADE: 6, LUTA: 2,
 });
 
+const criarBase = (bonus: readonly Bonus[]): BaseAgente => new BaseAgente(7, atributos, { bonus });
+
 describe("calcularNumerosHabilidade — livro, a descrição de cada habilidade", () => {
     const numeros = (
         habilidade: HabilidadeEnum, atributoAtaque?: AtributoEnum,
@@ -238,14 +239,17 @@ describe("custos com conta própria", () => {
         expect(custo(H.MEMORIA_PERFEITA, { rerolagens: 3 })).toBe(5);
         expect(custo(H.CLASSIFICACAO_DE_CAMPO)).toBe(2);
         expect(custo(H.CLASSIFICACAO_DE_CAMPO, { segundoUso: true })).toBe(4);
-        expect(podeSacarSemprePreparado(2.2, 3)).toBe(true);
-        expect(podeSacarSemprePreparado(2.2, 2)).toBe(false);
-        expect(podeSacarSemprePreparado(4, 6)).toBe(false);
+        const podeSacar = (pesoItem: number, intelecto: number): boolean =>
+            new CalculadorHabilidade(new BaseAgente(0, repetirAtributo(intelecto)))
+                .podeSacarPreparado(pesoItem);
+        expect(podeSacar(2.2, 3)).toBe(true);
+        expect(podeSacar(2.2, 2)).toBe(false);
+        expect(podeSacar(4, 6)).toBe(false);
     });
 
     it("Arremesso Brutal, Conexão Bizarra e Enxerto", () => {
-        expect([-2, 0, 1, 3].map((portesAcima) =>
-            calcularDtArremessoBrutal({ dtForca: 27, portesAcima }))).toEqual([33, 27, 27, 21]);
+        expect([-2, 0, 1, 3].map((portesAcima) => calcularDtArremesso(27, portesAcima)))
+            .toEqual([33, 27, 27, 21]);
         expect(dividirDanoConexao({ dano: 15, resistenciaDano: 3, resistenciaMental: 2 }))
             .toEqual({ aliado: 7, conectado: 5 });
         expect(dividirDanoConexao({
@@ -277,37 +281,38 @@ describe("custos com conta própria", () => {
     });
 });
 
-describe("listarBonusHabilidades — livro, passivas e Maestrias", () => {
+describe("CalculadorPassivas — livro, passivas e Maestrias", () => {
+    const listarBonus = (passivas: PassivasAgente, machucado?: boolean): readonly Bonus[] =>
+        new CalculadorPassivas(atributos, passivas).listarBonus(machucado);
+
     it("o Tanque dá Vida por Nível, em qualquer momento, e +1 em cada proteção", () => {
-        const bonus = listarBonusHabilidades({ atributos, habilidades: [H.TANQUE] });
-        const vida = (nivel: number, extra = bonus): number => calcularVidaMaxima({
-            classe: ClasseEnum.COMBATENTE, nivel, vigor: 4, bonus: extra,
-        }).total;
+        const tanque = new CalculadorPassivas(atributos, { habilidades: [H.TANQUE] });
+        const vida = (nivel: number, bonus = tanque.listarBonus()): number => new CalculadorVida(
+            new BaseAgente(nivel, repetirAtributo(4), { bonus }), ClasseEnum.COMBATENTE,
+        ).calcularMaxima().total;
         expect(vida(7) - vida(7, [])).toBe(7);
-        expect(listarResistenciaPorItem([H.TANQUE])).toEqual([{ origem: "Tanque", valor: 1 }]);
-        const { tipos } = calcularResistencias({
-            bonus: listarBonusEquipamento({
-                itens: [criarItem(ItemEnum.ARMADURA_PESADA), criarItem(ItemEnum.ESCUDO_PESADO)],
-                resistenciaPorItem: listarResistenciaPorItem([H.TANQUE]),
-            }),
+        expect(tanque.listarResistenciaItens()).toEqual([{ origem: "Tanque", valor: 1 }]);
+        const equipamento = new CalculadorEquipamento({
+            itens: [criarItem(ItemEnum.ARMADURA_PESADA), criarItem(ItemEnum.ESCUDO_PESADO)],
+            resistenciaPorItem: tanque.listarResistenciaItens(),
         });
+        const { tipos } = new CalculadorDefesa(criarBase(equipamento.listarBonus()))
+            .calcularResistencias();
         expect(tipos.FISICO.total).toBe(11);
     });
 
     it("Autopreservação só Machucado; Casca Grossa e Força Interior sempre", () => {
-        const defesa = (machucado: boolean): number => calcularDefesa({
-            nivel: 7,
-            bonus: listarBonusHabilidades({
-                atributos, habilidades: [H.AUTOPRESERVACAO], machucado,
-            }),
-        }).total;
+        const defesa = (machucado: boolean): number => new CalculadorDefesa(
+            criarBase(listarBonus({ habilidades: [H.AUTOPRESERVACAO] }, machucado)),
+        ).calcularDefesa().total;
         expect([defesa(false), defesa(true)]).toEqual([17, 23]);
         const comMaestria = (maestria: MaestriaEnum) =>
-            listarBonusHabilidades({ atributos, habilidades: [], maestria });
-        expect(calcularResistencias({ bonus: comMaestria(MaestriaEnum.CASCA_GROSSA) }).dano.total)
-            .toBe(4);
-        expect(calcularLimiteGasto({ nivel: 7, bonus: comMaestria(MaestriaEnum.FORCA_INTERIOR) })
-            .total).toBe(12);
+            criarBase(listarBonus({ habilidades: [], maestria }));
+        expect(new CalculadorDefesa(comMaestria(MaestriaEnum.CASCA_GROSSA))
+            .calcularResistencias().dano.total).toBe(4);
+        expect(new CalculadorEnergia(
+            comMaestria(MaestriaEnum.FORCA_INTERIOR), ClasseEnum.COMBATENTE,
+        ).calcularLimiteGasto().total).toBe(12);
     });
 
     it("as mutações sobem um lado e descem o outro", () => {
@@ -315,9 +320,9 @@ describe("listarBonusHabilidades — livro, passivas e Maestrias", () => {
             { tipo: "MENTE", ganho: AtributoEnum.SOCIAL, perda: AtributoEnum.LUTA },
             { tipo: "CORPO", ganho: TipoDanoEnum.FISICO, perda: TipoDanoEnum.QUIMICO },
         ];
-        const bonus = listarBonusHabilidades({ atributos, habilidades: [H.MUTAVEL], mutacoes });
+        const bonus = listarBonus({ habilidades: [H.MUTAVEL], mutacoes });
         expect(bonus.map(({ valor }) => valor)).toEqual([1, -1, 8]);
-        expect(obterFraquezasMutacoes(mutacoes, 4)).toEqual({ QUIMICO: 8 });
+        expect(calcularFraquezas(mutacoes, 4)).toEqual({ QUIMICO: 8 });
         expect(validarMutacoes(mutacoes)).toEqual([]);
         expect(validarMutacoes([...mutacoes, mutacoes[0]])).toHaveLength(1);
         expect(validarMutacoes([
@@ -326,10 +331,10 @@ describe("listarBonusHabilidades — livro, passivas e Maestrias", () => {
     });
 });
 
-describe("listarBonusEfeitoAtivo — livro, efeitos por um tempo", () => {
+describe("CalculadorEfeito — livro, efeitos por um tempo", () => {
     const autor = { atributos, nivel: 7 };
-    const total = (efeito: Parameters<typeof listarBonusEfeitoAtivo>[0]): readonly number[] =>
-        listarBonusEfeitoAtivo(efeito).map(({ valor }) => valor);
+    const total = (efeito: EfeitoAtivo): readonly number[] =>
+        new CalculadorEfeito(efeito).listarBonus().map(({ valor }) => valor);
 
     it("usa os atributos de quem usou a habilidade", () => {
         expect(total({ efeito: H.EXOESQUELETO, autor })).toEqual([6, 6]);
@@ -363,33 +368,32 @@ describe("listarBonusEfeitoAtivo — livro, efeitos por um tempo", () => {
     });
 
     it("a Guarda sobe só a reação escolhida", () => {
-        const bonus = listarBonusEfeitoAtivo({
+        const guarda = new CalculadorEfeito({
             efeito: H.GUARDA, autor, reacao: ReacaoEnum.BLOQUEAR,
         });
-        const reagir = (reacao: ReacaoEnum): number =>
-            calcularReacao({ reacao, atributos, nivel: 7, bonus }).total;
-        expect(reagir(ReacaoEnum.BLOQUEAR)).toBe(17 + 4 + 2);
-        expect(reagir(ReacaoEnum.ESQUIVAR)).toBe(17 + 5);
+        const defesa = new CalculadorDefesa(criarBase(guarda.listarBonus()));
+        expect(defesa.calcularBloquear().total).toBe(17 + 4 + 2);
+        expect(defesa.calcularEsquivar().total).toBe(17 + 5);
     });
 });
 
-describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
+describe("CalculadorEfeitosAtaque — livro, Usando Habilidades", () => {
     const efeitos = (
-        item: ItemEnum | null, dto: Partial<EfeitosAtaqueCalcularDto>, modificacoes = {},
-    ) => calcularEfeitosAtaque({
+        item: ItemEnum | null, dto: Partial<EntradaEfeitosAtaque>, modificacoes = {},
+    ) => new CalculadorEfeitosAtaque({
         atributos, conhecidas: [], usadas: [], ...dto,
         ...(item && { ataque: { arma: criarItem(item, { modificacoes }), atributos } }),
-    });
+    }).calcular();
     const usar = (...habilidades: readonly HabilidadeEnum[]) =>
         ({ usadas: habilidades.map((habilidade) => ({ habilidade })) });
     const escrever = (
-        item: ItemEnum, dto: Partial<EfeitosAtaqueCalcularDto>, modificacoes = {},
+        item: ItemEnum, dto: Partial<EntradaEfeitosAtaque>, modificacoes = {},
     ): string => {
         const { parcelasDano } = efeitos(item, dto, modificacoes);
-        const formula: FormulaDto = calcularDanoAtaque({
-            arma: criarItem(item, { modificacoes }), atributos, parcelasDano,
-        }).formula;
-        return escreverFormula(formula);
+        const ataque = new CalculadorAtaque({
+            arma: criarItem(item, { modificacoes }), atributos,
+        });
+        return escreverFormula(ataque.calcularDano(parcelasDano).formula);
     };
 
     it("no Acessório de quem não tem dado no Corpo, nada soma um dado", () => {
@@ -398,10 +402,10 @@ describe("calcularEfeitosAtaque — livro, Usando Habilidades", () => {
         const situacao = {
             conhecidas: [], usadas: [], flanqueando: true, alvoFragil: true, atributos: fraco,
         };
-        expect(calcularEfeitosAtaque({ ...situacao, ataque: { arma, atributos: fraco } })
-            .parcelasDano).toEqual([]);
-        expect(calcularEfeitosAtaque({ ...situacao, ataque: { arma, atributos } })
-            .parcelasDano).toHaveLength(2);
+        const somar = (ataque: AtaqueArma) =>
+            new CalculadorEfeitosAtaque({ ...situacao, ataque }).calcular().parcelasDano;
+        expect(somar({ arma, atributos: fraco })).toEqual([]);
+        expect(somar({ arma, atributos })).toHaveLength(2);
     });
 
     it("o dado da habilidade é o atual da arma, não o da base", () => {

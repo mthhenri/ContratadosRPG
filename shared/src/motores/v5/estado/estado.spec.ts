@@ -1,37 +1,38 @@
 import { describe, expect, it } from "vitest";
 
-import { NOME_ATRIBUTO } from "../atributos";
-import { calcularDefesa, calcularReacao } from "../defesa";
+import { CalculadorAtributos, NOME_ATRIBUTO, repetirAtributo } from "../atributos";
+import { BaseAgente, type BonusDto as Bonus } from "../comum";
+import { CalculadorDefesa } from "../defesa";
+import { CalculadorDeslocamento, type EntradaDeslocamento } from "../deslocamento";
 import {
     AtributoEnum, ClasseEnum, CondicaoEnum, DesvantagemProteseEnum, GrauLesaoEnum,
     MagnitudeMorteEnum, ModificadorMorteEnum, NumeroAgenteEnum, PesoCenaEnum, ReacaoEnum,
     TipoProteseEnum,
 } from "../enums";
-import { calcularLimiteGasto, calcularVidaMaxima } from "../saude";
-import { calcularDadosTeste, calcularDeslocamento, calcularValorTeste } from "../testes";
+import { CalculadorEnergia, CalculadorVida } from "../saude";
+import { CalculadorTestes } from "../testes";
 import { criarAtributos } from "../_livro/atributos";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
-import { calcularAtributo } from "./atributo";
-import {
-    listarBonusCondicoes, listarCondicoesVigentes, obterRestricoes, temCondicao,
-} from "./condicoes";
+import { CalculadorCondicoes } from "./calculador-condicoes";
+import { CalculadorLesoes } from "./calculador-lesoes";
+import { CalculadorSanidade } from "./calculador-sanidade";
 import { CONDICOES } from "./condicoes.dados";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
-    adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, calcularPesoProteses,
-    contarMortaisAtivas, listarAtributosLesao, listarBonusLesoes, obterEfeitoLesao,
+    adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, contarMortaisAtivas,
+    listarAtributosLesao, obterEfeitoLesao,
 } from "./lesoes";
 import { GRAUS_LESAO, LIMITE_LESOES_MORTAIS } from "./lesoes.dados";
 import { avaliarTesteMorrendo, calcularDtInicialMorrendo, calcularDtMorrendo } from "./morrendo";
-import {
-    calcularEfeitoSanidade, calcularLimiteTraumas, contarTraumasSemTratamento, listarBonusSanidade,
-} from "./sanidade";
+import { calcularEfeitoSanidade, contarTraumasSemTratamento } from "./sanidade";
 import { CUSTO_TRATAMENTO_TRAUMA, DT_MAGNITUDE_MORTE, PESOS_CENA } from "./sanidade.dados";
 import { avaliarTesteMedo, calcularDtMorte, obterPesoPorDt } from "./teste-medo";
 
 const { LEVE, GRAVE, MORTAL } = GrauLesaoEnum;
 const atributos = criarAtributos({ DESTREZA: 4, VIGOR: 4, FORCA: 4 });
 const dinheiro = (valor: number): string => `D$ ${valor}`;
+const criarBase = (bonus: readonly Bonus[] = []): BaseAgente =>
+    new BaseAgente(7, atributos, { bonus });
 
 describe("condições — livro, Resistindo às Condições", () => {
     it("tem os grupos e os atributos do livro", () => {
@@ -57,7 +58,7 @@ describe("condições — livro, Resistindo às Condições", () => {
     it("diz em cada efeito os dados e a Defesa que o motor tira", () => {
         for (const condicao of Object.values(CondicaoEnum)) {
             const { efeito } = CONDICOES[condicao];
-            const proprios = listarBonusCondicoes({ condicoes: [condicao] })
+            const proprios = new CalculadorCondicoes({ condicoes: [condicao] }).listarBonus()
                 .filter(({ origem }) => origem === CONDICOES[condicao].nome);
             for (const { numero, valor } of proprios) {
                 if (numero === NumeroAgenteEnum.DADOS_TESTE) {
@@ -71,13 +72,16 @@ describe("condições — livro, Resistindo às Condições", () => {
     });
 });
 
-describe("listarBonusCondicoes — livro, Condições", () => {
+describe("CalculadorCondicoes, bônus — livro, Condições", () => {
     const medir = (...condicoes: readonly CondicaoEnum[]) => {
-        const bonus = listarBonusCondicoes({ condicoes });
+        const bonus = new CalculadorCondicoes({ condicoes }).listarBonus();
+        const base = criarBase(bonus);
         const dados = (atributo: AtributoEnum): number =>
-            calcularDadosTeste({ atributo, atributos, nivel: 7, bonus }).total;
-        return { bonus, defesa: calcularDefesa({ nivel: 7, bonus }).total, dados };
+            new CalculadorTestes(base).calcularDados(atributo).total;
+        return { bonus, defesa: new CalculadorDefesa(base).calcularDefesa().total, dados };
     };
+    const calcularMetros = (bonus: readonly Bonus[], cortes?: EntradaDeslocamento): number =>
+        new CalculadorDeslocamento(criarBase(bonus)).calcularMetros(cortes).total;
 
     it("soma reduções diferentes, e a mesma condição não acumula", () => {
         expect(medir(CondicaoEnum.EXPOSTO).defesa).toBe(15);
@@ -85,8 +89,7 @@ describe("listarBonusCondicoes — livro, Condições", () => {
         expect(medir(CondicaoEnum.CAIDO, CondicaoEnum.SOBRECARREGADO, CondicaoEnum.EXPOSTO).defesa)
             .toBe(15);
         const { bonus } = medir(CondicaoEnum.EXPOSTO);
-        expect(calcularReacao({ reacao: ReacaoEnum.BLOQUEAR, atributos, nivel: 7, bonus }).total)
-            .toBe(19);
+        expect(new CalculadorDefesa(criarBase(bonus)).calcularBloquear().total).toBe(19);
     });
 
     it("Sobrecarregado: Exposto, Lento e −2 dados em seis atributos", () => {
@@ -94,10 +97,9 @@ describe("listarBonusCondicoes — livro, Condições", () => {
         expect(bonus[0].origem).toBe("Sobrecarregado");
         expect(bonus.at(-1)!.origem).toBe("Exposto (Sobrecarregado)");
         expect([dados(AtributoEnum.DESTREZA), dados(AtributoEnum.SOCIAL)]).toEqual([1, 1]);
-        const lento = temCondicao(
-            { condicoes: [CondicaoEnum.SOBRECARREGADO] }, CondicaoEnum.LENTO,
-        );
-        expect(calcularDeslocamento({ destreza: 4, bonus, lento }).total).toBe(4);
+        const lento = new CalculadorCondicoes({ condicoes: [CondicaoEnum.SOBRECARREGADO] })
+            .temCondicao(CondicaoEnum.LENTO);
+        expect(calcularMetros(bonus, { lento })).toBe(4);
     });
 
     it("tira dados pelos grupos de atributo, e não enxergar conta uma vez", () => {
@@ -114,14 +116,15 @@ describe("listarBonusCondicoes — livro, Condições", () => {
 
     it("Enrijecido tira 2 m antes de o Lento cortar pela metade", () => {
         const { bonus } = medir(CondicaoEnum.ENRIJECIDO);
-        expect(calcularDeslocamento({ destreza: 4, bonus }).total).toBe(7);
-        expect(calcularDeslocamento({ destreza: 4, bonus, lento: true }).total).toBe(3);
+        expect(calcularMetros(bonus)).toBe(7);
+        expect(calcularMetros(bonus, { lento: true })).toBe(3);
     });
 
     it("Morrendo traz Inconsciente e Vulnerável; acordado, Exposto e Lento", () => {
         const condicoes = [CondicaoEnum.MORRENDO];
         const listar = (acordado: boolean) =>
-            listarCondicoesVigentes({ condicoes, acordado }).map(({ condicao }) => condicao);
+            new CalculadorCondicoes({ condicoes, acordado }).vigentes
+                .map(({ condicao }) => condicao);
         expect(listar(false)).toEqual([
             CondicaoEnum.MORRENDO, CondicaoEnum.INCONSCIENTE, CondicaoEnum.VULNERAVEL,
         ]);
@@ -131,9 +134,10 @@ describe("listarBonusCondicoes — livro, Condições", () => {
     });
 });
 
-describe("obterRestricoes — livro, Condições", () => {
+describe("CalculadorCondicoes, restrições — livro, Condições", () => {
     const { ESQUIVAR, BLOQUEAR, RESISTIR } = ReacaoEnum;
-    const ver = (...condicoes: readonly CondicaoEnum[]) => obterRestricoes({ condicoes });
+    const ver = (...condicoes: readonly CondicaoEnum[]) =>
+        new CalculadorCondicoes({ condicoes }).obterRestricoes();
 
     it("corta as reações de cada condição", () => {
         expect(ver().reacoes).toEqual([ESQUIVAR, BLOQUEAR, RESISTIR]);
@@ -154,7 +158,8 @@ describe("obterRestricoes — livro, Condições", () => {
         });
         expect(ver(CondicaoEnum.HESITANTE)).toMatchObject({ podeAtacar: true, acoes: 1 });
         expect(ver(CondicaoEnum.MORRENDO)).toMatchObject({ podeAtacar: false, acoes: 0 });
-        expect(obterRestricoes({ condicoes: [CondicaoEnum.MORRENDO], acordado: true }))
+        const acordado = { condicoes: [CondicaoEnum.MORRENDO], acordado: true };
+        expect(new CalculadorCondicoes(acordado).obterRestricoes())
             .toMatchObject({ podeAtacar: true, acoes: 2, reacoes: [ESQUIVAR, BLOQUEAR, RESISTIR] });
     });
 });
@@ -167,9 +172,9 @@ describe("lesões — livro, Lesões", () => {
     }
     const converter = (desvantagem: DesvantagemProteseEnum, quebrada = false): ProteseDto =>
         ({ tipo: TipoProteseEnum.CONVERSAO, desvantagem, quebrada });
-    const calcularVigor = (lesoes: readonly LesaoDto[]): number => calcularAtributo({
-        atributo: AtributoEnum.VIGOR, pontos: atributos.VIGOR, lesoes,
-    }).total;
+    const calcularVigor = (lesoes: readonly LesaoDto[]): number =>
+        new CalculadorAtributos({ pontos: atributos, lesoes }).calcularValor(AtributoEnum.VIGOR)
+            .total;
     const reparo: ProteseDto = { tipo: TipoProteseEnum.REPARO };
 
     it("segue o exemplo do livro: 170 de dano contra 110 de Vida é Grave", () => {
@@ -188,18 +193,17 @@ describe("lesões — livro, Lesões", () => {
     });
 
     it("Leve tira 1 dado, Grave tira 3 do resultado, e as duas convivem", () => {
-        const bonus = listarBonusLesoes([criarLesao(LEVE), criarLesao(GRAVE)]);
-        const teste = { atributo: AtributoEnum.VIGOR, atributos, nivel: 7, bonus };
-        expect(calcularDadosTeste(teste).total).toBe(2);
-        expect(calcularValorTeste(teste).total).toBe(4);
+        const lesoes = new CalculadorLesoes([criarLesao(LEVE), criarLesao(GRAVE)]);
+        const testes = new CalculadorTestes(criarBase(lesoes.listarBonus()));
+        expect(testes.calcularDados(AtributoEnum.VIGOR).total).toBe(2);
+        expect(testes.calcularValorFixo(AtributoEnum.VIGOR).total).toBe(4);
         expect(calcularVigor([criarLesao(GRAVE)])).toBe(4);
     });
 
     it("a Mortal tira 2 pontos e refaz tudo o que usa o atributo", () => {
-        const vida = (lesoes: readonly LesaoDto[]): number => calcularVidaMaxima({
-            classe: ClasseEnum.COMBATENTE, nivel: 7,
-            vigor: calcularVigor(lesoes),
-        }).total;
+        const vida = (lesoes: readonly LesaoDto[]): number => new CalculadorVida(
+            new BaseAgente(7, repetirAtributo(calcularVigor(lesoes))), ClasseEnum.COMBATENTE,
+        ).calcularMaxima().total;
         expect(vida([])).toBe(97);
         expect(vida([criarLesao(MORTAL)])).toBe(84);
         expect(vida([criarLesao(MORTAL), criarLesao(MORTAL)])).toBe(71);
@@ -213,11 +217,13 @@ describe("lesões — livro, Lesões", () => {
         const { PESADA, EXIGENTE, QUEBRADICA } = DesvantagemProteseEnum;
         const exigente = criarLesao(MORTAL, converter(EXIGENTE));
         expect(obterEfeitoLesao(exigente)).toMatchObject({ pontos: 0, perda: false });
-        const bonus = listarBonusLesoes([exigente]);
-        expect(calcularLimiteGasto({ nivel: 7, bonus }).total).toBe(8);
+        const comExigente = criarBase(new CalculadorLesoes([exigente]).listarBonus());
+        expect(new CalculadorEnergia(comExigente, ClasseEnum.COMBATENTE)
+            .calcularLimiteGasto().total).toBe(8);
         const pesadas = GRAUS_LESAO.map((grau) => criarLesao(grau, converter(PESADA)));
-        expect(pesadas.map((lesao) => calcularPesoProteses([lesao]))).toEqual([1, 2, 3]);
-        expect(calcularPesoProteses([...pesadas, exigente])).toBe(6);
+        expect(pesadas.map((lesao) => new CalculadorLesoes([lesao]).calcularPesoProteses()))
+            .toEqual([1, 2, 3]);
+        expect(new CalculadorLesoes([...pesadas, exigente]).calcularPesoProteses()).toBe(6);
         expect(obterEfeitoLesao(criarLesao(GRAVE, converter(QUEBRADICA))).valor).toBe(0);
         expect(obterEfeitoLesao(criarLesao(GRAVE, converter(QUEBRADICA, true))).valor).toBe(-3);
     });
@@ -337,17 +343,19 @@ describe("Sanidade — livro, Sanidade", () => {
         expect(medir({ marcas: [] })).toEqual({ dados: -1, corte: 0 });
         expect(medir({ marcas: [], ehExperimento: true }).dados).toBe(-1);
         expect(medir({})).toEqual({ dados: -2, corte: 1 });
-        expect(listarBonusSanidade({ marcas })).toHaveLength(10);
-        expect(listarBonusSanidade({ marcas: [] })).toEqual([]);
+        expect(new CalculadorSanidade({ marcas }).listarBonus()).toHaveLength(10);
+        expect(new CalculadorSanidade({ marcas: [] }).listarBonus()).toEqual([]);
     });
 
     it("o limite de Traumas é Vontade + 1, e − 1 no Experimento, sem ficar negativo", () => {
-        const limitar = (vontade: number, ehExperimento = false) =>
-            calcularLimiteTraumas({ vontade, ehExperimento }).total;
+        const limitar = (
+            vontade: number, ehExperimento = false, bonus: readonly Bonus[] = [],
+        ): number => new CalculadorSanidade({ marcas: [], ehExperimento })
+            .calcularLimiteTraumas(new BaseAgente(0, repetirAtributo(vontade), { bonus })).total;
         expect([limitar(4), limitar(4, true), limitar(1, true), limitar(-1, true)])
             .toEqual([5, 3, 0, 0]);
         const bonus = [{ numero: NumeroAgenteEnum.LIMITE_TRAUMAS, origem: "Conselheiro", valor: 2 }];
-        expect(calcularLimiteTraumas({ vontade: 4, bonus }).total).toBe(7);
+        expect(limitar(4, false, bonus)).toBe(7);
         expect(contarTraumasSemTratamento([
             criarMarca(TRAUMATICA), criarMarca(TRAUMATICA, { tipo: "TRAUMA" }),
             criarMarca(TRAUMATICA, { tipo: "TRAUMA", tratado: true }),

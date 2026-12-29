@@ -1,4 +1,3 @@
-export * from "./ataque";
 export * from "./ataque.dados";
 export * from "./bonus";
 export * from "./calculador-efeito";

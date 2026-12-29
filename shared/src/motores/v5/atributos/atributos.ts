@@ -1,10 +1,6 @@
 import { ATRIBUTOS } from "./atributos.dados";
-import type {
-    AtributosCriacaoValidarDto, AtributosNivelValidarDto, PontosAtributoContarDto,
-    PontosAtributoDto,
-} from "./atributos.dtos";
+import type { PontosAtributoContarDto, PontosAtributoDto } from "./atributos.dtos";
 import { CalculadorAtributos, type Atributos } from "./calculador-atributos";
-import { ConferidorAtributos } from "./conferidor-atributos";
 
 /** Põe o mesmo valor nos dez atributos, para os repasses de contas que só leem um ou nenhum. */
 export function repetirAtributo(valor: number): Atributos {
@@ -18,21 +14,6 @@ export function converterAtributoEmDados(atributo: number): number {
     const pontos = repetirAtributo(atributo);
 
     return new CalculadorAtributos({ pontos, lesoes: [] }).calcularDados(ATRIBUTOS[0]);
-}
-
-/** Repassa ao motor a distribuição da criação. */
-export function validarAtributosCriacao(
-    { atributos, bonus, pontosExtras }: AtributosCriacaoValidarDto,
-): readonly string[] {
-    return new ConferidorAtributos(atributos)
-        .conferirCriacao({ classe: bonus.length, herdados: pontosExtras });
-}
-
-/** Repassa ao motor os pontos gastos depois da criação. */
-export function validarAtributosNivel(
-    { atributos, ...niveis }: AtributosNivelValidarDto,
-): readonly string[] {
-    return new ConferidorAtributos(atributos).conferirNiveis(niveis);
 }
 
 /** Repassa ao motor os pontos que o agente distribuiu e os que ele tem. */

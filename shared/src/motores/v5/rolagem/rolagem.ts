@@ -38,10 +38,3 @@ export function rerolarDadoFormula(
 ): FormulaRoladaDto {
     return new RoladorDados(sortear).rerolarDadoFormula(rolada, indice);
 }
-
-/** Repassa ao motor duas rolagens, para juntar numa conta só. */
-export function juntarRoladas(
-    primeira: FormulaRoladaDto, segunda: FormulaRoladaDto,
-): FormulaRoladaDto {
-    return new RoladorDados().juntarRoladas(primeira, segunda);
-}

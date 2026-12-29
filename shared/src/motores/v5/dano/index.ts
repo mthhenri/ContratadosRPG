@@ -4,7 +4,6 @@ export * from "./calculador-explosivo";
 export * from "./condicoes";
 export * from "./corpo";
 export * from "./dano.dtos";
-export * from "./explosivo";
 export * from "./golpe";
 export * from "./leitor-arma";
 export * from "./municao";

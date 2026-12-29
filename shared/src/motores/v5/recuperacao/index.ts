@@ -3,7 +3,6 @@ export * from "./calculador-cura";
 export * from "./calculador-descanso";
 export * from "./cura";
 export * from "./cura.dados";
-export * from "./descanso";
 export * from "./descanso.dados";
 export * from "./itens-tomados";
 export * from "./recuperacao.dtos";

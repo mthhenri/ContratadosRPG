@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { repetirAtributo } from "../atributos";
+import { CalculadorIniciativa, limitarRerolagens } from "../combate/calculador-iniciativa";
+import { BaseAgente, type BonusDto as Bonus } from "../comum";
+import { CalculadorDeslocamento, type EntradaDeslocamento } from "../deslocamento";
 import { AlcanceEnum, AtributoEnum, CriterioRolagemEnum, NumeroAgenteEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import {
-    calcularDadosIniciativa, calcularDadosTeste, calcularDeslocamento, calcularDtAtributo,
-    calcularDtPersonagem, calcularPercepcao, calcularRerolagensIniciativa, calcularValorTeste,
-    deslocarAlcance, lerTeste, montarRolagemTeste, obterBonusDtEmpilhamento, ordenarIniciativa,
+    CalculadorTestes, deslocarAlcance, lerTeste, montarRolagemTeste, obterBonusDtEmpilhamento,
+    ordenarIniciativa, type EntradaPercepcao,
 } from "./index";
 
 const { MAIOR, PIOR } = CriterioRolagemEnum;
@@ -18,15 +21,14 @@ describe("rolagem — livro, Testes", () => {
     });
 
     it("soma dados ganhos e perdidos depois da conversão, e o Nível no valor fixo", () => {
-        const dto = {
-            atributo: AtributoEnum.LUTA, atributos: criarAtributos({ LUTA: 4 }), nivel: 7,
+        const testes = new CalculadorTestes(new BaseAgente(7, criarAtributos({ LUTA: 4 }), {
             bonus: [{
                 numero: NumeroAgenteEnum.DADOS_TESTE, atributo: AtributoEnum.LUTA,
                 origem: "Cãimbra", valor: -1,
             }],
-        };
-        expect(calcularDadosTeste(dto).total).toBe(2);
-        expect(calcularValorTeste(dto).total).toBe(7);
+        }));
+        expect(testes.calcularDados(AtributoEnum.LUTA).total).toBe(2);
+        expect(testes.calcularValorFixo(AtributoEnum.LUTA).total).toBe(7);
     });
 });
 
@@ -46,9 +48,10 @@ describe("lerTeste — livro, Crítico", () => {
 });
 
 describe("DTs — livro, DTs de Atributos", () => {
-    const calcular = (valor: number, nivel: number): number => calcularDtAtributo({
-        atributo: AtributoEnum.INTELECTO, atributos: criarAtributos({ INTELECTO: valor }), nivel,
-    }).total;
+    const criar = (nivel: number, valor = 0): CalculadorTestes =>
+        new CalculadorTestes(new BaseAgente(nivel, criarAtributos({ INTELECTO: valor })));
+    const calcular = (valor: number, nivel: number): number =>
+        criar(nivel, valor).calcularDt(AtributoEnum.INTELECTO).total;
 
     it("dá 23 no exemplo do livro e vai de 10 a 42", () => {
         expect(calcular(3, 7)).toBe(23);
@@ -57,7 +60,7 @@ describe("DTs — livro, DTs de Atributos", () => {
     });
 
     it("dá a DT de personagem: 10, 20 no Nível 7 e 40 no Nível 20", () => {
-        expect([0, 1, 7, 20].map((nivel) => calcularDtPersonagem({ nivel }).total))
+        expect([0, 1, 7, 20].map((nivel) => criar(nivel).calcularDtPersonagem().total))
             .toEqual([10, 11, 20, 40]);
     });
 
@@ -70,14 +73,18 @@ describe("DTs — livro, DTs de Atributos", () => {
 describe("Iniciativa — livro, Combate: Iniciativa e Reações", () => {
     it("rola o valor da Destreza, sem converter; de 0 para baixo, só os dados de fora", () => {
         const bonus = [{ numero: NumeroAgenteEnum.DADOS_INICIATIVA, origem: "Tática", valor: 2 }];
-        expect(calcularDadosIniciativa({ destreza: 4 }).total).toBe(4);
-        expect(calcularDadosIniciativa({ destreza: 0 }).total).toBe(0);
-        expect(calcularDadosIniciativa({ destreza: -1, bonus }).total).toBe(2);
+        const contar = (destreza: number, somas: readonly Bonus[] = []): number =>
+            new CalculadorIniciativa(
+                new BaseAgente(0, repetirAtributo(destreza), { bonus: somas }),
+            ).calcularDados().total;
+        expect(contar(4)).toBe(4);
+        expect(contar(0)).toBe(0);
+        expect(contar(-1, bonus)).toBe(2);
     });
 
     it.each([[4, 2, 2], [2, 5, 2], [3, 0, 0], [3, -1, 0], [0, 3, 0], [-1, 3, 0]])(
         "com %i dados e Sentidos %i, rerola até %i", (dados, sentidos, esperado) => {
-            expect(calcularRerolagensIniciativa(dados, sentidos)).toBe(esperado);
+            expect(limitarRerolagens(dados, sentidos)).toBe(esperado);
         });
 
     it("põe Destreza 0 no fim, desempata pela Destreza e dá a vez ao jogador", () => {
@@ -93,32 +100,41 @@ describe("Iniciativa — livro, Combate: Iniciativa e Reações", () => {
     });
 });
 
-describe("calcularDeslocamento — livro, Deslocamento", () => {
+describe("CalculadorDeslocamento — livro, Deslocamento", () => {
+    const andar = (
+        destreza: number, cortes?: EntradaDeslocamento, bonus: readonly Bonus[] = [],
+    ): number => new CalculadorDeslocamento(
+        new BaseAgente(0, repetirAtributo(destreza), { bonus }),
+    ).calcularMetros(cortes).total;
+
     it.each([[-1, 8], [0, 8], [1, 9], [4, 9], [5, 10], [6, 10]])(
         "Destreza %i dá %i m", (destreza, metros) => {
-            expect(calcularDeslocamento({ destreza }).total).toBe(metros);
+            expect(andar(destreza)).toBe(metros);
         });
 
     it("Lento corta pela metade, para baixo, depois dos bônus", () => {
         const bonus = [{ numero: NumeroAgenteEnum.DESLOCAMENTO, origem: "Enrijecido", valor: -2 }];
-        expect(calcularDeslocamento({ destreza: 1, lento: true }).total).toBe(4);
-        expect(calcularDeslocamento({ destreza: 1, lento: true, bonus }).total).toBe(3);
+        expect(andar(1, { lento: true })).toBe(4);
+        expect(andar(1, { lento: true }, bonus)).toBe(3);
     });
 });
 
-describe("calcularPercepcao — livro, Área de Percepção", () => {
+describe("CalculadorTestes, percepção — livro, Área de Percepção", () => {
     const { CORPO_A_CORPO, CURTO, MEDIO, LONGO, LONGINQUO } = AlcanceEnum;
+    const perceber = (sentidos: number, entrada?: EntradaPercepcao) =>
+        new CalculadorTestes(new BaseAgente(0, repetirAtributo(sentidos)))
+            .calcularPercepcao(entrada);
 
     it.each([[0, CURTO], [1, MEDIO], [2, MEDIO], [3, LONGO], [4, LONGO], [5, LONGINQUO]])(
         "Sentidos %i enxerga em alcance %s", (sentidos, area) => {
-            expect(calcularPercepcao({ sentidos }).area).toBe(area);
+            expect(perceber(sentidos).area).toBe(area);
         });
 
     it("Breu tira um alcance; sem visão, vale a audição; sem as duas, só o que encosta", () => {
-        expect(calcularPercepcao({ sentidos: 3, breu: true }).area).toBe(MEDIO);
-        expect(calcularPercepcao({ sentidos: 6, semVisao: true }))
+        expect(perceber(3, { breu: true }).area).toBe(MEDIO);
+        expect(perceber(6, { semVisao: true }))
             .toEqual({ visao: null, audicao: CURTO, area: CURTO });
-        expect(calcularPercepcao({ sentidos: 6, semVisao: true, semAudicao: true }).area)
+        expect(perceber(6, { semVisao: true, semAudicao: true }).area)
             .toBe(CORPO_A_CORPO);
     });
 

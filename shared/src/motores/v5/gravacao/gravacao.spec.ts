@@ -6,10 +6,10 @@ import {
     ItemEnum, NumeroAgenteEnum, TipoDanoEnum,
 } from "../enums";
 import { calcularAgente } from "../ficha";
+import { montarIdAjuste } from "../preparador";
 import { guardarFichaDeProva } from "../_livro/ficha-guardada";
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
 import { montarResultados } from "../_livro/resultados";
-import { montarIdAjuste } from "./ajustes";
 import { compararFichas, listarPartesPerdidas } from "./comparar";
 import { conferirFicha, ENDERECOS } from "./formato";
 import type {

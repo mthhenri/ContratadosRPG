@@ -3,15 +3,16 @@ import { describe, expect, it } from "vitest";
 import { CicatrizEnum } from "../enums";
 import { lerSecao, lerTabelas } from "../_livro/livro";
 import { calcularEnergiaCicatriz, listarBonusCicatriz } from "./cicatriz";
-import {
-    listarAssuntosOrigem, listarAvisosOrigem, validarAreaOrigem, validarPersonalidade,
-} from "./identidade";
+import { listarAssuntosOrigem, listarAvisosOrigem } from "./identidade";
+import { conferirArea } from "./origem";
 import { conferirPersonalidade } from "./personalidade";
 
 describe("Personalidade — livro, Personalidade e Fortificação de Traços", () => {
     it("é uma palavra, custa até 6 e tem um estágio por Fortificação", () => {
         const validar = (palavra: string, custos: readonly number[], fortificacoes: number) =>
-            validarPersonalidade({ palavra, custos, fortificacoes });
+            conferirPersonalidade({
+                palavra, estagios: custos.map((custo) => ({ custo })),
+            }, fortificacoes);
         expect(validar("Determinado", [2, 4, 6], 2)).toEqual([]);
         expect(validar("Muito Determinado", [2], 0)).toHaveLength(1);
         expect(validar("Determinado", [2, 7], 1)).toHaveLength(1);
@@ -51,7 +52,7 @@ describe("Origem — livro, Origem", () => {
 
     it("a Área tem três ou quatro assuntos", () => {
         expect([2, 3, 4, 5].map((quantos) =>
-            validarAreaOrigem(Array<string>(quantos).fill("resgate")).length)).toEqual([1, 0, 0, 1]);
+            conferirArea(Array<string>(quantos).fill("resgate")).length)).toEqual([1, 0, 0, 1]);
     });
 
     it("Amaldiçoado pelo Passado dá mais uma Área, também ao Experimento", () => {

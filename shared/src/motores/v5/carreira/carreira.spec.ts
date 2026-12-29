@@ -1,32 +1,34 @@
 import { describe, expect, it } from "vitest";
 
-import { calcularDefesa } from "../defesa";
+import { repetirAtributo } from "../atributos";
+import { BaseAgente } from "../comum";
+import { CalculadorDefesa } from "../defesa";
 import {
     AtributoEnum, FuncaoBaseEnum, ItemEnum, LimiteCreditoEnum, ModuloFragmentoEnum,
     NivelAmeacaEnum, NumeroAgenteEnum, PatenteEnum, PesoCenaEnum, SigiloApoioEnum,
     SituacaoNovoAgenteEnum, TipoMissaoEnum,
 } from "../enums";
 import { validarEquipamentoInicial } from "../equipamento";
-import { calcularLimiteTraumas, LIMITE_LESOES_MORTAIS, PESO_POR_AMEACA } from "../estado";
+import { CalculadorSanidade, LIMITE_LESOES_MORTAIS, PESO_POR_AMEACA } from "../estado";
 import { AMEACA_POR_MODULO, calcularModuloMetamorfose } from "../fragmentos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
-import {
-    avaliarAposentadoria, BONUS_AMALDICOADO, calcularBonusAnalista, calcularDadosLegado,
-    calcularDinheiroSucessor, calcularEnergiaBrasas, calcularNivelFuncao,
-    calcularPontosTreinamento, calcularPrecoComFuncao, LEGADOS, listarBonusLegado,
-    obterEfeitoFuncao, obterModuloDaCarne,
-} from "./aposentadoria";
-import {
-    avaliarPedidoApoio, avaliarQuedaPatente, calcularPrecoSuprimento, calcularRecompensa,
-    calcularValorEntrega, calcularVendaIrregular, cobreGastoCivil, PEDIDOS_APOIO,
-} from "./missao";
+import { BONUS_AMALDICOADO } from "./aposentadoria.dados";
+import { CalculadorAposentadoria, conferirAposentadoria } from "./calculador-aposentadoria";
+import { CalculadorCarreira, type Missao } from "./calculador-carreira";
+import { calcularBonusAnalista, calcularPrecoComFuncao, obterEfeitoFuncao } from "./funcao-base";
+import { calcularDadosLegado, calcularEnergiaBrasas, listarBonusLegado } from "./legados";
+import { LEGADOS } from "./legados.dados";
+import { PEDIDOS_APOIO } from "./missao.dados";
 import {
     calcularBonusMonetario, calcularDinheiroInicial, calcularNivelNovoAgente,
     calcularPrestigioNovoAgente, DEGRAUS_HERANCA, obterDegrauHeranca,
 } from "./novo-agente";
 import { obterPatentePorPrestigio } from "./patentes";
 import { PATENTES } from "./patentes.dados";
+import {
+    calcularPrecoSuprimento, calcularValorEntrega, calcularVendaIrregular,
+} from "./precos-missao";
 
 const {
     AGENTE, OPERADOR, EXPERIENTE, VETERANO, FORCA_TAREFA, OPERACOES_ESPECIAIS, LIDER_OPERACIONAL,
@@ -36,7 +38,7 @@ const dinheiro = (valor: number): string => `D$ ${valor.toLocaleString("pt-BR")}
 describe("patente — livro, Prestígio, Patentes e Agente", () => {
     it("quem cai de 23 para 19 mantém a patente por uma missão", () => {
         const cair = (prestigio: number, chanceUsada = false) =>
-            avaliarQuedaPatente({ prestigio, patente: FORCA_TAREFA, chanceUsada });
+            new CalculadorCarreira(FORCA_TAREFA).avaliarQueda(prestigio, chanceUsada);
         expect(cair(19)).toEqual({ patente: FORCA_TAREFA, segundaChance: true });
         expect(cair(19, true)).toEqual({ patente: VETERANO, segundaChance: false });
         expect(cair(21, true)).toEqual({ patente: FORCA_TAREFA, segundaChance: false });
@@ -45,7 +47,8 @@ describe("patente — livro, Prestígio, Patentes e Agente", () => {
 
     it("o crédito cobre a faixa da patente e as de baixo", () => {
         const { ALTO, MEDIO, ELEVADO } = LimiteCreditoEnum;
-        expect([MEDIO, ALTO, ELEVADO].map((faixa) => cobreGastoCivil(VETERANO, faixa)))
+        const veterano = new CalculadorCarreira(VETERANO);
+        expect([MEDIO, ALTO, ELEVADO].map((faixa) => veterano.cobreGasto(faixa)))
             .toEqual([true, true, false]);
     });
 });
@@ -54,14 +57,15 @@ describe("missão — livro, Recompensas e Pedir Apoio à Fundação", () => {
     const { DIRETA, CAMPANHA } = TipoMissaoEnum;
 
     it("a Campanha de 3 dias paga D$ 10.800 e 3 de Prestígio na Força Tarefa", () => {
-        const base = { patente: FORCA_TAREFA, cumprida: true };
-        expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 3 }))
+        const pagar = (missao: Omit<Missao, "cumprida">, cumprida = true) =>
+            new CalculadorCarreira(FORCA_TAREFA).calcularRecompensa({ ...missao, cumprida });
+        expect(pagar({ tipo: CAMPANHA, diasPagos: 3 }))
             .toEqual({ salario: 10800, prestigio: 3 });
-        expect(calcularRecompensa({ ...base, tipo: DIRETA }))
+        expect(pagar({ tipo: DIRETA }))
             .toEqual({ salario: 3600, prestigio: 1 });
-        expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 2, cumprida: false }))
+        expect(pagar({ tipo: CAMPANHA, diasPagos: 2 }, false))
             .toEqual({ salario: 7200, prestigio: 0 });
-        expect(calcularRecompensa({ ...base, tipo: CAMPANHA, diasPagos: 0 }).salario).toBe(0);
+        expect(pagar({ tipo: CAMPANHA, diasPagos: 0 }).salario).toBe(0);
     });
 
     it("as taxas e os acessos são os do livro", () => {
@@ -75,7 +79,7 @@ describe("missão — livro, Recompensas e Pedir Apoio à Fundação", () => {
     it("o que falta vira dívida até 1 salário; passar disso nega o pedido", () => {
         const { CONFIDENCIAL, SECRETO, PUBLICO } = SigiloApoioEnum;
         const pedir = (sigilo: SigiloApoioEnum, valor: number, divida = 0) =>
-            avaliarPedidoApoio({ patente: EXPERIENTE, sigilo, dinheiro: valor, divida });
+            new CalculadorCarreira(EXPERIENTE).avaliarPedido({ sigilo, dinheiro: valor, divida });
         expect(pedir(CONFIDENCIAL, 1000)).toEqual({ aceito: true, pago: 600, divida: 0 });
         expect(pedir(CONFIDENCIAL, 100)).toEqual({ aceito: true, pago: 100, divida: 500 });
         expect(pedir(CONFIDENCIAL, 0, 1400)).toEqual({ aceito: true, pago: 0, divida: 2000 });
@@ -187,7 +191,8 @@ describe("a morte — livro, A Morte", () => {
             ].filter((valor) => valor !== undefined);
             for (const valor of numeros) expect(efeito).toContain(String(valor));
         });
-        expect(calcularDefesa({ nivel: 7, bonus: listarBonusLegado(3) }).total).toBe(19);
+        const herdeiro = new BaseAgente(7, repetirAtributo(0), { bonus: listarBonusLegado(3) });
+        expect(new CalculadorDefesa(herdeiro).calcularDefesa().total).toBe(19);
         expect([4, 5, 6, 9, 11].map((dado) => listarBonusLegado(dado).length))
             .toEqual([1, 3, 1, 2, 0]);
         const n = NumeroAgenteEnum;
@@ -225,21 +230,25 @@ describe("a morte — livro, A Morte", () => {
 });
 
 describe("aposentadoria — livro, Aposentadoria", () => {
+    const aposentar = (patente: PatenteEnum, prestigio = 0) =>
+        new CalculadorAposentadoria({ patente, prestigio });
+
     it("vem com 3 Mortais ativas ou com mais Traumas do que o limite", () => {
         const avaliar = (mortaisAtivas: number, traumasSemTratamento: number) =>
-            avaliarAposentadoria({ mortaisAtivas, traumasSemTratamento, limiteTraumas: 3 });
+            conferirAposentadoria({ mortaisAtivas, traumasSemTratamento, limiteTraumas: 3 });
         expect(avaliar(2, 3)).toEqual({ corpo: false, mente: false });
         expect(avaliar(LIMITE_LESOES_MORTAIS, 4)).toEqual({ corpo: true, mente: true });
     });
 
     it("o funcionário deixa Prestígio × D$ 250 e tem o nível da patente", () => {
-        expect([calcularDinheiroSucessor(24), calcularDinheiroSucessor(-1)]).toEqual([6000, 0]);
+        expect([24, -1].map((prestigio) => aposentar(AGENTE, prestigio).calcularDinheiro()))
+            .toEqual([6000, 0]);
         const [tabela] = lerTabelas(lerSecao("Tornar-se Funcionário"));
         for (const [nome, nivel] of tabela.slice(1)) {
             const { patente } = PATENTES.find((linha) => linha.nome === nome)!;
-            expect(String(calcularNivelFuncao(patente))).toBe(nivel);
+            expect(String(aposentar(patente).calcularNivelFuncao())).toBe(nivel);
         }
-        expect(calcularNivelFuncao(EXPERIENTE)).toBe(0);
+        expect(aposentar(EXPERIENTE).calcularNivelFuncao()).toBe(0);
     });
 
     it("cada função dá o número do livro", () => {
@@ -257,10 +266,10 @@ describe("aposentadoria — livro, Aposentadoria", () => {
         for (const [nomes, pontos] of tabela.slice(1)) {
             for (const nome of nomes.split(" e ")) {
                 const { patente } = PATENTES.find((linha) => linha.nome === nome)!;
-                expect(String(calcularPontosTreinamento(patente))).toBe(pontos);
+                expect(String(aposentar(patente).obterPontosTreinamento())).toBe(pontos);
             }
         }
-        expect(calcularPontosTreinamento(OPERADOR)).toBe(0);
+        expect(aposentar(OPERADOR).obterPontosTreinamento()).toBe(0);
     });
 
     it("as funções no preço e nos testes, as Brasas e o Suprimento", () => {
@@ -280,12 +289,15 @@ describe("aposentadoria — livro, Aposentadoria", () => {
         const [tabela] = lerTabelas(lerSecao("Contido ou Exterminado"));
         for (const [nome, modulo] of tabela.slice(2)) {
             const { patente } = PATENTES.find((linha) => linha.nome === nome)!;
-            expect(obterModuloDaCarne(patente)).toBe(modulo);
+            expect(aposentar(patente).obterModuloCarne()).toBe(modulo);
         }
-        expect([AGENTE, EXPERIENTE].map(obterModuloDaCarne))
+        expect([AGENTE, EXPERIENTE].map((patente) => aposentar(patente).obterModuloCarne()))
             .toEqual([ModuloFragmentoEnum.VII, ModuloFragmentoEnum.VII]);
-        expect(obterModuloDaCarne(OPERACOES_ESPECIAIS)).toBe(ModuloFragmentoEnum.III);
-        expect(obterModuloDaCarne(LIDER_OPERACIONAL)).toBe(ModuloFragmentoEnum.II);
-        expect(calcularLimiteTraumas({ vontade: 4, bonus: BONUS_AMALDICOADO }).total).toBe(7);
+        expect(aposentar(OPERACOES_ESPECIAIS).obterModuloCarne())
+            .toBe(ModuloFragmentoEnum.III);
+        expect(aposentar(LIDER_OPERACIONAL).obterModuloCarne()).toBe(ModuloFragmentoEnum.II);
+        const sucessor = new BaseAgente(0, repetirAtributo(4), { bonus: BONUS_AMALDICOADO });
+        expect(new CalculadorSanidade({ marcas: [] }).calcularLimiteTraumas(sucessor).total)
+            .toBe(7);
     });
 });

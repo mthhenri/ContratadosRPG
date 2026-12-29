@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { repetirAtributo } from "../atributos";
 import { SAUDE_POR_CLASSE } from "../classes";
+import { BaseAgente, type ModificadoresDto as Modificadores } from "../comum";
 import { ClasseEnum, CondicaoEnum, NumeroAgenteEnum, PenalidadeEnergiaEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
-import { estaMachucado } from "./calculador-vida";
+import { CalculadorEnergia, type CortesGasto } from "./calculador-energia";
+import { CalculadorVida, estaMachucado } from "./calculador-vida";
 import {
     deveRepetirPenalidade, manterPenalidades, obterPenalidadeEnergia,
 } from "./penalidades";
 import { PENALIDADES_ENERGIA } from "./penalidades.dados";
-import {
-    calcularEnergiaMaxima, calcularEnergiaSemFragmentos, calcularFaixaEnergiaNegativa,
-    calcularLimiteGasto, calcularPisoEnergia, calcularVidaMaxima, contarFaixasNegativas,
-} from "./saude";
+import { calcularPisoEnergia, contarFaixasNegativas } from "./saude";
 
 const { COMBATENTE, SUPORTE, ESPECIALISTA } = ClasseEnum;
 
@@ -41,72 +41,86 @@ describe("SAUDE_POR_CLASSE — livro, Energia e Subclasse", () => {
     });
 });
 
-describe("calcularVidaMaxima — livro, Vida", () => {
+describe("CalculadorVida — livro, Vida", () => {
+    const calcularVida = (
+        classe: ClasseEnum, nivel: number, vigor: number, modificadores: Modificadores = {},
+    ) => new CalculadorVida(new BaseAgente(nivel, repetirAtributo(vigor), modificadores), classe)
+        .calcularMaxima();
+
     it("dá 97 no exemplo do livro: Combatente de Nível 7 com Vigor 4", () => {
-        expect(calcularVidaMaxima({ classe: COMBATENTE, nivel: 7, vigor: 4 }).total).toBe(97);
+        expect(calcularVida(COMBATENTE, 7, 4).total).toBe(97);
     });
 
     it.each([[3, 87], [-1, 61], [0, 71]])(
         "arredonda dentro do ganho por Nível: Vigor %i dá %i", (vigor, vida) => {
-            expect(calcularVidaMaxima({ classe: COMBATENTE, nivel: 7, vigor }).total).toBe(vida);
+            expect(calcularVida(COMBATENTE, 7, vigor).total).toBe(vida);
         });
 
     it("cobre as pontas: Nível 0 e Nível 20", () => {
-        expect(calcularVidaMaxima({ classe: ESPECIALISTA, nivel: 0, vigor: 0 }).total).toBe(30);
-        expect(calcularVidaMaxima({ classe: COMBATENTE, nivel: 20, vigor: 6 }).total).toBe(188);
+        expect(calcularVida(ESPECIALISTA, 0, 0).total).toBe(30);
+        expect(calcularVida(COMBATENTE, 20, 6).total).toBe(188);
     });
 
     it("multiplica pelo Nível o bônus por Nível, como o do Tanque", () => {
         const bonus = [{ numero: NumeroAgenteEnum.VIDA_POR_NIVEL, origem: "Tanque", valor: 1 }];
-        const conta = calcularVidaMaxima({ classe: COMBATENTE, nivel: 7, vigor: 4, bonus });
+        const conta = calcularVida(COMBATENTE, 7, 4, { bonus });
         expect(conta.total).toBe(104);
         expect(conta.parcelas.at(-1))
             .toEqual({ origem: "Tanque", valor: 7, detalhe: "7 Níveis × 1" });
     });
 });
 
-describe("calcularEnergiaMaxima — livro, Energia e Limites de Energia", () => {
-    const base = { classe: COMBATENTE, nivel: 7, destreza: 6 };
+describe("CalculadorEnergia — livro, Energia e Limites de Energia", () => {
+    const criar = (nivel: number, destreza: number, modificadores: Modificadores = {}) =>
+        new CalculadorEnergia(
+            new BaseAgente(nivel, repetirAtributo(destreza), modificadores), COMBATENTE,
+        );
 
     it("dá 50 no exemplo do livro: Combatente de Nível 7 com Destreza 6", () => {
-        expect(calcularEnergiaMaxima(base).total).toBe(50);
+        expect(criar(7, 6).calcularMaxima().total).toBe(50);
     });
 
     it("cobre Destreza negativa e Nível 0", () => {
-        expect(calcularEnergiaMaxima({ ...base, destreza: -1 }).total).toBe(15);
-        expect(calcularEnergiaMaxima({ ...base, nivel: 0, destreza: 0 }).total).toBe(10);
+        expect(criar(7, -1).calcularMaxima().total).toBe(15);
+        expect(criar(0, 0).calcularMaxima().total).toBe(10);
     });
 
     it("desconta os fragmentos até o piso, e o piso não segura o ajuste", () => {
-        expect(calcularEnergiaMaxima({ ...base, custoFragmentos: 12 }).total).toBe(38);
+        expect(criar(7, 6).calcularMaxima(12).total).toBe(38);
         expect(calcularPisoEnergia(7)).toBe(4);
-        expect(calcularEnergiaMaxima({ ...base, custoFragmentos: 90 }).total).toBe(4);
-        expect(calcularEnergiaSemFragmentos({ ...base, custoFragmentos: 90 })).toBe(50);
+        expect(criar(7, 6).calcularMaxima(90).total).toBe(4);
+        expect(criar(7, 6).calcularSemFragmentos()).toBe(50);
         const ajustes = [{ numero: NumeroAgenteEnum.ENERGIA_MAXIMA, diferenca: -2 }];
-        expect(calcularEnergiaMaxima({ ...base, custoFragmentos: 90, ajustes }).total).toBe(2);
+        expect(criar(7, 6, { ajustes }).calcularMaxima(90).total).toBe(2);
     });
 });
 
-describe("calcularLimiteGasto — livro, Limite de Gasto", () => {
+describe("CalculadorEnergia, limite — livro, Limite de Gasto", () => {
+    const limitar = (nivel: number, cortes?: CortesGasto, modificadores: Modificadores = {}) =>
+        new CalculadorEnergia(
+            new BaseAgente(nivel, repetirAtributo(0), modificadores), COMBATENTE,
+        ).calcularLimiteGasto(cortes).total;
+
     it("dá 9 no Nível 7, 2 no Nível 0 e 22 no Nível 20", () => {
-        expect([7, 0, 20].map((nivel) => calcularLimiteGasto({ nivel }).total)).toEqual([9, 2, 22]);
+        expect([7, 0, 20].map((nivel) => limitar(nivel))).toEqual([9, 2, 22]);
     });
 
     it("soma o bônus antes do corte, que nunca passa de 2 para baixo", () => {
         const bonus = [{ numero: NumeroAgenteEnum.LIMITE_GASTO, origem: "Bônus", valor: 2 }];
-        expect(calcularLimiteGasto({ nivel: 7, bonus, corteSanidade: 6 }).total).toBe(5);
-        expect(calcularLimiteGasto({ nivel: 1, corteSanidade: 6 }).total).toBe(2);
+        expect(limitar(7, { corteSanidade: 6 }, { bonus })).toBe(5);
+        expect(limitar(1, { corteSanidade: 6 })).toBe(2);
     });
 
     it("leva o Ofegante até 1", () => {
-        expect(calcularLimiteGasto({ nivel: 0, ofegantes: 3 }).total).toBe(1);
-        expect(calcularLimiteGasto({ nivel: 7, ofegantes: 2 }).total).toBe(7);
+        expect(limitar(0, { ofegantes: 3 })).toBe(1);
+        expect(limitar(7, { ofegantes: 2 })).toBe(7);
     });
 });
 
 describe("Energia negativa — livro, Energia Negativa", () => {
     it("conta uma penalidade por faixa completa de 2 + Nível", () => {
-        expect(calcularFaixaEnergiaNegativa(7)).toBe(9);
+        const agente = new BaseAgente(7, repetirAtributo(0));
+        expect(new CalculadorEnergia(agente, COMBATENTE).calcularFaixaNegativa()).toBe(9);
         const contar = (energiaAtual: number, nivel: number): number =>
             contarFaixasNegativas({ energiaAtual, nivel });
         expect([0, -1, -2, -3, -4].map((energia) => contar(energia, 0))).toEqual([0, 0, 1, 1, 2]);

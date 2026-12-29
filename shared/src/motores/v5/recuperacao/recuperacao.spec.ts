@@ -1,24 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { calcularMaximo, escreverFormula } from "../comum";
-import { calcularResistencias } from "../defesa";
+import { repetirAtributo } from "../atributos";
 import {
-    DescansoEnum, HabilidadeEnum, ItemEnum, LocalDescansoEnum, NumeroAgenteEnum,
+    BaseAgente, calcularMaximo, escreverFormula, type BonusDto as Bonus,
+} from "../comum";
+import { CalculadorDefesa } from "../defesa";
+import {
+    ClasseEnum, DescansoEnum, HabilidadeEnum, ItemEnum, LocalDescansoEnum, NumeroAgenteEnum,
 } from "../enums";
 import { ITENS } from "../equipamento";
-import { calcularLimiteGasto } from "../saude";
+import { CalculadorEnergia } from "../saude";
 import { criarAtributos } from "../_livro/atributos";
 import { lerLivro, lerSecao, lerTabelas } from "../_livro/livro";
-import { calcularCura, ITENS_CURA, listarBonusItensAtivos } from "./cura";
 import {
-    calcularMultiplicadoresDescanso, calcularPrecoRefeitorio, calcularRecuperacao,
-    calcularUnidadesDescanso, DESCANSO_NA_BASE, DESCANSOS, ENERGETICOS, REFEICOES,
-} from "./descanso";
+    CalculadorDescanso, calcularMultiplicadores, calcularPrecoRefeitorio, calcularRecuperacao,
+} from "./calculador-descanso";
+import { calcularCura, ITENS_CURA } from "./cura";
+import { DESCANSO_NA_BASE, DESCANSOS, ENERGETICOS, REFEICOES } from "./descanso.dados";
+import { listarBonusTomados } from "./itens-tomados";
 import { DT_MEDICINA, ITENS_TOMADOS } from "./tomados";
 
 const { CURTO, MEDIO, LONGO } = DescansoEnum;
 
 describe("descanso — livro, Descanso", () => {
+    const medirUnidades = (nivel: number, vigor: number, bonus: readonly Bonus[] = []) =>
+        new CalculadorDescanso(new BaseAgente(nivel, repetirAtributo(vigor), { bonus }))
+            .calcularUnidades();
+
     it("as tabelas são as do livro", () => {
         const [tabela] = lerTabelas(lerSecao("Descanso"));
         expect(Object.values(DESCANSOS).map(({ energia, vida }) =>
@@ -30,16 +38,16 @@ describe("descanso — livro, Descanso", () => {
     });
 
     it("médio insalubre, Nível 7 e Vigor 3: 27 de Energia e 0 de Vida", () => {
-        const { energia, vida } = calcularUnidadesDescanso({ nivel: 7, vigor: 3 });
+        const { energia, vida } = medirUnidades(7, 3);
         expect([energia.total, vida.total]).toEqual([9, 16]);
-        const vezes = calcularMultiplicadoresDescanso({ tipo: MEDIO, insalubre: true });
+        const vezes = calcularMultiplicadores({ tipo: MEDIO, insalubre: true });
         expect([vezes.energia * energia.total, vezes.vida * vida.total]).toEqual([27, 0]);
     });
 
     it("na Base, segue o exemplo do Nível 7 com Destreza 6 e Vigor 4", () => {
-        const { energia, vida } = calcularUnidadesDescanso({ nivel: 7, vigor: 4 });
+        const { energia, vida } = medirUnidades(7, 4);
         const descansar = (local: LocalDescansoEnum): readonly number[] => {
-            const vezes = calcularMultiplicadoresDescanso({
+            const vezes = calcularMultiplicadores({
                 tipo: MEDIO, local, confortavel: true,
             });
             const recuperar = (unidade: number, multiplicador: number, maxima: number): number =>
@@ -53,7 +61,7 @@ describe("descanso — livro, Descanso", () => {
     });
 
     it("cada modificador vale 1×, e o multiplicador não fica abaixo de 0", () => {
-        const somar = calcularMultiplicadoresDescanso;
+        const somar = calcularMultiplicadores;
         expect(somar({ tipo: LONGO, confortavel: true, equipamentoDescanso: true }))
             .toEqual({ energia: 10, vida: 5 });
         expect(somar({ tipo: LONGO, interrompido: true })).toEqual({ energia: 7, vida: 2 });
@@ -63,12 +71,12 @@ describe("descanso — livro, Descanso", () => {
 
     it("no curto, só a Refeição Proteica dá Vida, e a Completa não vale", () => {
         const comer = (refeicao: ItemEnum, tipo = CURTO) =>
-            calcularMultiplicadoresDescanso({ tipo, refeicao });
+            calcularMultiplicadores({ tipo, refeicao });
         expect(comer(ItemEnum.REFEICAO)).toEqual({ energia: 3, vida: 0 });
         expect(comer(ItemEnum.RACAO_ENERGETICA)).toEqual({ energia: 4, vida: 0 });
         expect(comer(ItemEnum.REFEICAO_PROTEICA)).toEqual({ energia: 2, vida: 1 });
         for (const atrapalho of [{ insalubre: true }, { interrompido: true }]) {
-            expect(calcularMultiplicadoresDescanso({
+            expect(calcularMultiplicadores({
                 tipo: CURTO, refeicao: ItemEnum.REFEICAO_PROTEICA, ...atrapalho,
             }).vida).toBe(0);
         }
@@ -79,12 +87,12 @@ describe("descanso — livro, Descanso", () => {
     });
 
     it("a Força Interior não mexe na unidade; o Sustento Desperto, sim", () => {
-        const medir = (numero: NumeroAgenteEnum): number => calcularUnidadesDescanso({
-            nivel: 7, vigor: 0, bonus: [{ numero, origem: "Bônus", valor: 3 }],
-        }).energia.total;
+        const medir = (numero: NumeroAgenteEnum): number => medirUnidades(
+            7, 0, [{ numero, origem: "Bônus", valor: 3 }],
+        ).energia.total;
         expect(medir(NumeroAgenteEnum.LIMITE_GASTO)).toBe(9);
         expect(medir(NumeroAgenteEnum.UNIDADE_ENERGIA)).toBe(12);
-        expect(calcularUnidadesDescanso({ nivel: 0, vigor: -2 }).vida.total).toBe(0);
+        expect(medirUnidades(0, -2).vida.total).toBe(0);
     });
 
     it("recupera a partir da Energia negativa e nunca tira de quem já passou do máximo", () => {
@@ -172,22 +180,20 @@ describe("calcularCura — livro, Itens Medicinais", () => {
     });
 });
 
-describe("listarBonusItensAtivos — livro, Outros Itens Medicinais", () => {
+describe("listarBonusTomados — livro, Outros Itens Medicinais", () => {
     it("soma as resistências por fora e o limite de gasto da Carga Vital", () => {
-        const bonus = listarBonusItensAtivos({
-            itens: [
-                ItemEnum.ESTIMULANTE_POTENTE, ItemEnum.SOLUCAO_ENERGIZANTE,
-                ItemEnum.SUPRESSOR_COGNITIVO, ItemEnum.CARGA_VITAL, ItemEnum.BANDAGEM,
-            ],
-            nivel: 6, atributos: criarAtributos({ VIGOR: 5, VONTADE: 3 }),
-        });
-        const { dano, tipos } = calcularResistencias({ bonus });
+        const atributos = criarAtributos({ VIGOR: 5, VONTADE: 3 });
+        const bonus = listarBonusTomados(new BaseAgente(6, atributos), [
+            ItemEnum.ESTIMULANTE_POTENTE, ItemEnum.SOLUCAO_ENERGIZANTE,
+            ItemEnum.SUPRESSOR_COGNITIVO, ItemEnum.CARGA_VITAL, ItemEnum.BANDAGEM,
+        ]);
+        const medicado = new BaseAgente(6, atributos, { bonus });
+        const { dano, tipos } = new CalculadorDefesa(medicado).calcularResistencias();
         expect([dano.total, tipos.MENTAL.total]).toEqual([12, 2]);
-        expect(calcularLimiteGasto({ nivel: 6, bonus }).total).toBe(13);
-        expect(listarBonusItensAtivos({
-            itens: [ItemEnum.SUPRESSOR_COGNITIVO], nivel: 0,
-            atributos: criarAtributos({ VONTADE: -1 }),
-        })[0].valor).toBe(0);
+        expect(new CalculadorEnergia(medicado, ClasseEnum.COMBATENTE).calcularLimiteGasto().total)
+            .toBe(13);
+        const fraco = new BaseAgente(0, criarAtributos({ VONTADE: -1 }));
+        expect(listarBonusTomados(fraco, [ItemEnum.SUPRESSOR_COGNITIVO])[0].valor).toBe(0);
     });
 });
 

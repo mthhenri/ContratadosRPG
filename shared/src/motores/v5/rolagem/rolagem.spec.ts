@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { CriterioRolagemEnum } from "../enums";
+import { RoladorDados } from "./rolador-dados";
 import {
-    juntarRoladas, rerolarDadoFormula, rerolarDadoTeste, rolarFormula, rolarTeste,
-    usarDadoGuardado, usarSegundaChance,
+    rerolarDadoFormula, rerolarDadoTeste, rolarFormula, rolarTeste, usarDadoGuardado,
+    usarSegundaChance,
 } from "./rolagem";
 
 /** Dados que saem nesta ordem. */
@@ -82,7 +83,7 @@ describe("rolagem de dano e cura", () => {
             rolarFormula({ formula }, sair(1, 1, 1)),
             rolarFormula({ formula: { dados: [{ quantidade: 1, faces: 6 }], fixo: 0 } }, sair(4)),
         ];
-        expect(juntarRoladas(arma, furtivo).total).toBe(12);
+        expect(new RoladorDados().juntarRoladas(arma, furtivo).total).toBe(12);
         expect(rolarFormula({ formula: { dados: [], fixo: -2 } }).total).toBe(0);
     });
 });

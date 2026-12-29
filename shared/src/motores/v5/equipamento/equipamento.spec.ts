@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { repetirAtributo } from "../atributos";
+import { BaseAgente, type BonusDto as Bonus } from "../comum";
 import { ItemEnum, NumeroAgenteEnum, PatenteEnum, TipoDanoEnum } from "../enums";
-import { calcularResistencias } from "../defesa";
+import { CalculadorDefesa } from "../defesa";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
-import { listarBonusEquipamento, validarItensEmUso } from "./bonus";
-import { estaSobrecarregado } from "./calculador-inventario";
+import { validarItensEmUso } from "./bonus";
+import { CalculadorEquipamento } from "./calculador-equipamento";
+import { CalculadorInventario, estaSobrecarregado } from "./calculador-inventario";
 import { calcularVendaItem } from "./calculador-preco";
 import {
     calcularAplicacaoCampo, calcularCustoReparoBase, calcularMontagemExplosivo,
@@ -18,7 +21,7 @@ import { ITENS } from "./itens.dados";
 import {
     calcularPrecoItem, calcularTrocaModificacoes, listarModificacoesAceitas, validarItem,
 } from "./modificacoes";
-import { calcularInventarioMaximo, calcularPesoCarregado, calcularPesoItem } from "./peso";
+import { calcularPesoItem } from "./peso";
 import { calcularCenasMunicao, contarUsosItem, gastarUso, OPERACIONAIS_CONSUMIVEIS } from "./usos";
 
 const { FISICO, BALISTICO, MENTAL } = TipoDanoEnum;
@@ -242,11 +245,13 @@ describe("peso — livro, Custo, Peso, Akimbo e Armazenamento", () => {
             criarItem(ItemEnum.GRANADA_DE_MAO, { quantidade: 5, naPochete: 4 }),
             criarItem(ItemEnum.POCHETE),
         ];
-        expect(calcularPesoCarregado({ itens, fragmentosSoltos: 2 })).toBe(3.6);
+        expect(new CalculadorInventario({ itens, fragmentosSoltos: 2 }).calcularPesoCarregado())
+            .toBe(3.6);
     });
 
     it.each([[-1, 0], [0, 3], [1, 5], [6, 30]])("Força %i carrega %i", (forca, total) => {
-        expect(calcularInventarioMaximo({ forca }).total).toBe(total);
+        const agente = new BaseAgente(0, repetirAtributo(forca));
+        expect(new CalculadorInventario({ itens: [] }).calcularMaximo(agente).total).toBe(total);
     });
 
     it("lotado não é Sobrecarregado; 0,1 a mais já é", () => {
@@ -256,13 +261,15 @@ describe("peso — livro, Custo, Peso, Akimbo e Armazenamento", () => {
     });
 });
 
-describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
+describe("CalculadorEquipamento — livro, Proteções e Escudos", () => {
+    const calcularTipos = (bonus: readonly Bonus[]) =>
+        new CalculadorDefesa(new BaseAgente(0, repetirAtributo(0), { bonus }))
+            .calcularResistencias().tipos;
     const resistir = (itens: readonly ItemAgenteDto[], tanque = 0) => {
-        const { tipos } = calcularResistencias({
-            bonus: listarBonusEquipamento({
-                itens, resistenciaPorItem: tanque ? [{ origem: "Tanque", valor: tanque }] : [],
-            }),
+        const equipamento = new CalculadorEquipamento({
+            itens, resistenciaPorItem: tanque ? [{ origem: "Tanque", valor: tanque }] : [],
         });
+        const tipos = calcularTipos(equipamento.listarBonus());
         return [FISICO, BALISTICO].map((tipo) => tipos[tipo].total);
     };
 
@@ -296,7 +303,7 @@ describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
     });
 
     it("Ajustada, Sintonizador, penalidades, mochila e Tática caem no número certo", () => {
-        const bonus = listarBonusEquipamento({
+        const bonus = new CalculadorEquipamento({
             itens: [
                 criarItem(ItemEnum.ARMADURA_PESADA, {
                     modificacoes: { AJUSTADA: 3, SINTONIZADOR_NEURAL: 2 },
@@ -308,7 +315,7 @@ describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
                 criarItem(ItemEnum.PISTOLA, { modificacoes: { TATICA: 1 }, emUso: false }),
                 criarItem(ItemEnum.ARMA_LEVE, { modificacoes: { TATICA: 1 } }),
             ],
-        });
+        }).listarBonus();
         const somar = (numero: NumeroAgenteEnum): number => bonus
             .filter((item) => item.numero === numero)
             .reduce((total, { valor }) => total + valor, 0);
@@ -318,10 +325,10 @@ describe("listarBonusEquipamento — livro, Proteções e Escudos", () => {
         expect(somar(NumeroAgenteEnum.DADOS_TESTE)).toBe(-1);
         expect(somar(NumeroAgenteEnum.INVENTARIO)).toBe(7);
         expect(somar(NumeroAgenteEnum.DADOS_INICIATIVA)).toBe(1);
-        const mental = listarBonusEquipamento({
+        const mental = new CalculadorEquipamento({
             itens: [criarItem(ItemEnum.FONES_DE_RUIDO_BRANCO, { quantidade: 2 })],
         });
-        expect(calcularResistencias({ bonus: mental }).tipos[MENTAL].total).toBe(2);
+        expect(calcularTipos(mental.listarBonus())[MENTAL].total).toBe(2);
     });
 });
 
@@ -346,12 +353,12 @@ describe("validarItensEmUso — livro, Armazenamento", () => {
         const granadas = criarItem(ItemEnum.GRANADA_DE_FRAGMENTACAO, {
             quantidade: 4, naPochete: 4, emUso: false,
         });
-        const pesar = (pochete: Partial<ItemAgenteDto>): number => calcularPesoCarregado({
+        const pesar = (pochete: Partial<ItemAgenteDto>): number => new CalculadorInventario({
             itens: [granadas, criarItem(ItemEnum.POCHETE, pochete)],
-        });
+        }).calcularPesoCarregado();
         expect([pesar({}), pesar({ quebrado: true }), pesar({ emUso: false })])
             .toEqual([0, 4, 4.2]);
-        expect(calcularPesoCarregado({ itens: [granadas] })).toBe(4);
+        expect(new CalculadorInventario({ itens: [granadas] }).calcularPesoCarregado()).toBe(4);
     });
 
     it("confere as mãos: duas no total, e uma na arma da Mão Pesada", () => {

@@ -2,30 +2,31 @@ import { describe, expect, it } from "vitest";
 
 import { limparTexto, lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
-    AbordagemSocialEnum, AcaoInvestigacaoEnum, ManobraFurtivaEnum, ManobraPerseguicaoEnum,
-    ModoFurtivoEnum, NivelCooperacaoEnum, RitmoPerseguicaoEnum, TipoAcaoEnum, TipoCenaEnum,
+    AbordagemSocialEnum, AcaoInvestigacaoEnum, HabilidadeEnum, ManobraFurtivaEnum,
+    ManobraPerseguicaoEnum, ModoFurtivoEnum, NivelCooperacaoEnum, RitmoPerseguicaoEnum,
+    TipoAcaoEnum, TipoCenaEnum,
 } from "../enums";
 import { NOME_ATRIBUTO } from "../atributos";
+import { calcularBusca, CalculadorBusca, contarAcertosBusca } from "./calculador-busca";
+import {
+    CalculadorConversa, calcularCooperacaoInicial, COOPERACAO_MINIMA, obterNivelCooperacao,
+    type TesteConversa,
+} from "./calculador-conversa";
+import { CalculadorFurtividade } from "./calculador-furtividade";
+import {
+    avancarPerseguidor, CalculadorPerseguicao, contarCasas, podeEsconder,
+} from "./calculador-perseguicao";
+import {
+    CalculadorResistencia, CUSTO_FORCAR, lerTesteResistencia, podeForcar, type RodadaResistencia,
+} from "./calculador-resistencia";
 import { cenaTemIniciativa } from "./cena";
-import type { ConversaAvaliarDto, RodadaResistenciaFecharDto } from "./cena.dtos";
+import { DADOS_DO_MODO, MANOBRAS_FURTIVAS } from "./furtiva.dados";
 import {
-    calcularBusca, calcularDadosEsconder, calcularFurtividadeInicial, calcularFurtividadeMinima,
-    calcularPerdaFurtividade, calcularReservaFurtividade, calcularRuido, conseguiuObservar,
-    contarAcertosBusca, contarAcertosManobra, DADOS_DO_MODO, esconderAgente, MANOBRAS_FURTIVAS,
-    obterAcaoEsconder, passarFurtividade, perderFurtividade, reduzirRuido,
-} from "./furtiva";
+    conseguiuObservar, contarAcertosManobra, esconderAgente, passarFurtividade, perderFurtividade,
+    reduzirRuido,
+} from "./furtividade";
 import { ACOES_INVESTIGACAO, calcularAcaoInvestigacao } from "./investigacao";
-import {
-    andarNaTrilha, andarPresa, avancarPerseguidor, calcularCasas, CASAS_DO_SALTO,
-    MANOBRAS_PERSEGUICAO, podeSeEsconder, RITMOS,
-} from "./perseguicao";
-import {
-    CUSTO_FORCAR, fecharRodadaResistencia, lerTesteResistencia, podeForcar,
-} from "./resistencia";
-import {
-    avaliarConversa, calcularCooperacaoInicial, COOPERACAO_MINIMA, obterNivelCooperacao,
-    podeConversar,
-} from "./social";
+import { CASAS_DO_SALTO, MANOBRAS_PERSEGUICAO, RITMOS } from "./perseguicao.dados";
 
 const lerNumero = (texto: string): number => Number(texto.replace("−", "-").match(/-?\d+/)?.[0]);
 
@@ -70,9 +71,10 @@ describe("investigação — livro, Investigação", () => {
 });
 
 describe("conversa — livro, Interação Social", () => {
-    const testar = (extra: Partial<ConversaAvaliarDto>): number => avaliarConversa({
-        cooperacao: 5, resultado: 15, dt: 15, ...extra,
-    }).cooperacao;
+    const testar = (extra: Partial<TesteConversa>, cooperacao = 5): number =>
+        new CalculadorConversa({ cooperacao }).avaliarTeste({
+            resultado: 15, dt: 15, ...extra,
+        }).cooperacao;
 
     it("segue as faixas da tabela", () => {
         const [tabela] = lerTabelas(lerSecao("Nível de Cooperação"));
@@ -100,8 +102,9 @@ describe("conversa — livro, Interação Social", () => {
     });
 
     it("fica entre 0 e 10, e em 0 a conversa acaba", () => {
-        expect(testar({ cooperacao: 9, critico: true })).toBe(10);
-        expect(avaliarConversa({ cooperacao: 1, resultado: 2, dt: 15 })).toEqual({
+        expect(testar({ critico: true }, 9)).toBe(10);
+        const quaseHostil = new CalculadorConversa({ cooperacao: 1 });
+        expect(quaseHostil.avaliarTeste({ resultado: 2, dt: 15 })).toEqual({
             cooperacao: 0, nivel: NivelCooperacaoEnum.HOSTIL, responde: false, encerrada: true,
         });
     });
@@ -115,39 +118,45 @@ describe("conversa — livro, Interação Social", () => {
 
     it("com quem começou Hostil, cada um tenta uma vez; Autoridade que falhou não volta", () => {
         const { AUTORIDADE, EMPATIA } = AbordagemSocialEnum;
-        expect(podeConversar({ cooperacao: 0 })).toBe(false);
-        expect(podeConversar({ cooperacao: 0, comecouHostil: true })).toBe(true);
-        expect(podeConversar({ cooperacao: 0, comecouHostil: true, jaTentou: true })).toBe(false);
+        expect(new CalculadorConversa({ cooperacao: 0 }).podeTentar()).toBe(false);
+        const hostil = new CalculadorConversa({ cooperacao: 0, comecouHostil: true });
+        expect(hostil.podeTentar()).toBe(true);
+        expect(hostil.podeTentar(undefined, true)).toBe(false);
         const falharam = [AUTORIDADE, EMPATIA];
-        expect(podeConversar({ cooperacao: 4, abordagem: AUTORIDADE, falharam })).toBe(false);
-        expect(podeConversar({ cooperacao: 4, abordagem: EMPATIA, falharam })).toBe(true);
+        const neutro = new CalculadorConversa({ cooperacao: 4, falharam });
+        expect(neutro.podeTentar(AUTORIDADE)).toBe(false);
+        expect(neutro.podeTentar(EMPATIA)).toBe(true);
     });
 });
 
 describe("cena furtiva — livro, Cena Furtiva", () => {
     const { CAUTELOSO, DESCUIDADO, NORMAL } = ModoFurtivoEnum;
     const { DISTRAIR, ISCA, OBSERVAR } = ManobraFurtivaEnum;
+    const criar = (destreza: number, ...habilidades: readonly HabilidadeEnum[]) =>
+        new CalculadorFurtividade({ destreza, habilidades });
 
     it("a Furtividade começa entre Destreza × 5 + 10 e 100", () => {
-        expect(calcularFurtividadeInicial({ destreza: 4, rolado: 12 })).toBe(30);
-        expect(calcularFurtividadeInicial({ destreza: 4, rolado: 72 })).toBe(72);
-        expect(calcularFurtividadeMinima({ destreza: 4, esconderijo: true })).toBe(50);
-        expect(calcularFurtividadeMinima({ destreza: 9, esconderijo: true })).toBe(55);
+        expect(criar(4).calcularInicial(12)).toBe(30);
+        expect(criar(4).calcularInicial(72)).toBe(72);
+        expect(criar(4).calcularMinima(true)).toBe(50);
+        expect(criar(9).calcularMinima(true)).toBe(55);
     });
 
     it("a reserva é a Destreza, e Esconder-se a gasta", () => {
-        expect(calcularReservaFurtividade(-1)).toBe(0);
-        expect(calcularDadosEsconder({ reserva: 3 })).toBe(1);
-        expect(calcularDadosEsconder({ reserva: 3, camuflagemRapida: true })).toBe(2);
-        expect(calcularDadosEsconder({ reserva: 1, camuflagemRapida: true })).toBe(1);
-        expect(calcularDadosEsconder({ reserva: 0 })).toBe(0);
-        expect(calcularDadosEsconder({ reserva: 0, sombraExtra: true })).toBe(1);
+        const camuflado = criar(0, HabilidadeEnum.CAMUFLAGEM_RAPIDA);
+        expect(criar(-1).calcularReserva()).toBe(0);
+        expect(criar(0).contarDadosEsconder(3)).toBe(1);
+        expect(camuflado.contarDadosEsconder(3)).toBe(2);
+        expect(camuflado.contarDadosEsconder(1)).toBe(1);
+        expect(criar(0).contarDadosEsconder(0)).toBe(0);
+        expect(criar(0).contarDadosEsconder(0, true)).toBe(1);
         expect(esconderAgente({ furtividade: 95, reserva: 2, rolados: [8] }))
             .toEqual({ furtividade: 100, reserva: 1 });
         expect(esconderAgente({ furtividade: 40, reserva: 0, rolados: [8] }))
             .toEqual({ furtividade: 48, reserva: 0 });
-        expect(obterAcaoEsconder()).toBe(TipoAcaoEnum.PADRAO);
-        expect(obterAcaoEsconder(true)).toBe(TipoAcaoEnum.MOVIMENTO);
+        expect(criar(0).obterAcaoEsconder()).toBe(TipoAcaoEnum.PADRAO);
+        expect(criar(0, HabilidadeEnum.GATUNO).obterAcaoEsconder())
+            .toBe(TipoAcaoEnum.MOVIMENTO);
     });
 
     it("cada modo tem os dados e o Ruído da tabela", () => {
@@ -155,15 +164,15 @@ describe("cena furtiva — livro, Cena Furtiva", () => {
         Object.values(ModoFurtivoEnum).forEach((modo, indice) => {
             const [, teste, ruido] = tabela[indice + 1];
             expect(DADOS_DO_MODO[modo]).toBe(teste === "normal" ? 0 : lerNumero(teste));
-            expect(calcularRuido({ modo, resultado: 9, dt: 15 }))
+            expect(criar(0).calcularRuido(modo, { resultado: 9, dt: 15 }))
                 .toBe(ruido === "nenhum" ? 0 : lerNumero(ruido));
         });
-        expect(calcularRuido({ modo: NORMAL, resultado: 15, dt: 15 })).toBe(0);
-        expect(calcularRuido({ modo: DESCUIDADO, resultado: 30, dt: 15 })).toBe(2);
-        expect(calcularRuido({ modo: CAUTELOSO, resultado: 1, dt: 15 })).toBe(0);
-        const passos = { modo: NORMAL, dt: 15, passosFurtivos: true };
-        expect(calcularRuido({ ...passos, resultado: 10 })).toBe(0);
-        expect(calcularRuido({ ...passos, resultado: 9 })).toBe(1);
+        expect(criar(0).calcularRuido(NORMAL, { resultado: 15, dt: 15 })).toBe(0);
+        expect(criar(0).calcularRuido(DESCUIDADO, { resultado: 30, dt: 15 })).toBe(2);
+        expect(criar(0).calcularRuido(CAUTELOSO, { resultado: 1, dt: 15 })).toBe(0);
+        const passos = criar(0, HabilidadeEnum.PASSOS_FURTIVOS);
+        expect(passos.calcularRuido(NORMAL, { resultado: 10, dt: 15 })).toBe(0);
+        expect(passos.calcularRuido(NORMAL, { resultado: 9, dt: 15 })).toBe(1);
     });
 
     it("a Busca rola 1D100, e mais um a cada 3 de Ruído, com a sobra para depois", () => {
@@ -176,8 +185,10 @@ describe("cena furtiva — livro, Cena Furtiva", () => {
     });
 
     it("Observar corta a perda para cima, e Prender o Fôlego, um acerto para baixo", () => {
-        const perder = (acertos: number, extra = {}): number =>
-            calcularPerdaFurtividade({ acertos, perdaPorAcerto: 9, ...extra });
+        const perder = (
+            acertos: number, { comFolego = 0, observada = false } = {},
+        ): number => new CalculadorBusca({ perdaPorAcerto: 9, observada })
+            .calcularPerda(acertos, comFolego);
         expect(perder(2)).toBe(18);
         expect(perder(2, { observada: true })).toBe(10);
         expect(perder(2, { comFolego: 1 })).toBe(13);
@@ -229,7 +240,7 @@ describe("perseguição — livro, Cena de Perseguição", () => {
             expect(sucesso).toBe(lerNumero(passou));
             expect(falha).toBe(falhou === "não anda" ? 0 : lerNumero(falhou));
         });
-        expect(calcularCasas({ ritmo: DESESPERADO, passou: true, critico: true })).toBe(4);
+        expect(contarCasas({ ritmo: DESESPERADO, passou: true, critico: true })).toBe(4);
     });
 
     it("as manobras e o Medo mudam as casas", () => {
@@ -239,23 +250,20 @@ describe("perseguição — livro, Cena de Perseguição", () => {
             return [nome, custo];
         })).toEqual(tabela.slice(1).map(([nome, custo]) => [nome, lerNumero(custo)]));
         const falhou = { ritmo: DESESPERADO, passou: false };
-        expect(calcularCasas(falhou)).toBe(0);
-        expect(calcularCasas({ ...falhou, segundoFolego: true })).toBe(1);
-        expect(calcularCasas({ ...falhou, extras: 1 })).toBe(1);
-        expect(calcularCasas({ ritmo: NORMAL, passou: false, dianteDoMedo: true })).toBe(0);
+        expect(contarCasas(falhou)).toBe(0);
+        expect(contarCasas({ ...falhou, segundoFolego: true })).toBe(1);
+        expect(contarCasas({ ...falhou, extras: 1 })).toBe(1);
+        expect(contarCasas({ ritmo: NORMAL, passou: false, dianteMedo: true })).toBe(0);
     });
 
     it("ninguém passa direto pelo Medo, e passar da última casa é escapar", () => {
-        const trilha = { posicao: 2, ultimaCasa: 8, casasDeMedo: [4, 6] };
-        expect(andarNaTrilha({ ...trilha, casas: 3 })).toEqual({ posicao: 3, escapou: false });
-        expect(andarNaTrilha({ ...trilha, posicao: 3, casas: 3 }).posicao).toBe(3);
-        expect(andarNaTrilha({ ...trilha, posicao: 3, casas: 3, venceuMedo: true }).posicao)
-            .toBe(5);
-        expect(andarNaTrilha({ ...trilha, posicao: 6, casas: 2 }))
-            .toEqual({ posicao: 8, escapou: false });
-        expect(andarNaTrilha({ ...trilha, posicao: 6, casas: 4 }))
-            .toEqual({ posicao: 9, escapou: true });
-        expect(andarNaTrilha({ ...trilha, casas: CASAS_DO_SALTO }).posicao).toBe(3);
+        const trilha = new CalculadorPerseguicao({ ultimaCasa: 8, casasMedo: [4, 6] });
+        expect(trilha.andarAgente(2, 3)).toEqual({ posicao: 3, escapou: false });
+        expect(trilha.andarAgente(3, 3).posicao).toBe(3);
+        expect(trilha.andarAgente(3, 3, true).posicao).toBe(5);
+        expect(trilha.andarAgente(6, 2)).toEqual({ posicao: 8, escapou: false });
+        expect(trilha.andarAgente(6, 4)).toEqual({ posicao: 9, escapou: true });
+        expect(trilha.andarAgente(2, CASAS_DO_SALTO).posicao).toBe(3);
     });
 
     it("quem persegue para no primeiro que alcança", () => {
@@ -270,21 +278,23 @@ describe("perseguição — livro, Cena de Perseguição", () => {
     });
 
     it("na Caça, a presa anda o passo dela; no esconderijo, a distância é 2", () => {
-        expect(andarPresa({ posicao: 5, passo: 2, ultimaCasa: 8, atrapalharam: 1 }))
+        const caca = new CalculadorPerseguicao({ ultimaCasa: 8 });
+        expect(caca.andarPresa({ posicao: 5, passo: 2, atrapalharam: 1 }))
             .toEqual({ posicao: 6, escapou: false });
-        expect(andarPresa({ posicao: 7, passo: 2, ultimaCasa: 8 }).escapou).toBe(true);
-        expect(podeSeEsconder({ posicao: 5, perseguidor: 3 })).toBe(true);
-        expect(podeSeEsconder({ posicao: 5, perseguidor: 4 })).toBe(false);
-        const chegou = { posicao: 5, perseguidor: 1, acabouDeChegar: true };
-        expect(podeSeEsconder(chegou)).toBe(false);
-        expect(podeSeEsconder({ ...chegou, gatuno: true })).toBe(true);
+        expect(caca.andarPresa({ posicao: 7, passo: 2 }).escapou).toBe(true);
+        expect(podeEsconder({ posicao: 5, perseguidor: 3 })).toBe(true);
+        expect(podeEsconder({ posicao: 5, perseguidor: 4 })).toBe(false);
+        const chegou = { posicao: 5, perseguidor: 1, acabouChegar: true };
+        expect(podeEsconder(chegou)).toBe(false);
+        expect(podeEsconder({ ...chegou, gatuno: true })).toBe(true);
     });
 });
 
 describe("resistência — livro, Cena de Resistência", () => {
-    const fechar = (extra: Partial<RodadaResistenciaFecharDto>) => fecharRodadaResistencia({
-        progresso: 0, objetivo: 9, dificuldade: 15, rodada: 1, prazo: 5, resultados: [], ...extra,
-    });
+    const fechar = (extra: Partial<RodadaResistencia>) =>
+        new CalculadorResistencia({ objetivo: 9, prazo: 5 }).fecharRodada({
+            progresso: 0, dificuldade: 15, rodada: 1, resultados: [], ...extra,
+        });
 
     it("soma o Progresso da tabela", () => {
         const [tabela] = lerTabelas(lerSecao("Os Testes"));

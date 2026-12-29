@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calcularDanoAtaque } from "../dano";
+import { CalculadorAtaque } from "../dano";
 import { ItemEnum, ModificacaoEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import { criarItem } from "../_livro/itens";
@@ -19,7 +19,8 @@ function criarPistola(parcial: Partial<ItemAgenteDto> = {}): ItemAgenteDto {
 }
 
 function lerFormula(arma: ItemAgenteDto) {
-    const { dados, fixo } = calcularDanoAtaque({ arma, atributos: criarAtributos({}) }).formula;
+    const ataque = new CalculadorAtaque({ arma, atributos: criarAtributos({}) });
+    const { dados, fixo } = ataque.calcularDano().formula;
     return { dados, fixo };
 }
 

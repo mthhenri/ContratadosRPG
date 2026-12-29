@@ -48,8 +48,3 @@ export function escolherNivelHabilidade(
 ): number | null {
     return new ConferidorMelhorias(agente).escolherNivel(habilidade);
 }
-
-/** Repassa ao motor as escolhas, para saber o que não fecha. */
-export function validarHabilidades(dto: HabilidadesValidarDto): readonly string[] {
-    return new ConferidorMelhorias(dto).listarProblemas();
-}

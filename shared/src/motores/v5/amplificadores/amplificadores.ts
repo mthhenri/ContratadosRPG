@@ -1,8 +1,4 @@
-import { repetirAtributo } from "../atributos";
-import {
-    BaseAgente, dividirParaBaixo, montarConta, type ContaDto as Conta,
-    type ModificadoresDto as Modificadores,
-} from "../comum";
+import { dividirParaBaixo, montarConta, type BaseAgente, type ContaDto as Conta } from "../comum";
 import { NumeroAgenteEnum, type AmplificadorEnum, type CondicaoEnum } from "../enums";
 import { CONDICOES_REPETICAO } from "./amplificadores.dados";
 
@@ -67,19 +63,6 @@ export function deveRepetirCondicao(
 // Daqui para baixo, os nomes antigos: cada um só chama os de cima e sai quando ninguém mais o usar.
 
 export type AmplificadorAgenteDto = AmplificadorInstalado;
-
-export interface LimiteAmplificadoresCalcularDto extends Modificadores {
-    readonly vontade: number;
-}
-
-/** Repassa a Vontade, para saber quantos amplificadores o agente aguenta. */
-export function calcularLimiteAmplificadores(
-    { vontade, bonus, ajustes }: LimiteAmplificadoresCalcularDto,
-): Conta {
-    const agente = new BaseAgente(0, repetirAtributo(vontade), { bonus, ajustes });
-
-    return calcularLimiteInstalados(agente);
-}
 
 /** Repassa os instalados e o limite. */
 export function validarAmplificadores(

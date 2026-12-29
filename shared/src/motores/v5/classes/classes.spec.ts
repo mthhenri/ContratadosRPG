@@ -4,9 +4,8 @@ import { NOME_ATRIBUTO } from "../atributos";
 import { ArquetipoEnum, AtributoEnum, ClasseEnum } from "../enums";
 import { lerTexto } from "../_livro/livro";
 import { ARQUETIPOS, NOME_CLASSE } from "./arquetipos.dados";
-import {
-    obterBonusAtributo, obterClasseOrigem, validarBonusAtributo, validarFormacao, type FormacaoDto,
-} from "./classes";
+import { obterBonusAtributo, type FormacaoDto } from "./classes";
+import { LeitorClasse } from "./leitor-classe";
 
 const { DESTREZA, FORCA, INTELECTO, LUTA, MEDICINA, PONTARIA, VIGOR } = AtributoEnum;
 
@@ -26,7 +25,8 @@ describe("formações — livro, Classes e Arquétipos", () => {
     it("os Experimentos têm a classe de origem e os bônus do livro", () => {
         for (const classe of [ClasseEnum.EXPERIMENTO_BESTIAL, ClasseEnum.EXPERIMENTO_ARTIFICIAL]) {
             const texto = lerTexto(NOME_CLASSE[classe]);
-            expect(texto).toContain(`Classe de origem: ${NOME_CLASSE[obterClasseOrigem(classe)]} `);
+            const origem = NOME_CLASSE[new LeitorClasse({ classe }).obterOrigem()];
+            expect(texto).toContain(`Classe de origem: ${origem} `);
             expect(texto).toContain(escreverBonus({ classe }));
         }
         expect(lerTexto("Experimento Híbrido"))
@@ -36,11 +36,13 @@ describe("formações — livro, Classes e Arquétipos", () => {
     it("recusa arquétipo de outra classe, Experimento com arquétipo e classe sem arquétipo", () => {
         const { COMBATENTE, EXPERIMENTO_BESTIAL } = ClasseEnum;
         const { GUERREIRO, ANALISTA } = ArquetipoEnum;
-        expect(validarFormacao({ classe: COMBATENTE, arquetipo: GUERREIRO })).toEqual([]);
-        expect(validarFormacao({ classe: EXPERIMENTO_BESTIAL })).toEqual([]);
-        expect(validarFormacao({ classe: COMBATENTE, arquetipo: ANALISTA })).toHaveLength(1);
-        expect(validarFormacao({ classe: COMBATENTE })).toHaveLength(1);
-        expect(validarFormacao({ classe: EXPERIMENTO_BESTIAL, arquetipo: GUERREIRO }))
+        const conferir = (formacao: FormacaoDto): readonly string[] =>
+            new LeitorClasse(formacao).conferirArquetipo();
+        expect(conferir({ classe: COMBATENTE, arquetipo: GUERREIRO })).toEqual([]);
+        expect(conferir({ classe: EXPERIMENTO_BESTIAL })).toEqual([]);
+        expect(conferir({ classe: COMBATENTE, arquetipo: ANALISTA })).toHaveLength(1);
+        expect(conferir({ classe: COMBATENTE })).toHaveLength(1);
+        expect(conferir({ classe: EXPERIMENTO_BESTIAL, arquetipo: GUERREIRO }))
             .toHaveLength(1);
     });
 
@@ -51,7 +53,7 @@ describe("formações — livro, Classes e Arquétipos", () => {
             classe: ClasseEnum.ESPECIALISTA, arquetipo: ArquetipoEnum.ENGENHEIRO,
         };
         const validar = (formacao: FormacaoDto, ...bonus: AtributoEnum[]): number =>
-            validarBonusAtributo({ ...formacao, bonus }).length;
+            new LeitorClasse(formacao).conferirPontosBonus(bonus).length;
         expect(validar(engenheiro, INTELECTO, FORCA)).toBe(0);
         expect(validar(engenheiro, INTELECTO, DESTREZA)).toBe(0);
         expect(validar(engenheiro, INTELECTO, VIGOR)).toBe(1);

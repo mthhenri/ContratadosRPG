@@ -1,4 +1,4 @@
-export * from "./ajustes";
+export { montarIdAjuste } from "../preparador";
 export * from "./comparar";
 export * from "./envio";
 export { conferirFicha } from "./formato";

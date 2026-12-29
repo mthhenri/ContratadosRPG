@@ -1,4 +1,3 @@
-export * from "./aposentadoria";
 export * from "./aposentadoria.dados";
 export * from "./calculador-aposentadoria";
 export * from "./calculador-carreira";
@@ -7,7 +6,6 @@ export * from "./carreira.dtos";
 export * from "./funcao-base";
 export * from "./legados";
 export * from "./legados.dados";
-export * from "./missao";
 export * from "./missao.dados";
 export * from "./novo-agente";
 export * from "./novo-agente.dados";

@@ -1,7 +1,5 @@
 import type { PatenteEnum } from "../enums";
 import type { CondicaoFabrica, TipoDanoCompleto } from "./armas.dados";
-import type { Equipamento } from "./calculador-equipamento";
-import type { Carga } from "./calculador-inventario";
 import type { ItemPreco, TrocaModificacoes } from "./calculador-preco";
 import type { EquipamentoConferido } from "./conferidor-equipamento";
 import type { ItemAgente, Modificacoes } from "./item-agente";
@@ -12,9 +10,7 @@ export type ModificacoesItemDto = Modificacoes;
 export type TipoDanoCompletoDto = TipoDanoCompleto;
 export type CondicaoFabricaDto = CondicaoFabrica;
 export type TrocaModificacoesDto = TrocaModificacoes;
-export type BonusEquipamentoListarDto = Equipamento;
 export type ItensEmUsoValidarDto = EquipamentoConferido;
-export type PesoCarregadoCalcularDto = Carga;
 
 /** Entrada de `validarItem`. */
 export interface ItemValidarDto {

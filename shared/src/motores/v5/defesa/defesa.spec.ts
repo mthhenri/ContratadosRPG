@@ -1,35 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { somarParcelas } from "../comum";
-import { NumeroAgenteEnum, ReacaoEnum, TipoDanoEnum } from "../enums";
+import { BaseAgente, somarParcelas, type ModificadoresDto as Modificadores } from "../comum";
+import { NumeroAgenteEnum, TipoDanoEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
-import {
-    calcularDanoRecebido, calcularDefesa, calcularReacao, calcularResistencias,
-} from "./defesa";
+import { CalculadorDefesa } from "./calculador-defesa";
+import { calcularDanoRecebido } from "./defesa";
 
-const { ESQUIVAR, BLOQUEAR, RESISTIR } = ReacaoEnum;
 const { FISICO, QUIMICO, MENTAL, BALISTICO } = TipoDanoEnum;
 const atributos = criarAtributos({ DESTREZA: 3, VIGOR: 4, VONTADE: -1 });
 
 describe("Defesa e reações — livro, Defesa e Iniciativa e Reações", () => {
-    const reagir = (dto: object = {}): number[] => [ESQUIVAR, BLOQUEAR, RESISTIR].map((reacao) =>
-        calcularReacao({ reacao, atributos, nivel: 7, ...dto }).total);
+    const criar = (modificadores: Modificadores = {}, nivel = 7): CalculadorDefesa =>
+        new CalculadorDefesa(new BaseAgente(nivel, atributos, modificadores));
+    const reagir = (modificadores?: Modificadores): number[] => {
+        const defesa = criar(modificadores);
+        return [defesa.calcularEsquivar(), defesa.calcularBloquear(), defesa.calcularResistir()]
+            .map(({ total }) => total);
+    };
 
     it("Defesa é 10 + Nível, e cada reação soma o seu atributo", () => {
-        expect([0, 7, 20].map((nivel) => calcularDefesa({ nivel }).total)).toEqual([10, 17, 30]);
+        expect([0, 7, 20].map((nivel) => criar({}, nivel).calcularDefesa().total))
+            .toEqual([10, 17, 30]);
         expect(reagir()).toEqual([20, 21, 16]);
     });
 
     it.each(["Escudo", "Fragmento", "Habilidade", "Condição"])(
         "bônus de Defesa de %s sobe as três reações", (origem) => {
             const bonus = [{ numero: NumeroAgenteEnum.DEFESA, origem, valor: 2 }];
-            expect(calcularDefesa({ nivel: 7, bonus }).total).toBe(19);
+            expect(criar({ bonus }).calcularDefesa().total).toBe(19);
             expect(reagir({ bonus })).toEqual([22, 23, 18]);
         });
 
     it("bônus de uma reação só não mexe na Defesa nem nas outras", () => {
         const bonus = [{ numero: NumeroAgenteEnum.BLOQUEAR, origem: "Escudo", valor: 3 }];
-        expect(calcularDefesa({ nivel: 7, bonus }).total).toBe(17);
+        expect(criar({ bonus }).calcularDefesa().total).toBe(17);
         expect(reagir({ bonus })).toEqual([20, 24, 16]);
     });
 
@@ -39,24 +43,24 @@ describe("Defesa e reações — livro, Defesa e Iniciativa e Reações", () => 
         const ajustes = [{ numero: NumeroAgenteEnum.DEFESA, diferenca: 5 }];
         expect(reagir({ bonus, ajustes }))
             .toEqual(reagir({ bonus: [...bonus].reverse(), ajustes }));
-        const conta = calcularReacao({ reacao: ESQUIVAR, atributos, nivel: 7, bonus, ajustes });
+        const conta = criar({ bonus, ajustes }).calcularEsquivar();
         expect(conta.total).toBe(31);
         expect(somarParcelas(conta.parcelas)).toBe(31);
     });
 });
 
-describe("calcularResistencias — livro, Resistências", () => {
+describe("CalculadorDefesa, resistências — livro, Resistências", () => {
     it("soma as fontes e separa resistência a dano da resistência ao tipo", () => {
-        const { dano, tipos } = calcularResistencias({
-            bonus: [
-                { numero: NumeroAgenteEnum.RESISTENCIA_DANO, origem: "Casca Grossa", valor: 4 },
-                { numero: NumeroAgenteEnum.RESISTENCIA_DANO, origem: "Estimulante", valor: 2 },
-                {
-                    numero: NumeroAgenteEnum.RESISTENCIA_TIPO, tipoDano: FISICO,
-                    origem: "Colete", valor: 3,
-                },
-            ],
-        });
+        const bonus = [
+            { numero: NumeroAgenteEnum.RESISTENCIA_DANO, origem: "Casca Grossa", valor: 4 },
+            { numero: NumeroAgenteEnum.RESISTENCIA_DANO, origem: "Estimulante", valor: 2 },
+            {
+                numero: NumeroAgenteEnum.RESISTENCIA_TIPO, tipoDano: FISICO,
+                origem: "Colete", valor: 3,
+            },
+        ];
+        const { dano, tipos } = new CalculadorDefesa(new BaseAgente(0, atributos, { bonus }))
+            .calcularResistencias();
         expect(dano.total).toBe(6);
         expect(tipos[FISICO].total).toBe(3);
         expect(tipos[MENTAL].total).toBe(0);

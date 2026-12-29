@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { NOME_ATRIBUTO } from "../atributos";
+import { NOME_ATRIBUTO, repetirAtributo } from "../atributos";
+import { BaseAgente } from "../comum";
 import { AmplificadorEnum, CondicaoEnum } from "../enums";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import {
-    calcularLimiteAmplificadores, deveRepetirCondicao, obterCondicaoRepeticao,
-    validarAmplificadores,
+    calcularLimiteInstalados, deveRepetirCondicao, obterCondicaoRepeticao, validarAmplificadores,
 } from "./amplificadores";
 import {
     AMPLIFICADORES, PRECO_AMPLIFICADOR, VENDA_AMPLIFICADOR,
@@ -33,7 +33,8 @@ describe("amplificadores — livro, Amplificadores", () => {
 
     it.each([[-3, 0], [-1, 0], [0, 1], [1, 1], [2, 2], [6, 4]])(
         "Vontade %i dá limite %i", (vontade, limite) => {
-            expect(calcularLimiteAmplificadores({ vontade }).total).toBe(limite);
+            const agente = new BaseAgente(0, repetirAtributo(vontade));
+            expect(calcularLimiteInstalados(agente).total).toBe(limite);
         },
     );
 

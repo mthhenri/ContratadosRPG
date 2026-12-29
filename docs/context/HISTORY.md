@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — Motor 5: saem as 98 funções antigas sem uso
+
+O autor decidiu tirar já as funções antigas que nem o site nem a API usavam. As outras continuam até a tela de cada uma ser refeita.
+
+- **Saíram:** as 98 funções, 13 arquivos que ficaram vazios (como `carreira/missao.ts` e `fragmentos/doms.ts`) e os 65 `Dto` que só
+  elas usavam. Nenhuma conta mudou: as funções só chamavam os motores.
+- **`montarIdAjuste`:** continua saindo por `gravacao`, de onde o site importa. O `index.ts` da pasta agora o traz do `preparador`.
+- **Testes:** 18 arquivos e `_livro/resultados.ts`, das 24 fichas de prova, chamam os motores. São os mesmos testes e as mesmas 2.613
+  conferências do motor, com os mesmos valores esperados; alguns grupos trocaram de nome, da função para o motor.
+- **Conferido:** os 3.341 testes do `shared`, lint e build; API com build, lint, 1.764 testes passando e 132 pulados; `frontend-v5`
+  com build e 1.803 testes. No site, uma das fichas de prova deu os números dela, e foram usados a Vida, uma rolagem, as abas e o
+  descanso, no computador e no celular (1920×1080 e 360×800), sem erro.
+- **Com o autor:** outros 26 `Dto` do motor já não tinham uso fora dos testes antes desta mudança. Ficaram.
+
 ## 2026-12-29 — P-155: os 47 testes da Biblioteca do Mestre voltam a passar
 
 A coluna "Ir para" lê as cenas da campanha desde a m15-07, e o teste não sabia disso.

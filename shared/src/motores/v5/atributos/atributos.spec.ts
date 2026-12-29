@@ -3,9 +3,8 @@ import { describe, expect, it } from "vitest";
 import { AtributoEnum, MelhoriaNivelEnum } from "../enums";
 import { criarAtributos } from "../_livro/atributos";
 import { lerSecao, lerTabelas } from "../_livro/livro";
-import {
-    contarPontosAtributo, converterAtributoEmDados, validarAtributosCriacao, validarAtributosNivel,
-} from "./atributos";
+import { contarPontosAtributo, converterAtributoEmDados } from "./atributos";
+import { ConferidorAtributos } from "./conferidor-atributos";
 import { calcularPontosAtributo, contarMelhorias } from "./niveis";
 import { NIVEIS_AGENTE, NIVEL_MAXIMO } from "./niveis.dados";
 
@@ -51,55 +50,57 @@ describe("NIVEIS_AGENTE — livro, Níveis e Melhorias de Agente", () => {
     });
 });
 
-describe("validarAtributosCriacao — livro, Atributos", () => {
-    const bonus = [AtributoEnum.LUTA, AtributoEnum.VIGOR];
+describe("ConferidorAtributos, criação — livro, Atributos", () => {
+    const pontos = { classe: 2 };
 
     it("aceita 4 pontos livres e 2 do arquétipo, com um atributo em 3 e os demais até 2", () => {
         const atributos = criarAtributos({ LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2 });
-        expect(validarAtributosCriacao({ atributos, bonus })).toEqual([]);
+        expect(new ConferidorAtributos(atributos).conferirCriacao(pontos)).toEqual([]);
     });
 
     it("aceita zerar um atributo para ganhar mais 1 ponto, e só um", () => {
         const um = criarAtributos({
             LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2, VONTADE: 2, SOCIAL: 0,
         });
-        expect(validarAtributosCriacao({ atributos: um, bonus })).toEqual([]);
+        expect(new ConferidorAtributos(um).conferirCriacao(pontos)).toEqual([]);
         const dois = { ...um, MEDICINA: 0, PONTARIA: 2 };
-        expect(validarAtributosCriacao({ atributos: dois, bonus })).toHaveLength(1);
+        expect(new ConferidorAtributos(dois).conferirCriacao(pontos)).toHaveLength(1);
     });
 
     it("acusa soma errada e dois atributos em 3", () => {
         const atributos = criarAtributos({ LUTA: 3, VIGOR: 3, FORCA: 2, DESTREZA: 2, SENTIDOS: 2 });
-        expect(validarAtributosCriacao({ atributos, bonus })).toHaveLength(2);
+        expect(new ConferidorAtributos(atributos).conferirCriacao(pontos)).toHaveLength(2);
     });
 
     it("conta os pontos extras do sucessor", () => {
         const atributos = criarAtributos({
             LUTA: 3, VIGOR: 2, FORCA: 2, DESTREZA: 2, SENTIDOS: 2, VONTADE: 2,
         });
-        expect(validarAtributosCriacao({ atributos, bonus, pontosExtras: 1 })).toEqual([]);
+        expect(new ConferidorAtributos(atributos).conferirCriacao({ ...pontos, herdados: 1 }))
+            .toEqual([]);
     });
 });
 
-describe("validarAtributosNivel", () => {
+describe("ConferidorAtributos, Níveis", () => {
     const criacao = criarAtributos({ LUTA: 3 });
 
     it("fecha os pontos do Nível, com a Maestria valendo 2", () => {
         const atributos = { ...criacao, LUTA: 6 };
-        expect(validarAtributosNivel({ criacao, atributos, nivel: 2, temMaestria: false }))
-            .toEqual([]);
-        expect(validarAtributosNivel({ criacao, atributos, nivel: 3, temMaestria: false }))
+        const conferidor = new ConferidorAtributos(atributos);
+        expect(conferidor.conferirNiveis({ criacao, nivel: 2, temMaestria: false })).toEqual([]);
+        expect(conferidor.conferirNiveis({ criacao, nivel: 3, temMaestria: false }))
             .toHaveLength(1);
         const comMaestria = { ...atributos, VIGOR: 2 };
-        expect(validarAtributosNivel({
-            criacao, atributos: comMaestria, nivel: 4, temMaestria: true,
+        expect(new ConferidorAtributos(comMaestria).conferirNiveis({
+            criacao, nivel: 4, temMaestria: true,
         })).toEqual([]);
     });
 
     it("acusa atributo acima de 6 e abaixo da criação", () => {
         const atributos = { ...criacao, LUTA: 7, VIGOR: 0 };
-        expect(validarAtributosNivel({ criacao, atributos, nivel: 2, temMaestria: false }))
-            .toHaveLength(2);
+        expect(new ConferidorAtributos(atributos).conferirNiveis({
+            criacao, nivel: 2, temMaestria: false,
+        })).toHaveLength(2);
     });
 });
 

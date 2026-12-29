@@ -1,5 +1,4 @@
 import { ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS } from "../atributos/atributos.dados";
-import type { BonusDto } from "../comum";
 import type { AtributoEnum, GrauLesaoEnum } from "../enums";
 import { CalculadorLesoes } from "./calculador-lesoes";
 import type {
@@ -28,16 +27,6 @@ export function obterGrauVigente(lesao: LesaoDto): GrauLesaoEnum {
 /** Repassa ao motor uma lesão, para saber o que ela tira agora. */
 export function obterEfeitoLesao(lesao: LesaoDto): EfeitoLesaoDto {
     return new CalculadorLesoes([lesao]).calcularEfeito(lesao);
-}
-
-/** Repassa ao motor as lesões, para saber o que elas mudam nos testes e no limite de gasto. */
-export function listarBonusLesoes(lesoes: readonly LesaoDto[]): readonly BonusDto[] {
-    return new CalculadorLesoes(lesoes).listarBonus();
-}
-
-/** Repassa ao motor as lesões, para saber o peso das próteses. */
-export function calcularPesoProteses(lesoes: readonly LesaoDto[]): number {
-    return new CalculadorLesoes(lesoes).calcularPesoProteses();
 }
 
 /** Repassa ao motor a lesão nova, para juntá-la às que o agente já tem. */
