@@ -3,7 +3,7 @@ import { RUIDO_POR_DADO } from "./furtiva.dados";
 
 // A ameaça que procura o grupo.
 export interface Ameaca {
-    // O que cada acerto tira. O Mestre o tira dos Sentidos dela.
+    // O que cada acerto tira. Vem do `calcularPerdaAmeaca`.
     readonly perdaPorAcerto: number;
 
     // O grupo conseguiu Observar, e a perda por acerto cai até o fim da cena.
@@ -36,6 +36,11 @@ export class CalculadorBusca {
 
         return (acertos - cortados) * perda + cortados * dividirParaBaixo(perda, 2);
     }
+}
+
+/** Perda por acerto = 4 + Sentidos da ameaça × 2. Guia: "Perda por Acerto". */
+export function calcularPerdaAmeaca(sentidos: number): number {
+    return 4 + sentidos * 2;
 }
 
 /** Dados da Busca = 1D100 + 1D100 a cada 3 de Ruído. O que sobra passa para a próxima rodada. */

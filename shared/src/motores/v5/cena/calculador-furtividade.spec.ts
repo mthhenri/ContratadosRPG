@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { HabilidadeEnum, ManobraFurtivaEnum, ModoFurtivoEnum, TipoAcaoEnum } from "../enums";
-import { calcularBusca, CalculadorBusca, contarAcertosBusca } from "./calculador-busca";
+import {
+    calcularBusca, CalculadorBusca, calcularPerdaAmeaca, contarAcertosBusca,
+} from "./calculador-busca";
 import { CalculadorFurtividade } from "./calculador-furtividade";
 import {
     contarAcertosManobra, esconderAgente, passarFurtividade, perderFurtividade, reduzirRuido,
@@ -59,6 +61,11 @@ describe("CalculadorBusca — livro, A Busca e Manobras de Furtividade", () => {
 
     it("cada dado acima da Furtividade é um acerto", () => {
         expect(contarAcertosBusca([40, 41, 90], 40)).toBe(2);
+    });
+
+    it("cada acerto tira 4 + Sentidos × 2, como na tabela do Guia", () => {
+        expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(calcularPerdaAmeaca))
+            .toEqual([4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
     });
 
     it("Observar corta a perda para cima, e o Fôlego corta um acerto para baixo", () => {

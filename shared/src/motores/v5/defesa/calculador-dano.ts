@@ -1,5 +1,6 @@
-import { dividirParaBaixo, type ParcelaDto as Parcela } from "../comum";
+import type { ParcelaDto as Parcela } from "../comum";
 import { TipoDanoEnum } from "../enums";
+import { cortarMetade } from "./metade";
 import { NOME_TIPO_DANO, nomearContraTipo } from "./nomes";
 
 // Um pedaço do golpe. Sem tipo, só a resistência a dano o reduz.
@@ -80,19 +81,11 @@ export class CalculadorDano {
         }
     }
 
-    /** Corta o golpe inteiro, para baixo, sem perder ponto entre uma parte e outra. */
+    /** Corta o golpe inteiro pela metade. */
     private cortarMetade(): void {
         const inteiro = this.total;
-        let somado = 0;
 
-        for (const parte of this.partes) {
-            // A parte fica com a diferença entre a metade até aqui e a metade até a anterior.
-            const jaCortado = dividirParaBaixo(somado, 2);
-
-            somado += parte.dano;
-            parte.dano = dividirParaBaixo(somado, 2) - jaCortado;
-        }
-
+        cortarMetade(this.partes);
         this.anotar("Metade do dano", this.total - inteiro, `${inteiro} ÷ 2`);
     }
 

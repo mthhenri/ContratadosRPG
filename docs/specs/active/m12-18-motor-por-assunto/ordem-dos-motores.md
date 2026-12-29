@@ -23,7 +23,7 @@ Cada linha usa só o que está acima dela. As pastas são de `shared/src/motores
 | 14 | Ataque e Explosivo: `LeitorArma`, `CalculadorAtaque`, `CalculadorExplosivo` e `CalculadorAtaqueAgente` | Teste, dano, alcance e área | `dano/`, `ficha/ataque.ts` |
 | 15 | Motor da ficha: `PreparadorFicha`, `ConferidorRegras`, `LeitorFicha`, `CalculadorFicha`, `LeitorBonus`, `CalculadorNumerosItem`, `CalculadorNumerosFragmento`, `CalculadorCriacao`, `ConferidorCriacao` e `ConferidorAtributos`. Personalidade, Origem e Cicatriz, em funções soltas | Conferir uma ficha e calcular todos os números dela. Ver [motor-da-ficha.md](motor-da-ficha.md) | `gravacao/`, `criacao/`, `identidade/`, `ficha/` |
 | 16 | Combate: `CalculadorIniciativa`, `AplicadorGolpe` e `AplicadorTurno`. Cenas: `CalculadorFurtividade`, `CalculadorBusca`, `CalculadorPerseguicao`, `CalculadorResistencia`, `CalculadorConversa` e `AplicadorFimCena`. Descanso: `CalculadorDescanso`, `CalculadorCura` e `AplicadorDescanso`. Carreira: `CalculadorCarreira`, `CalculadorNovoAgente` e `CalculadorAposentadoria` | As contas de cada assunto e o que muda na ficha depois delas | `combate/`, `cena/`, `recuperacao/`, `carreira/`, `testes/`, `gravacao/` |
-| 17 | Criatura, NPC e Bando | As contas do Guia de Mestre | Não existem |
+| 17 | Criatura: `CalculadorCriatura`, `ConferidorCriatura`, `CalculadorResistencias`, `CalculadorDanoCriatura`, `CalculadorAtaqueCriatura` e `CalculadorCaca`. NPC e Bando: `CalculadorNpc`, `CalculadorAtaqueNpc` e `CalculadorBando` | As contas do Guia de Mestre | Não existiam |
 | 18 | Prova geral | Um combate inteiro só pelo motor | |
 
 `efeitos/` se divide entre os motores de cada assunto. `enums/` e `textos/` ficam como estão.

@@ -1,5 +1,29 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m12-18, parte 17: Criatura, NPC e Bando
+
+As contas do Guia de Mestre da 5.0.0, que não existiam no motor. O autor aprovou a parte. A fonte é o Guia que ele mantém numa
+página privada; `docs/core/` ainda não tem a cópia.
+
+- **`criatura/`:** `CalculadorCriatura` (VD, Vida, Defesa, testes, DTs, Regeneração, contenção e Módulo), `ConferidorCriatura`
+  (Nível, pontos e limites), `CalculadorResistencias` (o que elas custam), `CalculadorDanoCriatura` (o que passa de um golpe),
+  `CalculadorAtaqueCriatura` (dados, Cadência, área, Mental e condição) e `CalculadorCaca` (Passo e Jeito de Caçar). Fases e
+  turnos extras na Iniciativa em funções soltas.
+- **`npc/`:** `CalculadorNpc` (os números da Categoria e do Nível), `CalculadorAtaqueNpc` e `CalculadorBando`. Medo e pedido ao
+  aliado em funções soltas, e a luta parelha numa tabela. O golpe em NPC passa pelo `CalculadorDano`, como o de um agente.
+- **Fora das duas pastas:** sete enums; cortar o golpe pela metade saiu de `CalculadorDano` para `defesa/metade.ts`, usado pelos
+  dois; a perda por acerto da ameaça (4 + Sentidos × 2) entrou em `cena/calculador-busca.ts`.
+- **Leituras de pontos ambíguos do Guia**, contadas ao autor e ainda sem resposta uma a uma: o limite de resistência vale para o
+  golpe inteiro, mesmo com dois tipos de dano; quem é imune a um tipo não sofre a Fraqueza a um subtipo dele; a arma do NPC é
+  comparada com os pontos do Nível sem o atributo; condição em área de NPC custa o dobro; resistência a subtipo e Regeneração
+  arredondam para baixo; fases com Vida ímpar perdem 1 ponto.
+- **Sem preço no Guia:** Frágil e Agarrado em ataque de criatura (o motor só avisa) e criaturas invocadas. Ficaram fora a Escada
+  de Cena, o ritmo da missão, os geradores e os textos de habilidades e Trunfos.
+- **Conferência:** as tabelas por Nível das criaturas em `_livro/guia.ts` foram tiradas do texto do Guia por um script, para o
+  teste acusar erro de digitação no motor. Doze dos 14 erros plantados foram acusados, e os outros 2 depois de ganhar um teste
+  cada. Os 3.010 testes do motor passam. Lint e build do `shared` sem erro; API e `frontend-v5` compilam. As suítes do site e da
+  API não foram rodadas, e o site não foi aberto: nada deles usa estes motores.
+
 ## 2026-12-29 — m12-18, parte 16: Combate, Cenas, Descanso e Carreira
 
 Quinze motores em quatro pastas. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e os nomes, que a lista não

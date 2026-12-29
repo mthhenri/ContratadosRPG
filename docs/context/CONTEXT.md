@@ -55,9 +55,9 @@
 > `CalculadorEnergia`, `CalculadorCondicoes`, `CalculadorMorrendo`, `CalculadorSanidade`, a tabela de
 > patentes, `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento`,
 > `ConferidorEquipamento`, os de Habilidades, Maestrias, Fragmentos e Amplificadores, os de Ataque e Explosivo, o Motor da
-> ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, e os de Combate, Cenas, Descanso e Carreira; os
-> próximos da lista são Criatura, NPC e Bando, já no formato novo, quando o autor pedir, e depois a prova geral. Nada desta
-> branch vai à `master` sem autorização do autor.
+> ficha, com o `PreparadorFicha`, que nenhuma tela ou API usa ainda, os de Combate, Cenas, Descanso e Carreira e os de
+> Criatura, NPC e Bando; falta só a prova geral, um combate inteiro pelo motor, quando o autor pedir. O Guia de Mestre da
+> 5.0.0 ainda não tem cópia em `docs/core/`. Nada desta branch vai à `master` sem autorização do autor.
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe
