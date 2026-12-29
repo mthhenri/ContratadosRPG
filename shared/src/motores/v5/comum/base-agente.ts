@@ -13,7 +13,8 @@ export class BaseAgente {
         // Atributos já com as lesões Mortais.
         readonly atributos: Atributos,
 
-        private readonly modificadores: Modificadores = {},
+        // Bônus com dono e ajustes feitos na mão.
+        readonly modificadores: Modificadores = {},
     ) {}
 
     /**

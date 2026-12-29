@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 6: `CalculadorDeslocamento`
+
+Um motor só responde quantos metros o agente anda com uma ação de movimento. Saiu de `testes/` para a pasta `deslocamento/`.
+Nenhuma regra e nenhum número mudaram, e o autor aprovou o motor.
+
+- **Ordem da conta:** Destreza e bônus, sem passar de 0 para baixo; metade se Lento e metade de novo se Furtivo; por último, o
+  ajuste na mão, que não é cortado.
+- **`BaseAgente`:** os bônus e ajustes agora podem ser lidos de fora, porque os cortes ficam entre os bônus e o ajuste.
+- **Repasse:** `calcularDeslocamento` continua em `testes/testes.ts` e só chama o motor.
+- **Conferência:** antes do repasse, contas iguais à antiga, parcela por parcela, em 50 mil agentes sorteados, com e sem os dois
+  cortes. Os 2.528 testes do motor passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5`
+  compilam sem mudança, e passam os 307 testes de ficha do site novo. O resto da suíte dele não foi rodado, e o site não foi
+  aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 5: `CalculadorTestes`
 
 Um motor só responde quantos dados um teste do agente rola, o que soma depois, as DTs que ele impõe e até onde ele percebe.

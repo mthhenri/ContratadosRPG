@@ -1,5 +1,6 @@
 import { ATRIBUTOS, type Atributos } from "../atributos";
-import { BaseAgente, dividirParaBaixo, montarConta, type ContaDto } from "../comum";
+import { BaseAgente, montarConta, type ContaDto } from "../comum";
+import { CalculadorDeslocamento } from "../deslocamento/calculador-deslocamento";
 import { NumeroAgenteEnum } from "../enums";
 import { CalculadorTestes } from "./calculador-testes";
 import type {
@@ -62,7 +63,16 @@ export function calcularPercepcao({ sentidos, ...entrada }: PercepcaoCalcularDto
     return new CalculadorTestes(agente).calcularPercepcao(entrada);
 }
 
-// Daqui para baixo, o que espera a vez dos motores de Combate (a Iniciativa) e de Deslocamento.
+/** Repassa ao motor a Destreza, para saber quantos metros o agente anda. */
+export function calcularDeslocamento(
+    { destreza, lento, furtivo, bonus, ajustes }: DeslocamentoCalcularDto,
+): ContaDto {
+    const agente = new BaseAgente(0, repetirAtributo(destreza), { bonus, ajustes });
+
+    return new CalculadorDeslocamento(agente).calcularMetros({ lento, furtivo });
+}
+
+// Daqui para baixo, a Iniciativa, que espera a vez do motor de Combate.
 
 /**
  * Quantos D6 a Iniciativa rola: o valor da Destreza, sem conversão, e os dados de outras fontes.
@@ -114,28 +124,4 @@ export function ordenarIniciativa(
         || segundo.resultado - primeiro.resultado
         || segundo.destreza - primeiro.destreza
         || Number(segundo.ehJogador) - Number(primeiro.ehJogador));
-}
-
-/**
- * Deslocamento por ação de movimento: 8, 9 ou 10 m pela Destreza, mais os bônus. Lento e Furtivo
- * cortam pela metade, cada um.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Deslocamento" e "Entrar em Furtivo".
- */
-export function calcularDeslocamento(dto: DeslocamentoCalcularDto): ContaDto {
-    const alvo = { numero: NumeroAgenteEnum.DESLOCAMENTO };
-    const metros = dto.destreza <= 0 ? 8 : dto.destreza <= 4 ? 9 : 10;
-    const inteiro = montarConta({
-        alvo, base: [{ origem: "Destreza", valor: metros }], bonus: dto.bonus, minimo: 0,
-    });
-    const parcelas = [...inteiro.parcelas];
-    let { total } = inteiro;
-    const cortar = (origem: string): void => {
-        const metade = dividirParaBaixo(total, 2);
-        parcelas.push({ origem, valor: metade - total });
-        total = metade;
-    };
-    if (dto.lento) cortar("Lento");
-    if (dto.furtivo) cortar("Furtivo");
-    return montarConta({ alvo, base: parcelas, ajustes: dto.ajustes });
 }

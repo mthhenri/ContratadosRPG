@@ -1,5 +1,6 @@
 import type { AtributosDto } from "../atributos";
 import type { ModificadoresDto } from "../comum";
+import type { EntradaDeslocamento } from "../deslocamento/calculador-deslocamento";
 import type { AtributoEnum } from "../enums";
 import type { EntradaPercepcao, Percepcao } from "./calculador-testes";
 import type { EntradaLeitura, RolagemTeste, TesteLido } from "./leitura-teste";
@@ -40,12 +41,8 @@ export interface IniciativaParticipanteDto {
 }
 
 /** Entrada de `calcularDeslocamento`. */
-export interface DeslocamentoCalcularDto extends ModificadoresDto {
+export interface DeslocamentoCalcularDto extends ModificadoresDto, EntradaDeslocamento {
     readonly destreza: number;
-    /** Lento corta o deslocamento pela metade. */
-    readonly lento?: boolean;
-    /** Furtivo, sem a habilidade Passos Furtivos: também corta pela metade. */
-    readonly furtivo?: boolean;
 }
 
 /** Entrada de `calcularPercepcao`. */
