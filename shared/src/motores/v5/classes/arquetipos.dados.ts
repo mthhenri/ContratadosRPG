@@ -1,25 +1,34 @@
 import { ArquetipoEnum, AtributoEnum, ClasseEnum } from "../enums";
 
-/**
- * Pontos que já vêm na criação. Cada lista é um ponto, e o jogador escolhe um atributo dela; quando
- * só há um, ele é fixo.
- */
-export type BonusAtributoOpcoesDto = readonly (readonly AtributoEnum[])[];
+// Os pontos que já vêm na criação. Cada lista é um ponto, e o jogador escolhe um atributo dela.
+// Quando só há um, ele é fixo.
+export type OpcoesBonus = readonly (readonly AtributoEnum[])[];
 
-export interface ArquetipoDefinicaoDto {
+// O que o livro define para um arquétipo.
+export interface Arquetipo {
     readonly nome: string;
     readonly classe: ClasseEnum;
-    readonly bonusAtributo: BonusAtributoOpcoesDto;
+    readonly bonusAtributo: OpcoesBonus;
 }
 
 const {
     DESTREZA, INTELECTO, FORCA, MEDICINA, LUTA, SENTIDOS, PONTARIA, SOCIAL, VIGOR, VONTADE,
 } = AtributoEnum;
+
 const MENOS_LUTA_E_PONTARIA: readonly AtributoEnum[] = Object.values(AtributoEnum)
     .filter((atributo) => atributo !== LUTA && atributo !== PONTARIA);
 
-/** Fonte: docs/core/sistema-v5.0.0.md — "Classes e Arquétipos". */
-export const ARQUETIPOS: Readonly<Record<ArquetipoEnum, ArquetipoDefinicaoDto>> = {
+export const NOME_CLASSE: Readonly<Record<ClasseEnum, string>> = {
+    [ClasseEnum.COMBATENTE]: "Combatente",
+    [ClasseEnum.ESPECIALISTA]: "Especialista",
+    [ClasseEnum.SUPORTE]: "Suporte",
+    [ClasseEnum.EXPERIMENTO_BESTIAL]: "Experimento Bestial",
+    [ClasseEnum.EXPERIMENTO_ARTIFICIAL]: "Experimento Artificial",
+    [ClasseEnum.EXPERIMENTO_HIBRIDO]: "Experimento Híbrido",
+};
+
+// Livro: "Classes e Arquétipos".
+export const ARQUETIPOS: Readonly<Record<ArquetipoEnum, Arquetipo>> = {
     [ArquetipoEnum.GUERREIRO]: {
         nome: "Guerreiro", classe: ClasseEnum.COMBATENTE, bonusAtributo: [[LUTA], [FORCA]],
     },
@@ -52,17 +61,16 @@ export const ARQUETIPOS: Readonly<Record<ArquetipoEnum, ArquetipoDefinicaoDto>> 
     },
 };
 
-export interface ExperimentoDefinicaoDto {
+// O que o livro define para um Experimento.
+export interface Experimento {
     readonly origem: ClasseEnum;
-    readonly bonusAtributo: BonusAtributoOpcoesDto;
+    readonly bonusAtributo: OpcoesBonus;
 }
 
-/**
- * O Experimento abdica do arquétipo. O Híbrido escolhe dois atributos diferentes.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Subclasse: Experimentos".
- */
-export const EXPERIMENTOS: Readonly<Partial<Record<ClasseEnum, ExperimentoDefinicaoDto>>> = {
+// O Experimento abdica do arquétipo. O Híbrido escolhe dois atributos diferentes.
+//
+// Livro: "Subclasse: Experimentos".
+export const EXPERIMENTOS: Readonly<Partial<Record<ClasseEnum, Experimento>>> = {
     [ClasseEnum.EXPERIMENTO_BESTIAL]: {
         origem: ClasseEnum.COMBATENTE, bonusAtributo: [[FORCA], [VIGOR]],
     },

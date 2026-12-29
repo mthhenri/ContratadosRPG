@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 8: `LeitorClasse`
+
+O motor de Classes diz se o agente é um Experimento, de que classe ele vem, se o arquétipo é daquela classe e que pontos bônus
+a classe dá na criação. Nenhuma regra e nenhum número mudaram, e o autor aprovou o motor e o nome.
+
+- **Nome:** `LeitorClasse`, porque ele não faz conta. A lista dizia só "Classes".
+- **Tabela de Vida e Energia:** continua como tabela em `classes/saude-classe.dados.ts`, para o motor de Vida e Energia ler.
+- **Ponto que não cabe no limite da criação:** ficou em `classes/ponto-bonus.ts`, fora da classe, porque a criação também o usa.
+- **Repasses:** cinco funções antigas continuam em `classes/classes.ts` e só chamam o motor. `aceitaBonusAtributo` e
+  `somarPontoAtributo` foram para `ponto-bonus.ts` com o mesmo nome.
+- **Sem uso hoje:** nem a ficha nem as telas chamam a conferência do arquétipo. Ela fica para o motor da ficha.
+- **Conferência:** antes do repasse, respostas iguais às antigas em todas as combinações de classe e arquétipo, inclusive quando
+  o ponto muda de lugar. Um teste novo confere a Vida e a Energia das seis classes com o livro. Os 2.561 testes do motor
+  passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança, e passam os 307
+  testes de ficha do site novo. O resto da suíte dele não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 7: `CalculadorDefesa` e `CalculadorDano`
 
 Um motor responde a Defesa, as três reações e as resistências do agente; o outro, quanto passa de um golpe, com a conta aberta.

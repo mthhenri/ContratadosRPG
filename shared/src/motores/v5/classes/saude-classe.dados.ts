@@ -1,20 +1,18 @@
 import { ClasseEnum } from "../enums";
 
-/** Base e Progressão de Vida e de Energia de uma classe. */
-export interface SaudeClasseDto {
+// Base e Progressão de Vida e de Energia de uma classe.
+export interface SaudeClasse {
     readonly vidaBase: number;
     readonly vidaProgressao: number;
     readonly energiaBase: number;
     readonly energiaProgressao: number;
 }
 
-/**
- * Vida e Energia de cada classe. O Experimento usa a Base da classe de origem, com +1 em cada
- * Progressão.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Classes e Arquétipos" e "Subclasse: Experimentos".
- */
-export const SAUDE_POR_CLASSE: Readonly<Record<ClasseEnum, SaudeClasseDto>> = {
+// Vida e Energia de cada classe. O Experimento usa a Base da classe de origem, com +1 em cada
+// Progressão.
+//
+// Livro: "Classes e Arquétipos" e "Subclasse: Experimentos".
+export const SAUDE_POR_CLASSE: Readonly<Record<ClasseEnum, SaudeClasse>> = {
     [ClasseEnum.COMBATENTE]: {
         vidaBase: 50, vidaProgressao: 3, energiaBase: 10, energiaProgressao: 2,
     },

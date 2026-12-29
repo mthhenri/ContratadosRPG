@@ -3,10 +3,9 @@ import { describe, expect, it } from "vitest";
 import { NOME_ATRIBUTO } from "../atributos";
 import { ArquetipoEnum, AtributoEnum, ClasseEnum } from "../enums";
 import { lerTexto } from "../_livro/livro";
-import { ARQUETIPOS } from "./arquetipos.dados";
+import { ARQUETIPOS, NOME_CLASSE } from "./arquetipos.dados";
 import {
-    NOME_CLASSE, obterBonusAtributo, obterClasseOrigem, validarBonusAtributo, validarFormacao,
-    type FormacaoDto,
+    obterBonusAtributo, obterClasseOrigem, validarBonusAtributo, validarFormacao, type FormacaoDto,
 } from "./classes";
 
 const { DESTREZA, FORCA, INTELECTO, LUTA, MEDICINA, PONTARIA, VIGOR } = AtributoEnum;

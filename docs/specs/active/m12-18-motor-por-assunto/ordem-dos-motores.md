@@ -14,7 +14,7 @@ Cada linha usa só o que está acima dela. As pastas são de `shared/src/motores
 | 5 | `CalculadorTestes` | Dados, valor fixo, DT, crítico e percepção | `testes/` |
 | 6 | `CalculadorDeslocamento` | Quanto o agente anda | `testes/` |
 | 7 | `CalculadorDefesa`, `CalculadorDano` | Defesa, reações, resistências e o que passa de um golpe | `defesa/` |
-| 8 | Classes | Arquétipo, subclasse e a tabela de Vida e Energia por classe | `classes/` |
+| 8 | `LeitorClasse` | Arquétipo, subclasse e a tabela de Vida e Energia por classe | `classes/` |
 | 9 | `CalculadorVida`, `CalculadorEnergia` | Máximos, limite de gasto e Energia negativa | `saude/` |
 | 10 | Condições, Morrendo e Sanidade | Um motor para cada | `estado/` |
 | 11 | Tabela de patentes | O limite de modificações de cada patente. O resto da Carreira fica na linha 16 | `carreira/patentes.ts` |
