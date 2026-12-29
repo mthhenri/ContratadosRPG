@@ -143,10 +143,6 @@
     "./regras/cena": {
       "types": "./dist/motores/v4/cena/index.d.ts",
       "default": "./dist/motores/v4/cena/index.js"
-    },
-    "./dtos/transcricao": {
-      "types": "./dist/dtos/transcricao/index.d.ts",
-      "default": "./dist/dtos/transcricao/index.js"
     }
   },
   "files": [

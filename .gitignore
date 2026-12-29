@@ -49,7 +49,7 @@ Thumbs.db
 /docs/design/propostas/
 
 
-# Aplicativo auxiliar Windows — ambientes, caches e produtos locais de build
+# Sobras locais do aplicativo de transcrição, que saiu do repositório na m15-13
 /desktop/transcriber/.venv/
 /desktop/transcriber/build/
 /desktop/transcriber/dist/

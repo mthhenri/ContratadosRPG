@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-29 — m15-13: a transcrição sai do código e do banco
+
+O autor decidiu remover tudo o que sobrou da integração, desligada desde 17/10, inclusive as tabelas, sem guardar os dados.
+
+- **Banco:** a migration `0053` apaga as dez tabelas e as três funções, e não dá erro se já tiverem saído. As `0037` a
+  `0039` ficam, porque já rodaram no banco publicado.
+- **Código:** saem o módulo da API, as páginas sem rota do site atual, os contratos e validadores do `shared` e o
+  aplicativo Windows em `desktop/transcriber`.
+- **Publicação:** o [passo a passo da m12-08](../specs/active/m12-08-publicar-a-separacao/passo-a-passo.md) agora avisa que
+  a `0053` apaga dados. Nada foi publicado.
+- **Conferido:** ver a [verificação](../specs/done/m15-13-transcricao/verificacao.md).
+
 ## 2026-12-29 — Motor 5: saem os outros 26 `Dto` sem uso
 
 Eram os que já não tinham uso fora dos testes antes da saída das 98 funções. O autor pediu para tirar também.

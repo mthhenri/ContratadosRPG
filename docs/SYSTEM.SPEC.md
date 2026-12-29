@@ -788,10 +788,8 @@ implementação. M2+ recebem design detalhado quando chegar a vez.
 
 ### Fora de escopo / decisões adiadas
 
-- **Transcrição integrada abandonada em 2026-10-17** — o fluxo Python pessoal local
-  já atende ao autor. Sem módulo registrado na API, rotas web ou atalho na campanha.
-  Código, contratos e migrations preservados como histórico inativo; tasks pendentes
-  arquivadas como abandonadas, sem compromisso de retomada. Ver `transcricoes-desativacao`.
+- **Transcrição integrada abandonada em 2026-10-17 e removida em 2026-12-29** — o autor usa outra
+  ferramenta. Código, contratos e tabelas saíram na `m15-13-transcricao`; ficam só as specs, como histórico.
 - **Troca de tema em runtime** — presets + color picker com trava de contraste são M1; a
   identidade visual em si já está **definida** em `docs/design/` (tema "Terminal de Contenção")
 - **Escrita via WebSocket** — v1 é broadcast-only

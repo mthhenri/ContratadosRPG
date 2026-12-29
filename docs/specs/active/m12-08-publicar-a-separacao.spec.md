@@ -19,9 +19,8 @@ fica marcado como 4.1.4, e nada muda para quem joga.
 3. **[Passo a passo](m12-08-publicar-a-separacao/passo-a-passo.md)** com a cópia de segurança e o caminho de volta, e o
    [ensaio](m12-08-publicar-a-separacao/verificacao.md) num banco local.
 
-Junto da segunda, os testes com banco e o SQL de ferramenta que criam campanha ou ficha sem marca passam a informá-la:
-`glossario-postgres.spec.ts`, `dispositivo-postgres.spec.ts`, `transcricao-postgres.spec.ts` e
-`explain-busca-campanha.sql`.
+Junto da segunda, o `explain-busca-campanha.sql`, que cria campanha sem marca, passa a informá-la. Os três testes da
+transcrição que faziam o mesmo saíram na [`m15-13`](../done/m15-13-transcricao.spec.md).
 
 ## Critérios de Aceite
 

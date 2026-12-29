@@ -79,7 +79,7 @@ Só voltam se o autor pedir: botões de ação das cenas, contador de dias pagos
 - Enquanto for rascunho, só testers e admins leem.
 - Cada mudança publicada na Oficina é copiada para o site até o lançamento.
 - **Calculadoras:** as mesmas de hoje, com a regra nova: agente, DT, novo agente, patente, descanso, compras e vendas.
-- **Transcrição:** remoção total. O código parado sai da branch; as tabelas e os dados do banco ficam.
+- **Transcrição:** remoção total. O código parado sai da branch e, por decisão do autor em 29/12, as tabelas saem do banco sem guardar os dados.
 
 ## Entregáveis
 
@@ -97,7 +97,7 @@ Só voltam se o autor pedir: botões de ação das cenas, contador de dias pagos
 | m15-10 Livro novo | 42 | Os dois livros abrindo, com pesquisa | m13-01 |
 | m15-11 Textos do livro | 43 | Todos os tópicos copiados e na cópia de segurança | m15-10 |
 | m15-12 Calculadoras | 47 | As calculadoras com a regra nova | m13-14 |
-| m15-13 Transcrição | 48 | Remover o código parado da integração, sem mexer no banco | m15-09 |
+| [m15-13 Transcrição](../done/m15-13-transcricao.spec.md), pronta | 48 | Remover o código parado da integração e as tabelas dela | — |
 | m15-14 Celular e computador | 40 a 46 | Uma sessão completa jogada nos dois | m15-02 a m15-09 |
 | m15-15 Publicar | 49 | Campanhas liberadas para testers | m13-15, m15-14 e autorização do autor |
 | m15-16 Playtest | 50 | Problemas anotados e corrigidos | m15-15 |

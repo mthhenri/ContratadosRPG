@@ -5,7 +5,8 @@
 1. **Cópia de segurança.** Na tela de mestre de cada campanha, "Exportar campanha". O arquivo traz as fichas de agentes,
    criaturas e NPCs, e **não** traz cenas, documentos, quadro nem calendário. O plano gratuito do Supabase
    [não faz cópia automática](https://supabase.com/kb/faqs/platform/free-plan-backups). As migrations
-   da `0048` em diante só acrescentam tabelas e colunas, e não tocam no conteúdo; a cópia é para o imprevisto.
+   da `0048` à `0052` só acrescentam tabelas e colunas. A `0053` **apaga as dez tabelas da transcrição e o que houver
+   nelas**, por decisão do autor em 29/12; o resto do conteúdo não muda. A cópia é para o imprevisto.
 2. Conferir que a `master` não andou desde o ensaio. Se andou, trazer para a `contratados-5` e rodar os testes de novo.
 3. **Ensaiar de novo.** O ensaio foi antes da M13, que mudou a API e o site e trouxe outras migrations.
 
@@ -29,7 +30,7 @@ Para tirar também da `master`: reverter a junção. As migrations podem ficar n
 ## Segunda publicação, com pelo menos um dia de intervalo
 
 1. Pôr a "Motor de regras obrigatorio em campanha e ficha" em `backend/src/database/migrations/`, com o próximo
-   número livre, ajustar os quatro arquivos da spec, rodar os testes e juntar.
+   número livre, ajustar o arquivo citado na spec, rodar os testes e juntar.
 2. Conferir no ar criando uma campanha de teste e apagando-a.
 
 ### Se der errado

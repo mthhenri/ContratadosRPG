@@ -51,7 +51,6 @@ export * from './tipo-regra-peca.enum';
 export * from './livro-pendencia-codigo.enum';
 export * from "./tipo-livro-versao-situacao.enum";
 export * from "./livro-comparacao.enum";
-export * from "./tipo-execucao-transcricao-estado.enum";
 export * from './tipo-quadro.enum';
 export * from './tipo-quadro-item.enum';
 export * from './tipo-quadro-zona.enum';

@@ -42,8 +42,6 @@ Sinais de desvio já medidos (candidatos, **não** veredito; podem incluir falso
 - Espelho do tema **divergente**: `docs/design/tema/_tokens.scss` e `frontend/src/styles/tema/_tokens.scss`
   diferem em texto (também `_base` e `_glow`); a sincronia é manual. O frontend não tem `_componentes.scss`
   nem `tailwind.config.ts` em `tema/`. Verificar se a divergência é só comentário ou valor.
-- Código possivelmente órfão: `transcricao.page` e `glossario.page` (módulo `transcricao`) sem rota nem uso
-  fora dos specs; confirmar antes de auditar ou reportar como achado.
 - **Não existe** catálogo/página de exemplos do design no app, regressão visual automatizada, a11y
   automatizada (axe/lighthouse) ou stylelint. Playwright não é dependência do repositório (global na
   máquina; ver skill `verify`).
@@ -180,7 +178,5 @@ reabrir uma amostra de achados no app real; `repo:verificar`.
    ambiente da auditoria terá acesso a ela? Se não, o autor envia capturas das telas que mais incomodam?
 3. **Rodadas:** fazer tudo numa tarefa ou em rodadas (1: tokens e primitivos; 2: campanha e cena; 3:
    ficha e acervo; 4: o resto)?
-4. **Código órfão:** `transcricao.page` e `glossario.page` entram como achado ou o autor já sabe o estado
-   deles?
-5. **Critério de "confuso":** o autor quer incluir **texto/rótulo/UX** (termos, ordem de ações, mensagens)
+4. **Critério de "confuso":** o autor quer incluir **texto/rótulo/UX** (termos, ordem de ações, mensagens)
    além de aspecto visual?
