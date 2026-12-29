@@ -16,6 +16,8 @@
 | 6 | m17-ameacas-v5 | Criaturas, NPCs e Bandos na regra nova, o combate completo e o Nível em segredo para os jogadores | 53 a 56 | M13, e M15 só para o combate |
 | 7 | m18-lancamento-v5 | A troca dos endereços, a virada da campanha em andamento e o fim da 4.1.4 | 57 a 63 | M16 e M17 |
 
+Fora da ordem, [pesquisas-site-v5](pesquisas-site-v5.spec.md) lista as pesquisas do site atual que entram junto com cada tela.
+
 Esta é a ordem de escrita. O Guia de Mestre do Contratados 5 fechou em 27/12, então a M17 não espera mais nada de fora e passou para antes do lançamento. O código dela pode andar junto com o da M15.
 
 ## Como elas entram no repositório
