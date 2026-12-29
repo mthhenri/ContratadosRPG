@@ -21,7 +21,7 @@ Cada linha usa só o que está acima dela. As pastas são de `shared/src/motores
 | 12 | Itens e Inventário: `LeitorModificacoes`, `CalculadorPreco`, `CalculadorInventario`, `CalculadorEquipamento` e `ConferidorEquipamento` | Modificações, preço, reparo, usos e peso | `equipamento/` |
 | 13 | Habilidades: `LeitorHabilidades`, `ConferidorMelhorias`, `CalculadorHabilidade`, `CalculadorPassivas`, `CalculadorEfeito` e `CalculadorEfeitosAtaque`. Fragmentos: `LeitorDom`, `CalculadorDoms`, `CalculadorFragmentos` e `ConferidorFragmentos`. Maestrias e Amplificadores, em funções soltas | O que pode ter, o custo e o efeito em números | Pastas de mesmo nome |
 | 14 | Ataque e Explosivo: `LeitorArma`, `CalculadorAtaque`, `CalculadorExplosivo` e `CalculadorAtaqueAgente` | Teste, dano, alcance e área | `dano/`, `ficha/ataque.ts` |
-| 15 | Motor da ficha | Ver [motor-da-ficha.md](motor-da-ficha.md) | `gravacao/`, `criacao/`, `identidade/`, `ficha/` |
+| 15 | Motor da ficha: `PreparadorFicha`, `ConferidorRegras`, `LeitorFicha`, `CalculadorFicha`, `LeitorBonus`, `CalculadorNumerosItem`, `CalculadorNumerosFragmento`, `CalculadorCriacao`, `ConferidorCriacao` e `ConferidorAtributos`. Personalidade, Origem e Cicatriz, em funções soltas | Conferir uma ficha e calcular todos os números dela. Ver [motor-da-ficha.md](motor-da-ficha.md) | `gravacao/`, `criacao/`, `identidade/`, `ficha/` |
 | 16 | Combate, Cenas, Descanso e Carreira | Um motor para cada. A iniciativa entra no Combate | `combate/`, `cena/`, `recuperacao/`, `carreira/`, `testes/` |
 | 17 | Criatura, NPC e Bando | As contas do Guia de Mestre | Não existem |
 | 18 | Prova geral | Um combate inteiro só pelo motor | |

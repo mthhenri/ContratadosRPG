@@ -1,122 +1,86 @@
-import { NOME_ATRIBUTO } from "../atributos";
-import type { ContaDto, NumeroAlvoDto } from "../comum";
+import { ATRIBUTOS, NOME_ATRIBUTO } from "../atributos";
+import type { ContaDto as Conta, NumeroAlvoDto as NumeroAlvo } from "../comum";
 import { NOME_TIPO_DANO, nomearContraTipo } from "../defesa";
-import {
-    AlcanceEnum, AtributoEnum, NumeroAgenteEnum, SubtipoDanoEnum, TipoDanoEnum,
-} from "../enums";
-import type { TipoDanoCompletoDto } from "../equipamento";
-import type { AgenteCalculadoDto } from "./ficha.dtos";
+import { NumeroAgenteEnum, TipoDanoEnum } from "../enums";
+import type { TipoDanoCompleto } from "../equipamento";
+import type { AgenteCalculado } from "./agente-ficha";
+import { NOME_NUMERO, NOME_SUBTIPO_DANO, NUMEROS_POR_ATRIBUTO } from "./numeros.dados";
 
-const {
-    ATRIBUTO, BLOQUEAR, DADOS_INICIATIVA, DADOS_TESTE, DEFESA, DESLOCAMENTO, DT_ATRIBUTO,
-    DT_PERSONAGEM, ENERGIA_MAXIMA, ESQUIVAR, INVENTARIO, LIMITE_AMPLIFICADORES, LIMITE_GASTO,
-    LIMITE_TRAUMAS, RESISTENCIA_DANO, RESISTENCIA_TIPO, RESISTIR, UNIDADE_ENERGIA, VALOR_INICIATIVA,
-    VALOR_TESTE, VIDA_MAXIMA, VIDA_POR_NIVEL,
-} = NumeroAgenteEnum;
-
-/** Os números que aceitam ajuste na mão (autor, 28/12/2026). */
-export const NUMEROS_AJUSTAVEIS: readonly NumeroAgenteEnum[] = [
-    ATRIBUTO, VIDA_MAXIMA, ENERGIA_MAXIMA, LIMITE_GASTO, DEFESA, ESQUIVAR, BLOQUEAR, RESISTIR,
-    RESISTENCIA_DANO, RESISTENCIA_TIPO, DESLOCAMENTO, INVENTARIO, DT_ATRIBUTO, DT_PERSONAGEM,
-];
+// O nome de cada número da ficha e onde está a conta dele.
 
 export { NOME_TIPO_DANO };
 
-export const NOME_SUBTIPO_DANO: Readonly<Record<SubtipoDanoEnum, string>> = {
-    [SubtipoDanoEnum.CORTE]: "Corte",
-    [SubtipoDanoEnum.IMPACTO]: "Impacto",
-    [SubtipoDanoEnum.PERFURACAO]: "Perfuração",
-    [SubtipoDanoEnum.FOGO]: "Fogo",
-    [SubtipoDanoEnum.FRIO]: "Frio",
-    [SubtipoDanoEnum.ELETRICO]: "Elétrico",
-    [SubtipoDanoEnum.ACIDO]: "Ácido",
-    [SubtipoDanoEnum.TOXICO]: "Tóxico",
-};
-
-export const NOME_ALCANCE: Readonly<Record<AlcanceEnum, string>> = {
-    [AlcanceEnum.CORPO_A_CORPO]: "Corpo a corpo",
-    [AlcanceEnum.CURTO]: "Curto",
-    [AlcanceEnum.MEDIO]: "Médio",
-    [AlcanceEnum.LONGO]: "Longo",
-    [AlcanceEnum.LONGINQUO]: "Longínquo",
-};
-
 /** O tipo de um dano como no livro: "Químico[Fogo]". */
-export function nomearTipoDano({ tipo, subtipo }: TipoDanoCompletoDto): string {
-    return NOME_TIPO_DANO[tipo] + (subtipo ? `[${NOME_SUBTIPO_DANO[subtipo]}]` : "");
+export function nomearTipoDano({ tipo, subtipo }: TipoDanoCompleto): string {
+    const nome = NOME_TIPO_DANO[tipo];
+
+    return subtipo ? `${nome}[${NOME_SUBTIPO_DANO[subtipo]}]` : nome;
 }
 
-const NOME_NUMERO: Readonly<Record<NumeroAgenteEnum, string>> = {
-    [VIDA_MAXIMA]: "Vida máxima",
-    [VIDA_POR_NIVEL]: "Vida por Nível",
-    [ENERGIA_MAXIMA]: "Energia máxima",
-    [LIMITE_GASTO]: "Limite de gasto",
-    [UNIDADE_ENERGIA]: "Energia por descanso",
-    [DEFESA]: "Defesa",
-    [ESQUIVAR]: "Esquivar",
-    [BLOQUEAR]: "Bloquear",
-    [RESISTIR]: "Resistir",
-    [RESISTENCIA_DANO]: "Resistência a dano",
-    [DT_PERSONAGEM]: "DT de personagem",
-    [DESLOCAMENTO]: "Deslocamento",
-    [INVENTARIO]: "Inventário",
-    [DADOS_INICIATIVA]: "Dados de Iniciativa",
-    [VALOR_INICIATIVA]: "Bônus de Iniciativa",
-    [LIMITE_AMPLIFICADORES]: "Limite de Amplificadores",
-    [LIMITE_TRAUMAS]: "Limite de Traumas",
-    [ATRIBUTO]: "Atributo",
-    [DADOS_TESTE]: "Dados do teste",
-    [VALOR_TESTE]: "Bônus do teste",
-    [DT_ATRIBUTO]: "DT",
-    [RESISTENCIA_TIPO]: "Resistência",
-};
+/** O nome de um número da ficha, com o atributo ou o tipo de dano: "DT de Força". */
+export function nomearNumero({ numero, atributo, tipoDano }: NumeroAlvo): string {
+    const nome = NOME_NUMERO[numero];
 
-/** Nome de um número da ficha, com o atributo ou o tipo de dano: "DT de Força". */
-export function nomearNumero({ numero, atributo, tipoDano }: NumeroAlvoDto): string {
-    if (numero === ATRIBUTO && atributo) return NOME_ATRIBUTO[atributo];
-    if (atributo) return `${NOME_NUMERO[numero]} de ${NOME_ATRIBUTO[atributo]}`;
-    return tipoDano ? nomearContraTipo(NOME_NUMERO[numero], tipoDano) : NOME_NUMERO[numero];
+    if (atributo) {
+        const doAtributo = NOME_ATRIBUTO[atributo];
+
+        return numero === NumeroAgenteEnum.ATRIBUTO ? doAtributo : `${nome} de ${doAtributo}`;
+    }
+
+    return tipoDano ? nomearContraTipo(nome, tipoDano) : nome;
 }
 
-/** A conta aberta de um número da ficha, ou `null` no que só existe dentro de outra conta. */
+/** A conta aberta de um número da ficha. Vazia no que só existe dentro de outra conta. */
 export function obterContaNumero(
-    agente: AgenteCalculadoDto, { numero, atributo, tipoDano }: NumeroAlvoDto,
-): ContaDto | null {
+    ficha: AgenteCalculado, { numero, atributo, tipoDano }: NumeroAlvo,
+): Conta | null {
     switch (numero) {
-        case ATRIBUTO: return atributo ? agente.contasAtributos[atributo] : null;
-        case DADOS_TESTE: return atributo ? agente.testes[atributo].dados : null;
-        case VALOR_TESTE: return atributo ? agente.testes[atributo].valor : null;
-        case DT_ATRIBUTO: return atributo ? agente.dts[atributo] : null;
-        case RESISTENCIA_TIPO: return tipoDano ? agente.resistencias.tipos[tipoDano] : null;
-        case VIDA_MAXIMA: return agente.vidaMaxima;
-        case ENERGIA_MAXIMA: return agente.energiaMaxima;
-        case LIMITE_GASTO: return agente.limiteGasto;
-        case DEFESA: return agente.defesa;
-        case ESQUIVAR: return agente.reacoes.ESQUIVAR;
-        case BLOQUEAR: return agente.reacoes.BLOQUEAR;
-        case RESISTIR: return agente.reacoes.RESISTIR;
-        case RESISTENCIA_DANO: return agente.resistencias.dano;
-        case DT_PERSONAGEM: return agente.dtPersonagem;
-        case DESLOCAMENTO: return agente.deslocamento;
-        case INVENTARIO: return agente.inventarioMaximo;
-        case DADOS_INICIATIVA: return agente.dadosIniciativa;
-        case VALOR_INICIATIVA: return agente.valorIniciativa;
-        case LIMITE_AMPLIFICADORES: return agente.limiteAmplificadores;
-        case LIMITE_TRAUMAS: return agente.limiteTraumas;
-        case UNIDADE_ENERGIA: return agente.unidadesDescanso.energia;
-        case VIDA_POR_NIVEL: return null;
+        case NumeroAgenteEnum.ATRIBUTO: return atributo ? ficha.contasAtributos[atributo] : null;
+        case NumeroAgenteEnum.DADOS_TESTE: return atributo ? ficha.testes[atributo].dados : null;
+        case NumeroAgenteEnum.VALOR_TESTE: return atributo ? ficha.testes[atributo].valor : null;
+        case NumeroAgenteEnum.DT_ATRIBUTO: return atributo ? ficha.dts[atributo] : null;
+
+        case NumeroAgenteEnum.RESISTENCIA_TIPO:
+            return tipoDano ? ficha.resistencias.tipos[tipoDano] : null;
+
+        case NumeroAgenteEnum.VIDA_MAXIMA: return ficha.vidaMaxima;
+        case NumeroAgenteEnum.ENERGIA_MAXIMA: return ficha.energiaMaxima;
+        case NumeroAgenteEnum.LIMITE_GASTO: return ficha.limiteGasto;
+        case NumeroAgenteEnum.DEFESA: return ficha.defesa;
+        case NumeroAgenteEnum.ESQUIVAR: return ficha.reacoes.ESQUIVAR;
+        case NumeroAgenteEnum.BLOQUEAR: return ficha.reacoes.BLOQUEAR;
+        case NumeroAgenteEnum.RESISTIR: return ficha.reacoes.RESISTIR;
+        case NumeroAgenteEnum.RESISTENCIA_DANO: return ficha.resistencias.dano;
+        case NumeroAgenteEnum.DT_PERSONAGEM: return ficha.dtPersonagem;
+        case NumeroAgenteEnum.DESLOCAMENTO: return ficha.deslocamento;
+        case NumeroAgenteEnum.INVENTARIO: return ficha.inventarioMaximo;
+        case NumeroAgenteEnum.DADOS_INICIATIVA: return ficha.dadosIniciativa;
+        case NumeroAgenteEnum.VALOR_INICIATIVA: return ficha.valorIniciativa;
+        case NumeroAgenteEnum.LIMITE_AMPLIFICADORES: return ficha.limiteAmplificadores;
+        case NumeroAgenteEnum.LIMITE_TRAUMAS: return ficha.limiteTraumas;
+        case NumeroAgenteEnum.UNIDADE_ENERGIA: return ficha.unidadesDescanso.energia;
+
+        // A Vida por Nível é uma parcela da Vida máxima.
+        case NumeroAgenteEnum.VIDA_POR_NIVEL: return null;
+
         default: throw new RangeError(`Número desconhecido: ${String(numero)}`);
     }
 }
 
 /** Todos os números que têm conta própria, um por atributo e por tipo de dano. */
-export function listarNumeros(): readonly NumeroAlvoDto[] {
-    return Object.values(NumeroAgenteEnum).flatMap((numero): readonly NumeroAlvoDto[] => {
-        if (numero === VIDA_POR_NIVEL) return [];
-        if ([ATRIBUTO, DADOS_TESTE, VALOR_TESTE, DT_ATRIBUTO].includes(numero)) {
-            return Object.values(AtributoEnum).map((atributo) => ({ numero, atributo }));
+export function listarNumeros(): readonly NumeroAlvo[] {
+    const comConta = Object.values(NumeroAgenteEnum)
+        .filter((numero) => numero !== NumeroAgenteEnum.VIDA_POR_NIVEL);
+
+    return comConta.flatMap((numero): readonly NumeroAlvo[] => {
+        if (NUMEROS_POR_ATRIBUTO.includes(numero)) {
+            return ATRIBUTOS.map((atributo) => ({ numero, atributo }));
         }
-        return numero === RESISTENCIA_TIPO
-            ? Object.values(TipoDanoEnum).map((tipoDano) => ({ numero, tipoDano })) : [{ numero }];
+
+        if (numero === NumeroAgenteEnum.RESISTENCIA_TIPO) {
+            return Object.values(TipoDanoEnum).map((tipoDano) => ({ numero, tipoDano }));
+        }
+
+        return [{ numero }];
     });
 }

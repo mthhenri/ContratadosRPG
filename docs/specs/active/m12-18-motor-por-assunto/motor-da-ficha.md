@@ -8,11 +8,11 @@
   desenhado, se cumpre os requisitos e o que precisa ser corrigido.
 - Ele **não guarda a ficha**. Funciona igual se quem chamou vai gravar, só validar ou outra coisa.
 
-## O que já existe
+## O que existia antes
 
-A pasta `shared/src/motores/v5/gravacao/` mistura as duas coisas. Nada nela acessa o banco.
+A pasta `shared/src/motores/v5/gravacao/` misturava as duas coisas. Nada nela acessa o banco.
 
-| Hoje | O que faz | Destino sugerido |
+| Antes | O que faz | Destino |
 | --- | --- | --- |
 | `conferencia.ts`, `formato.ts` | Conferem a estrutura, campo por campo | Motor da ficha |
 | `montar.ts` | Cria a ficha vazia, completa a que veio sem uma parte e a entrega às contas | Motor da ficha |
@@ -21,12 +21,12 @@ A pasta `shared/src/motores/v5/gravacao/` mistura as duas coisas. Nada nela aces
 | `turno.ts`, `golpe.ts`, `uso.ts`, `passagem.ts` | O que um turno, um golpe, um uso ou um descanso muda na ficha | Motor do assunto de cada um |
 | `mudancas.ts`, `comparar.ts`, `envio.ts`, `privado.ts`, `registro.dtos.ts` | Mudança por partes, histórico e o que cada um pode ver | Fora do motor, quando a gravação for repensada |
 
-**Uma diferença do que ele pediu:** `conferirFicha` para no primeiro problema de estrutura. O motor da ficha precisa devolver
+**Uma diferença do que ele pediu:** `conferirFicha` para no primeiro problema de estrutura. O `PreparadorFicha` devolve
 todos, com o lugar de cada um.
 
-## Sugestão de forma
+## Forma
 
-Nada abaixo foi aprovado.
+Aprovada pelo autor em 28/12/2026 e escrita em `shared/src/motores/v5/preparador/`.
 
 ```ts
 // Um ponto da ficha que precisa de correção.
@@ -48,14 +48,13 @@ export class PreparadorFicha {
 }
 ```
 
-As duas etapas seriam:
+As duas etapas:
 
 1. **Estrutura.** Completa o que veio faltando e confere cada campo. Com problema aqui, as contas não rodam.
 2. **Regras.** Atributos, habilidades, itens, Fragmentos e identidade. Cada motor de cálculo confere o próprio assunto, e o
    preparador junta as respostas.
 
-## Perguntas para o autor
+## Decisões do autor (28/12/2026)
 
-1. Problema de regra só avisa ou impede? Hoje a criação avisa e não proíbe. Sugestão: manter, porque o Mestre pode abrir
-   exceção.
-2. O preparador corrige sozinho alguma coisa? Sugestão: só completar campo que faltou. O resto ele aponta.
+1. **Problema de regra só avisa.** O Mestre pode abrir exceção. Só a ficha fora do formato é recusada.
+2. **O motor só completa o que falta.** O campo ausente entra com o valor vazio. O resto ele aponta e não mexe.

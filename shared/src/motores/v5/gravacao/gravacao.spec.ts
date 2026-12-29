@@ -86,6 +86,12 @@ describe("formato da ficha guardada", () => {
         expect(lida).toEqual({ ...vazia, cor: "#aabbcc" });
     });
 
+    it("não inventa a cor que faltou: o rascunho estragado continua recusado", () => {
+        const lida = lerFicha("Agente", undefined as unknown as null, {});
+
+        expect(conferirFicha(lida)).toMatch(/^ficha\.cor: /);
+    });
+
     it("abre uma ficha gravada antes dos pontos herdados", () => {
         const vazia = criarFichaVazia("Recruta");
         const escolhas = Object.fromEntries(

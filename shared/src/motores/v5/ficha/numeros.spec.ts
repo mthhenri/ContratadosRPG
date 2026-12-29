@@ -9,7 +9,8 @@ import { criarAtributos } from "../_livro/atributos";
 import { FICHAS_DE_PROVA } from "../_livro/fichas-de-prova";
 import { calcularAgente } from "./agente";
 import type { AgenteCalcularDto } from "./ficha.dtos";
-import { listarNumeros, nomearNumero, NUMEROS_AJUSTAVEIS, obterContaNumero } from "./numeros";
+import { listarNumeros, nomearNumero, obterContaNumero } from "./numeros";
+import { NUMEROS_AJUSTAVEIS } from "./numeros.dados";
 
 const N = NumeroAgenteEnum;
 const { VIGOR, DESTREZA, FORCA } = AtributoEnum;

@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { CicatrizEnum } from "../enums";
 import { lerSecao, lerTabelas } from "../_livro/livro";
+import { calcularEnergiaCicatriz, listarBonusCicatriz } from "./cicatriz";
 import {
-    calcularEnergiaCicatriz, listarAssuntosOrigem, listarAvisosOrigem, listarBonusCicatriz,
-    validarAreaOrigem, validarPersonalidade,
+    listarAssuntosOrigem, listarAvisosOrigem, validarAreaOrigem, validarPersonalidade,
 } from "./identidade";
+import { conferirPersonalidade } from "./personalidade";
 
 describe("Personalidade — livro, Personalidade e Fortificação de Traços", () => {
     it("é uma palavra, custa até 6 e tem um estágio por Fortificação", () => {
@@ -15,6 +16,20 @@ describe("Personalidade — livro, Personalidade e Fortificação de Traços", (
         expect(validar("Muito Determinado", [2], 0)).toHaveLength(1);
         expect(validar("Determinado", [2, 7], 1)).toHaveLength(1);
         expect(validar("Determinado", [2], 1)).toHaveLength(1);
+    });
+
+    it("diz qual estágio falta e qual sobra", () => {
+        const conferir = (quantos: number, fortificacoes: number): readonly string[] =>
+            conferirPersonalidade({
+                palavra: "Valente", estagios: Array.from({ length: quantos }, () => ({ custo: 6 })),
+            }, fortificacoes);
+
+        expect(conferir(1, 0)).toEqual([]);
+        expect(conferir(3, 2)).toEqual([]);
+        expect(conferir(0, 0)).toEqual(["Falta escrever a habilidade dela."]);
+        expect(conferir(1, 2)).toEqual(["Falta escrever a 1ª Fortificação."]);
+        expect(conferir(3, 1))
+            .toEqual(["A 2ª Fortificação está escrita, mas o agente não a tem agora."]);
     });
 });
 

@@ -21,13 +21,11 @@ import {
 } from "../habilidades";
 import { contarPenalidade } from "../saude";
 import { CalculadorTestes } from "../testes";
+import type { Agente, AgenteCalculado } from "./agente-ficha";
 import type {
     AtaqueAgente, AtaquePersonalizado, CondicaoAgente, ExplosivoAgente, SituacaoAtaque,
     TesteAtaque, UsoArma, UsoExplosivo,
 } from "./ataque-agente";
-import type {
-    AgenteCalculadoDto as AgenteCalculado, AgenteCalcularDto as Agente,
-} from "./ficha.dtos";
 
 // O golpe pronto, antes de juntar os Fragmentos e o crítico.
 interface GolpePronto {

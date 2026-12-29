@@ -1,5 +1,35 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, parte 15: Motor da ficha
+
+O preparador que o autor pediu e a conta da ficha inteira. Nenhuma regra e nenhum número mudaram, e o autor aprovou a parte e
+os nomes.
+
+- **Decisões do autor:** problema de regra só avisa, e só ficha fora do formato é recusada; o motor completa o campo que faltou
+  com o valor vazio e não corrige mais nada.
+- **`preparador/` (pasta nova):** `PreparadorFicha` recebe uma ficha, completa o que faltou e devolve todos os problemas, cada um
+  com o lugar e o tipo (estrutura ou regra). `ConferidorRegras` junta o que cada motor confere; `LeitorFicha` entrega a ficha
+  guardada às contas; o formato, que era um arquivo só, está em quatro `formato-*.ts`. Nenhuma tela ou API usa o preparador
+  ainda.
+- **`ficha/`:** `CalculadorFicha` diz só a ordem das contas; `LeitorBonus` junta o que cada coisa soma;
+  `CalculadorNumerosItem` e `CalculadorNumerosFragmento` dão os números ao lado de cada um; `resumo.ts`, o que as listas e o
+  combate mostram.
+- **`criacao/`, `atributos/` e `identidade/`:** `CalculadorCriacao`, `ConferidorCriacao` e `ConferidorAtributos`; Personalidade,
+  Origem e Cicatriz em funções soltas, um arquivo para cada.
+- **Limites da conferência:** a ficha pronta não guarda a criação, e por isso os pontos de atributo são conferidos todos juntos.
+  Sem o arquétipo certo, o limite de Amplificadores não é conferido, porque a conta da ficha precisa dele.
+- **Repasses:** as funções antigas continuam nas mesmas pastas e só chamam os motores. O que grava, compara e envia a ficha
+  segue em `gravacao/`, sem mudança.
+- **Uma diferença:** se `escolhas`, `estado` ou `textos` vier como lista ou texto, `lerFicha` deixa como veio, para a conferência
+  acusar; antes ele completava por cima. A ficha é conferida antes de ser gravada, e isso não deve aparecer no uso normal.
+- **Achado só nas provas:** o `lerFicha` novo preenchia a cor que faltava, e o site passou a aceitar um rascunho estragado. Um
+  teste do site acusou; a comparação não viu, porque ela mesma completava a cor. Corrigido, com teste no motor.
+- **Conferência:** antes do repasse, respostas iguais às antigas em até 12 mil casos sorteados por assunto. A comparação acusou
+  43 dos 47 erros plantados, e os outros 4 depois de ganhar casos para eles. Os 2.784 testes do motor passam, com as fichas de
+  prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança, os contratos gerados da API saem idênticos,
+  e passam os 307 testes de ficha do site novo e os 525 de ficha e encontro da API (18 pulados). O resto dessas suítes não foi
+  rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, parte 14: motores de Ataque e Explosivo
 
 Quatro motores. O autor aprovou a parte e os nomes, que a lista não definia.
