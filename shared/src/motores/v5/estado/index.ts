@@ -1,8 +1,14 @@
 export * from "./atributo";
+export * from "./calculador-condicoes";
 export * from "./calculador-lesoes";
+export * from "./calculador-morrendo";
+export * from "./calculador-sanidade";
 export * from "./condicoes";
+export { CONDICOES, type Condicao } from "./condicoes.dados";
 export * from "./estado.dtos";
 export * from "./lesoes";
 export * from "./lesoes.dados";
 export * from "./morrendo";
 export * from "./sanidade";
+export * from "./sanidade.dados";
+export * from "./teste-medo";

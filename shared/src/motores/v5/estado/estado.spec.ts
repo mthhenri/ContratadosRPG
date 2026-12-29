@@ -11,10 +11,11 @@ import { calcularLimiteGasto, calcularVidaMaxima } from "../saude";
 import { calcularDadosTeste, calcularDeslocamento, calcularValorTeste } from "../testes";
 import { criarAtributos } from "../_livro/atributos";
 import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
-import {
-    CONDICOES, listarBonusCondicoes, listarCondicoesVigentes, obterRestricoes, temCondicao,
-} from "./condicoes";
 import { calcularAtributo } from "./atributo";
+import {
+    listarBonusCondicoes, listarCondicoesVigentes, obterRestricoes, temCondicao,
+} from "./condicoes";
+import { CONDICOES } from "./condicoes.dados";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
     adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, calcularPesoProteses,
@@ -23,10 +24,10 @@ import {
 import { GRAUS_LESAO, LIMITE_LESOES_MORTAIS } from "./lesoes.dados";
 import { avaliarTesteMorrendo, calcularDtInicialMorrendo, calcularDtMorrendo } from "./morrendo";
 import {
-    avaliarTesteMedo, calcularDtMorte, calcularEfeitoSanidade, calcularLimiteTraumas,
-    contarTraumasSemTratamento, CUSTO_TRATAMENTO_TRAUMA, DT_MAGNITUDE_MORTE, listarBonusSanidade,
-    obterPesoPorDt, PESOS_CENA,
+    calcularEfeitoSanidade, calcularLimiteTraumas, contarTraumasSemTratamento, listarBonusSanidade,
 } from "./sanidade";
+import { CUSTO_TRATAMENTO_TRAUMA, DT_MAGNITUDE_MORTE, PESOS_CENA } from "./sanidade.dados";
+import { avaliarTesteMedo, calcularDtMorte, obterPesoPorDt } from "./teste-medo";
 
 const { LEVE, GRAVE, MORTAL } = GrauLesaoEnum;
 const atributos = criarAtributos({ DESTREZA: 4, VIGOR: 4, FORCA: 4 });

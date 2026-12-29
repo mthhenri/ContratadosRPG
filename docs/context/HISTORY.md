@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 10: `CalculadorCondicoes`, `CalculadorMorrendo` e `CalculadorSanidade`
+
+O primeiro diz quais condições valem no agente, o que elas tiram e o que ele ainda pode fazer. O segundo, a DT de cada turno em
+Morrendo e o resultado do teste. O terceiro, o que Medos e Traumas tiram e quantos Traumas ele suporta. Nenhuma regra e nenhum
+número mudaram, e o autor aprovou os motores e os nomes, que a lista não definia.
+
+- **Teste de Medo:** fica em três funções soltas, em `estado/teste-medo.ts`, porque não depende das marcas que o agente já tem.
+- **Tabelas:** foram para `estado/condicoes.dados.ts` e `estado/sanidade.dados.ts`.
+- **Repasses:** doze funções antigas continuam em `condicoes.ts`, `morrendo.ts` e `sanidade.ts` e só chamam os motores. Saíram
+  os nomes antigos de formato que ninguém usava, como `CondicaoDto` e `PesoCenaDto`.
+- **Conferência:** antes do repasse, respostas iguais às antigas em todas as condições e pares, em 20 mil grupos e 40 mil
+  agentes sorteados e numa grade de testes de Morrendo; a comparação acusou três erros plantados. Os 2.607 testes do motor
+  passam, com as fichas de prova. Lint e build do `shared` sem erro; API e `frontend-v5` compilam sem mudança, os contratos
+  gerados da API saem idênticos, e passam os 419 testes de ficha e campanha do site novo e os 120 de encontro da API. O resto
+  dessas suítes não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 9: `CalculadorVida` e `CalculadorEnergia`
 
 Um motor responde a Vida máxima; o outro, a Energia máxima, o piso que os Fragmentos respeitam, o limite de gasto por rodada e
