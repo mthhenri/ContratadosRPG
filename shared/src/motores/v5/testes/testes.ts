@@ -1,112 +1,68 @@
-import { converterAtributoEmDados, NOME_ATRIBUTO } from "../atributos";
-import { dividirParaBaixo, montarConta, type ContaDto } from "../comum";
-import { AlcanceEnum, CriterioRolagemEnum, NumeroAgenteEnum } from "../enums";
+import { ATRIBUTOS, type Atributos } from "../atributos";
+import { BaseAgente, dividirParaBaixo, montarConta, type ContaDto } from "../comum";
+import { NumeroAgenteEnum } from "../enums";
+import { CalculadorTestes } from "./calculador-testes";
 import type {
     DeslocamentoCalcularDto, DtAtributoCalcularDto, DtPersonagemCalcularDto, IniciativaCalcularDto,
-    IniciativaParticipanteDto, PercepcaoCalcularDto, PercepcaoDto, RolagemTesteDto,
-    TesteCalcularDto, TesteLerDto, TesteLidoDto,
+    IniciativaParticipanteDto, PercepcaoCalcularDto, PercepcaoDto, TesteCalcularDto,
 } from "./testes.dtos";
 
-const BONUS_CRITICO_TESTE = 2;
-/** O que a modificação de condição soma na DT, por empilhamento. */
+// O que uma modificação de condição soma na DT, por empilhamento. Livro: "DTs de Atributos".
 const DT_POR_EMPILHAMENTO = [0, 2, 5];
 
-/**
- * Dados de um teste: o atributo convertido e os dados ganhos e perdidos. Pode passar para
- * negativo.
- */
-export function calcularDadosTeste(dto: TesteCalcularDto): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.DADOS_TESTE, atributo: dto.atributo },
-        base: [{
-            origem: NOME_ATRIBUTO[dto.atributo],
-            valor: converterAtributoEmDados(dto.atributos[dto.atributo]),
-        }],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/** Valor fixo de um teste, somado depois da rolagem: a Proficiência, que é o Nível, e os bônus. */
-export function calcularValorTeste(dto: TesteCalcularDto): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.VALOR_TESTE, atributo: dto.atributo },
-        base: [{ origem: "Nível", valor: dto.nivel }],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/**
- * Quantos D20 rolar. Com 1 dado ou mais, vale o maior. Com 0 ou menos, rola 2 − dados e vale o
- * pior.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Testes".
- */
-export function montarRolagemTeste(dados: number): RolagemTesteDto {
-    return dados >= 1
-        ? { quantidade: dados, criterio: CriterioRolagemEnum.MAIOR }
-        : { quantidade: 2 - dados, criterio: CriterioRolagemEnum.PIOR };
-}
-
-/**
- * Lê um teste rolado: escolhe o dado, vê o crítico e soma o valor fixo. No pior dado, o crítico só
- * vale se o próprio pior dado estiver na margem.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Crítico".
- */
-export function lerTeste(dto: TesteLerDto): TesteLidoDto {
-    const dado = dto.criterio === CriterioRolagemEnum.MAIOR
-        ? Math.max(...dto.rolados)
-        : Math.min(...dto.rolados);
-    const critico = dado > 20 - (dto.margemCritico ?? 1);
-    return { dado, critico, total: dado + (critico ? BONUS_CRITICO_TESTE : 0) + dto.valorFixo };
-}
-
-/**
- * DT de atributo = 10 + Nível + Atributo × 2. Fonte: docs/core/sistema-v5.0.0.md — "DTs de
- * Atributos".
- */
-export function calcularDtAtributo(dto: DtAtributoCalcularDto): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.DT_ATRIBUTO, atributo: dto.atributo },
-        base: [
-            { origem: "Base", valor: 10 },
-            { origem: "Nível", valor: dto.nivel },
-            {
-                origem: NOME_ATRIBUTO[dto.atributo], valor: dto.atributos[dto.atributo] * 2,
-                detalhe: `${dto.atributos[dto.atributo]} × 2`,
-            },
-        ],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/** DT de personagem = 10 + Nível × 1,5. Fonte: docs/core/sistema-v5.0.0.md — "DTs de Atributos". */
-export function calcularDtPersonagem(dto: DtPersonagemCalcularDto): ContaDto {
-    return montarConta({
-        alvo: { numero: NumeroAgenteEnum.DT_PERSONAGEM },
-        base: [
-            { origem: "Base", valor: 10 },
-            {
-                origem: "Nível", valor: dividirParaBaixo(dto.nivel * 3, 2),
-                detalhe: `${dto.nivel} × 1,5`,
-            },
-        ],
-        bonus: dto.bonus,
-        ajustes: dto.ajustes,
-    });
-}
-
-/**
- * O que uma modificação de condição soma na DT: nada na compra, +2 no 2º empilhamento e +5 no 3º.
- */
+/** Nada na compra, +2 no 2º empilhamento e +5 no 3º. */
 export function obterBonusDtEmpilhamento(empilhamentos: number): number {
     const bonus = DT_POR_EMPILHAMENTO[empilhamentos - 1];
+
     if (bonus === undefined) throw new RangeError(`Empilhamento inválido: ${empilhamentos}`);
+
     return bonus;
 }
+
+// Daqui para baixo, as funções antigas: cada uma só chama o motor e sai quando ninguém mais a usar.
+
+/** Monta o agente de um teste para entregar ao motor. */
+function criarBase({ nivel, atributos, bonus, ajustes }: TesteCalcularDto): BaseAgente {
+    return new BaseAgente(nivel, atributos, { bonus, ajustes });
+}
+
+/** Põe o mesmo valor nos dez atributos, para a conta que só lê um ou nenhum. */
+function repetirAtributo(valor: number): Atributos {
+    return Object.fromEntries(ATRIBUTOS.map((atributo) => [atributo, valor])) as Atributos;
+}
+
+/** Repassa ao motor o agente, para saber quantos dados um teste rola. */
+export function calcularDadosTeste(dto: TesteCalcularDto): ContaDto {
+    return new CalculadorTestes(criarBase(dto)).calcularDados(dto.atributo);
+}
+
+/** Repassa ao motor o agente, para saber o que soma depois da rolagem. */
+export function calcularValorTeste(dto: TesteCalcularDto): ContaDto {
+    return new CalculadorTestes(criarBase(dto)).calcularValorFixo(dto.atributo);
+}
+
+/** Repassa ao motor o agente, para saber a DT de um atributo. */
+export function calcularDtAtributo(dto: DtAtributoCalcularDto): ContaDto {
+    return new CalculadorTestes(criarBase(dto)).calcularDt(dto.atributo);
+}
+
+/** Repassa ao motor o Nível, para saber a DT de personagem. */
+export function calcularDtPersonagem(
+    { nivel, bonus, ajustes }: DtPersonagemCalcularDto,
+): ContaDto {
+    const agente = new BaseAgente(nivel, repetirAtributo(0), { bonus, ajustes });
+
+    return new CalculadorTestes(agente).calcularDtPersonagem();
+}
+
+/** Repassa ao motor os Sentidos, para saber até onde o agente percebe. */
+export function calcularPercepcao({ sentidos, ...entrada }: PercepcaoCalcularDto): PercepcaoDto {
+    const agente = new BaseAgente(0, repetirAtributo(sentidos));
+
+    return new CalculadorTestes(agente).calcularPercepcao(entrada);
+}
+
+// Daqui para baixo, o que espera a vez dos motores de Combate (a Iniciativa) e de Deslocamento.
 
 /**
  * Quantos D6 a Iniciativa rola: o valor da Destreza, sem conversão, e os dados de outras fontes.
@@ -182,31 +138,4 @@ export function calcularDeslocamento(dto: DeslocamentoCalcularDto): ContaDto {
     if (dto.lento) cortar("Lento");
     if (dto.furtivo) cortar("Furtivo");
     return montarConta({ alvo, base: parcelas, ajustes: dto.ajustes });
-}
-
-const ALCANCES: readonly AlcanceEnum[] = Object.values(AlcanceEnum);
-
-/** Alcance alguns níveis acima (ou abaixo), sem passar das pontas da tabela. */
-export function deslocarAlcance(alcance: AlcanceEnum, niveis: number): AlcanceEnum {
-    const indice = ALCANCES.indexOf(alcance) + niveis;
-    return ALCANCES[Math.min(ALCANCES.length - 1, Math.max(0, indice))];
-}
-
-/**
- * Área de Percepção: a visão cresce com Sentidos, a audição é sempre curta, e vale a maior das
- * duas. A Maestria Ver Sem Olhos garante o alcance curto.
- *
- * Fonte: docs/core/sistema-v5.0.0.md — "Área de Percepção" e "Maestrias".
- */
-export function calcularPercepcao(dto: PercepcaoCalcularDto): PercepcaoDto {
-    const { sentidos } = dto;
-    const olhos = sentidos <= 0 ? AlcanceEnum.CURTO
-        : sentidos <= 2 ? AlcanceEnum.MEDIO
-            : sentidos <= 4 ? AlcanceEnum.LONGO : AlcanceEnum.LONGINQUO;
-    const visao = dto.semVisao ? null : deslocarAlcance(olhos, dto.breu ? -1 : 0);
-    const audicao = dto.semAudicao ? null : AlcanceEnum.CURTO;
-    const semOlhos = dto.verSemOlhos ? AlcanceEnum.CURTO : null;
-    const area = ALCANCES[Math.max(0, ...[visao, audicao, semOlhos].map((alcance) =>
-        (alcance === null ? 0 : ALCANCES.indexOf(alcance))))];
-    return { visao, audicao, area };
 }

@@ -1,28 +1,14 @@
 import type { AtributosDto } from "../atributos";
 import type { ModificadoresDto } from "../comum";
-import type { AlcanceEnum, AtributoEnum, CriterioRolagemEnum } from "../enums";
+import type { AtributoEnum } from "../enums";
+import type { EntradaPercepcao, Percepcao } from "./calculador-testes";
+import type { EntradaLeitura, RolagemTeste, TesteLido } from "./leitura-teste";
 
-/** Os D20 de um teste: quantos rolar e qual deles vale. */
-export interface RolagemTesteDto {
-    readonly quantidade: number;
-    readonly criterio: CriterioRolagemEnum;
-}
-
-/** Entrada de `lerTeste`: um teste já rolado. */
-export interface TesteLerDto {
-    readonly rolados: readonly number[];
-    readonly criterio: CriterioRolagemEnum;
-    readonly valorFixo: number;
-    /** Margem de crítico; 1 é só o 20. */
-    readonly margemCritico?: number;
-}
-
-export interface TesteLidoDto {
-    /** O dado que vale. */
-    readonly dado: number;
-    readonly critico: boolean;
-    readonly total: number;
-}
+// Os nomes antigos dos formatos do motor. Saem quando ninguém mais os usar.
+export type RolagemTesteDto = RolagemTeste;
+export type TesteLerDto = EntradaLeitura;
+export type TesteLidoDto = TesteLido;
+export type PercepcaoDto = Percepcao;
 
 /** Entrada de `calcularDadosTeste` e de `calcularValorTeste`. */
 export interface TesteCalcularDto extends ModificadoresDto {
@@ -63,21 +49,6 @@ export interface DeslocamentoCalcularDto extends ModificadoresDto {
 }
 
 /** Entrada de `calcularPercepcao`. */
-export interface PercepcaoCalcularDto {
+export interface PercepcaoCalcularDto extends EntradaPercepcao {
     readonly sentidos: number;
-    readonly breu?: boolean;
-    /** Escuridão, Cego ou qualquer outra coisa que anule a visão. */
-    readonly semVisao?: boolean;
-    /** Surdo. */
-    readonly semAudicao?: boolean;
-    /** Maestria Ver Sem Olhos: até alcance curto, nada disso o impede de perceber. */
-    readonly verSemOlhos?: boolean;
-}
-
-/** Até onde o agente percebe por cada sentido; `null` quando o sentido está anulado. */
-export interface PercepcaoDto {
-    readonly visao: AlcanceEnum | null;
-    readonly audicao: AlcanceEnum | null;
-    /** O maior dos dois; sem os dois, só o que encosta no agente. */
-    readonly area: AlcanceEnum;
 }

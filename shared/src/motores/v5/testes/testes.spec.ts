@@ -6,7 +6,7 @@ import {
     calcularDadosIniciativa, calcularDadosTeste, calcularDeslocamento, calcularDtAtributo,
     calcularDtPersonagem, calcularPercepcao, calcularRerolagensIniciativa, calcularValorTeste,
     deslocarAlcance, lerTeste, montarRolagemTeste, obterBonusDtEmpilhamento, ordenarIniciativa,
-} from "./testes";
+} from "./index";
 
 const { MAIOR, PIOR } = CriterioRolagemEnum;
 

@@ -1,5 +1,21 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-28 — m12-18, motor 5: `CalculadorTestes`
+
+Um motor só responde quantos dados um teste do agente rola, o que soma depois, as DTs que ele impõe e até onde ele percebe.
+Nenhuma regra e nenhum número mudaram, e o autor aprovou o motor.
+
+- **`BaseAgente`** veio da amostra para `comum/base-agente.ts`: guarda Nível, atributos, bônus e ajustes, e monta a conta. Os
+  próximos motores do agente recebem a mesma classe.
+- **Funções soltas:** quantos D20 rolar e a leitura do crítico (`testes/leitura-teste.ts`) valem também para NPC e criatura, e
+  o `RoladorDados` as usa sem agente. Subir um nível de alcance (`testes/alcance.ts`) serve também a ataques e explosivos.
+- **Repasses:** cinco funções antigas continuam em `testes/testes.ts` e só chamam o motor. A Iniciativa e o Deslocamento
+  seguem ali como estavam, à espera dos motores deles.
+- **Conferência:** antes do repasse, contas iguais às antigas, parcela por parcela, em 20 mil agentes sorteados, e percepção
+  igual em todas as combinações, com Sentidos de −5 a 15. Os 2.516 testes do motor passam, com as fichas de prova. Lint e build
+  do `shared` sem erro; API e `frontend-v5` compilam sem mudança, e passam os 419 testes de ficha e campanha do site novo e os
+  120 de encontro da API. O resto da suíte do site novo não foi rodado, e o site não foi aberto: nenhuma tela mudou.
+
 ## 2026-12-28 — m12-18, motor 4: `RoladorDados`
 
 Um motor só rola os dados: teste, dano, cura e, agora, uma expressão lida pelo `LeitorExpressao`. Também aplica o que mexe em

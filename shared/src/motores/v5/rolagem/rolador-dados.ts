@@ -1,7 +1,7 @@
 import { converterAtributoEmDados, type Atributos } from "../atributos";
 import { dividirParaBaixo, sortearDado, type FormulaDto as Formula } from "../comum";
 import { CriterioRolagemEnum, type SubtipoDanoEnum, type TipoDanoEnum } from "../enums";
-import { lerTeste, montarRolagemTeste, type TesteLidoDto as TesteLido } from "../testes";
+import { lerTeste, montarRolagemTeste, type TesteLido } from "../testes";
 import { DADOS_MAXIMOS } from "./expressao.dados";
 import type { LeitorExpressao, Passo, Valor } from "./leitor-expressao";
 
