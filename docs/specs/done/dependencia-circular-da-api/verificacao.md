@@ -34,7 +34,7 @@ A exclusão de uma rolagem foi recusada nas duas (403), então só os testes a c
 
 ## Testes
 
-- API: 99 arquivos e 1.679 testes passam, contra 92 e 1.674 antes. Os 78 pulados são os que pedem banco.
+- API: 99 arquivos e 1.680 testes passam, contra 92 e 1.674 antes. Os 78 pulados são os que pedem banco.
 - Os que pedem banco rodaram à parte e passam, menos um que não rodou, o da ferramenta que importa pacote de regras. O da
   importação dos livros passou do limite de 5 segundos junto com os
   outros, e passou sozinho com limite maior.

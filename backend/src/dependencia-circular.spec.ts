@@ -11,13 +11,17 @@ function acharPasta(arquivo: string): string | null {
     return resto.length ? `${grupo}/${nome}` : grupo;
 }
 
-/** Para cada pasta, as outras pastas que o código dela importa. Testes não contam. */
+/** Os arquivos da API, com o caminho a partir de `src`. Testes não contam. */
+function listarArquivos(): string[] {
+    return readdirSync(RAIZ, { recursive: true, encoding: "utf8" })
+        .filter((nome) => nome.endsWith(".ts") && !nome.endsWith("spec.ts"));
+}
+
+/** Para cada pasta, as outras pastas que o código dela importa. */
 function montarDependencias(): Map<string, Set<string>> {
     const dependencias = new Map<string, Set<string>>();
-    const arquivos = readdirSync(RAIZ, { recursive: true, encoding: "utf8" })
-        .filter((nome) => nome.endsWith(".ts") && !nome.endsWith("spec.ts"));
 
-    for (const nome of arquivos) {
+    for (const nome of listarArquivos()) {
         const arquivo = join(RAIZ, nome);
         const pasta = acharPasta(arquivo);
         if (!pasta) continue;
@@ -73,5 +77,11 @@ describe("dependência circular", () => {
                 ? [...destinos].filter((destino) => destino.startsWith("modules")).map((destino) => `${pasta} usa ${destino}`)
                 : []);
         expect(ligacoes).toEqual([]);
+    });
+
+    it("nenhum forwardRef, que esconderia o círculo", () => {
+        const comForwardRef = listarArquivos()
+            .filter((nome) => readFileSync(join(RAIZ, nome), "utf8").includes("forwardRef("));
+        expect(comForwardRef).toEqual([]);
     });
 });
