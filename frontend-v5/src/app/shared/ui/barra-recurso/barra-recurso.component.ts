@@ -67,15 +67,10 @@ export class BarraRecurso {
   /** Abaixo de 25%, o recurso vira alerta (`--warning`) — mesmo limiar para Vida e Energia. */
   protected readonly emAlerta = computed(() => this.percentual() < 25);
 
-  /**
-   * Cor do valor atual, delegada ao `[variante]` de `app-valor-editavel`/`app-botao` — a paleta
-   * própria já cobre exatamente as três cores que este primitivo precisa (`perigo` = `--erro` =
-   * `--vida`; `info` = `--energy`; `aviso` = `--warning`), então não duplica token nenhum aqui.
-   */
-  protected readonly varianteAtual = computed<BotaoVariante>(() => {
-    if (this.emAlerta()) return 'aviso';
-    return this.recurso() === 'vida' ? 'perigo' : 'info';
-  });
+  /** O número é sempre na cor do texto; quem diz o recurso é o ícone e o trilho. Só o alerta o tinge. */
+  protected readonly varianteAtual = computed<BotaoVariante>(() =>
+    this.emAlerta() ? 'aviso' : 'secundario',
+  );
 
   protected readonly classes = computed(() => {
     const partes = ['barra-recurso', `barra-recurso--${this.recurso()}`];

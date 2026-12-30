@@ -30,6 +30,10 @@ cópia, e o documento é corrigido na mesma tarefa.
 | `--text` | `#f1f2f3` | `#14181d` | Título e valor |
 | `--text-dim` | `#c3c8cf` | `#38404a` | Texto corrido |
 | `--text-mute` | `#9aa1a9` | `#59616b` | Rótulo e nota |
+| `--neutro` | texto a 9% | igual | Fundo do botão neutro |
+| `--neutro-forte` | texto a 16% | igual | Botão neutro com o mouse em cima |
+| `--vida-texto` | `#f0716a` | Vida a 80% com o texto (`#ae2b2c`) | Texto de perigo, legível sobre a placa |
+| `--positive-texto` | `--positive` | `--positive` a 55% com o texto | Verde em letra, como o "Salvo" |
 | `--etiqueta` | `#f1f2f3` | `#15181b` | Fundo da etiqueta |
 | `--etiqueta-texto` | `#0c0d0e` | `#ffffff` | Texto da etiqueta |
 | `--textura-fundo` | `concreto.jpg` | `concreto-claro.jpg` | Fundo das páginas, a 768 px |
@@ -53,7 +57,8 @@ cópia, e o documento é corrigido na mesma tarefa.
 
 - Corpo 16 px, altura de linha 1,4. Rótulo e nota 15 px. Nada abaixo de 14 px.
 - Texto comum em caixa normal. Maiúsculas só no título de página, que é em estêncil.
-- Título de página: 56 px, altura de linha 0,95; no celular, 42 px. A frase abaixo dele: 16 px,
+- Título de página: 56 px, altura de linha 0,95; no celular, 42 px. Está pronto em
+  `styles/tema/_titulo.scss`. Só o de uma cena (28 px no celular) e o das Novidades (36 px) são menores. A frase abaixo dele: 16 px,
   `--text-mute`.
 
 ## Medidas
@@ -62,9 +67,9 @@ cópia, e o documento é corrigido na mesma tarefa.
 | --- | --- | --- |
 | Botão | 40 px de altura, 16 px peso 600, 16 px de lado | 44 px de altura |
 | Botão pequeno | 36 px, letra de 15 px, 12 px de lado | 44 px |
-| Botão neutro | fundo branco a 9%, peso 500 | igual |
-| Botão de perigo | sem fundo, linha e texto na cor da Vida | igual |
-| Botão só de ícone | 40 por 40 px | 44 por 44 px |
+| Botão neutro | fundo `--neutro`, peso 500 | igual |
+| Botão de perigo | sem fundo, linha e texto em `--vida-texto` | igual |
+| Botão só de ícone | 40 por 40 px; o `compacto`, 36 por 36 px | 44 por 44 px |
 | Campo | 40 px de altura, 16 px, 12 px de lado, fundo `--surface-2` | 44 px |
 | Campo em foco | linha de 2 px na cor do site | igual |
 | Canto de botão e campo | 2 px | igual |

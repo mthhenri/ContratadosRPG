@@ -1,3 +1,5 @@
+@use "tema/breakpoints" as bp;
+
 // Análogos: Campo (controle) e MenuAcoes (lista). Popover no top layer do dialog nativo.
 :host {
     display: block;
@@ -9,15 +11,17 @@
     align-items: center;
     gap: var(--space-8);
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     padding: var(--space-8) var(--space-12);
     background: var(--surface-2);
     border-color: var(--border-strong);
     color: var(--text);
-    font: 13px var(--font-sans);
-    text-transform: none;
-    letter-spacing: normal;
+    font: 400 15px/1.4 var(--font-sans);
     text-align: left;
+
+    @include bp.celular {
+        min-height: bp.$alvo-toque;
+    }
 
     &:focus-visible {
         outline: 2px solid var(--accent-border);
@@ -64,7 +68,7 @@
     padding: var(--space-8);
     border: 1px solid transparent;
     border-radius: var(--radius-control);
-    font: 13px var(--font-sans);
+    font: 400 15px/1.4 var(--font-sans);
     cursor: pointer;
     overflow-wrap: anywhere;
     &--ativa,

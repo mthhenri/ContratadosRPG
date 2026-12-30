@@ -50,7 +50,7 @@ Login e criar conta no centro da tela, com o emblema e o nome iluminados e a par
 
 ## Dependências
 
-[visual-01-base](visual-01-base.spec.md) e [`02-login.patch`](visual-site-v5/amostra/02-login.patch).
+[visual-01-base](../done/visual-01-base.spec.md) e [`02-login.patch`](visual-site-v5/amostra/02-login.patch).
 
 ## Perguntar ao autor
 

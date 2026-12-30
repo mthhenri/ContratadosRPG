@@ -1,22 +1,56 @@
+// A placa: chapa de concreto com dois cantos cortados e uma etiqueta presa no alto.
 .cartao {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    padding: var(--pad-card);
+    --corte: 16px;
+    --recuo: var(--pad-card);
+
+    position: relative;
+    isolation: isolate;
+    padding: var(--recuo);
+
+    // `border` não acompanha canto cortado. A linha é uma chapa na cor da borda, e a placa fica
+    // por cima dela, um pixel menor.
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: var(--border);
+        clip-path: polygon(
+            0 0,
+            calc(100% - var(--corte)) 0,
+            100% var(--corte),
+            100% 100%,
+            var(--corte) 100%,
+            0 calc(100% - var(--corte))
+        );
+        pointer-events: none;
+    }
+
+    &::after {
+        inset: 1px;
+        z-index: -1;
+        background: var(--surface);
+    }
 
     // Divisor de seção "solto": só o cabeçalho, sem caixa ao redor (`P-052`).
     &--sem-caixa {
-        background: none;
-        border: none;
-        border-radius: 0;
-        padding: 0;
+        --recuo: 0px;
+
+        &::before,
+        &::after {
+            display: none;
+        }
     }
 
     &__cabecalho {
         display: flex;
         align-items: center;
         gap: var(--space-12);
-        margin-bottom: var(--space-20);
+        // A etiqueta encosta no alto e na esquerda da placa. O que vem no fim do cabeçalho guarda um
+        // respiro do alto e, quando quebra de linha, volta ao recuo do conteúdo.
+        margin: calc(var(--recuo) * -1) 0 var(--space-16);
+        padding-top: var(--space-8);
 
         // Incondicional, não só `bp.mobile` (achado ao vivo num card `[titulo]` dinâmico — nome de
         // ficha — dentro da coluna de ações expandida, notebook): título comprido sem `--quebravel`
@@ -32,6 +66,8 @@
     }
 
     &__indice {
+        // O índice não existe no visual novo.
+        display: none;
         font-family: var(--font-mono);
         font-size: 12px;
         font-weight: 700;
@@ -40,25 +76,24 @@
         border-radius: var(--radius-compact);
         width: 22px;
         height: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
     }
 
     &__titulo {
-        font-family: var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text);
-        margin: 0;
+        display: flex;
+        align-items: center;
+        align-self: flex-start;
+        min-height: 34px;
+        margin: calc(var(--space-8) * -1) 0 0 calc(var(--recuo) * -1);
+        padding: 0 27px 1px 16px;
+        background: var(--etiqueta);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 100%, 0 100%);
+        color: var(--etiqueta-texto);
+        font: 600 15px/1.4 var(--font-sans);
+        letter-spacing: -0.01em;
     }
 
     &__regua {
         flex: 1;
-        height: 1px;
-        background: var(--border);
     }
 
     // O slot `[cartaoRodape]` é opcional. `:empty` evita margem, régua e espaço em cartões que

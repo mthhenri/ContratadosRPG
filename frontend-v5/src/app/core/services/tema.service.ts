@@ -56,14 +56,18 @@ const PRESET_PADRAO = PRESETS_ACCENT[0];
  * (mesmo racional dos tokens; proibição #29 vale para SCSS/template).
  */
 const TOKENS_CLARO: Readonly<Record<string, string>> = {
-  '--bg': '#eef0f3',
-  '--surface': '#ffffff',
-  '--surface-2': '#e7eaee',
-  '--border': 'rgba(0, 0, 0, 0.09)',
-  '--border-strong': 'rgba(0, 0, 0, 0.16)',
-  '--text': '#12151a',
-  '--text-dim': '#4a4f57',
-  '--text-mute': '#767c85',
+  '--bg': '#cfd1d3',
+  '--surface': '#f4f5f5',
+  '--surface-2': '#e8e9ea',
+  '--border': 'rgba(22, 28, 36, 0.15)',
+  '--border-strong': 'rgba(22, 28, 36, 0.24)',
+  '--text': '#14181d',
+  '--text-dim': '#38404a',
+  '--text-mute': '#59616b',
+  '--etiqueta': '#15181b',
+  '--etiqueta-texto': '#ffffff',
+  '--textura-fundo': 'url("/visual/texturas/concreto-claro.jpg")',
+  '--energy': '#2f74bb',
   '--grid-line': 'rgba(0, 0, 0, 0.02)',
   // Geral é "quase branco" no escuro (`--dano-geral`); no claro precisa de cinza escuro legível
   // sobre `--surface` (P-113). `-border`/`-dim` derivam dele por `color-mix`.
@@ -72,14 +76,15 @@ const TOKENS_CLARO: Readonly<Record<string, string>> = {
   // escurecida em direção a `--text`, só para TEXTO; ícone, faixa e fundo ficam na cor crua.
   '--vida-texto': 'color-mix(in srgb, var(--vida) 80%, var(--text))',
   '--energy-texto': 'color-mix(in srgb, var(--energy) 70%, var(--text))',
+  '--positive-texto': 'color-mix(in srgb, var(--positive) 55%, var(--text))',
   '--warning-texto': 'color-mix(in srgb, var(--warning) 50%, var(--text))',
   '--help-texto': 'color-mix(in srgb, var(--help) 70%, var(--text))',
 };
 
 /** Superfície de conteúdo (`--surface`) de cada base — referência da trava de contraste. */
 const SUPERFICIE_BASE: Readonly<Record<BaseTema, string>> = {
-  escuro: '#13161b',
-  claro: '#ffffff',
+  escuro: '#17191b',
+  claro: '#f4f5f5',
 };
 
 /**

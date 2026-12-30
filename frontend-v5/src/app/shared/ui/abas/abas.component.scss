@@ -1,3 +1,5 @@
+@use "tema/breakpoints" as bp;
+
 :host {
     display: flex;
     gap: var(--space-4);
@@ -7,6 +9,11 @@
     border-radius: var(--radius-card);
     overflow-x: auto;
     scrollbar-width: none;
+
+    @include bp.mobile {
+        gap: 2px;
+        padding: 2px;
+    }
 
     &::-webkit-scrollbar {
         display: none;

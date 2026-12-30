@@ -5,7 +5,8 @@
 // aqui uma única vez — cada primitivo só decide como aplica (tamanho/forma continuam locais).
 
 // Cor de cada severidade. `cor` é o matiz; `dim` o preenchimento suave (12%); `borda` o contorno
-// (40%) — mesma receita das cores semânticas do tema.
+// (40%) — mesma receita das cores semânticas do tema. `escrita`, quando existe, é a cor lida como
+// letra e linha nos estilos sem preenchimento.
 $variantes: (
     "primario": (
         cor: var(--accent),
@@ -43,6 +44,7 @@ $variantes: (
         cor: var(--erro),
         texto: var(--contrast),
         press: var(--erro),
+        escrita: var(--vida-texto),
         dim: color-mix(in srgb, var(--erro) 12%, transparent),
         borda: color-mix(in srgb, var(--erro) 40%, transparent),
     ),
@@ -73,7 +75,15 @@ $estilo-padrao: (
     "contraste": "preenchido",
 );
 
-@mixin pintar($estilo, $cor, $dim, $borda, $texto, $hover: null, $press: null) {
+@mixin pintar($estilo, $cor, $dim, $borda, $texto, $hover: null, $press: null, $escrita: null) {
+    $letra: $cor;
+    $linha: $borda;
+
+    @if $escrita {
+        $letra: $escrita;
+        $linha: $escrita;
+    }
+
     @if $estilo == "preenchido" {
         background: $cor;
         color: $texto;
@@ -107,14 +117,14 @@ $estilo-padrao: (
         }
     } @else if $estilo == "contorno" {
         background: transparent;
-        color: $cor;
-        border: 1px solid $borda;
+        color: $letra;
+        border: 1px solid $linha;
 
         // Mesmo motivo do ramo `preenchido` acima: sem redeclarar, o hover genérico de
         // `app-botao-icone` (`color`/`border-color` fixos em accent) venceria por propriedade.
         &:hover:not(:disabled) {
-            color: $cor;
-            border-color: $borda;
+            color: $letra;
+            border-color: $linha;
             background: $dim;
         }
 
@@ -129,7 +139,7 @@ $estilo-padrao: (
         }
     } @else if $estilo == "texto" {
         background: transparent;
-        color: $cor;
+        color: $letra;
         border: 0;
 
         &:hover:not(:disabled) {
@@ -137,7 +147,7 @@ $estilo-padrao: (
         }
     } @else if $estilo == "link" {
         background: transparent;
-        color: $cor;
+        color: $letra;
         border: 0;
         text-decoration: underline;
         text-underline-offset: 3px;
@@ -145,5 +155,20 @@ $estilo-padrao: (
         &:hover:not(:disabled) {
             filter: brightness(1.12);
         }
+    }
+}
+
+// O botão neutro (`secundario`) não tem linha: é a cor do texto bem apagada sobre a placa.
+@mixin pintar-neutro {
+    background: var(--neutro);
+    color: var(--text);
+    border: 1px solid transparent;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+        filter: none;
+        background: var(--neutro-forte);
+        color: var(--text);
+        border-color: transparent;
     }
 }

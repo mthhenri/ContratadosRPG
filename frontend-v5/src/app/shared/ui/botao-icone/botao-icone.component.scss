@@ -14,8 +14,8 @@
     padding: 0;
     line-height: 1;
     color: var(--text-dim);
-    background: transparent;
-    border: 1px solid var(--border-strong);
+    background: var(--neutro);
+    border: 1px solid transparent;
     border-radius: var(--radius-control);
     cursor: pointer;
     transition:
@@ -24,14 +24,11 @@
         background-color 0.15s ease;
 
     // Só com ponteiro que paira (mouse, caneta com hover). No toque o navegador mantém `:hover`
-    // depois do toque até o próximo toque em outro lugar — e este hover (ícone/borda em
-    // `--accent`) é quase o mesmo desenho do `--ativo`: um formato recém-desligado no editor
-    // Markdown continuava parecendo ligado (medido ao vivo, 360×800).
+    // até o próximo toque em outro lugar, e um botão recém-desligado pareceria ligado.
     @media (hover: hover) {
         &:hover:not(:disabled) {
-            color: var(--accent);
-            background: var(--surface-2);
-            border-color: var(--accent-border);
+            color: var(--text);
+            background: var(--neutro-forte);
         }
     }
 
@@ -40,22 +37,22 @@
         cursor: default;
     }
 
-    @include bp.mobile {
+    @include bp.celular {
         min-width: bp.$alvo-toque;
         min-height: bp.$alvo-toque;
     }
 }
 
 :host(.botao-icone--compacto) {
-    width: 26px;
-    height: 26px;
-    font-size: 14px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
 }
 
 :host(.botao-icone--padrao) {
-    width: 32px;
-    height: 32px;
-    font-size: 16px;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
 }
 
 // `mini` (P-048, ui-28): ícone inline dentro de outro controle (ex.: dadinho de um pill de
@@ -65,12 +62,11 @@
     width: 16px;
     height: 16px;
     font-size: 12px;
-    border-color: transparent;
+    background: transparent;
 
     @media (hover: hover) {
         &:hover:not(:disabled) {
             background: transparent;
-            border-color: transparent;
         }
     }
 }
@@ -123,7 +119,12 @@
             map.get($paleta, borda),
             map.get($paleta, texto),
             map.get($paleta, hover),
-            map.get($paleta, press)
+            map.get($paleta, press),
+            map.get($paleta, escrita)
         );
     }
+}
+
+:host(.botao-icone--secundario) {
+    @include v.pintar-neutro;
 }

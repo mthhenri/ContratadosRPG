@@ -1,7 +1,7 @@
 // Stepper / input numérico. Copiado do padrão .stepper de docs/design/tema/_componentes.scss,
 // com o valor central adaptado de <div> para <input type="number"> (digitação direta) —
 // spinners nativos removidos, fundo/borda transparentes para herdar o visual do bloco.
-// Consome apenas tokens do tema; as sobreposições rgba(255,255,255,…) vêm do bloco canônico.
+// Consome apenas tokens do tema.
 @use "tema/breakpoints" as bp;
 
 :host {
@@ -23,7 +23,7 @@
         background: transparent;
         color: var(--text-dim);
         font-size: 18px;
-        font-family: var(--font-mono);
+        font-family: var(--font-sans);
         line-height: 1;
         cursor: pointer;
 
@@ -34,7 +34,7 @@
         }
 
         &:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--neutro);
             color: var(--text);
         }
 
@@ -49,14 +49,14 @@
         width: 100%;
         min-width: 0;
         text-align: center;
-        font-family: var(--font-mono);
+        font-family: var(--font-sans);
         font-size: 19px;
         font-weight: 700;
         color: var(--text);
         padding: var(--space-8);
         background: transparent;
         border: 0;
-        border-inline: 1px solid rgba(255, 255, 255, 0.08);
+        border-inline: 1px solid var(--border);
 
         @include bp.mobile {
             padding: var(--space-12) var(--space-8);
@@ -134,7 +134,7 @@
 
         .stepper__valor {
             padding: var(--space-4) var(--space-8);
-            font-size: 12px;
+            font-size: 15px;
         }
 
         @include bp.mobile {
@@ -158,12 +158,12 @@
 
         .stepper__botao {
             width: 20px;
-            font-size: 11px;
+            font-size: 14px;
         }
 
         .stepper__valor {
             padding: var(--space-4);
-            font-size: 10px;
+            font-size: 14px;
         }
 
         @include bp.mobile {
@@ -239,7 +239,7 @@
             border-radius: var(--radius-control);
 
             &:hover:not(:disabled) {
-                background: rgba(255, 255, 255, 0.05);
+                background: var(--neutro);
                 border-color: var(--accent-border);
                 color: var(--text);
             }

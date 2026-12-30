@@ -9,7 +9,7 @@ git apply docs/specs/backlog/visual-site-v5/amostra/02-login.patch
 
 | Arquivo | O que faz |
 | --- | --- |
-| `01-base.patch` | Cores, letras, concreto, placa e campo ([visual-01-base](../../visual-01-base.spec.md), itens 1 e 2) |
+| `01-base.patch` | Cores, letras, concreto, placa e campo ([visual-01-base](../../../done/visual-01-base.spec.md), itens 1 e 2) |
 | `02-login.patch` | Login e criar conta, com a parede animada ([visual-02-login](../../visual-02-login.spec.md)) |
 
 - O segundo depende do primeiro. Os dois foram feitos sobre o commit `8355943`.

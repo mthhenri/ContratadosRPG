@@ -75,11 +75,8 @@
     }
 
     &__titulo {
-        font-family: var(--font-mono);
-        font-size: 13px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 700 22px/1.2 var(--font-sans);
+        letter-spacing: -0.025em;
         color: var(--text);
         margin: 0;
     }

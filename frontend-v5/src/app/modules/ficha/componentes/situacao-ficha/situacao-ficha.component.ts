@@ -32,11 +32,11 @@ const GRAVACAO = {
       color: var(--text-mute);
 
       &--salva {
-        color: var(--positive);
+        color: var(--positive-texto);
       }
 
       &--erro {
-        color: var(--erro);
+        color: var(--vida-texto);
       }
     }
   `,

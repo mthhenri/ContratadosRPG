@@ -13,12 +13,8 @@
     justify-content: center;
     flex: 1 1 0;
     gap: var(--space-8);
-    line-height: 1;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
+    min-height: 36px;
+    font: 600 15px/1.2 var(--font-sans);
     white-space: nowrap;
     color: var(--text-dim);
     background: transparent;
@@ -30,15 +26,12 @@
         color 0.12s ease,
         background 0.12s ease;
 
-    // Colapso mobile pra só-ícone (rótulo escondido abaixo, exceto no item ativo) — mesma origem
-    // de `ficha-status__aba` que motivou o corte de rótulo (`P-005`). A LARGURA em si não colapsa
-    // mais (era `flex: 0 0 auto`, tamanho do conteúdo — pedido do autor: "as abas deveriam ocupar
-    // todo o espaço na linha delas, não só a ativa"): continua `flex: 1 1 0` do `:host` acima,
-    // cada item dividindo a barra em partes iguais, como no desktop. `min-width`/`min-height`
-    // seguem como piso de toque — se a divisão igual ficar menor que 44px (muitas abas numa tela
-    // estreita), o item para nesse piso e a barra rola (`overflow-x: auto` do `.abas` host) em vez
-    // de espremer abaixo do alvo de toque.
+    // No celular o rótulo se esconde e fica o ícone, menos no item ativo (abaixo). Os itens dividem a
+    // barra em partes parecidas, nunca menores que o próprio conteúdo nem que o alvo de toque; se não
+    // couberem, a barra rola para o lado (`overflow-x: auto` do `.abas`).
     @include bp.mobile {
+        flex: 1 0 auto;
+        gap: var(--space-4);
         min-width: bp.$alvo-toque;
         min-height: bp.$alvo-toque;
         padding: var(--space-8) var(--space-4);
@@ -53,9 +46,12 @@
 }
 
 :host(.abas__item--ativa) {
-    font-weight: 700;
     color: var(--accent-text);
     background: var(--accent);
+
+    @include bp.mobile {
+        padding-inline: var(--space-8);
+    }
 }
 
 // Rótulo de texto do item (ícone + `<span class="abas__rotulo">`) — projetado pelo consumidor via
@@ -66,8 +62,8 @@
 // projetado, mas só dentro de instâncias deste componente — não vaza pra fora dele.
 //
 // Some no mobile — a Simulação ainda alarga a aba ativa com `flex-grow` pra reencaixar o rótulo
-// (decisão anterior, fora do escopo desta task); o primitivo segue a Ficha: nenhum item ganha
-// mais espaço, só o item ativo reexibe o próprio rótulo, com reticências se não couber.
+// (decisão anterior, fora do escopo desta task); o primitivo segue a Ficha: só o
+// item ativo reexibe o próprio rótulo. Ele cresce até o rótulo caber inteiro, e os outros dividem o resto.
 //
 // Escondido só **visualmente** (ui-44, `P-129`): com `display: none` o rótulo saía também da árvore
 // de acessibilidade, e a aba compacta ficava sem nome para leitor de tela e para `getByRole`. O

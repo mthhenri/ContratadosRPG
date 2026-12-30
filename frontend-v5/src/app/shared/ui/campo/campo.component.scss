@@ -1,3 +1,5 @@
+@use "tema/breakpoints" as bp;
+
 // Primitivo de campo (ui-01). Destilado dos invólucros de campo que existiam sob nomes locais
 // (`autenticacao__campo`, `.campo`, `perfil__campo`…) — 40 blocos `&__rotulo`, todos mono +
 // UPPERCASE + `--text-mute`, variando só de tamanho.
@@ -17,13 +19,6 @@ label[app-campo] {
     margin: 0;
 }
 
-// Os guias de ficha já têm uma grade de alta densidade: preservam o degrau visual de 9px que
-// existia nos seus rótulos locais, usando a mesma estrutura e os mesmos controles compartilhados.
-label[app-campo] .campo__rotulo {
-    font: 600 9px var(--font-mono);
-    letter-spacing: 0.11em;
-}
-
 .campo {
     display: flex;
     flex-direction: column;
@@ -32,48 +27,50 @@ label[app-campo] .campo__rotulo {
     margin: 0;
 
     &__rotulo {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
+        font: 400 15px/1.4 var(--font-sans);
         color: var(--text-mute);
     }
 
     &__dica {
-        font: 10px var(--font-sans);
+        font: 400 14px/1.4 var(--font-sans);
         color: var(--text-mute);
     }
 
     &__erro {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--erro);
+        font: 400 14px/1.4 var(--font-sans);
+        color: var(--vida-texto);
     }
 
     &__controle {
         width: 100%;
-        min-height: 42px;
-        padding: var(--space-8) var(--space-12);
-        font: 13px var(--font-sans);
+        min-height: 40px;
+        padding: var(--space-4) var(--space-12);
+        font: 400 16px/1.4 var(--font-sans);
         color: var(--text);
         background: var(--surface-2);
-        border: 1px solid var(--border-strong);
+        border: 1px solid transparent;
         border-radius: var(--radius-control);
         outline: 0;
         transition: 0.15s ease;
-        &:hover {
-            border-color: var(--accent-border);
+
+        @include bp.celular {
+            min-height: bp.$alvo-toque;
         }
+
+        &:hover {
+            border-color: var(--border-strong);
+        }
+        // Linha de 2px na cor do site, sem mexer no tamanho do campo.
         &:focus {
             border-color: var(--accent);
-            background: var(--surface);
+            box-shadow: inset 0 0 0 1px var(--accent);
         }
         &--numero {
-            font-family: var(--font-mono);
-            font-weight: 700;
+            font-weight: 600;
         }
         &--area {
             min-height: 78px;
+            padding-block: var(--space-8);
             resize: vertical;
         }
         // Mesma opacidade canônica de desabilitado do produto (`app-botao`, ui-19) — o primitivo
@@ -86,25 +83,13 @@ label[app-campo] .campo__rotulo {
     }
 
     &__ajuda {
-        font: 10px var(--font-sans);
+        font: 400 14px/1.4 var(--font-sans);
         color: var(--text-mute);
     }
 
-    // Grades densas (ficha, criatura): rótulo menor e respiro mais curto.
+    // Grades densas (ficha, criatura): respiro mais curto. A letra é a mesma em toda parte.
     &--compacto {
         gap: var(--space-4);
-
-        .campo__rotulo {
-            font-size: 9px;
-        }
-    }
-
-    // Formulários de tela cheia (login, registro, criar campanha, perfil).
-    &--amplo {
-        .campo__rotulo {
-            font-size: 11px;
-            letter-spacing: var(--tracking-label);
-        }
     }
 
     // Ícone dentro do controle (m9-05, busca). Grade de uma coluna: rótulo na 1ª linha, ícone e

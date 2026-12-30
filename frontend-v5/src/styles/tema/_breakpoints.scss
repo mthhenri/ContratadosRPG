@@ -13,6 +13,10 @@
 
 $bp-mobile: 560px;
 
+// Onde o celular começa no visual novo (`docs/design/site-v5/VISUAL.md`): abaixo de 820px os
+// controles passam à altura de toque. A disposição das telas antigas segue em `$bp-mobile`.
+$bp-celular: 819px;
+
 // Segundo degrau (m3-26): telas de tablet/notebook pequeno, onde uma grade de 3 colunas já
 // aperta mas o layout de 1 coluna do mobile ainda seria um desperdício de largura — usado pela
 // grade de 3 colunas da Visão Geral da ficha (identidade | atributos | status). Substitui o
@@ -41,6 +45,12 @@ $altura-notebook: 768px;
 
 @mixin mobile {
     @media (max-width: $bp-mobile) {
+        @content;
+    }
+}
+
+@mixin celular {
+    @media (max-width: $bp-celular) {
         @content;
     }
 }

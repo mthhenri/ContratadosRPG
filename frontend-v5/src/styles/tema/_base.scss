@@ -23,11 +23,9 @@ body {
     color: var(--text);
     font-family: var(--font-sans);
 
-    // Grid de fundo de 1px muito discreto (textura sutil da Fundação).
-    background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: var(--grid-cell) var(--grid-cell);
+    // Concreto. A imagem emenda nos quatro lados e troca com o tema.
+    background-image: var(--textura-fundo);
+    background-size: 768px;
 }
 
 // === Scrollbar customizada (tema "Terminal de Contenção") — m1-18 ===

@@ -1,6 +1,7 @@
 # visual-01-base.spec.md
 
-> Parte 1 de [visual-site-v5](visual-site-v5.spec.md).
+> Parte 1 de [visual-site-v5](../backlog/visual-site-v5.spec.md). Conferência em
+> [verificacao.md](visual-01-base/verificacao.md).
 
 ## Objetivo
 
@@ -40,7 +41,7 @@ Trocar as cores, as letras, o fundo e as peças comuns do `frontend-v5` pelas do
 ## Dependências
 
 [`docs/design/site-v5/VISUAL.md`](../../design/site-v5/VISUAL.md) e
-[`01-base.patch`](visual-site-v5/amostra/01-base.patch), feito sobre o commit `8355943`.
+[`01-base.patch`](../backlog/visual-site-v5/amostra/01-base.patch), feito sobre o commit `8355943`.
 
 ## Riscos e Mitigação
 

@@ -61,6 +61,11 @@ Antes de qualquer trabalho de frontend, UI ou estilo, leia
 `docs/design/DESIGN.md` e o handoff em `docs/design/tema/`. Nunca desenvolva uma
 tela sobre um tema PrimeNG vazio ou padrão.
 
+Cada site tem o seu visual: o `frontend/` segue `docs/design/DESIGN.md`, e o
+`frontend-v5/` segue `docs/design/site-v5/VISUAL.md`, que vale no lugar do
+`DESIGN.md`. Os tokens do `frontend-v5/` moram em
+`frontend-v5/src/styles/tema/_tokens.scss`.
+
 ## Fontes da verdade
 
 A fonte da verdade das regras do jogo é o **banco**, editado na Oficina das Regras

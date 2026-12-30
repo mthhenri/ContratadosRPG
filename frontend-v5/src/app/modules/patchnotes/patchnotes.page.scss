@@ -1,4 +1,5 @@
 @use "tema/breakpoints" as bp;
+@use "tema/titulo" as titulo;
 
 // Página pública /patchnotes (pn-04, trilhos na pn-08). Análogos aprovados: trilho fixo lateral de
 // `.criar__resumo` (criar.page.scss), leitura longa da Biblioteca de documentos e o conjunto
@@ -56,11 +57,10 @@
     }
 
     &__titulo {
-        margin: 0;
-        font: 600 15px/1.25 var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text);
+        @include titulo.pagina;
+
+        // Mora na coluna estreita das versões: inteiro ele quebraria em três linhas.
+        font-size: 36px;
     }
 
     &__corpo {
@@ -447,7 +447,6 @@
         gap: var(--space-12);
         padding-top: var(--space-12);
         border-top: 1px solid var(--border);
-
     }
 
     // A mais nova à esquerda (←) e a mais antiga à direita (→), na ordem de leitura da lista de versões

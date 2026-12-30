@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-01-base: cores, letras e peças do visual novo no `frontend-v5`
+
+Primeira das oito partes do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). Troca a aparência das peças que todas
+as telas usam. A disposição das telas continua a antiga: cada uma muda na parte dela.
+
+- **O que mudou:** cores, letra Geist, fundo de concreto, placa de canto cortado com etiqueta, título de página em estêncil e as
+  peças de `shared/ui` com as medidas do [`VISUAL.md`](../design/site-v5/VISUAL.md). O nome e as entradas delas são os mesmos.
+- **Regra nova no `CLAUDE.md` e no `AGENTS.md`:** o `frontend-v5` segue o `VISUAL.md`, e o `frontend/`, o `DESIGN.md`.
+- **Só apareceu olhando:** o estêncil não chegava a nenhuma tela, e a etiqueta amarela sumia no concreto claro. A lista está na
+  [verificação](../specs/done/visual-01-base/verificacao.md).
+- **Provas:** 1.803 testes e o build do `frontend-v5` passam. Telas conferidas em `1920×1080` e `360×800`.
+
 ## 2026-12-30 — Service e repositório genéricos, em avaliação
 
 Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generico/`, e o módulo só escreve o

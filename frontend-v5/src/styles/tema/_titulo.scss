@@ -1,0 +1,18 @@
+// _titulo.scss
+// O título de página do visual novo (`docs/design/site-v5/VISUAL.md`): estêncil, em maiúsculas.
+// As páginas fazem `@use "tema/titulo" as titulo;` e incluem no próprio `__titulo`.
+
+@use "breakpoints" as bp;
+
+@mixin pagina {
+    margin: 0;
+    font: 900 56px/0.95 var(--font-titulo);
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    color: var(--text);
+    overflow-wrap: anywhere;
+
+    @include bp.celular {
+        font-size: 42px;
+    }
+}

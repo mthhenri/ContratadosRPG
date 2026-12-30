@@ -6,18 +6,18 @@
 
 :root {
     /* --- Superfícies (dark base — identidade, não trocar) --- */
-    --bg: #0a0c0f;
-    --surface: #13161b;
-    --surface-2: #1a1e24;
+    --bg: #101112;
+    --surface: #17191b;
+    --surface-2: #232527;
 
     /* --- Bordas (hairline; nunca sombras pesadas) --- */
-    --border: rgba(255, 255, 255, 0.07);
-    --border-strong: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.18);
 
     /* --- Texto --- */
-    --text: #e6e8eb;
-    --text-dim: #969ba3;
-    --text-mute: #656a72;
+    --text: #f1f2f3;
+    --text-dim: #c3c8cf;
+    --text-mute: #9aa1a9;
 
     /* --- Accent (TROCÁVEL via preset/color-picker — spec M1) --- */
     --accent: #d53030;
@@ -54,10 +54,12 @@
     --positive: #4a9d6b; /* dano furtivo / ganho */
     --warning: #d9a441; /* aviso / prestígio */
     /* Versão de TEXTO das cores acima, para rótulos pequenos sobre fundo tingido (RV-09 / P-122).
-     Na base escura são a própria cor; a base clara as escurece em direção a `--text`
-     (`TemaService`, `TOKENS_CLARO`) para atingir 4,5:1. Ícone, faixa e fundo seguem na cor crua. */
-    --vida-texto: var(--vida);
+     Na base escura são a própria cor, menos a de Vida, que clareia para se ler sobre a placa; a base
+     clara as escurece (`TemaService`, `TOKENS_CLARO`) para atingir 4,5:1. Ícone, faixa e fundo
+     seguem na cor crua. */
+    --vida-texto: #f0716a;
     --energy-texto: var(--energy);
+    --positive-texto: var(--positive);
     --warning-texto: var(--warning);
 
     /* --- Cores de severidade sem papel de domínio (ui-01b) — existem para o primitivo de botão
@@ -129,21 +131,32 @@
     --ameaca-fundo-claro: var(--contrast);
 
     /* --- Tipografia --- */
-    --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* dados, títulos, rótulos, números */
-    --font-sans: "IBM Plex Sans", system-ui, sans-serif; /* corpo, textos longos */
+    --font-sans: "Geist", system-ui, sans-serif; /* tudo que se lê */
+    --font-mono: var(--font-sans); /* as telas antigas ainda pedem a mono; sai com a última delas */
+    --font-titulo: "Big Shoulders Stencil", var(--font-sans); /* título de página e número grande */
+    --font-nome: "Contratados Nome", sans-serif; /* só a palavra CONTRATADOS */
+
+    /* --- Placa e parede --- */
+    --etiqueta: #f1f2f3; /* etiqueta no alto da placa */
+    --etiqueta-texto: #0c0d0e;
+    --textura-fundo: url("/visual/texturas/concreto.jpg"); /* fundo de todas as páginas */
+    --neutro: color-mix(in srgb, var(--text) 9%, transparent); /* botão neutro, trilho vazio */
+    --neutro-forte: color-mix(in srgb, var(--text) 16%, transparent); /* o neutro sob o ponteiro */
+    --parede: #0b0c0d; /* fundo do login, igual nos dois temas */
+    --parede-luz: #f3f4f5;
     /* Papel da exportação M10-10, independente da base/accent escolhidos. */
     --papel-fundo: #ffffff;
     --papel-superficie: #eef0f3;
     --papel-texto: #12151a;
     --papel-texto-secundario: #4a4f57;
     --papel-borda: rgba(0, 0, 0, 0.16);
-    --tracking-label: 0.12em; /* rótulos UPPERCASE */
+    --tracking-label: 0; /* rótulos UPPERCASE */
 
     /* --- Forma (levemente arredondado) --- */
-    --radius-card: 6px;
-    --radius-control: 4px;
-    --radius-compact: 3px;
-    --radius-selo: 3px;
+    --radius-card: 0;
+    --radius-control: 2px;
+    --radius-compact: 2px;
+    --radius-selo: 2px;
     --radius-tight: 2px;
 
     /* --- Espaço (escala de 5 degraus — ui-18 — 4 · 8 · 12 · 16 · 20) --- */

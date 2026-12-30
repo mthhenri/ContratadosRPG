@@ -56,8 +56,11 @@
 > site nem a API usavam já saíram. A
 > [m12-19](../specs/done/m12-19-atualizar-ficha.spec.md) deu a ele o passo Atualizar, que leva uma ficha guardada ao formato
 > de hoje, e o preparador de criatura, NPC e Bando; **tirar ou renomear um campo ou código da ficha agora pede uma
-> atualização**, e um teste cobra. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`. **Próxima tarefa:** não há
-> outra de motor; o resto da 5.0.0 espera o visual novo ou a autorização para publicar a m12-08. Nada desta branch vai à
+> atualização**, e um teste cobra. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`. O visual novo do
+> `frontend-v5` está entrando em oito partes ([visual-site-v5](../specs/backlog/visual-site-v5.spec.md)): a
+> [base](../specs/done/visual-01-base.spec.md) está pronta, e as telas seguem com a disposição antiga até a parte de cada uma.
+> **Próxima tarefa:** a [visual-02](../specs/backlog/visual-02-login.spec.md), login e criar conta. O resto da 5.0.0 espera
+> o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).
 

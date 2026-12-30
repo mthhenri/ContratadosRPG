@@ -11,7 +11,7 @@ Vestir o site da 5.0.0 com o visual aprovado, sem perder nada do que ele já faz
 
 As partes, na ordem. A spec de cada uma é escrita logo antes de ela começar.
 
-1. [visual-01-base](visual-01-base.spec.md): cores, letras, concreto e as peças que todas as telas usam.
+1. [visual-01-base](../done/visual-01-base.spec.md): cores, letras, concreto e as peças que todas as telas usam.
 2. [visual-02-login](visual-02-login.spec.md): login e criar conta, com a parede animada.
 3. [visual-03-barra](visual-03-barra.spec.md): a barra lateral no computador e a de baixo no celular.
 4. **Fichas**: a lista, a ficha do agente e a criação.

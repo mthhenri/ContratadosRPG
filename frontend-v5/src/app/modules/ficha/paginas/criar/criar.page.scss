@@ -1,4 +1,5 @@
 @use "tema/breakpoints" as bp;
+@use "tema/titulo" as titulo;
 
 :host {
     display: block;
@@ -30,26 +31,14 @@
     }
 
     &__indice {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-        font: 700 12px var(--font-mono);
-        color: var(--accent);
-        border: 1px solid var(--accent);
-        border-radius: var(--radius-compact);
+        // O índice não existe no visual novo.
+        display: none;
     }
 
     &__titulo {
-        margin: 0;
-        font: 700 20px/1.2 var(--font-mono);
-        color: var(--text);
+        @include titulo.pagina;
 
-        @include bp.mobile {
-            font-size: 16px;
-        }
+        min-width: 0;
     }
 
     &__regua {

@@ -124,7 +124,7 @@ describe('TemaService', () => {
       const tema = criar();
 
       tema.definirBase('claro');
-      expect(raiz.style.getPropertyValue('--surface').trim()).toBe('#ffffff');
+      expect(raiz.style.getPropertyValue('--surface').trim()).toBe('#f4f5f5');
       expect(raiz.classList.contains('dark')).toBe(false);
       expect(raiz.style.getPropertyValue('color-scheme')).toBe('light');
 
@@ -136,7 +136,13 @@ describe('TemaService', () => {
   });
 
   describe('cor de texto dos rótulos de domínio (P-122)', () => {
-    const TOKENS = ['--vida-texto', '--energy-texto', '--warning-texto', '--help-texto'];
+    const TOKENS = [
+      '--vida-texto',
+      '--energy-texto',
+      '--positive-texto',
+      '--warning-texto',
+      '--help-texto',
+    ];
 
     it('base clara escurece em direção a --text; escura não escreve override', () => {
       const tema = criar();

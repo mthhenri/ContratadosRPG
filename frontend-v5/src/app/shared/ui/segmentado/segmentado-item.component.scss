@@ -1,3 +1,5 @@
+@use "tema/breakpoints" as bp;
+
 // Mesma identidade byte-a-byte já usada por Caderno e Leitor de Documentos antes desta task
 // (`P-056`). Foco visível já vem do global `button:focus-visible` (`_base.scss`) — nada aqui.
 :host {
@@ -5,19 +7,19 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-4);
-    min-height: 32px;
-    padding: 0 11px;
-    color: var(--text-mute);
+    min-height: 34px;
+    padding: 0 var(--space-12);
+    color: var(--text-dim);
     background: transparent;
     border: 0;
     border-radius: var(--radius-control);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 15px/1.2 var(--font-sans);
     white-space: nowrap;
     cursor: pointer;
+
+    @include bp.celular {
+        min-height: 40px;
+    }
 
     // O item ativo fica de fora (P-137): esta regra tem especificidade maior que a do ativo e trocava
     // o `--accent-text` por `--text` sob o ponteiro (ou depois de um toque), escuro sobre o vermelho.
@@ -32,13 +34,14 @@
 }
 
 :host(.segmentado__item--ativo) {
-    font-weight: 700;
     color: var(--accent-text);
     background: var(--accent);
 }
 
 // Lê a classe do grupo ancestral (mesmo padrão de `ColunaAcoesItem`/`:host-context` para o rótulo
-// retraído) — dentro de `app-segmentado[fluido]`, cada item divide o espaço igualmente.
+// retraído) — dentro de `app-segmentado[fluido]`, os itens dividem o espaço. Numa tela estreita, o de
+// nome comprido fica com mais, em vez de invadir o vizinho.
 :host-context(.segmentado--fluido) {
-    flex: 1;
+    flex: 1 0 0;
+    min-width: max-content;
 }

@@ -3,10 +3,8 @@ import { Component, ViewEncapsulation, input } from '@angular/core';
 import { Icone, type IconeNome } from '../../icone/icone.component';
 
 /**
- * Degraus do rótulo. Saem da auditoria da ui-01 sobre os 40 blocos `&__rotulo` do frontend, que
- * são sempre mono + UPPERCASE + `--text-mute` e variam só no tamanho: 10px (9 ocorrências, o
- * `padrao`), 11px com `--tracking-label` (`amplo`, os formulários de tela cheia) e 9px
- * (`compacto`, as grades densas de ficha e criatura).
+ * Degraus do campo. O rótulo tem 15px em caixa normal em todos (`VISUAL.md`); o `compacto`
+ * muda só o respiro, para as grades densas de ficha e criatura.
  */
 export type CampoTamanho = 'compacto' | 'padrao' | 'amplo';
 

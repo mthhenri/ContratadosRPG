@@ -16,7 +16,7 @@
 
     &__topo {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
         gap: var(--space-8);
     }
@@ -30,7 +30,7 @@
 
     // Ícone do recurso antes do rótulo (`icones-recursos-sistema`); cor fixa por recurso.
     &__icone {
-        font-size: 10px;
+        font-size: 14px;
         color: var(--vida);
     }
 
@@ -39,11 +39,7 @@
     }
 
     &__rotulo {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 400 15px/1.2 var(--font-sans);
         color: var(--text-mute);
 
         // Sinaliza a dica de progressão (hover/foco) — mesma receita do rótulo do bloco de
@@ -59,9 +55,9 @@
         display: inline-flex;
         align-items: baseline;
         gap: var(--space-4);
-        font-family: var(--font-mono);
-        font-size: 11px;
+        font: 400 15px/1.2 var(--font-sans);
         color: var(--text-mute);
+        white-space: nowrap;
     }
 
     // Maior que o rótulo e que o máximo — é o número que se lê de longe numa mesa (o HUD mobile
@@ -69,9 +65,10 @@
     // hover e a moldura do estado clicável são do `app-valor-editavel` (`P-057`) — aqui só sobra
     // tipografia/cor, que atravessam o `display: contents` dele por herança.
     &__valor-atual {
-        font-size: 14px;
-        font-weight: 700;
-        color: inherit;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.02em;
         line-height: 1;
     }
 
@@ -85,17 +82,15 @@
 
     // Campo de digitação direta (clicou no número) — sem as setinhas do number nativo.
     &__entrada {
-        width: 38px;
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 700;
+        width: 48px;
+        font: 600 15px/1.2 var(--font-sans);
         text-align: center;
         color: var(--text);
         background: var(--surface-2);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-control);
         // 1px vertical: abaixo do primeiro degrau (--space-4) — mantém a caixa de digitação
-        // rente ao texto de 12px do entorno; arredondar pro degrau engordaria o controle
+        // rente ao texto do entorno; arredondar pro degrau engordaria o controle
         // (ui-18, exceção documentada).
         padding: 1px var(--space-4);
         outline: none;
@@ -115,10 +110,9 @@
 
     &__trilho {
         display: block;
-        height: 6px;
+        height: 5px;
         border-radius: var(--radius-control);
-        background: var(--surface-2);
-        border: 1px solid var(--border);
+        background: var(--neutro);
         overflow: hidden;
     }
 
@@ -140,20 +134,13 @@
             gap: var(--space-4);
         }
 
-        .barra-recurso__rotulo {
-            font-size: 9px;
-        }
-
-        .barra-recurso__icone {
-            font-size: 9px;
-        }
-
+        .barra-recurso__rotulo,
         .barra-recurso__valor {
-            font-size: 10px;
+            font-size: 14px;
         }
 
         .barra-recurso__valor-atual {
-            font-size: 12px;
+            font-size: 16px;
         }
 
         .barra-recurso__trilho {
@@ -164,18 +151,12 @@
     // Vida usa `--vida` (vermelho fixo da identidade, não acompanha a troca de `--accent`);
     // Energia usa `--energy`.
     &--vida {
-        .barra-recurso__valor-atual {
-            color: var(--vida);
-        }
         .barra-recurso__preenchimento {
             background: var(--vida);
         }
     }
 
     &--energia {
-        .barra-recurso__valor-atual {
-            color: var(--energy);
-        }
         .barra-recurso__preenchimento {
             background: var(--energy);
         }

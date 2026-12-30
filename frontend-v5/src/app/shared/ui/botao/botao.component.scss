@@ -1,4 +1,5 @@
 @use "sass:map";
+@use "tema/breakpoints" as bp;
 @use "variantes" as v;
 
 // Primitivo de botão (ui-01, completado na ui-01b). A base e as cores saem das 20 cópias de
@@ -15,7 +16,7 @@
 // dependem de a base continuar sem `display`, `padding` ou `font-size`.
 :host {
     border-radius: var(--radius-control);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     cursor: pointer;
     transition:
         filter 0.15s ease,
@@ -37,6 +38,7 @@
     $texto: map.get($paleta, texto);
     $hover: map.get($paleta, hover);
     $press: map.get($paleta, press);
+    $escrita: map.get($paleta, escrita);
 
     // Estilo padrão da variante, sem classe de estilo no host.
     :host(.botao--#{$nome}) {
@@ -47,7 +49,8 @@
             $borda,
             $texto,
             $hover,
-            $press
+            $press,
+            $escrita
         );
     }
 
@@ -55,72 +58,60 @@
     // independente da ordem em que o navegador leu as regras.
     @each $estilo in ("preenchido", "contorno", "texto", "link") {
         :host(.botao--#{$nome}.botao--estilo-#{$estilo}) {
-            @include v.pintar($estilo, $cor, $dim, $borda, $texto, $hover, $press);
+            @include v.pintar($estilo, $cor, $dim, $borda, $texto, $hover, $press, $escrita);
         }
     }
 }
 
-// `secundario` é neutro, não um matiz: preenchê-lo com `--text` daria um botão branco, que é
-// justamente o `contraste`. Preenchido aqui é a caixa cinza sobre a superfície.
-:host(.botao--secundario.botao--estilo-preenchido) {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border-strong);
-
-    &:hover:not(:disabled) {
-        filter: none;
-        color: var(--text);
-        border-color: var(--accent-border);
-    }
-
-    &:active:not(:disabled) {
-        color: var(--text);
-    }
-}
-
-// Contorno secundário puxa a borda para o accent no hover — comportamento que as 20 cópias já
-// tinham e que o formulário genérico do mixin não expressa.
+// `secundario` é o botão neutro, sem matiz e sem linha, em contorno ou preenchido. Só `texto` e
+// `link` seguem a receita comum.
 :host(.botao--secundario),
-:host(.botao--secundario.botao--estilo-contorno) {
-    &:hover:not(:disabled) {
-        border-color: var(--accent-border);
-    }
+:host(.botao--secundario.botao--estilo-contorno),
+:host(.botao--secundario.botao--estilo-preenchido) {
+    @include v.pintar-neutro;
 }
 
 // === Tamanho (opt-in) ===
-// Degraus medidos nos agrupamentos reais do frontend na auditoria da ui-01.
+// Medidas de `docs/design/site-v5/VISUAL.md`. `medio` e `grande` têm a mesma altura e diferem só no
+// respiro dos lados.
 :host(.botao--pequeno),
 :host(.botao--medio),
 :host(.botao--grande) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-transform: uppercase;
+    gap: var(--space-8);
+    min-height: 40px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+
+    @include bp.celular {
+        min-height: bp.$alvo-toque;
+    }
 }
 
 :host(.botao--pequeno) {
-    gap: var(--space-8);
-    padding: var(--space-8) var(--space-12);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    min-height: 36px;
+    padding: var(--space-4) var(--space-12);
+    font-size: 15px;
+
+    @include bp.celular {
+        min-height: bp.$alvo-toque;
+    }
 }
 
 :host(.botao--medio) {
-    gap: var(--space-8);
-    padding: var(--space-12) var(--space-16);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-label);
+    padding: var(--space-4) var(--space-16);
 }
 
 :host(.botao--grande) {
-    gap: var(--space-8);
-    min-height: 48px;
-    padding: var(--space-12) var(--space-20);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-label);
+    padding: var(--space-4) var(--space-20);
+}
+
+:host(.botao--secundario:is(.botao--pequeno, .botao--medio, .botao--grande)) {
+    font-weight: 500;
 }
 
 // === Posição do ícone (opt-in) ===

@@ -8,6 +8,13 @@
 }
 
 .cena {
+    // Aqui o título junta o tipo e o nome da cena: no celular, o tamanho cheio tomaria quatro linhas.
+    &__titulo {
+        @include bp.celular {
+            font-size: 28px;
+        }
+    }
+
     &__status {
         flex: none;
     }

@@ -1,9 +1,11 @@
 @use "sass:map";
 
+// `cor` é a versão de TEXTO da severidade, legível nos dois temas. O fundo é a cor a 12% sobre a
+// placa, opaco: a etiqueta também aparece solta no concreto, e transparente ela sumiria no claro.
 $severidades: (
     "primario": (
         cor: var(--accent),
-        fundo: var(--accent-dim),
+        fundo: color-mix(in srgb, var(--accent) 12%, var(--surface)),
         borda: var(--accent-border),
     ),
     "secundario": (
@@ -12,28 +14,28 @@ $severidades: (
         borda: var(--border-strong),
     ),
     "sucesso": (
-        cor: var(--positive),
-        fundo: color-mix(in srgb, var(--positive) 12%, transparent),
+        cor: var(--positive-texto),
+        fundo: color-mix(in srgb, var(--positive) 12%, var(--surface)),
         borda: color-mix(in srgb, var(--positive) 40%, transparent),
     ),
     "aviso": (
-        cor: var(--warning),
-        fundo: color-mix(in srgb, var(--warning) 12%, transparent),
+        cor: var(--warning-texto),
+        fundo: color-mix(in srgb, var(--warning) 12%, var(--surface)),
         borda: color-mix(in srgb, var(--warning) 40%, transparent),
     ),
     "perigo": (
-        cor: var(--erro),
-        fundo: color-mix(in srgb, var(--erro) 12%, transparent),
+        cor: var(--vida-texto),
+        fundo: color-mix(in srgb, var(--erro) 12%, var(--surface)),
         borda: color-mix(in srgb, var(--erro) 40%, transparent),
     ),
     "energia": (
-        cor: var(--energy),
-        fundo: color-mix(in srgb, var(--energy) 12%, transparent),
+        cor: var(--energy-texto),
+        fundo: color-mix(in srgb, var(--energy) 12%, var(--surface)),
         borda: color-mix(in srgb, var(--energy) 40%, transparent),
     ),
     "ajuda": (
-        cor: var(--help),
-        fundo: var(--help-dim),
+        cor: var(--help-texto),
+        fundo: color-mix(in srgb, var(--help) 12%, var(--surface)),
         borda: var(--help-border),
     ),
 );
@@ -51,15 +53,11 @@ $severidades: (
     display: inline-flex;
     align-items: center;
     gap: var(--space-4);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 600 14px/1.4 var(--font-sans);
     color: var(--accent);
     border: 1px solid var(--accent);
     border-radius: var(--radius-selo);
-    padding: var(--space-8) var(--space-12);
+    padding: var(--space-4) var(--space-12);
     white-space: nowrap;
 
     &--quebravel {
@@ -76,10 +74,9 @@ $severidades: (
     }
 
     &--sutil {
-        letter-spacing: var(--tracking-label);
         color: var(--text-mute);
         border-color: var(--border-strong);
-        padding: var(--space-4) var(--space-8);
+        padding: 2px var(--space-8);
     }
 
     app-icone {
@@ -89,12 +86,10 @@ $severidades: (
 
 @each $nome, $paleta in $severidades {
     .chip--severidade-#{$nome} {
-        font-size: 10px;
-        letter-spacing: var(--tracking-label);
         color: map.get($paleta, cor);
         border-color: map.get($paleta, borda);
         background: map.get($paleta, fundo);
-        padding: var(--space-4) var(--space-8);
+        padding: 2px var(--space-8);
     }
 
     .chip--severidade-#{$nome}.chip--tom-contorno {
