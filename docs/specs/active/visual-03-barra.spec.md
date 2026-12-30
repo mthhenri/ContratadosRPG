@@ -1,8 +1,9 @@
 # visual-03-barra.spec.md
 
-> Parte 3 de [visual-site-v5](visual-site-v5.spec.md). Depende das partes 1 e 2. Não tem amostra: a
+> Parte 3 de [visual-site-v5](../backlog/visual-site-v5.spec.md). Depende das partes 1 e 2. Não tem amostra: a
 > referência são as imagens `barra-*.jpg` e a cópia (`js/casca.js`, `css/base.css` e `css/marca.css`), em
-> `docs/design/examples/site-v5/`.
+> `docs/design/examples/site-v5/copia/`. O levantamento do código de hoje está em
+> [levantamento.md](visual-03-barra/levantamento.md).
 
 ## Objetivo
 
@@ -51,7 +52,7 @@ Trocar a barra de cima por uma lateral de gavetas no computador e por uma barra 
 
 ## Dependências
 
-[visual-01-base](../done/visual-01-base.spec.md) e [visual-02-login](../active/visual-02-login.spec.md).
+[visual-01-base](../done/visual-01-base.spec.md) e [visual-02-login](visual-02-login.spec.md).
 
 ## Perguntar ao autor
 

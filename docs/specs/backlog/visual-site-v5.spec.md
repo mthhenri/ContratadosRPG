@@ -13,7 +13,7 @@ As partes, na ordem. A spec de cada uma é escrita logo antes de ela começar.
 
 1. [visual-01-base](../done/visual-01-base.spec.md): cores, letras, concreto e as peças que todas as telas usam.
 2. [visual-02-login](../active/visual-02-login.spec.md): login e criar conta, com a parede animada.
-3. [visual-03-barra](visual-03-barra.spec.md): a barra lateral no computador e a de baixo no celular.
+3. [visual-03-barra](../active/visual-03-barra.spec.md): a barra lateral no computador e a de baixo no celular.
 4. **Fichas**: a lista, a ficha do agente e a criação.
    - A habilidade se marca para gastar tudo de uma vez, num botão. Tocar no nome abre o texto
      inteiro; no celular, segurar.

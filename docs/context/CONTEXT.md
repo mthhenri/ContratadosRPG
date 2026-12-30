@@ -60,7 +60,8 @@
 > `frontend-v5` está entrando em oito partes ([visual-site-v5](../specs/backlog/visual-site-v5.spec.md)): a
 > [base](../specs/done/visual-01-base.spec.md) está pronta, e o [login](../specs/active/visual-02-login.spec.md) e o criar
 > conta também, faltando só ver a animação num aparelho de verdade. As outras telas seguem com a disposição antiga até a parte
-> de cada uma. **Próxima tarefa:** a [visual-03](../specs/backlog/visual-03-barra.spec.md), a barra. O resto da 5.0.0 espera
+> de cada uma. **Próxima tarefa:** a [visual-03](../specs/active/visual-03-barra.spec.md), a barra, com o
+> [levantamento](../specs/active/visual-03-barra/levantamento.md) pronto e nenhum código escrito. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).
