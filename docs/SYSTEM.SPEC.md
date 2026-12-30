@@ -334,6 +334,15 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
 (`sucesso`, `dados`, `mensagem`, `erros?`) montado pelo `response-format.interceptor`;
 `global-exception.filter` padroniza erros; exceções carregam o mesmo formato.
 
+### 7.3 Módulos sem dependência circular
+
+Se um módulo usa outro, o outro não o usa de volta, nem por um terceiro, e `core/` não importa nada de
+`modules/`. Nenhum `forwardRef`. O teste `backend/src/dependencia-circular.spec.ts` confere as três coisas.
+Quando dois módulos precisam um do outro:
+
+- o que os dois usam muda para o módulo de que ambos já dependem (como `campanha/cena-visibilidade.ts`);
+- quem só precisa **saber** que algo aconteceu se inscreve no `AvisosInternos` (§9).
+
 ---
 
 ## 8. Arquitetura do Frontend
@@ -387,7 +396,7 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
     acontecimento oculto (e de anexo preso a ele).
 - **Presença de leitura da Biblioteca (m9-09):** o cliente envia `documento:leitura`
   (`{ campanhaId, documentoId | null }`). É presença efêmera, sem persistência nem REST, como a do
-  Caderno, e não é a mutação que a proibição #25 veda. O gateway só delega: a `DocumentoService`
+  Caderno, e não é a mutação que a proibição #25 veda. O `DocumentoGateway` só delega: a `DocumentoService`
   valida o vínculo e se o usuário pode ler o documento (senão conta como `null`), e a
   `DocumentoLeituraService` guarda o estado em memória por processo. O retrato completo
   `documento:leitores` vai **só** para `campanha:<id>:mestre`, nunca para a sala cheia nem para a
@@ -427,6 +436,12 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
   traduz em salas. O cliente refaz o `GET` ao reconectar.
 - **Permissões:** a service de ficha/campanha é o único árbitro — o gateway consulta a
   mesma verificação usada pelo REST. Proibido duplicar regra de permissão no gateway.
+- **Um gateway por módulo, na mesma conexão:** o `CampanhaGateway` (`core/gateway`) confere o token, emite os eventos
+  e não conhece módulo nenhum. A entrada em cada sala fica no gateway do módulo dono da permissão: `FichaGateway`,
+  `CampanhaSalaGateway`, `DocumentoGateway` e `FichaAgenteGateway`.
+- **Avisos internos:** quando um módulo precisa reagir ao que aconteceu em outro (a Iniciativa, à ficha que mudou; o
+  feed, à ficha que ficou oculta; a leitura, à conexão que caiu), ele se inscreve no `AvisosInternos`. Quem avisa não
+  sabe quem ouve, e nada disso sai para o cliente.
 - **Resiliência:** cliente ressincroniza (refetch da ficha aberta) ao reconectar —
   necessário porque o Cloud Run escala a zero por padrão e derruba conexões.
 

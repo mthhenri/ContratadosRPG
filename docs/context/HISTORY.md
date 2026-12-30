@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — API sem dependência circular
+
+Doze módulos e o tempo real dependiam uns dos outros em círculo, com 44 `forwardRef`. O autor quis manter os módulos como
+estão e tirar o círculo.
+
+- **O que mudou de lugar:** a sessão foi para `core/sessao`, a regra de quem vê cada cena para `campanha`, e os avisos do
+  quadro ganharam a pasta `quadro-propagacao`.
+- **O tempo real só entrega.** Ficha, campanha e documento cuidam das próprias salas, cada um com o seu gateway na mesma
+  conexão. Combate, rolagens e leitura se inscrevem nos avisos internos.
+- **A trava:** `dependencia-circular.spec.ts` falha se o círculo voltar (SYSTEM.SPEC §7.3).
+- **Ficou onde estava:** a contagem de campanhas como Mestre. Sem o tempo real no meio, ela não fecha círculo, e a ficha
+  também a usa.
+- **Conferido:** quem está conectado recebe os mesmos avisos de antes. [Verificação](../specs/done/dependencia-circular-da-api/verificacao.md).
+  Nada foi publicado.
+
 ## 2026-12-29 — Índices dos filtros e a regra dos checks
 
 O autor pediu que os filtros das tabelas tenham índice e aprovou escrever que regra do jogo fica na API.

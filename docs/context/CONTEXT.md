@@ -3447,7 +3447,8 @@ abrir uma ficha pela Iniciativa limita a janela a `1100×600` (mestre) ou geomet
 
 Gateway Socket.IO **broadcast-only**: toda mutação passa por REST, o gateway nunca recebe escrita.
 Handshake autenticado pelo mesmo `JwtService` do Passport. Salas `ficha:<id>` e `campanha:<id>`,
-reusando a permissão §14 das services. Eventos: `ficha:criada`, `ficha:alterada`,
+reusando a permissão §14 das services: o `CampanhaGateway` só confere o token e emite, e quem entra em
+cada sala fica no gateway do módulo dono (`SYSTEM.SPEC.md` §7.3 e §9). Eventos: `ficha:criada`, `ficha:alterada`,
 `ficha:recortes-alterados`, `membro:entrou`,
 `rolagem:registrada`, `campanha:estado-alterado`, `campanha:inventario-alterado`,
 `encontro:alterado` (por usuário — ver "Encontro de Combate" abaixo), `cena:alterada` (`m7-22`:
@@ -3463,15 +3464,14 @@ projeções persistidas antes/depois e decide os flags; o gateway somente transp
 agrupam invalidações por recurso e garantem uma releitura quando outra alteração chega durante um
 GET, sem deixar a resposta anterior sobrescrever o estado mais novo.
 
-`CampanhaGateway.emitirFichaAlterada` também aciona `EncontroService.sincronizarFichaAlterada` após
-todo `ficha:alterada` (correção pós-`m7-17`, ver topo do arquivo): se a ficha alterada for
+O `EncontroOuvinte` chama `EncontroService.sincronizarFichaAlterada` depois de todo `ficha:alterada`, pelo
+aviso interno `fichaMudou` (correção pós-`m7-17`, ver topo do arquivo): se a ficha alterada for
 combatente de algum encontro aberto da mesma campanha (desde a `m7-22` pode haver vários — o da
 cena ativa e os das planejadas), o encontro é remontado e `encontro:alterado` é
 retransmitido — sem isso, qualquer edição de Vida/Energia/Condição feita **fora** do
 `EncontroService` (ficha flutuante do próprio Encontro, ou a ficha "solta" de um combatente ativo)
-persistia corretamente mas nunca atualizava os cartões da Iniciativa em tempo real. `GatewayModule`
-importa `EncontroModule` (`forwardRef`, mesmo padrão de `FichaModule`/`CampanhaModule`); a direção
-inversa (`Ficha` → `Encontro`) continua proibida.
+persistia corretamente mas nunca atualizava os cartões da Iniciativa em tempo real. `Ficha` → `Encontro` continua proibido: a ficha não sabe
+que o combate ouve.
 
 ### Quadro de investigação — `backend/quadro` e `modules/quadro` (quadro-01 a 09)
 
@@ -3569,7 +3569,7 @@ edição → recarrega; `REMOVIDO` de outra sessão fecha o painel com aviso. `L
 "Biblioteca de documentos".
 
 **Presença de leitura (`m9-09`):** efêmera, sem banco e sem REST. O cliente envia
-`documento:leitura` `{ campanhaId, documentoId | null }`; o gateway só delega à
+`documento:leitura` `{ campanhaId, documentoId | null }`; o `DocumentoGateway` só delega à
 `DocumentoService.informarLeitura` (exige vínculo pela `validarAcessoSalaCampanha`; um id que o
 usuário não pode ler — oculto, inexistente, de outra campanha — vira `null`), que registra na
 `DocumentoLeituraService`: mapa em memória `socketId → { campanhaId, usuarioId, papel, documentoId }`,
