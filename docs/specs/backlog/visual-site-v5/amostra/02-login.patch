@@ -1,0 +1,3067 @@
+diff --git a/frontend-v5/src/app/modules/autenticacao/formulario-acesso.scss b/frontend-v5/src/app/modules/autenticacao/formulario-acesso.scss
+new file mode 100644
+index 0000000..4b6db0a
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/formulario-acesso.scss
+@@ -0,0 +1,68 @@
++// A parede, o emblema e o nome vêm do `app-parede`, e a placa, do `app-cartao`. Aqui fica só o
++// formulário, igual nas duas páginas.
++.autenticacao {
++    &__formulario {
++        display: flex;
++        flex-direction: column;
++        gap: 13px;
++    }
++
++    &__entrada {
++        width: 100%;
++        min-height: 40px;
++        padding: 0 12px;
++        background: var(--surface-2);
++        border: 1px solid transparent;
++        border-radius: var(--radius-control);
++        font: 400 16px var(--font-sans);
++        color: var(--text);
++
++        &:focus {
++            outline: none;
++            border-color: var(--accent);
++        }
++
++        // Abre espaço à direita para o botão de revelar a senha não cobrir o texto digitado.
++        &--senha {
++            padding-right: 44px;
++        }
++    }
++
++    &__campo-senha {
++        position: relative;
++    }
++
++    // Elemento e atributo na regra para vencer o tamanho fixo do primitivo.
++    &__campo-senha button[app-botao-icone] {
++        position: absolute;
++        top: 0;
++        right: 0;
++        width: 44px;
++        height: 100%;
++        background: none;
++        border: 0;
++    }
++
++    &__enviar {
++        display: flex;
++        align-items: center;
++        justify-content: center;
++        width: 100%;
++        min-height: 40px;
++        margin-top: 4px;
++        font: 600 16px var(--font-sans);
++    }
++
++    &__link {
++        display: flex;
++        align-items: center;
++        justify-content: center;
++        width: max-content;
++        min-height: 32px;
++        margin: 8px auto 0;
++        padding: 5px 9px;
++        font: 500 15px var(--font-sans);
++        color: var(--text-dim);
++        text-decoration: none;
++    }
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.html b/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.html
+index 3363a19..bc55c68 100644
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.html
++++ b/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.html
+@@ -1,98 +1,52 @@
+-<section class="autenticacao">
+-    <div class="autenticacao__moldura">
+-        <div class="autenticacao__marca">
+-            <app-marca class="autenticacao__marca-agua" />
+-            <span
+-                class="autenticacao__canto autenticacao__canto--esquerda"
+-                aria-hidden="true"
+-            ></span>
+-            <span
+-                class="autenticacao__canto autenticacao__canto--direita"
+-                aria-hidden="true"
+-            ></span>
++<app-parede class="autenticacao">
++    <app-cartao titulo="Entrar" nivelTitulo="h1">
++        <form class="autenticacao__formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
++            <app-campo rotulo="Login">
++                <input
++                    class="autenticacao__entrada"
++                    type="text"
++                    formControlName="login"
++                    autocomplete="username"
++                    autocapitalize="none"
++                    spellcheck="false"
++                    required
++                />
++            </app-campo>
+ 
+-            <div class="autenticacao__marca-linha">
+-                <app-marca class="autenticacao__logo" />
+-                <span class="autenticacao__marca-texto"
+-                    >CONTRATADOS<span class="autenticacao__marca-sufixo">RPG</span></span
+-                >
+-            </div>
+-            <span class="autenticacao__eyebrow">Acesso ao terminal</span>
+-            <h2 class="autenticacao__slogan">Fichas, campanhas e cálculos em tempo real.</h2>
+-            <p class="autenticacao__descricao">
+-                Entre com sua conta de agente para acompanhar suas fichas e campanhas.
+-            </p>
+-
+-            <ul class="autenticacao__destaques">
+-                <li class="autenticacao__destaque">
+-                    <app-icone nome="simulacao" />
+-                    <span>Stats calculados pelas regras oficiais</span>
+-                </li>
+-                <li class="autenticacao__destaque">
+-                    <app-icone nome="campanhas" />
+-                    <span>Ficha sincronizada com a campanha do mestre</span>
+-                </li>
+-            </ul>
+-        </div>
+-
+-        <div class="autenticacao__painel">
+-            <span class="autenticacao__eyebrow">Novo acesso</span>
+-            <h1 class="autenticacao__titulo">Entrar</h1>
+-            <p class="autenticacao__descricao">Autentique-se com sua conta de agente.</p>
+-
+-            <form class="autenticacao__formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+-                <app-campo rotulo="Login" tamanho="amplo">
++            <app-campo rotulo="Senha">
++                <div class="autenticacao__campo-senha">
+                     <input
+-                        class="autenticacao__entrada"
+-                        type="text"
+-                        formControlName="login"
+-                        autocomplete="username"
+-                        autocapitalize="none"
+-                        spellcheck="false"
++                        class="autenticacao__entrada autenticacao__entrada--senha"
++                        [type]="senhaVisivel() ? 'text' : 'password'"
++                        formControlName="senha"
++                        autocomplete="current-password"
+                         required
+                     />
+-                </app-campo>
+-
+-                <app-campo rotulo="Senha" tamanho="amplo">
+-                    <div class="autenticacao__campo-senha">
+-                        <input
+-                            class="autenticacao__entrada autenticacao__entrada--senha"
+-                            [type]="senhaVisivel() ? 'text' : 'password'"
+-                            formControlName="senha"
+-                            autocomplete="current-password"
+-                            required
+-                        />
+-                        <button
+-                            app-botao-icone
+-                            tamanho="padrao"
+-                            class="autenticacao__olho"
+-                            type="button"
+-                            [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [appTooltip]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [attr.aria-pressed]="senhaVisivel()"
+-                            (click)="alternarSenha()"
+-                        >
+-                            <app-icone [nome]="senhaVisivel() ? 'olho-fechado' : 'olho'" />
+-                        </button>
+-                    </div>
+-                </app-campo>
++                    <button
++                        app-botao-icone
++                        tamanho="padrao"
++                        type="button"
++                        [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [appTooltip]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [attr.aria-pressed]="senhaVisivel()"
++                        (click)="alternarSenha()"
++                    >
++                        <app-icone [nome]="senhaVisivel() ? 'olho-fechado' : 'olho'" />
++                    </button>
++                </div>
++            </app-campo>
+ 
+-                <button
+-                    app-botao
+-                    variante="primario"
+-                    class="autenticacao__enviar"
+-                    type="submit"
+-                    [disabled]="enviando()"
+-                >
+-                    <app-icone nome="entrar" />
+-                    {{ enviando() ? 'Autenticando…' : 'Entrar' }}
+-                </button>
+-            </form>
++            <button
++                app-botao
++                variante="primario"
++                class="autenticacao__enviar"
++                type="submit"
++                [disabled]="enviando()"
++            >
++                {{ enviando() ? 'Autenticando…' : 'Entrar' }}
++            </button>
++        </form>
+ 
+-            <p class="autenticacao__alternativa">
+-                Sem credenciais?
+-                <a class="autenticacao__link" routerLink="/registro">Criar agora</a>
+-            </p>
+-        </div>
+-    </div>
+-</section>
++        <a class="autenticacao__link" routerLink="/registro">Criar conta</a>
++    </app-cartao>
++</app-parede>
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.scss b/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.scss
+deleted file mode 100644
+index 19a0efc..0000000
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.scss
++++ /dev/null
+@@ -1,309 +0,0 @@
+-@use "tema/breakpoints" as bp;
+-
+-.autenticacao {
+-    display: flex;
+-    justify-content: center;
+-    padding: 6vh 0;
+-
+-    &__moldura {
+-        width: 100%;
+-        max-width: 900px;
+-        display: flex;
+-        flex-wrap: wrap;
+-        background: var(--surface);
+-        border: 1px solid var(--border);
+-        border-radius: var(--radius-card);
+-        overflow: hidden;
+-    }
+-
+-    // Painel de marca — mesma identidade dos protótipos (docs/design/examples/login.html):
+-    // detalhes de canto, eyebrow em accent, slogan mono e destaques com ícone ancorados embaixo.
+-    &__marca {
+-        position: relative;
+-        flex: 1 1 320px;
+-        background: var(--bg);
+-        border-right: 1px solid var(--border);
+-        padding: 34px;
+-        display: flex;
+-        flex-direction: column;
+-        overflow: hidden;
+-    }
+-
+-    // Marca d'água — mesmo tratamento do painel de marca dos protótipos (opacity .04, canto
+-    // inferior direito, atrás do conteúdo).
+-    &__marca-agua {
+-        position: absolute;
+-        right: -50px;
+-        bottom: -40px;
+-        z-index: 0;
+-        font-size: 220px;
+-        opacity: 0.04;
+-        pointer-events: none;
+-    }
+-
+-    &__canto {
+-        position: absolute;
+-        width: 14px;
+-        height: 14px;
+-        border-top: 1px solid var(--border-strong);
+-
+-        &--esquerda {
+-            top: 14px;
+-            left: 14px;
+-            border-left: 1px solid var(--border-strong);
+-        }
+-
+-        &--direita {
+-            top: 14px;
+-            right: 14px;
+-            border-right: 1px solid var(--border-strong);
+-        }
+-    }
+-
+-    &__marca-linha {
+-        display: flex;
+-        align-items: center;
+-        gap: 10px;
+-    }
+-
+-    &__logo {
+-        font-size: 26px;
+-    }
+-
+-    &__marca-texto {
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 16px;
+-        letter-spacing: 0.02em;
+-        color: var(--text);
+-    }
+-
+-    &__marca-sufixo {
+-        margin-left: 0.35em;
+-        color: var(--accent);
+-    }
+-
+-    &__eyebrow {
+-        margin-top: 30px;
+-        font-family: var(--font-mono);
+-        font-size: 10px;
+-        font-weight: 600;
+-        letter-spacing: 0.18em;
+-        text-transform: uppercase;
+-        color: var(--accent);
+-    }
+-
+-    &__slogan {
+-        margin: 12px 0 0;
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 22px;
+-        line-height: 1.25;
+-        color: var(--text);
+-        max-width: 30ch;
+-    }
+-
+-    &__descricao {
+-        margin: 12px 0 0;
+-        font-family: var(--font-sans);
+-        font-size: 13px;
+-        line-height: 1.6;
+-        color: var(--text-dim);
+-        max-width: 34ch;
+-    }
+-
+-    &__destaques {
+-        list-style: none;
+-        margin: auto 0 0;
+-        padding: 0;
+-        display: flex;
+-        flex-direction: column;
+-        gap: 12px;
+-    }
+-
+-    &__destaque {
+-        display: flex;
+-        align-items: center;
+-        gap: 11px;
+-        font-size: 12.5px;
+-        color: var(--text-dim);
+-
+-        app-icone {
+-            flex: none;
+-            width: 26px;
+-            height: 26px;
+-            display: inline-flex;
+-            align-items: center;
+-            justify-content: center;
+-            color: var(--accent);
+-            border: 1px solid var(--accent-border);
+-            border-radius: var(--radius-control);
+-        }
+-    }
+-
+-    &__nota {
+-        margin-top: auto;
+-        display: flex;
+-        align-items: flex-start;
+-        gap: 11px;
+-        padding: 13px 15px;
+-        background: var(--surface-2);
+-        border: 1px solid var(--border);
+-        border-radius: var(--radius-control);
+-        font-size: 11.5px;
+-        line-height: 1.5;
+-        color: var(--text-dim);
+-
+-        app-icone {
+-            flex: none;
+-            margin-top: 1px;
+-            color: var(--text-mute);
+-        }
+-    }
+-
+-    &__painel {
+-        flex: 1 1 340px;
+-        padding: 40px;
+-        display: flex;
+-        flex-direction: column;
+-        justify-content: center;
+-    }
+-
+-    &__titulo {
+-        margin: 8px 0 0;
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 24px;
+-        color: var(--text);
+-    }
+-
+-    &__formulario {
+-        margin-top: 22px;
+-        display: flex;
+-        flex-direction: column;
+-        gap: 16px;
+-    }
+-
+-    // Invólucro, rótulo e mensagem de erro do campo vêm do primitivo `app-campo`
+-    // (`shared/ui/campo`), no degrau `amplo` — que É a tipografia que estava aqui.
+-    &__entrada {
+-        width: 100%;
+-        padding: 10px 12px;
+-        background: var(--surface-2);
+-        border: 1px solid var(--border-strong);
+-        border-radius: var(--radius-control);
+-        font-family: var(--font-mono);
+-        font-size: 14px;
+-        color: var(--text);
+-
+-        &:focus {
+-            outline: none;
+-            border-color: var(--accent-border);
+-        }
+-
+-        // Abre espaço à direita para o botão de revelar a senha não cobrir o texto digitado.
+-        &--senha {
+-            padding-right: 44px;
+-        }
+-    }
+-
+-    // Campo de senha com o botão "olhinho" (revelar/ocultar) sobreposto à direita.
+-    &__campo-senha {
+-        position: relative;
+-    }
+-
+-    // Especificidade elemento+atributo+classe para vencer o tamanho fixo que o primitivo
+-    // aplica via `:host(.botao-icone--padrao)` — mesma especificidade de uma classe simples,
+-    // e o empate deixava o botão preso em 32×32 no topo do campo (mais baixo que os 43px do
+-    // campo, "olhinho" com folga embaixo em vez de preencher a altura toda).
+-    button[app-botao-icone].autenticacao__olho {
+-        position: absolute;
+-        top: 0;
+-        right: 0;
+-        height: 100%;
+-        width: 44px;
+-
+-        app-icone {
+-            font-size: 17px;
+-        }
+-    }
+-
+-    // Tamanho e layout do botão continuam aqui: o primitivo `app-botao` é dono só da identidade
+-    // (raio, fonte mono, cursor, transição, cores da variante, estado desabilitado).
+-    &__enviar {
+-        margin-top: 4px;
+-        display: inline-flex;
+-        align-items: center;
+-        justify-content: center;
+-        gap: 8px;
+-        padding: 11px 16px;
+-        font-size: 13px;
+-        font-weight: 700;
+-        text-transform: uppercase;
+-        letter-spacing: var(--tracking-label);
+-    }
+-
+-    &__alternativa {
+-        margin: 18px 0 0;
+-        font-family: var(--font-sans);
+-        font-size: 13px;
+-        color: var(--text-dim);
+-        text-align: center;
+-    }
+-
+-    &__link {
+-        color: var(--accent);
+-        text-decoration: none;
+-
+-        &:hover {
+-            text-decoration: underline;
+-        }
+-    }
+-
+-    @include bp.mobile {
+-        padding: 0;
+-
+-        // Painel de marca empilha inteiro acima do formulário — apertar o padding evita empurrar o
+-        // formulário pra muito abaixo da dobra em ~360px.
+-        &__marca {
+-            border-right: 0;
+-            border-bottom: 1px solid var(--border);
+-            padding: 22px;
+-
+-            // Enxugar a marca no mobile: mantém logo + eyebrow + slogan (identidade) e esconde o
+-            // conteúdo decorativo secundário, trazendo o formulário pra cima da dobra. Escopado ao
+-            // painel de marca porque --descricao também existe no painel do formulário.
+-            .autenticacao__descricao,
+-            .autenticacao__destaques,
+-            .autenticacao__nota {
+-                display: none;
+-            }
+-        }
+-
+-        &__painel {
+-            padding: 26px 20px;
+-        }
+-
+-        &__slogan {
+-            font-size: 19px;
+-        }
+-
+-        // Alvo de toque confortável (m1-15 / WCAG 2.5.5) nos controles do formulário.
+-        &__entrada {
+-            min-height: bp.$alvo-toque;
+-        }
+-
+-        &__enviar {
+-            min-height: bp.$alvo-toque;
+-        }
+-
+-        // Link de navegação entre telas (login → registro) — mesma trava de 44px (m2-08).
+-        &__link {
+-            display: inline-flex;
+-            align-items: center;
+-            justify-content: center;
+-            min-height: bp.$alvo-toque;
+-            padding: 4px 6px;
+-        }
+-    }
+-}
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.ts b/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.ts
+index 97042e0..855378e 100644
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.ts
++++ b/frontend-v5/src/app/modules/autenticacao/paginas/login/login.page.ts
+@@ -4,7 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+ import { finalize } from 'rxjs';
+ 
+ import { Icone } from '../../../../shared/icone/icone.component';
+-import { Marca } from '../../../../shared/marca/marca.component';
++import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
++import { Parede } from '../../parede/parede.component';
+ import { Botao } from '../../../../shared/ui/botao/botao.component';
+ import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
+ import { Campo } from '../../../../shared/ui/campo/campo.component';
+@@ -18,9 +19,9 @@ import { SessaoService } from '../../../../core/services/sessao.service';
+  */
+ @Component({
+   selector: 'app-login',
+-  imports: [ReactiveFormsModule, RouterLink, Icone, Marca, Botao, BotaoIcone, Campo],
++  imports: [ReactiveFormsModule, RouterLink, Icone, Cartao, Parede, Botao, BotaoIcone, Campo],
+   templateUrl: './login.page.html',
+-  styleUrl: './login.page.scss',
++  styleUrl: '../../formulario-acesso.scss',
+ })
+ export class Login {
+   private readonly formBuilder = inject(FormBuilder);
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.html b/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.html
+index 1a2a2a7..bfa01f7 100644
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.html
++++ b/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.html
+@@ -1,128 +1,85 @@
+-<section class="autenticacao">
+-    <div class="autenticacao__moldura">
+-        <div class="autenticacao__marca">
+-            <app-marca class="autenticacao__marca-agua" />
+-            <span
+-                class="autenticacao__canto autenticacao__canto--esquerda"
+-                aria-hidden="true"
+-            ></span>
+-            <span
+-                class="autenticacao__canto autenticacao__canto--direita"
+-                aria-hidden="true"
+-            ></span>
++<app-parede class="autenticacao" [curta]="true">
++    <app-cartao titulo="Criar conta" nivelTitulo="h1">
++        <form class="autenticacao__formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
++            <app-campo rotulo="Nome">
++                <input
++                    class="autenticacao__entrada"
++                    type="text"
++                    formControlName="nome"
++                    autocomplete="name"
++                    required
++                />
++            </app-campo>
+ 
+-            <div class="autenticacao__marca-linha">
+-                <app-marca class="autenticacao__logo" />
+-                <span class="autenticacao__marca-texto"
+-                    >CONTRATADOS<span class="autenticacao__marca-sufixo">RPG</span></span
+-                >
+-            </div>
+-            <span class="autenticacao__eyebrow">Solicitação de credencial</span>
+-            <h2 class="autenticacao__slogan">Registre-se como agente.</h2>
+-            <p class="autenticacao__descricao">
+-                Uma conta serve para todas as suas campanhas — como jogador ou como mestre.
+-            </p>
++            <app-campo rotulo="Login">
++                <input
++                    class="autenticacao__entrada"
++                    type="text"
++                    formControlName="login"
++                    autocomplete="username"
++                    autocapitalize="none"
++                    spellcheck="false"
++                    required
++                />
++            </app-campo>
+ 
+-            <div class="autenticacao__nota">
+-                <app-icone nome="protecoes" />
+-                <span
+-                    >Seus dados de identificação ficam restritos aos membros da sua campanha.</span
+-                >
+-            </div>
+-        </div>
+-
+-        <div class="autenticacao__painel">
+-            <span class="autenticacao__eyebrow">Novo registro</span>
+-            <h1 class="autenticacao__titulo">Criar conta</h1>
+-            <p class="autenticacao__descricao">Leva menos de um minuto.</p>
+-
+-            <form class="autenticacao__formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+-                <app-campo rotulo="Nome" tamanho="amplo">
++            <app-campo rotulo="Senha" [erro]="erroSenha()">
++                <div class="autenticacao__campo-senha">
+                     <input
+-                        class="autenticacao__entrada"
+-                        type="text"
+-                        formControlName="nome"
+-                        autocomplete="name"
++                        class="autenticacao__entrada autenticacao__entrada--senha"
++                        [type]="senhaVisivel() ? 'text' : 'password'"
++                        formControlName="senha"
++                        autocomplete="new-password"
+                         required
+                     />
+-                </app-campo>
++                    <button
++                        app-botao-icone
++                        tamanho="padrao"
++                        type="button"
++                        [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [appTooltip]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [attr.aria-pressed]="senhaVisivel()"
++                        (click)="alternarSenha()"
++                    >
++                        <app-icone [nome]="senhaVisivel() ? 'olho-fechado' : 'olho'" />
++                    </button>
++                </div>
++            </app-campo>
+ 
+-                <app-campo rotulo="Login" tamanho="amplo">
++            <app-campo rotulo="Confirmar senha" [erro]="erroConfirmacaoSenha()">
++                <div class="autenticacao__campo-senha">
+                     <input
+-                        class="autenticacao__entrada"
+-                        type="text"
+-                        formControlName="login"
+-                        autocomplete="username"
+-                        autocapitalize="none"
+-                        spellcheck="false"
++                        class="autenticacao__entrada autenticacao__entrada--senha"
++                        [type]="confirmacaoVisivel() ? 'text' : 'password'"
++                        formControlName="confirmacaoSenha"
++                        autocomplete="new-password"
+                         required
+                     />
+-                </app-campo>
+-
+-                <app-campo rotulo="Senha" tamanho="amplo" [erro]="erroSenha()">
+-                    <div class="autenticacao__campo-senha">
+-                        <input
+-                            class="autenticacao__entrada autenticacao__entrada--senha"
+-                            [type]="senhaVisivel() ? 'text' : 'password'"
+-                            formControlName="senha"
+-                            autocomplete="new-password"
+-                            required
+-                        />
+-                        <button
+-                            app-botao-icone
+-                            tamanho="padrao"
+-                            class="autenticacao__olho"
+-                            type="button"
+-                            [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [appTooltip]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [attr.aria-pressed]="senhaVisivel()"
+-                            (click)="alternarSenha()"
+-                        >
+-                            <app-icone [nome]="senhaVisivel() ? 'olho-fechado' : 'olho'" />
+-                        </button>
+-                    </div>
+-                </app-campo>
+-
+-                <app-campo rotulo="Confirmar senha" tamanho="amplo" [erro]="erroConfirmacaoSenha()">
+-                    <div class="autenticacao__campo-senha">
+-                        <input
+-                            class="autenticacao__entrada autenticacao__entrada--senha"
+-                            [type]="confirmacaoVisivel() ? 'text' : 'password'"
+-                            formControlName="confirmacaoSenha"
+-                            autocomplete="new-password"
+-                            required
+-                        />
+-                        <button
+-                            app-botao-icone
+-                            tamanho="padrao"
+-                            class="autenticacao__olho"
+-                            type="button"
+-                            [attr.aria-label]="confirmacaoVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [appTooltip]="confirmacaoVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+-                            [attr.aria-pressed]="confirmacaoVisivel()"
+-                            (click)="alternarConfirmacao()"
+-                        >
+-                            <app-icone [nome]="confirmacaoVisivel() ? 'olho-fechado' : 'olho'" />
+-                        </button>
+-                    </div>
+-                </app-campo>
++                    <button
++                        app-botao-icone
++                        tamanho="padrao"
++                        type="button"
++                        [attr.aria-label]="confirmacaoVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [appTooltip]="confirmacaoVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
++                        [attr.aria-pressed]="confirmacaoVisivel()"
++                        (click)="alternarConfirmacao()"
++                    >
++                        <app-icone [nome]="confirmacaoVisivel() ? 'olho-fechado' : 'olho'" />
++                    </button>
++                </div>
++            </app-campo>
+ 
+-                <button
+-                    app-botao
+-                    variante="primario"
+-                    class="autenticacao__enviar"
+-                    type="submit"
+-                    [disabled]="enviando()"
+-                >
+-                    <app-icone nome="mais" />
+-                    {{ enviando() ? 'Registrando…' : 'Registrar' }}
+-                </button>
+-            </form>
++            <button
++                app-botao
++                variante="primario"
++                class="autenticacao__enviar"
++                type="submit"
++                [disabled]="enviando()"
++            >
++                {{ enviando() ? 'Criando…' : 'Criar conta' }}
++            </button>
++        </form>
+ 
+-            <p class="autenticacao__alternativa">
+-                Já tem credenciais?
+-                <a class="autenticacao__link" routerLink="/login">Entrar</a>
+-            </p>
+-        </div>
+-    </div>
+-</section>
++        <a class="autenticacao__link" routerLink="/login">Já tenho conta</a>
++    </app-cartao>
++</app-parede>
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.scss b/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.scss
+deleted file mode 100644
+index 3e431c4..0000000
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.scss
++++ /dev/null
+@@ -1,309 +0,0 @@
+-@use "tema/breakpoints" as bp;
+-
+-.autenticacao {
+-    display: flex;
+-    justify-content: center;
+-    padding: 6vh 0;
+-
+-    &__moldura {
+-        width: 100%;
+-        max-width: 900px;
+-        display: flex;
+-        flex-wrap: wrap;
+-        background: var(--surface);
+-        border: 1px solid var(--border);
+-        border-radius: var(--radius-card);
+-        overflow: hidden;
+-    }
+-
+-    // Painel de marca — mesma identidade dos protótipos (docs/design/examples/login.html):
+-    // detalhes de canto, eyebrow em accent, slogan mono e destaques com ícone ancorados embaixo.
+-    &__marca {
+-        position: relative;
+-        flex: 1 1 320px;
+-        background: var(--bg);
+-        border-right: 1px solid var(--border);
+-        padding: 34px;
+-        display: flex;
+-        flex-direction: column;
+-        overflow: hidden;
+-    }
+-
+-    // Marca d'água — mesmo tratamento do painel de marca dos protótipos (opacity .04, canto
+-    // inferior direito, atrás do conteúdo).
+-    &__marca-agua {
+-        position: absolute;
+-        right: -50px;
+-        bottom: -40px;
+-        z-index: 0;
+-        font-size: 220px;
+-        opacity: 0.04;
+-        pointer-events: none;
+-    }
+-
+-    &__canto {
+-        position: absolute;
+-        width: 14px;
+-        height: 14px;
+-        border-top: 1px solid var(--border-strong);
+-
+-        &--esquerda {
+-            top: 14px;
+-            left: 14px;
+-            border-left: 1px solid var(--border-strong);
+-        }
+-
+-        &--direita {
+-            top: 14px;
+-            right: 14px;
+-            border-right: 1px solid var(--border-strong);
+-        }
+-    }
+-
+-    &__marca-linha {
+-        display: flex;
+-        align-items: center;
+-        gap: 10px;
+-    }
+-
+-    &__logo {
+-        font-size: 26px;
+-    }
+-
+-    &__marca-texto {
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 16px;
+-        letter-spacing: 0.02em;
+-        color: var(--text);
+-    }
+-
+-    &__marca-sufixo {
+-        margin-left: 0.35em;
+-        color: var(--accent);
+-    }
+-
+-    &__eyebrow {
+-        margin-top: 30px;
+-        font-family: var(--font-mono);
+-        font-size: 10px;
+-        font-weight: 600;
+-        letter-spacing: 0.18em;
+-        text-transform: uppercase;
+-        color: var(--accent);
+-    }
+-
+-    &__slogan {
+-        margin: 12px 0 0;
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 22px;
+-        line-height: 1.25;
+-        color: var(--text);
+-        max-width: 30ch;
+-    }
+-
+-    &__descricao {
+-        margin: 12px 0 0;
+-        font-family: var(--font-sans);
+-        font-size: 13px;
+-        line-height: 1.6;
+-        color: var(--text-dim);
+-        max-width: 34ch;
+-    }
+-
+-    &__destaques {
+-        list-style: none;
+-        margin: auto 0 0;
+-        padding: 0;
+-        display: flex;
+-        flex-direction: column;
+-        gap: 12px;
+-    }
+-
+-    &__destaque {
+-        display: flex;
+-        align-items: center;
+-        gap: 11px;
+-        font-size: 12.5px;
+-        color: var(--text-dim);
+-
+-        app-icone {
+-            flex: none;
+-            width: 26px;
+-            height: 26px;
+-            display: inline-flex;
+-            align-items: center;
+-            justify-content: center;
+-            color: var(--accent);
+-            border: 1px solid var(--accent-border);
+-            border-radius: var(--radius-control);
+-        }
+-    }
+-
+-    &__nota {
+-        margin-top: auto;
+-        display: flex;
+-        align-items: flex-start;
+-        gap: 11px;
+-        padding: 13px 15px;
+-        background: var(--surface-2);
+-        border: 1px solid var(--border);
+-        border-radius: var(--radius-control);
+-        font-size: 11.5px;
+-        line-height: 1.5;
+-        color: var(--text-dim);
+-
+-        app-icone {
+-            flex: none;
+-            margin-top: 1px;
+-            color: var(--text-mute);
+-        }
+-    }
+-
+-    &__painel {
+-        flex: 1 1 340px;
+-        padding: 40px;
+-        display: flex;
+-        flex-direction: column;
+-        justify-content: center;
+-    }
+-
+-    &__titulo {
+-        margin: 8px 0 0;
+-        font-family: var(--font-mono);
+-        font-weight: 700;
+-        font-size: 24px;
+-        color: var(--text);
+-    }
+-
+-    &__formulario {
+-        margin-top: 22px;
+-        display: flex;
+-        flex-direction: column;
+-        gap: 16px;
+-    }
+-
+-    // Invólucro, rótulo e mensagem de erro do campo vêm do primitivo `app-campo`
+-    // (`shared/ui/campo`), no degrau `amplo` — que É a tipografia que estava aqui.
+-    &__entrada {
+-        width: 100%;
+-        padding: 10px 12px;
+-        background: var(--surface-2);
+-        border: 1px solid var(--border-strong);
+-        border-radius: var(--radius-control);
+-        font-family: var(--font-mono);
+-        font-size: 14px;
+-        color: var(--text);
+-
+-        &:focus {
+-            outline: none;
+-            border-color: var(--accent-border);
+-        }
+-
+-        // Abre espaço à direita para o botão de revelar a senha não cobrir o texto digitado.
+-        &--senha {
+-            padding-right: 44px;
+-        }
+-    }
+-
+-    // Campo de senha com o botão "olhinho" (revelar/ocultar) sobreposto à direita.
+-    &__campo-senha {
+-        position: relative;
+-    }
+-
+-    // Especificidade elemento+atributo+classe para vencer o tamanho fixo que o primitivo
+-    // aplica via `:host(.botao-icone--padrao)` — mesma especificidade de uma classe simples,
+-    // e o empate deixava o botão preso em 32×32 no topo do campo (mais baixo que a altura do
+-    // campo, "olhinho" com folga embaixo em vez de preencher a altura toda).
+-    button[app-botao-icone].autenticacao__olho {
+-        position: absolute;
+-        top: 0;
+-        right: 0;
+-        height: 100%;
+-        width: 44px;
+-
+-        app-icone {
+-            font-size: 17px;
+-        }
+-    }
+-
+-    // Tamanho e layout do botão continuam aqui: o primitivo `app-botao` é dono só da identidade
+-    // (raio, fonte mono, cursor, transição, cores da variante, estado desabilitado).
+-    &__enviar {
+-        margin-top: 4px;
+-        display: inline-flex;
+-        align-items: center;
+-        justify-content: center;
+-        gap: 8px;
+-        padding: 11px 16px;
+-        font-size: 13px;
+-        font-weight: 700;
+-        text-transform: uppercase;
+-        letter-spacing: var(--tracking-label);
+-    }
+-
+-    &__alternativa {
+-        margin: 18px 0 0;
+-        font-family: var(--font-sans);
+-        font-size: 13px;
+-        color: var(--text-dim);
+-        text-align: center;
+-    }
+-
+-    &__link {
+-        color: var(--accent);
+-        text-decoration: none;
+-
+-        &:hover {
+-            text-decoration: underline;
+-        }
+-    }
+-
+-    @include bp.mobile {
+-        padding: 0;
+-
+-        // Painel de marca empilha inteiro acima do formulário — apertar o padding evita empurrar o
+-        // formulário pra muito abaixo da dobra em ~360px.
+-        &__marca {
+-            border-right: 0;
+-            border-bottom: 1px solid var(--border);
+-            padding: 22px;
+-
+-            // Enxugar a marca no mobile: mantém logo + eyebrow + slogan (identidade) e esconde o
+-            // conteúdo decorativo secundário, trazendo o formulário pra cima da dobra. Escopado ao
+-            // painel de marca porque --descricao também existe no painel do formulário.
+-            .autenticacao__descricao,
+-            .autenticacao__destaques,
+-            .autenticacao__nota {
+-                display: none;
+-            }
+-        }
+-
+-        &__painel {
+-            padding: 26px 20px;
+-        }
+-
+-        &__slogan {
+-            font-size: 19px;
+-        }
+-
+-        // Alvo de toque confortável (m1-15 / WCAG 2.5.5) nos controles do formulário.
+-        &__entrada {
+-            min-height: bp.$alvo-toque;
+-        }
+-
+-        &__enviar {
+-            min-height: bp.$alvo-toque;
+-        }
+-
+-        // Link de navegação entre telas (registro → login) — mesma trava de 44px (m2-08).
+-        &__link {
+-            display: inline-flex;
+-            align-items: center;
+-            justify-content: center;
+-            min-height: bp.$alvo-toque;
+-            padding: 4px 6px;
+-        }
+-    }
+-}
+diff --git a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.ts b/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.ts
+index c979a43..c043835 100644
+--- a/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.ts
++++ b/frontend-v5/src/app/modules/autenticacao/paginas/registro/registro.page.ts
+@@ -10,7 +10,8 @@ import { Router, RouterLink } from '@angular/router';
+ import { finalize, switchMap } from 'rxjs';
+ 
+ import { Icone } from '../../../../shared/icone/icone.component';
+-import { Marca } from '../../../../shared/marca/marca.component';
++import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
++import { Parede } from '../../parede/parede.component';
+ import { Botao } from '../../../../shared/ui/botao/botao.component';
+ import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
+ import { Campo } from '../../../../shared/ui/campo/campo.component';
+@@ -34,9 +35,9 @@ function senhasCoincidem(grupo: AbstractControl): ValidationErrors | null {
+  */
+ @Component({
+   selector: 'app-registro',
+-  imports: [ReactiveFormsModule, RouterLink, Icone, Marca, Botao, BotaoIcone, Campo],
++  imports: [ReactiveFormsModule, RouterLink, Icone, Cartao, Parede, Botao, BotaoIcone, Campo],
+   templateUrl: './registro.page.html',
+-  styleUrl: './registro.page.scss',
++  styleUrl: '../../formulario-acesso.scss',
+ })
+ export class Registro {
+   private readonly formBuilder = inject(FormBuilder);
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/gotas-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/gotas-parede.ts
+new file mode 100644
+index 0000000..04e708d
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/gotas-parede.ts
+@@ -0,0 +1,163 @@
++import { acharFuro, ehGrande, type MedidasParede } from './medidas-parede';
++import { criarSorteio, type PontoRachadura } from './rachaduras-parede';
++import { calcularInicioRachadura, suavizar } from './roteiro-parede';
++
++// Os fios de sangue que escorrem. Cada um tem um lugar, uma hora para nascer e uma velocidade.
++
++// O sombreador espera exatamente esta ordem: parede, emblema e nome.
++export const GOTAS_PAREDE = 18;
++const GOTAS_EMBLEMA = 5;
++const GOTAS_NOME = 7;
++export const GOTAS = GOTAS_PAREDE + GOTAS_EMBLEMA + GOTAS_NOME;
++
++// O fio desce aos trancos: corre um pouco, para, corre de novo.
++const TRECHO = 46;
++
++interface Gota {
++  x: number;
++  y: number;
++  largura: number;
++  // Pixels por segundo.
++  velocidade: number;
++  // Segundo do evento em que ela aparece.
++  nasce: number;
++}
++
++// Furos do concreto, na medida da foto. O sangue sai do pé de cada um.
++const FUROS: Gota[] = [
++  { x: 1510, y: 414, largura: 5, velocidade: 15, nasce: 2 },
++  { x: 410, y: 154, largura: 5.4, velocidade: 17, nasce: 7 },
++  { x: 230, y: 414, largura: 4.4, velocidade: 14, nasce: 10.5 },
++  { x: 1690, y: 154, largura: 4.6, velocidade: 16, nasce: 12.5 },
++  { x: 1690, y: 414, largura: 5.4, velocidade: 19, nasce: 15 },
++  { x: 410, y: 714, largura: 4.4, velocidade: 15, nasce: 18 },
++];
++
++// No celular os furos não aparecem: o sangue desce da beirada de cima. O x vai de 0 a 1.
++const BEIRADA: Gota[] = [
++  { x: 0.93, y: -4, largura: 3.6, velocidade: 10, nasce: 2 },
++  { x: 0.06, y: -4, largura: 3.4, velocidade: 11, nasce: 6 },
++  { x: 0.84, y: -4, largura: 2.8, velocidade: 9, nasce: 10 },
++  { x: 0.15, y: -4, largura: 2.8, velocidade: 12, nasce: 13 },
++  { x: 0.97, y: -4, largura: 3, velocidade: 14, nasce: 16 },
++  { x: 0.27, y: -4, largura: 2.4, velocidade: 9, nasce: 19 },
++];
++
++// Colunas do emblema e do nome de onde pinga, de 0 a 1 da largura.
++export const COLUNAS_EMBLEMA = [0.24, 0.37, 0.52, 0.64, 0.79];
++export const COLUNAS_NOME = [0.05, 0.19, 0.33, 0.46, 0.62, 0.78, 0.93];
++const NASCEM_EMBLEMA = [22.6, 24, 23.2, 25, 22.2];
++
++type Beira = { x: number; y: number } | null;
++
++export class GotasParede {
++  private readonly sortear = criarSorteio(11);
++  private readonly gotas: (Gota | null)[];
++  // Quatro números por gota: x, começo, ponta e largura.
++  private readonly numeros = new Float32Array(GOTAS * 4);
++
++  constructor(
++    private readonly medidas: MedidasParede,
++    rachaduras: PontoRachadura[],
++    beirasEmblema: Beira[],
++    beirasNome: Beira[],
++  ) {
++    const parede = [...this.criarNosFuros(), ...this.criarNasRachaduras(rachaduras)];
++
++    // Faltou lugar para pingar? A vaga fica vazia, para o emblema e o nome não mudarem de lugar.
++    const vazias = Array<null>(GOTAS_PAREDE - parede.length).fill(null);
++
++    this.gotas = [
++      ...parede,
++      ...vazias,
++      ...beirasEmblema.map((beira, numero) => this.criarNoEmblema(beira, numero)),
++      ...beirasNome.map((beira) => this.criarNoNome(beira)),
++    ];
++  }
++
++  /** Onde cada fio está neste segundo do evento, pronto para o sombreador. */
++  calcularFios(evento: number): Float32Array {
++    this.numeros.fill(0);
++
++    this.gotas.forEach((gota, numero) => {
++      if (!gota || evento <= gota.nasce) return;
++
++      const idade = evento - gota.nasce;
++      const caminho = Math.min(this.descer(idade * gota.velocidade), this.medidas.altura * 1.2);
++      const largura = gota.largura * suavizar(0, 1.6, idade);
++
++      this.numeros.set([gota.x, gota.y, gota.y + caminho, largura], numero * 4);
++    });
++
++    return this.numeros;
++  }
++
++  private descer(caminho: number): number {
++    const trecho = Math.floor(caminho / TRECHO);
++
++    return TRECHO * (trecho + suavizar(0.3, 1, caminho / TRECHO - trecho));
++  }
++
++  private criarNosFuros(): Gota[] {
++    if (ehGrande(this.medidas)) {
++      return FUROS.map((furo) => ({ ...furo, ...acharFuro(this.medidas, furo.x, furo.y) }));
++    }
++
++    return BEIRADA.map((gota) => ({ ...gota, x: gota.x * this.medidas.largura }));
++  }
++
++  /** Até duas por leva, espalhadas, para a parede sangrar inteira e não num canto só. */
++  private criarNasRachaduras(rachaduras: PontoRachadura[]): Gota[] {
++    const vagas = GOTAS_PAREDE - FUROS.length;
++    const porLeva = new Map<number, number>();
++    const escolhidas: Gota[] = [];
++
++    const embaralhadas = rachaduras
++      .map((ponto) => ({ ponto, ordem: ponto.leva + this.sortear() * 0.9 }))
++      .sort((uma, outra) => uma.ordem - outra.ordem);
++
++    for (const { ponto } of embaralhadas) {
++      if (escolhidas.length === vagas) break;
++
++      const daLeva = porLeva.get(ponto.leva) ?? 0;
++      const longeDasOutras = escolhidas.every((gota) => Math.abs(gota.x - ponto.x) >= 14);
++      if (daLeva === 2 || !longeDasOutras || ponto.y > this.medidas.altura * 0.86) continue;
++
++      porLeva.set(ponto.leva, daLeva + 1);
++      escolhidas.push({
++        x: ponto.x,
++        y: ponto.y,
++        largura: Math.min(4, Math.max(1.9, ponto.largura * 0.95)),
++        velocidade: 9 + this.sortear() * 13 + ponto.leva,
++        // Espera a rachadura chegar até ali.
++        nasce: calcularInicioRachadura(ponto.leva) + 0.8 + ponto.caminho * 2 + this.sortear() * 1.6,
++      });
++    }
++
++    return escolhidas;
++  }
++
++  private criarNoEmblema(beira: Beira, numero: number): Gota | null {
++    if (!beira) return null;
++
++    return {
++      x: beira.x,
++      y: beira.y - 3,
++      largura: (ehGrande(this.medidas) ? 4 : 3.4) + (numero % 2),
++      velocidade: 15 + this.sortear() * 9,
++      nasce: NASCEM_EMBLEMA[numero],
++    };
++  }
++
++  private criarNoNome(beira: Beira): Gota | null {
++    if (!beira) return null;
++
++    return {
++      x: beira.x,
++      y: beira.y - 2,
++      largura: 2.4 + this.sortear() * 1.8,
++      velocidade: 5 + this.sortear() * 7,
++      nasce: 30 + this.sortear() * 5,
++    };
++  }
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/medidas-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/medidas-parede.ts
+new file mode 100644
+index 0000000..e17db7d
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/medidas-parede.ts
+@@ -0,0 +1,33 @@
++// Onde cada coisa está na parede, em pixels da página.
++
++export interface CaixaParede {
++  x: number;
++  y: number;
++  largura: number;
++  altura: number;
++}
++
++export interface MedidasParede {
++  largura: number;
++  altura: number;
++  emblema: CaixaParede;
++  nome: CaixaParede;
++}
++
++// A partir desta largura a parede tem os furos do concreto à vista.
++const LARGURA_GRANDE = 820;
++
++// A foto do concreto foi feita para uma tela deste tamanho.
++const LARGURA_FOTO = 1920;
++const ALTURA_FOTO = 1080;
++
++export function ehGrande(medidas: MedidasParede): boolean {
++  return medidas.largura >= LARGURA_GRANDE;
++}
++
++/** Leva um ponto da foto do concreto para a página. A foto cobre a tela e fica no centro. */
++export function acharFuro(medidas: MedidasParede, x: number, y: number): { x: number; y: number } {
++  const escala = Math.max(medidas.largura / LARGURA_FOTO, medidas.altura / ALTURA_FOTO);
++
++  return { x: medidas.largura / 2 + (x - LARGURA_FOTO / 2) * escala, y: y * escala };
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/parede.component.html b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.html
+new file mode 100644
+index 0000000..cb9db48
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.html
+@@ -0,0 +1,17 @@
++<section
++    class="parede"
++    [class.parede--acesa]="acesa()"
++    [class.parede--apagada]="apagada()"
++    [class.parede--curta]="curta()"
++>
++    <canvas #tela class="parede__desenho" aria-hidden="true"></canvas>
++
++    <div class="parede__conteudo">
++        <div class="parede__marca">
++            <span #emblema class="parede__emblema" aria-hidden="true"></span>
++            <span #nome class="parede__nome">CONTRATADOS</span>
++        </div>
++
++        <ng-content />
++    </div>
++</section>
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/parede.component.scss b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.scss
+new file mode 100644
+index 0000000..7f7ed2a
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.scss
+@@ -0,0 +1,102 @@
++@use "tema/breakpoints" as bp;
++
++// A parede é sempre escura, nos dois temas. Só o que está por cima dela segue o tema.
++.parede {
++    position: relative;
++    isolation: isolate;
++    overflow: clip;
++    display: flex;
++    flex-direction: column;
++    align-items: center;
++    min-height: 100dvh;
++    padding: 24px 16px 20px;
++    background: var(--parede) url("/visual/texturas/parede.jpg") center top / cover;
++
++    &__desenho {
++        position: absolute;
++        inset: 0;
++        z-index: -1;
++        width: 100%;
++        height: 100%;
++        opacity: 0;
++        pointer-events: none;
++        transition: opacity 0.9s ease-out;
++    }
++
++    &__conteudo {
++        display: flex;
++        flex-direction: column;
++        gap: 18px;
++        width: 100%;
++        max-width: 408px;
++        margin: auto;
++    }
++
++    &__marca {
++        display: flex;
++        flex-direction: column;
++        align-items: center;
++        gap: 18px;
++        margin-bottom: 14px;
++        color: var(--parede-luz);
++    }
++
++    &__emblema {
++        width: 230px;
++        aspect-ratio: 770 / 730;
++        background: currentColor;
++        mask: url("/marcas/contratados-emblema.svg") center / contain no-repeat;
++    }
++
++    &__nome {
++        padding-top: 2px;
++        font: 400 52px/1 var(--font-nome);
++        white-space: nowrap;
++    }
++
++    // Com o desenho pronto, é ele que mostra o emblema e o nome. O texto continua na página, para
++    // quem usa leitor de tela.
++    &--acesa &__desenho {
++        opacity: 1;
++    }
++
++    &--acesa &__emblema {
++        background: none;
++    }
++
++    &--acesa &__nome {
++        color: transparent;
++    }
++
++    // No apagão o formulário escurece junto, menos para quem está digitando.
++    &--apagada &__conteudo:not(:focus-within) {
++        opacity: 0.3;
++    }
++
++    // Formulário comprido, como o de criar conta.
++    &--curta {
++        padding-block: 10px;
++    }
++
++    &--curta &__conteudo {
++        gap: 0;
++    }
++
++    &--curta &__marca {
++        gap: 12px;
++    }
++
++    &--curta &__emblema {
++        width: 112px;
++    }
++
++    @include bp.mobile {
++        &__emblema {
++            width: 192px;
++        }
++
++        &__nome {
++            font-size: 45px;
++        }
++    }
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/parede.component.ts b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.ts
+new file mode 100644
+index 0000000..baf3af4
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/parede.component.ts
+@@ -0,0 +1,233 @@
++import {
++  afterNextRender,
++  Component,
++  DestroyRef,
++  ElementRef,
++  inject,
++  input,
++  isDevMode,
++  signal,
++  viewChild,
++} from '@angular/core';
++
++import type { CaixaParede, MedidasParede } from './medidas-parede';
++import { PintorParede } from './pintor-parede';
++import { RoteiroParede, type InstanteParede } from './roteiro-parede';
++
++const ENDERECO_EMBLEMA = '/marcas/contratados-emblema.svg';
++
++// Uns 30 quadros por segundo bastam, e o aparelho esquenta menos.
++const INTERVALO_QUADRO = 30;
++
++// Depois de 25 quadros com média pior que 80 ms, o desenho perde nitidez. Se já perdeu o que podia,
++// a parede para na luz branca.
++const QUADROS_PARA_JULGAR = 25;
++const QUADRO_LENTO = 80;
++const MENOR_NITIDEZ = 0.4;
++
++// Um quadro atrasado, como o de quem volta de outra aba, não faz o relógio pular.
++const MAIOR_PASSO = 0.25;
++
++/**
++ * Fundo do login e de criar conta. A luz passa pelo emblema e pelo nome, a parede racha e sangra
++ * num momento sorteado, tudo se apaga e recomeça. O formulário entra pelo `<ng-content>`.
++ *
++ * Sem placa de vídeo, fica a foto do concreto com o emblema branco. Com menos movimento pedido no
++ * aparelho, a parede fica parada na luz branca.
++ *
++ * Só no computador de quem programa: `/login?parede=20` para a parede no segundo 20 do evento.
++ */
++@Component({
++  selector: 'app-parede',
++  templateUrl: './parede.component.html',
++  styleUrl: './parede.component.scss',
++})
++export class Parede {
++  // Emblema menor, para o formulário comprido caber na tela.
++  readonly curta = input(false);
++
++  protected readonly acesa = signal(false);
++  protected readonly apagada = signal(false);
++
++  private readonly pagina = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
++  private readonly tela = viewChild.required<ElementRef<HTMLCanvasElement>>('tela');
++  private readonly emblema = viewChild.required<ElementRef<HTMLElement>>('emblema');
++  private readonly nome = viewChild.required<ElementRef<HTMLElement>>('nome');
++
++  private readonly roteiro = new RoteiroParede();
++  // Fora do navegador, como nos testes, `matchMedia` não existe.
++  private readonly menosMovimento = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
++  private readonly parar = new AbortController();
++  private readonly segundoFixo = lerSegundoFixo();
++
++  private pintor: PintorParede | null = null;
++  private medidas: MedidasParede | null = null;
++  private quadro = 0;
++  private ultimoQuadro = 0;
++
++  private nitidez = 1;
++  private cansou = false;
++  private quadrosJulgados = 0;
++  private mediaQuadro = 0;
++
++  // Para onde o mouse empurra a lâmpada, e onde ela já chegou.
++  private readonly mouse = { x: 0, y: 0 };
++  private readonly inclinacao = { x: 0, y: 0 };
++
++  constructor() {
++    afterNextRender(() => void this.comecar());
++    inject(DestroyRef).onDestroy(() => this.encerrar());
++  }
++
++  private async comecar(): Promise<void> {
++    try {
++      const [emblema] = await Promise.all([carregarImagem(ENDERECO_EMBLEMA), this.esperarFonte()]);
++      if (this.parar.signal.aborted) return;
++
++      this.pintor = new PintorParede(this.tela().nativeElement, emblema);
++    } catch (erro) {
++      this.desistir(erro);
++      return;
++    }
++
++    const { signal } = this.parar;
++    addEventListener('resize', () => this.refazer(), { signal });
++    addEventListener('pointermove', (evento) => this.seguirMouse(evento), { signal, passive: true });
++    this.menosMovimento?.addEventListener('change', () => this.refazer(), { signal });
++    this.tela().nativeElement.addEventListener('webglcontextlost', () => this.desistir(), { signal });
++
++    this.refazer();
++  }
++
++  /** O nome é desenhado com a fonte dele. Se ela não chegar, segue com a que houver. */
++  private async esperarFonte(): Promise<void> {
++    const { fontSize, fontFamily } = getComputedStyle(this.nome().nativeElement);
++    const carregou = document.fonts?.load(`${fontSize} ${fontFamily}`, 'CONTRATADOS');
++    const cansou = new Promise((seguir) => setTimeout(seguir, 2500));
++
++    await Promise.race([carregou?.catch(() => undefined), cansou]);
++  }
++
++  private pintarQuadro(agora: number): void {
++    const parada = !!this.menosMovimento?.matches || this.cansou || this.segundoFixo !== null;
++    if (!parada) this.quadro = requestAnimationFrame((quando) => this.pintarQuadro(quando));
++
++    const passou = agora - this.ultimoQuadro;
++    if (!parada && passou < INTERVALO_QUADRO) return;
++
++    try {
++      if (!parada && this.ultimoQuadro) this.julgarRitmo(passou);
++
++      const segundos = this.ultimoQuadro ? Math.min(passou / 1000, MAIOR_PASSO) : 0;
++      this.ultimoQuadro = agora;
++
++      this.medirPagina();
++      this.moverLampada();
++      this.mostrar(this.escolherInstante(parada, segundos));
++    } catch (erro) {
++      this.desistir(erro);
++    }
++  }
++
++  private escolherInstante(parada: boolean, segundos: number): InstanteParede {
++    if (this.segundoFixo !== null) return this.roteiro.mostrarEvento(this.segundoFixo);
++
++    return parada ? this.roteiro.parar() : this.roteiro.avancar(segundos);
++  }
++
++  private mostrar(instante: InstanteParede): void {
++    this.pintor!.pintar(instante, this.inclinacao);
++    this.acesa.set(true);
++    this.apagada.set(instante.escuro > 0.3);
++  }
++
++  /** Mede de novo só quando o tamanho da página ou a nitidez mudou. */
++  private medirPagina(): void {
++    const { width, height, left, top } = this.pagina.getBoundingClientRect();
++    if (this.medidas?.largura === width && this.medidas.altura === height) return;
++
++    const letras = document.createRange();
++    letras.selectNodeContents(this.nome().nativeElement);
++
++    const medir = (de: Element | Range): CaixaParede => {
++      const caixa = de.getBoundingClientRect();
++      return { x: caixa.left - left, y: caixa.top - top, largura: caixa.width, altura: caixa.height };
++    };
++
++    this.medidas = {
++      largura: width,
++      altura: height,
++      emblema: medir(this.emblema().nativeElement),
++      nome: medir(letras),
++    };
++    this.pintor!.medir(this.medidas, this.nome().nativeElement, this.nitidez);
++  }
++
++  private julgarRitmo(passou: number): void {
++    // Mais de um segundo é aba escondida, não aparelho lento.
++    if (passou > 1000) return;
++
++    this.mediaQuadro += (passou - this.mediaQuadro) * 0.1;
++    this.quadrosJulgados += 1;
++    if (this.quadrosJulgados < QUADROS_PARA_JULGAR || this.mediaQuadro < QUADRO_LENTO) return;
++
++    this.quadrosJulgados = 0;
++    this.mediaQuadro = 0;
++    this.medidas = null;
++
++    if (this.nitidez > MENOR_NITIDEZ) this.nitidez *= 0.62;
++    else this.cansou = true;
++  }
++
++  private seguirMouse(evento: PointerEvent): void {
++    if (evento.pointerType !== 'mouse') return;
++
++    this.mouse.x = (0.5 - evento.clientX / innerWidth) * 0.34;
++    this.mouse.y = (0.4 - evento.clientY / innerHeight) * 0.24;
++  }
++
++  private moverLampada(): void {
++    this.inclinacao.x += (this.mouse.x - this.inclinacao.x) * 0.06;
++    this.inclinacao.y += (this.mouse.y - this.inclinacao.y) * 0.06;
++  }
++
++  private refazer(): void {
++    this.medidas = null;
++    this.ultimoQuadro = 0;
++    cancelAnimationFrame(this.quadro);
++    this.quadro = requestAnimationFrame((quando) => this.pintarQuadro(quando));
++  }
++
++  /** Volta para a foto do concreto com o emblema branco. O login continua funcionando. */
++  private desistir(erro?: unknown): void {
++    if (erro) console.warn('A parede do login ficou parada.', erro);
++
++    this.encerrar();
++    this.acesa.set(false);
++    this.apagada.set(false);
++  }
++
++  private encerrar(): void {
++    this.parar.abort();
++    cancelAnimationFrame(this.quadro);
++    this.pintor?.soltar();
++    this.pintor = null;
++  }
++}
++
++function carregarImagem(endereco: string): Promise<HTMLImageElement> {
++  return new Promise((chegou, falhou) => {
++    const imagem = new Image();
++    imagem.onload = () => chegou(imagem);
++    imagem.onerror = () => falhou(new Error(`A imagem ${endereco} não carregou.`));
++    imagem.src = endereco;
++  });
++}
++
++function lerSegundoFixo(): number | null {
++  if (!isDevMode()) return null;
++
++  const segundo = new URLSearchParams(location.search).get('parede');
++
++  return segundo === null ? null : Number(segundo);
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/pintor-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/pintor-parede.ts
+new file mode 100644
+index 0000000..c487fe0
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/pintor-parede.ts
+@@ -0,0 +1,306 @@
++import { COLUNAS_EMBLEMA, COLUNAS_NOME, GotasParede } from './gotas-parede';
++import { acharFuro, ehGrande, type CaixaParede, type MedidasParede } from './medidas-parede';
++import { DesenhistaRachaduras } from './rachaduras-parede';
++import {
++  acharBeiraEmblema,
++  acharBeiraNome,
++  apararNome,
++  recortarEmblema,
++  recortarNome,
++} from './recortes-parede';
++import type { InstanteParede } from './roteiro-parede';
++import { ABERTAS, CENA, RAIOS, VERTICES } from './sombreadores-parede';
++
++// Pinta um instante da parede na tela, com a placa de vídeo.
++
++// Teto de pontos do desenho. Acima disso a diferença não se vê, e o aparelho sofre.
++const MAXIMO_PONTOS = 2_300_000;
++const MAXIMO_DENSIDADE = 1.5;
++const LADO_ABERTAS = 512;
++
++// Em que lugar da placa de vídeo fica cada imagem.
++const LUGAR = { moldeEmblema: 0, moldeNome: 1, raios: 2, moldeRachaduras: 3, abertas: 4 } as const;
++type Lugar = keyof typeof LUGAR;
++
++interface Programa {
++  programa: WebGLProgram;
++  campos: Map<string, WebGLUniformLocation>;
++}
++
++// Um desenho que não vai para a tela, e sim para uma imagem que o próximo desenho usa.
++interface Rascunho {
++  destino: WebGLFramebuffer;
++  largura: number;
++  altura: number;
++}
++
++export class PintorParede {
++  private readonly gl: WebGLRenderingContext;
++  private readonly programas: Record<'raios' | 'abertas' | 'cena', Programa>;
++  private readonly texturas = new Map<Lugar, WebGLTexture>();
++  private readonly moldeEmblema: HTMLCanvasElement;
++  private readonly rascunhoRaios: Rascunho;
++  private readonly rascunhoAbertas: Rascunho;
++
++  private medidas!: MedidasParede;
++  private letras!: CaixaParede;
++  private gotas!: GotasParede;
++  private escala = 1;
++
++  constructor(
++    private readonly tela: HTMLCanvasElement,
++    emblema: HTMLImageElement,
++  ) {
++    const gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
++    if (!gl) throw new Error('Este aparelho não desenha com a placa de vídeo.');
++
++    this.gl = gl;
++    this.programas = {
++      raios: this.criarPrograma(RAIOS),
++      abertas: this.criarPrograma(ABERTAS),
++      cena: this.criarPrograma(CENA),
++    };
++
++    // Um triângulo só, maior que a tela. Todo desenho aqui é a tela inteira.
++    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
++    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
++    gl.enableVertexAttribArray(0);
++    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
++    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
++
++    this.moldeEmblema = recortarEmblema(emblema);
++    this.guardarImagem('moldeEmblema', this.moldeEmblema);
++    this.rascunhoRaios = { destino: gl.createFramebuffer()!, largura: 0, altura: 0 };
++    this.rascunhoAbertas = {
++      destino: gl.createFramebuffer()!,
++      largura: LADO_ABERTAS,
++      altura: LADO_ABERTAS,
++    };
++  }
++
++  /** Refaz tudo que depende do tamanho da página. A nitidez vai de 0 a 1. */
++  medir(medidas: MedidasParede, nome: HTMLElement, nitidez: number): void {
++    this.medidas = medidas;
++
++    const { largura, altura } = medidas;
++    const densidade = Math.min(devicePixelRatio || 1, MAXIMO_DENSIDADE);
++    this.escala = Math.min(densidade, Math.sqrt(MAXIMO_PONTOS / (largura * altura))) * nitidez;
++    this.tela.width = Math.round(largura * this.escala);
++    this.tela.height = Math.round(altura * this.escala);
++
++    this.rascunhoRaios.largura = Math.round(largura * 0.5 * nitidez);
++    this.rascunhoRaios.altura = Math.round(altura * 0.5 * nitidez);
++    this.prepararRascunho('raios', this.rascunhoRaios);
++    this.prepararRascunho('abertas', this.rascunhoAbertas);
++
++    const moldeNome = recortarNome(nome, medidas.nome);
++    this.letras = apararNome(moldeNome, medidas.nome);
++    this.guardarImagem('moldeNome', moldeNome);
++
++    const rachaduras = this.desenharRachaduras();
++    this.guardarImagem('moldeRachaduras', rachaduras.imagem);
++
++    this.gotas = new GotasParede(
++      medidas,
++      rachaduras.pontos,
++      COLUNAS_EMBLEMA.map((coluna) => acharBeiraEmblema(this.moldeEmblema, medidas, coluna)),
++      COLUNAS_NOME.map((coluna) => acharBeiraNome(moldeNome, medidas, coluna)),
++    );
++  }
++
++  /** Pinta um instante. A inclinação é o quanto o mouse empurra a lâmpada. */
++  pintar(instante: InstanteParede, inclinacao: { x: number; y: number }): void {
++    const { gl } = this;
++
++    // Uma imagem não pode ser lida enquanto é desenhada: solta as duas antes de começar.
++    this.soltarImagem('raios');
++    this.soltarImagem('abertas');
++
++    this.desenhar('raios', instante, inclinacao, this.rascunhoRaios);
++    this.desenhar('abertas', instante, inclinacao, this.rascunhoAbertas);
++
++    this.prenderImagem('raios');
++    this.prenderImagem('abertas');
++    // As versões menores da imagem são o borrão da mancha em volta das rachaduras.
++    gl.generateMipmap(gl.TEXTURE_2D);
++
++    this.desenhar('cena', instante, inclinacao);
++  }
++
++  /** Devolve a memória da placa de vídeo. */
++  soltar(): void {
++    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
++  }
++
++  private desenharRachaduras(): DesenhistaRachaduras {
++    const { largura, altura, emblema } = this.medidas;
++    const rachaduras = new DesenhistaRachaduras(largura, altura);
++    const furo = (x: number, y: number) => acharFuro(this.medidas, x, y);
++
++    if (ehGrande(this.medidas)) {
++      rachaduras.desenharLonge([
++        { ...furo(1510, 410), ramos: 4, largura: 4.2, leva: 0, comprimento: largura * 0.15, giro: 0.5 },
++        { ...furo(410, 561), ramos: 4, largura: 4, leva: 1, comprimento: largura * 0.14, giro: 2.4 },
++        { ...furo(1690, 710), ramos: 3, largura: 3.6, leva: 3, comprimento: largura * 0.13, giro: 1.2 },
++        { ...furo(230, 150), ramos: 4, largura: 3.8, leva: 3, comprimento: largura * 0.13, giro: 0.4 },
++      ]);
++    } else {
++      const lugar = (x: number, y: number) => ({ x: largura * x, y: altura * y });
++
++      rachaduras.desenharLonge([
++        { ...lugar(0.93, 0.09), ramos: 4, largura: 3, leva: 0, comprimento: largura * 0.34, giro: 2 },
++        { ...lugar(0.05, 0.24), ramos: 4, largura: 2.8, leva: 1, comprimento: largura * 0.32, giro: 5.6 },
++        { ...lugar(0.5, 0.86), ramos: 4, largura: 2.6, leva: 3, comprimento: largura * 0.4, giro: 0.3 },
++      ]);
++    }
++
++    rachaduras.desenharEmVolta(emblema, ehGrande(this.medidas));
++
++    return rachaduras;
++  }
++
++  private desenhar(
++    qual: 'raios' | 'abertas' | 'cena',
++    instante: InstanteParede,
++    inclinacao: { x: number; y: number },
++    rascunho?: Rascunho,
++  ): void {
++    const { gl } = this;
++    const { programa, campos } = this.programas[qual];
++    const largura = rascunho?.largura ?? this.tela.width;
++    const altura = rascunho?.altura ?? this.tela.height;
++
++    gl.bindFramebuffer(gl.FRAMEBUFFER, rascunho?.destino ?? null);
++    gl.viewport(0, 0, largura, altura);
++    gl.useProgram(programa);
++
++    const numero = (campo: string, valor: number) => gl.uniform1f(campos.get(campo) ?? null, valor);
++    const dupla = (campo: string, x: number, y: number) => gl.uniform2f(campos.get(campo) ?? null, x, y);
++    const caixa = (campo: string, { x, y, largura: l, altura: a }: CaixaParede) =>
++      gl.uniform4f(campos.get(campo) ?? null, x, y, l, a);
++
++    dupla('tamanho', largura, altura);
++    numero('escala', largura / this.medidas.largura);
++    dupla('pagina', this.medidas.largura, this.medidas.altura);
++    caixa('caixaEmblema', this.medidas.emblema);
++    caixa('caixaNome', this.medidas.nome);
++
++    // As duas lâmpadas balançam juntas, com o tempo, com o mouse e com cada rachadura.
++    const { tempo } = instante;
++    const paraLado =
++      Math.sin(tempo * 0.23) * 0.12 +
++      Math.sin(tempo * 0.11 + 2) * 0.06 +
++      inclinacao.x +
++      instante.tremida * 0.05;
++    const paraBaixo = Math.cos(tempo * 0.19) * 0.09 - 0.02 + inclinacao.y;
++    const { emblema } = this.medidas;
++    dupla(
++      'lampadaEmblema',
++      emblema.x + emblema.largura * (0.5 + paraLado),
++      emblema.y + emblema.altura * 0.5 + paraBaixo * emblema.largura,
++    );
++    dupla(
++      'lampadaNome',
++      this.letras.x + this.letras.largura * (0.5 + paraLado * 0.9),
++      this.letras.y + this.letras.altura / 2 + paraBaixo * 40,
++    );
++
++    numero('tempo', tempo);
++    numero('forca', instante.forca);
++    numero('escuro', instante.escuro);
++    numero('sangueEmblema', instante.sangueEmblema);
++    numero('sangueNome', instante.sangueNome);
++    gl.uniform1fv(campos.get('aberturas') ?? null, instante.aberturas);
++    gl.uniform4fv(campos.get('fios') ?? null, this.gotas.calcularFios(instante.evento));
++
++    for (const [nome, lugar] of Object.entries(LUGAR)) {
++      gl.uniform1i(campos.get(nome) ?? null, lugar);
++    }
++
++    gl.drawArrays(gl.TRIANGLES, 0, 3);
++  }
++
++  private prepararRascunho(lugar: Lugar, rascunho: Rascunho): void {
++    const { gl } = this;
++    const textura = this.criarTextura(lugar);
++    const { largura, altura } = rascunho;
++
++    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, largura, altura, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
++    this.ajustarTextura(lugar === 'abertas');
++
++    gl.bindFramebuffer(gl.FRAMEBUFFER, rascunho.destino);
++    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, textura, 0);
++  }
++
++  private guardarImagem(lugar: Lugar, imagem: HTMLCanvasElement): void {
++    const { gl } = this;
++
++    this.criarTextura(lugar);
++    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagem);
++    this.ajustarTextura(true);
++  }
++
++  private criarTextura(lugar: Lugar): WebGLTexture {
++    this.gl.deleteTexture(this.texturas.get(lugar) ?? null);
++
++    const textura = this.gl.createTexture()!;
++    this.texturas.set(lugar, textura);
++    this.prenderImagem(lugar);
++
++    return textura;
++  }
++
++  /** Com versões menores, a imagem pode ser lida borrada. O lado dela precisa ser potência de 2. */
++  private ajustarTextura(comMenores: boolean): void {
++    const { gl } = this;
++    const reduzir = comMenores ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR;
++
++    if (comMenores) gl.generateMipmap(gl.TEXTURE_2D);
++    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, reduzir);
++    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
++    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
++  }
++
++  private prenderImagem(lugar: Lugar): void {
++    this.gl.activeTexture(this.gl.TEXTURE0 + LUGAR[lugar]);
++    this.gl.bindTexture(this.gl.TEXTURE_2D, this.texturas.get(lugar) ?? null);
++  }
++
++  private soltarImagem(lugar: Lugar): void {
++    this.gl.activeTexture(this.gl.TEXTURE0 + LUGAR[lugar]);
++    this.gl.bindTexture(this.gl.TEXTURE_2D, null);
++  }
++
++  private criarPrograma(fragmentos: string): Programa {
++    const { gl } = this;
++    const programa = gl.createProgram()!;
++
++    gl.attachShader(programa, this.compilar(gl.VERTEX_SHADER, VERTICES));
++    gl.attachShader(programa, this.compilar(gl.FRAGMENT_SHADER, fragmentos));
++    gl.bindAttribLocation(programa, 0, 'canto');
++    gl.linkProgram(programa);
++
++    // Um campo de lista aparece como "fios[0]". Guarda só "fios".
++    const campos = new Map<string, WebGLUniformLocation>();
++    const quantos = gl.getProgramParameter(programa, gl.ACTIVE_UNIFORMS) as number;
++    for (let numero = 0; numero < quantos; numero++) {
++      const { name } = gl.getActiveUniform(programa, numero)!;
++      campos.set(name.replace('[0]', ''), gl.getUniformLocation(programa, name)!);
++    }
++
++    return { programa, campos };
++  }
++
++  private compilar(tipo: number, texto: string): WebGLShader {
++    const { gl } = this;
++    const sombreador = gl.createShader(tipo)!;
++
++    gl.shaderSource(sombreador, texto);
++    gl.compileShader(sombreador);
++    if (!gl.getShaderParameter(sombreador, gl.COMPILE_STATUS)) {
++      throw new Error(gl.getShaderInfoLog(sombreador) ?? 'O sombreador não compilou.');
++    }
++
++    return sombreador;
++  }
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/rachaduras-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/rachaduras-parede.ts
+new file mode 100644
+index 0000000..51dc77a
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/rachaduras-parede.ts
+@@ -0,0 +1,187 @@
++import type { CaixaParede } from './medidas-parede';
++
++// Desenha todas as rachaduras da parede de uma vez, numa imagem só.
++//
++// A cor de cada traço não é para ver, é um recado para o desenho:
++//   vermelho = em que leva ela abre;
++//   verde    = quanto do caminho já andou, para ela abrir do começo para a ponta.
++
++export const LEVAS = 8;
++
++const LADO_IMAGEM = 2048;
++const ULTIMA_LEVA = LEVAS - 1;
++const VOLTA_INTEIRA = Math.PI * 2;
++
++// Um lugar da rachadura por onde o sangue pode escorrer.
++export interface PontoRachadura {
++  x: number;
++  y: number;
++  largura: number;
++  leva: number;
++  // Parte do caminho em que ele está, de 0 a 1.
++  caminho: number;
++}
++
++interface Ramo {
++  x: number;
++  y: number;
++  direcao: number;
++  largura: number;
++  leva: number;
++  comprimento: number;
++  // 0 é o tronco. O galho de um galho não solta outro.
++  nivel: number;
++}
++
++// Uma rachadura em estrela, com vários ramos saindo do mesmo lugar.
++interface Estrela {
++  x: number;
++  y: number;
++  ramos: number;
++  largura: number;
++  leva: number;
++  comprimento: number;
++  giro: number;
++}
++
++export class DesenhistaRachaduras {
++  readonly imagem = document.createElement('canvas');
++  readonly pontos: PontoRachadura[] = [];
++
++  private readonly pincel: CanvasRenderingContext2D;
++  // Semente fixa: a parede racha sempre nos mesmos lugares.
++  private readonly sortear = criarSorteio(17);
++
++  constructor(
++    private readonly largura: number,
++    private readonly altura: number,
++  ) {
++    this.imagem.width = LADO_IMAGEM;
++    this.imagem.height = LADO_IMAGEM;
++
++    this.pincel = this.imagem.getContext('2d')!;
++    this.pincel.scale(LADO_IMAGEM / largura, LADO_IMAGEM / altura);
++    this.pincel.lineCap = 'round';
++  }
++
++  /** No computador, as primeiras abrem longe, nos furos da parede. No celular, nas beiradas. */
++  desenharLonge(estrelas: Estrela[]): void {
++    for (const estrela of estrelas) {
++      for (let numero = 0; numero < estrela.ramos; numero++) {
++        this.desenharRamo({
++          x: estrela.x,
++          y: estrela.y,
++          direcao: estrela.giro + ((numero + this.sortear() * 0.6) / estrela.ramos) * VOLTA_INTEIRA,
++          largura: estrela.largura * this.variar(0.7, 1.2),
++          leva: estrela.leva + (numero > estrela.ramos / 2 ? 1 : 0),
++          comprimento: estrela.comprimento * this.variar(0.6, 1.2),
++          nivel: 0,
++        });
++      }
++    }
++  }
++
++  /** As outras saem do emblema para todos os lados. */
++  desenharEmVolta(emblema: CaixaParede, grande: boolean): void {
++    const levas = grande ? [4, 2, 5, 3, 6, 4, 2, 5, 3, 6] : [4, 2, 5, 3, 6, 4, 2, 5];
++    const diagonal = Math.hypot(this.largura, this.altura);
++
++    levas.forEach((leva, numero) => {
++      const direcao = ((numero + this.variar(0.15, 0.85)) / levas.length) * VOLTA_INTEIRA;
++
++      this.desenharRamo({
++        x: emblema.x + emblema.largura / 2 + Math.cos(direcao) * emblema.largura * 0.46,
++        y: emblema.y + emblema.altura / 2 + Math.sin(direcao) * emblema.largura * 0.44,
++        direcao,
++        largura: grande ? this.variar(3.4, 6) : this.variar(2.8, 4.4),
++        leva,
++        comprimento: this.variar(0.5, 1) * diagonal * (grande ? 0.42 : 0.3),
++        nivel: 0,
++      });
++    });
++  }
++
++  /** Um ramo é uma fila de pedaços curtos e tortos, que afina e solta galhos. */
++  private desenharRamo(ramo: Ramo): void {
++    const tronco = ramo.nivel === 0;
++    const pedacos = [{ x: ramo.x, y: ramo.y, largura: ramo.largura }];
++    const galhos: Ramo[] = [];
++
++    let { x, y, largura } = ramo;
++    let andou = 0;
++
++    while (andou < ramo.comprimento && largura > 0.35) {
++      const passo = (tronco ? 8 : 5) + this.sortear() * this.sortear() * (tronco ? 44 : 26);
++      const direcao = ramo.direcao + (this.sortear() - 0.5) * (tronco ? 1.25 : 1.5);
++
++      x += Math.cos(direcao) * passo;
++      y += Math.sin(direcao) * passo;
++      andou += passo;
++      pedacos.push({ x, y, largura: largura * this.variar(0.45, 1.2) });
++      largura *= tronco ? 0.966 : 0.955;
++
++      const soltaGalho = this.sortear() < (tronco ? 0.2 : 0.07);
++      if (pedacos.length <= 3 || ramo.nivel >= 2 || !soltaGalho) continue;
++
++      galhos.push({
++        x,
++        y,
++        direcao: direcao + (this.sortear() < 0.5 ? -1 : 1) * this.variar(0.45, 1.2),
++        largura: largura * 0.68,
++        leva: Math.min(ULTIMA_LEVA, ramo.leva + 1 + Math.floor(this.sortear() * 2)),
++        comprimento: ramo.comprimento * this.variar(0.18, 0.52),
++        nivel: ramo.nivel + 1,
++      });
++    }
++
++    this.tracarPedacos(pedacos, andou, ramo.leva);
++    galhos.forEach((galho) => this.desenharRamo(galho));
++  }
++
++  private tracarPedacos(
++    pedacos: { x: number; y: number; largura: number }[],
++    comprimento: number,
++    leva: number,
++  ): void {
++    let andou = 0;
++
++    for (let numero = 1; numero < pedacos.length; numero++) {
++      const antes = pedacos[numero - 1];
++      const agora = pedacos[numero];
++
++      andou += Math.hypot(agora.x - antes.x, agora.y - antes.y);
++      const caminho = Math.min(1, andou / comprimento);
++
++      this.pincel.strokeStyle = `rgb(${leva * 25.5}, ${caminho * 255}, 0)`;
++      this.pincel.lineWidth = agora.largura;
++      this.pincel.beginPath();
++      this.pincel.moveTo(antes.x, antes.y);
++      this.pincel.lineTo(agora.x, agora.y);
++      this.pincel.stroke();
++
++      // O sangue sai do meio da rachadura, e só de onde ela é larga o bastante para se ver.
++      const noMeio = numero > 1 && numero < pedacos.length * 0.7;
++      if (noMeio && agora.largura > 1.3 && this.sortear() < 0.24) {
++        this.pontos.push({ ...agora, leva, caminho });
++      }
++    }
++  }
++
++  private variar(menor: number, maior: number): number {
++    return menor + this.sortear() * (maior - menor);
++  }
++}
++
++/** Sorteio que dá sempre a mesma sequência para a mesma semente. */
++export function criarSorteio(semente: number): () => number {
++  let estado = semente;
++
++  return () => {
++    estado = (estado + 0x6d2b79f5) | 0;
++
++    let valor = Math.imul(estado ^ (estado >>> 15), 1 | estado);
++    valor = (valor + Math.imul(valor ^ (valor >>> 7), 61 | valor)) ^ valor;
++
++    return ((valor ^ (valor >>> 14)) >>> 0) / 4294967296;
++  };
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/recortes-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/recortes-parede.ts
+new file mode 100644
+index 0000000..0652e8a
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/recortes-parede.ts
+@@ -0,0 +1,127 @@
++import type { CaixaParede, MedidasParede } from './medidas-parede';
++
++// O emblema e o nome são recortes na parede. Aqui eles viram imagens, que o desenho usa como molde
++// para saber por onde a luz passa e onde o sangue cobre.
++
++// Folga em volta de cada recorte, para o brilho ter para onde ir. O PintorParede repete estes
++// números no texto dos sombreadores.
++export const FOLGA_EMBLEMA = 0.15;
++export const FOLGA_NOME = 24;
++
++const LADO_EMBLEMA = 1024;
++const LARGURA_NOME = 2048;
++const ALTURA_NOME = 512;
++
++// Acima disto o ponto conta como recorte. Vai de 0 a 255.
++const OPACO = 128;
++
++/** Desenha o emblema no meio de uma imagem quadrada. */
++export function recortarEmblema(emblema: HTMLImageElement): HTMLCanvasElement {
++  const { imagem, pincel } = criarImagem(LADO_EMBLEMA, LADO_EMBLEMA);
++  const lado = LADO_EMBLEMA / (1 + FOLGA_EMBLEMA * 2);
++
++  pincel.drawImage(emblema, lado * FOLGA_EMBLEMA, lado * FOLGA_EMBLEMA, lado, lado);
++
++  return imagem;
++}
++
++/** Desenha o nome letra por letra, cada uma onde a página a colocou. */
++export function recortarNome(elemento: HTMLElement, caixa: CaixaParede): HTMLCanvasElement {
++  const { imagem, pincel } = criarImagem(LARGURA_NOME, ALTURA_NOME);
++  const estilo = getComputedStyle(elemento);
++  const texto = elemento.firstChild as Text;
++  const trecho = document.createRange();
++
++  trecho.selectNodeContents(elemento);
++  const comeco = trecho.getBoundingClientRect().left;
++
++  pincel.scale(
++    LARGURA_NOME / (caixa.largura + FOLGA_NOME * 2),
++    ALTURA_NOME / (caixa.altura + FOLGA_NOME * 2),
++  );
++  pincel.translate(FOLGA_NOME, FOLGA_NOME);
++  pincel.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
++  const linha = pincel.measureText('A').fontBoundingBoxAscent;
++
++  for (let numero = 0; numero < texto.length; numero++) {
++    trecho.setStart(texto, numero);
++    trecho.setEnd(texto, numero + 1);
++    pincel.fillText(texto.data[numero], trecho.getBoundingClientRect().left - comeco, linha);
++  }
++
++  return imagem;
++}
++
++/** A caixa só das letras, sem o espaço vazio que a fonte deixa em cima e embaixo. */
++export function apararNome(imagem: HTMLCanvasElement, caixa: CaixaParede): CaixaParede {
++  const pontos = imagem.getContext('2d')!.getImageData(0, 0, LARGURA_NOME, ALTURA_NOME).data;
++  const escala = (caixa.altura + FOLGA_NOME * 2) / ALTURA_NOME;
++  let cima = ALTURA_NOME;
++  let baixo = 0;
++
++  for (let ponto = 3; ponto < pontos.length; ponto += 16) {
++    if (pontos[ponto] <= OPACO) continue;
++
++    const linha = Math.floor(ponto / 4 / LARGURA_NOME);
++    cima = Math.min(cima, linha);
++    baixo = linha;
++  }
++
++  if (baixo <= cima) return caixa;
++
++  return {
++    ...caixa,
++    y: caixa.y - FOLGA_NOME + cima * escala,
++    altura: (baixo - cima) * escala,
++  };
++}
++
++/** De onde o sangue pinga: o ponto mais baixo do emblema numa coluna, de 0 a 1 da largura dele. */
++export function acharBeiraEmblema(
++  imagem: HTMLCanvasElement,
++  medidas: MedidasParede,
++  coluna: number,
++): { x: number; y: number } | null {
++  const inteiro = 1 + FOLGA_EMBLEMA * 2;
++  const baixo = acharBaixo(imagem, (coluna + FOLGA_EMBLEMA) / inteiro);
++  if (baixo === null) return null;
++
++  const { x, y, largura, altura } = medidas.emblema;
++
++  return { x: x + coluna * largura, y: y + (baixo * inteiro - FOLGA_EMBLEMA) * altura };
++}
++
++/** O mesmo para o nome. Entre uma letra e outra não há de onde pingar. */
++export function acharBeiraNome(
++  imagem: HTMLCanvasElement,
++  medidas: MedidasParede,
++  coluna: number,
++): { x: number; y: number } | null {
++  const { x, y, largura, altura } = medidas.nome;
++  const baixo = acharBaixo(
++    imagem,
++    (coluna * largura + FOLGA_NOME) / (largura + FOLGA_NOME * 2),
++  );
++  if (baixo === null) return null;
++
++  return { x: x + coluna * largura, y: y - FOLGA_NOME + baixo * (altura + FOLGA_NOME * 2) };
++}
++
++function acharBaixo(imagem: HTMLCanvasElement, coluna: number): number | null {
++  const x = Math.min(imagem.width - 1, Math.round(coluna * imagem.width));
++  const pontos = imagem.getContext('2d')!.getImageData(x, 0, 1, imagem.height).data;
++
++  for (let linha = imagem.height - 1; linha >= 0; linha--) {
++    if (pontos[linha * 4 + 3] > OPACO) return linha / imagem.height;
++  }
++
++  return null;
++}
++
++function criarImagem(largura: number, altura: number) {
++  const imagem = document.createElement('canvas');
++  imagem.width = largura;
++  imagem.height = altura;
++
++  return { imagem, pincel: imagem.getContext('2d', { willReadFrequently: true })! };
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.spec.ts b/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.spec.ts
+new file mode 100644
+index 0000000..4f3e7da
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.spec.ts
+@@ -0,0 +1,82 @@
++import { describe, expect, it } from 'vitest';
++
++import { RoteiroParede, type InstanteParede } from './roteiro-parede';
++
++/** Anda o relógio de meio em meio segundo e devolve o último instante. */
++function andar(roteiro: RoteiroParede, segundos: number): InstanteParede {
++  let instante = roteiro.avancar(0);
++  for (let passo = 0; passo < segundos * 2; passo++) instante = roteiro.avancar(0.5);
++
++  return instante;
++}
++
++describe('RoteiroParede', () => {
++  it('espera de 10 segundos a 1 minuto, conforme o sorteio', () => {
++    expect(andar(new RoteiroParede(() => 0), 9.5).evento).toBe(-1);
++    expect(andar(new RoteiroParede(() => 0), 10).evento).toBe(0);
++
++    expect(andar(new RoteiroParede(() => 1), 59.5).evento).toBe(-1);
++    expect(andar(new RoteiroParede(() => 1), 60).evento).toBe(0);
++  });
++
++  it('na calma nada rachou nem sangrou', () => {
++    const calma = andar(new RoteiroParede(() => 0), 5);
++
++    expect(calma.aberturas.every((abertura) => abertura === 0)).toBe(true);
++    expect(calma.sangueEmblema).toBe(0);
++    expect(calma.sangueNome).toBe(0);
++    expect(calma.escuro).toBe(0);
++  });
++
++  it('racha aos poucos, cobre o emblema e só depois termina o nome', () => {
++    const roteiro = new RoteiroParede(() => 0);
++    const contarAbertas = (instante: InstanteParede) =>
++      instante.aberturas.filter((abertura) => abertura > 0).length;
++
++    expect(contarAbertas(andar(roteiro, 11))).toBe(1);
++    expect(contarAbertas(roteiro.mostrarEvento(10))).toBe(4);
++    expect(contarAbertas(roteiro.mostrarEvento(18))).toBe(8);
++
++    const emblemaCoberto = roteiro.mostrarEvento(27);
++    expect(emblemaCoberto.sangueEmblema).toBe(1);
++    expect(emblemaCoberto.sangueNome).toBeLessThan(0.2);
++    expect(roteiro.mostrarEvento(34).sangueNome).toBe(1);
++  });
++
++  it('fica dez segundos coberta, apaga de uma vez e recomeça limpa', () => {
++    const roteiro = new RoteiroParede(() => 0);
++
++    expect(roteiro.mostrarEvento(43.9).escuro).toBe(0);
++    expect(roteiro.mostrarEvento(44.1).escuro).toBe(1);
++
++    const recomeco = andar(roteiro, 58);
++    expect(recomeco.evento).toBe(-1);
++    expect(recomeco.sangueEmblema).toBe(0);
++  });
++
++  it('nunca pisca mais de três vezes por segundo', () => {
++    const roteiro = new RoteiroParede(() => 0);
++    const forcas: number[] = [];
++    for (let segundo = 0; segundo < 46; segundo += 0.02) {
++      const { forca, escuro } = roteiro.mostrarEvento(segundo);
++      forcas.push(forca * (1 - escuro));
++    }
++
++    // Uma piscada é uma queda de 10% ou mais seguida de volta.
++    for (let comeco = 0; comeco + 50 < forcas.length; comeco += 5) {
++      const trecho = forcas.slice(comeco, comeco + 50);
++      let topo = trecho[0];
++      let caiu = false;
++      let piscadas = 0;
++      for (const forca of trecho) {
++        if (!caiu && forca < topo * 0.9) caiu = true;
++        else if (caiu && forca > topo * 0.98) {
++          caiu = false;
++          piscadas++;
++        }
++        if (!caiu) topo = Math.max(topo, forca);
++      }
++      expect(piscadas).toBeLessThanOrEqual(3);
++    }
++  });
++});
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.ts
+new file mode 100644
+index 0000000..a7c5f7f
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/roteiro-parede.ts
+@@ -0,0 +1,145 @@
++// O que acontece com a parede do login, e quando.
++//
++// A volta inteira: calma, rachaduras, sangue no emblema, sangue no nome, tudo coberto, apagão e
++// calma de novo. Aqui só tem tempo e número. Quem desenha é o PintorParede.
++
++// Quanto a calma dura. É sorteado a cada volta, para ninguém saber quando começa.
++const CALMA_MENOR = 10;
++const CALMA_MAIOR = 60;
++
++// Os tempos abaixo são em segundos, contados da primeira rachadura.
++const RACHADURAS = [0, 3.5, 6.5, 9, 11.4, 13.4, 15.2, 17] as const;
++const SANGUE_EMBLEMA = { comeca: 16, termina: 27 };
++const SANGUE_NOME = { comeca: 26, termina: 34 };
++const APAGA = 44;
++const TERMINA = 45.8;
++
++// Antes da primeira rachadura não aconteceu nada.
++const ANTES = -1;
++
++// O segundo em que a parede fica parada para quem pediu menos movimento.
++const SEGUNDO_PARADO = 3;
++
++// Um instante da parede, com tudo que o desenho precisa saber.
++export interface InstanteParede {
++  // Relógio que nunca volta. Move a poeira e a lâmpada.
++  tempo: number;
++  // Segundos desde a primeira rachadura, ou -1 na calma.
++  evento: number;
++  // Há quantos segundos cada leva de rachaduras abriu. Zero é fechada.
++  aberturas: number[];
++  // Quanto do emblema e do nome o sangue já cobriu, de 0 a 1.
++  sangueEmblema: number;
++  sangueNome: number;
++  // Força da luz, perto de 1.
++  forca: number;
++  // Tremida da lâmpada quando uma leva de rachaduras abre.
++  tremida: number;
++  // De 0, aceso, a 1, tudo apagado.
++  escuro: number;
++}
++
++export class RoteiroParede {
++  private tempo = 0;
++  private segundosVolta = 0;
++  private primeiraVolta = true;
++  private calma: number;
++
++  constructor(private readonly sortear: () => number = Math.random) {
++    this.calma = this.sortearCalma();
++  }
++
++  /** Anda o relógio e diz como a parede está agora. */
++  avancar(segundos: number): InstanteParede {
++    this.tempo += segundos;
++    this.segundosVolta += segundos;
++
++    if (this.segundosVolta - this.calma >= TERMINA) this.recomecar();
++
++    const emCalma = this.segundosVolta < this.calma;
++    const evento = emCalma ? ANTES : this.segundosVolta - this.calma;
++
++    // A luz só volta do apagão a partir da segunda volta.
++    const acendendo = this.primeiraVolta ? 1 : calcularAcendimento(this.segundosVolta);
++
++    return montarInstante(this.tempo, evento, acendendo);
++  }
++
++  /** A parede parada na luz branca. */
++  parar(): InstanteParede {
++    return montarInstante(SEGUNDO_PARADO, ANTES, 1);
++  }
++
++  /** A parede num segundo escolhido do evento, para conferir o desenho sem esperar o sorteio. */
++  mostrarEvento(evento: number): InstanteParede {
++    return montarInstante(evento + CALMA_MENOR, evento, 1);
++  }
++
++  private recomecar(): void {
++    this.segundosVolta = 0;
++    this.primeiraVolta = false;
++    this.calma = this.sortearCalma();
++  }
++
++  private sortearCalma(): number {
++    return CALMA_MENOR + this.sortear() * (CALMA_MAIOR - CALMA_MENOR);
++  }
++}
++
++/** Quando cada leva de rachaduras abre, contado da primeira. */
++export function calcularInicioRachadura(leva: number): number {
++  return RACHADURAS[leva];
++}
++
++/** Sobe de 0 a 1 entre dois pontos, começando e terminando devagar. */
++export function suavizar(inicio: number, fim: number, valor: number): number {
++  const parte = limitar((valor - inicio) / (fim - inicio));
++
++  return parte * parte * (3 - 2 * parte);
++}
++
++function limitar(valor: number): number {
++  return Math.min(1, Math.max(0, valor));
++}
++
++function montarInstante(tempo: number, evento: number, aceso: number): InstanteParede {
++  // A lâmpada nunca fica parada: a força varia bem pouco, como luz antiga.
++  let forca = 0.95 + 0.05 * Math.sin(tempo * 0.7) * Math.sin(tempo * 0.31);
++  let tremida = 0;
++
++  // Cada leva que abre derruba a luz por um instante. As levas ficam a mais de 1,5 segundo uma da
++  // outra de propósito: piscar rápido faz mal a quem tem epilepsia fotossensível.
++  for (const inicio of RACHADURAS) {
++    const passou = evento - inicio;
++    if (passou <= 0 || passou > 1.2) continue;
++
++    tremida += Math.exp(-passou * 5) * Math.sin(passou * 26);
++    forca *= 1 - 0.34 * Math.exp(-passou * 7);
++  }
++
++  // Com tudo coberto, a luz respira devagar.
++  const coberto = suavizar(SANGUE_NOME.termina, SANGUE_NOME.termina + 2, evento);
++  forca *= 1 - coberto * (0.1 + 0.1 * Math.sin((evento - SANGUE_NOME.termina) * 1.5));
++
++  return {
++    tempo,
++    evento,
++    aberturas: RACHADURAS.map((inicio) => Math.max(0, evento - inicio)),
++    sangueEmblema: calcularCobertura(SANGUE_EMBLEMA, evento),
++    sangueNome: calcularCobertura(SANGUE_NOME, evento),
++    forca,
++    tremida,
++    escuro: evento > APAGA ? 1 : 1 - aceso,
++  };
++}
++
++function calcularCobertura(trecho: { comeca: number; termina: number }, evento: number): number {
++  return limitar((evento - trecho.comeca) / (trecho.termina - trecho.comeca));
++}
++
++/** A luz volta com uma piscada fraca e depois acende de vez. */
++function calcularAcendimento(segundos: number): number {
++  const piscada = 0.5 * suavizar(0.05, 0.1, segundos) * (1 - suavizar(0.16, 0.24, segundos));
++
++  return Math.max(piscada, suavizar(0.55, 1.1, segundos));
++}
+diff --git a/frontend-v5/src/app/modules/autenticacao/parede/sombreadores-parede.ts b/frontend-v5/src/app/modules/autenticacao/parede/sombreadores-parede.ts
+new file mode 100644
+index 0000000..5c06099
+--- /dev/null
++++ b/frontend-v5/src/app/modules/autenticacao/parede/sombreadores-parede.ts
+@@ -0,0 +1,425 @@
++import { FOLGA_EMBLEMA, FOLGA_NOME } from './recortes-parede';
++import { GOTAS, GOTAS_PAREDE } from './gotas-parede';
++import { LEVAS } from './rachaduras-parede';
++
++// O que roda na placa de vídeo. São três desenhos, nesta ordem:
++//   1. RAIOS: a luz que sai do emblema e do nome, em metade do tamanho.
++//   2. ABERTAS: só as rachaduras que já abriram e já encheram de sangue, para a mancha em volta.
++//   3. CENA: junta a parede, a luz, as rachaduras, os fios e os recortes.
++//
++// A foto do concreto não está aqui. Ela é o fundo da página, e a CENA pinta por cima dela.
++
++export const VERTICES = `
++attribute vec2 canto;
++
++void main() {
++  gl_Position = vec4(canto, 0., 1.);
++}`;
++
++/** Número com casa decimal, do jeito que o GLSL exige. */
++const decimal = (valor: number): string => valor.toFixed(4);
++
++const COMUM = `
++precision highp float;
++
++uniform vec2 tamanho;          // do desenho, em pontos
++uniform float escala;          // pontos do desenho em cada pixel da página
++uniform vec2 pagina;           // largura e altura da parede, em pixels
++uniform vec4 caixaEmblema;     // x, y, largura, altura
++uniform vec4 caixaNome;
++uniform vec2 lampadaEmblema;   // as lâmpadas ficam atrás de cada recorte
++uniform vec2 lampadaNome;
++
++uniform float tempo;
++uniform float forca;
++uniform float escuro;
++uniform float sangueEmblema;   // 0 limpo, 1 coberto
++uniform float sangueNome;
++uniform float aberturas[${LEVAS}];
++
++uniform sampler2D moldeEmblema;
++uniform sampler2D moldeNome;
++uniform sampler2D moldeRachaduras;
++uniform sampler2D raios;
++uniform sampler2D abertas;
++
++// ---------- sorteio e manchas
++
++float aleatorio(vec2 p) {
++  p = fract(p * vec2(.1031, .1030));
++  p += dot(p, p.yx + 33.33);
++  return fract((p.x + p.y) * p.x);
++}
++
++vec2 aleatorio2(vec2 p) {
++  float primeiro = aleatorio(p);
++  return vec2(primeiro, aleatorio(p + primeiro + 17.7));
++}
++
++// Mancha macia, de 0 a 1.
++float mancha(vec2 p) {
++  vec2 canto = floor(p);
++  vec2 dentro = fract(p);
++  dentro = dentro * dentro * (3. - 2. * dentro);
++
++  float cima = mix(aleatorio(canto), aleatorio(canto + vec2(1., 0.)), dentro.x);
++  float baixo = mix(aleatorio(canto + vec2(0., 1.)), aleatorio(canto + 1.), dentro.x);
++  return mix(cima, baixo, dentro.y);
++}
++
++float manchaFina(vec2 p) {
++  return mancha(p) * .55 + mancha(p * 2.1 + 3.7) * .3 + mancha(p * 4.3 + 9.1) * .15;
++}
++
++// ---------- onde estou
++
++// O ponto da página, em pixels, contado de cima para baixo.
++vec2 acharPonto() {
++  return vec2(gl_FragCoord.x, tamanho.y - gl_FragCoord.y) / escala;
++}
++
++vec2 acharNoEmblema(vec2 ponto) {
++  return ((ponto - caixaEmblema.xy) / caixaEmblema.zw + ${decimal(FOLGA_EMBLEMA)}) / ${decimal(1 + FOLGA_EMBLEMA * 2)};
++}
++
++vec2 acharNoNome(vec2 ponto) {
++  return (ponto - caixaNome.xy + ${decimal(FOLGA_NOME)}) / (caixaNome.zw + ${decimal(FOLGA_NOME * 2)});
++}
++
++float estaDentro(vec2 lugar) {
++  return step(0., lugar.x) * step(0., lugar.y) * step(lugar.x, 1.) * step(lugar.y, 1.);
++}
++
++// ---------- o sangue que desce por cima dos recortes
++
++// Devolve se já cobriu (x) e a espessura (y). "lugar" vai de 0 a 1 na caixa do recorte, e "coluna"
++// usa sempre a largura do emblema, para os dentes terem o mesmo tamanho nos dois.
++vec2 cobrir(vec2 lugar, float coluna, float andamento, float semente) {
++  // A frente do sangue não é reta: dentes largos, médios e finos.
++  float dentes = mancha(vec2(coluna * 5., 2. + semente)) * .26
++    + pow(mancha(vec2(coluna * 17., 7. + semente)), 3.) * .5
++    + pow(mancha(vec2(coluna * 41., 11. + semente)), 4.) * .22;
++  float frente = andamento * 1.8 - .64 + dentes * (.35 + andamento * .9);
++
++  float espessura = .35 + .65 * manchaFina(vec2(coluna * 13. + semente, lugar.y * 2.6 - tempo * .11));
++  // Perto da frente ele acumula.
++  espessura = mix(espessura, 1., smoothstep(.09, 0., frente - lugar.y));
++
++  return vec2(smoothstep(0., .018, frente - lugar.y), espessura);
++}
++
++vec2 cobrirEmblema(vec2 ponto) {
++  vec2 lugar = (ponto - caixaEmblema.xy) / caixaEmblema.zw;
++  return cobrir(lugar, lugar.x, sangueEmblema, 0.);
++}
++
++vec2 cobrirNome(vec2 ponto) {
++  vec2 lugar = (ponto - caixaNome.xy) / caixaNome.zw;
++  float coluna = (ponto.x - caixaNome.x) / caixaEmblema.z;
++  return cobrir(lugar * vec2(1., .92) + vec2(0., .04), coluna, sangueNome, 30.);
++}
++`;
++
++export const RAIOS = `${COMUM}
++const int PASSOS_EMBLEMA = 34;
++const int PASSOS_NOME = 22;
++
++// A luz é branca. Onde ela atravessa o sangue, sai vermelha, e mais escura onde ele é grosso.
++vec3 filtrarLuz(vec2 sangue) {
++  vec3 vermelha = mix(vec3(1.05, .075, .045), vec3(.5, 0., .008), sangue.y);
++  return mix(vec3(1.), vermelha, sangue.x);
++}
++
++void main() {
++  vec2 ponto = acharPonto();
++  float sorteio = aleatorio(gl_FragCoord.xy + fract(tempo) * 61.);
++
++  // ---------- a luz do emblema
++  // Anda da lâmpada até este ponto e vê quanto do caminho passa por dentro do recorte.
++  vec2 caminho = ponto - lampadaEmblema;
++  float distancia = length(caminho);
++  float raio = caixaEmblema.z * .56;
++  float alcance = min(distancia, raio);
++  vec2 direcao = caminho / max(distancia, 1.);
++
++  float passou = 0.;
++  vec3 cor = vec3(0.);
++  for (int passo = 0; passo < PASSOS_EMBLEMA; passo++) {
++    vec2 lugar = lampadaEmblema + direcao * alcance * (float(passo) + sorteio) / float(PASSOS_EMBLEMA);
++    vec2 molde = acharNoEmblema(lugar);
++    float aberto = estaDentro(molde) * texture2D(moldeEmblema, molde).a;
++
++    passou += aberto;
++    if (aberto > .02) cor += aberto * (sangueEmblema > 0. ? filtrarLuz(cobrirEmblema(lugar)) : vec3(1.));
++  }
++  cor /= max(passou, .001);
++  passou = passou / float(PASSOS_EMBLEMA) * alcance / raio;
++
++  // Longe da lâmpada a luz cai, e a poeira do ar deixa os raios irregulares.
++  float longe = max(distancia / raio, .55);
++  float ar = mancha(ponto / caixaEmblema.z * 1.7 + vec2(tempo * .05, -tempo * .03)) * .62
++    + mancha(ponto / caixaEmblema.z * 4.1 + vec2(-tempo * .07, -tempo * .05)) * .38;
++  float luz = smoothstep(.36, .72, passou) * pow(longe, -1.05) * (.5 + .95 * ar) * .5
++    + pow(longe, -1.5) * .2 * passou;
++  luz *= smoothstep(8.5, 1.5, longe);
++
++  // Dentro do emblema e atrás do nome ela é fraca, para os dois continuarem legíveis.
++  luz *= mix(.12, 1.05, smoothstep(.8, 1.3, distancia / raio));
++  vec2 doNome = (ponto - caixaNome.xy - caixaNome.zw * .5) / (caixaNome.zw * vec2(.55, .8));
++  luz *= 1. - .62 * exp(-dot(doNome, doNome));
++
++  vec3 total = cor * luz;
++
++  // ---------- a luz do nome
++  caminho = ponto - lampadaNome;
++  distancia = length(caminho);
++  direcao = caminho / max(distancia, 1.);
++  float saida = min(
++    caixaNome.z * .5 / max(abs(direcao.x), .001),
++    caixaNome.w * .5 / max(abs(direcao.y), .001)
++  );
++  alcance = min(distancia, saida);
++
++  passou = 0.;
++  cor = vec3(0.);
++  for (int passo = 0; passo < PASSOS_NOME; passo++) {
++    vec2 lugar = lampadaNome + direcao * alcance * (float(passo) + sorteio) / float(PASSOS_NOME);
++    vec2 molde = acharNoNome(lugar);
++    float aberto = estaDentro(molde) * texture2D(moldeNome, molde).a;
++
++    passou += aberto;
++    if (aberto > .02) cor += aberto * (sangueNome > 0. ? filtrarLuz(cobrirNome(lugar)) : vec3(1.));
++  }
++  cor /= max(passou, .001);
++  passou /= float(PASSOS_NOME);
++
++  vec2 borda = max(abs(ponto - caixaNome.xy - caixaNome.zw * .5) - caixaNome.zw * .5, 0.);
++  float afastado = length(borda);
++  luz = smoothstep(.16, .62, passou) * .62 * (.5 + .95 * ar) + .10;
++  luz *= pow(1. + afastado / 46., -1.35) * exp(-afastado / 330.);
++  luz *= mix(.05, 1., smoothstep(2., 26., afastado));
++
++  total += cor * luz;
++
++  // Guarda a raiz, para não perder os tons escuros. A CENA desfaz.
++  gl_FragColor = vec4(sqrt(min(total * forca * .7, 1.)), 1.);
++}`;
++
++const RACHADURA = `
++// Lê o recado da imagem das rachaduras. Devolve se está aberta aqui (x) e quanto encheu (y).
++vec2 lerRachadura(vec2 lugar) {
++  vec4 recado = texture2D(moldeRachaduras, lugar);
++  if (recado.a < .02) return vec2(0.);
++
++  float leva = floor(recado.r / recado.a * 10. + .5);
++  float caminho = recado.g / recado.a;
++
++  float idade = 0.;
++  for (int numero = 0; numero < ${LEVAS}; numero++) {
++    if (abs(float(numero) - leva) < .5) idade = aberturas[numero];
++  }
++
++  float aberta = recado.a * smoothstep(0., .05, idade / .75 - caminho);
++  float cheia = smoothstep(.2, 2.8, idade - caminho * 1.8);
++  return vec2(aberta, cheia);
++}
++`;
++
++export const ABERTAS = `${COMUM}${RACHADURA}
++void main() {
++  vec2 rachadura = lerRachadura(gl_FragCoord.xy / tamanho);
++  gl_FragColor = vec4(rachadura.x * rachadura.y, rachadura.x, 0., 1.);
++}`;
++
++export const CENA = `${COMUM}${RACHADURA}
++uniform vec4 fios[${GOTAS}];   // x, começo, ponta e largura
++
++const vec3 BRANCO = vec3(.95, .957, .965);
++const vec3 VERMELHO = vec3(.9, .06, .05);
++
++vec3 lerRaios(vec2 ponto) {
++  vec3 guardado = texture2D(raios, vec2(ponto.x / pagina.x, 1. - ponto.y / pagina.y)).rgb;
++  return guardado * guardado / .7;
++}
++
++// Um grão de poeira por quadrado, nem sempre presente, boiando devagar.
++float poeira(vec2 ponto, float quadrado, float velocidade, float camada) {
++  vec2 p = ponto / quadrado + vec2(tempo * velocidade, -tempo * velocidade * .6 + camada * 7.);
++  vec2 sorteio = aleatorio2(floor(p) + camada * 31.);
++  vec2 centro = .5 + .3 * sin(tempo * (.15 + sorteio * .3) + sorteio * 6.28);
++
++  float distancia = length(fract(p) - centro) * quadrado;
++  float brilho = .5 + .5 * sin(tempo * (.4 + sorteio.y) + sorteio.x * 20.);
++  return step(.45, sorteio.x) * smoothstep(1., 0., distancia / (1. + 1.5 * sorteio.y)) * brilho;
++}
++
++// Como um filme fotográfico: o claro não estoura, e o escuro puxa para o azul.
++vec3 revelar(vec3 cor) {
++  float claro = max(max(cor.r, cor.g), max(cor.b, .0001));
++  vec3 tom = mix(vec3(.80, .87, 1.), vec3(1., .985, .96), smoothstep(.05, .55, claro));
++  return cor / claro * (1. - exp(-claro * 1.15)) * tom;
++}
++
++// Sangue molhado. "inclinacao" é para que lado a superfície está virada.
++vec3 pintarSangue(vec2 ponto, vec2 inclinacao, float espessura, vec3 luz) {
++  vec2 paraLuz = normalize(caixaEmblema.xy + caixaEmblema.zw * .5 - ponto);
++  vec3 superficie = vec3(inclinacao, sqrt(max(1. - dot(inclinacao, inclinacao), 0.)));
++
++  float claro = max(dot(superficie, normalize(vec3(paraLuz, .75))), 0.);
++  float reflexo = pow(max(dot(superficie, normalize(vec3(paraLuz * .72, 1.))), 0.), 46.);
++  float intensidade = dot(luz, vec3(.33));
++  float vermelha = luz.r / max(luz.g + luz.b, .02);
++
++  vec3 fundo = mix(vec3(.40, .012, .016), vec3(.115, 0., .004), clamp(espessura, 0., 1.));
++  vec3 brilho = mix(vec3(1., .86, .82), vec3(1., .22, .18), smoothstep(.8, 4., vermelha));
++  return fundo * (.34 + claro * (.75 + intensidade * 3.4)) + brilho * reflexo * (.20 + intensidade * 1.7);
++}
++
++// O fio não desce reto: serpenteia bem pouco.
++float serpentear(vec4 fio, float y, float semente) {
++  float curva = (mancha(vec2(y * .011, semente)) - .5) * 3.2 + (mancha(vec2(y * .06, semente + 5.)) - .5) * .5;
++  return fio.x + curva * fio.w * smoothstep(0., 60., y - fio.y);
++}
++
++// Acha o fio mais alto neste ponto. Devolve inclinação (xy), espessura (z) e presença (w).
++vec4 acharFio(vec2 ponto, float recorte, float noEmblema) {
++  vec4 achado = vec4(0.);
++  float altura = 0.;
++
++  for (int numero = 0; numero < ${GOTAS}; numero++) {
++    vec4 fio = fios[numero];
++    if (fio.w <= 0. || abs(ponto.x - fio.x) > fio.w * 7.) continue;
++    if (ponto.y < fio.y - fio.w * 3. || ponto.y > fio.z + fio.w * 4.) continue;
++
++    // Os da parede passam por trás dos recortes. Os do emblema passam na frente do nome.
++    float visivel = numero < ${GOTAS_PAREDE} ? 1. - recorte : 1. - noEmblema;
++    if (visivel <= 0.) continue;
++
++    float semente = float(numero) * 7.3;
++
++    // O rastro: fino, com contas, e mais largo perto da ponta.
++    if (ponto.y < fio.z) {
++      float perto = smoothstep(120., 0., fio.z - ponto.y);
++      float conta = smoothstep(.70, .95, mancha(vec2(ponto.y * .034, semente + 3.)));
++      float largura = fio.w * (.30 + .16 * mancha(vec2(ponto.y * .02, semente + 1.)) + .26 * conta + .5 * perto * perto);
++      largura *= smoothstep(-fio.w * 2., fio.w * 2., ponto.y - fio.y);
++
++      float lado = (ponto.x - serpentear(fio, ponto.y, semente)) / max(largura, .01);
++      float subiu = sqrt(max(1. - lado * lado, 0.)) * largura;
++      if (abs(lado) < 1. && subiu > altura) {
++        altura = subiu;
++        achado = vec4(
++          lado * mix(.5, .86, max(perto, conta)),
++          0.,
++          .30 + .7 * max(perto, conta * .6),
++          smoothstep(1., .66, abs(lado)) * mix(.86, 1., perto) * visivel
++        );
++      }
++    }
++
++    // A gota na ponta: comprida para cima, redonda embaixo.
++    vec2 daGota = ponto - vec2(serpentear(fio, fio.z, semente), fio.z);
++    daGota /= vec2(fio.w * 1.02, fio.w * (ponto.y < fio.z ? 3.4 : 1.15));
++    float distancia = length(daGota);
++    float subiu = sqrt(max(1. - distancia * distancia, 0.)) * fio.w * 1.12;
++    if (distancia < 1. && subiu > altura) {
++      altura = subiu;
++      achado = vec4(daGota * .9, 1., smoothstep(1., .8, distancia) * visivel);
++    }
++  }
++
++  return achado;
++}
++
++// A mancha úmida em volta das rachaduras cheias e dos furos.
++float acharUmidade(vec2 ponto, vec2 lugar) {
++  float irregular = mancha(ponto * .16) - .5;
++  float perto = texture2D(abertas, lugar, 1.2).r * 1.1
++    + texture2D(abertas, lugar, 2.4).r * 1.5
++    + texture2D(abertas, lugar, 3.4).r * 1.4;
++  float umidade = clamp(perto, 0., 1.) * (.62 + .5 * irregular);
++
++  for (int numero = 0; numero < 6; numero++) {
++    vec4 fio = fios[numero];
++    if (fio.w <= 0.) continue;
++
++    float distancia = length((ponto - fio.xy) / vec2(1., 1.25)) + irregular * fio.w * 3.2;
++    umidade = max(umidade, smoothstep(fio.w * 4.2, fio.w * .8, distancia));
++  }
++
++  return umidade;
++}
++
++void main() {
++  vec2 ponto = acharPonto();
++  vec2 lugar = ponto / pagina;
++
++  vec2 moldeE = acharNoEmblema(ponto);
++  vec2 moldeN = acharNoNome(ponto);
++  float dentroE = estaDentro(moldeE);
++  float dentroN = estaDentro(moldeN);
++  float noEmblema = dentroE * texture2D(moldeEmblema, moldeE).a;
++  float noNome = dentroN * texture2D(moldeNome, moldeN).a;
++  float recorte = max(noEmblema, noNome);
++
++  // ---------- a luz no ar
++  vec3 claridade = lerRaios(ponto);
++  float graos = poeira(ponto, 46., .10, 1.) + poeira(ponto, 74., .16, 2.) * 1.2 + poeira(ponto, 120., .24, 3.) * 1.5;
++  vec3 luz = revelar(claridade + graos * (claridade * 2.3 + .012 * forca));
++
++  // ---------- a cor de cada recorte: branco aceso, ou vermelho onde o sangue cobre
++  vec3 corEmblema = BRANCO;
++  if (dentroE > 0. && sangueEmblema > 0.) {
++    vec2 sangue = cobrirEmblema(ponto);
++    corEmblema = mix(BRANCO, mix(vec3(.93, .075, .06), vec3(.36, 0., .012), sangue.y * sangue.y), sangue.x);
++  }
++  vec3 corNome = BRANCO;
++  if (dentroN > 0. && sangueNome > 0.) {
++    vec2 sangue = cobrirNome(ponto);
++    corNome = mix(BRANCO, mix(vec3(1., .10, .08), vec3(.66, .01, .02), sangue.y * sangue.y), sangue.x);
++  }
++
++  // O brilho colado neles é o próprio molde borrado. Fica vermelho aos poucos, de cima para baixo.
++  float brilhoEmblema = texture2D(moldeEmblema, moldeE, 4.).a * .30 + texture2D(moldeEmblema, moldeE, 5.6).a * .20;
++  float brilhoNome = texture2D(moldeNome, moldeN, 3.6).a * .34 + texture2D(moldeNome, moldeN, 5.).a * .26;
++  float desceuEmblema = sangueEmblema * 1.7 - .35 - (ponto.y - caixaEmblema.y) / caixaEmblema.w;
++  float desceuNome = sangueNome * 2. - .5 - (ponto.y - caixaNome.y) / caixaNome.w;
++  luz += mix(BRANCO, VERMELHO, smoothstep(-.35, .35, desceuEmblema)) * dentroE * brilhoEmblema * (1. - noEmblema) * forca;
++  luz += mix(BRANCO, VERMELHO, smoothstep(-.5, .5, desceuNome)) * dentroN * brilhoNome * (1. - noNome) * forca;
++
++  // Longe da luz a foto do concreto escurece. Escurece mais com o emblema coberto.
++  float longe = max(length(ponto - caixaEmblema.xy - caixaEmblema.zw * .5) / (caixaEmblema.z * .56), .55);
++  float sombra = clamp(smoothstep(.8, 7., longe) * .42 + sangueEmblema * .13 + (1. - forca) * .5, 0., .85);
++
++  // ---------- rachaduras, manchas e fios. Na calma não há nada disso, e a conta é pulada
++  vec3 sangue = vec3(0.);
++  float presenca = 0.;
++  vec4 fio = vec4(0.);
++  if (aberturas[0] > 0.) {
++    sangue = vec3(.10, .004, .006) * (.35 + dot(claridade, vec3(1.1)));
++    presenca = acharUmidade(ponto, lugar) * .66;
++
++    // A rachadura é um risco preto que vai enchendo de vermelho.
++    vec2 rachadura = lerRachadura(lugar);
++    float risco = smoothstep(.10, .5, rachadura.x);
++    vec3 cheia = mix(vec3(.34, .008, .012), vec3(.16, 0., .004), mancha(ponto * .05));
++    cheia *= .5 + dot(claridade, vec3(1.5));
++    cheia += vec3(.8, .35, .3) * smoothstep(.86, 1., mancha(ponto * .11 + tempo * .12)) * .22 * (.2 + dot(claridade, vec3(1.)));
++    sangue = mix(sangue, mix(vec3(.006), cheia, rachadura.y), risco);
++    presenca = max(presenca, risco * .97) * (1. - recorte);
++
++    fio = acharFio(ponto, recorte, noEmblema);
++    sangue = mix(sangue, pintarSangue(ponto, fio.xy, fio.z, claridade), fio.w);
++    presenca = max(presenca, fio.w * .97);
++  }
++
++  // ---------- tudo junto
++  float aceso = max(noEmblema, noNome * (1. - fio.w));
++  vec3 corAcesa = (noEmblema > noNome ? corEmblema : corNome) * (.4 + .6 * forca);
++  vec3 cor = mix(luz * (1. - presenca * .82) + sangue * presenca, corAcesa, aceso);
++  float cobre = 1. - (1. - sombra) * (1. - presenca) * (1. - aceso);
++
++  // Um grão bem fino evita faixas nos degradês escuros.
++  float grao = (aleatorio(gl_FragCoord.xy + tempo) - .5) / 210.;
++  gl_FragColor = vec4(max(cor * (1. - escuro * .985) + grao, 0.), mix(cobre, 1., escuro * .97));
++}`;
+diff --git a/frontend-v5/src/app/shared/layout/layout.component.html b/frontend-v5/src/app/shared/layout/layout.component.html
+index b748b33..3315d01 100644
+--- a/frontend-v5/src/app/shared/layout/layout.component.html
++++ b/frontend-v5/src/app/shared/layout/layout.component.html
+@@ -6,6 +6,7 @@
+         <span class="carregando-global" role="status" aria-label="Carregando"></span>
+     }
+ 
++    @if (!rotaSemBarra()) {
+     <header class="topbar">
+         <app-marca class="topbar__logo" />
+         <span class="topbar__marca">Contratados<span class="topbar__marca-sufixo">RPG</span></span>
+@@ -172,8 +173,9 @@
+             />
+         </div>
+     </header>
++    }
+ }
+ 
+-<main class="conteudo" [class.conteudo--isolado]="rotaIsolada()">
++<main class="conteudo" [class.conteudo--isolado]="rotaIsolada() || rotaSemBarra()">
+     <router-outlet />
+ </main>
+diff --git a/frontend-v5/src/app/shared/layout/layout.component.spec.ts b/frontend-v5/src/app/shared/layout/layout.component.spec.ts
+index 911b759..3dcd459 100644
+--- a/frontend-v5/src/app/shared/layout/layout.component.spec.ts
++++ b/frontend-v5/src/app/shared/layout/layout.component.spec.ts
+@@ -38,6 +38,8 @@ describe('Layout — navegação e identidade', () => {
+           { path: 'conteudo-a', component: RotaLayoutTesteA },
+           { path: 'conteudo-b', component: RotaLayoutTesteB },
+           { path: 'acesso-negado', component: RotaLayoutTesteB },
++          { path: 'login', component: RotaLayoutTesteB },
++          { path: 'registro', component: RotaLayoutTesteB },
+         ]),
+       ],
+     });
+@@ -74,6 +76,18 @@ describe('Layout — navegação e identidade', () => {
+     expect(raiz.querySelector('.conteudo--isolado')).not.toBeNull();
+   });
+ 
++  it.each(['/login?retorno=%2Fperfil', '/registro'])(
++    'tira a barra em %s, mas mantém os avisos e as confirmações', async (url) => {
++      const { fixture, raiz } = await montar(false);
++      await TestBed.inject(Router).navigateByUrl(url);
++      fixture.detectChanges();
++
++      expect(raiz.querySelector('.topbar')).toBeNull();
++      expect(raiz.querySelector('app-notificacoes')).not.toBeNull();
++      expect(raiz.querySelector('app-confirmacao')).not.toBeNull();
++    },
++  );
++
+   it.each([TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER])('oculta Admin para %s', async (tipo) => {
+     const { raiz } = await montar(true, tipo);
+     expect(raiz.querySelector('.topbar__item--admin')).toBeNull();
+diff --git a/frontend-v5/src/app/shared/layout/layout.component.ts b/frontend-v5/src/app/shared/layout/layout.component.ts
+index 9b49898..93ba082 100644
+--- a/frontend-v5/src/app/shared/layout/layout.component.ts
++++ b/frontend-v5/src/app/shared/layout/layout.component.ts
+@@ -84,6 +84,9 @@ export class Layout {
+     () => this.urlAtual().startsWith('/acesso-negado') || this.urlAtual().startsWith('/janela/'),
+   );
+ 
++  // Login e criar conta ocupam a tela inteira, mas os avisos continuam aparecendo.
++  protected readonly rotaSemBarra = computed(() => /^\/(login|registro)(\?|$)/.test(this.urlAtual()));
++
+   protected alternarPerfil(): void {
+     this.perfilAberto.update((aberto) => !aberto);
+   }

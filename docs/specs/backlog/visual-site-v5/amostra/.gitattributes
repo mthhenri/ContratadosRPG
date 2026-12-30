@@ -1,0 +1,2 @@
+# O patch precisa chegar com a quebra de linha original, senão não encaixa no Windows.
+*.patch -text
