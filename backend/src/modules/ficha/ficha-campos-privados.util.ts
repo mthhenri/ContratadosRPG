@@ -10,7 +10,7 @@ export const CAMPOS_PRIVADOS_FICHA: readonly (keyof FichaJogadorDadosDto)[] = ['
 /**
  * Remove os `CAMPOS_PRIVADOS_FICHA` de um `dados` de ficha. Reusado por
  * `FichaService.recuperarFicha` (omite só para quem é só-visualizador) e por
- * `CampanhaGateway.emitirFichaAlterada` (o broadcast de `ficha:alterada` é um único `emit()` para
+ * `FichaService.emitirFichaAlterada` (o broadcast de `ficha:alterada` é um único `emit()` para
  * toda a sala `ficha:<id>`, sem distinção por socket — por isso omite sempre, mesmo para
  * dono/mestre, que recuperam o valor atualizado via REST).
  */

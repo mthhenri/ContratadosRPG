@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   DocumentoLeitorDto,
   DocumentoLeitoresDto,
@@ -23,8 +23,8 @@ interface LeituraConexao {
  *
  * **Efêmera e em memória**: nada vai ao banco. O mapa vale por processo, como as salas do
  * Socket.IO (sem adapter compartilhado); se o backend reinicia, cada cliente informa de novo na
- * reconexão. O estado vive aqui, nunca no gateway (proibição #25/#28): o `CampanhaGateway` só
- * encaminha o que chega do socket e emite o que esta service manda.
+ * reconexão. O estado vive aqui, nunca no gateway (proibição #25/#28): o `DocumentoGateway` só
+ * encaminha o que chega do socket, e o `CampanhaGateway` só emite o que esta service manda.
  *
  * Esta service **não decide permissão** — recebe só leituras já validadas pela `DocumentoService`
  * (`informarLeitura`), dona do recorte "quem pode ler o quê".
@@ -39,7 +39,6 @@ export class DocumentoLeituraService {
   private readonly leituraPorConexao = new Map<string, LeituraConexao>();
 
   constructor(
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
   ) {}
 

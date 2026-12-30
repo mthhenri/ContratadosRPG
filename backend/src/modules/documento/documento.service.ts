@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   DocumentoAlteradoDto,
   DocumentoAlterarDto,
@@ -84,18 +84,13 @@ export class DocumentoService {
   constructor(
     private readonly documentoRepositorio: DocumentoRepository,
     private readonly campanhaRepositorio: CampanhaRepository,
-    // `forwardRef` (m9-09): o `CampanhaGateway` passou a importar esta service, e o arquivo da
-    // `CampanhaService` importa o gateway — sem ele, a classe chega `undefined` no carregamento.
-    @Inject(forwardRef(() => CampanhaService))
     private readonly campanhaService: CampanhaService,
     private readonly transacaoService: TransacaoService,
     private readonly documentoLeituraService: DocumentoLeituraService,
     private readonly documentoPastaService: DocumentoPastaService,
     @Inject(ARMAZENAMENTO_PROVEDOR)
     private readonly armazenamentoProvedor: ArmazenamentoProvedor,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
-    @Inject(forwardRef(() => QuadroPropagacaoService))
     private readonly quadroPropagacaoService: QuadroPropagacaoService,
   ) {}
 

@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { SessaoTokenModule } from '../../core/sessao/sessao-token.module';
 import { UsuarioImpersonacaoRepository } from './usuario-impersonacao.repository';
@@ -12,7 +12,7 @@ import { UsuarioService } from './usuario.service';
  * login). Expõe o repositório para os módulos que o injetam.
  */
 @Module({
-  imports: [forwardRef(() => CampanhaModule), SessaoTokenModule],
+  imports: [CampanhaModule, SessaoTokenModule],
   controllers: [UsuarioController],
   providers: [UsuarioRepository, UsuarioImpersonacaoRepository, UsuarioService],
   exports: [UsuarioRepository, UsuarioService],

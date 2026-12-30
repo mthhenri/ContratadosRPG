@@ -1,9 +1,10 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { FichaModule } from '../ficha/ficha.module';
 import { EncontroModule } from '../encontro/encontro.module';
 import { RolagemController } from './rolagem.controller';
+import { RolagemOuvinte } from './rolagem.ouvinte';
 import { RolagemRepository } from './rolagem.repository';
 import { RolagemService } from './rolagem.service';
 import { RolagemIdentidadeService } from './rolagem-identidade.service';
@@ -15,9 +16,9 @@ import { RolagemIdentidadeService } from './rolagem-identidade.service';
  * do solicitante no feed da campanha, via `CampanhaRepository`).
  */
 @Module({
-  imports: [FichaModule, CampanhaModule, EncontroModule, forwardRef(() => GatewayModule)],
+  imports: [FichaModule, CampanhaModule, EncontroModule, GatewayModule],
   controllers: [RolagemController],
-  providers: [RolagemRepository, RolagemService, RolagemIdentidadeService],
+  providers: [RolagemRepository, RolagemService, RolagemIdentidadeService, RolagemOuvinte],
   exports: [RolagemRepository, RolagemService, RolagemIdentidadeService],
 })
 export class RolagemModule {}

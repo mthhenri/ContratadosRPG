@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ArmazenamentoModule } from '../../core/armazenamento';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
@@ -8,6 +8,7 @@ import { DocumentoPastaController } from './documento-pasta.controller';
 import { DocumentoPastaRepository } from './documento-pasta.repository';
 import { DocumentoPastaService } from './documento-pasta.service';
 import { DocumentoLeituraService } from './documento-leitura.service';
+import { DocumentoGateway } from './documento.gateway';
 import { DocumentoRepository } from './documento.repository';
 import { DocumentoService } from './documento.service';
 
@@ -18,9 +19,8 @@ import { DocumentoService } from './documento.service';
  * repositório. A dependência é de mão única: este módulo não conhece o `CenaModule`. O
  * `TransacaoService` vem do `DatabaseModule`, global.
  *
- * Exporta também a `DocumentoLeituraService` (`m9-09`, presença de leitura em memória): o
- * `CampanhaGateway` delega a ela a limpeza na desconexão, em `campanha:sair` e na recalibração de
- * papel — o gateway importa este módulo por `forwardRef`, como este importa o dele.
+ * O `DocumentoGateway` recebe do cliente o documento que está sendo lido (`m9-09`) e se inscreve nos
+ * avisos que limpam a leitura: conexão que caiu, `campanha:sair` e mudança de papel.
  *
  * As pastas da Biblioteca (`DocumentoPastaService`) são serviço próprio no mesmo módulo; a
  * `DocumentoService` só a chama para limpar vínculos ao ocultar ou excluir um documento. Pelo
@@ -31,16 +31,17 @@ import { DocumentoService } from './documento.service';
     CampanhaModule,
     ArmazenamentoModule,
     QuadroPropagacaoModule,
-    forwardRef(() => GatewayModule),
+    GatewayModule,
   ],
   controllers: [DocumentoController, DocumentoPastaController],
   providers: [
     DocumentoRepository,
     DocumentoService,
     DocumentoLeituraService,
+    DocumentoGateway,
     DocumentoPastaRepository,
     DocumentoPastaService,
   ],
-  exports: [DocumentoService, DocumentoLeituraService],
+  exports: [DocumentoService],
 })
 export class DocumentoModule {}

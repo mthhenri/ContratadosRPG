@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { DocumentoModule } from '../documento/documento.module';
 import { PaginaCadernoModule } from '../pagina-caderno/pagina-caderno.module';
@@ -13,8 +13,8 @@ import { QuadroService } from './quadro.service';
 @Module({
   imports: [
     CampanhaModule,
-    forwardRef(() => DocumentoModule),
-    forwardRef(() => PaginaCadernoModule),
+    DocumentoModule,
+    PaginaCadernoModule,
     QuadroPropagacaoModule,
   ],
   controllers: [QuadroController],

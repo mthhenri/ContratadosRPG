@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ItemCategoriaEnum, TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
 import type {
   CampanhaAlteradaDto,
@@ -100,7 +100,6 @@ function itensInventarioSaoIdenticos(
 export class CampanhaService {
   constructor(
     private readonly campanhaRepositorio: CampanhaRepository,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
   ) {}
 
@@ -180,7 +179,7 @@ export class CampanhaService {
 
   /**
    * Garante que o usuário é membro ativo da campanha, **qualquer papel** (m8-02) — usado pelo
-   * `CampanhaGateway` para autorizar a entrada na sala `campanha:<id>`. Diferente de
+   * `CampanhaSalaGateway` para autorizar a entrada na sala `campanha:<id>`. Diferente de
    * `recuperarCampanha` (REST, nega `ESPECTADOR` e devolve dados de gestão), aqui o espectador
    * também entra: ele só recebe os broadcasts que o gateway deliberadamente lhe envia (rolagem
    * `PUBLICA`), nunca dados privados — a sala em si não é o gate de conteúdo.

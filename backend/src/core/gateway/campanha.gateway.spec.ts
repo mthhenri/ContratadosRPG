@@ -5,36 +5,11 @@ import type { Server, Socket } from 'socket.io';
 import { TipoCampanhaMembroPapelEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { UnauthorizedAccessException } from '../exceptions';
 import type { JwtPayload } from '../sessao/jwt-payload.interface';
-import type { CampanhaService } from '../../modules/campanha/campanha.service';
-import type { DocumentoLeituraService } from '../../modules/documento/documento-leitura.service';
-import type { DocumentoService } from '../../modules/documento/documento.service';
-import type { EncontroService } from '../../modules/encontro/encontro.service';
-import type { FichaService } from '../../modules/ficha/ficha.service';
+import type { AvisosInternos } from './avisos-internos';
 import { CampanhaGateway } from './campanha.gateway';
 
 interface JwtServiceDublado {
   verify: ReturnType<typeof vi.fn>;
-}
-
-interface FichaServiceDublado {
-  recuperarFicha: ReturnType<typeof vi.fn>;
-}
-
-interface CampanhaServiceDublado {
-  validarAcessoSalaCampanha: ReturnType<typeof vi.fn>;
-}
-
-interface EncontroServiceDublado {
-  sincronizarFichaAlterada: ReturnType<typeof vi.fn>;
-}
-
-interface DocumentoServiceDublado {
-  informarLeitura: ReturnType<typeof vi.fn>;
-}
-
-interface DocumentoLeituraServiceDublado {
-  removerLeituraConexao: ReturnType<typeof vi.fn>;
-  removerLeituraUsuario: ReturnType<typeof vi.fn>;
 }
 
 interface SocketDublado {
@@ -51,8 +26,7 @@ interface SocketDublado {
  * Cria um socket dublado com o handshake e as facetas usadas pelo gateway (`data`, `join`,
  * `disconnect`, `rooms`, `to`). `token` alimenta o `handshake.auth.token`; `usuario`, quando
  * informado, simula um socket já autenticado (payload em `data.usuario`); `salas`, quando
- * informado, simula salas já ingressadas (`rooms`, checado por `retransmitirPresencaEsquadrao`
- * sem chamada de serviço). As espiãs são devolvidas à parte (asserções sobre um método do próprio
+ * informado, simula salas já ingressadas (`rooms`). As espiãs são devolvidas à parte (asserções sobre um método do próprio
  * `Socket` disparariam `unbound-method`).
  */
 function criarSocket(
@@ -80,30 +54,17 @@ function criarSocket(
 
 describe('CampanhaGateway', () => {
   let jwtService: JwtServiceDublado;
-  let fichaService: FichaServiceDublado;
-  let campanhaService: CampanhaServiceDublado;
-  let encontroService: EncontroServiceDublado;
-  let documentoService: DocumentoServiceDublado;
-  let documentoLeituraService: DocumentoLeituraServiceDublado;
+  let avisosInternos: { avisar: ReturnType<typeof vi.fn> };
   let gateway: CampanhaGateway;
 
   const usuario: JwtPayload = { sub: 42, login: 'agente.novato', tipo: TipoUsuarioEnum.NORMAL, tokenVersao: 1 };
 
   beforeEach(() => {
     jwtService = { verify: vi.fn() };
-    fichaService = { recuperarFicha: vi.fn() };
-    campanhaService = { validarAcessoSalaCampanha: vi.fn() };
-    encontroService = { sincronizarFichaAlterada: vi.fn().mockResolvedValue(undefined) };
-    documentoService = { informarLeitura: vi.fn().mockResolvedValue(undefined) };
-    documentoLeituraService = { removerLeituraConexao: vi.fn(), removerLeituraUsuario: vi.fn() };
+    avisosInternos = { avisar: vi.fn().mockResolvedValue(undefined) };
     gateway = new CampanhaGateway(
       jwtService as unknown as JwtService,
-      fichaService as unknown as FichaService,
-      campanhaService as unknown as CampanhaService,
-      encontroService as unknown as EncontroService,
-      documentoService as unknown as DocumentoService,
-      documentoLeituraService as unknown as DocumentoLeituraService,
-      { invalidarRecortesDaFicha: vi.fn().mockResolvedValue(undefined) } as never,
+      avisosInternos as unknown as AvisosInternos,
     );
   });
 
@@ -131,6 +92,17 @@ describe('CampanhaGateway', () => {
       expect((cliente.data as { usuario?: JwtPayload }).usuario).toBeUndefined();
     });
 
+    it('a desconexão avisa que a conexão saiu de todas as campanhas (m9-09)', () => {
+      const { cliente } = criarSocket({ usuario });
+
+      gateway.handleDisconnect(cliente);
+
+      expect(avisosInternos.avisar).toHaveBeenCalledExactlyOnceWith('conexaoSaiu', {
+        conexaoId: 'socket-1',
+        campanhaId: null,
+      });
+    });
+
     it('desconecta o socket quando não há token no handshake', () => {
       const { cliente, disconnect } = criarSocket();
 
@@ -138,188 +110,6 @@ describe('CampanhaGateway', () => {
 
       expect(jwtService.verify).not.toHaveBeenCalled();
       expect(disconnect).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('entrar na sala ficha:<id> (permissão de visualização §14)', () => {
-    it('entra na sala quando a service de ficha concede a visualização', async () => {
-      fichaService.recuperarFicha.mockResolvedValue({ id: 5 });
-      const { cliente, join } = criarSocket({ usuario });
-
-      const resultado = await gateway.entrarSalaFicha(cliente, { id: 5 });
-
-      expect(fichaService.recuperarFicha).toHaveBeenCalledWith({ id: 5 }, usuario);
-      expect(join).toHaveBeenCalledWith('ficha:5');
-      expect(resultado).toEqual({ sucesso: true });
-    });
-
-    it('nega a entrada (sem join) quando a service nega a visualização (§14)', async () => {
-      fichaService.recuperarFicha.mockRejectedValue(new UnauthorizedAccessException());
-      const { cliente, join } = criarSocket({ usuario });
-
-      const resultado = await gateway.entrarSalaFicha(cliente, { id: 5 });
-
-      expect(join).not.toHaveBeenCalled();
-      expect(resultado).toEqual({ sucesso: false });
-    });
-
-    it('nega a entrada quando o socket não está autenticado', async () => {
-      const { cliente, join } = criarSocket();
-
-      const resultado = await gateway.entrarSalaFicha(cliente, { id: 5 });
-
-      expect(fichaService.recuperarFicha).not.toHaveBeenCalled();
-      expect(join).not.toHaveBeenCalled();
-      expect(resultado).toEqual({ sucesso: false });
-    });
-  });
-
-  describe('entrar na sala campanha:<id> (§14, qualquer papel — m8-02)', () => {
-    it('entra na sala cheia quando o vínculo é JOGADOR', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
-      });
-      const { cliente, join } = criarSocket({ usuario });
-
-      const resultado = await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(campanhaService.validarAcessoSalaCampanha).toHaveBeenCalledWith({ id: 3 }, usuario);
-      expect(join).toHaveBeenCalledWith('campanha:3');
-      expect(resultado).toEqual({ sucesso: true });
-    });
-
-    it('entra na sala cheia quando o vínculo é MESTRE', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.MESTRE,
-      });
-      const { cliente, join } = criarSocket({ usuario });
-
-      await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join).toHaveBeenCalledWith('campanha:3');
-    });
-
-    it('m3-27 (correção): MESTRE também ingressa em campanha:<id>:mestre, além da sala cheia', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.MESTRE,
-      });
-      const { cliente, join } = criarSocket({ usuario });
-
-      await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join).toHaveBeenCalledWith('campanha:3');
-      expect(join).toHaveBeenCalledWith('campanha:3:mestre');
-    });
-
-    it('JOGADOR não ingressa em campanha:<id>:mestre', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
-      });
-      const { cliente, join } = criarSocket({ usuario });
-
-      await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join).not.toHaveBeenCalledWith('campanha:3:mestre');
-    });
-
-    it('m8-02: entra numa sala própria (campanha:<id>:espectador), não na sala cheia, quando o vínculo é ESPECTADOR', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.ESPECTADOR,
-      });
-      const { cliente, join } = criarSocket({ usuario });
-
-      const resultado = await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join).toHaveBeenCalledWith('campanha:3:espectador');
-      expect(join).not.toHaveBeenCalledWith('campanha:3');
-      expect(resultado).toEqual({ sucesso: true });
-    });
-
-    it('nega a entrada (sem join) quando o usuário não é membro (§14)', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockRejectedValue(new UnauthorizedAccessException());
-      const { cliente, join } = criarSocket({ usuario });
-
-      const resultado = await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join).not.toHaveBeenCalled();
-      expect(resultado).toEqual({ sucesso: false });
-    });
-  });
-
-  describe('sair de salas (infraestrutura sem mutação)', () => {
-    it('abandona somente a sala da ficha, sem consultar services', async () => {
-      const { cliente, leave } = criarSocket({ usuario });
-
-      await gateway.sairSalaFicha(cliente, { id: 5 });
-
-      expect(leave).toHaveBeenCalledWith('ficha:5');
-      expect(fichaService.recuperarFicha).not.toHaveBeenCalled();
-    });
-
-    it('abandona todas as variantes da sala da campanha, sem consultar services', async () => {
-      const { cliente, leave } = criarSocket({ usuario });
-
-      await gateway.sairSalaCampanha(cliente, { id: 3 });
-
-      expect(leave).toHaveBeenCalledWith('campanha:3');
-      expect(leave).toHaveBeenCalledWith('campanha:3:mestre');
-      expect(leave).toHaveBeenCalledWith('campanha:3:espectador');
-      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
-    });
-
-    it('campanha:sair limpa a presença de leitura deste socket nessa campanha (m9-09)', async () => {
-      const { cliente } = criarSocket({ usuario });
-
-      await gateway.sairSalaCampanha(cliente, { id: 3 });
-
-      expect(documentoLeituraService.removerLeituraConexao).toHaveBeenCalledWith({
-        conexaoId: 'socket-1',
-        campanhaId: 3,
-      });
-    });
-
-    it('a desconexão limpa a presença de leitura do socket em qualquer campanha (m9-09)', () => {
-      const { cliente } = criarSocket({ usuario });
-
-      gateway.handleDisconnect(cliente);
-
-      expect(documentoLeituraService.removerLeituraConexao).toHaveBeenCalledWith({
-        conexaoId: 'socket-1',
-        campanhaId: null,
-      });
-    });
-  });
-
-  describe('documento:leitura (m9-09, presença de leitura — delegação pura)', () => {
-    it('delega à DocumentoService com o id da conexão, sem regra própria', async () => {
-      const { cliente, join, toSala } = criarSocket({ usuario });
-
-      await gateway.informarLeituraDocumento(cliente, { campanhaId: 3, documentoId: 70 });
-
-      expect(documentoService.informarLeitura).toHaveBeenCalledWith(
-        { campanhaId: 3, documentoId: 70, conexaoId: 'socket-1' },
-        usuario,
-      );
-      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
-      expect(join).not.toHaveBeenCalled();
-      expect(toSala).not.toHaveBeenCalled();
-    });
-
-    it('socket sem usuário não chega à service', async () => {
-      const { cliente } = criarSocket();
-
-      await gateway.informarLeituraDocumento(cliente, { campanhaId: 3, documentoId: null });
-
-      expect(documentoService.informarLeitura).not.toHaveBeenCalled();
-    });
-
-    it('recusa da service (não-membro) é silenciosa', async () => {
-      documentoService.informarLeitura.mockRejectedValue(new UnauthorizedAccessException());
-      const { cliente } = criarSocket({ usuario });
-
-      await expect(
-        gateway.informarLeituraDocumento(cliente, { campanhaId: 3, documentoId: 70 }),
-      ).resolves.toBeUndefined();
     });
   });
 
@@ -397,13 +187,13 @@ describe('CampanhaGateway', () => {
       expect(socketAlvo.leave).toHaveBeenCalledWith('campanha:3:mestre');
       expect(socketAlvo.leave).toHaveBeenCalledWith('campanha:3:espectador');
       expect(socketAlvo.join).toHaveBeenCalledWith('campanha:3:espectador');
-      expect(documentoLeituraService.removerLeituraUsuario).toHaveBeenCalledWith({
+      expect(avisosInternos.avisar).toHaveBeenCalledWith('acessoMudou', {
         campanhaId: 3,
         usuarioId: usuario.sub,
       });
     });
 
-    it('acesso revogado (papel null) também limpa a presença de leitura do usuário (m9-09)', async () => {
+    it('acesso revogado (papel null) também avisa quem guarda a presença de leitura (m9-09)', async () => {
       const fetchSockets = vi.fn().mockResolvedValue([]);
       (gateway as unknown as { servidor: Server }).servidor = {
         in: vi.fn(() => ({ fetchSockets })),
@@ -412,73 +202,10 @@ describe('CampanhaGateway', () => {
 
       await gateway.recalibrarSalasCampanhaUsuario({ campanhaId: 3, usuarioId: 7, papel: null });
 
-      expect(documentoLeituraService.removerLeituraUsuario).toHaveBeenCalledWith({
+      expect(avisosInternos.avisar).toHaveBeenCalledWith('acessoMudou', {
         campanhaId: 3,
         usuarioId: 7,
       });
-    });
-  });
-
-  describe('retransmitirPresencaEsquadrao (presença efêmera, P-039)', () => {
-    const evento = { campanhaId: 3, paginaId: 9, atualizacao: 'AQI=' };
-
-    it('encaminha direto quando o socket já está na sala — sem checar a service de novo', async () => {
-      const { cliente, toSala, emitirParaSala, join } = criarSocket({
-        usuario,
-        salas: ['campanha:3'],
-      });
-
-      await gateway.retransmitirPresencaEsquadrao(cliente, evento);
-
-      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
-      expect(join).not.toHaveBeenCalled();
-      expect(toSala).toHaveBeenCalledWith('campanha:3');
-      expect(emitirParaSala).toHaveBeenCalledWith('caderno-esquadrao:presenca', evento);
-    });
-
-    it('confirma o vínculo e ingressa na sala quando ainda não a tinha (corrida com campanha:entrar)', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.JOGADOR,
-      });
-      const { cliente, toSala, emitirParaSala, join } = criarSocket({ usuario });
-
-      await gateway.retransmitirPresencaEsquadrao(cliente, evento);
-
-      expect(campanhaService.validarAcessoSalaCampanha).toHaveBeenCalledWith({ id: 3 }, usuario);
-      expect(join).toHaveBeenCalledWith('campanha:3');
-      expect(toSala).toHaveBeenCalledWith('campanha:3');
-      expect(emitirParaSala).toHaveBeenCalledWith('caderno-esquadrao:presenca', evento);
-    });
-
-    it('m8-02: ingressa na sala própria do espectador quando o vínculo é ESPECTADOR', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({
-        papel: TipoCampanhaMembroPapelEnum.ESPECTADOR,
-      });
-      const { cliente, toSala, join } = criarSocket({ usuario });
-
-      await gateway.retransmitirPresencaEsquadrao(cliente, evento);
-
-      expect(join).toHaveBeenCalledWith('campanha:3:espectador');
-      expect(toSala).toHaveBeenCalledWith('campanha:3:espectador');
-    });
-
-    it('não encaminha quando o solicitante não é membro da campanha (§14)', async () => {
-      campanhaService.validarAcessoSalaCampanha.mockRejectedValue(new UnauthorizedAccessException());
-      const { cliente, toSala, join } = criarSocket({ usuario });
-
-      await gateway.retransmitirPresencaEsquadrao(cliente, evento);
-
-      expect(join).not.toHaveBeenCalled();
-      expect(toSala).not.toHaveBeenCalled();
-    });
-
-    it('não encaminha quando o socket não está autenticado', async () => {
-      const { cliente, toSala } = criarSocket();
-
-      await gateway.retransmitirPresencaEsquadrao(cliente, evento);
-
-      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
-      expect(toSala).not.toHaveBeenCalled();
     });
   });
 
@@ -512,7 +239,6 @@ describe('CampanhaGateway', () => {
         papel: TipoCampanhaMembroPapelEnum.JOGADOR,
         presenca,
       });
-      expect(campanhaService.validarAcessoSalaCampanha).not.toHaveBeenCalled();
     });
 
     it('marca o mestre pela sala dele', () => {
@@ -619,7 +345,7 @@ describe('CampanhaGateway', () => {
 
     it.each([
       ['a queda', (cliente: Socket) => Promise.resolve(gateway.handleDisconnect(cliente))],
-      ['a saída da campanha', (cliente: Socket) => gateway.sairSalaCampanha(cliente, { id: 3 })],
+      ['a saída da campanha', (cliente: Socket) => Promise.resolve(gateway.anunciarSaidaDoQuadro(cliente, 3))],
     ])('avisa a saída da mão com %s, uma vez só', async (_, sair) => {
       const { to, emit } = servidorDublado();
       const { cliente } = criarSocket({ usuario, salas: ['campanha:3'] });
@@ -679,12 +405,15 @@ describe('CampanhaGateway', () => {
       expect(emitir).toHaveBeenCalledWith('caderno-esquadrao:alterado', evento);
     });
 
-    it('pede ao EncontroService para resincronizar a Iniciativa após ficha:alterada (m7-17, correção)', () => {
+    it('avisa os outros módulos depois de ficha:alterada (m7-17)', () => {
       const ficha = { id: 5, campanhaId: 3, usuarioId: 10, nome: 'Agente Alfa', dados: {} };
 
       gateway.emitirFichaAlterada(ficha as never);
 
-      expect(encontroService.sincronizarFichaAlterada).toHaveBeenCalledWith(5, 3);
+      expect(avisosInternos.avisar).toHaveBeenCalledExactlyOnceWith('fichaMudou', {
+        id: 5,
+        campanhaId: 3,
+      });
     });
 
     it('não decide invalidadores de campanha ao transportar ficha:alterada', () => {
@@ -720,22 +449,6 @@ describe('CampanhaGateway', () => {
 
       expect(paraSala.mock.calls).toEqual([['campanha:3']]);
       expect(emitir.mock.calls).toEqual([['ficha:removida-da-campanha', { campanhaId: 3 }]]);
-    });
-
-    it('omite historia do broadcast de ficha:alterada — sala mista, sem distinção por socket (m3-50)', () => {
-      const ficha = {
-        id: 5,
-        campanhaId: 3,
-        usuarioId: 10,
-        nome: 'Agente Alfa',
-        dados: { classe: 'COMBATENTE', historia: 'Nasceu numa colônia orbital.' },
-      };
-
-      gateway.emitirFichaAlterada(ficha as never);
-
-      const payloadEmitido = emitir.mock.calls[0][1] as { dados: Record<string, unknown> };
-      expect(payloadEmitido.dados).not.toHaveProperty('historia');
-      expect(payloadEmitido.dados).toEqual({ classe: 'COMBATENTE' });
     });
 
     it('emite ficha:criada na sala campanha:<id> só com o resumo (sem o dados — §14)', () => {
@@ -1191,19 +904,6 @@ describe('CampanhaGateway', () => {
       (gateway as unknown as { servidor: Server }).servidor = { to } as unknown as Server;
       return { to, except, emit };
     }
-
-    it.each([
-      ['JOGADOR', TipoCampanhaMembroPapelEnum.JOGADOR, true],
-      ['MESTRE', TipoCampanhaMembroPapelEnum.MESTRE, true],
-      ['ESPECTADOR', TipoCampanhaMembroPapelEnum.ESPECTADOR, false],
-    ])('%s entra na sala própria do usuário? %s', async (_nome, papel, entra) => {
-      campanhaService.validarAcessoSalaCampanha.mockResolvedValue({ papel });
-      const { cliente, join } = criarSocket({ usuario });
-
-      await gateway.entrarSalaCampanha(cliente, { id: 3 });
-
-      expect(join.mock.calls.some(([sala]) => sala === 'campanha:3:usuario:42')).toBe(entra);
-    });
 
     it('o quadro do mestre vai só para a sala do mestre', () => {
       const { to } = servidorDublado();

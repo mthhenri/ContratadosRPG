@@ -29,7 +29,7 @@ import {
   validarCalendarioData,
   validarCalendarioIntervalo,
 } from '@contratados-rpg/shared/validators';
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import {
   BusinessException,
@@ -65,7 +65,6 @@ export class CalendarioService {
     private readonly calendarioAnexoRepositorio: CalendarioAnexoRepository,
     private readonly campanhaRepositorio: CampanhaRepository,
     private readonly transacaoService: TransacaoService,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
   ) {}
 

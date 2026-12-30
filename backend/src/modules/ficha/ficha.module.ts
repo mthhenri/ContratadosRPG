@@ -1,8 +1,9 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ArmazenamentoModule } from '../../core/armazenamento';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { FichaController } from './ficha.controller';
+import { FichaGateway } from './ficha.gateway';
 import { FichaRepository } from './ficha.repository';
 import { FichaService } from './ficha.service';
 
@@ -15,9 +16,9 @@ import { FichaService } from './ficha.service';
  * ficha (m3-62, disco local em dev / Cloudflare R2 em produção).
  */
 @Module({
-  imports: [CampanhaModule, ArmazenamentoModule, forwardRef(() => GatewayModule)],
+  imports: [CampanhaModule, ArmazenamentoModule, GatewayModule],
   controllers: [FichaController],
-  providers: [FichaRepository, FichaService],
+  providers: [FichaRepository, FichaService, FichaGateway],
   exports: [FichaRepository, FichaService],
 })
 export class FichaModule {}

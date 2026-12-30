@@ -51,7 +51,7 @@ import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import { contextoMotor } from '../../core/motor';
 import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
-import { CampanhaService } from '../campanha/campanha.service';
+import type { CampanhaService } from '../campanha/campanha.service';
 import { omitirCamposPrivados } from './ficha-campos-privados.util';
 import type { FichaRepository } from './ficha.repository';
 import { FichaService } from './ficha.service';
@@ -97,7 +97,7 @@ interface CampanhaServiceDublado {
 }
 
 interface CampanhaGatewayDublado {
-  invalidarRolagemRecortesDaFicha: ReturnType<typeof vi.fn>;
+  avisarFichaMudouDeRecorte: ReturnType<typeof vi.fn>;
   emitirFichaCriada: ReturnType<typeof vi.fn>;
   emitirFichaAlterada: ReturnType<typeof vi.fn>;
   emitirFichaRecortesAlterados: ReturnType<typeof vi.fn>;
@@ -280,16 +280,13 @@ describe('FichaService', () => {
     dados: criarDados(),
   };
 
-  it('adia a resolução de CampanhaService para preservar o ciclo com o gateway', () => {
-    const parametrosInjetados = Reflect.getMetadata('self:paramtypes', FichaService) as Array<{
-      index: number;
-      param: { forwardRef: () => unknown };
-    }>;
-
-    expect(parametrosInjetados.find(({ index }) => index === 2)?.param.forwardRef()).toBe(
-      CampanhaService,
-    );
-  });
+  /** A ficha como vai para a sala: sem o que só o dono e o mestre leem (m3-50). */
+  function montarAviso(ficha: FichaRecuperadaDto) {
+    const dados: Record<string, unknown> = { ...ficha.dados };
+    delete dados['historia'];
+    delete dados['anotacoes'];
+    return { ...ficha, dados };
+  }
 
   beforeEach(() => {
     fichaRepositorio = {
@@ -329,7 +326,7 @@ describe('FichaService', () => {
       ),
     };
     campanhaGateway = {
-      invalidarRolagemRecortesDaFicha: vi.fn(),
+      avisarFichaMudouDeRecorte: vi.fn(),
       emitirFichaCriada: vi.fn(),
       emitirFichaAlterada: vi.fn(),
       emitirFichaRecortesAlterados: vi.fn(),
@@ -1873,7 +1870,17 @@ describe('FichaService', () => {
         estado: { vidaAtual: 17, machucado: false },
       });
       expect(fichaRepositorio.alterarFicha).not.toHaveBeenCalled();
-      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(fichaAlterada);
+      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(montarAviso(fichaAlterada));
+    });
+
+    it('o aviso da alteração sai sem a história, que nem todos na sala podem ler (m3-50)', async () => {
+      const dados = { ...fichaPersistida.dados, historia: 'Nasceu numa colônia orbital.' };
+      fichaRepositorio.recuperarPorId.mockResolvedValue({ ...fichaPersistida, dados });
+      fichaRepositorio.alterarVitalidade.mockResolvedValue({ ...fichaPersistida, dados });
+
+      await service.alterarVitalidade({ id: 5, estado: { vidaAtual: 17 } }, usuarioDono);
+
+      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledExactlyOnceWith(montarAviso(fichaPersistida));
     });
 
     it('liga o Machucado (I-032) quando a Vida cai a 50% ou menos da máxima', async () => {
@@ -1972,7 +1979,7 @@ describe('FichaService', () => {
         expect(campanhaGateway.expulsarUsuarioDaFicha).toHaveBeenCalledTimes(1);
         expect(campanhaGateway.expulsarUsuarioDaFicha).toHaveBeenCalledWith(acessoSuspenso);
         expect(ordem).toEqual(['revogado', 'expulso', 'alterada']);
-        expect(campanhaGateway.invalidarRolagemRecortesDaFicha).toHaveBeenCalledExactlyOnceWith({ fichaId: 5, campanhaIds: [3] });
+        expect(campanhaGateway.avisarFichaMudouDeRecorte).toHaveBeenCalledExactlyOnceWith({ fichaId: 5, campanhaIds: [3] });
         expect(fichaRepositorio.revogarAcesso).not.toHaveBeenCalled();
       });
 
@@ -1993,8 +2000,8 @@ describe('FichaService', () => {
         expect(fichaRepositorio.listarAcessos).not.toHaveBeenCalled();
         expect(campanhaGateway.emitirAcessoRevogado).not.toHaveBeenCalled();
         expect(campanhaGateway.expulsarUsuarioDaFicha).not.toHaveBeenCalled();
-        expect(campanhaGateway.invalidarRolagemRecortesDaFicha).toHaveBeenCalledTimes(1);
-        expect(campanhaGateway.invalidarRolagemRecortesDaFicha).toHaveBeenCalledWith({ fichaId: 5, campanhaIds: [3] });
+        expect(campanhaGateway.avisarFichaMudouDeRecorte).toHaveBeenCalledTimes(1);
+        expect(campanhaGateway.avisarFichaMudouDeRecorte).toHaveBeenCalledWith({ fichaId: 5, campanhaIds: [3] });
       });
 
       it('não expulsa concessionário de ficha solta ao ocultar', async () => {
@@ -2099,7 +2106,7 @@ describe('FichaService', () => {
         nome: 'Agente Alfa Prime',
         dados: criarDados(),
       });
-      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(fichaAlterada);
+      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(montarAviso(fichaAlterada));
       expect(resultado).toBe(fichaAlterada);
     });
 
@@ -2764,7 +2771,7 @@ describe('FichaService', () => {
 
       expect(campanhaGateway.emitirFichaCriada).not.toHaveBeenCalled();
       expect(campanhaGateway.emitirFichaRemovidaDaCampanha).toHaveBeenCalledWith({ campanhaId: 3 });
-      expect(campanhaGateway.invalidarRolagemRecortesDaFicha).toHaveBeenCalledExactlyOnceWith({ fichaId: 5, campanhaIds: [3, 9] });
+      expect(campanhaGateway.avisarFichaMudouDeRecorte).toHaveBeenCalledExactlyOnceWith({ fichaId: 5, campanhaIds: [3, 9] });
       expect(campanhaGateway.emitirFichaRecortesAlterados).toHaveBeenCalledWith({
         campanhaId: 9,
         fichas: true,
@@ -3147,10 +3154,10 @@ describe('FichaService', () => {
         imagemUrl: '/uploads/agentes/nova.jpg',
       });
       expect(resultado).toEqual({ imagemUrl: '/uploads/agentes/nova.jpg' });
-      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith({
+      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(montarAviso({
         ...fichaPersistida,
         imagemUrl: '/uploads/agentes/nova.jpg',
-      });
+      }));
     });
 
     it('exclui o arquivo anterior do armazenamento ao trocar de imagem', async () => {
@@ -3246,10 +3253,10 @@ describe('FichaService', () => {
       });
       expect(fichaRepositorio.alterarImagem).toHaveBeenCalledWith({ id: 5, imagemUrl: null });
       expect(resultado).toEqual({ imagemUrl: null });
-      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith({
+      expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(montarAviso({
         ...fichaPersistida,
         imagemUrl: null,
-      });
+      }));
     });
 
     it('não toca o armazenamento quando a ficha já não tinha avatar', async () => {
@@ -3784,7 +3791,7 @@ describe('FichaService', () => {
           oculta: undefined,
           dados: criarDadosCriatura(),
         });
-        expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(fichaAlterada);
+        expect(campanhaGateway.emitirFichaAlterada).toHaveBeenCalledWith(montarAviso(fichaAlterada));
         expect(resultado).toEqual(fichaAlterada);
       });
 

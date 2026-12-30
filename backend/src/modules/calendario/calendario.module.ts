@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { CalendarioAnexoRepository } from './calendario-anexo.repository';
@@ -12,7 +12,7 @@ import { CalendarioService } from './calendario.service';
  * depende deste (e não o contrário): avisa o calendário quando uma página com anexos muda.
  */
 @Module({
-  imports: [CampanhaModule, forwardRef(() => GatewayModule)],
+  imports: [CampanhaModule, GatewayModule],
   controllers: [CalendarioController],
   providers: [CalendarioRepository, CalendarioAnexoRepository, CalendarioService],
   exports: [CalendarioService],

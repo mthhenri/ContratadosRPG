@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { DocumentoModule } from '../documento/documento.module';
@@ -18,7 +18,7 @@ import { CenaService } from './cena.service';
  * `EncontroModule`). O `TransacaoService` vem do `DatabaseModule`, global.
  */
 @Module({
-  imports: [CampanhaModule, EncontroModule, DocumentoModule, forwardRef(() => GatewayModule)],
+  imports: [CampanhaModule, EncontroModule, DocumentoModule, GatewayModule],
   controllers: [CenaController],
   providers: [CenaRepository, CenaService, CenaDocumentoRepository, CenaDocumentoService],
   exports: [CenaService, CenaDocumentoService],

@@ -1,5 +1,5 @@
 import { citacaoPresenteNoMarkdown } from '@contratados-rpg/shared/validators';
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   QuadroAcaoDto,
   QuadroAudienciaInternoDto,
@@ -66,7 +66,6 @@ export class QuadroPropagacaoService {
   constructor(
     private readonly quadroRepositorio: QuadroRepository,
     private readonly transacaoService: TransacaoService,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
   ) {}
 

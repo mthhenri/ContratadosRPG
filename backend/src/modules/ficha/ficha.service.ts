@@ -1,6 +1,6 @@
 import { PRESET_INICIATIVA_PADRAO } from './ficha-presets-padrao';
 import { randomUUID } from 'node:crypto';
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { IMAGEM_EXTENSAO_POR_MIME } from '@contratados-rpg/shared/validators';
 import type {
   CampanhaInventarioItemDto,
@@ -125,9 +125,7 @@ export class FichaService {
   constructor(
     private readonly fichaRepositorio: FichaRepository,
     private readonly campanhaRepositorio: CampanhaRepository,
-    @Inject(forwardRef(() => CampanhaService))
     private readonly campanhaService: CampanhaService,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
     @Inject(ARMAZENAMENTO_PROVEDOR)
     private readonly armazenamentoProvedor: ArmazenamentoProvedor,
@@ -603,7 +601,7 @@ export class FichaService {
       // O retorno de `alterarFicha` não traz `tipo` (sem o `JOIN`); ele não muda nesta rota.
       await this.expulsarConcessionariosSuspensos({ ...fichaAlterada, tipo: fichaEncontrada.tipo });
     }
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada);
     if (
       fichaAlterada.campanhaId !== null &&
@@ -612,7 +610,7 @@ export class FichaService {
       this.campanhaGateway.emitirFichaVisibilidadeAlterada({
         campanhaId: fichaAlterada.campanhaId,
       });
-      await this.campanhaGateway.invalidarRolagemRecortesDaFicha({
+      await this.campanhaGateway.avisarFichaMudouDeRecorte({
         fichaId: fichaAlterada.id, campanhaIds: [fichaAlterada.campanhaId],
       });
     }
@@ -704,7 +702,7 @@ export class FichaService {
       itens: itensCampanhaAlterados,
     });
 
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada);
     this.campanhaGateway.emitirInventarioAlterado({ campanhaId: fichaEncontrada.campanhaId });
 
@@ -793,7 +791,7 @@ export class FichaService {
       itens: [...itensCampanha, itemNovoCampanha],
     });
 
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada);
     this.campanhaGateway.emitirInventarioAlterado({ campanhaId: fichaEncontrada.campanhaId });
 
@@ -821,7 +819,7 @@ export class FichaService {
       id: dto.id,
       estado: estadoComMachucado,
     });
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada);
     return fichaAlterada;
   }
@@ -871,7 +869,7 @@ export class FichaService {
     }
 
     const fichaAlterada = await this.fichaRepositorio.alterarVitalidadeCriatura(dto);
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada, TipoFichaEnum.CRIATURA);
     return fichaAlterada;
   }
@@ -914,7 +912,7 @@ export class FichaService {
       id: dto.id,
       imagemUrl: imagemSalva.caminho,
     });
-    this.campanhaGateway.emitirFichaAlterada({ ...fichaEncontrada, imagemUrl: imagemAlterada.imagemUrl });
+    this.emitirFichaAlterada({ ...fichaEncontrada, imagemUrl: imagemAlterada.imagemUrl });
     this.emitirRecortesAlterados(fichaEncontrada, {
       ...fichaEncontrada,
       imagemUrl: imagemAlterada.imagemUrl,
@@ -944,7 +942,7 @@ export class FichaService {
     }
 
     const imagemAlterada = await this.fichaRepositorio.alterarImagem({ id: dto.id, imagemUrl: null });
-    this.campanhaGateway.emitirFichaAlterada({ ...fichaEncontrada, imagemUrl: null });
+    this.emitirFichaAlterada({ ...fichaEncontrada, imagemUrl: null });
     this.emitirRecortesAlterados(fichaEncontrada, { ...fichaEncontrada, imagemUrl: null });
     return imagemAlterada;
   }
@@ -963,7 +961,7 @@ export class FichaService {
     await this.validarPermissaoEdicao(fichaEncontrada, usuarioAtivo);
     validarMotorDaFicha(fichaEncontrada);
     await this.fichaRepositorio.excluirFicha(dto);
-    await this.campanhaGateway.invalidarRolagemRecortesDaFicha({
+    await this.campanhaGateway.avisarFichaMudouDeRecorte({
       fichaId: fichaEncontrada.id,
       campanhaIds: fichaEncontrada.campanhaId === null ? [] : [fichaEncontrada.campanhaId],
     });
@@ -1008,7 +1006,7 @@ export class FichaService {
    * criatura **não** transmite `ficha:criada` (mesma lógica do `if (campanhaId === null) return`
    * já existente ali, aplicada por tipo em vez de por ausência de campanha). `emitirFichaAlterada`
    * já é seguro de reusar sem essa ressalva: ele só atinge a sala `ficha:<id>`, cuja entrada
-   * (`CampanhaGateway.entrarSalaFicha`) já exige a mesma permissão de visualização via
+   * (`FichaGateway.entrar`) já exige a mesma permissão de visualização via
    * `recuperarFicha` — quem está na sala já podia ver a ficha.
    */
   async criarFichaCriatura(
@@ -1118,7 +1116,7 @@ export class FichaService {
     // `FichaRecuperadaDto` (retorno de `alterarFicha`) e `FichaAlteradaDto` têm forma idêntica —
     // sem cast necessário (a fronteira de tipos entre os dois contratos só existe para `dados`,
     // já resolvida acima).
-    this.campanhaGateway.emitirFichaAlterada(fichaAlterada);
+    this.emitirFichaAlterada(fichaAlterada);
     this.emitirRecortesAlterados(fichaEncontrada, fichaAlterada, TipoFichaEnum.CRIATURA);
     if (fichaEncontrada.oculta !== fichaAlterada.oculta) {
       this.campanhaGateway.emitirFichaVisibilidadeAlterada({
@@ -1200,7 +1198,7 @@ export class FichaService {
             imagemFoco: dto.imagemFoco === undefined ? ficha.imagemFoco : dto.imagemFoco,
             oculta: dto.oculta ?? ficha.oculta, dados: dados as unknown as FichaJogadorDadosDto,
         });
-        this.campanhaGateway.emitirFichaAlterada(alterada);
+        this.emitirFichaAlterada(alterada);
         this.emitirRecortesAlterados(ficha, alterada, TipoFichaEnum.NPC);
         if (alterada.campanhaId !== null && ficha.oculta !== alterada.oculta) {
             this.campanhaGateway.emitirFichaVisibilidadeAlterada({
@@ -1238,7 +1236,7 @@ export class FichaService {
         const alterada = await this.fichaRepositorio.alterarVitalidadeNpc({
             id: dto.id, vidaAtual: dto.vidaAtual, energiaAtual: dto.energiaAtual, morrendo,
         });
-        this.campanhaGateway.emitirFichaAlterada(alterada);
+        this.emitirFichaAlterada(alterada);
         this.emitirRecortesAlterados(ficha, alterada, TipoFichaEnum.NPC);
         return {
             ...alterada, tipo: TipoFichaEnum.NPC,
@@ -1328,9 +1326,14 @@ export class FichaService {
     }
   }
 
+  /** O aviso vai igual para todos na sala da ficha, então sai sem os campos privados (m3-50). */
+  private emitirFichaAlterada(ficha: FichaAlteradaDto): void {
+    this.campanhaGateway.emitirFichaAlterada({ ...ficha, dados: omitirCamposPrivados(ficha.dados) });
+  }
+
   /** Um agente 5.0.0 mudou: o combate aberto que o tem mostra os números novos (m15-05). */
   sincronizarCombate(dto: { readonly id: number; readonly campanhaId: number }): void {
-    this.campanhaGateway.sincronizarEncontroDaFicha(dto);
+    this.campanhaGateway.avisarFichaMudou(dto);
   }
 
   private recorteListaMembros(ficha: FichaRecuperadaDto): unknown {
@@ -1640,7 +1643,7 @@ export class FichaService {
 
     const fichaAtribuida = await this.fichaRepositorio.atribuirCampanha(dto);
     if (ehJogador && dto.campanhaId !== fichaEncontrada.campanhaId) {
-      await this.campanhaGateway.invalidarRolagemRecortesDaFicha({
+      await this.campanhaGateway.avisarFichaMudouDeRecorte({
         fichaId: fichaEncontrada.id,
         campanhaIds: [fichaEncontrada.campanhaId, dto.campanhaId].filter((campanhaId): campanhaId is number => campanhaId !== null),
       });

@@ -73,7 +73,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         fichaService = new FichaService(
             fichas, campanhas, { ehEspectador: () => false } as never,
             {
-                invalidarRolagemRecortesDaFicha: () => Promise.resolve(),
+                avisarFichaMudouDeRecorte: () => Promise.resolve(),
                 emitirFichaCriada: () => undefined,
             } as never,
             armazenamento as never,

@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   DocumentoOrganizacaoRecuperadaDto,
   DocumentoOrganizacaoRecuperarDto,
@@ -61,7 +61,6 @@ export class DocumentoPastaService {
     private readonly documentoRepositorio: DocumentoRepository,
     private readonly campanhaRepositorio: CampanhaRepository,
     private readonly transacaoService: TransacaoService,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
   ) {}
 

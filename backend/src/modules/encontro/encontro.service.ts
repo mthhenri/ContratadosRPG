@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { IMAGEM_EXTENSAO_POR_MIME } from '@contratados-rpg/shared/validators';
 import type {
   EncontroCombatenteAdicionarDto,
@@ -86,7 +86,6 @@ export class EncontroService {
     private readonly encontroRepositorio: EncontroRepository,
     private readonly campanhaRepositorio: CampanhaRepository,
     private readonly fichaService: FichaService,
-    @Inject(forwardRef(() => CampanhaGateway))
     private readonly campanhaGateway: CampanhaGateway,
     @Inject(ARMAZENAMENTO_PROVEDOR)
     private readonly armazenamentoProvedor: ArmazenamentoProvedor,
@@ -777,8 +776,7 @@ export class EncontroService {
    * única, sem duplicar regra aqui), mas esse caminho só emite `ficha:alterada` — evento que a sala
    * `ficha:<id>` recebe, não a `campanha:<id>` que o painel de Iniciativa escuta.
    *
-   * Chamado pelo `CampanhaGateway.emitirFichaAlterada` (que não decide nada sozinho — proibição
-   * #25, só encaminha) depois de todo `ficha:alterada`. No-op quando a ficha não pertence a uma
+   * Chamado pelo `EncontroOuvinte` depois de todo `ficha:alterada`, pelo aviso `fichaMudou`. No-op quando a ficha não pertence a uma
    * campanha ou não é combatente de nenhum encontro ainda aberto (`MONTAGEM`/`ATIVO`) — a maioria
    * das chamadas cai aqui, então a consulta fica restrita a achar os encontros abertos antes de
    * montar qualquer estado. Desde a m7-22 pode haver mais de um aberto (o da cena ativa e os das

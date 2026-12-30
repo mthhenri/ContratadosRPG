@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   RolagemExcluidaDto,
   RolagemExclusaoIdentidadeRecortarDto,
@@ -11,7 +11,6 @@ import { FichaService } from '../ficha/ficha.service';
 @Injectable()
 export class RolagemIdentidadeService {
   constructor(
-    @Inject(forwardRef(() => FichaService))
     private readonly fichaService: FichaService,
   ) {}
 

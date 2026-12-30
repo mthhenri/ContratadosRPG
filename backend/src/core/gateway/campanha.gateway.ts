@@ -1,4 +1,3 @@
-import { forwardRef, Inject } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
@@ -14,17 +13,13 @@ import type {
   CampanhaAcessoAlteradoDto,
   CampanhaInventarioAlteradoDto,
   CampanhaMembroEntradaDto,
-  CampanhaMembroInternoRecuperadoDto,
   CampanhaMembroPapelAlteradoDto,
-  CampanhaRecuperarDto,
-  CampanhaSalaSairDto,
 } from '@contratados-rpg/shared/dtos/campanha';
 import type { CalendarioAlteradoDto } from '@contratados-rpg/shared/dtos/calendario';
 import type { CenaAlteradaDto, CenaDocumentoAlteradoDto } from '@contratados-rpg/shared/dtos/cena';
 import type {
   DocumentoBibliotecaAlteradaDto,
   DocumentoLeitoresDto,
-  DocumentoLeituraInformarDto,
   DocumentoOrganizacaoAlteradaDto,
 } from '@contratados-rpg/shared/dtos/documento';
 import {
@@ -38,8 +33,6 @@ import type {
   FichaAlteradaDto,
   FichaCampanhaRecortesAlteradosDto,
   FichaCriadaDto,
-  FichaRecuperarDto,
-  FichaSalaSairDto,
   FichaResumoDto,
   FichaCampanhaRemovidaDto,
   FichaVisibilidadeAlteradaDto,
@@ -56,7 +49,6 @@ import type {
 } from '@contratados-rpg/shared/dtos/rolagem';
 import type {
   PaginaCadernoEsquadraoAlteradaDto,
-  PaginaCadernoEsquadraoPresencaDto,
   PaginaCadernoResumoDto,
 } from '@contratados-rpg/shared/dtos/pagina-caderno';
 import { QUADRO_PRESENCA_TAMANHO_MAXIMO } from '@contratados-rpg/shared/validators';
@@ -75,50 +67,38 @@ import type {
 } from '@contratados-rpg/shared/dtos/quadro';
 import type { Server, Socket } from 'socket.io';
 import type { JwtPayload } from '../sessao/jwt-payload.interface';
-import { CampanhaService } from '../../modules/campanha/campanha.service';
-import { DocumentoLeituraService } from '../../modules/documento/documento-leitura.service';
-import { DocumentoService } from '../../modules/documento/documento.service';
-import { EncontroService } from '../../modules/encontro/encontro.service';
-import { omitirCamposPrivados } from '../../modules/ficha/ficha-campos-privados.util';
-import { FichaService } from '../../modules/ficha/ficha.service';
-import { RolagemService } from '../../modules/rolagem/rolagem.service';
+import { AvisosInternos } from './avisos-internos';
+import { obterUsuarioConexao } from './conexao';
 import {
   consumirEnvio,
   criarQuadroPresencaConexao,
   type QuadroPresencaConexao,
 } from './quadro-presenca-conexao';
+import {
+  salaCampanha,
+  salaCampanhaEspectador,
+  salaCampanhaMestre,
+  salaCampanhaUsuario,
+  salaFicha,
+} from './salas';
 import { salaFichaAgente, salaFichaAgenteLeitura } from './salas-ficha-agente';
-
-/** Resposta (ack) de um pedido de entrada em sala — o cliente sabe se a permissão foi concedida. */
-interface EntradaSalaResultado {
-  readonly sucesso: boolean;
-}
 
 /**
  * Gateway de tempo real **broadcast-only** (SYSTEM.SPEC §9, proibição #25): nenhuma escrita entra
  * por aqui — toda mutação passa por REST (guards + validação + motor de regras) e a service emite
- * o evento **após** salvar. O gateway só faz quatro coisas:
+ * o evento **após** salvar. O gateway só faz três coisas:
  *
  * 1. **Handshake autenticado** — valida o JWT na conexão com o **mesmo mecanismo do Passport**
  *    (`JwtService` configurado com o `JWT_SECRETO`, o mesmo segredo que a `JwtStrategy` verifica —
  *    nada de segundo validador). Sem token válido, o socket é desconectado.
- * 2. **Entrada em sala com a permissão do REST** — entrar em `ficha:<id>` reusa
- *    `FichaService.recuperarFicha` (permissão de visualização §14) e em `campanha:<id>` reusa
- *    `CampanhaService.recuperarCampanha` (só membros). O gateway **consulta a service dona** — não
- *    duplica a regra de permissão (proibição #28).
- * 3. **Emissão** dos eventos de negócio (`ficha:alterada`, `ficha:criada`, `membro:entrou`),
+ * 2. **Emissão** dos eventos de negócio (`ficha:alterada`, `ficha:criada`, `membro:entrou`),
  *    chamada pelas services após a mutação.
- * 4. **Retransmissão de presença efêmera** do Caderno do Esquadrão
- *    (`caderno-esquadrao:presenca`, P-039) — o único caminho em que o próprio cliente dispara o
- *    encaminhamento em vez de uma service; não é mutação (nada é persistido) e continua exigindo a
- *    mesma permissão de sala do item 2, ver `retransmitirPresencaEsquadrao`.
- * 5. **Presença de leitura da Biblioteca** (`documento:leitura`, m9-09) — também efêmera e sem
- *    persistência, mas **não** retransmitida: o gateway só delega à `DocumentoService` (permissão)
- *    e à `DocumentoLeituraService` (estado em memória e retrato), que devolve o retrato só à sala
- *    do mestre. Ver `informarLeituraDocumento`.
- *
- * 6. **Presença do quadro de investigação** (`quadro:presenca`, quadro-06) — efêmera, retransmitida
+ * 3. **Presença do quadro de investigação** (`quadro:presenca`, quadro-06) — efêmera, retransmitida
  *    sem decodificar o conteúdo, com a identidade acrescentada pelo servidor.
+ *
+ * Quem entra em cada sala é decidido no módulo dono, que tem o próprio gateway nesta mesma conexão
+ * (`FichaGateway`, `CampanhaSalaGateway`, `DocumentoGateway`, `FichaAgenteGateway`). Este não conhece
+ * módulo nenhum: quando algo daqui interessa a outro módulo, sai um aviso pelo `AvisosInternos`.
  *
  * A origem do Socket.IO é travada em `APP_FRONTEND_ORIGEM` pelo `WsIoAdapter` (§10.6).
  */
@@ -130,18 +110,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   constructor(
     private readonly jwtService: JwtService,
-    @Inject(forwardRef(() => FichaService))
-    private readonly fichaService: FichaService,
-    @Inject(forwardRef(() => CampanhaService))
-    private readonly campanhaService: CampanhaService,
-    @Inject(forwardRef(() => EncontroService))
-    private readonly encontroService: EncontroService,
-    @Inject(forwardRef(() => DocumentoService))
-    private readonly documentoService: DocumentoService,
-    @Inject(forwardRef(() => DocumentoLeituraService))
-    private readonly documentoLeituraService: DocumentoLeituraService,
-    @Inject(forwardRef(() => RolagemService))
-    private readonly rolagemService: RolagemService,
+    private readonly avisosInternos: AvisosInternos,
   ) {}
 
   /**
@@ -164,180 +133,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    */
   handleDisconnect(cliente: Socket): void {
     this.anunciarSaidaDoQuadro(cliente);
-    this.documentoLeituraService.removerLeituraConexao({ conexaoId: cliente.id, campanhaId: null });
-  }
-
-  /**
-   * Entra na sala `ficha:<id>` — exige a **mesma permissão de visualização do REST** (§14),
-   * consultando `FichaService.recuperarFicha` (dono, mestre ou concessão em `usuario_ficha_acesso`).
-   * Sem permissão (a service lança), a entrada é negada e nenhuma sala é ingressada.
-   */
-  @SubscribeMessage('ficha:entrar')
-  async entrarSalaFicha(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() dto: FichaRecuperarDto,
-  ): Promise<EntradaSalaResultado> {
-    const usuario = this.obterUsuario(cliente);
-    if (!usuario) {
-      return { sucesso: false };
-    }
-
-    try {
-      await this.fichaService.recuperarFicha({ id: dto.id }, usuario);
-    } catch {
-      return { sucesso: false };
-    }
-
-    await cliente.join(this.salaFicha(dto.id));
-    return { sucesso: true };
-  }
-
-  /** Abandona a sala de ficha pedida; não é mutação de domínio e não consulta services. */
-  @SubscribeMessage('ficha:sair')
-  async sairSalaFicha(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() dto: FichaSalaSairDto,
-  ): Promise<void> {
-    await cliente.leave(this.salaFicha(dto.id));
-  }
-
-  /**
-   * Entra na sala `campanha:<id>` — só **membros** (§14), consultando
-   * `CampanhaService.validarAcessoSalaCampanha` (que valida o vínculo do usuário na campanha,
-   * **qualquer papel**). **m8-02**: um `ESPECTADOR` entra numa sala própria
-   * (`campanha:<id>:espectador`), não na sala cheia de mestre/jogador — assim ele só recebe os
-   * eventos que o gateway explicitamente encaminha às duas salas (`rolagem:registrada` pública),
-   * nunca `ficha:criada`, `campanha:inventario-alterado`, `caderno-esquadrao:*` ou qualquer outro
-   * broadcast de conteúdo de jogo que a sala cheia recebe. Sem permissão (a service lança), a
-   * entrada é negada e nenhuma sala é ingressada.
-   *
-   * **Rolagem `PRIVADA` (m3-27, correção)**: quem entra como `MESTRE` também ingressa em
-   * `campanha:<id>:mestre` — a terceira sala de papel, ao lado da sala cheia e da do espectador.
-   * É a única sala que recebe rolagens `PRIVADA` (`emitirRolagemRegistrada`); jogador e espectador
-   * nunca a ingressam, então uma rolagem privada de outro jogador nunca chega ao socket dele.
-   */
-  @SubscribeMessage('campanha:entrar')
-  async entrarSalaCampanha(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() dto: CampanhaRecuperarDto,
-  ): Promise<EntradaSalaResultado> {
-    const usuario = this.obterUsuario(cliente);
-    if (!usuario) {
-      return { sucesso: false };
-    }
-
-    let membroEncontrado: CampanhaMembroInternoRecuperadoDto;
-    try {
-      membroEncontrado = await this.campanhaService.validarAcessoSalaCampanha({ id: dto.id }, usuario);
-    } catch {
-      return { sucesso: false };
-    }
-
-    const sala =
-      membroEncontrado.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR
-        ? this.salaCampanhaEspectador(dto.id)
-        : this.salaCampanha(dto.id);
-    await cliente.join(sala);
-    if (membroEncontrado.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
-      await cliente.join(this.salaCampanhaMestre(dto.id));
-    }
-    // Sala do usuário na campanha: é para onde vai o item "Só eu vejo" do quadro. O espectador não
-    // entra — ele não vê item privado, nem um que tenha escrito quando jogava.
-    if (membroEncontrado.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR) {
-      await cliente.join(this.salaCampanhaUsuario(dto.id, usuario.sub));
-    }
-    return { sucesso: true };
-  }
-
-  /**
-   * Abandona todas as variantes de sala que uma campanha pode usar e limpa a presença de leitura
-   * deste socket nessa campanha (m9-09); não consulta permissão.
-   */
-  @SubscribeMessage('campanha:sair')
-  async sairSalaCampanha(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() dto: CampanhaSalaSairDto,
-  ): Promise<void> {
-    const usuario = this.obterUsuario(cliente);
-    this.anunciarSaidaDoQuadro(cliente, dto.id);
-    await Promise.all([
-      ...(usuario ? [cliente.leave(this.salaCampanhaUsuario(dto.id, usuario.sub))] : []),
-      cliente.leave(this.salaCampanha(dto.id)),
-      cliente.leave(this.salaCampanhaMestre(dto.id)),
-      cliente.leave(this.salaCampanhaEspectador(dto.id)),
-    ]);
-    this.documentoLeituraService.removerLeituraConexao({ conexaoId: cliente.id, campanhaId: dto.id });
-  }
-
-  /**
-   * Presença de leitura da Biblioteca (m9-09): o cliente informa o documento que está lendo (ou
-   * `null`). **Delegação pura** — a `DocumentoService` valida o vínculo com a campanha e se esse
-   * usuário pode ler esse documento, e a `DocumentoLeituraService` guarda o estado e emite o retrato
-   * (`documento:leitores`) só para `campanha:<id>:mestre`. Recusa (não-membro, payload inválido) é
-   * silenciosa, como a da presença do Caderno.
-   */
-  @SubscribeMessage('documento:leitura')
-  async informarLeituraDocumento(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() dto: DocumentoLeituraInformarDto,
-  ): Promise<void> {
-    const usuario = this.obterUsuario(cliente);
-    if (!usuario) {
-      return;
-    }
-    try {
-      await this.documentoService.informarLeitura({ ...dto, conexaoId: cliente.id }, usuario);
-    } catch {
-      return;
-    }
-  }
-
-  /**
-   * Retransmite presença efêmera do Caderno do Esquadrão (P-039) — cursor, seleção e identidade
-   * de `y-protocols/awareness`. **Não é a mutação que a proibição #25 veda**: nada é decodificado,
-   * persistido ou indexado aqui, o payload só é encaminhado aos demais sockets da sala
-   * `campanha:<id>` (broadcast puro, igual a qualquer outro `emitir*` deste gateway — a diferença
-   * é só a origem do disparo, um cliente em vez de uma service).
-   *
-   * O caminho comum já encontra `cliente` na sala (ingressada por `campanha:entrar` ao abrir a
-   * página). Mas os dois eventos trafegam no mesmo socket sem coordenação de ordem no cliente
-   * (`TempoRealService.entrarSalaCampanha` não aguarda o `join`), então uma presença pode chegar
-   * antes do `await cliente.join(...)` acima terminar; nesse caso a checagem de permissão
-   * (`CampanhaService.validarAcessoSalaCampanha`, a mesma de `entrarSalaCampanha` — proibição
-   * #28, sem duplicar regra) se refaz e o socket ingressa na sala certa (mesmo roteamento por
-   * papel — m8-02), sem exigir uma segunda mensagem do cliente.
-   */
-  @SubscribeMessage('caderno-esquadrao:presenca')
-  async retransmitirPresencaEsquadrao(
-    @ConnectedSocket() cliente: Socket,
-    @MessageBody() evento: PaginaCadernoEsquadraoPresencaDto,
-  ): Promise<void> {
-    const usuario = this.obterUsuario(cliente);
-    if (!usuario) {
-      return;
-    }
-    const salaMembro = this.salaCampanha(evento.campanhaId);
-    const salaEspectador = this.salaCampanhaEspectador(evento.campanhaId);
-    let sala = cliente.rooms.has(salaMembro)
-      ? salaMembro
-      : cliente.rooms.has(salaEspectador)
-        ? salaEspectador
-        : null;
-    if (!sala) {
-      let membroEncontrado: CampanhaMembroInternoRecuperadoDto;
-      try {
-        membroEncontrado = await this.campanhaService.validarAcessoSalaCampanha(
-          { id: evento.campanhaId },
-          usuario,
-        );
-      } catch {
-        return;
-      }
-      sala =
-        membroEncontrado.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR ? salaEspectador : salaMembro;
-      await cliente.join(sala);
-    }
-    cliente.to(sala).emit('caderno-esquadrao:presenca', evento);
+    void this.avisosInternos.avisar('conexaoSaiu', { conexaoId: cliente.id, campanhaId: null });
   }
 
   /**
@@ -352,9 +148,9 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() cliente: Socket,
     @MessageBody() dto: QuadroPresencaEnviarDto,
   ): void {
-    const usuario = this.obterUsuario(cliente);
+    const usuario = obterUsuarioConexao(cliente);
     const campanhaId = dto?.campanhaId;
-    if (!usuario || !cliente.rooms.has(this.salaCampanha(campanhaId))) {
+    if (!usuario || !cliente.rooms.has(salaCampanha(campanhaId))) {
       return;
     }
     const presenca = dto.presenca ?? null;
@@ -371,17 +167,17 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       campanhaId,
       conexaoId: cliente.id,
       usuarioId: usuario.sub,
-      papel: cliente.rooms.has(this.salaCampanhaMestre(campanhaId))
+      papel: cliente.rooms.has(salaCampanhaMestre(campanhaId))
         ? TipoCampanhaMembroPapelEnum.MESTRE
         : TipoCampanhaMembroPapelEnum.JOGADOR,
       presenca,
     };
-    const mesa = [this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)];
+    const mesa = [salaCampanha(campanhaId), salaCampanhaEspectador(campanhaId)];
     if (!presenca || dto.apenasMestre !== true) {
       cliente.to(mesa).emit('quadro:presenca', evento);
       return;
     }
-    const mestre = this.salaCampanhaMestre(campanhaId);
+    const mestre = salaCampanhaMestre(campanhaId);
     cliente.to(mestre).emit('quadro:presenca', { ...evento, privada: true });
     cliente
       .to(mesa)
@@ -397,19 +193,19 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   ): void {
     const campanhaId = dto?.campanhaId;
     const naSala =
-      cliente.rooms.has(this.salaCampanha(campanhaId)) ||
-      cliente.rooms.has(this.salaCampanhaEspectador(campanhaId));
-    if (!this.obterUsuario(cliente) || !naSala) {
+      cliente.rooms.has(salaCampanha(campanhaId)) ||
+      cliente.rooms.has(salaCampanhaEspectador(campanhaId));
+    if (!obterUsuarioConexao(cliente) || !naSala) {
       return;
     }
     if (!consumirEnvio(this.obterPresencaDaConexao(cliente), Date.now())) {
       return;
     }
-    cliente.to(this.salaCampanha(campanhaId)).emit('quadro:presenca-pedida', { campanhaId });
+    cliente.to(salaCampanha(campanhaId)).emit('quadro:presenca-pedida', { campanhaId });
   }
 
   /** A conexão caiu, saiu da campanha ou perdeu o acesso: a mão dela sai da tela dos outros. */
-  private anunciarSaidaDoQuadro(
+  anunciarSaidaDoQuadro(
     cliente: { readonly id: string; readonly data: unknown },
     apenasCampanhaId?: number,
   ): void {
@@ -429,7 +225,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
         presenca: null,
       };
       this.servidor
-        .to([this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)])
+        .to([salaCampanha(campanhaId), salaCampanhaEspectador(campanhaId)])
         .emit('quadro:presenca', evento);
     }
   }
@@ -441,40 +237,24 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   /**
-   * Emite `ficha:alterada` na sala `ficha:<id>` (§9). Chamado por `FichaService.alterarFicha` após
-   * a alteração ser persistida. O `emit()` é **único para toda a sala** — não distingue socket por
-   * permissão —, e a sala `ficha:<id>` pode incluir um visualizador só-acesso (`entrarSalaFicha`
-   * só exige visualização, não edição); por isso o broadcast sempre omite
-   * `CAMPOS_PRIVADOS_FICHA` (m3-50 — `historia`), até para dono/mestre, que recuperam o valor
-   * atualizado pelo REST (o mesmo tratamento do `dados` reduzido em `emitirFichaCriada` abaixo).
-   *
-   * Depois do broadcast, pede ao `EncontroService` para resincronizar a Iniciativa (m7-17,
-   * correção): quem edita Vida/Energia/Condições pela ficha flutuante do Encontro (ou por qualquer
-   * outra tela) grava pela `FichaService`, que só sabe emitir `ficha:alterada` — a sala
-   * `ficha:<id>`, não a `campanha:<id>` que o painel de Iniciativa escuta. O gateway não decide se
-   * há encontro aberto nem se esta ficha é combatente (proibição #25); só encaminha, e
-   * `sincronizarFichaAlterada` é no-op nos demais casos.
+   * Emite `ficha:alterada` na sala `ficha:<id>` (§9), depois de a alteração ser persistida, e avisa os
+   * módulos inscritos. O `emit()` é um só para a sala, que tem quem edita e quem só visualiza, então a
+   * `FichaService` manda a ficha **sem** os `CAMPOS_PRIVADOS_FICHA` (m3-50), até para dono e mestre, que
+   * recuperam o valor pelo REST.
    */
   emitirFichaAlterada(ficha: FichaAlteradaDto): void {
-    const fichaSemCamposPrivados: FichaAlteradaDto = {
-      ...ficha,
-      dados: omitirCamposPrivados(ficha.dados),
-    };
-    this.servidor.to(this.salaFicha(ficha.id)).emit('ficha:alterada', fichaSemCamposPrivados);
-    // Best-effort: uma falha aqui (ex.: encontro apagado entre a alteração e este ponto) não pode
-    // derrubar o broadcast de `ficha:alterada` que já aconteceu — mesmo espírito do `catch` por
-    // socket em `emitirEncontroAlterado` logo abaixo.
-    this.sincronizarEncontroDaFicha(ficha);
+    this.servidor.to(salaFicha(ficha.id)).emit('ficha:alterada', ficha);
+    this.avisarFichaMudou(ficha);
   }
 
-  /** O mesmo encaminhamento para a ficha 5.0.0, que tem o próprio aviso (`ficha-agente:mudou`). */
-  sincronizarEncontroDaFicha(ficha: { readonly id: number; readonly campanhaId: number | null }): void {
-    void this.encontroService.sincronizarFichaAlterada(ficha.id, ficha.campanhaId).catch(() => undefined);
+  /** Avisa que os números de uma ficha mudaram, também na 5.0.0, que tem o próprio evento. */
+  avisarFichaMudou(ficha: { readonly id: number; readonly campanhaId: number | null }): void {
+    void this.avisosInternos.avisar('fichaMudou', { id: ficha.id, campanhaId: ficha.campanhaId });
   }
 
   /** A service dona decide os recortes; o gateway só transporta o invalidador mínimo. */
   emitirFichaRecortesAlterados(evento: FichaCampanhaRecortesAlteradosDto): void {
-    this.servidor.to(this.salaCampanha(evento.campanhaId)).emit('ficha:recortes-alterados', evento);
+    this.servidor.to(salaCampanha(evento.campanhaId)).emit('ficha:recortes-alterados', evento);
   }
 
   /**
@@ -485,7 +265,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    */
   emitirFichaRemovidaDaCampanha(evento: FichaCampanhaRemovidaDto): void {
     this.servidor
-      .to(this.salaCampanha(evento.campanhaId))
+      .to(salaCampanha(evento.campanhaId))
       .emit('ficha:removida-da-campanha', evento);
   }
 
@@ -496,7 +276,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    */
   emitirFichaVisibilidadeAlterada(evento: FichaVisibilidadeAlteradaDto): void {
     this.servidor
-      .to(this.salaCampanha(evento.campanhaId))
+      .to(salaCampanha(evento.campanhaId))
       .emit('ficha:visibilidade-alterada', evento);
   }
 
@@ -540,7 +320,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       machucado: ficha.dados.estado.machucado ?? false,
       inconsciente: ficha.dados.estado.inconsciente ?? false,
     };
-    this.servidor.to(this.salaCampanha(ficha.campanhaId)).emit('ficha:criada', resumo);
+    this.servidor.to(salaCampanha(ficha.campanhaId)).emit('ficha:criada', resumo);
   }
 
   /**
@@ -548,7 +328,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * após o vínculo ser criado — os membros conectados veem o novo integrante entrar.
    */
   emitirMembroEntrou(evento: CampanhaMembroEntradaDto): void {
-    this.servidor.to(this.salaCampanha(evento.campanhaId)).emit('membro:entrou', evento);
+    this.servidor.to(salaCampanha(evento.campanhaId)).emit('membro:entrou', evento);
   }
 
   /**
@@ -557,7 +337,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * conectados veem o estado Na Base/Em Missão mudar em tempo real.
    */
   emitirEstadoAlterado(evento: CampanhaEstadoAlteradaDto): void {
-    this.servidor.to(this.salaCampanha(evento.id)).emit('campanha:estado-alterado', evento);
+    this.servidor.to(salaCampanha(evento.id)).emit('campanha:estado-alterado', evento);
   }
 
   /**
@@ -567,7 +347,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * (Task 3) após persistir.
    */
   emitirInventarioAlterado(evento: CampanhaInventarioAlteradoDto): void {
-    this.servidor.to(this.salaCampanha(evento.campanhaId)).emit('campanha:inventario-alterado', evento);
+    this.servidor.to(salaCampanha(evento.campanhaId)).emit('campanha:inventario-alterado', evento);
   }
 
   /**
@@ -610,10 +390,10 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     readonly papel: TipoCampanhaMembroPapelEnum | null;
   }): Promise<void> {
     const salas = [
-      this.salaCampanha(dto.campanhaId),
-      this.salaCampanhaMestre(dto.campanhaId),
-      this.salaCampanhaEspectador(dto.campanhaId),
-      this.salaCampanhaUsuario(dto.campanhaId, dto.usuarioId),
+      salaCampanha(dto.campanhaId),
+      salaCampanhaMestre(dto.campanhaId),
+      salaCampanhaEspectador(dto.campanhaId),
+      salaCampanhaUsuario(dto.campanhaId, dto.usuarioId),
     ];
     const sockets = await this.servidor.in(salas).fetchSockets();
     for (const socket of sockets) {
@@ -623,20 +403,20 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       if (dto.papel !== null) {
         socket.join(
           dto.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR
-            ? this.salaCampanhaEspectador(dto.campanhaId)
-            : this.salaCampanha(dto.campanhaId),
+            ? salaCampanhaEspectador(dto.campanhaId)
+            : salaCampanha(dto.campanhaId),
         );
         if (dto.papel === TipoCampanhaMembroPapelEnum.MESTRE) {
-          socket.join(this.salaCampanhaMestre(dto.campanhaId));
+          socket.join(salaCampanhaMestre(dto.campanhaId));
         }
         if (dto.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR) {
-          socket.join(this.salaCampanhaUsuario(dto.campanhaId, dto.usuarioId));
+          socket.join(salaCampanhaUsuario(dto.campanhaId, dto.usuarioId));
         }
       }
       const evento: CampanhaAcessoAlteradoDto = { campanhaId: dto.campanhaId };
       socket.emit("campanha:acesso-alterado", evento);
     }
-    this.documentoLeituraService.removerLeituraUsuario({
+    await this.avisosInternos.avisar('acessoMudou', {
       campanhaId: dto.campanhaId,
       usuarioId: dto.usuarioId,
     });
@@ -645,18 +425,18 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   /** Propaga a criação já persistida de uma página colaborativa à campanha. */
   emitirPaginaEsquadraoCriada(pagina: PaginaCadernoResumoDto): void {
-    this.servidor.to(this.salaCampanha(pagina.campanhaId)).emit('caderno-esquadrao:pagina-criada', pagina);
+    this.servidor.to(salaCampanha(pagina.campanhaId)).emit('caderno-esquadrao:pagina-criada', pagina);
   }
 
   /** Propaga uma atualização CRDT já persistida; escrita nunca entra pelo gateway. */
   emitirPaginaEsquadraoAlterada(evento: PaginaCadernoEsquadraoAlteradaDto): void {
-    this.servidor.to(this.salaCampanha(evento.campanhaId)).emit('caderno-esquadrao:alterado', evento);
+    this.servidor.to(salaCampanha(evento.campanhaId)).emit('caderno-esquadrao:alterado', evento);
   }
 
   /** Invalida a página removida para os membros que mantêm a lista aberta. */
   emitirPaginaEsquadraoExcluida(evento: { readonly campanhaId: number; readonly paginaId: number }): void {
     this.servidor
-      .to(this.salaCampanha(evento.campanhaId))
+      .to(salaCampanha(evento.campanhaId))
       .emit('caderno-esquadrao:pagina-excluida', evento);
   }
 
@@ -667,11 +447,11 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * `emit()` continua único pra sala inteira, sem distinguir socket por permissão).
    *
    * **`PUBLICA`, com campanha (m3-77/m8-02)**: emite em `campanha:<id>` e `campanha:<id>:espectador`
-   * — quem tem a ficha aberta por lá já entra também nessa sala (`entrarSalaCampanha`,
+   * — quem tem a ficha aberta por lá já entra também nessa sala (`CampanhaSalaGateway.entrar`,
    * `visualizar.page.ts`/`visualizar-criatura.page.ts`), então emitir de novo em `ficha:<id>`
    * entregaria o mesmo evento duas vezes a quem está nas duas salas ao mesmo tempo (ex.:
    * `campanha/detalhe`). **`PUBLICA`, ficha solta (m3-28)**: `campanhaId === null` não tem sala de
-   * campanha — a ficha aberta em `/fichas/:id` só está em `ficha:<id>` (`entrarSalaFicha`, sempre
+   * campanha — a ficha aberta em `/fichas/:id` só está em `ficha:<id>` (`FichaGateway.entrar`, sempre
    * ingressada), então é essa sala que recebe o evento; sem `fichaId` (rolagem de combatente
    * avulso) não há sala nenhuma — no-op.
    *
@@ -681,7 +461,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * deveriam vê-la (§14 — só autor e mestre enxergam uma `PRIVADA`, `RolagemRepository.
    * listarPorCampanha`). O autor já a recebe pela resposta REST do próprio POST; falta o mestre, que
    * hoje só descobria no próximo refresh do feed. Em vez de filtrar por socket, emite só na sala
-   * `campanha:<id>:mestre` (ingressada só por quem entrou como `MESTRE`, ver `entrarSalaCampanha`) —
+   * `campanha:<id>:mestre` (ingressada só por quem entrou como `MESTRE`, ver `CampanhaSalaGateway.entrar`) —
    * jogador e espectador nunca a recebem. `campanhaId === null` (ficha solta) não tem essa sala:
    * uma `PRIVADA` avulsa não tem mestre de campanha para notificar — no-op, como antes.
    */
@@ -691,7 +471,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   ): Promise<void> {
     if (rolagem.campanhaId === null) {
       if (rolagem.visibilidade === RolagemVisibilidadeEnum.PUBLICA && rolagem.fichaId !== null) {
-        this.servidor.to(this.salaFicha(rolagem.fichaId)).emit('rolagem:registrada', rolagem);
+        this.servidor.to(salaFicha(rolagem.fichaId)).emit('rolagem:registrada', rolagem);
       }
       return;
     }
@@ -699,7 +479,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       await this.emitirRolagemPorUsuario(rolagem.campanhaId, 'rolagem:registrada', montarParaUsuario);
       return;
     }
-    this.servidor.to(this.salaCampanhaMestre(rolagem.campanhaId)).emit('rolagem:registrada', rolagem);
+    this.servidor.to(salaCampanhaMestre(rolagem.campanhaId)).emit('rolagem:registrada', rolagem);
   }
 
   /**
@@ -714,7 +494,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   ): Promise<void> {
     if (rolagem.campanhaId === null) {
       if (rolagem.visibilidade === RolagemVisibilidadeEnum.PUBLICA && rolagem.fichaId !== null) {
-        this.servidor.to(this.salaFicha(rolagem.fichaId)).emit('rolagem:excluida', rolagem);
+        this.servidor.to(salaFicha(rolagem.fichaId)).emit('rolagem:excluida', rolagem);
       }
       return;
     }
@@ -722,7 +502,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       await this.emitirRolagemPorUsuario(rolagem.campanhaId, 'rolagem:excluida', montarParaUsuario);
       return;
     }
-    this.servidor.to(this.salaCampanhaMestre(rolagem.campanhaId)).emit('rolagem:excluida', rolagem);
+    this.servidor.to(salaCampanhaMestre(rolagem.campanhaId)).emit('rolagem:excluida', rolagem);
   }
 
   /** Invalidador público sem fichaId; alcança também o feed do espectador. */
@@ -730,13 +510,13 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.geracaoRecortesRolagem.set(
       evento.campanhaId, (this.geracaoRecortesRolagem.get(evento.campanhaId) ?? 0) + 1,
     );
-    this.servidor.to([this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)])
+    this.servidor.to([salaCampanha(evento.campanhaId), salaCampanhaEspectador(evento.campanhaId)])
       .emit('rolagem:recortes-alterados', evento);
   }
 
-  /** Delega a consulta histórica ao dono da rolagem, como a ponte de encontro da ficha. */
-  async invalidarRolagemRecortesDaFicha(dto: RolagemFichaRecortesInvalidarDto): Promise<void> {
-    await this.rolagemService.invalidarRecortesDaFicha(dto);
+  /** Avisa que mudou quem pode ver a ficha. Termina quando os módulos inscritos terminam. */
+  async avisarFichaMudouDeRecorte(dto: RolagemFichaRecortesInvalidarDto): Promise<void> {
+    await this.avisosInternos.avisar('fichaMudouDeRecorte', dto);
   }
 
   private async emitirRolagemPorUsuario<T extends RolagemResumoDto | RolagemExcluidaDto>(
@@ -745,7 +525,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     montarParaUsuario: (usuario: JwtPayload) => Promise<T>,
   ): Promise<void> {
     const sockets = await this.servidor
-      .in([this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)]).fetchSockets();
+      .in([salaCampanha(campanhaId), salaCampanhaEspectador(campanhaId)]).fetchSockets();
     const porUsuario = new Map<number, { geracao: number; recorte: T }>();
     for (const socket of sockets) {
       const usuario = (socket.data as { usuario?: JwtPayload }).usuario;
@@ -781,7 +561,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * membro é dado de gestão, fora do recorte dele (decisão de produto #4).
    */
   emitirPapelMembroAlterado(evento: CampanhaMembroPapelAlteradoDto): void {
-    this.servidor.to(this.salaCampanha(evento.campanhaId)).emit('campanha:membro-papel-alterado', evento);
+    this.servidor.to(salaCampanha(evento.campanhaId)).emit('campanha:membro-papel-alterado', evento);
   }
 
   /**
@@ -808,7 +588,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     montarParaUsuario: (usuario: JwtPayload) => Promise<EncontroAlteradoDto['encontro']>,
   ): Promise<void> {
     const sockets = await this.servidor
-      .in([this.salaCampanha(campanhaId), this.salaCampanhaEspectador(campanhaId)])
+      .in([salaCampanha(campanhaId), salaCampanhaEspectador(campanhaId)])
       .fetchSockets();
     const porUsuario = new Map<number, EncontroAlteradoDto['encontro']>();
     for (const socket of sockets) {
@@ -843,8 +623,8 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   emitirCenaAlterada(evento: CenaAlteradaDto): void {
     const salas =
       evento.cena.status === CenaStatusEnum.PLANEJADA
-        ? [this.salaCampanhaMestre(evento.campanhaId)]
-        : [this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)];
+        ? [salaCampanhaMestre(evento.campanhaId)]
+        : [salaCampanha(evento.campanhaId), salaCampanhaEspectador(evento.campanhaId)];
     this.servidor.to(salas).emit('cena:alterada', evento);
   }
 
@@ -857,8 +637,8 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    */
   emitirCalendarioAlterado(evento: CalendarioAlteradoDto, visivelParaMesa: boolean): void {
     const salas = visivelParaMesa
-      ? [this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)]
-      : [this.salaCampanhaMestre(evento.campanhaId)];
+      ? [salaCampanha(evento.campanhaId), salaCampanhaEspectador(evento.campanhaId)]
+      : [salaCampanhaMestre(evento.campanhaId)];
     this.servidor.to(salas).emit('calendario:alterado', evento);
   }
 
@@ -872,8 +652,8 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    */
   emitirDocumentoAlterado(evento: DocumentoBibliotecaAlteradaDto, visivelParaMesa: boolean): void {
     const salas = visivelParaMesa
-      ? [this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)]
-      : [this.salaCampanhaMestre(evento.campanhaId)];
+      ? [salaCampanha(evento.campanhaId), salaCampanhaEspectador(evento.campanhaId)]
+      : [salaCampanhaMestre(evento.campanhaId)];
     this.servidor.to(salas).emit('documento:alterado', evento);
   }
 
@@ -886,13 +666,13 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   emitirDocumentoOrganizacaoAlterada(evento: DocumentoOrganizacaoAlteradaDto): void {
     if (evento.organizacao === TipoDocumentoOrganizacaoEnum.MESTRE) {
       this.servidor
-        .to(this.salaCampanhaMestre(evento.campanhaId))
+        .to(salaCampanhaMestre(evento.campanhaId))
         .emit('documento:organizacao-alterada', evento);
       return;
     }
     this.servidor
-      .to([this.salaCampanha(evento.campanhaId), this.salaCampanhaEspectador(evento.campanhaId)])
-      .except(this.salaCampanhaMestre(evento.campanhaId))
+      .to([salaCampanha(evento.campanhaId), salaCampanhaEspectador(evento.campanhaId)])
+      .except(salaCampanhaMestre(evento.campanhaId))
       .emit('documento:organizacao-alterada', evento);
   }
 
@@ -902,7 +682,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
    * jogador aos outros. Chamado pela `DocumentoLeituraService` quando o retrato muda.
    */
   emitirDocumentoLeitores(retrato: DocumentoLeitoresDto): void {
-    this.servidor.to(this.salaCampanhaMestre(retrato.campanhaId)).emit('documento:leitores', retrato);
+    this.servidor.to(salaCampanhaMestre(retrato.campanhaId)).emit('documento:leitores', retrato);
   }
 
   /**
@@ -924,9 +704,9 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
   emitirCenaDocumentoAlterado(evento: CenaDocumentoAlteradoDto): void {
     this.servidor
       .to([
-        this.salaCampanha(evento.campanhaId),
-        this.salaCampanhaEspectador(evento.campanhaId),
-        this.salaCampanhaMestre(evento.campanhaId),
+        salaCampanha(evento.campanhaId),
+        salaCampanhaEspectador(evento.campanhaId),
+        salaCampanhaMestre(evento.campanhaId),
       ])
       .emit('cena:documento-alterado', evento);
   }
@@ -947,10 +727,10 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
       | QuadroRemocaoEventoDto,
     audiencia: QuadroAudienciaInternoDto,
   ): void {
-    const mestre = this.salaCampanhaMestre(evento.campanhaId);
+    const mestre = salaCampanhaMestre(evento.campanhaId);
     const mesa = [
-      this.salaCampanha(evento.campanhaId),
-      this.salaCampanhaEspectador(evento.campanhaId),
+      salaCampanha(evento.campanhaId),
+      salaCampanhaEspectador(evento.campanhaId),
     ];
     switch (audiencia.alvo) {
       case 'MESTRE':
@@ -961,18 +741,18 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
         return;
       case 'PRIVADO':
         this.servidor
-          .to([mestre, this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
+          .to([mestre, salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
           .emit(nome, evento);
         return;
       case 'JOGADORES_EXCETO_AUTOR':
         this.servidor
           .to(mesa)
-          .except([mestre, this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
+          .except([mestre, salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioAutorId)])
           .emit(nome, evento);
         return;
       case 'USUARIO':
         this.servidor
-          .to(this.salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioId))
+          .to(salaCampanhaUsuario(evento.campanhaId, audiencia.usuarioId))
           .emit(nome, evento);
         return;
     }
@@ -987,7 +767,7 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     evento: EncontroIniciativaPedidoDto & { campanhaId: number },
   ): void {
     this.servidor
-      .to(this.salaCampanha(evento.campanhaId))
+      .to(salaCampanha(evento.campanhaId))
       .emit('encontro:iniciativa-pedido', evento);
   }
 
@@ -1022,49 +802,12 @@ export class CampanhaGateway implements OnGatewayConnection, OnGatewayDisconnect
     return null;
   }
 
-  private obterUsuario(cliente: Socket): JwtPayload | null {
-    return (cliente.data as { usuario?: JwtPayload }).usuario ?? null;
-  }
-
   private definirUsuario(cliente: Socket, usuario: JwtPayload): void {
     (cliente.data as { usuario?: JwtPayload }).usuario = usuario;
   }
 
   /** A sala da 4.1.4 e as duas da 5.0.0 (m13-06): uma ficha usa só as da versão dela. */
   private salasDaFicha(fichaId: number): string[] {
-    return [this.salaFicha(fichaId), salaFichaAgente(fichaId), salaFichaAgenteLeitura(fichaId)];
-  }
-
-  private salaFicha(fichaId: number): string {
-    return `ficha:${fichaId}`;
-  }
-
-  private salaCampanha(campanhaId: number): string {
-    return `campanha:${campanhaId}`;
-  }
-
-  /** Conexões de um jogador ou do mestre nesta campanha (quadro-01). */
-  private salaCampanhaUsuario(campanhaId: number, usuarioId: number): string {
-    return `campanha:${campanhaId}:usuario:${usuarioId}`;
-  }
-
-  /**
-   * Sala separada do espectador (m8-02) — nunca a mesma de mestre/jogador. Só recebe o que os
-   * métodos `emitir*` explicitamente encaminharem às duas salas (hoje, só `rolagem:registrada`
-   * pública); qualquer outro broadcast de conteúdo de jogo (`ficha:*`,
-   * `campanha:inventario-alterado`, `caderno-esquadrao:*`, `campanha:membro-papel-alterado`) fica
-   * de fora por construção — não depende de filtrar por permissão dentro de cada `emit()`.
-   */
-  private salaCampanhaEspectador(campanhaId: number): string {
-    return `campanha:${campanhaId}:espectador`;
-  }
-
-  /**
-   * Sala própria do mestre (m3-27, correção) — ingressada só por quem entra em `campanha:entrar`
-   * com papel `MESTRE`, além da sala cheia. Recebe o que é exclusivo do mestre: `rolagem:registrada`
-   * `PRIVADA`, cena `PLANEJADA`, documento oculto e o retrato `documento:leitores` (m9-09).
-   */
-  private salaCampanhaMestre(campanhaId: number): string {
-    return `campanha:${campanhaId}:mestre`;
+    return [salaFicha(fichaId), salaFichaAgente(fichaId), salaFichaAgenteLeitura(fichaId)];
   }
 }

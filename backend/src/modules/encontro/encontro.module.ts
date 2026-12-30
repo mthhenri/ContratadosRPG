@@ -1,10 +1,11 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { GatewayModule } from '../../core/gateway/gateway.module';
 import { ArmazenamentoModule } from '../../core/armazenamento';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { FichaModule } from '../ficha/ficha.module';
 import { FichaAgenteModule } from '../ficha-agente/ficha-agente.module';
 import { EncontroController } from './encontro.controller';
+import { EncontroOuvinte } from './encontro.ouvinte';
 import { EncontroRepository } from './encontro.repository';
 import { EncontroService } from './encontro.service';
 import { EncontroV5Service } from './encontro-v5.service';
@@ -18,11 +19,11 @@ import { EncontroV5Service } from './encontro-v5.service';
  */
 @Module({
   imports: [
-    ArmazenamentoModule, CampanhaModule, FichaModule, forwardRef(() => FichaAgenteModule),
-    forwardRef(() => GatewayModule),
+    ArmazenamentoModule, CampanhaModule, FichaModule, FichaAgenteModule,
+    GatewayModule,
   ],
   controllers: [EncontroController],
-  providers: [EncontroRepository, EncontroService, EncontroV5Service],
+  providers: [EncontroRepository, EncontroService, EncontroV5Service, EncontroOuvinte],
   exports: [EncontroRepository, EncontroService],
 })
 export class EncontroModule {}
