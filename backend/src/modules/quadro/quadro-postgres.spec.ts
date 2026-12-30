@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import configuracao from '../../../knexfile';
 import { contextoTransacao } from '../../database/transacao.service';
 import { PaginaCadernoRepository } from '../pagina-caderno/pagina-caderno.repository';
-import { QuadroRepository } from './quadro.repository';
+import { QuadroRepository } from '../quadro-propagacao/quadro.repository';
 
 /**
  * Travas do schema do quadro (migrations 0042 e 0043) no PostgreSQL local, que o repositório dublado não

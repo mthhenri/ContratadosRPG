@@ -96,8 +96,8 @@ import {
   escolherAreaLivre,
   escolherCasaDaGrade,
   posicionarZonaDoCaderno,
-} from './quadro-pagina-grade';
-import { QuadroPropagacaoService } from './quadro-propagacao.service';
+} from '../quadro-propagacao/quadro-pagina-grade';
+import { QuadroPropagacaoService } from '../quadro-propagacao/quadro-propagacao.service';
 import {
   type LeitorQuadro,
   podeVerLugar,
@@ -107,8 +107,8 @@ import {
   projetarLugar,
   projetarNota,
   projetarPagina,
-} from './quadro-visibilidade';
-import { QuadroRepository, type QuadroRecursoContado } from './quadro.repository';
+} from '../quadro-propagacao/quadro-visibilidade';
+import { QuadroRepository, type QuadroRecursoContado } from '../quadro-propagacao/quadro.repository';
 
 /** Quem pede, em que quadro escreve e se escreve. */
 interface ContextoQuadro extends LeitorQuadro {

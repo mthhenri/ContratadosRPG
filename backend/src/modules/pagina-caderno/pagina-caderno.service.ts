@@ -44,7 +44,7 @@ import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CalendarioService } from '../calendario/calendario.service';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
-import { QuadroPropagacaoService } from '../quadro/quadro-propagacao.service';
+import { QuadroPropagacaoService } from '../quadro-propagacao/quadro-propagacao.service';
 import { PaginaCadernoRepository } from './pagina-caderno.repository';
 import * as Y from 'yjs';
 

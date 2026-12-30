@@ -2,7 +2,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { CampanhaModule } from '../campanha/campanha.module';
 import { DocumentoModule } from '../documento/documento.module';
 import { PaginaCadernoModule } from '../pagina-caderno/pagina-caderno.module';
-import { QuadroPropagacaoModule } from './quadro-propagacao.module';
+import { QuadroPropagacaoModule } from '../quadro-propagacao/quadro-propagacao.module';
 import { QuadroController } from './quadro.controller';
 import { QuadroService } from './quadro.service';
 

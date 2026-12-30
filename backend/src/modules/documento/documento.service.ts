@@ -53,7 +53,7 @@ import { TransacaoService } from '../../database/transacao.service';
 import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
-import { QuadroPropagacaoService } from '../quadro/quadro-propagacao.service';
+import { QuadroPropagacaoService } from '../quadro-propagacao/quadro-propagacao.service';
 import { DocumentoLeituraService } from './documento-leitura.service';
 import { DocumentoPastaService } from './documento-pasta.service';
 import { DocumentoRepository } from './documento.repository';

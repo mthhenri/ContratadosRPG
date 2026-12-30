@@ -22,7 +22,7 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
-import { QuadroPropagacaoService } from './quadro-propagacao.service';
+import { QuadroPropagacaoService } from '../quadro-propagacao/quadro-propagacao.service';
 import { QuadroService } from './quadro.service';
 
 const MESTRE = 1;
