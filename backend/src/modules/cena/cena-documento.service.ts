@@ -20,7 +20,7 @@ import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { DocumentoService } from '../documento/documento.service';
 import { CenaDocumentoRepository } from './cena-documento.repository';
-import { validarCenaVisivelAoPapel } from './cena-visibilidade';
+import { validarCenaVisivelAoPapel } from '../campanha/cena-visibilidade';
 import { CenaRepository } from './cena.repository';
 
 /**

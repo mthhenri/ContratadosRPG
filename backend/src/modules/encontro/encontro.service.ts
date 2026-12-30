@@ -46,7 +46,7 @@ import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { FichaService } from '../ficha/ficha.service';
-import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from '../cena/cena-visibilidade';
+import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from '../campanha/cena-visibilidade';
 import { EncontroRepository } from './encontro.repository';
 import { montarCombatenteResumo } from './encontro-combatente.mapper';
 import { calcularOrdemRodada, ehDaV5 } from './encontro-ordem';

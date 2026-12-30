@@ -33,7 +33,7 @@ import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { EncontroRepository } from '../encontro/encontro.repository';
 import { EncontroService } from '../encontro/encontro.service';
-import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from './cena-visibilidade';
+import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from '../campanha/cena-visibilidade';
 import { CenaRepository } from './cena.repository';
 
 /**

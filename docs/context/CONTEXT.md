@@ -3302,7 +3302,7 @@ listagem omite, broadcast descarta o recorte de jogador/espectador; iniciar e pe
 exigem a cena aberta. **Jogador só na cena atual** (`jogador-acesso-somente-cena-atual`): o jogador
 lê apenas a cena `ATIVA` — `GET cena/:id`, `GET cena/:id/documento`, `GET encontro/:id` (antes de
 ler o log) e o broadcast recusam a `ENCERRADA`, e as listagens de cenas/encontros a omitem. A
-política única por papel é `backend/src/modules/cena/cena-visibilidade.ts` (mestre: tudo;
+política única por papel é `backend/src/modules/campanha/cena-visibilidade.ts` (mestre: tudo;
 jogador: `ATIVA`; espectador: `ATIVA` + `ENCERRADA`, sem ampliação).
 
 **Hub e painel de cena (`m7-23`, `frontend/src/app/modules/cena/`).** `/campanhas/:campanhaId/cenas`
