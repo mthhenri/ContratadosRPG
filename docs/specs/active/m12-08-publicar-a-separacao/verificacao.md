@@ -1,10 +1,43 @@
-# Verificação — m12-08, ensaio da publicação
+# Verificação — m12-08, ensaios da publicação
+
+## Ensaio de 2026-12-30
+
+Tudo local, com dados inventados. Nada foi publicado e o banco do site no ar não foi lido. `master` em `d0b00f8` contra a
+`contratados-5` em `341bd9b`: migrations da `0048` à `0054`, com a saída da transcrição, os índices, a busca corrigida e a
+API sem dependência circular. Imagens feitas com o `Dockerfile` de cada uma, na ordem do `cloudbuild.yaml`.
+
+| Etapa | Resultado |
+| --- | --- |
+| As sete migrations com a API de hoje em uso | 1,6 s; 756 pedidos no período, nenhum erro, o mais lento em 89 ms |
+| Conteúdo de todas as tabelas | 32.223 linhas iguais, fora a ficha que o próprio teste editava |
+| Tabelas da transcrição | saem as dez, mesmo com dados dentro |
+| Passo dos livros | importa num banco vazio; na segunda vez não altera nada |
+| API de hoje sobre o banco novo | 43 ações, nenhuma falha, antes e depois de a API nova gravar |
+| API nova | as mesmas 43 ações, nenhuma falha |
+| API nova contra a de hoje | 2.472 leituras com quatro usuários, 2.414 iguais; as outras são o campo `motor`, a busca corrigida e o desempate entre campanhas de mesmo nome |
+| Tempo real | 51 contagens de avisos, por pessoa e por tipo, iguais nas duas |
+| Site de hoje e site novo no navegador, com a API nova | nove endereços em cada um, nenhum erro de rede nem de script |
+| Uma migration que falha no meio | todas as da leva se desfazem; corrigida a causa, as sete entram |
+| Volta do banco até a `0047` | esquema igual ao da `master`, conteúdo igual, transcrição vazia; a API de hoje faz as 43 ações |
+| Notas de versão (`versao.yml`, simulado) | reenvia as mesmas notas, porque o `package.json` mudou; nenhuma tag nova |
+
+Testes sobre a mesma versão: `shared` 3.327, API 1.680 (78 pulados, os que pedem um banco próprio), site novo 1.803, regras
+89 e site de hoje 4.134, todos passando. O lint não tem erro, e os dois sites compilam. A suíte do site de hoje não cabe
+de uma vez na memória da máquina do ensaio e rodou em partes. Nessa divisão, três testes de cena e de iniciativa falham
+por causa da ordem dos arquivos, igual na `master`, e passam sozinhos; outro estourou o tempo com a máquina cheia e passou
+ao repetir.
+
+Limites: a imagem do ensaio não instala as ferramentas do sistema (`apt-get`), iguais nas duas versões. Se o banco no ar
+tiver uma alteração feita à mão, o ensaio não a vê. Achado antigo, igual no site de hoje: pôr um combatente na iniciativa
+sem mandar `fichaId` devolve erro 500 em vez de 400; as telas sempre mandam o campo.
+
+## Ensaio de 2026-12-28
 
 > 2026-12-28, tudo local. Nada foi publicado. O roteiro e a saída ficam em `.artifacts/m12-08/`, só na máquina em que
 > rodou.
 
 > **Depois deste ensaio** a M13 trouxe outras migrations, a partir da `0049`
-> ([m13-04](../../done/m13-04-passagem-entre-os-sites.spec.md)). A publicação precisa de um ensaio novo.
+> ([m13-04](../../done/m13-04-passagem-entre-os-sites.spec.md)). O ensaio novo é o de cima.
 >
 > **29/12:** a migration que aqui se chama `0049`, a que tornava a marca obrigatória, foi descartada pelo autor. As linhas
 > dela na tabela ficam só como registro do que foi ensaiado.
@@ -29,7 +62,7 @@ delas excluídas, 2 livros). Imagens feitas com o `Dockerfile` da `master` e da 
 
 Testes sobre a mesma versão: na [m12-15](../../done/m12-15-conferencia-geral/verificacao.md).
 
-## Limites
+### Limites
 
 - A instalação das ferramentas de compilação do sistema (`apt-get`) saiu da imagem do ensaio, porque a rede daqui não a
   alcança. Ela é igual na `master`.

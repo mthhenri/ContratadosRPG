@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — m12-08: ensaio novo da publicação
+
+O autor pediu para testar tudo antes de levar para o computador dele. Só local, nada foi publicado.
+
+- **As migrations da `0048` à `0054`** entram em 1,6 s com a API de hoje em uso, sem erro e sem mudar conteúdo.
+- **A API de hoje funciona no banco novo**, então voltar só a API basta se algo der errado. A volta do banco também funciona.
+- **Uma migration que falha desfaz todas as da leva.**
+- **O passo a passo** foi atualizado. Falta só a autorização do autor na hora. [Verificação](../specs/active/m12-08-publicar-a-separacao/verificacao.md).
+
 ## 2026-12-30 — API sem dependência circular
 
 Doze módulos e o tempo real dependiam uns dos outros em círculo, com 44 `forwardRef`. O autor quis manter os módulos como
