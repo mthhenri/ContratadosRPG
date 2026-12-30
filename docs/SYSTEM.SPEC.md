@@ -787,7 +787,9 @@ para o espectador), o anexo vem `bloqueado`, sem título nem id do alvo. Alvo ap
   **transferível** pelo mestre atual a outro membro (o alvo vira `MESTRE` e o mestre atual é
   rebaixado a `JOGADOR`, **atomicamente**; a invariante de exatamente um mestre se mantém).
   O mestre também **remove** jogadores da campanha, mas não pode remover a si mesmo (deixaria
-  a campanha sem mestre — transfere o papel ou exclui a campanha).
+  a campanha sem mestre — transfere o papel ou exclui a campanha). Pelo mesmo motivo, quem é
+  mestre de campanha ativa **não exclui a própria conta**: a recusa diz quais são as campanhas, e a
+  pessoa exclui cada uma ou transfere o mestre. Nada disso acontece sozinho.
 - Toda mutação de ficha é validada contra o motor de regras antes de persistir.
 - Soft delete em tudo; nunca DELETE físico.
 

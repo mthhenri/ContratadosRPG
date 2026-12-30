@@ -17487,6 +17487,10 @@ export const schemasContratosPublicos = {
     "AgenteFichaDto": {
         "type": "object",
         "properties": {
+            "formato": {
+                "type": "number",
+                "description": "O formato em que ela foi guardada. O motor da ficha a leva até o de hoje."
+            },
             "nome": {
                 "type": "string"
             },
@@ -17507,15 +17511,25 @@ export const schemasContratosPublicos = {
             },
             "textos": {
                 "$ref": "#/components/schemas/AgenteTextosDto"
+            },
+            "paraResolver": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "description": "O que saiu do jogo sem substituto. Não entra em conta nenhuma."
             }
         },
         "required": [
+            "formato",
             "nome",
             "cor",
             "escolhas",
             "estado",
             "ajustes",
-            "textos"
+            "textos",
+            "paraResolver"
         ],
         "additionalProperties": false,
         "description": "A ficha 5.0.0 inteira. Guarda escolhas, estado e ajustes, nunca um total: os números saem de\n`montarAgente` e `calcularAgente` a cada leitura."

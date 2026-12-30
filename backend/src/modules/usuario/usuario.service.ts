@@ -280,6 +280,8 @@ export class UsuarioService {
   /**
    * Exclui (soft delete) a **própria** conta do usuário autenticado (o `id` vem do JWT via
    * `@ActiveUser()`). Lança `ResourceNotFoundException` se a conta do token já não existir.
+   * Quem é mestre de campanha ativa não pode excluir a conta: a recusa diz quais são, e a pessoa
+   * exclui cada campanha ou transfere o mestre por conta própria.
    * O encerramento da sessão do cliente é responsabilidade do frontend (m2-14).
    */
   async excluirConta(dto: UsuarioExcluirDto): Promise<void> {
@@ -289,6 +291,16 @@ export class UsuarioService {
     }
     if (usuarioEncontrado.tipo === TipoUsuarioEnum.ADMIN) {
       await this.validarAdminRestante(usuarioEncontrado.id);
+    }
+    const campanhasComoMestre = await this.campanhaRepositorio.listarComoMestre({
+      usuarioId: usuarioEncontrado.id,
+    });
+    if (campanhasComoMestre.length > 0) {
+      const nomes = campanhasComoMestre.map((campanha) => campanha.nome).join(', ');
+      throw new BusinessException(
+        `Você não pode excluir a conta enquanto for mestre de campanha: ${nomes}. ` +
+          'Exclua cada uma ou transfira o mestre para outra pessoa.',
+      );
     }
     await this.usuarioRepositorio.excluirConta({ id: usuarioEncontrado.id });
   }

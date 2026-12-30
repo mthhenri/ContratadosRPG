@@ -27,6 +27,8 @@ import type {
   CampanhaMembroPapelInternoAlteradoDto,
   CampanhaMembroInternoResumoDto,
   CampanhaMembrosInternoListarDto,
+  CampanhaMestreInternoListarDto,
+  CampanhaMestreInternoResumoDto,
   CampanhaMestreInternoTransferirDto,
   CampanhaVersaoInternoRecuperadaDto,
   CampanhaRecuperadaDto,
@@ -77,6 +79,26 @@ export class CampanhaRepository extends BaseRepository {
       { usuarioId: dto.id, papelMestre: TipoCampanhaMembroPapelEnum.MESTRE },
     );
     return Number(resultado.total);
+  }
+
+  /** Lista as campanhas ativas em que o usuário é o mestre, das duas versões das regras. */
+  async listarComoMestre(
+    dto: CampanhaMestreInternoListarDto,
+  ): Promise<CampanhaMestreInternoResumoDto[]> {
+    return this.executarConsulta<CampanhaMestreInternoResumoDto>(
+      `SELECT campanha.id, campanha.nome
+       FROM campanha
+       JOIN campanha_membro ON campanha_membro.campanha_id = campanha.id
+         AND campanha_membro.is_deleted = false
+       JOIN tipo_campanha_membro_papel
+         ON tipo_campanha_membro_papel.id = campanha_membro.tipo_campanha_membro_papel_id
+        AND tipo_campanha_membro_papel.is_deleted = false
+       WHERE campanha.is_deleted = false
+         AND campanha_membro.usuario_id = :usuarioId
+         AND tipo_campanha_membro_papel.codigo = :papelMestre
+       ORDER BY campanha.nome ASC`,
+      { usuarioId: dto.usuarioId, papelMestre: TipoCampanhaMembroPapelEnum.MESTRE },
+    );
   }
 
   /**

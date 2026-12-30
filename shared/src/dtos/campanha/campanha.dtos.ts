@@ -486,6 +486,17 @@ export interface CampanhaMembroRemovidoDto {
   readonly usuarioId: number;
 }
 
+/** Entrada interna da lista de campanhas ativas em que o usuário é o mestre. */
+export interface CampanhaMestreInternoListarDto {
+  readonly usuarioId: number;
+}
+
+/** Uma campanha em que o usuário é o mestre, só com o necessário para apontá-la. */
+export interface CampanhaMestreInternoResumoDto {
+  readonly id: number;
+  readonly nome: string;
+}
+
 /**
  * Entrada da transferência do papel de mestre (complemento `Mestre` antes do verbo) — o `id`
  * é o da campanha (`@Param`) e o `novoMestreUsuarioId` (corpo) é o jogador a ser promovido a

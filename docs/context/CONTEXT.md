@@ -2603,7 +2603,8 @@ em nenhum dos dois lados.
 
 Registro e login com JWT (bcrypt, guard global, `@Public()` para abrir rota, `@ActiveUser()` para o
 payload). Telas `/login` e `/registro` (split-panel). Perfil self-service em `/perfil`: alterar
-nome/login, trocar senha e excluir a própria conta. Desde a `m6-01`, toda conta tem tipo global
+nome/login, trocar senha e excluir a própria conta (recusado para quem é mestre de campanha ativa,
+com o nome de cada uma). Desde a `m6-01`, toda conta tem tipo global
 (`NORMAL`, `ADMIN` ou `TESTER`) e `token_versao`; a conta `senhor.contratados` foi promovida a
 `ADMIN`, contas anteriores receberam `NORMAL` e o registro público sempre persiste `NORMAL`.
 Desde a `m6-02`, todo request não público relê tipo, versão e exclusão da conta no banco: sessão

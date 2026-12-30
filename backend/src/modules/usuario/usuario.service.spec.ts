@@ -33,6 +33,7 @@ interface RepositorioDublado {
 
 interface CampanhaRepositorioDublado {
   contarCampanhasComoMestre: ReturnType<typeof vi.fn>;
+  listarComoMestre: ReturnType<typeof vi.fn>;
 }
 
 describe('UsuarioService', () => {
@@ -70,7 +71,7 @@ describe('UsuarioService', () => {
       incrementarTokenVersao: vi.fn(),
       contarAdminsAtivos: vi.fn(),
     };
-    campanhaRepositorio = { contarCampanhasComoMestre: vi.fn() };
+    campanhaRepositorio = { contarCampanhasComoMestre: vi.fn(), listarComoMestre: vi.fn() };
     service = new (UsuarioService as unknown as new (
       usuarioRepositorio: UsuarioRepository,
       campanhaRepositorio: CampanhaRepository,
@@ -483,6 +484,7 @@ describe('UsuarioService', () => {
     it('faz soft delete da própria conta do usuário logado', async () => {
       repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
       repositorio.excluirConta.mockResolvedValue(undefined);
+      campanhaRepositorio.listarComoMestre.mockResolvedValue([]);
 
       await service.excluirConta({ id: 7 });
 
@@ -497,6 +499,26 @@ describe('UsuarioService', () => {
         ResourceNotFoundException,
       );
 
+      expect(repositorio.excluirConta).not.toHaveBeenCalled();
+    });
+
+    it('impede que o mestre de uma campanha ativa exclua a própria conta', async () => {
+      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
+      campanhaRepositorio.listarComoMestre.mockResolvedValue([
+        { id: 3, nome: 'Contenção Alfa' },
+        { id: 5, nome: 'Contenção Beta' },
+      ]);
+
+      const erro: unknown = await service.excluirConta({ id: 7 }).catch((excecao: unknown) => excecao);
+
+      expect(erro).toBeInstanceOf(BusinessException);
+      expect((erro as BusinessException).getResponse()).toEqual({
+        mensagem:
+          'Você não pode excluir a conta enquanto for mestre de campanha: Contenção Alfa, Contenção Beta. ' +
+          'Exclua cada uma ou transfira o mestre para outra pessoa.',
+        erros: [],
+      });
+      expect(campanhaRepositorio.listarComoMestre).toHaveBeenCalledWith({ usuarioId: 7 });
       expect(repositorio.excluirConta).not.toHaveBeenCalled();
     });
 

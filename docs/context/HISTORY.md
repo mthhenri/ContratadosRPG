@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — O mestre de uma campanha não exclui a própria conta
+
+Quem era mestre conseguia excluir a conta pelo Perfil e deixava a campanha sem mestre. A exclusão pela gestão já conferia
+isso, e a da própria pessoa não. O autor pediu a correção.
+
+- **A API recusa** e diz quais são as campanhas. A pessoa exclui cada uma ou transfere o mestre, com as rotas que já existem.
+  Nada acontece sozinho.
+- **As duas versões das regras contam:** a campanha da 5.0.0 também segura a conta, mesmo pelo site da 4.1.4.
+- **A tela** hoje mostra a recusa no aviso de erro. As duas ações dentro do Perfil entram com o visual novo.
+- **Regra** no SYSTEM.SPEC §14. Nada foi publicado.
+
 ## 2026-12-30 — Coluna do GUID
 
 No site da 5.0.0, o usuário vai ver só o GUID das coisas. O ID continua em todas as tabelas e no sistema inteiro.
