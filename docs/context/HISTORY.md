@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — Scripts do ensaio e da medição dos índices no repositório
+
+O autor ainda não vai publicar e pediu que os scripts ficassem na branch.
+
+- **`backend/tools/ensaio`:** usa a API, carrega durante a troca, compara o banco, as respostas e o tempo real entre duas
+  versões. Só aceita endereço e banco locais.
+- **`backend/tools/indices`:** enche um banco de teste e mede todas as consultas dos repositórios.
+- **Achado ao repetir:** com o site em uso, um pedido e a migration podem travar um ao outro. Aconteceu em duas de sete
+  rodadas, com um pedido cada. O passo a passo da m12-08 agora pede um horário sem ninguém jogando.
+
 ## 2026-12-30 — m12-08: ensaio novo da publicação
 
 O autor pediu para testar tudo antes de levar para o computador dele. Só local, nada foi publicado.

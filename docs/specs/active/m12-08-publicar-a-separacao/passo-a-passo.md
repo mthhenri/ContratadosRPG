@@ -9,7 +9,11 @@
    nelas**, por decisão do autor em 29/12; o resto do conteúdo não muda. A `0054` só troca índices. A cópia é para o imprevisto.
 2. Conferir que a `master` não andou desde o ensaio. Se andou, trazer para a `contratados-5` e rodar os testes de novo.
 3. **O ensaio novo já foi feito**, em 30/12, com as migrations da `0048` à `0054` ([verificação](verificacao.md)). Só
-   precisa de outro se entrar migration ou se a `master` andar.
+   precisa de outro se entrar migration ou se a `master` andar. O roteiro e os scripts estão em
+   [`backend/tools/ensaio`](../../../../backend/tools/ensaio/README.md).
+4. **Publicar num horário sem ninguém jogando.** Com o site em uso, um pedido e a migration podem travar um ao outro, e o
+   banco cancela um dos dois. Se for o pedido, a pessoa vê um erro e tenta de novo. Se for a migration, todas as da leva se
+   desfazem e basta rodar a publicação outra vez.
 
 ## Publicação
 

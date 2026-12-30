@@ -27,6 +27,12 @@ de uma vez na memória da máquina do ensaio e rodou em partes. Nessa divisão, 
 por causa da ordem dos arquivos, igual na `master`, e passam sozinhos; outro estourou o tempo com a máquina cheia e passou
 ao repetir.
 
+**Repetição com os scripts do repositório, no mesmo dia.** Os scripts foram para
+[`backend/tools/ensaio`](../../../../backend/tools/ensaio/README.md), e a troca do banco com a API de hoje em uso rodou mais
+sete vezes. As migrations entraram nas sete. Em duas delas, um pedido devolveu erro 500, de cerca de 4.400 no total: ler e
+gravar rolagem trava com a migration que mexe na mesma tabela, e o banco cancelou o pedido. Ele poderia ter cancelado a
+migration, o que não aconteceu aqui. Por isso o passo a passo pede um horário sem ninguém jogando.
+
 Limites: a imagem do ensaio não instala as ferramentas do sistema (`apt-get`), iguais nas duas versões. Se o banco no ar
 tiver uma alteração feita à mão, o ensaio não a vê. Achado antigo, igual no site de hoje: pôr um combatente na iniciativa
 sem mandar `fichaId` devolve erro 500 em vez de 400; as telas sempre mandam o campo.
