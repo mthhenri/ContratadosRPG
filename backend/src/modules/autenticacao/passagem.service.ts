@@ -8,9 +8,9 @@ import type {
 import { TipoMotorEnum, type TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { BusinessException, UnauthorizedAccessException } from "../../core/exceptions";
 import { MENSAGEM_ACESSO_ANTECIPADO, tipoAlcancaMotor } from "../../core/motor";
-import type { JwtPayload } from "./jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { PassagemRepository } from "./passagem.repository";
-import { SessaoTokenService } from "./sessao-token.service";
+import { SessaoTokenService } from "../../core/sessao/sessao-token.service";
 
 /** 256 bits: não há como adivinhar um código no minuto em que ele vale. */
 const BYTES_CODIGO = 32;

@@ -10,7 +10,7 @@ import type {
 import { ActiveUser, Public } from '../../core/decorators';
 import { DocumentarController } from '../../core/openapi';
 import { AutenticacaoService } from './autenticacao.service';
-import type { JwtPayload } from './jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { PassagemService } from './passagem.service';
 
 /**

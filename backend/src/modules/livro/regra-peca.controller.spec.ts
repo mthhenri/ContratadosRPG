@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { describe, expect, it, vi } from "vitest";
 import { IS_PUBLIC_KEY, TIPOS_PERMITIDOS_KEY } from "../../core/decorators";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { RegraPecaController } from "./regra-peca.controller";
 import type { RegraPecaService } from "./regra-peca.service";
 

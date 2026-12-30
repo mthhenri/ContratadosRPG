@@ -3,7 +3,7 @@ import { RequestMethod } from "@nestjs/common";
 import { METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { describe, expect, it, vi } from "vitest";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import type { CenaDocumentoService } from "./cena-documento.service";
 import { CenaController } from "./cena.controller";
 import type { CenaService } from "./cena.service";

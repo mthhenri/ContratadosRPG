@@ -17,7 +17,7 @@ import {
 } from '../../core/exceptions';
 import { contextoMotor } from '../../core/motor';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from './campanha.repository';
 import { CampanhaService } from './campanha.service';
 

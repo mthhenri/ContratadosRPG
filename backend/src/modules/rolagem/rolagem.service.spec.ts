@@ -4,7 +4,7 @@ import { RolagemVisibilidadeEnum, TipoCampanhaMembroPapelEnum, TipoUsuarioEnum, 
 import type { ResultadoRolagemDto } from '@contratados-rpg/shared/regras/rolagem';
 import { ResourceNotFoundException, UnauthorizedAccessException } from '../../core/exceptions';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { FichaService } from '../ficha/ficha.service';
 import type { RolagemRepository } from './rolagem.repository';

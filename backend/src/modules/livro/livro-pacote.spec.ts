@@ -5,7 +5,7 @@ import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { IS_PUBLIC_KEY, TIPOS_PERMITIDOS_KEY } from "../../core/decorators";
 import { UnauthorizedAccessException } from "../../core/exceptions";
 import { operacoesContratosPublicos } from "../../core/openapi/contratos-gerados";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { LivroPacoteController } from "./livro-pacote.controller";
 import { LivroPacoteService } from "./livro-pacote.service";
 import { LivroPacoteRepository } from "./livro-pacote.repository";

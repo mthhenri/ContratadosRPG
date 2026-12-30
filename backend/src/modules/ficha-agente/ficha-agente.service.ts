@@ -42,7 +42,7 @@ import {
 } from "../../core/exceptions";
 import { recuperarMotorDaRequisicao, validarMotorDaFicha } from "../../core/motor";
 import { TransacaoService } from "../../database/transacao.service";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaRepository } from "../ficha/ficha.repository";
 import { FichaService } from "../ficha/ficha.service";
 import { UsuarioRepository } from "../usuario/usuario.repository";

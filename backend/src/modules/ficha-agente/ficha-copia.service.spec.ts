@@ -7,7 +7,7 @@ import {
     UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { contextoMotor } from "../../core/motor";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaCopiaService } from "./ficha-copia.service";
 
 const { V4, V5 } = TipoMotorEnum;

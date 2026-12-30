@@ -4,7 +4,7 @@ import { TipoMotorEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnauthorizedAccessException } from '../../core/exceptions';
 import { contextoMotor } from '../../core/motor';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { AutorizacaoGuard } from './autorizacao.guard';
 import type { UsuarioService } from './usuario.service';
 

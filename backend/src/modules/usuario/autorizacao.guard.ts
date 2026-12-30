@@ -9,7 +9,7 @@ import {
   recuperarMotorDaRequisicao,
   tipoAlcancaMotor,
 } from '../../core/motor';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { UsuarioService } from './usuario.service';
 
 /** Valida revogação e autorização por tipo com o estado atual do banco. */

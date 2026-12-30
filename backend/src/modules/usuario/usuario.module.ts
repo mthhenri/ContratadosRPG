@@ -1,6 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { CampanhaModule } from '../campanha/campanha.module';
-import { SessaoTokenModule } from '../autenticacao/sessao-token.module';
+import { SessaoTokenModule } from '../../core/sessao/sessao-token.module';
 import { UsuarioImpersonacaoRepository } from './usuario-impersonacao.repository';
 import { UsuarioController } from './usuario.controller';
 import { UsuarioRepository } from './usuario.repository';

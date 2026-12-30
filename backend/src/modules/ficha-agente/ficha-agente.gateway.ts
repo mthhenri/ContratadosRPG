@@ -8,7 +8,7 @@ import {
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import type { Server, Socket } from "socket.io";
 import { salaFichaAgente, salaFichaAgenteLeitura } from "../../core/gateway/salas-ficha-agente";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaService } from "../ficha/ficha.service";
 
 /** Resposta de quem pede para entrar na sala. */

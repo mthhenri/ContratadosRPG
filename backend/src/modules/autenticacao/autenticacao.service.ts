@@ -9,7 +9,7 @@ import type {
 import { BusinessException } from '../../core/exceptions';
 import { UsuarioRepository } from '../usuario/usuario.repository';
 import { UsuarioService } from '../usuario/usuario.service';
-import { SessaoTokenService } from './sessao-token.service';
+import { SessaoTokenService } from '../../core/sessao/sessao-token.service';
 
 /**
  * Regras de autenticação (SYSTEM.SPEC §12): registro com senha encriptada (bcrypt),

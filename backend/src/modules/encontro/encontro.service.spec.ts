@@ -18,7 +18,7 @@ import {
 import { BusinessException, UnauthorizedAccessException } from '../../core/exceptions';
 import { ArmazenamentoPastaEnum, type ArmazenamentoProvedor } from '../../core/armazenamento';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { FichaService } from '../ficha/ficha.service';
 import type { EncontroRepository } from './encontro.repository';

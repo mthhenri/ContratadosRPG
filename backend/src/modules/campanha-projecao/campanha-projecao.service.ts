@@ -21,7 +21,7 @@ import type { DocumentoRecuperadoDto } from "@contratados-rpg/shared/dtos/docume
 import { CenaService } from "../cena/cena.service";
 import { CenaDocumentoService } from "../cena/cena-documento.service";
 import { ResourceNotFoundException, UnauthorizedAccessException } from '../../core/exceptions';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
 import { EncontroService } from '../encontro/encontro.service';

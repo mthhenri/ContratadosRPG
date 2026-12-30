@@ -20,7 +20,7 @@ import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 import { ActiveUser, TiposPermitidos } from '../../core/decorators';
 import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { DocumentarController } from '../../core/openapi';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { RolagemService } from './rolagem.service';
 
 /**

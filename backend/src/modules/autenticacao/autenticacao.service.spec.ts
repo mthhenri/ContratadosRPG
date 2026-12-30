@@ -9,7 +9,7 @@ import { BusinessException } from '../../core/exceptions';
 import type { UsuarioRepository } from '../usuario/usuario.repository';
 import type { UsuarioService } from '../usuario/usuario.service';
 import { AutenticacaoService } from './autenticacao.service';
-import type { SessaoTokenService } from './sessao-token.service';
+import type { SessaoTokenService } from '../../core/sessao/sessao-token.service';
 
 // bcrypt é um addon nativo — dublado para manter o teste unitário (sem hashing real).
 vi.mock('bcrypt', () => ({

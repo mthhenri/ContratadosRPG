@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '../../config/config.service';
-import type { JwtPayload } from './jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 
 /**
  * Estratégia Passport que valida o JWT enviado como `Authorization: Bearer <token>`. O

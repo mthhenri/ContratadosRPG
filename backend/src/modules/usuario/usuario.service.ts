@@ -27,8 +27,8 @@ import type {
 } from '@contratados-rpg/shared/dtos/usuario';
 import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { BusinessException, ResourceNotFoundException } from '../../core/exceptions';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
-import { SessaoTokenService } from '../autenticacao/sessao-token.service';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
+import { SessaoTokenService } from '../../core/sessao/sessao-token.service';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { UsuarioRepository } from './usuario.repository';
 import { UsuarioImpersonacaoRepository } from './usuario-impersonacao.repository';

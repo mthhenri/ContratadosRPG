@@ -3,7 +3,7 @@ import { TipoMotorEnum } from "@contratados-rpg/shared/enums";
 import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { ResourceConflictException, ResourceNotFoundException } from "../../core/exceptions";
 import { recuperarMotorDaRequisicao } from "../../core/motor";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { CampanhaRepository } from "./campanha.repository";
 
 interface RequisicaoDeRota {

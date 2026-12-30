@@ -9,7 +9,7 @@ import {
 import { AtributoEnum, CondicaoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { criarFichaVazia, separarDados } from "@contratados-rpg/shared/motores/v5/gravacao";
 import { BusinessException, UnauthorizedAccessException } from "../../core/exceptions";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { EncontroV5Service } from "./encontro-v5.service";
 
 const mestre: JwtPayload = {

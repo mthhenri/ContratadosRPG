@@ -40,7 +40,7 @@ import {
 } from '../../core/exceptions';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import { TransacaoService } from '../../database/transacao.service';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CalendarioService } from '../calendario/calendario.service';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';

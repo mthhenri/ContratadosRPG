@@ -31,7 +31,7 @@ import { DOCUMENTO_IMAGEM_TAMANHO_MAXIMO_BYTES } from '@contratados-rpg/shared/v
 import { montarArquivoImagem } from '../../core/armazenamento';
 import { ActiveUser } from '../../core/decorators';
 import { DocumentarController } from '../../core/openapi';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { DocumentoService } from './documento.service';
 import { ImagemDocumentoGrandeInterceptor } from './imagem-documento-grande.interceptor';
 

@@ -14,7 +14,7 @@ import {
   ResourceNotFoundException,
   UnauthorizedAccessException,
 } from '../../core/exceptions';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { PaginaCadernoRepository } from './pagina-caderno.repository';
 import { PaginaCadernoService } from './pagina-caderno.service';

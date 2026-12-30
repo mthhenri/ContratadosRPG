@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TipoDocumentoEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { DocumentoController } from './documento.controller';
 import type { DocumentoService } from './documento.service';
 

@@ -50,7 +50,7 @@ import {
   validarMotorDoConvite,
 } from '../../core/motor';
 import { CampanhaGateway } from '../../core/gateway/campanha.gateway';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from './campanha.repository';
 
 /** Alfabeto do código de convite — sem caracteres ambíguos (0/O/1/I). */

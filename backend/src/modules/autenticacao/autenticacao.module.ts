@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
+import { SessaoTokenModule } from '../../core/sessao/sessao-token.module';
 import { UsuarioModule } from '../usuario/usuario.module';
 import { AutenticacaoController } from './autenticacao.controller';
 import { AutenticacaoService } from './autenticacao.service';
 import { JwtStrategy } from './jwt.strategy';
 import { PassagemRepository } from './passagem.repository';
 import { PassagemService } from './passagem.service';
-import { SessaoTokenModule } from './sessao-token.module';
 
 /**
  * Módulo `autenticacao` (SYSTEM.SPEC §12/§13): registro, login e emissão de JWT. Consome a
@@ -22,8 +22,5 @@ import { SessaoTokenModule } from './sessao-token.module';
   ],
   controllers: [AutenticacaoController],
   providers: [AutenticacaoService, PassagemRepository, PassagemService, JwtStrategy],
-  // Exporta o `JwtModule` para o `GatewayModule` validar o JWT do handshake WebSocket com o mesmo
-  // mecanismo/segredo do REST (m3-05), sem reconfigurar um segundo validador.
-  exports: [SessaoTokenModule],
 })
 export class AutenticacaoModule {}

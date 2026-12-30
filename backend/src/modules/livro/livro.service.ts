@@ -32,7 +32,7 @@ import {
   UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { TransacaoService } from "../../database/transacao.service";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { LivroRepository } from "./livro.repository";
 import { LivroVersaoRepository } from "./livro-versao.repository";
 import { RegraPecaRepository } from "./regra-peca.repository";

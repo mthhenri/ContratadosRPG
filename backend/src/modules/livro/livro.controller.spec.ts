@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { TipoLivroVersaoSituacaoEnum, TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { describe, expect, it, vi } from "vitest";
 import { IS_PUBLIC_KEY, TIPOS_PERMITIDOS_KEY } from "../../core/decorators";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { LivroController } from "./livro.controller";
 import type { LivroService } from "./livro.service";
 

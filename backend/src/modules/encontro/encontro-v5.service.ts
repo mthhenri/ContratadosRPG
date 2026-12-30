@@ -23,7 +23,7 @@ import { CondicaoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/e
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { BusinessException, ResourceNotFoundException } from "../../core/exceptions";
 import { TransacaoService } from "../../database/transacao.service";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaAgenteService } from "../ficha-agente/ficha-agente.service";
 import { montarCombatenteResumo } from "./encontro-combatente.mapper";
 import { calcularOrdemRodada, ordenarPeloMotor } from "./encontro-ordem";

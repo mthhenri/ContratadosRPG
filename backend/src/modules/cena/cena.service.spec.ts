@@ -11,7 +11,7 @@ import {
 import { BusinessException, UnauthorizedAccessException } from '../../core/exceptions';
 import type { CampanhaGateway } from '../../core/gateway/campanha.gateway';
 import type { TransacaoService } from '../../database/transacao.service';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import type { CampanhaRepository } from '../campanha/campanha.repository';
 import type { EncontroRepository } from '../encontro/encontro.repository';
 import type { EncontroService } from '../encontro/encontro.service';

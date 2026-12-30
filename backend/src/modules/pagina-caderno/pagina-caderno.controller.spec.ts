@@ -2,7 +2,7 @@ import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { BuscaCampanhaFonteEnum } from '@contratados-rpg/shared/enums';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { PaginaCadernoController } from './pagina-caderno.controller';
 import type { PaginaCadernoService } from './pagina-caderno.service';
 

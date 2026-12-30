@@ -8,7 +8,7 @@ import {
   UnauthorizedAccessException,
 } from "../../core/exceptions";
 import type { TransacaoService } from "../../database/transacao.service";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { criarEsqueletoPeca } from "@contratados-rpg/shared/livro";
 import { RegraPecaService } from "./regra-peca.service";
 

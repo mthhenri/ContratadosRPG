@@ -91,7 +91,7 @@ import {
   validarMotorDaCampanha,
   validarMotorDaFicha,
 } from '../../core/motor';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { CampanhaService } from '../campanha/campanha.service';
 import { omitirCamposPrivados, preservarCamposPrivados } from './ficha-campos-privados.util';

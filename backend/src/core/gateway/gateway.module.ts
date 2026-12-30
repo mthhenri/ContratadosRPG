@@ -1,16 +1,16 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { AutenticacaoModule } from '../../modules/autenticacao/autenticacao.module';
 import { CampanhaModule } from '../../modules/campanha/campanha.module';
 import { DocumentoModule } from '../../modules/documento/documento.module';
 import { EncontroModule } from '../../modules/encontro/encontro.module';
 import { FichaModule } from '../../modules/ficha/ficha.module';
 import { RolagemModule } from '../../modules/rolagem/rolagem.module';
+import { SessaoTokenModule } from '../sessao/sessao-token.module';
 import { CampanhaGateway } from './campanha.gateway';
 
 /**
  * Módulo do gateway de tempo real (SYSTEM.SPEC §9). Provê o `CampanhaGateway` (broadcast-only) e o
  * exporta para que `FichaService`/`CampanhaService` emitam eventos após a mutação. Importa o
- * `AutenticacaoModule` (que exporta o `JwtModule`) para validar o JWT do handshake com o **mesmo**
+ * `SessaoTokenModule` (que exporta o `JwtModule`) para validar o JWT do handshake com o **mesmo**
  * mecanismo do REST, e as services de ficha/campanha para consultar a permissão de entrada em sala
  * (sem duplicar a regra — proibição #28). Importa também o `EncontroModule`: quando uma ficha muda
  * (`emitirFichaAlterada`), o gateway pergunta ao `EncontroService` se ela é combatente de um
@@ -28,7 +28,7 @@ import { CampanhaGateway } from './campanha.gateway';
  */
 @Module({
   imports: [
-    AutenticacaoModule,
+    SessaoTokenModule,
     forwardRef(() => FichaModule),
     forwardRef(() => CampanhaModule),
     forwardRef(() => EncontroModule),

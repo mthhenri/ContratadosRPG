@@ -3,7 +3,7 @@ import type { LivroPacoteDto } from "@contratados-rpg/shared/dtos/livro";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { ActiveUser, TiposPermitidos } from "../../core/decorators";
 import { DocumentarController } from "../../core/openapi";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { LivroPacoteService } from "./livro-pacote.service";
 
 @Controller("livros/pacotes")

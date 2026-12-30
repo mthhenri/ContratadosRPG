@@ -11,7 +11,7 @@ import {
 } from "../../core/exceptions";
 import { contextoMotor } from "../../core/motor";
 import { TransacaoService } from "../../database/transacao.service";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { CampanhaService } from "../campanha/campanha.service";
 import { CampanhaRepository } from "../campanha/campanha.repository";
 import { FichaRepository } from "../ficha/ficha.repository";

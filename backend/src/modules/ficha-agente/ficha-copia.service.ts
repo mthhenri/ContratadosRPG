@@ -20,7 +20,7 @@ import {
     UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { recuperarMotorDaRequisicao } from "../../core/motor";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaRepository } from "../ficha/ficha.repository";
 import { FichaService } from "../ficha/ficha.service";
 import { FichaAgenteService } from "./ficha-agente.service";

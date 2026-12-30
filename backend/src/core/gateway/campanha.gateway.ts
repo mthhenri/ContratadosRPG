@@ -74,7 +74,7 @@ import type {
   QuadroZonaEventoDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import type { Server, Socket } from 'socket.io';
-import type { JwtPayload } from '../../modules/autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../sessao/jwt-payload.interface';
 import { CampanhaService } from '../../modules/campanha/campanha.service';
 import { DocumentoLeituraService } from '../../modules/documento/documento-leitura.service';
 import { DocumentoService } from '../../modules/documento/documento.service';

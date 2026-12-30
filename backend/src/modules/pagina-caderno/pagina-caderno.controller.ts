@@ -28,7 +28,7 @@ import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
 
 import { ActiveUser } from '../../core/decorators';
 import { DocumentarController } from '../../core/openapi';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { BuscaCampanhaFontesPipe } from './busca-campanha-fontes.pipe';
 import { PaginaCadernoService } from './pagina-caderno.service';
 

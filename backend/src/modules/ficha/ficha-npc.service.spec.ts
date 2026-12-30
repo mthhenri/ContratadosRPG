@@ -9,7 +9,7 @@ import {
 import type { ArmazenamentoProvedor } from "../../core/armazenamento";
 import { BusinessException, UnauthorizedAccessException } from "../../core/exceptions";
 import type { CampanhaGateway } from "../../core/gateway/campanha.gateway";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import type { CampanhaRepository } from "../campanha/campanha.repository";
 import { CampanhaService } from "../campanha/campanha.service";
 import type { FichaRepository } from "./ficha.repository";

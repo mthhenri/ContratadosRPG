@@ -14,7 +14,7 @@ import type {
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import { ActiveUser } from "../../core/decorators";
 import { DocumentarController } from "../../core/openapi";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaAgenteService } from "./ficha-agente.service";
 import { FichaCopiaService } from "./ficha-copia.service";
 

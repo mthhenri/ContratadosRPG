@@ -4,7 +4,7 @@ import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { BusinessException, UnauthorizedAccessException } from "../../core/exceptions";
 import type { PassagemRepository } from "./passagem.repository";
 import { PassagemService } from "./passagem.service";
-import type { SessaoTokenService } from "./sessao-token.service";
+import type { SessaoTokenService } from "../../core/sessao/sessao-token.service";
 
 describe("PassagemService", () => {
     const repositorio = { criar: vi.fn(), consumir: vi.fn() };

@@ -87,7 +87,7 @@ import {
   UnauthorizedAccessException,
 } from '../../core/exceptions';
 import { TransacaoService } from '../../database/transacao.service';
-import type { JwtPayload } from '../autenticacao/jwt-payload.interface';
+import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
 import { CampanhaRepository } from '../campanha/campanha.repository';
 import { DocumentoService } from '../documento/documento.service';
 import { PaginaCadernoService } from '../pagina-caderno/pagina-caderno.service';

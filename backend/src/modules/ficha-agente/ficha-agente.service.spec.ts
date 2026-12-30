@@ -9,7 +9,7 @@ import {
     BusinessException, ResourceConflictException, UnauthorizedAccessException,
 } from "../../core/exceptions";
 import { contextoMotor } from "../../core/motor";
-import type { JwtPayload } from "../autenticacao/jwt-payload.interface";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
 import { FichaAgenteService } from "./ficha-agente.service";
 
 const { V4, V5 } = TipoMotorEnum;
