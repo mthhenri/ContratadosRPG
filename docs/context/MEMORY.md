@@ -135,6 +135,7 @@ consomem os dois o mesmo motor — nunca reimplemente uma fórmula de um lado s�
 
 | Quero mexer em | Fica em |
 |---|---|
+| Service e repositório genéricos (em avaliação) | `backend/src/core/generico/`, regra em `generico.md`; o tipo entre `< >`: `backend/tools/dto-tipo.js`; campos dos DTOs: `npm run dtos:gerar --workspace=backend`; [spec](../specs/active/api-generica.spec.md) |
 | Módulos de domínio | `backend/src/modules/` — `autenticacao/`, `campanha/`, `campanha-projecao/`, `ficha/`, `pagina-caderno/`, `rolagem/`, `usuario/` |
 | Tela do quadro: gestos, camadas, cores do objeto, estado e tempo real | `frontend/src/app/modules/quadro/` (`componentes/quadro-mural/`, `quadro.store.ts`, `quadro-estado.ts`, `quadro-geometria.ts`, `_objeto.scss`); seção "Quadro de investigação" de `docs/design/DESIGN.md` |
 | Quadro de investigação: presença ao vivo (mãos, arrasto, fio) | `quadro:presenca` no `CampanhaGateway` (`quadro-presenca-conexao.ts`, limite); `shared/src/validators/quadro.presenca.ts`; `modules/quadro/quadro-presenca.store.ts` e `quadro-presenca.ts`; linha em `componentes/quadro-linha/` |

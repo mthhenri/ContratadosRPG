@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — Service e repositório genéricos, em avaliação
+
+Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generico/`, e o módulo só escreve o
+que é dele. O autor pediu para subir o código e ler por aqui; o padrão ainda não está aprovado.
+
+- **`usuario` já usa.** As provas do calendário (`calendario-evento.*`) e dos acessos (`ficha-acesso.*`) estão ao lado do
+  código de sempre, e a API ainda não passa por elas.
+- **A regra é o `generico.md`.** O teste falha se o código não fizer o que está escrito nele.
+- **O DTO vai pelo tipo:** `criar<UsuarioCriarDto>(dto, usuarioAtivo)`. O TypeScript apaga o tipo ao compilar, e o
+  `backend/tools/dto-tipo.js` escreve o nome dele na chamada antes disso.
+- **Muda para quem usa a API:** pedido inválido responde 400 e diz o campo; reativar com login ocupado explica o motivo; a
+  recusa de excluir a conta de um Mestre tem uma mensagem só.
+- **Testes do usuário** reescritos; o de impersonação entrou no da service.
+- **O que falta** está na [spec](../specs/active/api-generica.spec.md). Nada foi publicado.
+
 ## 2026-12-30 — O mestre de uma campanha não exclui a própria conta
 
 Quem era mestre conseguia excluir a conta pelo Perfil e deixava a campanha sem mestre. A exclusão pela gestão já conferia

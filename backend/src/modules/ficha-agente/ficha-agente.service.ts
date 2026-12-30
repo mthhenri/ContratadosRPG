@@ -97,7 +97,7 @@ export class FichaAgenteService {
         private readonly fichaService: FichaService,
         private readonly fichaRepositorio: FichaRepository,
         private readonly mudancaRepositorio: FichaMudancaRepository,
-        private readonly usuarioRepositorio: UsuarioRepository,
+        private readonly usuarioRepository: UsuarioRepository,
         private readonly transacaoService: TransacaoService,
         private readonly gateway: FichaAgenteGateway,
     ) {}
@@ -428,7 +428,7 @@ export class FichaAgenteService {
     private async montarAssinatura(usuarioAtivo: JwtPayload): Promise<{
         readonly autorId: number; readonly autorNome: string; readonly data: string;
     }> {
-        const usuario = await this.usuarioRepositorio.recuperarPorId({ id: usuarioAtivo.sub });
+        const usuario = await this.usuarioRepository.recuperar({ id: usuarioAtivo.sub });
         if (!usuario) throw new ResourceNotFoundException("Usuário");
         return {
             autorId: usuarioAtivo.sub, autorNome: usuario.nome, data: new Date().toISOString(),

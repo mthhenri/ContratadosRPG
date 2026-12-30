@@ -21,8 +21,7 @@ const hashDublado = vi.mocked(bcrypt.hash);
 const compareDublado = vi.mocked(bcrypt.compare);
 
 interface RepositorioDublado {
-  criarUsuario: ReturnType<typeof vi.fn>;
-  recuperarPorLogin: ReturnType<typeof vi.fn>;
+  recuperar: ReturnType<typeof vi.fn>;
 }
 
 interface SessaoTokenDublado {
@@ -49,7 +48,7 @@ describe('AutenticacaoService', () => {
   };
 
   beforeEach(() => {
-    repositorio = { criarUsuario: vi.fn(), recuperarPorLogin: vi.fn() };
+    repositorio = { recuperar: vi.fn() };
     sessaoToken = { emitirSessao: vi.fn() };
     usuarioService = { criar: vi.fn() };
     service = new AutenticacaoService(
@@ -72,11 +71,9 @@ describe('AutenticacaoService', () => {
         nome: 'Agente Novo',
       });
 
-      expect(usuarioService.criar).toHaveBeenCalledWith({
-        login: 'agente.novo',
-        senha: 'segredo123',
-        nome: 'Agente Novo',
-      });
+      expect(usuarioService.criar).toHaveBeenCalledWith(
+        { login: 'agente.novo', senha: 'segredo123', nome: 'Agente Novo' }, null, 'UsuarioCriarDto',
+      );
       expect(resultado).toEqual(criado);
       expect(resultado).not.toHaveProperty('senha');
     });
@@ -84,7 +81,7 @@ describe('AutenticacaoService', () => {
 
   describe('autenticar', () => {
     it('rejeita senha inválida com BusinessException e não emite token', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(usuarioPersistido);
+      repositorio.recuperar.mockResolvedValue(usuarioPersistido);
       compareDublado.mockResolvedValue(false as never);
 
       await expect(
@@ -95,7 +92,7 @@ describe('AutenticacaoService', () => {
     });
 
     it('rejeita login inexistente com a mesma mensagem, sem chamar bcrypt.compare', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(null);
+      repositorio.recuperar.mockResolvedValue(null);
 
       await expect(
         service.autenticar({ login: 'fantasma', senha: 'qualquer' }),
@@ -106,7 +103,7 @@ describe('AutenticacaoService', () => {
     });
 
     it('gera um JWT (sub = id, login) e retorna os dados básicos sem a senha', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(usuarioPersistido);
+      repositorio.recuperar.mockResolvedValue(usuarioPersistido);
       compareDublado.mockResolvedValue(true as never);
       sessaoToken.emitirSessao.mockReturnValue({
         token: 'jwt.token.assinado', id: 7, login: 'agente.zero',

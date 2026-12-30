@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "openapi:gerar-contratos": "ts-node tools/gerar-openapi-contratos.ts",
+    "dtos:gerar": "ts-node tools/gerar-dtos.ts",
     "patchnotes:publicar": "ts-node tools/patchnotes/publicar.ts",
     "armazenamento:faxinar": "ts-node tools/armazenamento/faxinar-imagens.ts",
     "db:migrate": "knex migrate:latest --knexfile knexfile.ts",

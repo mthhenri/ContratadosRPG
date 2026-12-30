@@ -37,7 +37,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("ficha 5.0.0 no Postgr
     async function criarUsuario(nome: string, tipo: TipoUsuarioEnum): Promise<JwtPayload> {
         const login = `${marca}.${nome}`;
         const { id: sub } = await new UsuarioRepository(conexao)
-            .criarUsuario({ login, nome, senha: "-", tipo });
+            .criar({ tokenVersao: 1, login, nome, senha: "-", tipo });
         return { sub, login, tipo, tokenVersao: 1 };
     }
 

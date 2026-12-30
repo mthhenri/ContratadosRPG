@@ -19598,15 +19598,6 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "responseSchema": "UsuarioRecuperadoDto"
     },
-    "UsuarioController_alterarSenha": {
-        "controller": "UsuarioController",
-        "metodo": "patch",
-        "caminho": "/usuario/senha",
-        "tag": "Usuários",
-        "publica": false,
-        "requestSchema": "UsuarioSenhaAlterarDto",
-        "responseSchema": "UsuarioSenhaAlteradaDto"
-    },
     "UsuarioController_alterarPerfil": {
         "controller": "UsuarioController",
         "metodo": "patch",
@@ -19615,6 +19606,15 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "UsuarioPerfilAlterarDto",
         "responseSchema": "UsuarioPerfilAlteradoDto"
+    },
+    "UsuarioController_alterarSenha": {
+        "controller": "UsuarioController",
+        "metodo": "patch",
+        "caminho": "/usuario/senha",
+        "tag": "Usuários",
+        "publica": false,
+        "requestSchema": "UsuarioSenhaAlterarDto",
+        "responseSchema": "UsuarioSenhaAlteradaDto"
     },
     "UsuarioController_excluirConta": {
         "controller": "UsuarioController",
@@ -19640,15 +19640,6 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "UsuarioAdministrativoCriarDto",
         "responseSchema": "UsuarioCriadoDto"
-    },
-    "UsuarioController_impersonar": {
-        "controller": "UsuarioController",
-        "metodo": "post",
-        "caminho": "/usuario/admin/impersonar",
-        "tag": "Usuários",
-        "publica": false,
-        "requestSchema": "UsuarioImpersonarDto",
-        "responseSchema": "UsuarioAutenticadoDto"
     },
     "UsuarioController_alterar": {
         "controller": "UsuarioController",
@@ -19692,5 +19683,14 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "requestSchema": "UsuarioSenhaResetarDto",
         "responseSchema": "UsuarioSenhaResetadaDto"
+    },
+    "UsuarioController_impersonar": {
+        "controller": "UsuarioController",
+        "metodo": "post",
+        "caminho": "/usuario/admin/impersonar",
+        "tag": "Usuários",
+        "publica": false,
+        "requestSchema": "UsuarioImpersonarDto",
+        "responseSchema": "UsuarioAutenticadoDto"
     }
 } as const;

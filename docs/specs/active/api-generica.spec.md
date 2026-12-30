@@ -1,0 +1,69 @@
+# api-generica.spec.md
+
+> Pedido do autor entre 29 e 30/12/2026: listar, recuperar, criar, alterar e excluir ficam prontos numa service e num
+> repositório genéricos, e cada módulo só escreve o que é dele.
+>
+> **Estado: em avaliação.** O autor pediu para subir o código e ler por aqui. Ele ainda não aprovou o padrão, e nenhum outro
+> módulo muda antes disso.
+
+## Objetivo
+
+Uma variação de tela vira um DTO novo, e não um método novo. O DTO diz o que entra e o que sai.
+
+## Por onde ler
+
+1. [`generico.md`](../../../backend/src/core/generico/generico.md): a regra, passo a passo. O teste ao lado falha se o código
+   não fizer o que está escrito.
+2. `backend/src/modules/usuario/`: o primeiro módulo no padrão, já em uso pela API.
+3. `backend/src/core/generico/service-generica.ts` e `repository-generico.ts`: a genérica.
+4. `calendario/calendario-evento.*` e `ficha/ficha-acesso.*`: duas provas do padrão. **Nenhuma tela usa ainda**; a API segue
+   com o `calendario.service.ts` e os acessos de sempre.
+
+## Decisões do autor
+
+- O DTO vai entre `< >`, nunca em texto: `criar<UsuarioCriarDto>(dto, usuarioAtivo)`.
+- A service põe a regra dela no espaço `Custom` da operação, e nunca faz override do `criar`.
+- A ordem é segurança, estrutura e negócio.
+- O controller recebe só a service do módulo. O que é injetado tem o nome da classe.
+- Nome de método não tem "por", "pela", "de" nem "do".
+
+## Como o tipo entre `< >` funciona
+
+O TypeScript apaga o tipo ao compilar. O `backend/tools/dto-tipo.js` escreve o nome do DTO na chamada antes disso, no Nest
+(`nest-cli.json`), nos testes (`vitest.config.ts`) e nos scripts (`tsconfig.json`). Sem ele, a API nem abre, e a mensagem diz
+o motivo. É o mesmo recurso que o plugin do Swagger do Nest usa.
+
+Ao mudar um DTO, rode `npm run dtos:gerar --workspace=backend`. Um teste avisa se esquecer.
+
+## O que mudou para quem usa a API
+
+- Pedido com campo faltando ou de tipo errado responde 400 e diz qual campo. Antes, uma parte virava erro interno.
+- Reativar uma conta cujo login já é de outra responde "Login já está em uso". Antes, erro interno.
+- A recusa de excluir a conta de um Mestre tem uma mensagem só, na gestão e no Perfil, e diz as campanhas.
+
+## Entregáveis
+
+1. **Feito:** a genérica, o usuário no padrão e as duas provas, com testes.
+2. **Falta:**
+
+- [ ] O autor aprovar o padrão.
+- [ ] Ligar o calendário e os acessos, e depois os outros módulos, um de cada vez.
+- [ ] Na genérica, para a ficha: ligação que pode faltar, dados de dono e campanha juntos, e travar o registro.
+- [ ] O repositório genérico entrar na medição dos índices.
+- [ ] O [GUID](../backlog/guid-no-site-v5.spec.md) no site da 5.0.0, com a genérica trocando o GUID pelo ID na entrada.
+
+## Critérios de Aceite
+
+- `generico.spec.ts` passa, e com ele o texto e o código dizem a mesma coisa.
+- Cada módulo trocado responde igual ao código anterior num PostgreSQL local. Feito em 30/12: 636 casos de usuário e 1.235
+  de acesso, nenhuma diferença; 432 de calendário, com 5 diferenças, todas o aviso à mesa ao ocultar o que já estava oculto.
+
+## Fora de Escopo
+
+- Trocar os outros módulos antes da aprovação do autor.
+- Consultas especiais, como a busca do caderno e o quadro, que seguem escritas à mão.
+- Publicar.
+
+## Dependências
+
+Nenhuma. A gravação da ficha da 5.0.0 e o GUID dependem desta.

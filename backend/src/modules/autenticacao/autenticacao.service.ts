@@ -5,6 +5,7 @@ import type {
   UsuarioAutenticarDto,
   UsuarioCriadoDto,
   UsuarioCriarDto,
+  UsuarioInternoRecuperadoDto,
 } from '@contratados-rpg/shared/dtos/usuario';
 import { BusinessException } from '../../core/exceptions';
 import { UsuarioRepository } from '../usuario/usuario.repository';
@@ -20,7 +21,7 @@ import { SessaoTokenService } from '../../core/sessao/sessao-token.service';
 @Injectable()
 export class AutenticacaoService {
   constructor(
-    private readonly usuarioRepositorio: UsuarioRepository,
+    private readonly usuarioRepository: UsuarioRepository,
     private readonly usuarioService: UsuarioService,
     private readonly sessaoTokenService: SessaoTokenService,
   ) {}
@@ -30,7 +31,7 @@ export class AutenticacaoService {
    * persiste. Retorna os dados públicos do usuário criado — **sem** a senha.
    */
   async registrar(dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
-    return this.usuarioService.criar(dto);
+    return this.usuarioService.criar<UsuarioCriarDto>(dto, null);
   }
 
   /**
@@ -38,7 +39,7 @@ export class AutenticacaoService {
    * inexistente e senha incorreta produzem a **mesma** mensagem (não revela qual falhou).
    */
   async autenticar(dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
-    const usuarioEncontrado = await this.usuarioRepositorio.recuperarPorLogin({
+    const usuarioEncontrado = await this.usuarioRepository.recuperar<UsuarioInternoRecuperadoDto>({
       login: dto.login,
     });
     const senhaConfere =

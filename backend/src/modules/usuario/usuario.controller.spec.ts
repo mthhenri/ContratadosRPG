@@ -12,8 +12,8 @@ describe('UsuarioController', () => {
   });
 
   it('repassa o admin autenticado na exclusao administrativa', async () => {
-    const excluir = vi.fn().mockResolvedValue(undefined);
-    const controller = new UsuarioController({ excluir } as unknown as UsuarioService);
+    const excluirAdministrativo = vi.fn().mockResolvedValue(undefined);
+    const controller = new UsuarioController({ excluirAdministrativo } as unknown as UsuarioService);
     const adminAtivo = {
       sub: 1,
       login: 'administrador',
@@ -23,7 +23,7 @@ describe('UsuarioController', () => {
 
     await controller.excluir(7, adminAtivo);
 
-    expect(excluir).toHaveBeenCalledWith({ id: 7 }, adminAtivo);
+    expect(excluirAdministrativo).toHaveBeenCalledWith({ id: 7 }, adminAtivo);
   });
 
   it('repassa troca de tipo e reset de senha para a service', async () => {
@@ -60,10 +60,8 @@ describe('UsuarioController', () => {
     await controller.impersonar({ id: 8 }, adminAtivo);
 
     expect(impersonar).toHaveBeenCalledWith({ id: 8 }, adminAtivo);
-    // O decorator grava a metadata na função do método, não na instância do controller.
+    // Sem tipo próprio no método, vale o do controller: só ADMIN.
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(Reflect.getMetadata(TIPOS_PERMITIDOS_KEY, controller.impersonar)).toEqual([
-      TipoUsuarioEnum.ADMIN,
-    ]);
+    expect(Reflect.getMetadata(TIPOS_PERMITIDOS_KEY, controller.impersonar)).toBeUndefined();
   });
 });

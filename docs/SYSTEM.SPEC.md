@@ -47,7 +47,7 @@ importador (`npm run regras:importar`) e aos testes do normalizador; não é fon
 - **Runtime:** Node.js
 - **Framework:** NestJS (TypeScript)
 - **Banco de dados:** PostgreSQL 16 (local: Docker Compose; produção: Supabase)
-- **Query layer:** Knex.js — SQL bruto obrigatório, sem ORM
+- **Query layer:** Knex.js — SQL bruto, sem ORM. O repositório genérico (§7.4) monta as consultas com o Knex
 - **Autenticação:** JWT via Passport.js
 - **Tempo real:** Socket.IO (`@nestjs/websockets` + `@nestjs/platform-socket.io`) — broadcast-only
 - **Validação:** class-validator + class-transformer
@@ -342,6 +342,13 @@ Quando dois módulos precisam um do outro:
 
 - o que os dois usam muda para o módulo de que ambos já dependem (como `campanha/cena-visibilidade.ts`);
 - quem só precisa **saber** que algo aconteceu se inscreve no `AvisosInternos` (§9).
+
+### 7.4 Service e repositório genéricos
+
+Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generico/`, e o que cada um faz está
+no [`generico.md`](../backend/src/core/generico/generico.md). O teste ao lado confere se o código segue o texto. Hoje só o
+módulo `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
+[spec](specs/active/api-generica.spec.md).
 
 ---
 
@@ -832,7 +839,7 @@ Inegociáveis independente do contexto:
 |---|---|
 | 1 | **Nunca abreviar** nomes de variáveis, métodos, parâmetros, classes ou arquivos |
 | 2 | **Nunca colocar lógica de negócio** na controller — apenas repasse para service |
-| 3 | **Nunca usar ORM** — apenas SQL bruto via `knex.raw()` |
+| 3 | **Nunca usar ORM** — SQL bruto via `knex.raw()`. Só o repositório genérico (§7.4) monta consulta pelo Knex, e as proibições 5 e 6 não valem para o SQL que ele monta |
 | 4 | **Nunca omitir** `is_deleted = false` em qualquer SELECT |
 | 5 | **Nunca usar `?` posicional** em SQL — sempre parâmetros nomeados `:nome` |
 | 6 | **Nunca usar `VALUES`** em INSERT — sempre `INSERT INTO ... SELECT :campo RETURNING` |

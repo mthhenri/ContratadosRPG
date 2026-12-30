@@ -45,7 +45,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         const login = `${marca}.${nome}`;
         const tipo = TipoUsuarioEnum.TESTER;
         const { id: sub } = await new UsuarioRepository(conexao)
-            .criarUsuario({ login, nome, senha: "-", tipo });
+            .criar({ tokenVersao: 1, login, nome, senha: "-", tipo });
         return { sub, login, tipo, tokenVersao: 1 };
     }
 

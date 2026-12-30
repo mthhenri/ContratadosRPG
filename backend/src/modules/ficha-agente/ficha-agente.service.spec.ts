@@ -39,7 +39,7 @@ describe("FichaAgenteService", () => {
         criarMudanca: vi.fn(), avaliarCodigoGravado: vi.fn(), listarMudancas: vi.fn(),
         listarHistorico: vi.fn(), listarMudancasDesfazer: vi.fn(),
     };
-    const usuarios = { recuperarPorId: vi.fn() };
+    const usuarios = { recuperar: vi.fn() };
     const transacao = {
         executar: vi.fn((operacao: () => Promise<unknown>) => operacao()),
         aposConfirmar: vi.fn((avisar: () => void) => avisar()),
@@ -79,7 +79,7 @@ describe("FichaAgenteService", () => {
         fichas.criarFicha.mockResolvedValue(registro);
         mudancas.avaliarCodigoGravado.mockResolvedValue(false);
         mudancas.listarMudancas.mockResolvedValue([]);
-        usuarios.recuperarPorId.mockResolvedValue({ id: 10, nome: "Dono" });
+        usuarios.recuperar.mockResolvedValue({ id: 10, nome: "Dono" });
     });
 
     it("grava a ficha e o registro na mesma transação, com a revisão seguinte", async () => {

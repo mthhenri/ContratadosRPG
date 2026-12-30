@@ -1,537 +1,289 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as bcrypt from 'bcrypt';
-import type { UsuarioInternoRecuperadoDto } from '@contratados-rpg/shared/dtos/usuario';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
-import { BusinessException, ResourceNotFoundException } from '../../core/exceptions';
-import type { JwtPayload } from '../../core/sessao/jwt-payload.interface';
-import type { CampanhaRepository } from '../campanha/campanha.repository';
-import type { UsuarioRepository } from './usuario.repository';
-import { UsuarioService } from './usuario.service';
+import type {
+    UsuarioAdministrativoCriarDto,
+    UsuarioCriarDto,
+    UsuarioInternoRecuperadoDto,
+} from "@contratados-rpg/shared/dtos/usuario";
+import { TipoUsuarioEnum, UsuarioSituacaoEnum } from "@contratados-rpg/shared/enums";
+import * as bcrypt from "bcrypt";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BusinessException, ResourceNotFoundException } from "../../core/exceptions";
+import type { JwtPayload } from "../../core/sessao/jwt-payload.interface";
+import { USUARIO } from "./usuario.entidade";
+import { UsuarioService } from "./usuario.service";
 
-// bcrypt é um addon nativo — dublado para manter o teste unitário (sem hashing real).
-vi.mock('bcrypt', () => ({
-  hash: vi.fn(),
-  compare: vi.fn(),
-}));
+// O bcrypt é nativo e lento. Aqui ele só diz o que recebeu.
+vi.mock("bcrypt", () => ({ hash: vi.fn(), compare: vi.fn() }));
 
-const hashDublado = vi.mocked(bcrypt.hash);
-const compareDublado = vi.mocked(bcrypt.compare);
+const logado = (sub: number, tipo: TipoUsuarioEnum): JwtPayload => ({
+    sub, login: "logado", tipo, tokenVersao: 1,
+});
+const AGENTE = logado(7, TipoUsuarioEnum.NORMAL);
+const ADMIN = logado(1, TipoUsuarioEnum.ADMIN);
 
-interface RepositorioDublado {
-  listar: ReturnType<typeof vi.fn>;
-  criarUsuario: ReturnType<typeof vi.fn>;
-  recuperarPorId: ReturnType<typeof vi.fn>;
-  recuperarPorLogin: ReturnType<typeof vi.fn>;
-  alterarSenha: ReturnType<typeof vi.fn>;
-  alterarPerfil: ReturnType<typeof vi.fn>;
-  excluirConta: ReturnType<typeof vi.fn>;
-  reativar: ReturnType<typeof vi.fn>;
-  alterarTipo: ReturnType<typeof vi.fn>;
-  incrementarTokenVersao: ReturnType<typeof vi.fn>;
-  contarAdminsAtivos: ReturnType<typeof vi.fn>;
-}
+const CONTA: UsuarioInternoRecuperadoDto = {
+    id: 7, login: "agente.zero", senha: "hash atual", nome: "Agente Zero",
+    tipo: TipoUsuarioEnum.NORMAL, tokenVersao: 4,
+};
 
-interface CampanhaRepositorioDublado {
-  contarCampanhasComoMestre: ReturnType<typeof vi.fn>;
-  listarComoMestre: ReturnType<typeof vi.fn>;
-}
+describe("UsuarioService", () => {
+    /** As contas que o repositório de mentira conhece. */
+    let contas: UsuarioInternoRecuperadoDto[];
+    let excluidas: UsuarioInternoRecuperadoDto[];
 
-describe('UsuarioService', () => {
-  let repositorio: RepositorioDublado;
-  let campanhaRepositorio: CampanhaRepositorioDublado;
-  let service: UsuarioService;
-
-  const usuarioPersistido: UsuarioInternoRecuperadoDto = {
-    id: 7,
-    login: 'agente.zero',
-    senha: '$2b$10$hashbcryptdopersistido',
-    nome: 'Agente Zero',
-    tipo: TipoUsuarioEnum.NORMAL,
-    tokenVersao: 1,
-  };
-
-  const usuarioAtivo: JwtPayload = {
-    sub: 7,
-    login: 'agente.zero',
-    tipo: TipoUsuarioEnum.NORMAL,
-    tokenVersao: 1,
-  };
-
-  beforeEach(() => {
-    repositorio = {
-      listar: vi.fn(),
-      criarUsuario: vi.fn(),
-      recuperarPorId: vi.fn(),
-      recuperarPorLogin: vi.fn(),
-      alterarSenha: vi.fn(),
-      alterarPerfil: vi.fn(),
-      excluirConta: vi.fn(),
-      reativar: vi.fn(),
-      alterarTipo: vi.fn(),
-      incrementarTokenVersao: vi.fn(),
-      contarAdminsAtivos: vi.fn(),
-    };
-    campanhaRepositorio = { contarCampanhasComoMestre: vi.fn(), listarComoMestre: vi.fn() };
-    service = new (UsuarioService as unknown as new (
-      usuarioRepositorio: UsuarioRepository,
-      campanhaRepositorio: CampanhaRepository,
-    ) => UsuarioService)(
-      repositorio as unknown as UsuarioRepository,
-      campanhaRepositorio as unknown as CampanhaRepository,
-    );
-    hashDublado.mockReset();
-    compareDublado.mockReset();
-  });
-
-  describe('gestao administrativa', () => {
-    const adminAtivo: JwtPayload = {
-      sub: 1,
-      login: 'administrador',
-      tipo: TipoUsuarioEnum.ADMIN,
-      tokenVersao: 1,
-    };
-
-    it.each([
-      ['login', { login: 'zero' }],
-      ['nome', { nome: 'Agente' }],
-      ['tipo', { tipo: TipoUsuarioEnum.ADMIN }],
-      ['excluidos', { apenasExcluidos: true }],
-      [
-        'filtros combinados',
-        {
-          login: 'zero',
-          nome: 'Agente',
-          tipo: TipoUsuarioEnum.NORMAL,
-          apenasExcluidos: true,
+    const usuarioRepository = {
+        entidade: USUARIO,
+        transacaoService: {
+            executar: (acao: () => unknown) => acao(),
+            aposConfirmar: (acao: () => void) => acao(),
         },
-      ],
-    ])('repassa o filtro %s para a listagem', async (_cenario, filtros) => {
-      const dto = {
-        pagina: 2,
-        itensPorPagina: 10,
-        ordenarPor: 'nome',
-        direcao: 'ASC' as const,
-        ...filtros,
-      };
-      repositorio.listar.mockResolvedValue({
-        itens: [],
-        totalItens: 0,
-        paginaAtual: 2,
-        totalPaginas: 0,
-      });
+        listar: vi.fn(),
+        contar: vi.fn(),
+        criar: vi.fn(),
+        alterar: vi.fn(),
+        excluir: vi.fn(),
+        reativar: vi.fn(),
+        revogarTokens: vi.fn(),
+        recuperar: vi.fn(({ id, login, situacao }: { id?: number; login?: string; situacao?: string }) => {
+            const lista = situacao === "EXCLUIDOS" ? excluidas : contas;
+            const achada = lista.find((conta) => id ? conta.id === id : conta.login === login);
+            return Promise.resolve(achada ?? null);
+        }),
+    };
+    const usuarioImpersonacaoRepository = { registrar: vi.fn() };
+    const campanhaRepository = { listarComoMestre: vi.fn() };
+    const sessaoTokenService = { emitirSessao: vi.fn() };
 
-      await service.listar(dto);
+    const usuarioService = new UsuarioService(
+        usuarioRepository as never, usuarioImpersonacaoRepository as never,
+        campanhaRepository as never, sessaoTokenService as never,
+    );
 
-      expect(repositorio.listar).toHaveBeenCalledWith(dto);
+    beforeEach(() => {
+        vi.clearAllMocks();
+        contas = [CONTA];
+        excluidas = [];
+        const encriptar = vi.fn((senha: string) => Promise.resolve(`hash de ${senha}`));
+        vi.mocked(bcrypt.hash).mockImplementation(encriptar as never);
+        usuarioRepository.criar.mockImplementation((dados: object) => Promise.resolve({ id: 12, ...dados }));
+        usuarioRepository.alterar.mockImplementation((dados: object) => Promise.resolve({ ...CONTA, ...dados }));
+        usuarioRepository.reativar.mockResolvedValue(CONTA);
+        usuarioRepository.contar.mockResolvedValue(2);
+        campanhaRepository.listarComoMestre.mockResolvedValue([]);
     });
 
-    it('cria conta NORMAL com senha encriptada quando o login esta disponivel', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(null);
-      hashDublado.mockResolvedValue('$2b$10$hashadministrativo' as never);
-      repositorio.criarUsuario.mockResolvedValue({
-        id: 12,
-        login: 'agente.novo',
-        nome: 'Agente Novo',
-      });
+    describe("listar", () => {
+        const pagina = { pagina: 2, itensPorPagina: 10, ordenarPor: "nome", direcao: "ASC" as const };
 
-      const resultado = await service.criar({
-        login: 'agente.novo',
-        senha: 'segredo123',
-        nome: 'Agente Novo',
-      });
+        it("repassa os filtros", async () => {
+            const dto = { ...pagina, login: "zero", tipo: TipoUsuarioEnum.NORMAL };
+            await usuarioService.listar(dto, ADMIN);
+            expect(usuarioRepository.listar).toHaveBeenCalledWith(dto, undefined);
+        });
 
-      expect(repositorio.criarUsuario).toHaveBeenCalledWith({
-        login: 'agente.novo',
-        senha: '$2b$10$hashadministrativo',
-        nome: 'Agente Novo',
-        tipo: TipoUsuarioEnum.NORMAL,
-      });
-      expect(resultado).toEqual({ id: 12, login: 'agente.novo', nome: 'Agente Novo' });
+        it("troca apenasExcluidos pela situação", async () => {
+            await usuarioService.listar({ ...pagina, apenasExcluidos: true }, ADMIN);
+            const filtros = { ...pagina, situacao: UsuarioSituacaoEnum.EXCLUIDOS };
+            expect(usuarioRepository.listar).toHaveBeenCalledWith(filtros, undefined);
+        });
     });
 
-    it('cria conta administrativa com o tipo escolhido', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(null);
-      hashDublado.mockResolvedValue('$2b$10$hashadmin' as never);
-      repositorio.criarUsuario.mockResolvedValue({ id: 13, login: 'tester', nome: 'Tester' });
+    describe("recuperar", () => {
+        it("devolve a conta sem a senha", async () => {
+            const perfil = await usuarioService.recuperar({ id: 7 }, AGENTE);
+            expect(perfil).toEqual({
+                id: 7, login: "agente.zero", nome: "Agente Zero", tipo: TipoUsuarioEnum.NORMAL,
+            });
+        });
 
-      await service.criarAdministrativo({
-        login: 'tester',
-        senha: 'segredo123',
-        nome: 'Tester',
-        tipo: TipoUsuarioEnum.TESTER,
-      });
-
-      expect(repositorio.criarUsuario).toHaveBeenCalledWith({
-        login: 'tester',
-        senha: '$2b$10$hashadmin',
-        nome: 'Tester',
-        tipo: TipoUsuarioEnum.TESTER,
-      });
+        it("responde não encontrado", async () => {
+            const pedido = usuarioService.recuperar({ id: 99 }, AGENTE);
+            await expect(pedido).rejects.toThrow(ResourceNotFoundException);
+        });
     });
 
-    it('rejeita criacao com login duplicado', async () => {
-      repositorio.recuperarPorLogin.mockResolvedValue(usuarioPersistido);
+    describe("criar", () => {
+        const dto = { login: "agente.novo", senha: "segredo123", nome: "Agente Novo" };
 
-      await expect(
-        service.criar({ login: 'agente.zero', senha: 'segredo123', nome: 'Outro' }),
-      ).rejects.toThrow(new BusinessException('Login já está em uso'));
+        it("quem se registra entra como conta normal, mesmo mandando outro tipo", async () => {
+            const enviado = { ...dto, tipo: TipoUsuarioEnum.ADMIN };
+            const criado = await usuarioService.criar<UsuarioCriarDto>(enviado, null);
 
-      expect(repositorio.criarUsuario).not.toHaveBeenCalled();
+            expect(usuarioRepository.criar.mock.calls[0][0]).toEqual({
+                login: "agente.novo", senha: "hash de segredo123", nome: "Agente Novo",
+                tipo: TipoUsuarioEnum.NORMAL, tokenVersao: 1,
+            });
+            expect(criado).toEqual({ id: 12, login: "agente.novo", nome: "Agente Novo" });
+        });
+
+        it("a gestão escolhe o tipo", async () => {
+            const enviado = { ...dto, tipo: TipoUsuarioEnum.TESTER };
+            await usuarioService.criar<UsuarioAdministrativoCriarDto>(enviado, ADMIN);
+            expect(usuarioRepository.criar.mock.calls[0][0]).toMatchObject({ tipo: TipoUsuarioEnum.TESTER });
+        });
+
+        it("recusa o login que já existe", async () => {
+            const pedido = usuarioService.criar<UsuarioCriarDto>({ ...dto, login: "agente.zero" }, null);
+            await expect(pedido).rejects.toThrow(new BusinessException("Login já está em uso"));
+            expect(usuarioRepository.criar).not.toHaveBeenCalled();
+        });
     });
 
-    it('altera nome e login de um alvo por id', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.recuperarPorLogin.mockResolvedValue(null);
-      repositorio.alterarPerfil.mockResolvedValue({
-        id: 7,
-        login: 'agente.um',
-        nome: 'Agente Um',
-      });
+    describe("alterar", () => {
+        it("grava o nome e o login, e devolve sem a senha", async () => {
+            const dto = { id: 7, login: "agente.um", nome: "Agente Um" };
+            expect(await usuarioService.alterar(dto, AGENTE)).toEqual(dto);
+            expect(usuarioRepository.alterar.mock.calls[0][0]).toEqual(dto);
+        });
 
-      await service.alterar({ id: 7, login: 'agente.um', nome: 'Agente Um' });
+        it("aceita o próprio login de volta", async () => {
+            const dto = { id: 7, login: "agente.zero", nome: "Outro Nome" };
+            expect(await usuarioService.alterar(dto, AGENTE)).toEqual(dto);
+        });
 
-      expect(repositorio.alterarPerfil).toHaveBeenCalledWith({
-        id: 7,
-        login: 'agente.um',
-        nome: 'Agente Um',
-      });
+        it("recusa o login de outra conta", async () => {
+            contas.push({ ...CONTA, id: 99, login: "agente.um" });
+            const pedido = usuarioService.alterar({ id: 7, login: "agente.um", nome: "Agente Um" }, AGENTE);
+
+            await expect(pedido).rejects.toThrow(new BusinessException("Login já está em uso"));
+            expect(usuarioRepository.alterar).not.toHaveBeenCalled();
+        });
     });
 
-    it('rejeita alteracao com login usado por outra conta', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.recuperarPorLogin.mockResolvedValue({ ...usuarioPersistido, id: 99 });
+    describe("excluir", () => {
+        it("exclui a conta", async () => {
+            await usuarioService.excluir({ id: 7 }, AGENTE);
+            expect(usuarioRepository.excluir).toHaveBeenCalledWith({ id: 7 });
+        });
 
-      await expect(
-        service.alterar({ id: 7, login: 'agente.zero', nome: 'Agente Zero' }),
-      ).rejects.toThrow(new BusinessException('Login já está em uso'));
+        it("responde não encontrado", async () => {
+            await expect(usuarioService.excluir({ id: 99 }, ADMIN)).rejects.toThrow(ResourceNotFoundException);
+            expect(usuarioRepository.excluir).not.toHaveBeenCalled();
+        });
 
-      expect(repositorio.alterarPerfil).not.toHaveBeenCalled();
+        it("recusa quem é mestre, dizendo as campanhas", async () => {
+            campanhaRepository.listarComoMestre.mockResolvedValue([
+                { id: 3, nome: "Contenção Alfa" }, { id: 5, nome: "Contenção Beta" },
+            ]);
+
+            await expect(usuarioService.excluir({ id: 7 }, AGENTE)).rejects.toThrow(new BusinessException(
+                "Não dá para excluir a conta de quem é mestre de campanha: Contenção Alfa, Contenção Beta. " +
+                "Exclua cada uma ou transfira o mestre para outra pessoa.",
+            ));
+            expect(campanhaRepository.listarComoMestre).toHaveBeenCalledWith({ usuarioId: 7 });
+            expect(usuarioRepository.excluir).not.toHaveBeenCalled();
+        });
+
+        it("recusa o último administrador", async () => {
+            contas = [{ ...CONTA, tipo: TipoUsuarioEnum.ADMIN }];
+            usuarioRepository.contar.mockResolvedValue(1);
+
+            await expect(usuarioService.excluir({ id: 7 }, ADMIN)).rejects.toThrow(BusinessException);
+            expect(usuarioRepository.excluir).not.toHaveBeenCalled();
+        });
+
+        it("pela gestão, exclui a dos outros e recusa a própria", async () => {
+            contas.push({ ...CONTA, id: 1, tipo: TipoUsuarioEnum.ADMIN });
+            await usuarioService.excluirAdministrativo({ id: 7 }, ADMIN);
+
+            const propria = usuarioService.excluirAdministrativo({ id: 1 }, ADMIN);
+            await expect(propria).rejects.toThrow(BusinessException);
+            expect(usuarioRepository.excluir).toHaveBeenCalledOnce();
+        });
     });
 
-    it('exclui um alvo ativo e rejeita alvo inexistente', async () => {
-      repositorio.recuperarPorId.mockResolvedValueOnce(usuarioPersistido).mockResolvedValueOnce(null);
+    describe("reativar", () => {
+        beforeEach(() => {
+            contas = [];
+            excluidas = [CONTA];
+        });
 
-      campanhaRepositorio.contarCampanhasComoMestre.mockResolvedValue(0);
-      await service.excluir({ id: 7 }, adminAtivo);
-      await expect(service.excluir({ id: 99 }, adminAtivo)).rejects.toThrow(
-        ResourceNotFoundException,
-      );
+        it("traz a conta de volta", async () => {
+            const reativada = await usuarioService.reativar({ id: 7 }, ADMIN);
+            expect(reativada).toEqual({ id: 7, login: "agente.zero", nome: "Agente Zero" });
+        });
 
-      expect(repositorio.excluirConta).toHaveBeenCalledOnce();
+        it("responde não encontrado", async () => {
+            const pedido = usuarioService.reativar({ id: 99 }, ADMIN);
+            await expect(pedido).rejects.toThrow(ResourceNotFoundException);
+        });
+
+        it("recusa se outra pessoa ficou com o login", async () => {
+            contas.push({ ...CONTA, id: 99 });
+            const pedido = usuarioService.reativar({ id: 7 }, ADMIN);
+            await expect(pedido).rejects.toThrow(new BusinessException("Login já está em uso"));
+        });
     });
 
-    it('bloqueia rebaixar o unico admin ativo', async () => {
-      repositorio.recuperarPorId.mockResolvedValue({
-        ...usuarioPersistido,
-        id: 2,
-        tipo: TipoUsuarioEnum.ADMIN,
-      });
-      repositorio.contarAdminsAtivos.mockResolvedValue(0);
+    describe("alterarTipo", () => {
+        it("troca o tipo e desconecta a conta", async () => {
+            const dto = { id: 7, tipo: TipoUsuarioEnum.TESTER };
+            await usuarioService.alterarTipo(dto, ADMIN);
 
-      await expect(
-        service.alterarTipo({ id: 2, tipo: TipoUsuarioEnum.NORMAL }, adminAtivo),
-      ).rejects.toThrow(BusinessException);
+            expect(usuarioRepository.alterar).toHaveBeenCalledWith(dto, "UsuarioTipoAlteradoDto");
+            expect(usuarioRepository.revogarTokens).toHaveBeenCalledWith(dto);
+        });
 
-      expect(repositorio.alterarTipo).not.toHaveBeenCalled();
+        it("recusa rebaixar o último administrador e trocar o próprio tipo", async () => {
+            contas = [1, 2].map((id) => ({ ...CONTA, id, tipo: TipoUsuarioEnum.ADMIN }));
+            usuarioRepository.contar.mockResolvedValue(1);
+
+            for (const id of [1, 2]) {
+                const pedido = usuarioService.alterarTipo({ id, tipo: TipoUsuarioEnum.NORMAL }, ADMIN);
+                await expect(pedido).rejects.toThrow(BusinessException);
+            }
+            expect(usuarioRepository.alterar).not.toHaveBeenCalled();
+        });
     });
 
-    it('bloqueia excluir o unico admin ativo', async () => {
-      repositorio.recuperarPorId.mockResolvedValue({
-        ...usuarioPersistido,
-        id: 2,
-        tipo: TipoUsuarioEnum.ADMIN,
-      });
-      repositorio.contarAdminsAtivos.mockResolvedValue(0);
-      campanhaRepositorio.contarCampanhasComoMestre.mockResolvedValue(0);
+    describe("a senha", () => {
+        const dto = { senhaAtual: "segredo123", novaSenha: "novosegredo456" };
 
-      await expect(service.excluir({ id: 2 }, adminAtivo)).rejects.toThrow(
-        BusinessException,
-      );
+        it("a própria pessoa troca, dizendo a atual", async () => {
+            vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+            await usuarioService.alterarSenha(dto, AGENTE);
 
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
+            expect(bcrypt.compare).toHaveBeenCalledWith("segredo123", "hash atual");
+            expect(usuarioRepository.alterar).toHaveBeenCalledWith(
+                { id: 7, senha: "hash de novosegredo456" }, "UsuarioSenhaAlteradaDto",
+            );
+        });
+
+        it("recusa a senha atual errada", async () => {
+            vi.mocked(bcrypt.compare).mockResolvedValue(false as never);
+            const pedido = usuarioService.alterarSenha(dto, AGENTE);
+
+            await expect(pedido).rejects.toThrow(new BusinessException("Senha atual incorreta"));
+            expect(usuarioRepository.alterar).not.toHaveBeenCalled();
+        });
+
+        it("a gestão troca a de outra pessoa e desconecta a conta", async () => {
+            await usuarioService.resetarSenha({ id: 7, novaSenha: "novaSenha123" });
+
+            expect(usuarioRepository.alterar).toHaveBeenCalledWith(
+                { id: 7, senha: "hash de novaSenha123" }, "UsuarioSenhaResetadaDto",
+            );
+            expect(usuarioRepository.revogarTokens.mock.calls[0][0]).toMatchObject({ id: 7 });
+        });
     });
 
-    it('bloqueia auto-exclusao e auto-rebaixamento administrativos', async () => {
-      repositorio.recuperarPorId.mockResolvedValue({
-        ...usuarioPersistido,
-        id: 1,
-        tipo: TipoUsuarioEnum.ADMIN,
-      });
-      repositorio.contarAdminsAtivos.mockResolvedValue(2);
+    describe("impersonar", () => {
+        it("entra com a conta e registra só os ids", async () => {
+            sessaoTokenService.emitirSessao.mockReturnValue({ token: "token da conta" });
 
-      await expect(service.excluir({ id: 1 }, adminAtivo)).rejects.toThrow(BusinessException);
-      await expect(
-        service.alterarTipo({ id: 1, tipo: TipoUsuarioEnum.NORMAL }, adminAtivo),
-      ).rejects.toThrow(BusinessException);
+            expect(await usuarioService.impersonar({ id: 7 }, ADMIN)).toEqual({ token: "token da conta" });
+            expect(sessaoTokenService.emitirSessao).toHaveBeenCalledWith(CONTA);
+            expect(usuarioImpersonacaoRepository.registrar).toHaveBeenCalledWith({
+                adminOrigemId: 1, usuarioAlvoId: 7,
+            });
+        });
 
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
-      expect(repositorio.alterarTipo).not.toHaveBeenCalled();
+        it("recusa a conta que não existe e a própria, sem token e sem registro", async () => {
+            contas.push({ ...CONTA, id: 1 });
+
+            await expect(usuarioService.impersonar({ id: 99 }, ADMIN)).rejects.toThrow(ResourceNotFoundException);
+            await expect(usuarioService.impersonar({ id: 1 }, ADMIN)).rejects.toThrow(BusinessException);
+            expect(sessaoTokenService.emitirSessao).not.toHaveBeenCalled();
+            expect(usuarioImpersonacaoRepository.registrar).not.toHaveBeenCalled();
+        });
     });
-
-    it('troca tipo e incrementa a versao do token', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.alterarTipo.mockResolvedValue({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero',
-        tipo: TipoUsuarioEnum.TESTER,
-        tipoDescricao: 'Testador',
-      });
-
-      const resultado = await service.alterarTipo(
-        { id: 7, tipo: TipoUsuarioEnum.TESTER },
-        adminAtivo,
-      );
-
-      expect(repositorio.alterarTipo).toHaveBeenCalledWith({
-        id: 7,
-        tipo: TipoUsuarioEnum.TESTER,
-      });
-      expect(repositorio.incrementarTokenVersao).toHaveBeenCalledWith({ id: 7 });
-      expect(resultado.tipo).toBe(TipoUsuarioEnum.TESTER);
-    });
-
-    it('reseta senha com bcrypt e incrementa a versao do token', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      hashDublado.mockResolvedValue('$2b$10$hashresetado' as never);
-
-      const resultado = await service.resetarSenha({ id: 7, novaSenha: 'novaSenha123' });
-
-      expect(hashDublado).toHaveBeenCalledWith('novaSenha123', 10);
-      expect(repositorio.alterarSenha).toHaveBeenCalledWith({
-        id: 7,
-        senha: '$2b$10$hashresetado',
-      });
-      expect(repositorio.incrementarTokenVersao).toHaveBeenCalledWith({ id: 7 });
-      expect(resultado).toEqual({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero',
-      });
-      expect(resultado).not.toHaveProperty('senha');
-    });
-
-    it('bloqueia excluir mestre de campanha ativa com orientacao de transferencia', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      campanhaRepositorio.contarCampanhasComoMestre.mockResolvedValue(1);
-
-      let erro: BusinessException | undefined;
-      try {
-        await service.excluir({ id: 7 }, adminAtivo);
-      } catch (excecao: unknown) {
-        if (excecao instanceof BusinessException) {
-          erro = excecao;
-        }
-      }
-
-      expect(erro).toBeInstanceOf(BusinessException);
-      expect(erro?.getResponse()).toEqual({
-        mensagem: 'Transfira o mestre ou exclua a campanha antes de excluir este usuário',
-        erros: [],
-      });
-
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
-    });
-
-    it('reativa uma conta excluida e rejeita alvo inexistente ou ativo', async () => {
-      repositorio.reativar
-        .mockResolvedValueOnce({ id: 7, login: 'agente.zero', nome: 'Agente Zero' })
-        .mockResolvedValueOnce(undefined);
-
-      await expect(service.reativar({ id: 7 })).resolves.toEqual({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero',
-      });
-      await expect(service.reativar({ id: 99 })).rejects.toThrow(ResourceNotFoundException);
-    });
-  });
-
-  describe('recuperarPerfil', () => {
-    it('retorna os dados públicos do usuário logado, sem a senha', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-
-      const resultado = await service.recuperarPerfil({ id: 7 });
-
-      expect(repositorio.recuperarPorId).toHaveBeenCalledWith({ id: 7 });
-      expect(resultado).toEqual({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero',
-        tipo: TipoUsuarioEnum.NORMAL,
-      });
-      expect(resultado).not.toHaveProperty('senha');
-    });
-
-    it('lança ResourceNotFoundException quando o usuário do token não existe mais', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(null);
-
-      await expect(service.recuperarPerfil({ id: 99 })).rejects.toThrow(
-        ResourceNotFoundException,
-      );
-    });
-  });
-
-  describe('alterarSenha', () => {
-    it('valida a senha atual, encripta a nova, persiste e retorna sem a senha', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      compareDublado.mockResolvedValue(true as never);
-      hashDublado.mockResolvedValue('$2b$10$novohashgerado' as never);
-      repositorio.alterarSenha.mockResolvedValue(undefined);
-
-      const resultado = await service.alterarSenha(
-        { senhaAtual: 'segredo123', novaSenha: 'novosegredo456' },
-        usuarioAtivo,
-      );
-
-      expect(repositorio.recuperarPorId).toHaveBeenCalledWith({ id: 7 });
-      expect(compareDublado).toHaveBeenCalledWith('segredo123', usuarioPersistido.senha);
-      expect(hashDublado).toHaveBeenCalledWith('novosegredo456', 10);
-      expect(repositorio.alterarSenha).toHaveBeenCalledWith({
-        id: 7,
-        senha: '$2b$10$novohashgerado',
-      });
-      expect(resultado).toEqual({ id: 7, login: 'agente.zero', nome: 'Agente Zero' });
-      expect(resultado).not.toHaveProperty('senha');
-    });
-
-    it('rejeita a senha atual incorreta com BusinessException, sem persistir', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      compareDublado.mockResolvedValue(false as never);
-
-      await expect(
-        service.alterarSenha(
-          { senhaAtual: 'errada', novaSenha: 'novosegredo456' },
-          usuarioAtivo,
-        ),
-      ).rejects.toThrow(new BusinessException('Senha atual incorreta'));
-
-      expect(hashDublado).not.toHaveBeenCalled();
-      expect(repositorio.alterarSenha).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('alterarPerfil', () => {
-    it('altera nome e login do usuário logado e retorna sem a senha', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.recuperarPorLogin.mockResolvedValue(null);
-      repositorio.alterarPerfil.mockResolvedValue({
-        id: 7,
-        login: 'agente.um',
-        nome: 'Agente Um',
-      });
-
-      const resultado = await service.alterarPerfil(
-        { nome: 'Agente Um', login: 'agente.um' },
-        usuarioAtivo,
-      );
-
-      expect(repositorio.recuperarPorId).toHaveBeenCalledWith({ id: 7 });
-      expect(repositorio.recuperarPorLogin).toHaveBeenCalledWith({ login: 'agente.um' });
-      expect(repositorio.alterarPerfil).toHaveBeenCalledWith({
-        id: 7,
-        nome: 'Agente Um',
-        login: 'agente.um',
-      });
-      expect(resultado).toEqual({ id: 7, login: 'agente.um', nome: 'Agente Um' });
-      expect(resultado).not.toHaveProperty('senha');
-    });
-
-    it('permite reinformar o próprio login (mesma conta não é duplicidade)', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.recuperarPorLogin.mockResolvedValue(usuarioPersistido);
-      repositorio.alterarPerfil.mockResolvedValue({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero Renomeado',
-      });
-
-      const resultado = await service.alterarPerfil(
-        { nome: 'Agente Zero Renomeado', login: 'agente.zero' },
-        usuarioAtivo,
-      );
-
-      expect(repositorio.alterarPerfil).toHaveBeenCalledWith({
-        id: 7,
-        nome: 'Agente Zero Renomeado',
-        login: 'agente.zero',
-      });
-      expect(resultado).toEqual({
-        id: 7,
-        login: 'agente.zero',
-        nome: 'Agente Zero Renomeado',
-      });
-    });
-
-    it('rejeita login já usado por outra conta com BusinessException, sem persistir', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.recuperarPorLogin.mockResolvedValue({
-        id: 99,
-        login: 'agente.um',
-        senha: '$2b$10$outrohash',
-        nome: 'Outro Agente',
-      });
-
-      await expect(
-        service.alterarPerfil({ nome: 'Agente Um', login: 'agente.um' }, usuarioAtivo),
-      ).rejects.toThrow(new BusinessException('Login já está em uso'));
-
-      expect(repositorio.alterarPerfil).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('excluirConta', () => {
-    it('faz soft delete da própria conta do usuário logado', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      repositorio.excluirConta.mockResolvedValue(undefined);
-      campanhaRepositorio.listarComoMestre.mockResolvedValue([]);
-
-      await service.excluirConta({ id: 7 });
-
-      expect(repositorio.recuperarPorId).toHaveBeenCalledWith({ id: 7 });
-      expect(repositorio.excluirConta).toHaveBeenCalledWith({ id: 7 });
-    });
-
-    it('lança ResourceNotFoundException quando a conta do token não existe mais', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(null);
-
-      await expect(service.excluirConta({ id: 99 })).rejects.toThrow(
-        ResourceNotFoundException,
-      );
-
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
-    });
-
-    it('impede que o mestre de uma campanha ativa exclua a própria conta', async () => {
-      repositorio.recuperarPorId.mockResolvedValue(usuarioPersistido);
-      campanhaRepositorio.listarComoMestre.mockResolvedValue([
-        { id: 3, nome: 'Contenção Alfa' },
-        { id: 5, nome: 'Contenção Beta' },
-      ]);
-
-      const erro: unknown = await service.excluirConta({ id: 7 }).catch((excecao: unknown) => excecao);
-
-      expect(erro).toBeInstanceOf(BusinessException);
-      expect((erro as BusinessException).getResponse()).toEqual({
-        mensagem:
-          'Você não pode excluir a conta enquanto for mestre de campanha: Contenção Alfa, Contenção Beta. ' +
-          'Exclua cada uma ou transfira o mestre para outra pessoa.',
-        erros: [],
-      });
-      expect(campanhaRepositorio.listarComoMestre).toHaveBeenCalledWith({ usuarioId: 7 });
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
-    });
-
-    it('impede que o ultimo admin exclua a propria conta', async () => {
-      repositorio.recuperarPorId.mockResolvedValue({
-        ...usuarioPersistido,
-        tipo: TipoUsuarioEnum.ADMIN,
-      });
-      repositorio.contarAdminsAtivos.mockResolvedValue(0);
-
-      await expect(service.excluirConta({ id: 7 })).rejects.toThrow(BusinessException);
-
-      expect(repositorio.excluirConta).not.toHaveBeenCalled();
-    });
-  });
 });

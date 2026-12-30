@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { vite as dtoTipo } from './tools/dto-tipo.js';
 
 /**
  * Configuração de testes do backend (Vitest, mesmo runner do `shared/`). Os testes de
@@ -6,6 +7,7 @@ import { defineConfig } from 'vitest/config';
  * `JwtService`), sem subir o container Nest nem tocar o banco.
  */
 export default defineConfig({
+  plugins: [dtoTipo],
   test: {
     environment: 'node',
     include: ['src/**/*.spec.ts', 'tools/**/*.spec.ts'],

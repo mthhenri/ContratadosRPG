@@ -10,7 +10,8 @@ filtro novo ou mudar uma consulta (SYSTEM.SPEC §10.2, regra 14).
 3. Meça: `DB_NOME=indices npm run indices:medir --workspace=backend`. O limite é 4 ms; para outro, acrescente `-- 10`.
 
 `capturar-consultas.ts` chama cada método dos repositórios com uma conexão falsa, que guarda o SQL em vez de executar.
-Método novo entra sozinho. As gravações rodam e são desfeitas.
+Método novo entra sozinho. O repositório genérico (`backend/src/core/generico/`) ainda não: as consultas dele, hoje só as de
+usuário, ficam fora da medição. As gravações rodam e são desfeitas.
 
 O que já se espera ver, medido em 30/12/2026:
 

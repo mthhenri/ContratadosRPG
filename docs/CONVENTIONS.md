@@ -421,7 +421,7 @@ stepper — mesmo contrato de antes, só mudou de pasta.
 |---|---|
 | Abreviar nomes | Nome completo sempre |
 | Lógica na controller | Mover para a service |
-| ORM / query builder | `knex.raw()` com SQL bruto |
+| ORM / query builder | `knex.raw()` com SQL bruto, ou o repositório genérico (SYSTEM.SPEC §7.4) |
 | `SELECT` sem `is_deleted = false` | Sempre filtrar deletados |
 | `?` posicional em SQL | `:nomeParametro` com objeto |
 | `VALUES` no INSERT | `INSERT ... SELECT ... RETURNING` |

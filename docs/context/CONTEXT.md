@@ -58,7 +58,8 @@
 > de hoje, e o preparador de criatura, NPC e Bando; **tirar ou renomear um campo ou código da ficha agora pede uma
 > atualização**, e um teste cobra. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`. **Próxima tarefa:** não há
 > outra de motor; o resto da 5.0.0 espera o visual novo ou a autorização para publicar a m12-08. Nada desta branch vai à
-> `master` sem autorização do autor.
+> `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
+> `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe
