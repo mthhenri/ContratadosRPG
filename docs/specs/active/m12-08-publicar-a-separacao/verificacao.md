@@ -33,6 +33,12 @@ sete vezes. As migrations entraram nas sete. Em duas delas, um pedido devolveu e
 gravar rolagem trava com a migration que mexe na mesma tabela, e o banco cancelou o pedido. Ele poderia ter cancelado a
 migration, o que não aconteceu aqui. Por isso o passo a passo pede um horário sem ninguém jogando.
 
+**Com a migration `0055`, também em 30/12.** A coluna do GUID entrou depois, e as etapas de banco e de API se repetiram com
+as oito migrations: 521 pedidos durante a troca, nenhum erro, conteúdo igual. As duas APIs fazem as 41 ações do roteiro sem
+falha, nenhuma resposta traz a coluna nova, e as 55 contagens de tempo real são iguais. Numa base com 400 mil rolagens, a
+`0055` leva 4 segundos, e a volta deixa o esquema idêntico. Testes da API: 1.686 passando, mais os que pedem banco, todos
+passando com a coluna. Os sites não foram abertos de novo, porque o código deles e o da API não mudaram.
+
 Limites: a imagem do ensaio não instala as ferramentas do sistema (`apt-get`), iguais nas duas versões. Se o banco no ar
 tiver uma alteração feita à mão, o ensaio não a vê. Achado antigo, igual no site de hoje: pôr um combatente na iniciativa
 sem mandar `fichaId` devolve erro 500 em vez de 400; as telas sempre mandam o campo.

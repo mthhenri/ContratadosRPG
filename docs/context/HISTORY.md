@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — Coluna do GUID
+
+No site da 5.0.0, o usuário vai ver só o GUID das coisas. O ID continua em todas as tabelas e no sistema inteiro.
+
+- **Migration `0055`:** coluna `identificador` em 20 tabelas, preenchida pelo banco. Nenhum código lê a coluna ainda, e o
+  site da 4.1.4 não muda.
+- **SYSTEM.SPEC §10.2, regra 5:** a coluna é a única exceção ao "sem DEFAULT", porque a API da 4.1.4 grava sem conhecê-la.
+- **O uso** entra em uma entidade por vez, com os repositórios genéricos: [spec](../specs/backlog/guid-no-site-v5.spec.md).
+- **Conferido** com o ensaio da m12-08 repetido. Nada foi publicado.
+
 ## 2026-12-30 — Scripts do ensaio e da medição dos índices no repositório
 
 O autor ainda não vai publicar e pediu que os scripts ficassem na branch.

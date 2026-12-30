@@ -468,7 +468,8 @@ Sem DEFAULT — todos os valores fornecidos explicitamente no INSERT.
 3. Colunas de negócio em snake_case português; BaseEntity em inglês
 4. Campos de data: `[contexto]_date` (inglês) ou `[contexto]_data` (português) —
    nunca `_at`, `_em`, `data_[contexto]`. Instante → `timestamptz`; calendário puro → `date`
-5. Sem DEFAULT em nenhuma coluna
+5. Sem DEFAULT em nenhuma coluna. Única exceção: `identificador UUID DEFAULT gen_random_uuid()`, o GUID que o site
+   da 5.0.0 mostra (migration 0055), porque o banco o preenche até para quem não conhece a coluna
 6. Sem aliases abreviados
 7. Parâmetros nomeados `:nome` com objeto — nunca `?`, nunca interpolação
 8. INSERT sempre `INSERT INTO ... (...) SELECT :campo ... RETURNING ...` — nunca `VALUES`

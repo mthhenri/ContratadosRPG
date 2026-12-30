@@ -33,6 +33,18 @@ is_deleted    BOOLEAN     NOT NULL,
 deleted_date  TIMESTAMPTZ
 ```
 
+### Identificador público (migration 0055)
+
+```sql
+identificador  UUID NOT NULL DEFAULT gen_random_uuid()  -- uix_<tabela>_identificador, único também entre excluídas
+```
+
+O `id` segue como chave, ligação entre tabelas e o que services e repositórios usam. O `identificador` é o que o site da
+5.0.0 vai mostrar no lugar do `id`; o da 4.1.4 continua com o `id`. **Nenhum código lê a coluna ainda.** Têm a coluna:
+`usuario`, `campanha`, `ficha`, `rolagem`, `cena`, `encontro`, `encontro_combatente`, `encontro_evento`, `documento`,
+`documento_pasta`, `pagina_caderno`, `calendario_evento`, `calendario_anexo`, `quadro_lugar`, `quadro_nota`, `quadro_fio`,
+`quadro_zona`, `quadro_categoria`, `livro` e `livro_versao`. `regra_peca` já tinha a sua, preenchida pela API.
+
 ---
 
 ## Tabelas de Referência (Enums de coluna)
