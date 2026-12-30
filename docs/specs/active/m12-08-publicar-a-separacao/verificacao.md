@@ -16,13 +16,13 @@ API sem dependência circular. Imagens feitas com o `Dockerfile` de cada uma, na
 | API nova | as mesmas 43 ações, nenhuma falha |
 | API nova contra a de hoje | 2.472 leituras com quatro usuários, 2.414 iguais; as outras são o campo `motor`, a busca corrigida e o desempate entre campanhas de mesmo nome |
 | Tempo real | 51 contagens de avisos, por pessoa e por tipo, iguais nas duas |
-| Site de hoje e site novo no navegador, com a API nova | nove endereços em cada um, nenhum erro de rede nem de script |
+| Site da 4.1.4 no navegador com a API nova, compilado da `master` e da `contratados-5` | oito telas em cada um, nenhum erro de rede nem de script; o site da 5.0.0 não foi aberto, porque não é publicado aqui |
 | Uma migration que falha no meio | todas as da leva se desfazem; corrigida a causa, as sete entram |
 | Volta do banco até a `0047` | esquema igual ao da `master`, conteúdo igual, transcrição vazia; a API de hoje faz as 43 ações |
 | Notas de versão (`versao.yml`, simulado) | reenvia as mesmas notas, porque o `package.json` mudou; nenhuma tag nova |
 
 Testes sobre a mesma versão: `shared` 3.327, API 1.680 (78 pulados, os que pedem um banco próprio), site novo 1.803, regras
-89 e site de hoje 4.134, todos passando. O lint não tem erro, e os dois sites compilam. A suíte do site de hoje não cabe
+89 e site de hoje 4.134, todos passando. O lint não tem erro, e os sites da 4.1.4 e da 5.0.0 compilam. A suíte do site de hoje não cabe
 de uma vez na memória da máquina do ensaio e rodou em partes. Nessa divisão, três testes de cena e de iniciativa falham
 por causa da ordem dos arquivos, igual na `master`, e passam sozinhos; outro estourou o tempo com a máquina cheia e passou
 ao repetir.
