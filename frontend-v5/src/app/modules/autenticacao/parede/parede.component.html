@@ -1,0 +1,17 @@
+<section
+    class="parede"
+    [class.parede--acesa]="acesa()"
+    [class.parede--apagada]="apagada()"
+    [class.parede--curta]="curta()"
+>
+    <canvas #tela class="parede__desenho" aria-hidden="true"></canvas>
+
+    <div class="parede__conteudo">
+        <div class="parede__marca">
+            <span #emblema class="parede__emblema" aria-hidden="true"></span>
+            <span #nome class="parede__nome">CONTRATADOS</span>
+        </div>
+
+        <ng-content />
+    </div>
+</section>

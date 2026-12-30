@@ -10,7 +10,9 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
 
 import { Icone } from '../../../../shared/icone/icone.component';
-import { Marca } from '../../../../shared/marca/marca.component';
+import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
+import { AtalhosAcesso } from '../../atalhos-acesso.component';
+import { Parede } from '../../parede/parede.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Campo } from '../../../../shared/ui/campo/campo.component';
@@ -34,9 +36,9 @@ function senhasCoincidem(grupo: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-registro',
-  imports: [ReactiveFormsModule, RouterLink, Icone, Marca, Botao, BotaoIcone, Campo],
+  imports: [ReactiveFormsModule, RouterLink, Icone, Cartao, AtalhosAcesso, Parede, Botao, BotaoIcone, Campo],
   templateUrl: './registro.page.html',
-  styleUrl: './registro.page.scss',
+  styleUrl: '../../formulario-acesso.scss',
 })
 export class Registro {
   private readonly formBuilder = inject(FormBuilder);

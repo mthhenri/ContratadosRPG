@@ -1,7 +1,11 @@
 <button
     app-botao
     type="button"
-    class="config-gatilho"
+    [variante]="variante() === 'parede' ? 'secundario' : undefined"
+    [tamanho]="variante() === 'parede' ? 'pequeno' : undefined"
+    [fluido]="variante() === 'parede'"
+    [class.config-gatilho]="variante() !== 'parede'"
+    [class.config-gatilho-parede]="variante() === 'parede'"
     [class.config-gatilho--menu]="variante() === 'menu'"
     [attr.role]="variante() === 'menu' ? 'menuitem' : null"
     aria-label="Configurações de tema"

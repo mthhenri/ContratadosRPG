@@ -1,6 +1,6 @@
 # visual-02-login.spec.md
 
-> Parte 2 de [visual-site-v5](visual-site-v5.spec.md). Depende da parte 1.
+> Parte 2 de [visual-site-v5](../backlog/visual-site-v5.spec.md). Depende da parte 1.
 
 ## Objetivo
 
@@ -50,9 +50,9 @@ Login e criar conta no centro da tela, com o emblema e o nome iluminados e a par
 
 ## Dependências
 
-[visual-01-base](../done/visual-01-base.spec.md) e [`02-login.patch`](visual-site-v5/amostra/02-login.patch).
+[visual-01-base](../done/visual-01-base.spec.md) e [`02-login.patch`](../backlog/visual-site-v5/amostra/02-login.patch).
 
-## Perguntar ao autor
+## Decidido pelo autor
 
-Sem a barra, quem não entrou perde o botão Tema e o acesso a Novidades nessas duas telas.
-[PROPOSTA] Os dois, pequenos, embaixo da placa. A amostra não tem isso.
+Sem a barra, quem não entrou perderia o botão Tema e o acesso a Novidades nessas duas telas. Os dois ficam,
+pequenos, embaixo da placa (30/12/2026).

@@ -1,0 +1,9 @@
+// _parede.scss
+// A parede do login é escura nos dois temas. O botão que fica direto sobre ela, fora da placa,
+// inclui isto para não herdar a letra escura do tema claro.
+
+@mixin botao {
+    --text: var(--parede-luz);
+    --neutro: color-mix(in srgb, var(--parede-luz) 12%, transparent);
+    --neutro-forte: color-mix(in srgb, var(--parede-luz) 20%, transparent);
+}

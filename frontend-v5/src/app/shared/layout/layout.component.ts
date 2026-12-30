@@ -84,6 +84,9 @@ export class Layout {
     () => this.urlAtual().startsWith('/acesso-negado') || this.urlAtual().startsWith('/janela/'),
   );
 
+  // Login e criar conta ocupam a tela inteira, mas os avisos continuam aparecendo.
+  protected readonly rotaSemBarra = computed(() => /^\/(login|registro)(\?|$)/.test(this.urlAtual()));
+
   protected alternarPerfil(): void {
     this.perfilAberto.update((aberto) => !aberto);
   }

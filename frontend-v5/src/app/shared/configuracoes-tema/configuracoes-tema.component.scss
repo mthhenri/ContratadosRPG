@@ -4,9 +4,14 @@
 // dele); o gatilho reusa a linguagem de botão secundário.
 
 @use "tema/breakpoints" as bp;
+@use "tema/parede" as parede;
 
 :host {
     display: inline-flex;
+}
+
+.config-gatilho-parede {
+    @include parede.botao;
 }
 
 // === Gatilho (engrenagem na topbar) ===

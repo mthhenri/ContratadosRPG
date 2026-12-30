@@ -11,9 +11,10 @@ import { BaseTema, TemaService } from '../../core/services/tema.service';
 /**
  * Onde o gatilho está montado — só muda a **forma** do botão, nunca o painel:
  * `topbar` = botão secundário da barra; `menu` = linha do dropdown de perfil (usada no mobile,
- * onde o tema mora dentro do menu para liberar largura da topbar).
+ * onde o tema mora dentro do menu para liberar largura da topbar); `parede` = botão neutro sobre a
+ * parede do login, que não tem barra.
  */
-export type VarianteGatilhoTema = 'topbar' | 'menu';
+export type VarianteGatilhoTema = 'topbar' | 'menu' | 'parede';
 
 /**
  * Painel de configurações de tema (m1-13): o gatilho (engrenagem) na topbar abre um painel que

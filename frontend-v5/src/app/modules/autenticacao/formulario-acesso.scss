@@ -1,0 +1,42 @@
+// A parede, o emblema e o nome vêm do `app-parede`, e a placa, do `app-cartao`. Aqui fica só o
+// formulário, igual nas duas páginas.
+.autenticacao {
+    &__formulario {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    // Abre espaço à direita para o botão de revelar a senha não cobrir o texto digitado.
+    &__senha {
+        padding-right: 44px;
+    }
+
+    &__campo-senha {
+        position: relative;
+    }
+
+    // Elemento e atributo na regra para vencer o tamanho fixo do primitivo.
+    &__campo-senha button[app-botao-icone] {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 100%;
+        background: none;
+        border: 0;
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: max-content;
+        min-height: 32px;
+        margin: 8px auto 0;
+        padding: 5px 9px;
+        font: 500 15px var(--font-sans);
+        color: var(--text-dim);
+        text-decoration: none;
+    }
+}

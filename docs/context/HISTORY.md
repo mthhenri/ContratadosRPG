@@ -1,5 +1,17 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-02-login: login e criar conta no visual novo
+
+Segunda parte do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). Login e criar conta ficam no centro, com o emblema
+iluminado e a parede que racha e sangra. As outras telas seguem com a disposição antiga.
+
+- **Tema e Novidades embaixo da placa**, decisão do autor. Sem a barra, quem não entrou perderia os dois.
+- **A barra some nessas duas telas.** Avisos e confirmações continuam: é por eles que o erro de login aparece.
+- **Diferente da amostra:** os campos e o botão são as peças de `shared/ui`; em tela baixa a marca encolhe para o formulário
+  caber; e o quadrado claro em volta do emblema pequeno saiu.
+- **Falta** ver a animação num celular e num computador de verdade, então a spec segue aberta. O resto está na
+  [verificação](../specs/active/visual-02-login/verificacao.md).
+
 ## 2026-12-30 — visual-01-base: cores, letras e peças do visual novo no `frontend-v5`
 
 Primeira das oito partes do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). Troca a aparência das peças que todas

@@ -38,6 +38,8 @@ describe('Layout — navegação e identidade', () => {
           { path: 'conteudo-a', component: RotaLayoutTesteA },
           { path: 'conteudo-b', component: RotaLayoutTesteB },
           { path: 'acesso-negado', component: RotaLayoutTesteB },
+          { path: 'login', component: RotaLayoutTesteB },
+          { path: 'registro', component: RotaLayoutTesteB },
         ]),
       ],
     });
@@ -73,6 +75,18 @@ describe('Layout — navegação e identidade', () => {
     expect(raiz.querySelector('.topbar')).toBeNull();
     expect(raiz.querySelector('.conteudo--isolado')).not.toBeNull();
   });
+
+  it.each(['/login?retorno=%2Fperfil', '/registro'])(
+    'tira a barra em %s, mas mantém os avisos e as confirmações', async (url) => {
+      const { fixture, raiz } = await montar(false);
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.detectChanges();
+
+      expect(raiz.querySelector('.topbar')).toBeNull();
+      expect(raiz.querySelector('app-notificacoes')).not.toBeNull();
+      expect(raiz.querySelector('app-confirmacao')).not.toBeNull();
+    },
+  );
 
   it.each([TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER])('oculta Admin para %s', async (tipo) => {
     const { raiz } = await montar(true, tipo);

@@ -4,7 +4,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { Icone } from '../../../../shared/icone/icone.component';
-import { Marca } from '../../../../shared/marca/marca.component';
+import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
+import { AtalhosAcesso } from '../../atalhos-acesso.component';
+import { Parede } from '../../parede/parede.component';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Campo } from '../../../../shared/ui/campo/campo.component';
@@ -18,9 +20,9 @@ import { SessaoService } from '../../../../core/services/sessao.service';
  */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, Icone, Marca, Botao, BotaoIcone, Campo],
+  imports: [ReactiveFormsModule, RouterLink, Icone, Cartao, AtalhosAcesso, Parede, Botao, BotaoIcone, Campo],
   templateUrl: './login.page.html',
-  styleUrl: './login.page.scss',
+  styleUrl: '../../formulario-acesso.scss',
 })
 export class Login {
   private readonly formBuilder = inject(FormBuilder);
