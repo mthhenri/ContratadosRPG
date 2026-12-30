@@ -30,6 +30,18 @@ O que se sabe só olhando o DTO é estrutura. O que precisa consultar alguma coi
 4. **É outra coisa, como trocar a senha ou entrar com a conta de alguém?** Escreva um método específico.
 5. **O mesmo específico apareceu em outro módulo?** Escreva o passo aqui e ensine a genérica.
 
+## O return só devolve o que está pronto
+
+O DTO final é montado antes, com nome. No `return` não entra operação nenhuma: nem chamada, nem `await`, nem conta,
+nem objeto montado ali.
+
+```ts
+const usuarioCriado = await this.usuarioService.criar(dto, usuarioAtivo);
+return usuarioCriado;
+```
+
+Vale nas três camadas, e o lint recusa o contrário.
+
 ## Como mudar uma regra
 
 1. Mude o texto deste arquivo: um passo, a ordem dos passos, um exemplo ou uma recusa.

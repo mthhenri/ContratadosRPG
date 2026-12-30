@@ -45,14 +45,18 @@ export class UsuarioService extends ServiceGenerica<typeof USUARIO> {
     // ── Regras de negócio ───────────────────────────────────────────────
 
     protected override listarCustom({ apenasExcluidos, ...dto }: UsuarioListarDto) {
-        return apenasExcluidos ? { situacao: UsuarioSituacaoEnum.EXCLUIDOS, ...dto } : dto;
+        const filtros = apenasExcluidos
+            ? { situacao: UsuarioSituacaoEnum.EXCLUIDOS, ...dto }
+            : dto;
+        return filtros;
     }
 
     /** Quem se registra sozinho não escolhe o tipo, e entra como conta normal. */
     protected override async criarCustom(dto: UsuarioAdministrativoCriarDto | UsuarioCriarDto) {
         await this.validarLoginLivre(dto.login);
         const senha = await bcrypt.hash(dto.senha, 10);
-        return { tipo: TipoUsuarioEnum.NORMAL, ...dto, senha, tokenVersao: 1 };
+        const usuario = { tipo: TipoUsuarioEnum.NORMAL, ...dto, senha, tokenVersao: 1 };
+        return usuario;
     }
 
     protected override async alterarCustom(dto: UsuarioPerfilInternoAlterarDto) {
@@ -97,7 +101,8 @@ export class UsuarioService extends ServiceGenerica<typeof USUARIO> {
         if (dto.tipo !== TipoUsuarioEnum.ADMIN) await this.validarAdminRestante(usuario);
 
         await this.usuarioRepository.revogarTokens(dto);
-        return await this.usuarioRepository.alterar<UsuarioTipoAlteradoDto>(dto);
+        const usuarioAlterado = await this.usuarioRepository.alterar<UsuarioTipoAlteradoDto>(dto);
+        return usuarioAlterado;
     }
 
     /** A pessoa troca a própria senha, dizendo a atual. */
@@ -114,7 +119,10 @@ export class UsuarioService extends ServiceGenerica<typeof USUARIO> {
         if (!confere) throw new BusinessException("Senha atual incorreta");
 
         const senha = await bcrypt.hash(dto.novaSenha, 10);
-        return await this.usuarioRepository.alterar<UsuarioSenhaAlteradaDto>({ id, senha });
+        const usuarioAlterado = await this.usuarioRepository.alterar<UsuarioSenhaAlteradaDto>(
+            { id, senha },
+        );
+        return usuarioAlterado;
     }
 
     /** Troca a senha de outra pessoa e desconecta a conta dela. */
@@ -144,13 +152,16 @@ export class UsuarioService extends ServiceGenerica<typeof USUARIO> {
             adminOrigemId: usuarioAtivo.sub,
             usuarioAlvoId: usuario.id,
         });
-        return this.sessaoTokenService.emitirSessao(usuario);
+        const usuarioAutenticado = this.sessaoTokenService.emitirSessao(usuario);
+        return usuarioAutenticado;
     }
 
     /** A segurança de toda rota usa isto. A conta excluída também volta, para ser recusada. */
     async recuperarSessao({ id }: UsuarioSessaoRecuperarDto): Promise<UsuarioSessaoDto | null> {
-        const filtro = { id, situacao: UsuarioSituacaoEnum.TODOS };
-        return await this.usuarioRepository.recuperar<UsuarioSessaoDto>(filtro);
+        const usuarioSessao = await this.usuarioRepository.recuperar<UsuarioSessaoDto>(
+            { id, situacao: UsuarioSituacaoEnum.TODOS },
+        );
+        return usuarioSessao;
     }
 
     // ── Validações ──────────────────────────────────────────────────────

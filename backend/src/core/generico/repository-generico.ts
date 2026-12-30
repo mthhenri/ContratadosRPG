@@ -45,7 +45,8 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
     ): Promise<unknown> {
         const consulta = this.consultar(dto, saida, "contém");
         this.ordenar(consulta, dto, saida);
-        return await (dto.pagina ? this.paginar(consulta, dto) : consulta);
+        const listados = await (dto.pagina ? this.paginar(consulta, dto) : consulta);
+        return listados;
     }
 
     /** Um listar que só retorna um. Sem achar, devolve `null`. */
@@ -53,14 +54,16 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
         dto: Filtros<TEntidade>, saida?: Dto<TSaida>,
     ): Promise<TSaida | null> {
         const { recuperar } = this.entidade.saidas;
-        const [encontrado] = await this.consultar(dto, saida ?? recuperar, "igual").limit(1);
-        return (encontrado as TSaida) ?? null;
+        const [encontrado = null] = await this.consultar(dto, saida ?? recuperar, "igual").limit(1);
+        const recuperado = encontrado as TSaida | null;
+        return recuperado;
     }
 
     /** Quantos registros o filtro acha. */
     async contar(dto: Filtros<TEntidade>): Promise<number> {
         const consulta = this.consultar(dto, this.entidade.saidas.listar, "igual");
-        return await this.totalizar(consulta);
+        const total = await this.totalizar(consulta);
+        return total;
     }
 
     /** Grava um registro novo. */
@@ -74,7 +77,8 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
         const [{ id }] = await this.tabela()
             .insert({ ...colunas, created_date: agora, updated_date: agora, is_deleted: false })
             .returning("id");
-        return await this.responder(id, saida ?? this.entidade.saidas.criar);
+        const criado = await this.responder("criar", id, saida);
+        return criado;
     }
 
     /** Grava só o que veio. Com `updatedDate`, recusa se alguém alterou antes. */
@@ -87,12 +91,13 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
 
         // A data da alteração quem muda é o gatilho da tabela.
         const colunas = this.traduzir(this.separar(dados));
-        const [alterado] = await consulta.update(colunas).returning("id");
-        if (!alterado && updatedDate) {
+        const [gravado] = await consulta.update(colunas).returning("id");
+        if (!gravado && updatedDate) {
             throw new ResourceConflictException("Alguém alterou isto antes de você. Recarregue a tela.");
         }
-        if (!alterado) throw new ResourceNotFoundException(this.entidade.nome);
-        return await this.responder(alterado.id, saida ?? this.entidade.saidas.alterar);
+        if (!gravado) throw new ResourceNotFoundException(this.entidade.nome);
+        const alterado = await this.responder("alterar", gravado.id, saida);
+        return alterado;
     }
 
     /** Marca como excluído. Nada é apagado do banco. */
@@ -105,11 +110,12 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
     async reativar<TSaida extends Saida<TEntidade, TSaida> = SaidaPadrao<TEntidade, "reativar">>(
         dto: Campos<TEntidade>, saida?: Dto<TSaida>,
     ): Promise<TSaida> {
-        const [reativado] = await this.apontar(dto, true)
+        const [gravado] = await this.apontar(dto, true)
             .update({ is_deleted: false, deleted_date: null })
             .returning("id");
-        if (!reativado) throw new ResourceNotFoundException(this.entidade.nome);
-        return await this.responder(reativado.id, saida ?? this.entidade.saidas.reativar);
+        if (!gravado) throw new ResourceNotFoundException(this.entidade.nome);
+        const reativado = await this.responder("reativar", gravado.id, saida);
+        return reativado;
     }
 
     // ── O espaço de cada repositório ────────────────────────────────────
@@ -133,7 +139,9 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
 
     /** A tabela, dentro da transação aberta, se houver. */
     protected tabela(): Consulta {
-        return (contextoTransacao.getStore() ?? this.conexao)(this.entidade.tabela);
+        const conexao = contextoTransacao.getStore() ?? this.conexao;
+        const tabela: Consulta = conexao(this.entidade.tabela);
+        return tabela;
     }
 
     /** Monta a consulta com os filtros do DTO de entrada e os campos do DTO de saída. */
@@ -172,7 +180,8 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
 
     /** Escrito por extenso, porque os índices do banco dependem deste texto. */
     private situar(consulta: Consulta, excluidos: boolean): Consulta {
-        return consulta.whereRaw(`${this.entidade.tabela}.is_deleted = ${excluidos}`);
+        consulta.whereRaw(`${this.entidade.tabela}.is_deleted = ${excluidos}`);
+        return consulta;
     }
 
     private filtrar(consulta: Consulta, campo: string, valor: unknown, texto: Texto): void {
@@ -212,19 +221,21 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
         const totalItens = await this.totalizar(consulta);
         if (!allRows) consulta.limit(itensPorPagina).offset((pagina - 1) * itensPorPagina);
 
-        return new PaginatedResult({
+        const paginados = new PaginatedResult({
             itens: await consulta,
             totalItens,
             paginaAtual: allRows ? 1 : pagina,
             totalPaginas: allRows ? 1 : Math.ceil(totalItens / itensPorPagina),
         });
+        return paginados;
     }
 
     /** Conta com a mesma consulta da lista, para o total nunca discordar dela. */
     private async totalizar(consulta: Consulta): Promise<number> {
         const contagem = consulta.clone().clearSelect().clearOrder().count({ total: "*" });
-        const [{ total }] = await contagem as { total: string }[];
-        return Number(total);
+        const [{ total: contado }] = await contagem as { total: string }[];
+        const total = Number(contado);
+        return total;
     }
 
     /** Acha um registro só, pelos campos do `RecuperarDto`. Faltando algum, recusa. */
@@ -246,10 +257,11 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
     /** Tira dos dados o que só aponta o registro. Sobra o que muda. */
     private separar(dados: Valores): Valores {
         const quem = lerCampos(this.entidade.entradas.recuperar[0]);
-        const novos = Object.entries(dados).filter(([nome]) => !quem.includes(nome));
+        const mudancas = Object.entries(dados).filter(([nome]) => !quem.includes(nome));
+        if (mudancas.length === 0) throw new Error(`Nada para gravar: ${this.entidade.tabela}`);
 
-        if (novos.length === 0) throw new Error(`Nada para gravar: ${this.entidade.tabela}`);
-        return Object.fromEntries(novos);
+        const novos = Object.fromEntries(mudancas);
+        return novos;
     }
 
     /** Troca cada campo pela coluna dele. O código de uma tabela de tipo vira o id. */
@@ -272,16 +284,21 @@ export abstract class RepositoryGenerico<TEntidade extends Entidade> {
     }
 
     /** Lê o que ficou gravado, no DTO de saída. */
-    private async responder<TSaida>(id: number, saida?: Dto): Promise<TSaida> {
-        const { recuperar } = this.entidade.saidas;
-        const [gravado] = await this.consultar({ id }, saida ?? recuperar, "igual").limit(1);
-        return gravado as TSaida;
+    private async responder<TSaida>(
+        operacao: keyof Entidade["saidas"], id: number, saida?: Dto<TSaida>,
+    ): Promise<TSaida> {
+        const { saidas } = this.entidade;
+        const escolhida = (saida ?? saidas[operacao] ?? saidas.recuperar) as Dto;
+        const [encontrado] = await this.consultar({ id }, escolhida, "igual").limit(1);
+        const gravado = encontrado as TSaida;
+        return gravado;
     }
 
     /** O campo no SQL, sempre com a tabela dele: `usuario.login` ou `tipo_usuario.codigo`. */
     private campo(nome: string): string {
         const coluna = this.entidade.campos[nome];
         if (!coluna) throw new Error(`Campo que não existe: ${this.entidade.tabela}.${nome}`);
-        return coluna.includes(".") ? coluna : `${this.entidade.tabela}.${coluna}`;
+        const campo = coluna.includes(".") ? coluna : `${this.entidade.tabela}.${coluna}`;
+        return campo;
     }
 }

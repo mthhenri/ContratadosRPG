@@ -44,7 +44,8 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
     ): Promise<Listagem<TEntrada, TSaida>> {
         const valido = this.validar("listar", dto, entrada);
         const filtros = await this.listarCustom(valido, usuarioAtivo);
-        return await this.repository.listar(filtros, saida) as Listagem<TEntrada, TSaida>;
+        const listados = await this.repository.listar(filtros, saida) as Listagem<TEntrada, TSaida>;
+        return listados;
     }
 
     /** Entra o `RecuperarDto`, sai o `RecuperadoDto`. Não achou, responde 404. */
@@ -57,7 +58,8 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
     ): Promise<TSaida> {
         const valido = this.validar("recuperar", dto, entrada);
         const registro = await this.localizar(valido, usuarioAtivo);
-        return await this.apresentar(registro, saida ?? this.entidade.saidas.recuperar);
+        const apresentado = await this.apresentar("recuperar", registro, saida);
+        return apresentado;
     }
 
     /** Entra o `CriarDto`, sai o `CriadoDto`. */
@@ -70,12 +72,14 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
     ): Promise<TSaida> {
         const valido = this.validar("criar", dto, entrada);
 
-        return await this.repository.transacaoService.executar(async () => {
+        const criado = await this.repository.transacaoService.executar(async () => {
             const dados = await this.criarCustom(valido, usuarioAtivo);
             const registro = await this.repository.criar(dados, this.registro);
             this.avisar(() => this.criarConcluido(registro, usuarioAtivo));
-            return await this.apresentar(registro, saida ?? this.entidade.saidas.criar);
+            const apresentado = await this.apresentar("criar", registro, saida);
+            return apresentado;
         });
+        return criado;
     }
 
     /** Entra o `AlterarDto`, sai o `AlteradoDto`. Grava só o que veio. */
@@ -89,13 +93,15 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
         const valido = this.validar("alterar", dto, entrada);
         const quem = this.apontar(valido);
 
-        return await this.repository.transacaoService.executar(async () => {
+        const alterado = await this.repository.transacaoService.executar(async () => {
             const antes = await this.localizar(quem, usuarioAtivo);
             const dados = await this.alterarCustom(valido, antes, usuarioAtivo);
             const registro = await this.repository.alterar({ ...dados, ...quem }, this.registro);
             this.avisar(() => this.alterarConcluido(registro, antes, usuarioAtivo));
-            return await this.apresentar(registro, saida ?? this.entidade.saidas.alterar);
+            const apresentado = await this.apresentar("alterar", registro, saida);
+            return apresentado;
         });
+        return alterado;
     }
 
     /** Entra o `ExcluirDto`. Nada é apagado do banco, só marcado como excluído. */
@@ -126,13 +132,15 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
         const valido = this.validar("reativar", dto, entrada);
         const quem = this.apontar(valido);
 
-        return await this.repository.transacaoService.executar(async () => {
+        const reativado = await this.repository.transacaoService.executar(async () => {
             const excluido = await this.localizar(quem, usuarioAtivo, "EXCLUIDOS");
             await this.reativarCustom(valido, excluido, usuarioAtivo);
             const registro = await this.repository.reativar(quem, this.registro);
             this.avisar(() => this.reativarConcluido(registro, usuarioAtivo));
-            return await this.apresentar(registro, saida ?? this.entidade.saidas.reativar);
+            const apresentado = await this.apresentar("reativar", registro, saida);
+            return apresentado;
         });
+        return reativado;
     }
 
     // ── O espaço de negócio ─────────────────────────────────────────────
@@ -208,12 +216,14 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
             const recusada = escolhida ?? "chamada sem DTO";
             throw new Error(`${this.entidade.nome}: ${operacao} não aceita ${recusada}`);
         }
-        return validarEstrutura(dto, escolhida) as Entrada<TEntidade, TOperacao>;
+        const valido = validarEstrutura(dto, escolhida) as Entrada<TEntidade, TOperacao>;
+        return valido;
     }
 
     /** Separa o que aponta o registro, pelo `RecuperarDto`. */
     private apontar(dto: object): object {
-        return this.validar("recuperar", dto, this.entidade.entradas.recuperar[0]);
+        const quem = this.validar("recuperar", dto, this.entidade.entradas.recuperar[0]);
+        return quem;
     }
 
     /** Acha o registro e confere se a pessoa pode ver. Não achou, responde 404. */
@@ -228,12 +238,16 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
     }
 
     /** Põe o registro no DTO de saída. Só volta ao banco se ele pedir um campo que não veio. */
-    private async apresentar<TSaida>(registro: Registro<TEntidade>, saida?: Dto): Promise<TSaida> {
-        if (!saida) return registro as TSaida;
-
+    private async apresentar<TSaida>(
+        operacao: keyof Entidade["saidas"], registro: Registro<TEntidade>, saida?: Dto<TSaida>,
+    ): Promise<TSaida> {
         const { id } = registro as { id: number };
-        const separado = separarCampos(saida, registro);
-        return (separado ?? await this.repository.recuperar({ id }, saida)) as TSaida;
+        const escolhida = (saida ?? this.entidade.saidas[operacao] ?? this.registro) as Dto;
+
+        const separado = separarCampos(escolhida, registro);
+        const lido = separado ?? await this.repository.recuperar({ id }, escolhida);
+        const apresentado = lido as TSaida;
+        return apresentado;
     }
 
     /** Espera a transação terminar. Se ela for desfeita, ninguém é avisado. */
@@ -242,11 +256,13 @@ export abstract class ServiceGenerica<TEntidade extends Entidade> {
     }
 
     private get entidade(): TEntidade {
-        return this.repository.entidade;
+        const { entidade } = this.repository;
+        return entidade;
     }
 
     /** O DTO com tudo o que as regras precisam ver do registro. */
     private get registro(): Dto<Registro<TEntidade>> {
-        return this.entidade.saidas.recuperar as Dto<Registro<TEntidade>>;
+        const registro = this.entidade.saidas.recuperar as Dto<Registro<TEntidade>>;
+        return registro;
     }
 }

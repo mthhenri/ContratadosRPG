@@ -32,4 +32,15 @@ export default tseslint.config(
       'max-len': ['warn', { code: 100, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true }],
     },
   },
+  {
+    // O padrão da API (src/core/generico/generico.md). Cada módulo entra aqui quando passa para ele.
+    files: ['src/core/generico/**/*.ts', 'src/modules/usuario/**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*-spec.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'ReturnStatement > .argument:not(Identifier):not(Literal)',
+        message: 'O return só devolve o que já está pronto. Monte o DTO na linha de antes.',
+      }],
+    },
+  },
 );

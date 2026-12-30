@@ -25,17 +25,19 @@ export function validarEstrutura<TDto extends object>(dto: NoInfer<TDto>, tipo?:
         }
     }
     if (erros.length > 0) throw new BusinessException("Dados inválidos", erros);
-    return conferido as TDto;
+    const valido = conferido as TDto;
+    return valido;
 }
 
 /** O formato é um tipo (`"string"`, `"number|null"`), uma lista de valores ou um objeto. */
 function temFormato(valor: unknown, formato: unknown): boolean {
-    if (Array.isArray(formato)) return formato.includes(valor);
-    if (typeof formato === "object") return typeof valor === "object" && valor !== null;
+    const texto = String(formato);
+    let confere = typeof valor === texto.replace("|null", "") && !Number.isNaN(valor);
 
-    const texto = formato as string;
-    if (valor === null) return texto.endsWith("|null");
-    return typeof valor === texto.replace("|null", "") && !Number.isNaN(valor);
+    if (Array.isArray(formato)) confere = formato.includes(valor);
+    else if (typeof formato === "object") confere = typeof valor === "object" && valor !== null;
+    else if (valor === null) confere = texto.endsWith("|null");
+    return confere;
 }
 
 /** O registro só com os campos do DTO, ou `null` se faltar algum. */
@@ -44,15 +46,18 @@ export function separarCampos(tipo: Dto, registro: object): object | null {
     const campos = lerCampos(tipo);
 
     if (campos.some((campo) => !(campo in valores))) return null;
-    return Object.fromEntries(campos.map((campo) => [campo, valores[campo]]));
+    const separados = Object.fromEntries(campos.map((campo) => [campo, valores[campo]]));
+    return separados;
 }
 
 /** Os campos do DTO e o formato de cada um: `{ "nome": "string", "tipo?": ["ADMIN", "NORMAL"] }`. */
 export function lerFormatos(tipo: Dto): Readonly<Record<string, unknown>> {
-    return dtos[tipo as unknown as keyof typeof dtos];
+    const formatos = dtos[tipo as unknown as keyof typeof dtos];
+    return formatos;
 }
 
 /** Os nomes dos campos do DTO. */
 export function lerCampos(tipo: Dto): string[] {
-    return Object.keys(lerFormatos(tipo)).map((campo) => campo.replace("?", ""));
+    const campos = Object.keys(lerFormatos(tipo)).map((campo) => campo.replace("?", ""));
+    return campos;
 }

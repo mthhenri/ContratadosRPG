@@ -12,6 +12,8 @@ que é dele. O autor pediu para subir o código e ler por aqui; o padrão ainda 
   `backend/tools/dto-tipo.js` escreve o nome dele na chamada antes disso.
 - **Muda para quem usa a API:** pedido inválido responde 400 e diz o campo; reativar com login ocupado explica o motivo; a
   recusa de excluir a conta de um Mestre tem uma mensagem só.
+- **O `return` só devolve o que está pronto**, pedido do autor ao ler o código: o DTO é montado na linha de antes. Vale na
+  genérica e no usuário, está no `generico.md`, e o lint recusa o contrário.
 - **Testes do usuário** reescritos; o de impersonação entrou no da service.
 - **O que falta** está na [spec](../specs/active/api-generica.spec.md). Nada foi publicado.
 
