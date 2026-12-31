@@ -34,7 +34,7 @@ export default tseslint.config(
   },
   {
     // O padrão da API (PADRAO.md). Cada módulo entra aqui quando passa para ele.
-    files: ['src/core/generics/**/*.ts', 'src/features/{usuario,impersonacao,patchnote}/**/*.ts'],
+    files: ['src/core/generics/**/*.ts', 'src/features/{usuario,impersonacao,patchnote,rolagem}/**/*.ts'],
     ignores: ['**/*.spec.ts', '**/*-spec.ts', '**/generated-dtos.ts'],
     rules: {
       'no-restricted-syntax': ['error', {

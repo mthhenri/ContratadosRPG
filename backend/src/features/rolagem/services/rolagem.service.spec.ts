@@ -12,11 +12,11 @@ import { RolagemService } from './rolagem.service';
 import { RolagemIdentidadeService } from './rolagem-identidade.service';
 
 interface RolagemRepositorioDublado {
-  listarCampanhasPorFicha: ReturnType<typeof vi.fn>;
+  listarFichaCampanhas: ReturnType<typeof vi.fn>;
   registrarRolagem: ReturnType<typeof vi.fn>;
-  listarPorFicha: ReturnType<typeof vi.fn>;
-  listarPorCampanha: ReturnType<typeof vi.fn>;
-  recuperarParaExclusao: ReturnType<typeof vi.fn>;
+  listarHistorico: ReturnType<typeof vi.fn>;
+  listarFeed: ReturnType<typeof vi.fn>;
+  recuperarExclusao: ReturnType<typeof vi.fn>;
   excluirRolagem: ReturnType<typeof vi.fn>;
 }
 
@@ -78,11 +78,11 @@ describe('RolagemService', () => {
 
   beforeEach(() => {
     rolagemRepositorio = {
-      listarCampanhasPorFicha: vi.fn().mockResolvedValue([]),
+      listarFichaCampanhas: vi.fn().mockResolvedValue([]),
       registrarRolagem: vi.fn(),
-      listarPorFicha: vi.fn().mockResolvedValue({ itens: [], totalItens: 0, paginaAtual: 1, totalPaginas: 0 }),
-      listarPorCampanha: vi.fn(),
-      recuperarParaExclusao: vi.fn(),
+      listarHistorico: vi.fn().mockResolvedValue({ itens: [], totalItens: 0, paginaAtual: 1, totalPaginas: 0 }),
+      listarFeed: vi.fn(),
+      recuperarExclusao: vi.fn(),
       excluirRolagem: vi.fn(),
     };
     fichaService = { recuperarFicha: vi.fn(), avaliarIdentidadeRolagem: vi.fn().mockResolvedValue(false) };
@@ -107,11 +107,11 @@ describe('RolagemService', () => {
     const alvo = { id: 9, fichaId: 10, campanhaId: 5, visibilidade: RolagemVisibilidadeEnum.PUBLICA };
 
     it('exclui por soft delete e emite rolagem:excluida quando o usuário é ADMIN', async () => {
-      rolagemRepositorio.recuperarParaExclusao.mockResolvedValue(alvo);
+      rolagemRepositorio.recuperarExclusao.mockResolvedValue(alvo);
 
       const resposta = await service.excluirRolagem({ id: 9 }, admin);
 
-      expect(rolagemRepositorio.excluirRolagem).toHaveBeenCalledWith(9);
+      expect(rolagemRepositorio.excluirRolagem).toHaveBeenCalledWith({ id: 9 });
       expect(campanhaGateway.emitirRolagemExcluida).toHaveBeenCalledWith(alvo, expect.any(Function));
       expect(resposta).toEqual(alvo);
     });
@@ -120,12 +120,12 @@ describe('RolagemService', () => {
       await expect(service.excluirRolagem({ id: 9 }, usuarioAtivo)).rejects.toBeInstanceOf(
         UnauthorizedAccessException,
       );
-      expect(rolagemRepositorio.recuperarParaExclusao).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.recuperarExclusao).not.toHaveBeenCalled();
       expect(rolagemRepositorio.excluirRolagem).not.toHaveBeenCalled();
     });
 
     it('responde não encontrada para rolagem inexistente ou já excluída, sem emitir', async () => {
-      rolagemRepositorio.recuperarParaExclusao.mockResolvedValue(null);
+      rolagemRepositorio.recuperarExclusao.mockResolvedValue(null);
 
       await expect(service.excluirRolagem({ id: 9 }, admin)).rejects.toBeInstanceOf(
         ResourceNotFoundException,
@@ -139,8 +139,8 @@ describe('RolagemService', () => {
     campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
     fichaService.avaliarIdentidadeRolagem.mockResolvedValue(true);
     const original = criarResumo({ encontroCombatenteId: 33, corFicha: '#123456' });
-    rolagemRepositorio.listarPorCampanha.mockResolvedValue([original, { ...original, id: 2 }]);
-    const resposta = await service.listarPorCampanha({ campanhaId: 5 }, usuarioAtivo);
+    rolagemRepositorio.listarFeed.mockResolvedValue([original, { ...original, id: 2 }]);
+    const resposta = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
     expect(resposta).toEqual([1, 2].map(id => ({ ...original, id, fichaId: null,
       encontroCombatenteId: null, nomeFicha: null, corFicha: null, identidadeReservada: true })));
     expect(fichaService.avaliarIdentidadeRolagem).toHaveBeenCalledTimes(1);
@@ -149,9 +149,9 @@ describe('RolagemService', () => {
   });
 
   it('invalida também a terceira campanha histórica e deduplica origem/destino', async () => {
-    rolagemRepositorio.listarCampanhasPorFicha.mockResolvedValue([{ campanhaId: 1 }, { campanhaId: 3 }]);
-    await service.invalidarRecortesDaFicha({ fichaId: 10, campanhaIds: [3, 9] });
-    expect(rolagemRepositorio.listarCampanhasPorFicha).toHaveBeenCalledExactlyOnceWith({ fichaId: 10 });
+    rolagemRepositorio.listarFichaCampanhas.mockResolvedValue([{ campanhaId: 1 }, { campanhaId: 3 }]);
+    await service.invalidarRecortesFicha({ fichaId: 10, campanhaIds: [3, 9] });
+    expect(rolagemRepositorio.listarFichaCampanhas).toHaveBeenCalledExactlyOnceWith({ fichaId: 10 });
     expect(campanhaGateway.emitirRolagemRecortesAlterados.mock.calls).toEqual([
       [{ campanhaId: 1 }], [{ campanhaId: 3 }], [{ campanhaId: 9 }],
     ]);
@@ -174,7 +174,7 @@ describe('RolagemService', () => {
 
     campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
     const excluida = { id: 1, fichaId: 10, campanhaId: 5, visibilidade: RolagemVisibilidadeEnum.PUBLICA };
-    rolagemRepositorio.recuperarParaExclusao.mockResolvedValue(excluida);
+    rolagemRepositorio.recuperarExclusao.mockResolvedValue(excluida);
     const excluidaParaAdmin = await service.excluirRolagem({ id: 1 }, { ...usuarioAtivo, sub: 42, tipo: TipoUsuarioEnum.ADMIN });
     expect(excluidaParaAdmin).toEqual({ ...excluida, fichaId: null });
     const excluirPara = campanhaGateway.emitirRolagemExcluida.mock.calls[0][1] as (usuario: JwtPayload) => Promise<unknown>;
@@ -196,9 +196,9 @@ describe('RolagemService', () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
       await expect(service.registrarRolagem({ fichaId: 10, rotulo: 'Luta', formula: null,
         resultado, visibilidade: RolagemVisibilidadeEnum.PUBLICA }, usuarioAtivo)).rejects.toBeInstanceOf(UnauthorizedAccessException);
-      await expect(service.listarPorFicha({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo)).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      await expect(service.listarHistorico({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo)).rejects.toBeInstanceOf(UnauthorizedAccessException);
       expect(rolagemRepositorio.registrarRolagem).not.toHaveBeenCalled();
-      expect(rolagemRepositorio.listarPorFicha).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.listarHistorico).not.toHaveBeenCalled();
       expect(campanhaGateway.emitirRolagemRegistrada).not.toHaveBeenCalled();
     });
     it('mestre da campanha pode registrar e consultar NPC de outro dono', async () => {
@@ -207,8 +207,8 @@ describe('RolagemService', () => {
       rolagemRepositorio.registrarRolagem.mockResolvedValue(criarResumo());
       await service.registrarRolagem({ fichaId: 10, rotulo: 'Luta', formula: null,
         resultado, visibilidade: RolagemVisibilidadeEnum.PRIVADA }, usuarioAtivo);
-      await service.listarPorFicha({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo);
-      expect(rolagemRepositorio.listarPorFicha).toHaveBeenCalled();
+      await service.listarHistorico({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo);
+      expect(rolagemRepositorio.listarHistorico).toHaveBeenCalled();
     });
   });
 
@@ -252,13 +252,13 @@ describe('RolagemService', () => {
     });
   });
 
-  describe('registrarRolagemAvulsaDaCampanha', () => {
+  describe('registrarRolagemAvulsaCampanha', () => {
     it('registra uma rolagem sem ficha nem combatente quando o autor é mestre', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       const registrada = criarResumo({ fichaId: null, encontroCombatenteId: null, campanhaId: 5 });
       rolagemRepositorio.registrarRolagem.mockResolvedValue(registrada);
 
-      await service.registrarRolagemAvulsaDaCampanha(
+      await service.registrarRolagemAvulsaCampanha(
         { campanhaId: 5, rotulo: 'Rolagem rápida', formula: '2d6', visibilidade: RolagemVisibilidadeEnum.PUBLICA, resultado },
         usuarioAtivo,
       );
@@ -382,26 +382,26 @@ describe('RolagemService', () => {
     });
   });
 
-  describe('listarPorFicha', () => {
+  describe('listarHistorico', () => {
     it('reavalia a identidade após a consulta histórica mesmo que a leitura tenha sido autorizada antes de ocultar', async () => {
       fichaService.recuperarFicha.mockResolvedValue({ id: 10, campanhaId: 5 });
       fichaService.avaliarIdentidadeRolagem.mockResolvedValue(true);
-      rolagemRepositorio.listarPorFicha.mockResolvedValue({ itens: [criarResumo()], totalItens: 1, paginaAtual: 1, totalPaginas: 1 });
-      const resposta = await service.listarPorFicha({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo);
+      rolagemRepositorio.listarHistorico.mockResolvedValue({ itens: [criarResumo()], totalItens: 1, paginaAtual: 1, totalPaginas: 1 });
+      const resposta = await service.listarHistorico({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo);
       expect(resposta.itens[0]).toMatchObject({ fichaId: null, nomeFicha: null, corFicha: null, identidadeReservada: true });
     });
     it('confere a permissão de visualização antes de listar', async () => {
       fichaService.recuperarFicha.mockResolvedValue({ id: 10, campanhaId: 5, usuarioId: 99, nome: 'Ficha' });
       const paginado = { itens: [criarResumo()], totalItens: 1, paginaAtual: 1, totalPaginas: 1 };
-      rolagemRepositorio.listarPorFicha.mockResolvedValue(paginado);
+      rolagemRepositorio.listarHistorico.mockResolvedValue(paginado);
 
-      const resultadoServico = await service.listarPorFicha(
+      const resultadoServico = await service.listarHistorico(
         { fichaId: 10, pagina: 1, itensPorPagina: 20 },
         usuarioAtivo,
       );
 
       expect(fichaService.recuperarFicha).toHaveBeenCalledWith({ id: 10 }, usuarioAtivo);
-      expect(rolagemRepositorio.listarPorFicha).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarHistorico).toHaveBeenCalledWith({
         fichaId: 10,
         pagina: 1,
         itensPorPagina: 20,
@@ -413,29 +413,29 @@ describe('RolagemService', () => {
       fichaService.recuperarFicha.mockRejectedValue(new UnauthorizedAccessException());
 
       await expect(
-        service.listarPorFicha({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo),
+        service.listarHistorico({ fichaId: 10, pagina: 1, itensPorPagina: 20 }, usuarioAtivo),
       ).rejects.toThrow(UnauthorizedAccessException);
-      expect(rolagemRepositorio.listarPorFicha).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.listarHistorico).not.toHaveBeenCalled();
     });
   });
 
-  describe('listarPorCampanha', () => {
+  describe('listarFeed', () => {
     it('barra quem não é membro da campanha', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue(null);
 
-      await expect(service.listarPorCampanha({ campanhaId: 5 }, usuarioAtivo)).rejects.toThrow(
+      await expect(service.listarFeed({ campanhaId: 5 }, usuarioAtivo)).rejects.toThrow(
         UnauthorizedAccessException,
       );
-      expect(rolagemRepositorio.listarPorCampanha).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.listarFeed).not.toHaveBeenCalled();
     });
 
     it('resolve ehMestre a partir do papel do solicitante (mestre)', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
-      rolagemRepositorio.listarPorCampanha.mockResolvedValue([criarResumo()]);
+      rolagemRepositorio.listarFeed.mockResolvedValue([criarResumo()]);
 
-      await service.listarPorCampanha({ campanhaId: 5 }, usuarioAtivo);
+      await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarPorCampanha).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: true,
@@ -444,11 +444,11 @@ describe('RolagemService', () => {
 
     it('resolve ehMestre a partir do papel do solicitante (jogador comum)', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
-      rolagemRepositorio.listarPorCampanha.mockResolvedValue([]);
+      rolagemRepositorio.listarFeed.mockResolvedValue([]);
 
-      await service.listarPorCampanha({ campanhaId: 5 }, usuarioAtivo);
+      await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarPorCampanha).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,
@@ -460,11 +460,11 @@ describe('RolagemService', () => {
         papel: TipoCampanhaMembroPapelEnum.ESPECTADOR,
       });
       const resumoRolagem = criarResumo();
-      rolagemRepositorio.listarPorCampanha.mockResolvedValue([resumoRolagem]);
+      rolagemRepositorio.listarFeed.mockResolvedValue([resumoRolagem]);
 
-      const resultado = await service.listarPorCampanha({ campanhaId: 5 }, usuarioAtivo);
+      const resultado = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarPorCampanha).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,

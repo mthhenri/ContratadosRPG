@@ -93,7 +93,7 @@ export class CampanhaProjecaoService {
         usuarioAtivoId: usuarioAtivo.sub,
         usuarioAtivoEhMestre: false,
       }, campanha),
-      this.rolagemRepositorio.listarPublicasPorCampanha({
+      this.rolagemRepositorio.listarFeedPublico({
         campanhaId: dto.campanhaId,
         pagina: dto.pagina,
         itensPorPagina: dto.itensPorPagina,
@@ -196,7 +196,7 @@ export class CampanhaProjecaoService {
         usuarioAtivoId: dto.usuarioAlvoId,
         usuarioAtivoEhMestre: false,
       }, campanha),
-      this.rolagemRepositorio.listarPorCampanha({ campanhaId: dto.campanhaId, usuarioId: dto.usuarioAlvoId, ehMestre: false }),
+      this.rolagemRepositorio.listarFeed({ campanhaId: dto.campanhaId, usuarioId: dto.usuarioAlvoId, ehMestre: false }),
       this.encontroService.recuperarEncontroAtivoParaAlvo({ campanhaId: dto.campanhaId, usuarioAlvoId: dto.usuarioAlvoId }),
     ]);
 

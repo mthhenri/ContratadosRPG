@@ -1,27 +1,21 @@
-import {
-  Body,
-  Controller,
-  DefaultValuePipe,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
 import type {
-  RolagemRegistrarDto,
-  RolagemAvulsoRegistrarDto,
-  RolagemCampanhaAvulsaRegistrarDto,
-  RolagemExcluidaDto,
-  RolagemResumoDto,
-} from '@contratados-rpg/shared/dtos/rolagem';
-import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
-import { ActiveUser, TiposPermitidos } from '../../../core/decorators';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
-import { DocumentarController } from '../../../core/openapi';
-import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
-import { RolagemService } from '../services/rolagem.service';
+    RolagemAvulsoRegistrarDto,
+    RolagemCampanhaAvulsaRegistrarDto,
+    RolagemCampanhaListarDto,
+    RolagemExcluidaDto,
+    RolagemExcluirDto,
+    RolagemFichaRegistrarDto,
+    RolagemListarDto,
+    RolagemRegistrarDto,
+    RolagemResumoDto,
+} from "@contratados-rpg/shared/dtos/rolagem";
+import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
+import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
+import { ActiveUser, TiposPermitidos } from "../../../core/decorators";
+import { DocumentarController } from "../../../core/openapi";
+import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { RolagemService } from "../services/rolagem.service";
 
 /**
  * Endpoints de rolagem (m3-27) — rotas **protegidas**, sem prefixo comum: `POST`/`GET
@@ -30,68 +24,116 @@ import { RolagemService } from '../services/rolagem.service';
  * (microinteligência sancionada — §7.1) e repassa à service. Permissões vivem na service.
  */
 @Controller()
-@DocumentarController('Rolagens')
+@DocumentarController("Rolagens")
 export class RolagemController {
-  constructor(private readonly rolagemService: RolagemService) {}
+    constructor(private readonly rolagemService: RolagemService) {}
 
-  @Post('ficha/:id/rolagem')
-  registrar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: RolagemRegistrarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<RolagemResumoDto> {
-    return this.rolagemService.registrarRolagem({ ...dto, fichaId: id }, usuarioAtivo);
-  }
+    @Post("ficha/:id/rolagem")
+    async registrar(
+        @Param("id", ParseIntPipe) id: number,
+        @Body() dto: RolagemRegistrarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<RolagemResumoDto> {
+        const rolagemFichaRegistrarDto: RolagemFichaRegistrarDto = {
+            fichaId: id,
+            rotulo: dto.rotulo,
+            formula: dto.formula,
+            visibilidade: dto.visibilidade,
+            resultado: dto.resultado,
+        };
 
-  @Post('encontro/:encontroId/combatente/:combatenteId/rolagem')
-  registrarAvulso(
-    @Param('encontroId', ParseIntPipe) encontroId: number,
-    @Param('combatenteId', ParseIntPipe) combatenteId: number,
-    @Body() dto: RolagemRegistrarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<RolagemResumoDto> {
-    return this.rolagemService.registrarRolagemAvulso(
-      { ...dto, encontroId, combatenteId } satisfies RolagemAvulsoRegistrarDto,
-      usuarioAtivo,
-    );
-  }
+        const rolagem = await this.rolagemService.registrarRolagem(rolagemFichaRegistrarDto, usuarioAtivo);
 
-  @Post('campanha/:id/rolagem-avulsa')
-  registrarAvulsaDaCampanha(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: RolagemRegistrarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<RolagemResumoDto> {
-    return this.rolagemService.registrarRolagemAvulsaDaCampanha(
-      { ...dto, campanhaId: id } satisfies RolagemCampanhaAvulsaRegistrarDto,
-      usuarioAtivo,
-    );
-  }
+        return rolagem;
+    }
 
-  @Get('ficha/:id/rolagem')
-  listarPorFicha(
-    @Param('id', ParseIntPipe) id: number,
-    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina: number,
-    @Query('itensPorPagina', new DefaultValuePipe(20), ParseIntPipe) itensPorPagina: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginatedResult<RolagemResumoDto>> {
-    return this.rolagemService.listarPorFicha({ fichaId: id, pagina, itensPorPagina }, usuarioAtivo);
-  }
+    @Post("encontro/:encontroId/combatente/:combatenteId/rolagem")
+    async registrarAvulso(
+        @Param("encontroId", ParseIntPipe) encontroId: number,
+        @Param("combatenteId", ParseIntPipe) combatenteId: number,
+        @Body() dto: RolagemRegistrarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<RolagemResumoDto> {
+        const rolagemAvulsoRegistrarDto: RolagemAvulsoRegistrarDto = {
+            encontroId: encontroId,
+            combatenteId: combatenteId,
+            rotulo: dto.rotulo,
+            formula: dto.formula,
+            visibilidade: dto.visibilidade,
+            resultado: dto.resultado,
+        };
 
-  @Get('campanha/:id/rolagem')
-  listarPorCampanha(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<RolagemResumoDto[]> {
-    return this.rolagemService.listarPorCampanha({ campanhaId: id }, usuarioAtivo);
-  }
+        const rolagem = await this.rolagemService.registrarRolagemAvulso(rolagemAvulsoRegistrarDto, usuarioAtivo);
 
-  @Delete('rolagem/:id')
-  @TiposPermitidos(TipoUsuarioEnum.ADMIN)
-  excluir(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<RolagemExcluidaDto> {
-    return this.rolagemService.excluirRolagem({ id }, usuarioAtivo);
-  }
+        return rolagem;
+    }
+
+    @Post("campanha/:id/rolagem-avulsa")
+    async registrarAvulsaDaCampanha(
+        @Param("id", ParseIntPipe) id: number,
+        @Body() dto: RolagemRegistrarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<RolagemResumoDto> {
+        const rolagemCampanhaAvulsaRegistrarDto: RolagemCampanhaAvulsaRegistrarDto = {
+            campanhaId: id,
+            rotulo: dto.rotulo,
+            formula: dto.formula,
+            visibilidade: dto.visibilidade,
+            resultado: dto.resultado,
+        };
+
+        const rolagem = await this.rolagemService.registrarRolagemAvulsaCampanha(
+            rolagemCampanhaAvulsaRegistrarDto,
+            usuarioAtivo,
+        );
+
+        return rolagem;
+    }
+
+    @Get("ficha/:id/rolagem")
+    async listarPorFicha(
+        @Param("id", ParseIntPipe) id: number,
+        @Query("pagina", new DefaultValuePipe(1), ParseIntPipe) pagina: number,
+        @Query("itensPorPagina", new DefaultValuePipe(20), ParseIntPipe) itensPorPagina: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginatedResult<RolagemResumoDto>> {
+        const rolagemListarDto: RolagemListarDto = {
+            fichaId: id,
+            pagina: pagina,
+            itensPorPagina: itensPorPagina,
+        };
+
+        const historico = await this.rolagemService.listarHistorico(rolagemListarDto, usuarioAtivo);
+
+        return historico;
+    }
+
+    @Get("campanha/:id/rolagem")
+    async listarPorCampanha(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<RolagemResumoDto[]> {
+        const rolagemCampanhaListarDto: RolagemCampanhaListarDto = {
+            campanhaId: id,
+        };
+
+        const rolagens = await this.rolagemService.listarFeed(rolagemCampanhaListarDto, usuarioAtivo);
+
+        return rolagens;
+    }
+
+    @Delete("rolagem/:id")
+    @TiposPermitidos(TipoUsuarioEnum.ADMIN)
+    async excluir(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<RolagemExcluidaDto> {
+        const rolagemExcluirDto: RolagemExcluirDto = {
+            id: id,
+        };
+
+        const rolagem = await this.rolagemService.excluirRolagem(rolagemExcluirDto, usuarioAtivo);
+
+        return rolagem;
+    }
 }

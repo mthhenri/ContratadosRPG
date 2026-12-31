@@ -6,6 +6,9 @@ Cada feature é comparada com o código anterior em cópias do banco local, com 
 
 - `patchnote`: só a forma de escrever; o arquivo malformado virou `MalformedFileException` (ainda 500). 18 pedidos,
   nenhuma diferença.
+- `rolagem`: repositório à mão (junta tabelas que podem faltar). Métodos com "por" foram renomeados
+  (`listarHistorico`, `listarFeed`, `listarFeedPublico`) e o registro e o histórico ganharam DTO próprio. A
+  `campanha-projecao` só mudou os nomes que chama. 83 respostas e 52 avisos em tempo real, nenhuma diferença.
 
 ## 2026-12-31 — API: padrão de escrita aprovado
 

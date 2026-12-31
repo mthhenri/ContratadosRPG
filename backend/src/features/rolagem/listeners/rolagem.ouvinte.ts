@@ -1,6 +1,9 @@
 import { Injectable, type OnModuleInit } from "@nestjs/common";
+import type { RolagemFichaRecortesInvalidarDto } from "@contratados-rpg/shared/dtos/rolagem";
 import { AvisosInternos } from "../../../core/gateway/avisos-internos";
 import { RolagemService } from "../services/rolagem.service";
+
+type InvalidarRecortes = (dto: RolagemFichaRecortesInvalidarDto) => Promise<void>;
 
 /** Refaz o feed de rolagens quando muda quem pode ver a ficha que rolou. */
 @Injectable()
@@ -11,7 +14,8 @@ export class RolagemOuvinte implements OnModuleInit {
     ) {}
 
     onModuleInit(): void {
-        this.avisosInternos.ouvir("fichaMudouDeRecorte", (dto) =>
-            this.rolagemService.invalidarRecortesDaFicha(dto));
+        const invalidar = this.rolagemService.invalidarRecortesFicha.bind(this.rolagemService) as InvalidarRecortes;
+
+        this.avisosInternos.ouvir("fichaMudouDeRecorte", invalidar);
     }
 }

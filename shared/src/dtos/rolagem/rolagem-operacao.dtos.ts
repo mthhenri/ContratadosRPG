@@ -30,10 +30,23 @@ export interface RolagemRegistrarDto {
   readonly resultado: ResultadoRolagemDto;
 }
 
+/** Rolagem de uma ficha, com o `fichaId` que a controller tirou da rota. */
+export interface RolagemFichaRegistrarDto {
+  readonly fichaId: number;
+  readonly rotulo: string;
+  readonly formula: string | null;
+  readonly visibilidade: RolagemVisibilidadeEnum;
+  readonly resultado: ResultadoRolagemDto;
+}
+
 /** Entrada de uma rolagem livre atribuída a um combatente avulso do encontro. */
-export interface RolagemAvulsoRegistrarDto extends RolagemRegistrarDto {
+export interface RolagemAvulsoRegistrarDto {
   readonly encontroId: number;
   readonly combatenteId: number;
+  readonly rotulo: string;
+  readonly formula: string | null;
+  readonly visibilidade: RolagemVisibilidadeEnum;
+  readonly resultado: ResultadoRolagemDto;
 }
 
 /** Rolagem livre do mestre diretamente na campanha, sem ficha nem combatente de encontro. */
@@ -130,6 +143,8 @@ export interface RolagemExclusaoIdentidadeRecortarDto {
  */
 export interface RolagemListarDto {
   readonly fichaId: number;
+  readonly pagina: number;
+  readonly itensPorPagina: number;
 }
 
 /** Entrada interna da listagem paginada do histórico — `pagina`/`itensPorPagina` já resolvidos. */
