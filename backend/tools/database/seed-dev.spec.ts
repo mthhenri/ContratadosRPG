@@ -1,4 +1,4 @@
-import type { FichaCriaturaDadosDto, FichaJogadorDadosDto, FichaNpcDadosDto } from '@contratados-rpg/shared/dtos/ficha';
+import type { AgenteDadosDto } from '@contratados-rpg/shared/motores/v5/gravacao';
 import type {
   TipoCampanhaMembroPapelEnum,
   TipoDocumentoOrganizacaoEnum,
@@ -17,7 +17,7 @@ interface EstadoEmMemoria {
   usuarios: Map<string, { id: number; nome: string; senha: string }>;
   campanhas: Map<string, { id: number; nome: string }>;
   membros: Map<string, TipoCampanhaMembroPapelEnum>;
-  fichas: Map<string, { id: number; cor: string; dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto }>;
+  fichas: Map<string, { id: number; cor: string; dados: AgenteDadosDto }>;
   rolagens: Map<number, string>;
   pastas: Map<string, number>;
   documentos: Map<string, { id: number; imagemUrl: string | null; revelado: boolean }>;
@@ -112,7 +112,7 @@ class PersistenciaEmMemoria implements PersistenciaSeedDev, OperacoesSeedDev {
     campanhaId: number,
     usuarioId: number,
     ficha: FichaComumDev,
-    dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto,
+    dados: AgenteDadosDto,
   ): Promise<number> {
     this.fichasProcessadas += 1;
     if (this.falharNaFicha === this.fichasProcessadas) throw new Error('falha simulada na ficha');
@@ -183,16 +183,14 @@ describe('executarSeedDevComPersistencia', () => {
       campanhas: 2,
       membros: 10,
       fichas: 8,
-      criaturas: 3,
-      npcs: 6,
       documentos: 13,
       pastas: 8,
     });
     expect(persistencia.estado.usuarios.size).toBe(5);
     expect(persistencia.estado.campanhas.size).toBe(2);
     expect(persistencia.estado.membros.size).toBe(10);
-    expect(persistencia.estado.fichas.size).toBe(17);
-    expect(persistencia.estado.rolagens.size).toBe(11);
+    expect(persistencia.estado.fichas.size).toBe(8);
+    expect(persistencia.estado.rolagens.size).toBe(8);
     expect(persistencia.estado.pastas.size).toBe(8);
     expect(persistencia.estado.documentos.size).toBe(13);
     expect(persistencia.estado.vinculos.size).toBe(13);
@@ -206,14 +204,6 @@ describe('executarSeedDevComPersistencia', () => {
       '/uploads/documentos/dev/planta-patio-manobras.jpg',
       '/uploads/documentos/dev/croqui-pedreira.jpg',
     ]);
-  });
-
-  it('não cria rolagens públicas para NPCs ocultos', async () => {
-    const persistencia = new PersistenciaEmMemoria();
-    await executarSeedDevComPersistencia(persistencia, 'hash-dev');
-    const npcs = [...persistencia.estado.fichas.values()].filter(({ dados }) => 'categoria' in dados);
-    expect(npcs).toHaveLength(6);
-    for (const npc of npcs) expect(persistencia.estado.rolagens.has(npc.id)).toBe(false);
   });
 
   it('reverte toda a transação quando uma ficha falha', async () => {

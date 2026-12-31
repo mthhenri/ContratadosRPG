@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import type { FichaCriaturaDadosDto, FichaJogadorDadosDto, FichaNpcDadosDto } from '@contratados-rpg/shared/dtos/ficha';
+import type { AgenteDadosDto } from '@contratados-rpg/shared/motores/v5/gravacao';
 import {
   TipoDocumentoOrganizacaoEnum,
   TipoUsuarioEnum,
@@ -35,8 +35,6 @@ export interface ResumoSeedDev {
   readonly campanhas: number;
   readonly membros: number;
   readonly fichas: number;
-  readonly criaturas: number;
-  readonly npcs: number;
   readonly documentos: number;
   readonly pastas: number;
 }
@@ -64,7 +62,7 @@ export interface OperacoesSeedDev {
     campanhaId: number,
     usuarioId: number,
     ficha: FichaComumDev,
-    dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto,
+    dados: AgenteDadosDto,
   ): Promise<number>;
   /** Pasta da Biblioteca, pelo nome dentro da campanha, organização e pasta mãe. */
   garantirPastaDocumento(
@@ -129,22 +127,6 @@ export async function executarSeedDevComPersistencia(
       await transacao.garantirRolagem(obterId(campanhas, ficha.campanha), obterId(usuarios, ficha.usuario), fichaId, 'Teste de campo');
     }
 
-    for (const criatura of CENARIO_DEV.criaturas) {
-      const fichaId = await transacao.garantirFicha(
-        obterId(campanhas, criatura.campanha),
-        obterId(usuarios, criatura.usuario),
-        criatura,
-        criatura.dados,
-      );
-      await transacao.garantirRolagem(obterId(campanhas, criatura.campanha), obterId(usuarios, criatura.usuario), fichaId, 'Ação de ameaça');
-    }
-
-    for (const npc of CENARIO_DEV.npcs) {
-      await transacao.garantirFicha(
-        obterId(campanhas, npc.campanha), obterId(usuarios, npc.usuario), npc, npc.dados,
-      );
-    }
-
     // Biblioteca: as pastas antes (as mães primeiro, na ordem da fixture), depois os documentos e
     // os vínculos, na ordem em que cada documento aparece na sua pasta.
     const pastas = new Map<string, number>();
@@ -198,8 +180,6 @@ export async function executarSeedDevComPersistencia(
       campanhas: CENARIO_DEV.campanhas.length,
       membros: CENARIO_DEV.membros.length,
       fichas: CENARIO_DEV.fichas.length,
-      criaturas: CENARIO_DEV.criaturas.length,
-      npcs: CENARIO_DEV.npcs.length,
       documentos: DOCUMENTOS_DEV.length,
       pastas: PASTAS_DEV.length,
     };
@@ -279,7 +259,7 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
          (nome, descricao, codigo_convite, codigo_convite_espectador, tipo_motor_id,
           created_date, updated_date, is_deleted)
        SELECT :nome, :descricao, :codigoConvite, :codigoConviteEspectador,
-              (SELECT id FROM tipo_motor WHERE codigo = 'V4' AND is_deleted = false),
+              (SELECT id FROM tipo_motor WHERE codigo = 'V5' AND is_deleted = false),
               NOW(), NOW(), false
        WHERE NOT EXISTS (
          SELECT 1 FROM campanha WHERE codigo_convite = :codigoConvite AND is_deleted = false
@@ -294,6 +274,7 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
     await this.transacao.raw(
       `UPDATE campanha
        SET nome = :nome, descricao = :descricao,
+           tipo_motor_id = (SELECT id FROM tipo_motor WHERE codigo = 'V5' AND is_deleted = false),
            codigo_convite_espectador = :codigoConviteEspectador, updated_date = NOW()
        WHERE codigo_convite = :codigoConvite AND is_deleted = false`,
       {
@@ -364,7 +345,7 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
     campanhaId: number,
     usuarioId: number,
     ficha: FichaComumDev,
-    dados: FichaJogadorDadosDto | FichaCriaturaDadosDto | FichaNpcDadosDto,
+    dados: AgenteDadosDto,
   ): Promise<number> {
     const tipoFichaId = this.exigirId(
       await this.selecionarId(
@@ -387,7 +368,7 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
          (campanha_id, usuario_id, tipo_ficha_id, tipo_motor_id, nome, cor, imagem_url, oculta, dados,
           created_date, updated_date, is_deleted)
        SELECT :campanhaId, :usuarioId, :tipoFichaId,
-              (SELECT id FROM tipo_motor WHERE codigo = 'V4' AND is_deleted = false), :nome, :cor, :imagemUrl, false,
+              (SELECT id FROM tipo_motor WHERE codigo = 'V5' AND is_deleted = false), :nome, :cor, :imagemUrl, false,
               CAST(:dados AS jsonb), NOW(), NOW(), false
        WHERE NOT EXISTS (
          SELECT 1 FROM ficha
@@ -398,7 +379,8 @@ class OperacoesKnexSeedDev implements OperacoesSeedDev {
     );
     await this.transacao.raw(
       `UPDATE ficha
-       SET tipo_ficha_id = :tipoFichaId, cor = :cor, imagem_url = :imagemUrl, oculta = false,
+       SET tipo_ficha_id = :tipoFichaId,
+           tipo_motor_id = (SELECT id FROM tipo_motor WHERE codigo = 'V5' AND is_deleted = false), cor = :cor, imagem_url = :imagemUrl, oculta = false,
            dados = CAST(:dados AS jsonb), updated_date = NOW()
        WHERE campanha_id = :campanhaId AND usuario_id = :usuarioId
          AND nome = :nome AND is_deleted = false`,
@@ -611,8 +593,8 @@ export async function main(): Promise<void> {
     const resumo = await executarSeedDev(conexao);
     console.log(
       `[db:seed:dev] ${resumo.usuarios} usuários, ${resumo.campanhas} campanhas, ` +
-        `${resumo.membros} membros, ${resumo.fichas} fichas, ${resumo.criaturas} criaturas, ` +
-        `${resumo.npcs} NPCs, ${resumo.documentos} documentos em ${resumo.pastas} pastas.`,
+        `${resumo.membros} membros, ${resumo.fichas} fichas, ` +
+        `${resumo.documentos} documentos em ${resumo.pastas} pastas.`,
     );
   } finally {
     await conexao.destroy();

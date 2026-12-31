@@ -1,12 +1,7 @@
-import { calcularVida, calcularProgressaoAcumulada, habilidadesIniciais } from '@contratados-rpg/shared/regras/agente';
-import { interpretarFormula } from '@contratados-rpg/shared/regras/rolagem';
+import { listarFaltasFicha } from '@contratados-rpg/shared/motores/v5/criacao';
+import { conferirFicha } from '@contratados-rpg/shared/motores/v5/gravacao';
 import { describe, expect, it } from 'vitest';
-import {
-  HabilidadeCategoriaEnum,
-  TipoCampanhaMembroPapelEnum,
-  TipoFichaEnum,
-} from '@contratados-rpg/shared/enums';
-import { validarFichaCriatura } from '@contratados-rpg/shared/regras/criatura';
+import { TipoCampanhaMembroPapelEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import { CENARIO_DEV, montarDadosFichaDev } from './cenario-dev';
 
 describe('CENARIO_DEV', () => {
@@ -100,108 +95,15 @@ describe('CENARIO_DEV', () => {
   });
 });
 
-describe('criaturas de teste', () => {
-  it('dá a cada campanha ao menos uma criatura, todas pertencentes ao mestre daquela campanha', () => {
-    expect(CENARIO_DEV.criaturas.length).toBeGreaterThanOrEqual(2);
-
-    const mestrePorCampanha = new Map(
-      CENARIO_DEV.membros
-        .filter(({ papel }) => papel === TipoCampanhaMembroPapelEnum.MESTRE)
-        .map(({ campanha, usuario }) => [campanha, usuario]),
-    );
-    for (const criatura of CENARIO_DEV.criaturas) {
-      expect(criatura.usuario).toBe(mestrePorCampanha.get(criatura.campanha));
-      expect(criatura.tipo).toBe(TipoFichaEnum.CRIATURA);
-    }
-
-    const campanhasComCriatura = new Set(CENARIO_DEV.criaturas.map(({ campanha }) => campanha));
-    expect(campanhasComCriatura).toEqual(new Set(CENARIO_DEV.campanhas.map(({ chave }) => chave)));
-  });
-
-  it('não repete nome de criatura dentro da mesma campanha', () => {
-    const chaves = CENARIO_DEV.criaturas.map(({ campanha, nome }) => `${campanha}:${nome}`);
-    expect(new Set(chaves).size).toBe(chaves.length);
-  });
-
-  it.each(CENARIO_DEV.criaturas.map((criatura) => [criatura.nome, criatura] as const))(
-    'ficha de criatura "%s" não viola nenhuma regra de shared/regras/criatura',
-    (_nome, criatura) => {
-      expect(validarFichaCriatura(criatura.dados)).toEqual({ violacoes: [] });
-    },
-  );
-});
-
-describe('montarDadosFichaDev', () => {
-  it.each([0, 1, 2, 3, 4, 5, 6, 7])(
-    'monta a ficha %i com o contrato atual e recursos cheios',
-    (indice) => {
-    const ficha = CENARIO_DEV.fichas[indice];
-    const dados = montarDadosFichaDev(ficha);
-
-    expect(dados).toMatchObject({
-      classe: ficha.classe,
-      arquetipo: ficha.arquetipo,
-      nivel: ficha.nivel,
-      prestigio: ficha.prestigio,
-      atributos: ficha.atributos,
-      maestria: null,
-      rolagens: [expect.objectContaining({ nome: 'Iniciativa', formula: 'DESd6' })],
-      combos: [],
-      anotacoes: expect.stringMatching(/.+/),
-      historia: expect.stringMatching(/.+/),
-      dinheiro: ficha.dinheiro,
-    });
-    expect(dados.estado.vidaAtual).toBe(dados.estado.vidaMaxima);
-    expect(dados.estado.energiaAtual).toBe(dados.estado.energiaMaxima);
-    expect(dados.habilidades.length).toBeGreaterThan(0);
-    expect(dados.inventario.itens.length).toBeGreaterThan(0);
-    expect(dados.identidade?.personalidade).toMatch(/^\p{L}+$/u);
-    expect(dados.identidade?.origem).toMatchObject({
-      nome: expect.any(String),
-      descricao: expect.any(String),
-      formacao: expect.arrayContaining([
-        expect.objectContaining({ bonus: expect.any(String), texto: expect.any(String) }),
-      ]),
-      especialidade: expect.objectContaining({ gatilho: expect.any(String), efeito: expect.any(String) }),
-      saberDeCampo: expect.any(String),
-    });
-    expect(dados.identidade?.origem?.formacao).toHaveLength(2);
-    expect(dados.identidade?.habilidade).toMatchObject({
-      ativa: 'BASE',
-      base: expect.objectContaining({ descricao: expect.any(String), custoEnergia: expect.any(Number) }),
-      fortificacao1: expect.objectContaining({ descricao: expect.any(String), custoEnergia: expect.any(Number) }),
-      fortificacao2: expect.objectContaining({ descricao: expect.any(String), custoEnergia: expect.any(Number) }),
-    });
-    expect(dados.habilidades).toContainEqual(
-      expect.objectContaining({ categoria: HabilidadeCategoriaEnum.PERSONALIDADE }),
-    );
-    },
-  );
-});
-
-
-describe('completude das escolhas e fórmulas', () => {
+describe('agentes da 5.0.0', () => {
   it.each(CENARIO_DEV.fichas.map((ficha) => [ficha.nome, ficha] as const))(
-    '%s tem todas as escolhas de criação e Nível, sem repetir habilidades', (_nome, ficha) => {
+    '"%s" nasce no formato que a API aceita',
+    (_nome, ficha) => {
       const dados = montarDadosFichaDev(ficha);
-      const ganhos = calcularProgressaoAcumulada(ficha);
-      const quantidade = habilidadesIniciais(ficha.classe, ficha.arquetipo).length + 4
-        + ganhos.habilidadesGerais + ganhos.habilidadesClasse + ganhos.habilidadesClasseOuArquetipo + 1;
-      expect(dados.habilidades).toHaveLength(quantidade);
-      expect(new Set(dados.habilidades.map(({ nome }) => nome)).size).toBe(quantidade);
-      expect(dados.estado.vidaMaxima).toBe(calcularVida({ classe: ficha.classe,
-        nivel: ficha.nivel, vigor: ficha.atributos.vigor, habilidades: dados.habilidades }));
+      expect(conferirFicha({ ...dados, nome: ficha.nome, cor: ficha.cor })).toBeNull();
+      expect(dados.escolhas.nivel).toBe(ficha.nivel);
+      expect(dados.estado.vidaAtual).toBeGreaterThan(0);
+      expect(dados.estado.dinheiro).toBe(ficha.dinheiro);
     },
   );
-
-  it('todos os danos de criatura possuem tipo e são interpretáveis', () => {
-    for (const criatura of CENARIO_DEV.criaturas) {
-      for (const ataque of criatura.dados.ataques) {
-        for (const formula of [ataque.dano, ataque.danoCritico]) {
-          expect(formula).toMatch(/\[(Físico|Balístico|Explosão)\]/u);
-          expect(interpretarFormula(formula).formula).toBeTruthy();
-        }
-      }
-    }
-  });
 });

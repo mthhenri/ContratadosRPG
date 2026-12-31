@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — seed de desenvolvimento na 5.0.0
+
+- As duas campanhas do seed são da 5.0.0, com oito agentes criados pela mesma criação do site. Criaturas e NPCs saíram
+  do seed (decisão do autor) até o site novo ter essas telas.
+- Testado num banco temporário, rodando duas vezes, e os agentes abertos pela API. Uma base antiga precisa de
+  `db:reset:dev`.
+
 ## 2026-12-31 — visual-05, corte 5b: a campanha do Mestre no visual novo
 
 - **Topo** com o emblema apagado, o nome em estêncil com menu (editar, ver como espectador, excluir) e a Missão;

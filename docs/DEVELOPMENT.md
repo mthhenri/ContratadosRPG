@@ -115,18 +115,13 @@ produção ou contra banco remoto.
 
 - `Campanha do Matheus`: Matheus é mestre; Codex e os dois stubs são jogadores.
 - `Campanha do Codex`: Codex é mestre; Matheus e os dois stubs são jogadores.
-- Cada campanha contém uma ficha de agente de Matheus, Codex e de cada um dos dois stubs.
-- As oito fichas são diferentes entre as campanhas, têm cores de identidade distintas e retratos locais.
-  Atributos respeitam criação, progressão e bônus de especialização; o pacote inicial de quatro Gerais,
-  escolhas de habilidades por Nível, Personalidade, Origem e preset de Iniciativa estão preenchidos.
-  Vida, Energia e derivados usam `shared/regras`, com as habilidades já materializadas.
-- Cada campanha também ganha ao menos uma criatura de teste (`CENARIO_DEV.criaturas`), sempre de
-  posse do mestre daquela campanha e validada contra `shared/regras/criatura`. Seus ataques têm
-  tipos de dano explícitos, inclusive nas fórmulas de crítico.
-- Cada campanha ganha três NPCs (`CENARIO_DEV.npcs`): Civil, Operativo e Elite, com identidade,
-  competências, equipamento, habilidades da biblioteca, sanidade e conduta de combate. As categorias
-  exercitam ausência de Energia, reserva fixa e pool com recarga. Os NPCs pertencem ao mestre,
-  não possuem retrato obrigatório e não são compartilhados nem geram rolagens públicas pelo seed.
+- As duas campanhas são da **5.0.0**. Cada uma contém um agente de Matheus, Codex e de cada um dos dois stubs.
+- Os oito agentes têm cores e retratos próprios e nascem pela mesma criação do site (`shared/motores/v5`): classe,
+  arquétipo, Nível, Prestígio, pontos de atributo e dinheiro, com Vida e Energia cheias. Habilidades, identidade e
+  itens ficam por escolher.
+- O seed não cria criaturas nem NPCs enquanto o site da 5.0.0 não tiver essas telas.
+- Uma base semeada antes desta mudança guarda fichas, criaturas e NPCs da 4.1.4 nas mesmas campanhas: rode
+  `npm run db:reset:dev` (ele apaga também as tabelas de livros; ver o fim desta seção).
 - Cada campanha ganha uma Biblioteca de teste (`backend/tools/database/documentos-dev.ts`): documentos
   de texto e um de imagem, revelados e ocultos, um título longo, pastas do mestre com uma subpasta e
   uma pasta da mesa com os revelados. As imagens saem de `tools/database/assets/documentos/` e são
