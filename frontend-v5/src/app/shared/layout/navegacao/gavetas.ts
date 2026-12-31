@@ -47,8 +47,8 @@ export interface ContextoNavegacao {
 }
 
 const ICONES_CONTA: Record<TipoUsuarioEnum, IconeNome> = {
-  [TipoUsuarioEnum.ADMIN]: "protecoes",
-  [TipoUsuarioEnum.TESTER]: "amplificador",
+  [TipoUsuarioEnum.ADMIN]: "conta-admin",
+  [TipoUsuarioEnum.TESTER]: "conta-teste",
   [TipoUsuarioEnum.NORMAL]: "agente",
 };
 
@@ -94,7 +94,7 @@ function montarContratados(contexto: ContextoNavegacao): GavetaNavegacao {
       },
       { rotulo: "Fichas", icone: "ficha", rota: ["/fichas"], detalhe: contexto.ficha ?? undefined },
       ...(admin
-        ? [{ rotulo: "Admin", icone: "protecoes", rota: ["/admin/usuarios"] } as ItemNavegacao]
+        ? [{ rotulo: "Admin", icone: "conta-admin", rota: ["/admin/usuarios"] } as ItemNavegacao]
         : []),
     ],
   };

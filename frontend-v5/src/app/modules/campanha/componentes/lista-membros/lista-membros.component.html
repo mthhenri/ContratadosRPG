@@ -42,7 +42,7 @@
                             [attr.aria-label]="'Tornar ' + linha.membro.nome + ' ' + novoPapel"
                             (click)="trocarPapel(linha.membro)"
                         >
-                            <app-icone [nome]="linha.ehJogador ? 'fantasma' : 'protecoes'" />
+                            <app-icone [nome]="linha.ehJogador ? 'fantasma' : 'papel-jogador'" />
                         </button>
                         <button
                             app-botao-icone

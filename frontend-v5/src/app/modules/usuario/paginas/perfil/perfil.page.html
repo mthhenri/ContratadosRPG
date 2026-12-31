@@ -13,7 +13,7 @@
         <form class="perfil__formulario" [formGroup]="formularioPerfil" (ngSubmit)="salvarPerfil()">
             <div class="perfil__tipo" [attr.data-tipo]="tipoUsuario()">
                 <app-icone
-                    [nome]="tipoUsuario() === TipoUsuarioEnum.ADMIN ? 'protecoes' : tipoUsuario() === TipoUsuarioEnum.TESTER ? 'amplificador' : 'agente'"
+                    [nome]="tipoUsuario() === TipoUsuarioEnum.ADMIN ? 'conta-admin' : tipoUsuario() === TipoUsuarioEnum.TESTER ? 'conta-teste' : 'agente'"
                 />
                 <div>
                     <strong

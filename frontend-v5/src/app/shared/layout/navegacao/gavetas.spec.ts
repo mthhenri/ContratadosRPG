@@ -45,7 +45,7 @@ describe("montarGavetas", () => {
       versaoNova: true,
     });
 
-    expect(pessoa.icone).toBe("amplificador");
+    expect(pessoa.icone).toBe("conta-teste");
     expect(pessoa.ponto).toBe(true);
     expect(pessoa.itens[1]).toMatchObject({ nota: "v1.14.0", ponto: true });
   });

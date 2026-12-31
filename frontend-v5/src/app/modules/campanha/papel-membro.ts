@@ -9,6 +9,6 @@ interface PapelMostrado {
 
 export const PAPEIS: Readonly<Record<TipoCampanhaMembroPapelEnum, PapelMostrado>> = {
   [TipoCampanhaMembroPapelEnum.MESTRE]: { nome: "Mestre", icone: "coroa" },
-  [TipoCampanhaMembroPapelEnum.JOGADOR]: { nome: "Jogador", icone: "protecoes" },
+  [TipoCampanhaMembroPapelEnum.JOGADOR]: { nome: "Jogador", icone: "papel-jogador" },
   [TipoCampanhaMembroPapelEnum.ESPECTADOR]: { nome: "Espectador", icone: "fantasma" },
 };

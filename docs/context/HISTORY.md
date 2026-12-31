@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: itens e categorias
+
+- Desenhos escolhidos pelo autor. Nasce `escudos`; proteções vira o colete. Os três de fragmento são provisórios: o
+  autor vai mexer nos tipos.
+- Quem usava `protecoes`, `amplificador` e `modificador` com outro sentido ganhou nome próprio com o desenho antigo:
+  `papel-jogador`, `conta-admin`, `conta-teste` e `modificador-atributo`.
+- 1841 testes do `frontend-v5`, lint sem erros e build aprovado. Ao vivo: a aba Membros e a barra, com o escudo do
+  jogador e o frasco da conta de teste como antes. Os desenhos novos foram conferidos só em prancha.
+
 ## 2026-12-31 — ícones do site da 5.0.0: classes e arquétipos
 
 - Desenhos escolhidos pelo autor em duas pranchas. Combatente, guerreiro, assassino e analista ganharam uma segunda

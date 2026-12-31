@@ -254,6 +254,14 @@
 
 ## Abertas
 
+### I-065 — Decidir o destino das specs antigas · processo/documentação
+
+- **Ideia:** rever `docs/specs/` (principalmente `done/` e o que está parado no `backlog/`) e decidir o que fica, o que
+  é arquivado e o que sai.
+- **Origem:** conversa de 31/12/2026; o autor marcou como assunto para depois.
+- **Por quê:** o volume de specs antigas cresceu e o destino delas ainda não foi definido.
+- **Custo aparente:** só documentação, mas mexe no `SYSTEM.SPEC.md` §3.1 se a regra de arquivo mudar.
+
 ### I-064 — Acabamento do montador de rolagens: estrutura única e estado por editor · frontend/rolagem
 
 - **Ideia:** (1) dar ao editor de Teste (Atributos, Ajustes, Opções do teste) e ao editor de termos de Dano/Livre

@@ -32,6 +32,10 @@ continuam nossos, num padrão único. Vale só para o `frontend-v5/`.
   figuras; o guerreiro fica com o halter até haver desenho melhor. Revistos depois: combatente com as espadas
   finas, guerreiro com o espadão, assassino com a estrela ninja e analista com os óculos.
 
+- [DECIDIDO pelo autor] Lote de itens e categorias (31/12/2026): corpo a corpo e medicinal ficam como estavam; proteções
+  vira o colete; nasce o de escudos. Os três de fragmento são provisórios: o autor vai mexer nos tipos. Papel de
+  jogador, conta admin, conta de teste e modificador de atributo ganham nome próprio com o desenho antigo.
+
 ## Parte 3: ícones novos
 
 - [PROPOSTA] Condições (só 3 das 28 têm ícone), os 10 atributos, dinheiro, deslocamento, iniciativa e lesão.

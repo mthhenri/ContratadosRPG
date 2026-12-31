@@ -42,7 +42,7 @@
     <div class="ficha-atributo__stepper"><ng-content select="[atributoValor]" /></div>
     @if (mostrarModificador()) {
         <div class="ficha-atributo__modificador" [appTooltip]="'Modificador de teste de ' + nome()">
-            <app-icone nome="modificador" />
+            <app-icone nome="modificador-atributo" />
             <ng-content select="[atributoModificador]" />
         </div>
     }

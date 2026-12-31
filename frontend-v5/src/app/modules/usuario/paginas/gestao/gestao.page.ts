@@ -174,9 +174,9 @@ export class UsuarioGestao {
   }
   protected fecharEdicao(): void { this.editorAberto.set(null); this.exclusaoPendenteId.set(null); this.impersonacaoPendenteId.set(null); }
   protected alternarSenha(): void { this.senhaVisivel.update((visivel) => !visivel); }
-  protected iconeTipo(tipo: TipoUsuarioEnum): 'agente' | 'protecoes' | 'amplificador' {
-    if (tipo === TipoUsuarioEnum.ADMIN) return 'protecoes';
-    if (tipo === TipoUsuarioEnum.TESTER) return 'amplificador';
+  protected iconeTipo(tipo: TipoUsuarioEnum): 'agente' | 'conta-admin' | 'conta-teste' {
+    if (tipo === TipoUsuarioEnum.ADMIN) return 'conta-admin';
+    if (tipo === TipoUsuarioEnum.TESTER) return 'conta-teste';
     return 'agente';
   }
   protected alternarMenuTipo(usuario: UsuarioResumoDto): void {
