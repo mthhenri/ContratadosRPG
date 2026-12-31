@@ -49,3 +49,8 @@ continuam nossos, num padrão único. Vale só para o `frontend-v5/`.
 ## Parte 3: ícones novos
 
 - [PROPOSTA] Condições (só 3 das 28 têm ícone), os 10 atributos, dinheiro, deslocamento, iniciativa e lesão.
+
+- [DECIDIDO pelo autor] Primeira leva (31/12/2026): 14 condições, dinheiro, deslocamento e iniciativa, todos da
+  Lucide. Os atributos ficam sem ícone: a sigla basta.
+- [DECIDIDO pelo autor] Segunda leva (31/12/2026): as outras 11 condições e a lesão. Quatro vêm da Lucide; oito são
+  cópias de bibliotecas livres (Tabler, Hugeicons e Lucide Lab), como desenho nosso, sem dependência nova.

@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: condições, lesão e ficha
+
+- 29 ícones novos (parte 3 da spec): 25 condições, dinheiro, deslocamento, iniciativa e lesão. Atributos ficam sem
+  ícone, a sigla basta. Nenhuma tela os usa ainda.
+- Oito são cópias de Tabler, Hugeicons e Lucide Lab, com os avisos em `frontend-v5/src/app/shared/icone/LICENCAS.md`.
+- Testes, lint e build do `frontend-v5` passam sobre o conteúdo commitado.
+
 ## 2026-12-31 — API: genérica revista, `features/` e nomes técnicos em inglês
 
 - Desenho discutido e aprovado pelo autor ([desenho](../specs/active/api-generica/desenho.md)).
