@@ -79,7 +79,7 @@ export class AgentePage {
   constructor() {
     const topbar = inject(TopbarContextoService);
     effect(() => void this.store.abrir(this.id()));
-    effect(() => topbar.definir(this.ficha()?.nome ?? null));
+    effect(() => topbar.definirFicha(this.ficha()?.nome ?? null));
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 

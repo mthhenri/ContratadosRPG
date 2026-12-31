@@ -170,7 +170,12 @@ export class CalendarioPage {
   private readonly lateral = viewChild<ElementRef<HTMLElement>>('lateral');
 
   constructor() {
-    this.topbarContexto.definir(this.campanhaNome() || null);
+    effect(() => {
+      const nome = this.campanhaNome();
+      this.topbarContexto.definirCampanha(
+        nome ? { id: this.campanhaId, nome, papel: this.papel() } : null,
+      );
+    });
     inject(DestroyRef).onDestroy(() => this.topbarContexto.limpar());
     this.observarViewport();
     effect(() => {
@@ -190,7 +195,6 @@ export class CalendarioPage {
         .subscribe((campanha) => {
           if (campanha) {
             this.campanhaNome.set(campanha.nome);
-            this.topbarContexto.definir(campanha.nome);
           }
         });
     }

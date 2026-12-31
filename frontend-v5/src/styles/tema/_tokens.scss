@@ -167,8 +167,10 @@
     --space-20: 20px;
 
     /* --- Layout de apoio --- */
-    /* Altura da barra de comando institucional; overlays que pertencem à rota começam depois dela. */
-    --altura-topbar: 3.25rem;
+    /* O que a barra ocupa no alto e no pé. No computador ela é lateral e não ocupa nenhum dos
+       dois; no celular há uma linha em cima, que rola com a página, e uma barra fixa embaixo. */
+    --altura-topbar: 0px;
+    --altura-barra-celular: 0px;
     /* Painéis de consulta que permanecem abertos ao lado da área de trabalho. Em janela dividida
        ocupa no máximo 48% para que a página preserve uma coluna útil. */
     --largura-painel-lateral: min(500px, 48vw);
@@ -180,4 +182,11 @@
     /* --- Textura sutil --- */
     --grid-line: rgba(255, 255, 255, 0.02);
     --grid-cell: 32px;
+}
+
+@media (max-width: 819px) {
+    :root {
+        --altura-topbar: 52px;
+        --altura-barra-celular: calc(61px + env(safe-area-inset-bottom, 0px));
+    }
 }

@@ -1,0 +1,58 @@
+<ng-template #conteudo>
+    @if (forma() === "atalho") {
+        <app-icone [nome]="item().icone" />
+    }
+    <span class="item-gaveta__rotulo">
+        {{ item().rotulo }}
+        @if (item().detalhe && forma() === "linha") {
+            <span class="item-gaveta__detalhe">{{ item().detalhe }}</span>
+        }
+    </span>
+    @if (item().ponto && forma() === "grade") {
+        <span class="item-gaveta__ponto" role="img" aria-label="Há novidade"></span>
+    }
+    @if (item().nota && forma() !== "atalho") {
+        <span class="item-gaveta__nota">{{ item().nota }}</span>
+    }
+</ng-template>
+
+@if (item().indisponivel) {
+    <button
+        app-botao
+        type="button"
+        variante="secundario"
+        estilo="texto"
+        class="item-gaveta"
+        appTooltip="Indisponível na prévia"
+        [disabled]="true"
+    >
+        <ng-container [ngTemplateOutlet]="conteudo" />
+    </button>
+} @else if (item().rota; as rota) {
+    <a
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        class="item-gaveta"
+        routerLinkActive="item-gaveta--atual"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="opcoes()"
+        [routerLink]="rota"
+        (click)="escolhido.emit()"
+    >
+        <ng-container [ngTemplateOutlet]="conteudo" />
+    </a>
+} @else if (item().acao === "tema") {
+    <app-configuracoes-tema />
+} @else {
+    <button
+        app-botao
+        type="button"
+        variante="secundario"
+        estilo="texto"
+        class="item-gaveta item-gaveta--sair"
+        (click)="encerrar()"
+    >
+        <ng-container [ngTemplateOutlet]="conteudo" />
+    </button>
+}

@@ -1,6 +1,8 @@
 @if (ativo() && !conectado()) {
     <app-chip
         class="indicador-tempo-real"
+        [class.indicador-tempo-real--compacto]="compacto()"
+        [appTooltip]="compacto() ? 'Tempo real offline' : ''"
         severidade="aviso"
         role="status"
         aria-live="polite"

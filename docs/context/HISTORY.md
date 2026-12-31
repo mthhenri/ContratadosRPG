@@ -1,5 +1,22 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-03-barra: barra lateral de gavetas e barra de baixo no celular
+
+Terceira parte do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). A barra de cima saiu do `frontend-v5`: no
+computador há uma lateral que recolhe, e no celular uma linha em cima e atalhos embaixo, com o "Mais". As duas leem a
+mesma lista de gavetas (`shared/layout/navegacao/gavetas.ts`).
+
+- **Decisões do autor:** "Regras 5.0.0" no pé e no fim do Mais; "Tempo real offline" como a spec propõe.
+- **As páginas informam a campanha e o papel** pelo `TopbarContextoService`, não só o nome. O papel decide os itens, e a
+  prévia do Mestre apaga os que não valem.
+- **`--altura-topbar` virou zero no computador**; o celular ganhou `--altura-barra-celular`.
+- **Só apareceu olhando:** a dica da gaveta recolhida cobria a gaveta aberta; o painel de tema herdava o recuo zerado da
+  placa; "Campanha" quebrava em duas linhas no celular.
+- **Fica para as próximas partes:** abaixo de 560 px a barra de ações das telas antigas fica logo acima da nova, e a
+  coluna "Ir para" repete a gaveta da campanha.
+- 1837 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia (o pacote
+  inicial cresceu). Medidas e limites na [comparação](../specs/done/visual-03-barra/comparacao.md).
+
 ## 2026-12-30 — visual-02-login: ajustes depois de o autor olhar, e spec concluída
 
 - **Primeira calma mais curta**, de 5 a 30 segundos, para quem acabou de chegar ver o efeito. As voltas seguintes

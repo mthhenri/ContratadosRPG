@@ -143,7 +143,12 @@ export class CenaPage {
       if (this.falhaDaCena() !== "SEM_ACESSO" || !this.campanha()) return;
       void this.router.navigate(["/campanhas", this.campanhaId(), "cenas"], { replaceUrl: true });
     });
-    effect(() => topbar.definir(this.campanha()?.nome ?? null));
+    effect(() => {
+      const campanha = this.campanha();
+      topbar.definirCampanha(
+        campanha ? { id: this.campanhaId(), nome: campanha.nome, papel: this.papel() } : null,
+      );
+    });
     avisarIniciativaPedida("Role a do seu agente aqui na cena.");
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }

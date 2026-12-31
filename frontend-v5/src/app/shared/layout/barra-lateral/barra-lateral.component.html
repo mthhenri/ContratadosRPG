@@ -1,0 +1,121 @@
+<aside class="barra-lateral" aria-label="Menu do site">
+    <a
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        class="barra-lateral__marca"
+        routerLink="/campanhas"
+        aria-label="Contratados, início"
+    >
+        <span class="barra-lateral__emblema" aria-hidden="true"></span>
+        @if (!recolhida()) {
+            <span class="barra-lateral__nome" aria-hidden="true">CONTRATADOS</span>
+        }
+    </a>
+
+    <nav class="barra-lateral__gavetas" aria-label="Navegação principal">
+        @for (gaveta of gavetas(); track gaveta.id) {
+            <div class="barra-lateral__gaveta" [attr.data-gaveta]="gaveta.id">
+                <app-cartao class="barra-lateral__placa">
+                    <button
+                        app-botao
+                        type="button"
+                        variante="secundario"
+                        estilo="texto"
+                        class="barra-lateral__puxar"
+                        [appTooltip]="recolhida() && aoLado()?.id !== gaveta.id ? gaveta.titulo : ''"
+                        [attr.aria-label]="recolhida() ? 'Abrir ' + gaveta.titulo : null"
+                        [attr.aria-expanded]="
+                            recolhida() ? aoLado()?.id === gaveta.id : aberta() === gaveta.id
+                        "
+                        (click)="
+                            recolhida() ? alternarAoLado(gaveta, $event) : alternarGaveta(gaveta)
+                        "
+                    >
+                        <app-icone
+                            class="barra-lateral__icone"
+                            [attr.data-conta]="gaveta.tipoConta"
+                            [nome]="gaveta.icone"
+                        />
+                        @if (!recolhida()) {
+                            <span class="barra-lateral__titulo">{{ gaveta.titulo }}</span>
+                        }
+                        @if (gaveta.ponto) {
+                            <span class="barra-lateral__ponto" role="img" aria-label="Há novidade">
+                            </span>
+                        }
+                        <span class="barra-lateral__puxador" aria-hidden="true"></span>
+                    </button>
+
+                    @if (!recolhida() && aberta() === gaveta.id) {
+                        <ul class="barra-lateral__itens">
+                            @for (item of gaveta.itens; track item.rotulo) {
+                                <li>
+                                    <app-item-gaveta [item]="item" (sair)="sair.emit()" />
+                                </li>
+                            }
+                        </ul>
+                    }
+                </app-cartao>
+
+                @if (recolhida() && aoLado()?.id === gaveta.id) {
+                    <div
+                        class="barra-lateral__ao-lado"
+                        role="group"
+                        [attr.aria-label]="gaveta.titulo"
+                        [style.--topo.px]="aoLado()!.topo"
+                        [style.--linhas]="gaveta.itens.length"
+                    >
+                        <app-cartao class="barra-lateral__placa">
+                            <h2 class="barra-lateral__ao-lado-titulo">{{ gaveta.titulo }}</h2>
+                            <ul class="barra-lateral__itens">
+                                @for (item of gaveta.itens; track item.rotulo) {
+                                    <li>
+                                        <app-item-gaveta
+                                            [item]="item"
+                                            (escolhido)="fecharAoLado()"
+                                            (sair)="sair.emit()"
+                                        />
+                                    </li>
+                                }
+                            </ul>
+                        </app-cartao>
+                    </div>
+                }
+            </div>
+        }
+    </nav>
+
+    <div class="barra-lateral__pe">
+        <app-indicador-tempo-real [compacto]="recolhida()" />
+
+        @if (recolhida()) {
+            <button
+                app-botao
+                type="button"
+                variante="secundario"
+                estilo="texto"
+                class="barra-lateral__alternar"
+                aria-label="Abrir o menu"
+                appTooltip="Abrir o menu"
+                (click)="definirRecolhida(false)"
+            >
+                <app-icone nome="chevron-direita" />
+            </button>
+        } @else {
+            <div class="barra-lateral__linha-pe">
+                <span class="barra-lateral__regras">Regras {{ versaoRegras() }}</span>
+                <button
+                    app-botao
+                    type="button"
+                    variante="secundario"
+                    estilo="texto"
+                    class="barra-lateral__alternar"
+                    (click)="definirRecolhida(true)"
+                >
+                    Recolher
+                </button>
+            </div>
+        }
+    </div>
+</aside>

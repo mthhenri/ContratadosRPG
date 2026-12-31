@@ -1,0 +1,137 @@
+@use "../navegacao/marca" as *;
+
+:host {
+    display: block;
+}
+
+.barra-celular {
+    &__topo {
+        display: flex;
+        align-items: center;
+        height: var(--altura-topbar);
+        padding: var(--space-8) var(--space-12) 0;
+    }
+
+    &__marca {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0;
+        text-decoration: none;
+    }
+
+    &__emblema {
+        @include emblema(40px);
+    }
+
+    &__nome {
+        @include nome(26px);
+    }
+
+    &__aviso {
+        display: flex;
+        justify-content: center;
+    }
+
+    &__baixo {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        display: flex;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+    }
+
+    &__mais-gatilho {
+        position: relative;
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 60px;
+        padding: 0 2px;
+        font-size: 14px;
+        letter-spacing: -0.02em;
+        color: var(--text-mute) !important;
+        border-radius: 0;
+
+        app-icone {
+            font-size: 21px;
+        }
+
+        &[aria-expanded="true"] {
+            color: var(--text) !important;
+            box-shadow: inset 0 3px 0 var(--accent);
+        }
+    }
+
+    &__ponto {
+        position: absolute;
+        top: 10px;
+        left: calc(50% + 9px);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    &__veu {
+        position: fixed;
+        inset: 0;
+        z-index: 38;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    &__mais {
+        position: fixed;
+        right: 0;
+        bottom: var(--altura-barra-celular);
+        left: 0;
+        z-index: 39;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        max-height: calc(100% - 90px);
+        padding: var(--space-12) 10px 14px;
+        overflow-y: auto;
+        background: var(--bg);
+        border-radius: 16px 16px 0 0;
+    }
+
+    &__placa {
+        display: block;
+        flex: none;
+
+        // O recuo é o da placa, não `--pad-card`: este descia até o painel de tema, lá dentro.
+        ::ng-deep > .cartao {
+            --recuo: 12px;
+        }
+    }
+
+    &__grade {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 18px;
+        margin: 0;
+        padding: 0 var(--space-4);
+        list-style: none;
+        --item-altura: 44px;
+        --item-recuo: 0;
+
+        li {
+            min-width: 0;
+        }
+    }
+
+    &__regras {
+        padding: 0 var(--space-4);
+        font-size: 14px;
+        color: var(--text-mute);
+    }
+}

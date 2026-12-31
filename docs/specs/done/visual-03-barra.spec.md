@@ -58,5 +58,5 @@ Trocar a barra de cima por uma lateral de gavetas no computador e por uma barra 
 
 A cópia não mostra dois avisos que a barra de hoje tem.
 
-- [PROPOSTA] "Regras 5.0.0" em letra pequena no pé da barra e no fim do Mais.
-- [PROPOSTA] "Tempo real offline" acima do pé da barra e, no celular, numa faixa embaixo da linha de cima.
+- [DECIDIDO pelo autor] "Regras 5.0.0" em letra pequena no pé da barra e no fim do Mais.
+- [DECIDIDO pelo autor] "Tempo real offline" acima do pé da barra e, no celular, numa faixa embaixo da linha de cima. Na barra recolhida, só o ponto, com o texto na dica.

@@ -33,7 +33,11 @@ export class BibliotecaJogador {
     this.campanhaService.recuperar(this.campanhaId).subscribe({
       next: (campanha) => {
         this.campanhaNome.set(campanha.nome);
-        this.topbarContexto.definir(campanha.nome);
+        this.topbarContexto.definirCampanha({
+          id: this.campanhaId,
+          nome: campanha.nome,
+          papel: 'JOGADOR',
+        });
       },
     });
     this.store.iniciar(this.campanhaId);

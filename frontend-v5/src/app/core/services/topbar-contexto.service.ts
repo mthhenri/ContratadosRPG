@@ -1,27 +1,42 @@
 import { Injectable, signal } from '@angular/core';
+import type { TipoCampanhaMembroPapelEnum } from '@contratados-rpg/shared/enums';
+
+/** A campanha que a página atual mostra, do jeito que a navegação precisa. */
+export interface CampanhaNavegacao {
+  readonly id: number;
+  readonly nome: string;
+  readonly papel: `${TipoCampanhaMembroPapelEnum}`;
+  /** O Mestre conferindo a visão de um jogador ou do espectador. */
+  readonly previa?: {
+    readonly tipo: 'jogador' | 'espectador';
+    readonly usuarioAlvoId?: number;
+  } | null;
+}
 
 /**
- * Rótulo exibido no slot de contexto da topbar (ui-21) — entre a marca e a nav — dizendo em qual
- * campanha ou ficha o usuário está agora. A topbar sozinha nunca sabe disso (ela é montada uma
- * vez, fora do `router-outlet`); cada página dona de uma entidade (`CampanhaDetalhe`,
- * `FichaVisualizar`, `FichaVisualizarCriatura`, `EncontroPainelDadosService`) define o próprio rótulo ao
- * carregar e limpa ao sair (`DestroyRef.onDestroy`), como já fazem com `TempoRealService.sairSala*`.
- * Fora dessas páginas o slot fica `null` — some por completo, sem buraco nem separador solto.
+ * Onde a pessoa está: em qual campanha ou ficha. A barra é montada uma vez, fora do
+ * `router-outlet`, e não sabe disso sozinha. Cada página informa o que carregou e limpa ao sair
+ * (`DestroyRef.onDestroy`).
  */
 @Injectable({ providedIn: 'root' })
 export class TopbarContextoService {
-  private readonly rotulo = signal<string | null>(null);
+  private readonly campanhaAtual = signal<CampanhaNavegacao | null>(null);
+  private readonly fichaAtual = signal<string | null>(null);
 
-  /** Rótulo atual do slot de contexto — `null` quando nenhuma página o define. */
-  readonly contexto = this.rotulo.asReadonly();
+  readonly campanha = this.campanhaAtual.asReadonly();
+  readonly ficha = this.fichaAtual.asReadonly();
 
-  /** Define o rótulo exibido no slot de contexto da topbar. */
-  definir(rotulo: string | null): void {
-    this.rotulo.set(rotulo);
+  definirCampanha(campanha: CampanhaNavegacao | null): void {
+    this.campanhaAtual.set(campanha);
   }
 
-  /** Limpa o rótulo — chamado ao sair da página que o definiu. */
+  /** O nome da ficha aberta, ou "Novo agente". */
+  definirFicha(nome: string | null): void {
+    this.fichaAtual.set(nome);
+  }
+
   limpar(): void {
-    this.rotulo.set(null);
+    this.campanhaAtual.set(null);
+    this.fichaAtual.set(null);
   }
 }

@@ -40,7 +40,8 @@
 // O `z-index` fica para o navegador sem popover (o mesmo valor de antes).
 .notificacoes {
     position: fixed;
-    inset: auto 0 calc(20px + var(--piso-flutuante, 0px)) 0;
+    inset: auto 0
+        calc(20px + var(--altura-barra-celular) + var(--piso-flutuante, 0px)) 0;
     margin: 0 auto;
     z-index: 50;
     // Zera o que o navegador põe num popover (borda, fundo, espaçamento, rolagem, cor).

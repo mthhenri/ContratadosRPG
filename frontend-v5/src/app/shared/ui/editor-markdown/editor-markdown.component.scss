@@ -560,9 +560,9 @@
 @include bp.mobile {
     :host(.editor-markdown--focado) .editor-markdown__barra {
         position: fixed;
-        // Acima da navegação inferior do mobile (`app-coluna-acoes`, z 15) — enquanto se digita a
-        // barra é o controle da vez — e abaixo das janelas arrastáveis (faixa 1200+).
-        z-index: 20;
+        // Acima das barras de baixo do celular (a do site, z 40) — enquanto se digita a barra é
+        // o controle da vez — e abaixo das janelas arrastáveis (faixa 1200+).
+        z-index: 41;
         top: auto;
         right: 0;
         bottom: var(--editor-markdown-teclado, 0px);

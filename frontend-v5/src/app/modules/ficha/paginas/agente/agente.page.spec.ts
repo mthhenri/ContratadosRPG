@@ -83,9 +83,9 @@ describe("AgentePage", () => {
     for (const parte of ["turno", "ataques", "testes", "ultimas-rolagens"]) {
       expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
     }
-    expect(TestBed.inject(TopbarContextoService).contexto()).toBe("Agente");
+    expect(TestBed.inject(TopbarContextoService).ficha()).toBe("Agente");
     tela.destroy();
-    expect(TestBed.inject(TopbarContextoService).contexto()).toBeNull();
+    expect(TestBed.inject(TopbarContextoService).ficha()).toBeNull();
   });
 
   it("abre as abas por toque e por teclado, e a que já abriu continua montada", () => {

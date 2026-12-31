@@ -10,14 +10,13 @@ import { BaseTema, TemaService } from '../../core/services/tema.service';
 
 /**
  * Onde o gatilho está montado — só muda a **forma** do botão, nunca o painel:
- * `topbar` = botão secundário da barra; `menu` = linha do dropdown de perfil (usada no mobile,
- * onde o tema mora dentro do menu para liberar largura da topbar); `parede` = botão neutro sobre a
- * parede do login, que não tem barra.
+ * `linha` = linha de uma gaveta da barra, com a base atual ao lado; `parede` = botão neutro sobre a
+ * parede do login.
  */
-export type VarianteGatilhoTema = 'topbar' | 'menu' | 'parede';
+export type VarianteGatilhoTema = 'linha' | 'parede';
 
 /**
- * Painel de configurações de tema (m1-13): o gatilho (engrenagem) na topbar abre um painel que
+ * Painel de configurações de tema (m1-13): o gatilho abre um painel que
  * troca **base clara/escura**, **preset de accent** e um **accent custom** via color picker com
  * **trava de contraste**. Toda a lógica de tema (aplicar, travar, persistir) vive no
  * `TemaService`; este componente só orquestra a UI e consome os tokens do tema (nenhum hex/
@@ -37,8 +36,8 @@ export type VarianteGatilhoTema = 'topbar' | 'menu' | 'parede';
 export class ConfiguracoesTema {
   protected readonly tema = inject(TemaService);
 
-  /** Forma do gatilho (o painel é o mesmo nas duas): botão da topbar ou linha do menu de perfil. */
-  readonly variante = input<VarianteGatilhoTema>('topbar');
+  /** Forma do gatilho (o painel é o mesmo nas duas). */
+  readonly variante = input<VarianteGatilhoTema>('linha');
 
   /** Se o painel está aberto. */
   protected readonly aberto = signal(false);

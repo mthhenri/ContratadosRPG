@@ -1,18 +1,22 @@
 <button
     app-botao
     type="button"
-    [variante]="variante() === 'parede' ? 'secundario' : undefined"
+    variante="secundario"
+    [estilo]="variante() === 'linha' ? 'texto' : undefined"
     [tamanho]="variante() === 'parede' ? 'pequeno' : undefined"
     [fluido]="variante() === 'parede'"
-    [class.config-gatilho]="variante() !== 'parede'"
+    [class.config-gatilho]="variante() === 'linha'"
     [class.config-gatilho-parede]="variante() === 'parede'"
-    [class.config-gatilho--menu]="variante() === 'menu'"
-    [attr.role]="variante() === 'menu' ? 'menuitem' : null"
     aria-label="Configurações de tema"
     (click)="abrir()"
 >
-    <app-icone nome="tema" />
+    @if (variante() === "parede") {
+        <app-icone nome="tema" />
+    }
     <span>Tema</span>
+    @if (variante() === "linha") {
+        <span class="config-gatilho__atual">{{ tema.base() }}</span>
+    }
 </button>
 
 @if (aberto()) {

@@ -12,7 +12,7 @@
     @include casca.casca($bloco);
 
     .#{$bloco} {
-        height: calc(100dvh - var(--altura-topbar));
+        height: calc(100dvh - var(--altura-topbar) - var(--altura-barra-celular));
         min-height: 520px;
 
         @include bp.mobile {

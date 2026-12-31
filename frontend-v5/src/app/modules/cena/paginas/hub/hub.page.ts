@@ -97,7 +97,18 @@ export class HubCenasPage {
       const ativa = this.estado.ativa();
       if (this.campanha() && !this.ehMestre() && ativa) this.irPara(ativa.id, true);
     });
-    effect(() => topbar.definir(this.campanha()?.nome ?? null));
+    effect(() => {
+      const campanha = this.campanha();
+      topbar.definirCampanha(
+        campanha
+          ? {
+            id: this.campanhaId(),
+            nome: campanha.nome,
+            papel: this.ehMestre() ? "MESTRE" : "JOGADOR",
+          }
+          : null,
+      );
+    });
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 

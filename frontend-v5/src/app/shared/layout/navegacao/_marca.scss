@@ -1,0 +1,14 @@
+// O emblema e a palavra CONTRATADOS. A cor segue o texto do tema.
+
+@mixin emblema($tamanho) {
+    display: inline-block;
+    flex: none;
+    width: $tamanho;
+    height: $tamanho * 0.948;
+    background: currentColor;
+    mask: url("/marcas/contratados-emblema.svg") center / contain no-repeat;
+}
+
+@mixin nome($tamanho) {
+    font: 400 $tamanho/1 var(--font-nome);
+}

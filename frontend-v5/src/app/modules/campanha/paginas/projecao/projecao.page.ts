@@ -119,7 +119,20 @@ export class ProjecaoPage {
       const [id, alvo] = [this.id(), this.usuarioAlvoId()];
       untracked(() => this.projecao.abrir(id, alvo));
     });
-    effect(() => topbar.definir(this.campanha()?.nome ?? null));
+    effect(() => {
+      const campanha = this.campanha();
+      const previa = this.previa();
+      topbar.definirCampanha(
+        campanha
+          ? {
+            id: this.id(),
+            nome: campanha.nome,
+            papel: previa ? "MESTRE" : "ESPECTADOR",
+            previa,
+          }
+          : null,
+      );
+    });
     // Quem deixou de só assistir tem a página da campanha; ela diz o que houve, se não tiver.
     effect(() => {
       if (this.falha() !== "SEM_ACESSO") return;

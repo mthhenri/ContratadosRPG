@@ -1,63 +1,40 @@
-import {
-  Component,
-  ElementRef,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 
 import { environment } from '../../../environments/environment';
 import { LoadingService } from '../../core/services/loading.service';
 import { SessaoService } from '../../core/services/sessao.service';
 import { TopbarContextoService } from '../../core/services/topbar-contexto.service';
 import { VersaoService } from '../../core/services/versao.service';
-import { ConfiguracoesTema } from '../configuracoes-tema/configuracoes-tema.component';
-import { Icone } from '../icone/icone.component';
-import { Marca } from '../marca/marca.component';
-import { IndicadorTempoReal } from '../tempo-real/indicador-tempo-real.component';
-import { Botao } from '../ui/botao/botao.component';
-import { Chip } from '../ui/chip/chip.component';
 import { Confirmacao } from '../ui/confirmacao/confirmacao.component';
 import { Notificacoes } from '../ui/notificacao/notificacao.component';
+import { BarraCelular } from './barra-celular/barra-celular.component';
+import { BarraLateral } from './barra-lateral/barra-lateral.component';
+import type { ContextoNavegacao } from './navegacao/gavetas';
+
+/** Onde o celular começa (`$bp-celular`). */
+const LARGURA_CELULAR = '(max-width: 819px)';
 
 /**
- * Shell visual da aplicação: topbar institucional (direção "Barra de Comando" do handoff —
- * m2-09), indicador de carregamento global (alimentado pelo `loading.interceptor` via
- * `LoadingService`), fila de notificações (`app-notificacoes`, ui-02 — alimentada pelo
- * `error-handler.interceptor`) e o `router-outlet` onde as páginas são renderizadas. A topbar
- * reflete o estado de sessão (`SessaoService`, m2-06): entrar quando deslogado; nav + dropdown de
- * perfil quando logado. No site da 5.0.0 a nav só mostra o que já existe (m13-01), e o selo ao lado
- * da marca diz com que regras a pessoa está.
+ * Moldura do site: a barra (lateral no computador, de cima e de baixo no celular), o indicador de
+ * carregamento global, os avisos, as confirmações e o `router-outlet`. A barra reflete a sessão
+ * (`SessaoService`) e o lugar onde a pessoa está (`TopbarContextoService`). No site da 5.0.0 ela só
+ * mostra o que já existe (m13-01) e diz com que regras a pessoa está.
  */
 @Component({
   selector: 'app-layout',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    Notificacoes,
-    Confirmacao,
-    ConfiguracoesTema,
-    Icone,
-    Marca,
-    Botao,
-    Chip,
-    IndicadorTempoReal,
-  ],
+  imports: [RouterOutlet, Notificacoes, Confirmacao, BarraCelular, BarraLateral],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
+  host: { '[class.sem-barra]': 'rotaIsolada() || rotaSemBarra()' },
 })
 export class Layout {
-  protected readonly TipoUsuarioEnum = TipoUsuarioEnum;
   protected readonly loadingService = inject(LoadingService);
-  protected readonly sessaoService = inject(SessaoService);
-  protected readonly topbarContexto = inject(TopbarContextoService);
-  protected readonly versaoService = inject(VersaoService);
+  private readonly sessaoService = inject(SessaoService);
+  private readonly topbarContexto = inject(TopbarContextoService);
+  private readonly versaoService = inject(VersaoService);
   protected readonly versaoRegras = environment.versaoRegras;
   private readonly router = inject(Router);
   private readonly urlAtual = toSignal(
@@ -68,18 +45,6 @@ export class Layout {
     { initialValue: this.router.url },
   );
 
-  // `read: ElementRef` explícito (ui-28): sem ele, `#perfilGatilho` passaria a resolver a
-  // instância do componente `Botao` (agora que o botão leva `app-botao`), não o `ElementRef`
-  // nativo que `fecharPerfilPeloTeclado` precisa para devolver o foco.
-  private readonly perfilGatilho = viewChild<
-    ElementRef<HTMLButtonElement>,
-    ElementRef<HTMLButtonElement>
-  >('perfilGatilho', { read: ElementRef });
-
-  /** Se o dropdown de perfil está aberto (fecha só por botão/ação/`Escape` — mesmo padrão do tema
-   *  quanto a não fechar por clique-fora; `Escape` é diferente porque é o que modal e painel de
-   *  histórico já fazem, sem conflitar com essa decisão — ui-21). */
-  protected readonly perfilAberto = signal(false);
   protected readonly rotaIsolada = computed(
     () => this.urlAtual().startsWith('/acesso-negado') || this.urlAtual().startsWith('/janela/'),
   );
@@ -87,27 +52,28 @@ export class Layout {
   // Login e criar conta ocupam a tela inteira, mas os avisos continuam aparecendo.
   protected readonly rotaSemBarra = computed(() => /^\/(login|registro)(\?|$)/.test(this.urlAtual()));
 
-  protected alternarPerfil(): void {
-    this.perfilAberto.update((aberto) => !aberto);
-  }
+  // Só uma das barras existe de cada vez, para o aviso e o painel de tema não se repetirem.
+  protected readonly celular = signal(false);
 
-  protected fecharPerfil(): void {
-    this.perfilAberto.set(false);
-  }
+  protected readonly navegacao = computed((): ContextoNavegacao => ({
+    usuario: this.sessaoService.usuario(),
+    campanha: this.topbarContexto.campanha(),
+    ficha: this.topbarContexto.ficha(),
+    versao: this.versaoService.versao,
+    versaoNova: this.versaoService.versaoNova(),
+  }));
 
-  /** `Escape` fecha o dropdown de perfil e devolve o foco ao próprio gatilho (ui-21) — só age
-   *  quando o dropdown está aberto, então não interfere com outro uso de `Escape` na página. */
-  protected fecharPerfilPeloTeclado(): void {
-    if (!this.perfilAberto()) {
-      return;
-    }
-    this.fecharPerfil();
-    this.perfilGatilho()?.nativeElement.focus();
+  constructor() {
+    const consulta = globalThis.matchMedia?.(LARGURA_CELULAR);
+    if (!consulta) return;
+    this.celular.set(consulta.matches);
+    const acompanhar = (evento: MediaQueryListEvent) => this.celular.set(evento.matches);
+    consulta.addEventListener?.('change', acompanhar);
+    inject(DestroyRef).onDestroy(() => consulta.removeEventListener?.('change', acompanhar));
   }
 
   /** Encerra a sessão e leva o usuário de volta à tela de login. */
   protected sair(): void {
-    this.fecharPerfil();
     this.sessaoService.sair();
     void this.router.navigateByUrl('/login');
   }

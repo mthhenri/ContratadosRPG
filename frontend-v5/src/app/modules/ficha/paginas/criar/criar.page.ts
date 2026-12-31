@@ -88,7 +88,7 @@ export class CriarPage {
 
   constructor() {
     const topbar = inject(TopbarContextoService);
-    topbar.definir("Novo agente");
+    topbar.definirFicha("Novo agente");
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 

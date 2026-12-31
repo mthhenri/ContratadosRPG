@@ -10,7 +10,7 @@ import { TemaService } from '../../core/services/tema.service';
  * verifica a ligação da UI.
  */
 describe('ConfiguracoesTema', () => {
-  function montar(variante: 'topbar' | 'menu' = 'topbar') {
+  function montar(variante: 'linha' | 'parede' = 'linha') {
     localStorage.clear();
     document.documentElement.removeAttribute('style');
     document.documentElement.classList.add('dark');
@@ -44,14 +44,11 @@ describe('ConfiguracoesTema', () => {
     expect(raiz.querySelector('dialog')?.open).toBe(true);
   });
 
-  it('variante "menu" (tema dentro do menu de perfil, mobile): o gatilho vira item de menu e abre o mesmo painel', () => {
-    const { raiz, abrir } = montar('menu');
-    const gatilho = raiz.querySelector('.config-gatilho')!;
-    expect(gatilho.classList).toContain('config-gatilho--menu');
-    expect(gatilho.getAttribute('role')).toBe('menuitem');
+  it('em linha de gaveta, diz a base atual ao lado do nome', () => {
+    const { raiz } = montar('linha');
 
-    abrir();
-    expect(raiz.querySelector('dialog')?.open).toBe(true);
+    const gatilho = raiz.querySelector('.config-gatilho')!;
+    expect(gatilho.querySelector('.config-gatilho__atual')?.textContent?.trim()).toBe('escuro');
   });
 
   it('exibe todos os presets de accent, sem swatch salvo enquanto nada foi salvo', () => {

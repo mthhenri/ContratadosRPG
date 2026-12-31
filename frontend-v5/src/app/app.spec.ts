@@ -15,10 +15,10 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the topbar brand', async () => {
+  it('should render the brand in the site bar', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.topbar__marca')?.textContent).toContain('Contratados');
+    expect(compiled.querySelector('.barra-lateral__nome')?.textContent).toContain('CONTRATADOS');
   });
 });

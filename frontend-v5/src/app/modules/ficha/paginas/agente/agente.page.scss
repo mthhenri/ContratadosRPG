@@ -15,7 +15,7 @@
 .agente {
     display: flex;
     align-items: stretch;
-    min-height: calc(100dvh - var(--altura-topbar));
+    min-height: calc(100dvh - var(--altura-topbar) - var(--altura-barra-celular));
 
     @include bp.mobile {
         display: block;
@@ -88,13 +88,13 @@
     // Presa na altura da janela, como a coluna de ações: as duas fichas rolam separadas.
     &__lateral {
         position: sticky;
-        top: var(--altura-topbar);
+        top: 0;
         display: flex;
         flex: none;
         flex-direction: column;
         gap: var(--space-12);
         width: 400px;
-        height: calc(100dvh - var(--altura-topbar));
+        height: calc(100dvh - var(--altura-topbar) - var(--altura-barra-celular));
         padding: var(--space-16);
         background: var(--surface);
         border-left: 1px solid var(--border);

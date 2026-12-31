@@ -122,11 +122,11 @@
         }
     }
 
-    // A gaveta do celular se ancora a esta moldura, do tamanho da área visível (entre a topbar e a
+    // A gaveta do celular se ancora a esta moldura, do tamanho da área visível (acima da
     // barra inferior da coluna de ações), e não ao corpo da página, que pode ser bem mais alto.
     &__moldura {
         position: fixed;
-        inset: var(--altura-topbar) 0 calc(56px + env(safe-area-inset-bottom, 0px)) 0;
+        inset: 0 0 calc(var(--altura-barra-celular) + 56px) 0;
         z-index: 5;
         pointer-events: none;
 

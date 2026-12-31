@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 
 import { TempoRealService } from '../../core/services/tempo-real.service';
+import { Tooltip } from '../tooltip/tooltip.directive';
 import { Chip } from '../ui/chip/chip.component';
 
 /**
@@ -21,11 +22,14 @@ import { Chip } from '../ui/chip/chip.component';
  */
 @Component({
   selector: 'app-indicador-tempo-real',
-  imports: [Chip],
+  imports: [Chip, Tooltip],
   templateUrl: './indicador-tempo-real.component.html',
   styleUrl: './indicador-tempo-real.component.scss',
 })
 export class IndicadorTempoReal {
+  /** Só o ponto, com o texto na dica: para a barra recolhida. */
+  readonly compacto = input(false);
+
   private readonly tempoRealService = inject(TempoRealService);
 
   /** `true` com o socket conectado (nada é exibido); `false` mostra o aviso após o debounce. */

@@ -7,180 +7,19 @@
     }
 
     @if (!rotaSemBarra()) {
-        <header class="topbar">
-            <app-marca class="topbar__logo" />
-            <span class="topbar__marca"
-                >Contratados<span class="topbar__marca-sufixo">RPG</span></span
-            >
-            <app-chip class="topbar__regras" severidade="primario"
-                ><span class="topbar__regras-rotulo">Regras&ngsp;</span>{{ versaoRegras }}</app-chip
-            >
-
-            <a
-                app-botao
-                class="topbar__versao"
-                variante="secundario"
-                estilo="contorno"
-                routerLink="/patchnotes"
-                [attr.aria-label]="'Novidades da versão ' + versaoService.versao"
-            >
-                @if (versaoService.versaoNova()) {
-                    <span class="topbar__versao-ponto" aria-hidden="true"></span>
-                }
-                v{{ versaoService.versao }}
-            </a>
-
-            @if (topbarContexto.contexto(); as contexto) {
-                <span class="topbar__contexto">
-                    <span class="topbar__contexto-separador" aria-hidden="true">//</span>
-                    <span class="topbar__contexto-rotulo">{{ contexto }}</span>
-                </span>
-            }
-
-            <nav class="topbar__nav" aria-label="Navegação principal">
-                @if (sessaoService.autenticado()) {
-                    <a
-                        app-botao
-                        class="topbar__item"
-                        routerLink="/campanhas"
-                        routerLinkActive="topbar__item--ativo"
-                    >
-                        <app-icone nome="campanhas" />
-                        <span>Campanhas</span>
-                    </a>
-                    <a
-                        app-botao
-                        class="topbar__item"
-                        routerLink="/fichas"
-                        routerLinkActive="topbar__item--ativo"
-                    >
-                        <app-icone nome="ficha" />
-                        <span>Fichas</span>
-                    </a>
-                    @if (sessaoService.usuario()?.tipo === TipoUsuarioEnum.ADMIN) {
-                        <a
-                            app-botao
-                            class="topbar__item topbar__item--admin"
-                            routerLink="/admin/usuarios"
-                            routerLinkActive="topbar__item--ativo"
-                        >
-                            <app-icone nome="protecoes" />
-                            <span>Admin</span>
-                        </a>
-                    }
-                }
-            </nav>
-
-            <div class="topbar__acoes">
-                <app-indicador-tempo-real />
-
-                @if (sessaoService.usuario(); as usuarioAtual) {
-                    <div
-                        class="topbar__perfil"
-                        tabindex="-1"
-                        (keydown.escape)="fecharPerfilPeloTeclado()"
-                    >
-                        <button
-                            app-botao
-                            #perfilGatilho
-                            class="topbar__perfil-gatilho"
-                            type="button"
-                            [attr.aria-expanded]="perfilAberto()"
-                            (click)="alternarPerfil()"
-                        >
-                            <span class="topbar__identidade">{{ usuarioAtual.nome }}</span>
-                            @if (usuarioAtual.tipo === TipoUsuarioEnum.ADMIN) {
-                                <app-icone
-                                    class="topbar__tipo topbar__tipo--admin"
-                                    nome="protecoes"
-                                />
-                            } @else if (usuarioAtual.tipo === TipoUsuarioEnum.TESTER) {
-                                <app-icone
-                                    class="topbar__tipo topbar__tipo--tester"
-                                    nome="amplificador"
-                                />
-                            } @else {
-                                <app-icone
-                                    class="topbar__tipo topbar__tipo--normal"
-                                    nome="agente"
-                                />
-                            }
-                            <app-icone nome="chevron" />
-                        </button>
-
-                        @if (perfilAberto()) {
-                            <div class="topbar__perfil-menu" role="menu">
-                                <!-- No mobile o nome sai da barra (`topbar__identidade` some) — o menu o reapresenta
-                 como cabeçalho, dizendo de quem é a sessão antes das ações. -->
-                                <span class="topbar__perfil-usuario" role="presentation">{{
-                                    usuarioAtual.nome
-                                }}</span>
-                                <a
-                                    app-botao
-                                    class="topbar__perfil-item"
-                                    routerLink="/perfil"
-                                    role="menuitem"
-                                    (click)="fecharPerfil()"
-                                >
-                                    <app-icone nome="agente" />
-                                    <span>Perfil</span>
-                                </a>
-                                <!-- No mobile o chip de versão sai da barra (falta espaço) — a versão e o caminho
-                 para as novidades moram aqui dentro. -->
-                                <a
-                                    app-botao
-                                    class="topbar__perfil-item topbar__perfil-versao"
-                                    routerLink="/patchnotes"
-                                    role="menuitem"
-                                    (click)="fecharPerfil()"
-                                >
-                                    <app-icone nome="anotacoes" />
-                                    <span>Novidades</span>
-                                    <span class="topbar__perfil-versao-numero">
-                                        @if (versaoService.versaoNova()) {
-                                            <span
-                                                class="topbar__versao-ponto"
-                                                aria-hidden="true"
-                                            ></span>
-                                        }
-                                        v{{ versaoService.versao }}
-                                    </span>
-                                </a>
-                                <!-- No mobile o Tema mora aqui dentro (libera a largura da topbar); no desktop ele fica
-                 na barra, ao lado do perfil. -->
-                                <app-configuracoes-tema
-                                    class="topbar__perfil-tema"
-                                    variante="menu"
-                                    role="none"
-                                />
-                                <button
-                                    app-botao
-                                    class="topbar__perfil-item topbar__perfil-item--sair"
-                                    type="button"
-                                    role="menuitem"
-                                    (click)="sair()"
-                                >
-                                    <app-icone nome="sair" />
-                                    <span>Encerrar sessão</span>
-                                </button>
-                            </div>
-                        }
-                    </div>
-                } @else {
-                    <a app-botao class="topbar__sessao" routerLink="/login">
-                        <app-icone nome="entrar" />
-                        <span>Entrar</span>
-                    </a>
-                }
-
-                <!-- Autenticado no mobile: o gatilho da barra sai (o Tema está no menu de perfil). Deslogado
-         não há menu, então ele permanece na barra em qualquer largura. -->
-                <app-configuracoes-tema
-                    class="topbar__tema"
-                    [class.topbar__tema--so-desktop]="sessaoService.autenticado()"
-                />
-            </div>
-        </header>
+        @if (celular()) {
+            <app-barra-celular
+                [contexto]="navegacao()"
+                [versaoRegras]="versaoRegras"
+                (sair)="sair()"
+            />
+        } @else {
+            <app-barra-lateral
+                [contexto]="navegacao()"
+                [versaoRegras]="versaoRegras"
+                (sair)="sair()"
+            />
+        }
     }
 }
 

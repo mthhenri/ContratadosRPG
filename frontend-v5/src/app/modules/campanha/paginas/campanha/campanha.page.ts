@@ -129,7 +129,13 @@ export class CampanhaPage {
       if (!this.aberta.soAssiste()) return;
       void this.router.navigate(["/campanhas", this.id(), "espectador"], { replaceUrl: true });
     });
-    effect(() => topbar.definir(this.campanha()?.nome ?? null));
+    effect(() => {
+      const campanha = this.campanha();
+      const papel = this.papel();
+      topbar.definirCampanha(
+        campanha && papel ? { id: this.id(), nome: campanha.nome, papel } : null,
+      );
+    });
     avisarIniciativaPedida("Role a do seu agente na ficha ou na cena ao vivo.");
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }

@@ -2,405 +2,29 @@
 
 :host {
     display: flex;
-    flex-direction: column;
     min-height: 100dvh;
-}
 
-.topbar {
-    // Sticky (não fixed): rola normalmente com a página e só gruda no topo da viewport ao passar
-    // do próprio ponto de origem — pedido do autor para não ocupar espaço permanente na tela.
-    position: sticky;
-    top: 0;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    height: var(--altura-topbar);
-    padding: 0 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-
-    @include bp.mobile {
-        padding: 0 12px;
-        gap: 0.5rem;
-    }
-
-    // O `app-marca` dimensiona a imagem em `em` (1.4em), então a escala da logo é o font-size do host.
-    // Ampliada (a pedido do autor) nas duas larguras: ~39px de imagem no desktop e ~42px no mobile,
-    // onde o wordmark textual não aparece e a logo carrega sozinha a identidade. A topbar
-    // (3.25rem = 52px) comporta as duas sem esticar.
-    &__logo {
-        font-size: 28px;
-
-        @include bp.mobile {
-            font-size: 30px;
-        }
-    }
-
-    &__marca {
-        font-family: var(--font-mono);
-        font-size: 15px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        color: var(--text);
-        white-space: nowrap;
-
-        // No mobile o logo (app-marca) já ancora a identidade — esconder o wordmark textual libera
-        // espaço. 900px (não `bp.mobile`/560px) porque "Simulacao" passa a colidir com o perfil a
-        // partir de ~870px (achado ao vivo, m2-16f). 900px já cobre o 560px de sempre (é um limiar
-        // mais largo, não um segundo breakpoint) — mesmo valor usado em `ficha-sanidade.component.scss`.
-        @media (max-width: 900px) {
-            display: none;
-        }
-    }
-
-    &__marca-sufixo {
-        margin-left: 0.35em;
-        color: var(--accent);
-    }
-
-    // Selo das regras (m13-01): diz em qual dos dois sites a pessoa está. No mobile fica só o número,
-    // porque deslogado a barra ainda leva "Entrar" e "Tema" por extenso.
-    &__regras-rotulo {
-        @include bp.mobile {
-            display: none;
-        }
-    }
-
-    // Chip de versão (pn-01): link compacto para /patchnotes ao lado da marca. Só o tamanho é
-    // do consumidor (padrão de `&__item`); identidade e cor vêm do primitivo `app-botao`.
-    // Some no mobile (≤560px), onde a versão passa a morar no menu do perfil.
-    &__versao {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 2px 7px;
-        font-size: 10.5px;
-        letter-spacing: 0.04em;
-        text-transform: none;
-        white-space: nowrap;
-
-        @include bp.mobile {
-            display: none;
-        }
-    }
-
-    // Ponto "há versão que você ainda não viu" — mesmo desenho no chip e no item do menu.
-    &__versao-ponto {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-    }
-
-    // Slot de contexto (ui-21): em qual campanha/ficha o usuário está — o único lugar da topbar
-    // que dizia "onde você está" era o item ativo da nav (nunca a entidade). Vive entre a marca e
-    // a nav — no desktop esse espaço já estava vazio; some por completo (`@if` no template, não
-    // `display:none`) quando nenhuma página define o contexto (`TopbarContextoService`), sem
-    // deixar buraco nem separador solto. Mesmo limiar de 900px de `&__marca`/`&__identidade`
-    // (m2-16f): abaixo dele o wordmark e o nome do usuário já somem, então o contexto também sai
-    // para não competir por espaço com a nav em ícone-só.
-    &__contexto {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-        max-width: 260px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--text-dim);
-
-        @media (max-width: 900px) {
-            display: none;
-        }
-    }
-
-    &__contexto-separador {
-        flex: 0 0 auto;
-        color: var(--accent);
-        font-weight: 700;
-    }
-
-    &__contexto-rotulo {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    // Nav central (Painel/Simulacao) — mesmo padrão de routerLinkActive do SimulacaoShell.
-    &__nav {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        gap: 2px;
-        min-width: 0;
-    }
-
-    &__item {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 11px;
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        color: var(--text-dim);
-        text-decoration: none;
-        white-space: nowrap;
-        background: transparent;
-        border: 0;
-
-        app-icone {
-            font-size: 15px;
-        }
-
-        &:hover {
-            color: var(--text);
-        }
-
-        // ui-21: régua de 2px em --accent além do fundo/texto já existentes — sozinhos, os dois
-        // (--text sobre --surface-2) diferem de --surface em só ~3% de luminância (a mesma cor de
-        // input/stat/stepper) e, no mobile, quando só o ícone resta, o sinal fica quase invisível.
-        // `box-shadow` (não `border-bottom`) para não alterar a altura da caixa — o item continua
-        // centralizado pelo `align-items: center` do `&__nav` como qualquer outro.
-        &--ativo {
-            color: var(--text);
-            background: var(--surface-2);
-            box-shadow: inset 0 -2px 0 var(--accent);
-        }
-
-        // Degrau intermediário (P-044): entre `bp.tablet` (1080px) e `bp.mobile` (560px) a faixa
-        // de navegação (rótulos completos) e o seletor de usuário (nome + avatar) disputam o mesmo
-        // espaço sem nenhum breakpoint entre o desktop cheio e o colapso mobile — em ~960px
-        // "Documentos" chegava a sobrepor o seletor. Ícone-só já a partir do tablet resolve sem
-        // esperar o colapso mobile completo (que ainda soma o alvo de toque abaixo).
-        @include bp.tablet {
-            span {
-                display: none;
-            }
-        }
-
-        @include bp.mobile {
-            min-width: bp.$alvo-toque;
-            min-height: bp.$alvo-toque;
-            justify-content: center;
-        }
-    }
-
-    &__acoes {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-left: auto;
-    }
-
-    &__identidade {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--text-dim);
-
-        // 900px (m2-16f, mesmo racional do `&__marca` acima) — o nome continua acessível dentro do
-        // dropdown do perfil (`__perfil-usuario`, ajustado ao mesmo limiar logo abaixo).
-        @media (max-width: 900px) {
-            display: none;
-        }
-    }
-
-    // Perfil (m2-09) — botão-gatilho com identidade e tipo da conta + dropdown que fecha só por
-    // ação (mesmo padrão de acessibilidade do painel de tema: sem clique-fora).
-    &__perfil {
-        position: relative;
-    }
-
-    &__perfil-gatilho {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 6px 4px 10px;
-        background: transparent;
-        border: 1px solid var(--border-strong);
-        color: var(--text-dim);
-
-        app-icone {
-            color: var(--text-mute);
-        }
-
-        &:hover {
-            color: var(--text);
-            border-color: var(--accent-border);
-        }
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
-    }
-
-    &__tipo {
-        font-size: 15px;
-
-        &--normal {
-            color: var(--accent) !important;
-        }
-
-        &--admin {
-            color: var(--text) !important;
-        }
-
-        &--tester {
-            color: var(--energy) !important;
-        }
-    }
-
-    &__perfil-menu {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 8px);
-        width: 200px;
-        padding: 5px;
-        background: var(--surface);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-card);
-        box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.6);
-        z-index: 30;
-        display: flex;
+    @include bp.celular {
         flex-direction: column;
-        gap: 2px;
-    }
-
-    // Cabeçalho do dropdown com o nome do usuário — some da barra (`__identidade`) a partir de
-    // 900px (m2-16f, mesmo limiar), então reaparece aqui dentro do menu.
-    // Rótulo mono/uppercase da identidade "Terminal de Contenção", com régua hairline separando as ações.
-    &__perfil-usuario {
-        display: none;
-
-        @media (max-width: 900px) {
-            display: block;
-            padding: 8px 10px 10px;
-            margin-bottom: 3px;
-            border-bottom: 1px solid var(--border);
-            font-family: var(--font-mono);
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: var(--tracking-label);
-            color: var(--text-dim);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
-    &__perfil-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px 10px;
-        font-family: var(--font-sans);
-        font-size: 13px;
-        color: var(--text);
-        background: transparent;
-        border: 0;
-        text-decoration: none;
-        text-align: left;
-        width: 100%;
-
-        app-icone {
-            color: var(--text-mute);
-        }
-
-        &:hover {
-            background: var(--surface-2);
-        }
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
-
-        &--sair {
-            color: var(--accent);
-
-            app-icone {
-                color: var(--accent);
-            }
-        }
-    }
-
-    // Novidades/versão — só existe no menu no mobile: no desktop o chip da barra faz o mesmo papel.
-    &__perfil-versao {
-        display: none;
-
-        @include bp.mobile {
-            display: flex;
-        }
-    }
-
-    &__perfil-versao-numero {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: auto;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--text-mute);
-    }
-
-    // Tema — duas montagens do MESMO componente: a da barra (desktop) e a de dentro do menu de perfil
-    // (mobile). Só uma está visível por vez; cada uma abre o mesmo painel (o estado vive no TemaService).
-    &__tema--so-desktop {
-        @include bp.mobile {
-            display: none;
-        }
-    }
-
-    &__perfil-tema {
-        display: none;
-
-        @include bp.mobile {
-            display: block;
-            width: 100%;
-        }
-    }
-
-    // Deslogado: só "Entrar" (o Registrar saiu da topbar — segue acessível pelo link "Criar agora"
-    // da própria tela de login). Ícone + texto sempre visíveis, mobile e desktop — sem o colapso
-    // pra só-ícone que os outros botões da topbar têm, já que é o único item aqui.
-    &__sessao {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        color: var(--text-dim);
-        background: transparent;
-        border: 0;
-        padding: 4px 6px;
-        text-decoration: none;
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
-
-        &:hover {
-            color: var(--text);
-        }
     }
 }
 
-// Indicador de carregamento global (ux-loading). Antes vivia dentro de `.topbar__acoes`, no
-// fluxo — acender/apagar empurrava os itens ao lado (layout shift) e no mobile chegava a quebrar
-// a topbar. Agora é uma linha fina FIXA no topo do viewport, largura total, fora do fluxo: montar
-// ou desmontar nunca desloca nenhum item (desktop e mobile). Traço fino no --accent, identidade
-// "Terminal de Contenção" (sem spinner/gradiente). Só apresentação — a contagem de requests
-// (`LoadingService`) segue intacta.
+// Sem barra, ninguém desconta a altura dela.
+:host(.sem-barra) {
+    --altura-topbar: 0px;
+    --altura-barra-celular: 0px;
+}
+
+// Indicador de carregamento global (ux-loading): uma linha fina FIXA no topo da janela, fora do
+// fluxo, para acender e apagar sem deslocar nada. Só apresentação: a contagem de requisições é do
+// `LoadingService`.
 .carregando-global {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     height: 2px;
-    z-index: 80; // acima da topbar sticky (z-index 70) e do dropdown de perfil (z-index 30)
+    z-index: 80; // acima da barra (z-index 70)
     overflow: hidden;
     pointer-events: none;
 
@@ -452,12 +76,18 @@
 
 .conteudo {
     flex: 1;
+    min-width: 0;
     padding: 24px 20px;
     // Wide content scrolls inside its own container; the page itself never scrolls sideways.
     overflow-x: clip;
 
     @include bp.mobile {
         padding: 16px 12px;
+    }
+
+    // O fim da página não pode ficar embaixo da barra do celular.
+    @include bp.celular {
+        padding-bottom: calc(16px + var(--altura-barra-celular));
     }
 
     &--isolado {

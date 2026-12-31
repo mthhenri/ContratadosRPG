@@ -33,7 +33,11 @@ export class BibliotecaEspectador {
       ?.campanha.nome ?? '';
 
   constructor() {
-    this.topbarContexto.definir(this.campanhaNome || null);
+    this.topbarContexto.definirCampanha(
+      this.campanhaNome
+        ? { id: this.campanhaId, nome: this.campanhaNome, papel: 'ESPECTADOR' }
+        : null,
+    );
     inject(DestroyRef).onDestroy(() => this.topbarContexto.limpar());
     this.store.iniciar(this.campanhaId);
   }

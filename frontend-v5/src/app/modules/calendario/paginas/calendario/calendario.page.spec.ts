@@ -117,7 +117,7 @@ describe('CalendarioPage', () => {
         },
         { provide: CampanhaService, useValue: { recuperar: () => of({ nome: 'Mesa' }), listarMembros: () => of([]) } },
         { provide: SessaoService, useValue: { usuario: () => ({ id: 3 }) } },
-        { provide: TopbarContextoService, useValue: { definir: vi.fn(), limpar: vi.fn() } },
+        { provide: TopbarContextoService, useValue: { definirCampanha: vi.fn(), limpar: vi.fn() } },
       ],
     });
     TestBed.overrideComponent(CalendarioPage, {

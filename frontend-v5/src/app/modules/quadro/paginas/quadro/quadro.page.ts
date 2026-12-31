@@ -163,7 +163,7 @@ export class QuadroPagina {
   private iniciar(papel: TipoCampanhaMembroPapelEnum, nome: string): void {
     this.papel.set(papel);
     this.campanhaNome.set(nome);
-    this.topbarContexto.definir(nome);
+    this.topbarContexto.definirCampanha({ id: this.campanhaId, nome, papel });
     this.store.iniciar({
       campanhaId: this.campanhaId,
       leitor: { usuarioId: this.usuarioAtivoId() ?? 0, papel },

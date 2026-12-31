@@ -58,10 +58,9 @@
 > de hoje, e o preparador de criatura, NPC e Bando; **tirar ou renomear um campo ou código da ficha agora pede uma
 > atualização**, e um teste cobra. O Guia de Mestre da 5.0.0 ainda não tem cópia em `docs/core/`. O visual novo do
 > `frontend-v5` está entrando em oito partes ([visual-site-v5](../specs/backlog/visual-site-v5.spec.md)): a
-> [base](../specs/done/visual-01-base.spec.md), o [login](../specs/done/visual-02-login.spec.md) e o criar
-> conta estão prontos. As outras telas seguem com a disposição antiga até a parte
-> de cada uma. **Próxima tarefa:** a [visual-03](../specs/active/visual-03-barra.spec.md), a barra, com o
-> [levantamento](../specs/active/visual-03-barra/levantamento.md) pronto e nenhum código escrito. O resto da 5.0.0 espera
+> [base](../specs/done/visual-01-base.spec.md), o [login](../specs/done/visual-02-login.spec.md) com o criar
+> conta e a [barra](../specs/done/visual-03-barra.spec.md) estão prontos. O conteúdo das outras telas segue com a disposição antiga até a parte
+> de cada uma. **Próxima tarefa:** a parte 4 do visual, quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -68,7 +68,20 @@ export class QuadroEspectador {
   );
 
   constructor() {
-    this.topbarContexto.definir(this.campanhaNome || null);
+    // O Mestre conferindo a visão do espectador continua sendo o Mestre, em prévia.
+    effect(() => {
+      const mestre = this.ehMestrePreview() === true;
+      this.topbarContexto.definirCampanha(
+        this.campanhaNome
+          ? {
+              id: this.campanhaId,
+              nome: this.campanhaNome,
+              papel: mestre ? 'MESTRE' : 'ESPECTADOR',
+              previa: mestre ? { tipo: 'espectador' } : null,
+            }
+          : null,
+      );
+    });
     inject(DestroyRef).onDestroy(() => this.topbarContexto.limpar());
 
     this.campanhaService.listar().pipe(takeUntilDestroyed()).subscribe({

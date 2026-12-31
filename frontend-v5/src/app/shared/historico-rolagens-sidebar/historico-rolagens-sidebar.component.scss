@@ -13,9 +13,9 @@
 
     &__painel {
         position: fixed;
-        top: var(--altura-topbar);
+        top: 0;
         right: 0;
-        bottom: 0;
+        bottom: var(--altura-barra-celular);
         z-index: 65;
         width: var(--largura-painel-lateral);
         display: flex;
@@ -242,7 +242,7 @@
         &__fundo {
             display: block;
             position: fixed;
-            inset: var(--altura-topbar) 0 0;
+            inset: 0 0 var(--altura-barra-celular);
             z-index: 64;
             background: rgb(0 0 0 / 55%);
             border: 0;

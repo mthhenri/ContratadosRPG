@@ -1,0 +1,244 @@
+@use "../navegacao/marca" as *;
+
+:host {
+    position: sticky;
+    top: 0;
+    z-index: 70;
+    flex: none;
+    align-self: flex-start;
+    width: 216px;
+    height: 100dvh;
+}
+
+:host(.barra-lateral--recolhida) {
+    width: 66px;
+}
+
+.barra-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    height: 100%;
+    padding: 14px 8px 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-right: 1px solid var(--border);
+
+    &__marca {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 0 12px;
+        text-decoration: none;
+    }
+
+    &__emblema {
+        @include emblema(92px);
+    }
+
+    &__nome {
+        @include nome(25.5px);
+    }
+
+    &__gavetas {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    &__placa {
+        display: block;
+        flex: none;
+
+        // O recuo é o da placa, não `--pad-card`: este descia até o painel de tema, lá dentro.
+        ::ng-deep > .cartao {
+            --recuo: 0px;
+        }
+    }
+
+    &__puxar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        width: 100%;
+        height: 50px;
+        padding: 0 11px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        text-align: left;
+    }
+
+    &__icone {
+        flex: none;
+        font-size: 17px;
+        color: var(--text-mute);
+
+        &[data-conta="ADMIN"] {
+            color: var(--text);
+        }
+
+        &[data-conta="TESTER"] {
+            color: var(--energy);
+        }
+    }
+
+    &__titulo {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__ponto {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    &__puxador {
+        flex: none;
+        width: 14px;
+        height: 4px;
+        margin-left: auto;
+        border-radius: 3px;
+        background: var(--text-mute);
+        opacity: 0.45;
+    }
+
+    &__itens {
+        margin: 0;
+        padding: 0 6px var(--space-8);
+        list-style: none;
+    }
+
+    &__pe {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin-top: auto;
+    }
+
+    &__linha-pe {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-8);
+        padding: 0 2px;
+    }
+
+    &__regras {
+        font-size: 14px;
+        color: var(--text-mute);
+    }
+
+    &__alternar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: 0 var(--space-8);
+        font-size: 15px;
+        color: var(--text-mute) !important;
+    }
+
+    &__ao-lado {
+        // Sobe quando não cabe abaixo do botão.
+        position: fixed;
+        top: max(10px, min(var(--topo), calc(100dvh - var(--linhas) * 40px - 70px)));
+        left: 74px;
+        z-index: 45;
+        width: 238px;
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.45));
+        animation: barra-lateral-abrir 0.14s ease-out;
+        --item-altura: 40px;
+    }
+
+    &__ao-lado-titulo {
+        margin: 0;
+        padding: 13px 16px 7px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+}
+
+:host(.barra-lateral--recolhida) .barra-lateral {
+    align-items: center;
+    padding: 16px 6px 12px;
+
+    &__marca {
+        padding: 0 0 6px;
+    }
+
+    &__emblema {
+        @include emblema(48px);
+    }
+
+    &__gaveta .barra-lateral__puxar {
+        flex-direction: column;
+        justify-content: center;
+        width: 54px;
+        height: 56px;
+        padding: 0;
+
+        &[aria-expanded="true"] {
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+    }
+
+    &__icone {
+        font-size: 21px;
+    }
+
+    &__ponto {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+    }
+
+    &__gaveta {
+        position: relative;
+    }
+
+    &__puxador {
+        width: 24px;
+        margin: 0;
+    }
+
+    &__pe {
+        align-items: center;
+    }
+}
+
+@media (max-height: 779px) {
+    :host:not(.barra-lateral--recolhida) .barra-lateral {
+        &__marca {
+            gap: 6px;
+            padding: 0 0 6px;
+        }
+
+        &__emblema {
+            @include emblema(56px);
+        }
+    }
+}
+
+@keyframes barra-lateral-abrir {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .barra-lateral__ao-lado {
+        animation: none;
+    }
+}

@@ -1,31 +1,24 @@
-import { TestBed } from '@angular/core/testing';
-
 import { TopbarContextoService } from './topbar-contexto.service';
 
-/**
- * Prova o serviço de contexto da topbar (ui-21): começa vazio, `definir()` publica o rótulo,
- * `limpar()` devolve `null` — a única API que as páginas donas de entidade (campanha/ficha) usam.
- */
 describe('TopbarContextoService', () => {
-  function criar(): TopbarContextoService {
-    TestBed.configureTestingModule({});
-    return TestBed.inject(TopbarContextoService);
-  }
+  it('começa vazio', () => {
+    const servico = new TopbarContextoService();
 
-  it('começa sem contexto', () => {
-    expect(criar().contexto()).toBeNull();
+    expect(servico.campanha()).toBeNull();
+    expect(servico.ficha()).toBeNull();
   });
 
-  it('definir() publica o rótulo', () => {
-    const servico = criar();
-    servico.definir('Campanha Alfa');
-    expect(servico.contexto()).toBe('Campanha Alfa');
-  });
+  it('guarda a campanha e a ficha, e limpa as duas', () => {
+    const servico = new TopbarContextoService();
+    servico.definirCampanha({ id: 5, nome: 'Turno da Noite', papel: 'MESTRE' });
+    servico.definirFicha('Vera Salgado');
 
-  it('limpar() devolve ao estado vazio', () => {
-    const servico = criar();
-    servico.definir('Campanha Alfa');
+    expect(servico.campanha()?.nome).toBe('Turno da Noite');
+    expect(servico.ficha()).toBe('Vera Salgado');
+
     servico.limpar();
-    expect(servico.contexto()).toBeNull();
+
+    expect(servico.campanha()).toBeNull();
+    expect(servico.ficha()).toBeNull();
   });
 });

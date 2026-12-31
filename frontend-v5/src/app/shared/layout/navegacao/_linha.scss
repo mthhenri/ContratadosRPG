@@ -1,0 +1,25 @@
+// A linha de uma gaveta. Quem a usa decide a altura e o recuo por `--item-altura` e `--item-recuo`.
+
+@mixin linha {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-8);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--item-altura, 36px);
+    padding: var(--item-recuo, 0 9px 0 12px);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: left;
+    text-decoration: none;
+}
+
+@mixin nota {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-mute);
+    white-space: nowrap;
+}

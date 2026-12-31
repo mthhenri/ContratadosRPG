@@ -1,0 +1,59 @@
+<header class="barra-celular__topo">
+    <a
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        class="barra-celular__marca"
+        routerLink="/campanhas"
+        aria-label="Contratados, início"
+    >
+        <span class="barra-celular__emblema" aria-hidden="true"></span>
+        <span class="barra-celular__nome" aria-hidden="true">CONTRATADOS</span>
+    </a>
+</header>
+<app-indicador-tempo-real class="barra-celular__aviso" />
+
+<nav class="barra-celular__baixo" aria-label="Atalhos">
+    @for (atalho of atalhos(); track atalho.rotulo) {
+        <app-item-gaveta forma="atalho" [item]="atalho" (escolhido)="fecharMais()" />
+    }
+    <button
+        app-botao
+        #gatilho
+        type="button"
+        variante="secundario"
+        estilo="texto"
+        class="barra-celular__mais-gatilho"
+        [attr.aria-expanded]="maisAberto()"
+        (click)="alternarMais()"
+    >
+        <app-icone nome="menu-acoes" />
+        @if (versaoNova()) {
+            <span class="barra-celular__ponto" role="img" aria-label="Há novidade"></span>
+        }
+        <span>Mais</span>
+    </button>
+</nav>
+
+@if (maisAberto()) {
+    <div class="barra-celular__veu" aria-hidden="true" (click)="fecharMais()"></div>
+    <div class="barra-celular__mais" role="group" aria-label="Mais">
+        @for (gaveta of gavetas(); track gaveta.id) {
+            <app-cartao class="barra-celular__placa" [titulo]="gaveta.titulo">
+                <ul class="barra-celular__grade">
+                    @for (item of gaveta.itens; track item.rotulo) {
+                        <li>
+                            <app-item-gaveta
+                                forma="grade"
+                                [item]="item"
+                                (escolhido)="fecharMais()"
+                                (sair)="sair.emit()"
+                            />
+                        </li>
+                    }
+                </ul>
+            </app-cartao>
+        }
+        <span class="barra-celular__regras">Regras {{ versaoRegras() }}</span>
+    </div>
+}
