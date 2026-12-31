@@ -28,8 +28,8 @@ export class AutenticacaoController {
 
     @Public()
     @Post("registro")
-    async registrarUsuario(@Body() dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
-        const usuario = await this.autenticacaoService.registrarUsuario(dto);
+    async criarUsuario(@Body() dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
+        const usuario = await this.autenticacaoService.criarUsuario(dto);
 
         return usuario;
     }

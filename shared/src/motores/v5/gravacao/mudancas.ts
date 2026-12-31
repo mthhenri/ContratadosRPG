@@ -190,7 +190,7 @@ export function assinarMudancas(dto: MudancasAssinarDto): readonly MudancaDto[] 
 }
 
 /** Põe em cada ajuste de uma ficha nova quem a criou e quando. O que veio nesses campos é ignorado. */
-export function assinarFicha(dto: FichaAgenteAssinarDto): AgenteFichaDto {
+export function assinarFichaAgente(dto: FichaAgenteAssinarDto): AgenteFichaDto {
     const { autorId, autorNome, data } = dto;
     const ajustes = dto.ficha.ajustes.map((ajuste) => ({ ...ajuste, autorId, autorNome, data }));
     return { ...dto.ficha, ajustes };

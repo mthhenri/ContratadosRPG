@@ -1,21 +1,24 @@
 import { Injectable } from "@nestjs/common";
 import type { CampanhaMembroInternoRecuperarDto } from "@contratados-rpg/shared/dtos/campanha";
+import type { EncontroCombatenteRecuperarDto, EncontroRecuperarDto } from "@contratados-rpg/shared/dtos/encontro";
 import type { FichaRecuperadaDto, FichaRecuperarDto } from "@contratados-rpg/shared/dtos/ficha";
 import type {
     RolagemAvulsoRegistrarDto,
     RolagemCampanhaAvulsaRegistrarDto,
-    RolagemCampanhaInternoListarDto,
-    RolagemCampanhaListarDto,
+    RolagemFeedMembroListarDto,
+    RolagemFeedListarDto,
     RolagemExcluidaDto,
     RolagemExcluirDto,
+    RolagemExclusaoRecuperarDto,
     RolagemExclusaoIdentidadeRecortarDto,
     RolagemFichaCampanhasListarDto,
     RolagemFichaRecortesInvalidarDto,
     RolagemFichaRegistrarDto,
     RolagemIdentidadeRecortarDto,
-    RolagemInternoListarDto,
     RolagemInternoRegistrarDto,
-    RolagemListarDto,
+    RolagemMembroEventoValidarDto,
+    RolagemMestreValidarDto,
+    RolagemHistoricoListarDto,
     RolagemRecortesAlteradosDto,
     RolagemResumoDto,
 } from "@contratados-rpg/shared/dtos/rolagem";
@@ -123,16 +126,16 @@ export class RolagemService {
         usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
         // O combatente avulso, do encontro que veio na rota.
-        const combatenteRecuperarDto = {
+        const encontroCombatenteRecuperarDto: EncontroCombatenteRecuperarDto = {
             id: dto.combatenteId,
         };
 
-        const combatente = await this.encontroRepository.recuperarCombatentePorId(combatenteRecuperarDto);
+        const combatente = await this.encontroRepository.recuperarCombatentePorId(encontroCombatenteRecuperarDto);
         if (!combatente || combatente.encontroId !== dto.encontroId || combatente.fichaId !== null) {
             throw new UnauthorizedAccessException();
         }
 
-        const encontroRecuperarDto = {
+        const encontroRecuperarDto: EncontroRecuperarDto = {
             id: dto.encontroId,
         };
 
@@ -140,12 +143,12 @@ export class RolagemService {
         if (!encontro) throw new UnauthorizedAccessException();
 
         // Só o mestre rola por um avulso.
-        const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
+        const rolagemMestreValidarDto: RolagemMestreValidarDto = {
             campanhaId: encontro.campanhaId,
             usuarioId: usuarioAtivo.sub,
         };
 
-        await this.validarMestre(campanhaMembroInternoRecuperarDto);
+        await this.validarMestre(rolagemMestreValidarDto);
 
         // A gravação.
         const rolagemInternoRegistrarDto: RolagemInternoRegistrarDto = {
@@ -161,23 +164,24 @@ export class RolagemService {
 
         const rolagem = await this.rolagemRepository.registrarRolagem(rolagemInternoRegistrarDto);
 
+        // A mesa fica sabendo.
         await this.emitirRolagemRegistrada(rolagem);
 
         return rolagem;
     }
 
     /** Rolagem livre do mestre no feed da campanha, sem ficha ou combatente. */
-    async registrarRolagemAvulsaCampanha(
+    async registrarCampanhaAvulsa(
         dto: RolagemCampanhaAvulsaRegistrarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
         // Só o mestre rola sem ficha.
-        const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
+        const rolagemMestreValidarDto: RolagemMestreValidarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: usuarioAtivo.sub,
         };
 
-        await this.validarMestre(campanhaMembroInternoRecuperarDto);
+        await this.validarMestre(rolagemMestreValidarDto);
 
         // A gravação.
         const rolagemInternoRegistrarDto: RolagemInternoRegistrarDto = {
@@ -193,6 +197,7 @@ export class RolagemService {
 
         const rolagem = await this.rolagemRepository.registrarRolagem(rolagemInternoRegistrarDto);
 
+        // A mesa fica sabendo.
         await this.emitirRolagemRegistrada(rolagem);
 
         return rolagem;
@@ -208,10 +213,15 @@ export class RolagemService {
      * visibilidade, como no registro.
      */
     async excluirRolagem(dto: RolagemExcluirDto, usuarioAtivo: JwtPayload): Promise<RolagemExcluidaDto> {
+        // Só o administrador exclui.
         if (usuarioAtivo.tipo !== TipoUsuarioEnum.ADMIN) throw new UnauthorizedAccessException();
 
         // A rolagem, que tem de existir.
-        const rolagem = await this.rolagemRepository.recuperarExclusao(dto);
+        const rolagemExclusaoRecuperarDto: RolagemExclusaoRecuperarDto = {
+            id: dto.id,
+        };
+
+        const rolagem = await this.rolagemRepository.recuperarExclusao(rolagemExclusaoRecuperarDto);
         if (!rolagem) throw new ResourceNotFoundException(NOME_ENTIDADE);
 
         // A gravação.
@@ -240,7 +250,7 @@ export class RolagemService {
      * **visualização** de `recuperarFicha` (§14); para NPC exige também gestão.
      */
     async listarHistorico(
-        dto: RolagemListarDto,
+        dto: RolagemHistoricoListarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<PaginatedResult<RolagemResumoDto>> {
         // A ficha, que a pessoa tem de poder ver.
@@ -252,13 +262,7 @@ export class RolagemService {
         if (ficha.tipo === TipoFichaEnum.NPC) await this.validarGestaoNpc(ficha, usuarioAtivo);
 
         // A página pedida.
-        const rolagemInternoListarDto: RolagemInternoListarDto = {
-            fichaId: dto.fichaId,
-            pagina: dto.pagina,
-            itensPorPagina: dto.itensPorPagina,
-        };
-
-        const pagina = await this.rolagemRepository.listarHistorico(rolagemInternoListarDto);
+        const pagina = await this.rolagemRepository.listarHistorico(dto);
 
         // Com a identidade que a pessoa pode ver.
         const rolagemIdentidadeRecortarDto: RolagemIdentidadeRecortarDto = {
@@ -281,7 +285,7 @@ export class RolagemService {
      * Feed de uma campanha, mais recente primeiro. Exige ser **membro** da campanha (mesmo gate de
      * `FichaService.listarFichas`); rolagens `PRIVADA` de terceiros só aparecem para o **mestre**.
      */
-    async listarFeed(dto: RolagemCampanhaListarDto, usuarioAtivo: JwtPayload): Promise<RolagemResumoDto[]> {
+    async listarFeed(dto: RolagemFeedListarDto, usuarioAtivo: JwtPayload): Promise<RolagemResumoDto[]> {
         // Só quem é da campanha.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
@@ -292,13 +296,13 @@ export class RolagemService {
         if (!membro) throw new UnauthorizedAccessException();
 
         // O feed que o papel permite.
-        const rolagemCampanhaInternoListarDto: RolagemCampanhaInternoListarDto = {
+        const rolagemFeedMembroListarDto: RolagemFeedMembroListarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: usuarioAtivo.sub,
             ehMestre: membro.papel === TipoCampanhaMembroPapelEnum.MESTRE,
         };
 
-        const rolagens = await this.rolagemRepository.listarFeed(rolagemCampanhaInternoListarDto);
+        const rolagens = await this.rolagemRepository.listarFeedMembro(rolagemFeedMembroListarDto);
 
         // Com a identidade que a pessoa pode ver.
         const rolagemIdentidadeRecortarDto: RolagemIdentidadeRecortarDto = {
@@ -314,7 +318,7 @@ export class RolagemService {
     // ── Avisos em tempo real ────────────────────────────────────────────
 
     /** A identidade depende da ficha atual mesmo nos feeds das campanhas que ela já deixou. */
-    async invalidarRecortesFicha(dto: RolagemFichaRecortesInvalidarDto): Promise<void> {
+    async invalidarFichaRecortes(dto: RolagemFichaRecortesInvalidarDto): Promise<void> {
         // As campanhas onde a ficha já rolou.
         const rolagemFichaCampanhasListarDto: RolagemFichaCampanhasListarDto = {
             fichaId: dto.fichaId,
@@ -332,6 +336,7 @@ export class RolagemService {
             campanhas.add(campanhaId);
         }
 
+        // Cada uma refaz o feed.
         for (const campanhaId of campanhas) {
             const rolagemRecortesAlteradosDto: RolagemRecortesAlteradosDto = {
                 campanhaId: campanhaId,
@@ -349,8 +354,15 @@ export class RolagemService {
 
     /** A rolagem como cada pessoa conectada pode vê-la. */
     private async projetarRolagem(rolagem: RolagemResumoDto, usuario: JwtPayload): Promise<RolagemResumoDto> {
-        await this.validarMembroEvento(rolagem.campanhaId, usuario);
+        // Só quem continua na campanha recebe.
+        const rolagemMembroEventoValidarDto: RolagemMembroEventoValidarDto = {
+            campanhaId: rolagem.campanhaId,
+            usuarioId: usuario.sub,
+        };
 
+        await this.validarMembroEvento(rolagemMembroEventoValidarDto);
+
+        // Com a identidade que a pessoa pode ver.
         const rolagemIdentidadeRecortarDto: RolagemIdentidadeRecortarDto = {
             rolagens: [rolagem],
             usuarioId: usuario.sub,
@@ -363,8 +375,15 @@ export class RolagemService {
 
     /** A exclusão como cada pessoa conectada pode vê-la. */
     private async projetarExclusao(rolagem: RolagemExcluidaDto, usuario: JwtPayload): Promise<RolagemExcluidaDto> {
-        await this.validarMembroEvento(rolagem.campanhaId, usuario);
+        // Só quem continua na campanha recebe.
+        const rolagemMembroEventoValidarDto: RolagemMembroEventoValidarDto = {
+            campanhaId: rolagem.campanhaId,
+            usuarioId: usuario.sub,
+        };
 
+        await this.validarMembroEvento(rolagemMembroEventoValidarDto);
+
+        // Com a identidade que a pessoa pode ver.
         const rolagemExclusaoIdentidadeRecortarDto: RolagemExclusaoIdentidadeRecortarDto = {
             rolagem: rolagem,
             usuarioId: usuario.sub,
@@ -380,29 +399,39 @@ export class RolagemService {
 
     /** Concessão de leitura do NPC não autoriza registrar nem acessar seu histórico privado. */
     private async validarGestaoNpc(ficha: FichaRecuperadaDto, usuarioAtivo: JwtPayload): Promise<void> {
+        // O dono gere o próprio NPC.
         if (ficha.usuarioId === usuarioAtivo.sub) return;
+
+        // Fora ele, só o mestre da campanha.
         if (ficha.campanhaId === null) throw new UnauthorizedAccessException();
 
-        const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
+        const rolagemMestreValidarDto: RolagemMestreValidarDto = {
             campanhaId: ficha.campanhaId,
             usuarioId: usuarioAtivo.sub,
         };
 
-        await this.validarMestre(campanhaMembroInternoRecuperarDto);
+        await this.validarMestre(rolagemMestreValidarDto);
     }
 
-    private async validarMestre(dto: CampanhaMembroInternoRecuperarDto): Promise<void> {
-        const membro = await this.campanhaRepository.recuperarMembro(dto);
+    private async validarMestre(dto: RolagemMestreValidarDto): Promise<void> {
+        const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
+            campanhaId: dto.campanhaId,
+            usuarioId: dto.usuarioId,
+        };
+
+        const membro = await this.campanhaRepository.recuperarMembro(campanhaMembroInternoRecuperarDto);
         if (membro?.papel !== TipoCampanhaMembroPapelEnum.MESTRE) throw new UnauthorizedAccessException();
     }
 
     /** Revalida o mesmo vínculo exigido pelo feed antes de entregar a um socket antigo. */
-    private async validarMembroEvento(campanhaId: number | null, usuario: JwtPayload): Promise<void> {
-        if (campanhaId === null) return;
+    private async validarMembroEvento(dto: RolagemMembroEventoValidarDto): Promise<void> {
+        // Sem campanha não há vínculo a conferir.
+        if (dto.campanhaId === null) return;
 
+        // O vínculo de agora.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
-            campanhaId: campanhaId,
-            usuarioId: usuario.sub,
+            campanhaId: dto.campanhaId,
+            usuarioId: dto.usuarioId,
         };
 
         const membro = await this.campanhaRepository.recuperarMembro(campanhaMembroInternoRecuperarDto);

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TipoFichaEnum, TipoMotorEnum, TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
-import { CondicaoEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CondicaoEnum, MomentoTurnoEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
     criarFichaVazia, separarDados, type AgenteFichaDto, type FichaMudancaInternoResumoDto,
     type MudancaDto,
@@ -212,29 +212,29 @@ describe("FichaAgenteService", () => {
             fichas.recuperarAgenteParaAlterar.mockResolvedValue(gravada);
             fichas.recuperarPorId.mockResolvedValue({ ...registro, campanhaId: 3 });
         };
-        const passar = (momento: "COMECO" | "FIM") =>
+        const passar = (momento: MomentoTurnoEnum) =>
             service.passarTurno({ id, momento, codigo: "combate:1:1:1:X" }, usuario);
         const gravado = () => (fichas.alterarAgente.mock.calls.at(-1)?.[0] as
             { dados: AgenteFichaDto } | undefined)?.dados.estado;
 
         it("no começo renova o limite, e no fim a condição que acaba é devolvida", async () => {
             comEstado({ gastoTurno: 5 });
-            await passar("COMECO");
+            await passar(MomentoTurnoEnum.COMECO);
             expect(gravado()).toMatchObject({ emTurno: true, gastoTurno: 0 });
             comEstado({ emTurno: true, condicoes: [
                 { id: "a", condicao: CondicaoEnum.LENTO, turnos: 1 },
                 { id: "b", condicao: CondicaoEnum.CANSADO, turnos: 2 },
             ] });
-            expect(await passar("FIM")).toMatchObject([{ condicao: CondicaoEnum.LENTO }]);
+            expect(await passar(MomentoTurnoEnum.FIM)).toMatchObject([{ condicao: CondicaoEnum.LENTO }]);
             expect(gravado()).toMatchObject({ emTurno: false, condicoes: [{ id: "b", turnos: 1 }] });
             expect(fichaService.sincronizarCombate).not.toHaveBeenCalled();
         });
 
         it("quem já marcou o turno na ficha não conta duas vezes", async () => {
             comEstado({ emTurno: true, gastoTurno: 5 });
-            await passar("COMECO");
+            await passar(MomentoTurnoEnum.COMECO);
             comEstado({ condicoes: [{ id: "a", condicao: CondicaoEnum.LENTO, turnos: 1 }] });
-            expect(await passar("FIM")).toEqual([]);
+            expect(await passar(MomentoTurnoEnum.FIM)).toEqual([]);
             expect(fichas.alterarAgente).not.toHaveBeenCalled();
         });
 
@@ -244,7 +244,7 @@ describe("FichaAgenteService", () => {
             comEstado({
                 emTurno: true, condicoes: [{ id: "a", condicao: CondicaoEnum.LENTO, turnos: 2 }],
             });
-            expect(await passar("FIM")).toEqual([]);
+            expect(await passar(MomentoTurnoEnum.FIM)).toEqual([]);
             expect(gravado()).toMatchObject({ emTurno: false, condicoes: [{ turnos: 2 }] });
         });
 

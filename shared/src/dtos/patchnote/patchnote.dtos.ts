@@ -20,6 +20,17 @@ export interface PatchnoteRecuperarDto {
   readonly versao: string;
 }
 
+/** A nota a ler do armazenamento, já conferida no índice. */
+export interface PatchnoteNotaCarregarDto {
+  readonly versao: string;
+}
+
+/** A versão pedida e o índice em que ela tem de estar. */
+export interface PatchnoteVersaoPublicadaAvaliarDto {
+  readonly versao: string;
+  readonly indice: readonly PatchnoteResumoDto[];
+}
+
 /** Saída da recuperação — a nota completa, com o Markdown para o leitor renderizar. */
 export interface PatchnoteRecuperadoDto {
   readonly versao: string;

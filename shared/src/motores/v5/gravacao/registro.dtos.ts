@@ -1,4 +1,5 @@
 import type { AgenteDadosDto, MudancaDto } from "./gravacao.dtos";
+import type { MomentoTurnoEnum } from "../enums";
 
 /** A ficha como está no banco, com a revisão dela. Só entre a service e o repositório. */
 export interface FichaAgenteInternoRecuperadaDto {
@@ -29,15 +30,15 @@ export interface FichaCopiaInternoResumoDto {
 }
 
 /** O começo ou o fim do turno de um agente, pedido pelo combate (m15-05). */
-export interface AgenteTurnoPassarDto {
+export interface FichaAgenteTurnoPassarDto {
     readonly id: number;
-    readonly momento: "COMECO" | "FIM";
+    readonly momento: MomentoTurnoEnum;
     /** Um por turno do combate: voltar e avançar de novo não conta o tempo duas vezes. */
     readonly codigo: string;
 }
 
 /** O agente que sai do turno quando o combate começa ou acaba. */
-export interface AgenteTurnoLimparDto {
+export interface FichaAgenteTurnoLimparDto {
     readonly id: number;
 }
 

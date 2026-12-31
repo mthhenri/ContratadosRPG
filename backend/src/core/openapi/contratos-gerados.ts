@@ -1454,7 +1454,7 @@ export const schemasContratosPublicos = {
             "itensPorPagina"
         ],
         "additionalProperties": false,
-        "description": "Entrada da projeção do painel de espectador (complemento `PainelEspectador` antes do verbo) —\no `campanhaId` vem do `@Param`; `pagina`/`itensPorPagina` da `@Query` (mesmo padrão paginado de\n`RolagemInternoListarDto`)."
+        "description": "Entrada da projeção do painel de espectador (complemento `PainelEspectador` antes do verbo) —\no `campanhaId` vem do `@Param`; `pagina`/`itensPorPagina` da `@Query` (mesmo padrão paginado de\n`RolagemHistoricoListarDto`)."
     },
     "CampanhaEncontroEspectadorRecuperarDto": {
         "type": "object",
@@ -1553,7 +1553,7 @@ export const schemasContratosPublicos = {
             "usuarioAlvoId"
         ],
         "additionalProperties": false,
-        "description": "Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e\n`usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser\n`JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed reusa o mesmo teto\nde 50 linhas do feed normal de campanha (`RolagemCampanhaListarDto`) — a mesma janela que o\nalvo veria na própria sessão."
+        "description": "Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e\n`usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser\n`JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed reusa o mesmo teto\nde 50 linhas do feed normal de campanha (`RolagemFeedListarDto`) — a mesma janela que o\nalvo veria na própria sessão."
     },
     "CampanhaPreviaJogadorDto": {
         "type": "object",
@@ -1618,6 +1618,19 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da ficha completa dentro da prévia de jogador (m8-04, complemento `PreviaJogadorFicha`\nantes do verbo) — `campanhaId`/`usuarioAlvoId`/`fichaId` vêm todos do `@Param`. `campanhaId` é\nchecado contra a campanha real da ficha (defesa em profundidade — a autorização de fato é toda\nde `FichaService.recuperarFichaParaAlvo`, que nunca recebe `campanhaId`: deriva a campanha da\nprópria ficha)."
+    },
+    "CampanhaMestrePreviaValidarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A prévia de uma campanha só abre para o mestre dela."
     },
     "CenaLinhaDto": {
         "type": "object",
@@ -4230,6 +4243,19 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada do atalho **Rolar tudo** do mestre — preenche de uma vez a iniciativa de todos os\ncombatentes que ainda não têm uma. O mapa é `combatenteId → iniciativa já somada`; quem já tem\niniciativa (o jogador que rolou a sua) é ignorado pelo backend, nunca sobrescrito."
+    },
+    "EncontroCombatenteRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A recuperação individual de um combatente."
     },
     "FichaCriaturaExportadaDto": {
         "type": "object",
@@ -8208,6 +8234,23 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Documento completo `ficha.dados` de uma ficha de jogador — a forma final do\nJSONB (m3-01, estendido em m3-10). Consumível por backend e frontend sem redefinição."
+    },
+    "FichaCombateSincronizarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha que mudou e o combate da campanha que a mostra."
     },
     "LivroTextoDiffDto": {
         "type": "object",
@@ -12872,6 +12915,39 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da recuperação de uma nota. Exceção declarada à regra `{ id: number }`: o patchnote não\ntem linha nem id, e a versão (`X.Y.Z`) é a chave natural — quem chega pela URL já a fornece."
     },
+    "PatchnoteNotaCarregarDto": {
+        "type": "object",
+        "properties": {
+            "versao": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "versao"
+        ],
+        "additionalProperties": false,
+        "description": "A nota a ler do armazenamento, já conferida no índice."
+    },
+    "PatchnoteVersaoPublicadaAvaliarDto": {
+        "type": "object",
+        "properties": {
+            "versao": {
+                "type": "string"
+            },
+            "indice": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/PatchnoteResumoDto"
+                }
+            }
+        },
+        "required": [
+            "versao",
+            "indice"
+        ],
+        "additionalProperties": false,
+        "description": "A versão pedida e o índice em que ela tem de estar."
+    },
     "PatchnoteRecuperadoDto": {
         "type": "object",
         "properties": {
@@ -14830,7 +14906,7 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Recorte do payload mínimo de exclusão para o observador."
     },
-    "RolagemListarDto": {
+    "RolagemHistoricoListarDto": {
         "type": "object",
         "properties": {
             "fichaId": {
@@ -14851,7 +14927,7 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da listagem do histórico de uma ficha — o `fichaId` vem do `@Param`. Exige permissão de\n**visualização** da ficha (§14, reusa `FichaService.recuperarFicha` — quem pode ver a ficha pode\nver o histórico dela). Paginado (`executarConsultaPaginada`, §10.5), mais recente primeiro."
     },
-    "RolagemCampanhaListarDto": {
+    "RolagemFeedListarDto": {
         "type": "object",
         "properties": {
             "campanhaId": {
@@ -14863,6 +14939,48 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da listagem do feed de uma campanha — o `campanhaId` vem do `@Param`. Exige ser\n**membro** da campanha (mesmo gate de `FichaService.listarFichas`); o recorte de visibilidade\n(`PRIVADA` só para o autor ou o mestre) é resolvido na service/repository, nunca no frontend."
+    },
+    "RolagemFeedMembroListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            },
+            "ehMestre": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId",
+            "ehMestre"
+        ],
+        "additionalProperties": false,
+        "description": "O feed que um membro vê — `ehMestre` já resolvido pela service (papel do solicitante)."
+    },
+    "RolagemFeedPublicoListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "pagina": {
+                "type": "number"
+            },
+            "itensPorPagina": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "pagina",
+            "itensPorPagina"
+        ],
+        "additionalProperties": false,
+        "description": "Listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —\nalimenta o painel de espectador e a prévia de jogador (`shared/dtos/campanha`). Diferente de\n`RolagemFeedMembroListarDto` (feed de atividade recente, teto de 50 linhas, inclui\n`PRIVADA` do autor/mestre): aqui o recorte é sempre e só `PUBLICA`, qualquer que seja quem\npede — por isso não carrega `usuarioId`/`ehMestre`."
     },
     "RolagemExcluirDto": {
         "type": "object",
@@ -14876,6 +14994,19 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da exclusão de uma rolagem — o `id` vem do `@Param`. Só o `ADMIN` (papel global da conta,\n`TipoUsuarioEnum`) exclui; a exclusão é soft delete (`is_deleted`), nunca física."
+    },
+    "RolagemExclusaoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A rolagem que vai ser excluída, lida antes para saber a sala do aviso."
     },
     "RolagemExcluidaDto": {
         "type": "object",
@@ -14905,6 +15036,40 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Saída da exclusão — também o payload de `rolagem:excluida` no tempo real. Carrega só o necessário\npara cada cliente tirar a rolagem da lista e para o gateway escolher a sala: nada do conteúdo\n(`resultado`, `rotulo`) viaja, então uma rolagem `PRIVADA` excluída não vaza para a sala cheia."
+    },
+    "RolagemMestreValidarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem vai rolar sem ficha própria tem de ser o mestre da campanha."
+    },
+    "RolagemMembroEventoValidarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem recebe um aviso de rolagem tem de continuar na campanha; `null` é rolagem sem campanha."
     },
     "UsuarioCriarDto": {
         "type": "object",
@@ -15593,6 +15758,24 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Entrada da troca do código por uma sessão própria do site que o recebeu."
+    },
+    "UsuarioPassagemAcessoValidarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "NORMAL",
+                    "ADMIN",
+                    "TESTER"
+                ]
+            }
+        },
+        "required": [
+            "tipo"
+        ],
+        "additionalProperties": false,
+        "description": "O tipo da conta que pede ou gasta uma passagem."
     },
     "VidaMudarDto": {
         "type": "object",
@@ -17845,6 +18028,31 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false
     },
+    "FichaAgenteAssinarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/AgenteFichaDto"
+            },
+            "autorId": {
+                "type": "number"
+            },
+            "autorNome": {
+                "type": "string"
+            },
+            "data": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "ficha",
+            "autorId",
+            "autorNome",
+            "data"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada de `assinarFichaAgente`: a ficha nova e quem a está criando."
+    },
     "FichaCopiaOrigemDto": {
         "type": "object",
         "properties": {
@@ -18187,6 +18395,45 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada de `descansar`."
     },
+    "FichaAgenteTurnoPassarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "momento": {
+                "type": "string",
+                "enum": [
+                    "COMECO",
+                    "FIM"
+                ]
+            },
+            "codigo": {
+                "type": "string",
+                "description": "Um por turno do combate: voltar e avançar de novo não conta o tempo duas vezes."
+            }
+        },
+        "required": [
+            "id",
+            "momento",
+            "codigo"
+        ],
+        "additionalProperties": false,
+        "description": "O começo ou o fim do turno de um agente, pedido pelo combate (m15-05)."
+    },
+    "FichaAgenteTurnoLimparDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O agente que sai do turno quando o combate começa ou acaba."
+    },
     "TurnoPassarDto": {
         "type": "object",
         "properties": {
@@ -18232,7 +18479,7 @@ export const schemasContratosPublicos = {
 } as const;
 
 export const operacoesContratosPublicos = {
-    "AutenticacaoController_registrarUsuario": {
+    "AutenticacaoController_criarUsuario": {
         "controller": "AutenticacaoController",
         "metodo": "post",
         "caminho": "/autenticacao/registro",
@@ -19660,7 +19907,7 @@ export const operacoesContratosPublicos = {
         "requestSchema": "RolagemRegistrarDto",
         "responseSchema": "RolagemResumoDto"
     },
-    "RolagemController_registrarAvulsaCampanha": {
+    "RolagemController_registrarCampanhaAvulsa": {
         "controller": "RolagemController",
         "metodo": "post",
         "caminho": "/campanha/:id/rolagem-avulsa",

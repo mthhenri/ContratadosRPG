@@ -310,3 +310,8 @@ export interface UsuarioPassagemInternoCriarDto {
 export interface UsuarioPassagemInternoConsumirDto {
   readonly codigoHash: string;
 }
+
+/** O tipo da conta que pede ou gasta uma passagem. */
+export interface UsuarioPassagemAcessoValidarDto {
+  readonly tipo: TipoUsuarioEnum;
+}

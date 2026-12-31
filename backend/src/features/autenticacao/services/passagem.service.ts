@@ -2,12 +2,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import type {
     UsuarioAutenticadoDto,
+    UsuarioPassagemAcessoValidarDto,
     UsuarioPassagemCriadaDto,
     UsuarioPassagemInternoConsumirDto,
     UsuarioPassagemInternoCriarDto,
     UsuarioPassagemTrocarDto,
 } from "@contratados-rpg/shared/dtos/usuario";
-import { TipoMotorEnum, type TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
+import { TipoMotorEnum } from "@contratados-rpg/shared/enums";
 import { BusinessException, UnauthorizedAccessException } from "../../../core/exceptions";
 import { MENSAGEM_ACESSO_ANTECIPADO, tipoAlcancaMotor } from "../../../core/motor";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
@@ -37,7 +38,11 @@ export class PassagemService {
     /** Emite o código para a conta do pedido. O banco recebe só o resumo dele. */
     async criarPassagem(usuarioAtivo: JwtPayload): Promise<UsuarioPassagemCriadaDto> {
         // Só quem alcança a 5.0.0 pede passagem para lá.
-        this.validarAcesso(usuarioAtivo.tipo);
+        const usuarioPassagemAcessoValidarDto: UsuarioPassagemAcessoValidarDto = {
+            tipo: usuarioAtivo.tipo,
+        };
+
+        this.validarAcesso(usuarioPassagemAcessoValidarDto);
 
         // O código, que só existe nesta resposta.
         const bytes = randomBytes(BYTES_CODIGO);
@@ -77,7 +82,11 @@ export class PassagemService {
         if (!usuario) throw new BusinessException(MENSAGEM_PASSAGEM_INVALIDA);
 
         // O tipo da conta pode ter mudado desde o pedido.
-        this.validarAcesso(usuario.tipo);
+        const usuarioPassagemAcessoValidarDto: UsuarioPassagemAcessoValidarDto = {
+            tipo: usuario.tipo,
+        };
+
+        this.validarAcesso(usuarioPassagemAcessoValidarDto);
 
         // A sessão.
         const sessao = this.sessionTokenService.emitirSessao(usuario);
@@ -85,8 +94,8 @@ export class PassagemService {
         return sessao;
     }
 
-    private validarAcesso(tipo: TipoUsuarioEnum): void {
-        if (!tipoAlcancaMotor(tipo, TipoMotorEnum.V5)) {
+    private validarAcesso(dto: UsuarioPassagemAcessoValidarDto): void {
+        if (!tipoAlcancaMotor(dto.tipo, TipoMotorEnum.V5)) {
             throw new UnauthorizedAccessException(MENSAGEM_ACESSO_ANTECIPADO);
         }
     }

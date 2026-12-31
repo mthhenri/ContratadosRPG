@@ -695,7 +695,7 @@ export interface CampanhaIdentidadeSeguraDto {
 /**
  * Entrada da projeção do painel de espectador (complemento `PainelEspectador` antes do verbo) —
  * o `campanhaId` vem do `@Param`; `pagina`/`itensPorPagina` da `@Query` (mesmo padrão paginado de
- * `RolagemInternoListarDto`).
+ * `RolagemHistoricoListarDto`).
  */
 export interface CampanhaPainelEspectadorRecuperarDto {
   readonly campanhaId: number;
@@ -755,7 +755,7 @@ export interface CampanhaAcessoAlteradoDto {
  * Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e
  * `usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser
  * `JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed reusa o mesmo teto
- * de 50 linhas do feed normal de campanha (`RolagemCampanhaListarDto`) — a mesma janela que o
+ * de 50 linhas do feed normal de campanha (`RolagemFeedListarDto`) — a mesma janela que o
  * alvo veria na própria sessão.
  */
 export interface CampanhaPreviaJogadorRecuperarDto {
@@ -800,4 +800,9 @@ export interface CampanhaPreviaJogadorFichaRecuperarDto {
   readonly campanhaId: number;
   readonly usuarioAlvoId: number;
   readonly fichaId: number;
+}
+
+/** A prévia de uma campanha só abre para o mestre dela. */
+export interface CampanhaMestrePreviaValidarDto {
+  readonly campanhaId: number;
 }

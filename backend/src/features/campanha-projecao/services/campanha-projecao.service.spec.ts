@@ -38,7 +38,7 @@ interface FichaServicoDublado {
 
 interface RolagemRepositorioDublado {
   listarFeedPublico: ReturnType<typeof vi.fn>;
-  listarFeed: ReturnType<typeof vi.fn>;
+  listarFeedMembro: ReturnType<typeof vi.fn>;
 }
 
 const usuarioMestre: JwtPayload = { sub: 7, login: 'mestre', tipo: TipoUsuarioEnum.NORMAL, tokenVersao: 1 };
@@ -80,7 +80,7 @@ describe('CampanhaProjecaoService', () => {
       listarFichasParaEspectador: vi.fn().mockResolvedValue([]),
       recuperarFichaParaAlvo: vi.fn(),
     };
-    rolagemRepositorio = { listarFeedPublico: vi.fn(), listarFeed: vi.fn() };
+    rolagemRepositorio = { listarFeedPublico: vi.fn(), listarFeedMembro: vi.fn() };
     service = new CampanhaProjecaoService(
       campanhaRepositorio as unknown as CampanhaRepository,
       campanhaServico as unknown as CampanhaService,
@@ -241,7 +241,7 @@ describe('CampanhaProjecaoService', () => {
       campanhaServico.validarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       fichaServico.listarFichasParaAlvo.mockResolvedValue([]);
       const rolagem = { id: 8, fichaId: 11, encontroCombatenteId: 21, nomeFicha: 'Segredo', corFicha: '#123456' };
-      rolagemRepositorio.listarFeed.mockResolvedValue([rolagem]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([rolagem]);
       rolagemRepositorio.listarFeedPublico.mockResolvedValue({ itens: [rolagem], totalItens: 1, paginaAtual: 1, totalPaginas: 1 });
       fichaServico.avaliarIdentidadeRolagem.mockImplementation(({ usuarioId }: { usuarioId: number | null }) => Promise.resolve(usuarioId !== 10));
       const paraB = await service.recuperarPreviaJogador({ campanhaId: 3, usuarioAlvoId: 55 }, usuarioMestre);
@@ -262,7 +262,7 @@ describe('CampanhaProjecaoService', () => {
       const membrosParaAlvo = [{ usuarioId: usuarioJogador.sub, nome: 'Agente Beta', papel: TipoCampanhaMembroPapelEnum.JOGADOR, fichas: [] }];
       campanhaServico.listarMembrosComoAlvo.mockResolvedValue(membrosParaAlvo);
       const feedDoAlvo = [{ id: 1, rotulo: 'Luta' }];
-      rolagemRepositorio.listarFeed.mockResolvedValue(feedDoAlvo);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue(feedDoAlvo);
 
       const resultado = await service.recuperarPreviaJogador(
         { campanhaId: 3, usuarioAlvoId: usuarioJogador.sub },
@@ -280,7 +280,7 @@ describe('CampanhaProjecaoService', () => {
         usuarioAtivoId: usuarioJogador.sub,
         usuarioAtivoEhMestre: false,
       }, campanhaPersistida);
-      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 3,
         usuarioId: usuarioJogador.sub,
         ehMestre: false,
@@ -300,7 +300,7 @@ describe('CampanhaProjecaoService', () => {
       campanhaServico.validarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       fichaServico.listarFichasParaAlvo.mockResolvedValue([]);
       campanhaServico.listarMembrosComoAlvo.mockResolvedValue([]);
-      rolagemRepositorio.listarFeed.mockResolvedValue([]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([]);
       const encontroRedigido = { id: 9, campanhaId: 3, status: 'ATIVO' };
       encontroServico.recuperarEncontroAtivoParaAlvo.mockResolvedValue(encontroRedigido);
 
@@ -336,7 +336,7 @@ describe('CampanhaProjecaoService', () => {
         service.recuperarPreviaJogador({ campanhaId: 3, usuarioAlvoId: usuarioEspectador.sub }, usuarioMestre),
       ).rejects.toThrow(UnauthorizedAccessException);
 
-      expect(rolagemRepositorio.listarFeed).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.listarFeedMembro).not.toHaveBeenCalled();
     });
 
     it('lança ResourceNotFoundException quando a campanha não existe', async () => {
@@ -351,7 +351,7 @@ describe('CampanhaProjecaoService', () => {
       campanhaRepositorio.recuperarPorId.mockResolvedValue({ ...campanhaPersistida, naBase: false });
       campanhaServico.validarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       fichaServico.listarFichasParaAlvo.mockResolvedValue([]);
-      rolagemRepositorio.listarFeed.mockResolvedValue([]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([]);
 
       const resultado = await service.recuperarPreviaJogador(
         { campanhaId: 3, usuarioAlvoId: usuarioJogador.sub },

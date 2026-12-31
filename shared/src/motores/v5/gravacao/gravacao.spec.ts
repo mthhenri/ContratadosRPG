@@ -19,7 +19,7 @@ import {
     criarFichaVazia, lerFicha, listarEscolhasNivel, montarAgente, separarDados,
 } from "./montar";
 import {
-    aplicarMudanca, aplicarMudancas, assinarFicha, assinarMudancas, MudancaInvalidaErro,
+    aplicarMudanca, aplicarMudancas, assinarFichaAgente, assinarMudancas, MudancaInvalidaErro,
 } from "./mudancas";
 import { ocultarPrivado, ocultarPrivadoDaRevisao } from "./privado";
 
@@ -297,7 +297,7 @@ describe("mudanças", () => {
 
     it("assina os ajustes de uma ficha nova, por cima do que veio", () => {
         const ajuste = { id: "DEFESA", numero: NumeroAgenteEnum.DEFESA, diferenca: 1, autorId: 99 };
-        const ficha = assinarFicha({
+        const ficha = assinarFichaAgente({
             ficha: { ...base, ajustes: [ajuste] }, autorId: 2, autorNome: "Pessoa", data: "hoje",
         });
         expect(ficha.ajustes).toEqual([{ ...ajuste, autorId: 2, autorNome: "Pessoa", data: "hoje" }]);

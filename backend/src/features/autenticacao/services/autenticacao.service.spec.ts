@@ -67,7 +67,7 @@ describe('AutenticacaoService', () => {
       const enviado = { login: 'agente.novo', senha: 'segredo123', nome: 'Agente Novo' };
 
       // Quem se registra manda um tipo, e ele não vale.
-      const resultado = await service.registrarUsuario({ ...enviado, tipo: TipoUsuarioEnum.ADMIN } as never);
+      const resultado = await service.criarUsuario({ ...enviado, tipo: TipoUsuarioEnum.ADMIN } as never);
 
       expect(usuarioService.criar).toHaveBeenCalledWith(
         { ...enviado, tipo: TipoUsuarioEnum.NORMAL }, null,

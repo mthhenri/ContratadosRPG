@@ -36,7 +36,7 @@ export class AutenticacaoService {
      * Registra um novo usuário: recusa login duplicado, encripta a senha com bcrypt e
      * persiste. Retorna os dados públicos do usuário criado — **sem** a senha.
      */
-    async registrarUsuario(dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
+    async criarUsuario(dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
         // Quem se registra sozinho entra como conta normal: o tipo não vem do pedido.
         const usuarioAdministrativoCriarDto: UsuarioAdministrativoCriarDto = {
             login: dto.login,

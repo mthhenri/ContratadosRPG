@@ -15,7 +15,7 @@ interface RolagemRepositorioDublado {
   listarFichaCampanhas: ReturnType<typeof vi.fn>;
   registrarRolagem: ReturnType<typeof vi.fn>;
   listarHistorico: ReturnType<typeof vi.fn>;
-  listarFeed: ReturnType<typeof vi.fn>;
+  listarFeedMembro: ReturnType<typeof vi.fn>;
   recuperarExclusao: ReturnType<typeof vi.fn>;
   excluirRolagem: ReturnType<typeof vi.fn>;
 }
@@ -81,7 +81,7 @@ describe('RolagemService', () => {
       listarFichaCampanhas: vi.fn().mockResolvedValue([]),
       registrarRolagem: vi.fn(),
       listarHistorico: vi.fn().mockResolvedValue({ itens: [], totalItens: 0, paginaAtual: 1, totalPaginas: 0 }),
-      listarFeed: vi.fn(),
+      listarFeedMembro: vi.fn(),
       recuperarExclusao: vi.fn(),
       excluirRolagem: vi.fn(),
     };
@@ -139,7 +139,7 @@ describe('RolagemService', () => {
     campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
     fichaService.avaliarIdentidadeRolagem.mockResolvedValue(true);
     const original = criarResumo({ encontroCombatenteId: 33, corFicha: '#123456' });
-    rolagemRepositorio.listarFeed.mockResolvedValue([original, { ...original, id: 2 }]);
+    rolagemRepositorio.listarFeedMembro.mockResolvedValue([original, { ...original, id: 2 }]);
     const resposta = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
     expect(resposta).toEqual([1, 2].map(id => ({ ...original, id, fichaId: null,
       encontroCombatenteId: null, nomeFicha: null, corFicha: null, identidadeReservada: true })));
@@ -150,7 +150,7 @@ describe('RolagemService', () => {
 
   it('invalida também a terceira campanha histórica e deduplica origem/destino', async () => {
     rolagemRepositorio.listarFichaCampanhas.mockResolvedValue([{ campanhaId: 1 }, { campanhaId: 3 }]);
-    await service.invalidarRecortesFicha({ fichaId: 10, campanhaIds: [3, 9] });
+    await service.invalidarFichaRecortes({ fichaId: 10, campanhaIds: [3, 9] });
     expect(rolagemRepositorio.listarFichaCampanhas).toHaveBeenCalledExactlyOnceWith({ fichaId: 10 });
     expect(campanhaGateway.emitirRolagemRecortesAlterados.mock.calls).toEqual([
       [{ campanhaId: 1 }], [{ campanhaId: 3 }], [{ campanhaId: 9 }],
@@ -252,13 +252,13 @@ describe('RolagemService', () => {
     });
   });
 
-  describe('registrarRolagemAvulsaCampanha', () => {
+  describe('registrarCampanhaAvulsa', () => {
     it('registra uma rolagem sem ficha nem combatente quando o autor é mestre', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       const registrada = criarResumo({ fichaId: null, encontroCombatenteId: null, campanhaId: 5 });
       rolagemRepositorio.registrarRolagem.mockResolvedValue(registrada);
 
-      await service.registrarRolagemAvulsaCampanha(
+      await service.registrarCampanhaAvulsa(
         { campanhaId: 5, rotulo: 'Rolagem rápida', formula: '2d6', visibilidade: RolagemVisibilidadeEnum.PUBLICA, resultado },
         usuarioAtivo,
       );
@@ -426,16 +426,16 @@ describe('RolagemService', () => {
       await expect(service.listarFeed({ campanhaId: 5 }, usuarioAtivo)).rejects.toThrow(
         UnauthorizedAccessException,
       );
-      expect(rolagemRepositorio.listarFeed).not.toHaveBeenCalled();
+      expect(rolagemRepositorio.listarFeedMembro).not.toHaveBeenCalled();
     });
 
     it('resolve ehMestre a partir do papel do solicitante (mestre)', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
-      rolagemRepositorio.listarFeed.mockResolvedValue([criarResumo()]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([criarResumo()]);
 
       await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: true,
@@ -444,11 +444,11 @@ describe('RolagemService', () => {
 
     it('resolve ehMestre a partir do papel do solicitante (jogador comum)', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
-      rolagemRepositorio.listarFeed.mockResolvedValue([]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([]);
 
       await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,
@@ -460,11 +460,11 @@ describe('RolagemService', () => {
         papel: TipoCampanhaMembroPapelEnum.ESPECTADOR,
       });
       const resumoRolagem = criarResumo();
-      rolagemRepositorio.listarFeed.mockResolvedValue([resumoRolagem]);
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([resumoRolagem]);
 
       const resultado = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
 
-      expect(rolagemRepositorio.listarFeed).toHaveBeenCalledWith({
+      expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,

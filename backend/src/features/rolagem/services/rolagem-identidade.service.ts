@@ -65,6 +65,7 @@ export class RolagemIdentidadeService {
         const reservada = await this.fichaService.avaliarIdentidadeRolagem(fichaRolagemIdentidadeAvaliarDto);
         if (!reservada) return rolagem;
 
+        // O aviso sai sem o vínculo com a ficha.
         const rolagemExcluidaDto: RolagemExcluidaDto = {
             id: rolagem.id,
             fichaId: null,

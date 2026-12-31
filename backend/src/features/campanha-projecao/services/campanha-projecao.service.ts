@@ -4,6 +4,7 @@ import type {
     CampanhaIdentidadeSeguraDto,
     CampanhaMembroInternoRecuperarDto,
     CampanhaMembrosInternoListarDto,
+    CampanhaMestrePreviaValidarDto,
     CampanhaPainelAcessoValidarDto,
     CampanhaPainelEspectadorDto,
     CampanhaPainelEspectadorRecuperarDto,
@@ -28,8 +29,8 @@ import type {
     FichaRecuperadaDto,
 } from "@contratados-rpg/shared/dtos/ficha";
 import type {
-    RolagemCampanhaInternoListarDto,
-    RolagemCampanhaPublicaInternoListarDto,
+    RolagemFeedMembroListarDto,
+    RolagemFeedPublicoListarDto,
     RolagemIdentidadeRecortarDto,
     RolagemResumoDto,
 } from "@contratados-rpg/shared/dtos/rolagem";
@@ -44,6 +45,9 @@ import { EncontroService } from "../../encontro/services/encontro.service";
 import { FichaService } from "../../ficha/services/ficha.service";
 import { RolagemRepository } from "../../rolagem/repositories/rolagem.repository";
 import { RolagemIdentidadeService } from "../../rolagem/services/rolagem-identidade.service";
+
+const NOME_CAMPANHA = "Campanha";
+const NOME_FICHA = "Ficha";
 
 /**
  * Projeções de leitura do módulo `m8-espectadores-campanha` (m8-02/m8-05, entregáveis 5/6): o
@@ -104,7 +108,7 @@ export class CampanhaProjecaoService {
             usuarioAtivoEhMestre: false,
         };
 
-        const rolagemCampanhaPublicaInternoListarDto: RolagemCampanhaPublicaInternoListarDto = {
+        const rolagemFeedPublicoListarDto: RolagemFeedPublicoListarDto = {
             campanhaId: dto.campanhaId,
             pagina: dto.pagina,
             itensPorPagina: dto.itensPorPagina,
@@ -118,7 +122,7 @@ export class CampanhaProjecaoService {
         const [fichas, membros, pagina, cenaAtiva] = await Promise.all([
             this.fichaService.listarFichasParaEspectador(fichaListarDto),
             this.campanhaService.listarMembrosComoAlvo(campanhaMembrosInternoListarDto, campanha),
-            this.rolagemRepository.listarFeedPublico(rolagemCampanhaPublicaInternoListarDto),
+            this.rolagemRepository.listarFeedPublico(rolagemFeedPublicoListarDto),
             this.cenaService.recuperarCenaAtivaParaEspectador(cenaEspectadorAtivaRecuperarDto),
         ]);
 
@@ -154,6 +158,7 @@ export class CampanhaProjecaoService {
         dto: CenaEspectadorAtivaRecuperarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CenaRecuperadaDto | null> {
+        // Só o espectador e o mestre.
         await this.validarAcessoPainelEspectador(dto, usuarioAtivo);
 
         const cena = await this.cenaService.recuperarCenaAtivaParaEspectador(dto);
@@ -166,6 +171,7 @@ export class CampanhaProjecaoService {
         dto: CenaEspectadorDocumentosListarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CenaDocumentoResumoDto[]> {
+        // Só o espectador e o mestre.
         await this.validarAcessoPainelEspectador(dto, usuarioAtivo);
 
         const documentos = await this.cenaDocumentoService.listarDocumentosParaEspectador(dto);
@@ -178,6 +184,7 @@ export class CampanhaProjecaoService {
         dto: CenaEspectadorDocumentoRecuperarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<DocumentoRecuperadoDto> {
+        // Só o espectador e o mestre.
         await this.validarAcessoPainelEspectador(dto, usuarioAtivo);
 
         const documento = await this.cenaDocumentoService.recuperarDocumentoParaEspectador(dto);
@@ -189,6 +196,7 @@ export class CampanhaProjecaoService {
         dto: CampanhaEncontroEspectadorRecuperarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto | null> {
+        // Só o espectador e o mestre.
         await this.validarAcessoPainelEspectador(dto, usuarioAtivo);
 
         const encontro = await this.encontroService.recuperarEncontroAtivoParaEspectador(dto);
@@ -224,15 +232,16 @@ export class CampanhaProjecaoService {
             usuarioAtivoEhMestre: false,
         };
 
-        const rolagemCampanhaInternoListarDto: RolagemCampanhaInternoListarDto = {
+        const rolagemFeedMembroListarDto: RolagemFeedMembroListarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: dto.usuarioAlvoId,
             ehMestre: false,
         };
 
+        // As três leituras de uma vez.
         const [membros, feed, encontroAtivo] = await Promise.all([
             this.campanhaService.listarMembrosComoAlvo(campanhaMembrosInternoListarDto, campanha),
-            this.rolagemRepository.listarFeed(rolagemCampanhaInternoListarDto),
+            this.rolagemRepository.listarFeedMembro(rolagemFeedMembroListarDto),
             this.encontroService.recuperarEncontroAtivoParaAlvo(dto),
         ]);
 
@@ -261,6 +270,7 @@ export class CampanhaProjecaoService {
         dto: CampanhaPreviaJogadorRecuperarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto | null> {
+        // Só o mestre vê a prévia.
         await this.validarMestrePrevia(dto, usuarioAtivo);
 
         // Só para recusar um alvo que não é jogador.
@@ -284,13 +294,14 @@ export class CampanhaProjecaoService {
         dto: CampanhaPreviaJogadorFichaRecuperarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<FichaRecuperadaDto> {
+        // A ficha como o alvo a veria, e só se for desta campanha.
         const fichaPreviaJogadorRecuperarDto: FichaPreviaJogadorRecuperarDto = {
             fichaId: dto.fichaId,
             usuarioAlvoId: dto.usuarioAlvoId,
         };
 
         const ficha = await this.fichaService.recuperarFichaParaAlvo(fichaPreviaJogadorRecuperarDto, usuarioAtivo);
-        if (ficha.campanhaId !== dto.campanhaId) throw new ResourceNotFoundException("Ficha");
+        if (ficha.campanhaId !== dto.campanhaId) throw new ResourceNotFoundException(NOME_FICHA);
 
         return ficha;
     }
@@ -302,8 +313,14 @@ export class CampanhaProjecaoService {
         dto: CampanhaPainelAcessoValidarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaRecuperadaDto> {
-        const campanha = await this.recuperarCampanha(dto);
+        // A campanha, que tem de existir.
+        const campanhaRecuperarDto: CampanhaRecuperarDto = {
+            id: dto.campanhaId,
+        };
 
+        const campanha = await this.recuperarCampanha(campanhaRecuperarDto);
+
+        // E o papel de quem pede.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: usuarioAtivo.sub,
@@ -319,11 +336,17 @@ export class CampanhaProjecaoService {
 
     /** A prévia é só do mestre. Devolve a campanha. */
     private async validarMestrePrevia(
-        dto: CampanhaPreviaJogadorRecuperarDto,
+        dto: CampanhaMestrePreviaValidarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaRecuperadaDto> {
-        const campanha = await this.recuperarCampanha(dto);
+        // A campanha, que tem de existir.
+        const campanhaRecuperarDto: CampanhaRecuperarDto = {
+            id: dto.campanhaId,
+        };
 
+        const campanha = await this.recuperarCampanha(campanhaRecuperarDto);
+
+        // E o papel de quem pede.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: usuarioAtivo.sub,
@@ -336,13 +359,9 @@ export class CampanhaProjecaoService {
     }
 
     /** A campanha pedida, para conferir que existe e saber a versão das regras dela. */
-    private async recuperarCampanha(dto: CampanhaPainelAcessoValidarDto): Promise<CampanhaRecuperadaDto> {
-        const campanhaRecuperarDto: CampanhaRecuperarDto = {
-            id: dto.campanhaId,
-        };
-
-        const campanha = await this.campanhaRepository.recuperarPorId(campanhaRecuperarDto);
-        if (!campanha) throw new ResourceNotFoundException("Campanha");
+    private async recuperarCampanha(dto: CampanhaRecuperarDto): Promise<CampanhaRecuperadaDto> {
+        const campanha = await this.campanhaRepository.recuperarPorId(dto);
+        if (!campanha) throw new ResourceNotFoundException(NOME_CAMPANHA);
 
         return campanha;
     }

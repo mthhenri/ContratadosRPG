@@ -343,7 +343,7 @@ export interface FichaAgenteCriarDto {
     readonly ficha: AgenteFichaDto;
 }
 
-/** Entrada de `assinarFicha`: a ficha nova e quem a está criando. */
+/** Entrada de `assinarFichaAgente`: a ficha nova e quem a está criando. */
 export interface FichaAgenteAssinarDto {
     readonly ficha: AgenteFichaDto;
     readonly autorId: number;

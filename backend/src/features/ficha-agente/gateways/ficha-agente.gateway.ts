@@ -26,6 +26,8 @@ const ENTRADA_RECUSADA: EntradaSalaResultado = {
     sucesso: false,
 };
 
+const EVENTO_ENTRAR = "ficha-agente:entrar";
+const EVENTO_SAIR = "ficha-agente:sair";
 const EVENTO_MUDOU = "ficha-agente:mudou";
 
 /**
@@ -41,7 +43,7 @@ export class FichaAgenteGateway {
     constructor(private readonly fichaService: FichaService) {}
 
     /** A mesma permissão do REST decide se a pessoa entra e em qual das duas salas. */
-    @SubscribeMessage("ficha-agente:entrar")
+    @SubscribeMessage(EVENTO_ENTRAR)
     async entrar(
         @ConnectedSocket() cliente: Socket,
         @MessageBody() dto: FichaRecuperarDto,
@@ -68,7 +70,7 @@ export class FichaAgenteGateway {
         }
     }
 
-    @SubscribeMessage("ficha-agente:sair")
+    @SubscribeMessage(EVENTO_SAIR)
     async sair(@ConnectedSocket() cliente: Socket, @MessageBody() dto: FichaRecuperarDto): Promise<void> {
         await cliente.leave(salaFichaAgente(dto?.id));
         await cliente.leave(salaFichaAgenteLeitura(dto?.id));

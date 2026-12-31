@@ -1,5 +1,24 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — API: revisão das cinco features passadas para o padrão, nomes e DTOs
+
+Revisão de `patchnote`, `rolagem`, `campanha-projecao`, `autenticacao` e `ficha-agente` com as skills revisadas.
+As respostas continuam as mesmas.
+
+- **Método sai do nome do DTO:** `criarUsuario`, `registrarCampanhaAvulsa`, `invalidarFichaRecortes`,
+  `listarFeedMembro`, `criarFicha` (a cópia) e `assinarFichaAgente`.
+- **DTOs renomeados:** `RolagemHistoricoListarDto` (no lugar também do `Interno`), `RolagemFeedListarDto`,
+  `RolagemFeedMembroListarDto`, `RolagemFeedPublicoListarDto`, `FichaAgenteTurnoPassarDto` e
+  `FichaAgenteTurnoLimparDto`. O momento do turno virou o `MomentoTurnoEnum`.
+- **Cada uso com o seu DTO:** as validações de mestre, de acesso e de membro, a exclusão e a nota de patch
+  deixaram de pegar DTO emprestado ou de receber primitivo solto.
+- **Mais:** nomes soltos viraram constantes, e os passos sem comentário ganharam um.
+- **Ficou de fora, para a tarefa de renomear:** os nomes antigos (`criarFicha`, `recuperarFicha`, `listarPatchnotes`,
+  os da `campanha-projecao` sem "Campanha" e os da passagem). Também o `tipo` das mudanças do motor, que é união de
+  textos, e os ajudantes técnicos com primitivo (o cache do `patchnote` e o resumo do código da passagem).
+- **Conferido:** lint sem erros; 1693 testes no backend e 3330 no `shared`; 79 com PostgreSQL numa cópia do banco;
+  respostas e avisos comparados com a versão anterior ao padrão, sem diferença (18, 83, 211, 47 e 105 respostas).
+
 ## 2026-12-31 — kit de projeto novo: o `docs/generic_base/` sai e vira spec
 
 O autor mandou remover o kit: estava desatualizado e lhe faltava muito do que ele quer compartilhar entre projetos.

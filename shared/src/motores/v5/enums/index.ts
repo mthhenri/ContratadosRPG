@@ -38,6 +38,7 @@ export * from "./modo-furtivo.enum";
 export * from "./modulo-fragmento.enum";
 export * from "./molde-dom.enum";
 export * from "./momento-habilidade.enum";
+export * from "./momento-turno.enum";
 export * from "./nivel-ameaca.enum";
 export * from "./nivel-cooperacao.enum";
 export * from "./numero-agente.enum";

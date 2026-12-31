@@ -14,7 +14,7 @@ export class RolagemOuvinte implements OnModuleInit {
     ) {}
 
     onModuleInit(): void {
-        const invalidar = this.rolagemService.invalidarRecortesFicha.bind(this.rolagemService) as InvalidarRecortes;
+        const invalidar = this.rolagemService.invalidarFichaRecortes.bind(this.rolagemService) as InvalidarRecortes;
 
         this.avisosInternos.ouvir("fichaMudouDeRecorte", invalidar);
     }

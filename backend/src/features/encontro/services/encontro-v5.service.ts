@@ -19,7 +19,7 @@ import {
     empatamNaIniciativa, montarCondicaoEmCombate, passarTurnoCondicoes,
     type CondicaoEmCombateMontarDto,
 } from "@contratados-rpg/shared/motores/v5/combate";
-import { CondicaoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { CondicaoEnum, MomentoTurnoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { BusinessException, ResourceNotFoundException } from "../../../core/exceptions";
 import { TransactionService } from "../../../database/transaction.service";
@@ -68,7 +68,7 @@ export class EncontroV5Service {
             await this.registrarRodada(encontro);
             const combatentes = await this.listar(encontro);
             await this.limparTurnos(combatentes, usuarioAtivo);
-            await this.passar("COMECO", encontro, combatentes, usuarioAtivo);
+            await this.passar(MomentoTurnoEnum.COMECO, encontro, combatentes, usuarioAtivo);
             return encontro;
         });
     }
@@ -91,7 +91,7 @@ export class EncontroV5Service {
                 return encontro;
             }
             await validar(encontro, ordem);
-            await this.passar("FIM", encontro, combatentes, usuarioAtivo);
+            await this.passar(MomentoTurnoEnum.FIM, encontro, combatentes, usuarioAtivo);
             return this.abrirTurno(encontro, encontro.turnoIndice + 1, usuarioAtivo);
         });
     }
@@ -115,7 +115,7 @@ export class EncontroV5Service {
             const voltado = await this.encontroRepositorio.alterarTurno(turnoIndice > 0
                 ? { id, rodadaAtual, turnoIndice: turnoIndice - 1 }
                 : { id, rodadaAtual: rodadaAtual - 1, turnoIndice: Math.max(0, ordem.length - 1) });
-            await this.passar("COMECO", voltado, combatentes, usuarioAtivo);
+            await this.passar(MomentoTurnoEnum.COMECO, voltado, combatentes, usuarioAtivo);
             return voltado;
         });
     }
@@ -295,13 +295,13 @@ export class EncontroV5Service {
             turnoIndice: vira ? 0 : indice,
         });
         if (vira) await this.registrarRodada(aberto);
-        await this.passar("COMECO", aberto, combatentes, usuarioAtivo);
+        await this.passar(MomentoTurnoEnum.COMECO, aberto, combatentes, usuarioAtivo);
         return aberto;
     }
 
     /** O tempo de quem está na vez: na ficha do agente, ou nas condições do avulso. */
     private async passar(
-        momento: "COMECO" | "FIM",
+        momento: MomentoTurnoEnum,
         encontro: EncontroLinhaDto,
         combatentes: readonly EncontroCombatenteResumoDto[],
         usuarioAtivo: JwtPayload,
@@ -325,7 +325,7 @@ export class EncontroV5Service {
     }
 
     private async passarAgente(
-        momento: "COMECO" | "FIM",
+        momento: MomentoTurnoEnum,
         { id, rodadaAtual }: EncontroLinhaDto,
         { fichaId, id: combatenteId, tipoFicha }: EncontroCombatenteResumoDto,
         usuarioAtivo: JwtPayload,
@@ -342,12 +342,12 @@ export class EncontroV5Service {
      * gastar dois turnos delas.
      */
     private async passarAvulso(
-        momento: "COMECO" | "FIM",
+        momento: MomentoTurnoEnum,
         { rodadaAtual }: EncontroLinhaDto,
         { condicoes: antes, id }: EncontroCombatenteResumoDto,
     ): Promise<readonly string[]> {
         const aContar = antes.filter(({ rodadaContada = 0 }) => rodadaContada < rodadaAtual);
-        if (momento === "COMECO" || aContar.length === 0) return [];
+        if (momento === MomentoTurnoEnum.COMECO || aContar.length === 0) return [];
         const { condicoes, expiradas } = passarTurnoCondicoes(aContar);
         const contadas = new Map(condicoes.map((condicao) => [condicao.nome, condicao]));
         const acabaram = new Set(expiradas.map(({ nome }) => nome));

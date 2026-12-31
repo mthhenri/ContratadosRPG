@@ -1,12 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Knex } from "knex";
 import type {
-    RolagemCampanhaInternoListarDto,
-    RolagemCampanhaPublicaInternoListarDto,
+    RolagemFeedMembroListarDto,
+    RolagemFeedPublicoListarDto,
     RolagemExcluidaDto,
     RolagemExcluirDto,
+    RolagemExclusaoRecuperarDto,
     RolagemFichaCampanhasListarDto,
-    RolagemInternoListarDto,
+    RolagemHistoricoListarDto,
     RolagemInternoRegistrarDto,
     RolagemRecortesAlteradosDto,
     RolagemResumoDto,
@@ -104,7 +105,7 @@ export class RolagemRepository extends BaseRepository {
      * Recupera o recorte mínimo (`RolagemExcluidaDto`) de uma rolagem ainda não excluída — a service
      * usa antes de excluir para saber a sala do evento e para responder 404 quando não existe.
      */
-    async recuperarExclusao(dto: RolagemExcluirDto): Promise<RolagemExcluidaDto | null> {
+    async recuperarExclusao(dto: RolagemExclusaoRecuperarDto): Promise<RolagemExcluidaDto | null> {
         const parametros = {
             id: dto.id,
         };
@@ -152,7 +153,7 @@ export class RolagemRepository extends BaseRepository {
      * Histórico paginado de uma ficha (§10.5), mais recente primeiro. A permissão de visualização
      * já foi conferida pela service (reusa `FichaService.recuperarFicha`) — aqui só lista.
      */
-    async listarHistorico(dto: RolagemInternoListarDto): Promise<PaginatedResult<RolagemResumoDto>> {
+    async listarHistorico(dto: RolagemHistoricoListarDto): Promise<PaginatedResult<RolagemResumoDto>> {
         const parametrosSql = {
             fichaId: dto.fichaId,
         };
@@ -183,7 +184,7 @@ export class RolagemRepository extends BaseRepository {
      * (`ehMestre`, resolvido pela service a partir do papel do solicitante). Teto de 50 linhas —
      * feed de atividade recente, não histórico completo (esse é o da ficha, paginado).
      */
-    async listarFeed(dto: RolagemCampanhaInternoListarDto): Promise<RolagemResumoDto[]> {
+    async listarFeedMembro(dto: RolagemFeedMembroListarDto): Promise<RolagemResumoDto[]> {
         const parametros = {
             campanhaId: dto.campanhaId,
             usuarioId: dto.usuarioId,
@@ -211,11 +212,11 @@ export class RolagemRepository extends BaseRepository {
 
     /**
      * Feed **paginado** de rolagens `PUBLICA` de uma campanha (m8-02) — alimenta o painel de
-     * espectador e a prévia de jogador (`CampanhaProjecaoService`). Diferente de `listarFeed`
+     * espectador e a prévia de jogador (`CampanhaProjecaoService`). Diferente de `listarFeedMembro`
      * (teto de 50, inclui `PRIVADA` do autor/mestre): aqui o filtro é sempre `PUBLICA`, sem depender
      * de quem pede — por isso não recebe `usuarioId`/`ehMestre`.
      */
-    async listarFeedPublico(dto: RolagemCampanhaPublicaInternoListarDto): Promise<PaginatedResult<RolagemResumoDto>> {
+    async listarFeedPublico(dto: RolagemFeedPublicoListarDto): Promise<PaginatedResult<RolagemResumoDto>> {
         const parametrosSql = {
             campanhaId: dto.campanhaId,
             visibilidadePublica: RolagemVisibilidadeEnum.PUBLICA,

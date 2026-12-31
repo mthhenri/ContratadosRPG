@@ -3,6 +3,8 @@ import type {
     PatchnoteCacheReiniciadoDto,
     PatchnoteRecuperadoDto,
     PatchnoteRecuperarDto,
+    PatchnoteNotaCarregarDto,
+    PatchnoteVersaoPublicadaAvaliarDto,
     PatchnoteResumoDto,
 } from "@contratados-rpg/shared/dtos/patchnote";
 import { ehVersaoPatchnoteValida } from "@contratados-rpg/shared/validators";
@@ -67,14 +69,23 @@ export class PatchnoteService {
 
         // E só se estiver no índice.
         const indice = await this.listarPatchnotes();
-        const publicada = this.avaliarVersaoPublicada(indice, dto);
+        const patchnoteVersaoPublicadaAvaliarDto: PatchnoteVersaoPublicadaAvaliarDto = {
+            versao: dto.versao,
+            indice: indice,
+        };
+
+        const publicada = this.avaliarVersaoPublicada(patchnoteVersaoPublicadaAvaliarDto);
         if (!publicada) throw new ResourceNotFoundException(NOME_ENTIDADE);
 
         // A nota, do cache ou do armazenamento.
         const chave = `${PREFIXO_CHAVE_NOTA}${dto.versao}`;
         let leitura = this.recuperarLeitura<PatchnoteRecuperadoDto>(chave);
         if (!leitura) {
-            leitura = this.carregarNota(dto);
+            const patchnoteNotaCarregarDto: PatchnoteNotaCarregarDto = {
+                versao: dto.versao,
+            };
+
+            leitura = this.carregarNota(patchnoteNotaCarregarDto);
             void this.guardarLeitura(chave, leitura);
         }
 
@@ -117,7 +128,7 @@ export class PatchnoteService {
         return indice;
     }
 
-    private async carregarNota(dto: PatchnoteRecuperarDto): Promise<PatchnoteRecuperadoDto> {
+    private async carregarNota(dto: PatchnoteNotaCarregarDto): Promise<PatchnoteRecuperadoDto> {
         // O arquivo da nota.
         const storageTextRead: StorageTextRead = {
             pasta: StorageFolderEnum.PATCHNOTES,
@@ -169,8 +180,8 @@ export class PatchnoteService {
 
     // ── Validações ──────────────────────────────────────────────────────
 
-    private avaliarVersaoPublicada(indice: readonly PatchnoteResumoDto[], dto: PatchnoteRecuperarDto): boolean {
-        for (const item of indice) {
+    private avaliarVersaoPublicada(dto: PatchnoteVersaoPublicadaAvaliarDto): boolean {
+        for (const item of dto.indice) {
             if (item.versao === dto.versao) return true;
         }
 

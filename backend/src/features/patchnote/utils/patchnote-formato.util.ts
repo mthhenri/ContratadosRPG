@@ -139,6 +139,7 @@ export function interpretarPatchnote(texto: string): ResultadoLeituraPatchnote {
 
 /** Uma entrada do índice, ou a recusa dela. */
 function interpretarEntradaIndice(item: unknown): PatchnoteResumoDto {
+    // Os campos como vieram.
     const campos = (item ?? {}) as Record<string, unknown>;
     const versao = campos[CAMPO_VERSAO];
     const data = campos[CAMPO_DATA];
@@ -170,6 +171,7 @@ function interpretarEntradaIndice(item: unknown): PatchnoteResumoDto {
  * formato lança — um índice corrompido não deve passar por "sem versões".
  */
 export function interpretarIndicePatchnotes(texto: string | null): PatchnoteResumoDto[] {
+    // Sem arquivo, não há versões.
     const itens: PatchnoteResumoDto[] = [];
     if (texto === null) return itens;
 

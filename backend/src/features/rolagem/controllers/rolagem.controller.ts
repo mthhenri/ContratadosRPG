@@ -2,11 +2,11 @@ import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, P
 import type {
     RolagemAvulsoRegistrarDto,
     RolagemCampanhaAvulsaRegistrarDto,
-    RolagemCampanhaListarDto,
+    RolagemFeedListarDto,
     RolagemExcluidaDto,
     RolagemExcluirDto,
     RolagemFichaRegistrarDto,
-    RolagemListarDto,
+    RolagemHistoricoListarDto,
     RolagemRegistrarDto,
     RolagemResumoDto,
 } from "@contratados-rpg/shared/dtos/rolagem";
@@ -69,7 +69,7 @@ export class RolagemController {
     }
 
     @Post("campanha/:id/rolagem-avulsa")
-    async registrarAvulsaCampanha(
+    async registrarCampanhaAvulsa(
         @Param("id", ParseIntPipe) id: number,
         @Body() dto: RolagemRegistrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
@@ -82,7 +82,7 @@ export class RolagemController {
             resultado: dto.resultado,
         };
 
-        const rolagem = await this.rolagemService.registrarRolagemAvulsaCampanha(
+        const rolagem = await this.rolagemService.registrarCampanhaAvulsa(
             rolagemCampanhaAvulsaRegistrarDto,
             usuarioAtivo,
         );
@@ -97,13 +97,13 @@ export class RolagemController {
         @Query("itensPorPagina", new DefaultValuePipe(20), ParseIntPipe) itensPorPagina: number,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<PaginatedResult<RolagemResumoDto>> {
-        const rolagemListarDto: RolagemListarDto = {
+        const rolagemHistoricoListarDto: RolagemHistoricoListarDto = {
             fichaId: id,
             pagina: pagina,
             itensPorPagina: itensPorPagina,
         };
 
-        const historico = await this.rolagemService.listarHistorico(rolagemListarDto, usuarioAtivo);
+        const historico = await this.rolagemService.listarHistorico(rolagemHistoricoListarDto, usuarioAtivo);
 
         return historico;
     }
@@ -113,11 +113,11 @@ export class RolagemController {
         @Param("id", ParseIntPipe) id: number,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto[]> {
-        const rolagemCampanhaListarDto: RolagemCampanhaListarDto = {
+        const rolagemFeedListarDto: RolagemFeedListarDto = {
             campanhaId: id,
         };
 
-        const rolagens = await this.rolagemService.listarFeed(rolagemCampanhaListarDto, usuarioAtivo);
+        const rolagens = await this.rolagemService.listarFeed(rolagemFeedListarDto, usuarioAtivo);
 
         return rolagens;
     }

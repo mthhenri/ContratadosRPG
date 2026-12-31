@@ -31,6 +31,7 @@ import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import {
     ARMAZENAMENTO_PROVEDOR,
     StorageFolderEnum,
+    type StorageImageCopy,
     type StorageImageSaved,
     type StorageProvider,
 } from "../../../core/storage";
@@ -40,6 +41,8 @@ import { FichaAgenteService } from "./ficha-agente.service";
 
 /** Um clique repetido chega junto: quem barra o segundo é o índice único do banco. */
 const REGISTRO_REPETIDO = "23505";
+
+const NOME_FICHA = "Ficha";
 
 const MENSAGEM_SITE_ERRADO = "Traga a ficha pelo site do Contratados 5.";
 const MENSAGEM_SEM_FICHA = "Diga qual ficha trazer.";
@@ -85,6 +88,7 @@ export class FichaCopiaService {
             this.fichaRepository.listarCopias(fichaCopiasInternoListarDto),
         ]);
 
+        // Cada cópia pela original dela.
         const copiaPorOriginal = new Map<number, FichaCopiaInternoResumoDto>();
         for (const copia of copias) {
             copiaPorOriginal.set(copia.fichaOrigemId, copia);
@@ -96,7 +100,7 @@ export class FichaCopiaService {
             if (ficha.tipo !== TipoFichaEnum.JOGADOR) continue;
 
             const copia = copiaPorOriginal.get(ficha.id);
-            const original: FichaAgenteOriginalResumoDto = {
+            const fichaAgenteOriginalResumoDto: FichaAgenteOriginalResumoDto = {
                 id: ficha.id,
                 nome: ficha.nome,
                 cor: ficha.cor ?? null,
@@ -107,7 +111,7 @@ export class FichaCopiaService {
                 copia: this.montarCopia(copia),
             };
 
-            originais.push(original);
+            originais.push(fichaAgenteOriginalResumoDto);
         }
 
         return originais;
@@ -136,8 +140,9 @@ export class FichaCopiaService {
         };
 
         const ficha = await this.fichaRepository.recuperarPorId(fichaRecuperarDto);
-        if (!ficha) throw new ResourceNotFoundException("Ficha");
+        if (!ficha) throw new ResourceNotFoundException(NOME_FICHA);
 
+        // Em texto, parte por parte.
         const fichaLeituraDto: FichaLeituraDto = {
             id: ficha.id,
             nome: ficha.nome,
@@ -192,22 +197,30 @@ export class FichaCopiaService {
             fichaOrigemId: original.id,
         };
 
-        const criada = await this.criarCopia(fichaInternoCriarDto, imagem);
+        const criada = await this.criarFicha(fichaInternoCriarDto, imagem);
 
         // A resposta é a cópia aberta.
-        const copiaRecuperarDto: FichaRecuperarDto = {
+        const copia = await this.abrirCopia(criada, usuarioAtivo);
+
+        return copia;
+    }
+
+    private async abrirCopia(criada: FichaCriadaDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRecuperadaDto> {
+        const fichaRecuperarDto: FichaRecuperarDto = {
             id: criada.id,
         };
 
-        const copia = await this.fichaAgenteService.recuperarFicha(copiaRecuperarDto, usuarioAtivo);
+        const copia = await this.fichaAgenteService.recuperarFicha(fichaRecuperarDto, usuarioAtivo);
 
         return copia;
     }
 
     private async copiarImagem(original: FichaRecuperadaDto): Promise<StorageImageSaved | null> {
+        // Sem imagem não há o que copiar.
         if (original.imagemUrl === null) return null;
 
-        const storageImageCopy = {
+        // A cópia do arquivo.
+        const storageImageCopy: StorageImageCopy = {
             caminho: original.imagemUrl,
             pasta: StorageFolderEnum.AGENTES,
         };
@@ -217,7 +230,7 @@ export class FichaCopiaService {
         return imagem;
     }
 
-    private async criarCopia(dto: FichaInternoCriarDto, imagem: StorageImageSaved | null): Promise<FichaCriadaDto> {
+    private async criarFicha(dto: FichaInternoCriarDto, imagem: StorageImageSaved | null): Promise<FichaCriadaDto> {
         try {
             const criada = await this.fichaRepository.criarFicha(dto);
             return criada;

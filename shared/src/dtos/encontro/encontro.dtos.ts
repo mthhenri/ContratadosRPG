@@ -473,3 +473,8 @@ export interface EncontroIniciativaRolarDto {
   readonly encontroId: number;
   readonly iniciativaPorCombatente: Readonly<Record<number, number>>;
 }
+
+/** A recuperação individual de um combatente. */
+export interface EncontroCombatenteRecuperarDto {
+  readonly id: number;
+}

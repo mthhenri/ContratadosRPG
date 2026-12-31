@@ -517,3 +517,9 @@ export interface FichaJogadorDadosDto {
    */
   readonly historia?: string;
 }
+
+/** A ficha que mudou e o combate da campanha que a mostra. */
+export interface FichaCombateSincronizarDto {
+  readonly id: number;
+  readonly campanhaId: number;
+}

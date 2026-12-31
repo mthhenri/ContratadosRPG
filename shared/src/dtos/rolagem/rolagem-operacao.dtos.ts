@@ -141,14 +141,7 @@ export interface RolagemExclusaoIdentidadeRecortarDto {
  * **visualização** da ficha (§14, reusa `FichaService.recuperarFicha` — quem pode ver a ficha pode
  * ver o histórico dela). Paginado (`executarConsultaPaginada`, §10.5), mais recente primeiro.
  */
-export interface RolagemListarDto {
-  readonly fichaId: number;
-  readonly pagina: number;
-  readonly itensPorPagina: number;
-}
-
-/** Entrada interna da listagem paginada do histórico — `pagina`/`itensPorPagina` já resolvidos. */
-export interface RolagemInternoListarDto {
+export interface RolagemHistoricoListarDto {
   readonly fichaId: number;
   readonly pagina: number;
   readonly itensPorPagina: number;
@@ -159,25 +152,25 @@ export interface RolagemInternoListarDto {
  * **membro** da campanha (mesmo gate de `FichaService.listarFichas`); o recorte de visibilidade
  * (`PRIVADA` só para o autor ou o mestre) é resolvido na service/repository, nunca no frontend.
  */
-export interface RolagemCampanhaListarDto {
+export interface RolagemFeedListarDto {
   readonly campanhaId: number;
 }
 
-/** Entrada interna da listagem do feed — `ehMestre` já resolvido pela service (papel do solicitante). */
-export interface RolagemCampanhaInternoListarDto {
+/** O feed que um membro vê — `ehMestre` já resolvido pela service (papel do solicitante). */
+export interface RolagemFeedMembroListarDto {
   readonly campanhaId: number;
   readonly usuarioId: number;
   readonly ehMestre: boolean;
 }
 
 /**
- * Entrada interna da listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —
+ * Listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —
  * alimenta o painel de espectador e a prévia de jogador (`shared/dtos/campanha`). Diferente de
- * `RolagemCampanhaInternoListarDto` (feed de atividade recente, teto de 50 linhas, inclui
+ * `RolagemFeedMembroListarDto` (feed de atividade recente, teto de 50 linhas, inclui
  * `PRIVADA` do autor/mestre): aqui o recorte é sempre e só `PUBLICA`, qualquer que seja quem
  * pede — por isso não carrega `usuarioId`/`ehMestre`.
  */
-export interface RolagemCampanhaPublicaInternoListarDto {
+export interface RolagemFeedPublicoListarDto {
   readonly campanhaId: number;
   readonly pagina: number;
   readonly itensPorPagina: number;
@@ -191,6 +184,11 @@ export interface RolagemExcluirDto {
   readonly id: number;
 }
 
+/** A rolagem que vai ser excluída, lida antes para saber a sala do aviso. */
+export interface RolagemExclusaoRecuperarDto {
+  readonly id: number;
+}
+
 /**
  * Saída da exclusão — também o payload de `rolagem:excluida` no tempo real. Carrega só o necessário
  * para cada cliente tirar a rolagem da lista e para o gateway escolher a sala: nada do conteúdo
@@ -201,4 +199,16 @@ export interface RolagemExcluidaDto {
   readonly fichaId: number | null;
   readonly campanhaId: number | null;
   readonly visibilidade: RolagemVisibilidadeEnum;
+}
+
+/** Quem vai rolar sem ficha própria tem de ser o mestre da campanha. */
+export interface RolagemMestreValidarDto {
+  readonly campanhaId: number;
+  readonly usuarioId: number;
+}
+
+/** Quem recebe um aviso de rolagem tem de continuar na campanha; `null` é rolagem sem campanha. */
+export interface RolagemMembroEventoValidarDto {
+  readonly campanhaId: number | null;
+  readonly usuarioId: number;
 }
