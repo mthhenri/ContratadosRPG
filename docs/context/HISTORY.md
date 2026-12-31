@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: o resto e a volta à Lucide
+
+- Lote do resto escolhido em pranchas; a cena de combate virou a `Swords` da Lucide depois de uma busca no Iconify.
+- Depois o autor comparou cada desenho nosso com o par da Lucide: 42 passaram para a biblioteca e 61 continuam nossos.
+- Glifos de classe com o nome da 5.0 (`guerreiro`, `artilheiro`, `analista`), `link` e `chama` viram
+  `fragmento-acoplar` e `fragmento-consumir`, e sai `habilidade-geral-melhorada`.
+- Pares quase iguais, apontados ao autor: sanidade e dano mental; arma de fogo e artilheiro; cena furtiva e espectador.
+- Testes, lint e build do `frontend-v5` conferidos sobre o conteúdo commitado; aba Membros vista ao vivo.
+
 ## 2026-12-31 — ícones do site da 5.0.0: itens e categorias
 
 - Desenhos escolhidos pelo autor. Nasce `escudos`; proteções vira o colete. Os três de fragmento são provisórios: o

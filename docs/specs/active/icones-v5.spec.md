@@ -36,6 +36,16 @@ continuam nossos, num padrão único. Vale só para o `frontend-v5/`.
   vira o colete; nasce o de escudos. Os três de fragmento são provisórios: o autor vai mexer nos tipos. Papel de
   jogador, conta admin, conta de teste e modificador de atributo ganham nome próprio com o desenho antigo.
 
+- [DECIDIDO pelo autor] Lote do resto (31/12/2026): maestria, vendas e cena de investigação ficam como estavam; o
+  crítico mantém a estrela, com o D6 novo atrás. Depois: DT com o medidor, patente com a medalha de fita em V,
+  simulação com o cubo projetado, perseguição com a seta atrás do alvo e machucado com a rachadura inteira. A cena de combate passa a usar as
+  espadas da Lucide.
+
+- [DECIDIDO pelo autor] Volta à Lucide (31/12/2026): 42 desenhos desta parte passam a vir da biblioteca; os nossos
+  ficam só onde o autor não quis o par. Os glifos de classe ganham o nome da 5.0 (`guerreiro`, `artilheiro`,
+  `analista`), `link` e `chama` viram `fragmento-acoplar` e `fragmento-consumir`, e sai
+  `habilidade-geral-melhorada`, que não existe mais. Vida, Energia e Defesa vêm da Lucide, preenchidos.
+
 ## Parte 3: ícones novos
 
 - [PROPOSTA] Condições (só 3 das 28 têm ícone), os 10 atributos, dinheiro, deslocamento, iniciativa e lesão.

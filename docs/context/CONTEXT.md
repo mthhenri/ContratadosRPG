@@ -65,7 +65,7 @@
 > pronta. Na parte 5, a
 > [visual-05](../specs/active/visual-05-campanhas.spec.md), a lista de campanhas e a campanha do Mestre
 > estão prontas. Os ícones seguem em paralelo ([icones-v5](../specs/active/icones-v5.spec.md)): genéricos da
-> Lucide, dados, dano, habilidade, reação, classes, arquétipos, itens e categorias prontos; falta o resto.
+> Lucide, refino e volta à Lucide prontos; falta a parte 3, dos ícones novos.
 > **Próxima tarefa:** o corte 5c (jogador, quem assiste e prévia), quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo

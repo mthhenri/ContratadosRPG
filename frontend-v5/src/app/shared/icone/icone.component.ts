@@ -173,8 +173,8 @@ export type IconeNome =
   | 'fragmento'
   | 'fragmento-construtor'
   | 'fragmento-potencializador'
-  | 'link'
-  | 'chama'
+  | 'fragmento-acoplar'
+  | 'fragmento-consumir'
   | 'dado'
   | 'dado-mais'
   | 'dados'
@@ -232,12 +232,12 @@ export type IconeNome =
     | "combatente"
     | "especialista"
     | "suporte"
-    | "lutador"
-    | "mercenario"
+    | "guerreiro"
+    | "artilheiro"
     | "vanguarda"
     | "engenheiro"
     | "assassino"
-    | "academico"
+    | "analista"
     | "paramedico"
     | "diplomata"
     | "comandante"
@@ -260,7 +260,6 @@ export type IconeNome =
     | "dano-geral"
     | "dano-composto"
     | "habilidade-geral"
-    | "habilidade-geral-melhorada"
     | "habilidade-classe"
     | "habilidade-arquetipo"
     | "habilidade-subclasse"
