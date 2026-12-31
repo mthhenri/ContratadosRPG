@@ -254,6 +254,13 @@
 
 ## Abertas
 
+### I-066 — Levar ao kit genérico a revisão das skills de 31/12 · docs/generic_base
+
+- **Ideia:** espelhar em `docs/generic_base/` o que mudar na revisão das skills do projeto.
+- **Origem:** revisão pedida pelo autor, skill a skill; o kit pede o espelho ou este registro.
+- **Por quê:** o kit ainda tem `dto-conventions` e não tem skill de padrão de código.
+- **Custo aparente:** só documentação, depois que a revisão terminar.
+
 ### I-065 — Decidir o destino das specs antigas · processo/documentação
 
 - **Ideia:** rever `docs/specs/` (principalmente `done/` e o que está parado no `backlog/`) e decidir o que fica, o que

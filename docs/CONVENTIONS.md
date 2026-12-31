@@ -72,12 +72,29 @@ campanha-listagem.page.ts
 - Recuperação individual sempre `EntidadeRecuperarDto { id: number }` — nunca primitivo
 - Toda operação usa DTO mesmo com um único campo — zero primitivos em assinaturas
 - O `id` de `@Param`/`@Query` é injetado no DTO **pela controller** — service e repository nunca recebem `id` solto
-- `alterar` idem: id dentro do DTO (`EntidadeInternoAlterarDto`), nunca `alterar(id, dados)`
+- `alterar` idem: id dentro do DTO (`EntidadeAlterarDto`), nunca `alterar(id, dados)`
 - Nenhum DTO é alias ou re-export de outro
 - **Herança:** negócio nunca herda negócio (nem subclasse vazia); negócio herda apenas core
   (`PaginatedResult<TItem>` — classe — e `StandardResponse<TData>` — interface, montada pelo interceptor)
 
 **Localização:** sempre em `shared/src/dtos/[modulo]/` — nunca dentro de `backend/` ou `frontend/`
+
+### Web: o que vai para fora (31/12/2026)
+
+- **Só o que sai da API se marca.** O que vem do navegador ou vai para ele é web DTO, com `Web` logo antes de `Dto`
+  (`UsuarioCriarWebDto`, `UsuarioCriadoWebDto`, `UsuarioResumoWebDto`). Vale para todo tipo de DTO, inclusive
+  value-object, consulta computada e aviso em tempo real.
+- **O resto é de dentro da API e não leva marca.** `Interno` não faz parte do padrão: não se cria DTO novo com ele.
+- Quando o GUID chegar ao site da 5.0.0, a web DTO dele deixa de levar `id` e leva `identificador`. Até lá, leva o
+  `id`, como hoje. Ainda em aberto: o nome dos campos que apontam para outro registro e o que o site da 4.1.4 recebe
+  ([discussão](specs/backlog/guid-no-site-v5/discussao.md)).
+
+**O código ainda está no nome antigo** (`Interno` no que não sai, sem `Web` no que sai). Renomear é tarefa própria.
+
+| Nome antigo | No padrão |
+|---|---|
+| `CampanhaCriarDto` (vem da tela) | `CampanhaCriarWebDto` |
+| `CampanhaInternoCriarDto` (o que é gravado) | `CampanhaCriarDto` |
 
 **Paginação e `allRows`:** listagens paginadas usam `pagina`, `itensPorPagina`,
 `ordenarPor`, `direcao`; o DTO de filtro pode expor `allRows?: boolean` (inglês) que omite
@@ -89,15 +106,32 @@ boolean padrão. Listagens que já retornam tudo não recebem `allRows`.
 
 ## Métodos
 
-Padrão: `verbo + entidade`, sem preposições, sem abreviações:
+**O nome do método sai do nome do DTO que ele recebe**, e o do DTO sai do nome do método. Vale para controller, service e
+repository, nos métodos públicos e nos internos.
+
+| Passo | `UsuarioCriarWebDto` |
+|---|---|
+| 1. Tire `Dto` e `Web` (no nome antigo, também `Interno`) | `UsuarioCriar` |
+| 2. Passe o verbo do fim para o começo | `criarUsuario` |
+| 3. Se a classe é a da própria entidade, tire a entidade | `criar` |
+
+| DTO | Na classe da entidade | Fora dela |
+|---|---|---|
+| `UsuarioCriarDto` | `criar` | `criarUsuario` |
+| `UsuarioSenhaAlterarDto` | `alterarSenha` | `alterarUsuarioSenha` |
+| `UsuarioLoginValidarDto` | `validarLogin` | `validarUsuarioLogin` |
+
+**Do método para o DTO**, o caminho volta: verbo para o fim, entidade na frente, `Dto` no fim, e `Web` antes dele se vai
+para fora. `alterarSenha`, na classe do usuário, recebe `UsuarioSenhaAlterarDto`.
+
+**Exceção: os seis métodos da genérica** (`listar`, `recuperar`, `criar`, `alterar`, `excluir`, `reativar`) recebem
+qualquer DTO que a entidade declara. `recuperar` com `UsuarioLoginRecuperarDto` continua `recuperar`: DTO novo não cria
+método novo.
+
+Sem preposições e sem abreviações. Há métodos com o nome antigo, como `criarFicha` na service da ficha: método novo
+segue a regra, e renomear os antigos é tarefa própria.
 
 ```typescript
-// ✅
-criarFicha()          listarFichas()         recuperarFicha()
-alterarFicha()        excluirFicha()         validarLogin()
-criarCampanha()       regenerarConvite()     entrarCampanha()
-concederAcesso()      revogarAcesso()        calcularVida()
-
 // ❌
 createFicha()         getFicha()             findByLogin()
 calcVida()            checkAcesso()          atualizarFicha()

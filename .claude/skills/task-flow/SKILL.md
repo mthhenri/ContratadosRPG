@@ -36,7 +36,7 @@ description: >
 
 Exatamente o que a spec define — sem extrapolar, sem "já que estou aqui". Achado fora do escopo
 vira entrada em `PROBLEMS.md` (defeito) ou `IDEAS.md` (melhoria), nunca diff desta task. Para
-nomear um DTO, use a skill `dto-conventions`; para verificar UI ao vivo, use `verify`.
+nomear um DTO, use a skill `dto`; para escrever o código, `padrao-codigo`; para verificar UI ao vivo, `verify`.
 
 ## 3. Gates — comandos reais
 

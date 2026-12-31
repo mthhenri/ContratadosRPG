@@ -31,7 +31,7 @@ src/
 | Peça técnica: pasta, arquivo, classe, decorator | inglês | `generics/`, `TransactionService`, `@Transactional()` |
 | Verbo de service e repositório | português | `listar`, `recuperar`, `criar`, `alterar`, `excluir` |
 | Negócio e jogo | português | `usuario`, `alterarTipo`, `validarMestre` |
-| Método | verbo e entidade, sem abreviar e sem "de", "do", "por", "pela" | `validarLogin`, `revogarTokens` |
+| Método | sai do nome do DTO ([CONVENTIONS](../docs/CONVENTIONS.md), "Métodos"); sem abreviar e sem "de", "do", "por", "pela" | `UsuarioSenhaAlterarDto` → `alterarSenha` |
 | DTO | `Entidade + Complemento? + Verbo + Dto` | `UsuarioSenhaAlterarDto` |
 | O que é injetado | o nome da classe, com a inicial minúscula | `usuarioRepository` |
 | Variável de um objeto montado | o nome do DTO | `usuarioExcluirDto` |
@@ -109,7 +109,8 @@ Nem chamada, nem `await`, nem conta, nem objeto montado no `return`.
 ## 4. Os DTOs
 
 - Entrada no infinitivo (`UsuarioCriarDto`), saída no particípio (`UsuarioCriadoDto`), lista é `ResumoDto`.
-- `Interno` é o que nunca vai ao navegador.
+- O que vai para fora da API leva `Web` antes de `Dto`; o resto não leva marca. `Interno` não se usa em DTO novo, e os
+  que existem saem quando forem renomeados ([CONVENTIONS](../docs/CONVENTIONS.md), "Web: o que vai para fora").
 - **Cada uso tem o seu.** Para derrubar os tokens é `UsuarioTokenRevogarDto`, não o `UsuarioRecuperarDto` emprestado.
 - A assinatura recebe o DTO inteiro, `(dto: XDto)`, sem desestruturar e sem primitivo solto. No corpo, `dto.id`.
 - Um método não recebe `A | B`. Se dois caminhos gravam a mesma coisa, é um DTO só.

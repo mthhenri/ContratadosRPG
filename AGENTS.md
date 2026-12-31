@@ -307,18 +307,23 @@ DTOs seguem `Entidade + Complemento? + Verbo + Dto`:
 - entrada: infinitivo (`FichaCriarDto`, `FichaAlterarDto`);
 - saída: particípio (`FichaCriadaDto`, `FichaAlteradaDto`);
 - listagem: saída resumida (`FichaResumoDto`);
-- operação interna: complemento `Interno` antes do verbo;
+- o que vai para fora da API: `Web` antes de `Dto` (`FichaCriarWebDto`);
 - consultas calculadas: `Entidade + Recorte + Dto`, sem verbo;
 - value objects: somente o nome do conceito + `Dto`.
 
+Só o que sai da API se marca; o resto não leva marca. O código ainda tem `Interno`
+e DTOs de fora sem `Web`: não crie `Interno` novo. Detalhe em
+`docs/CONVENTIONS.md`, "Web: o que vai para fora".
+
 DTOs de negócio declaram seus campos e nunca herdam de outros DTOs de negócio.
 A única herança permitida é de DTOs core genéricos/arquiteturais. Todo DTO vive
-em `shared/src/dtos/`; consulte `.agents/skills/dto-conventions/SKILL.md` antes
-de criar ou nomear um DTO.
+em `shared/src/dtos/`; consulte `.agents/skills/dto/SKILL.md` antes de criar ou
+nomear um DTO.
 
-Use `alterar`, nunca `atualizar`; métodos seguem `verbo + entidade`; não abrevie
-variáveis; enums são string enums em `shared/src/enums/`, com valores
-`SCREAMING_SNAKE_CASE` iguais aos nomes.
+Use `alterar`, nunca `atualizar`; o nome do método sai do nome do DTO que ele
+recebe (`docs/CONVENTIONS.md`, "Métodos"); não abrevie variáveis; enums são string enums em `shared/src/enums/`, com valores
+`SCREAMING_SNAKE_CASE` iguais aos nomes. Antes de escrever código, consulte
+`.agents/skills/padrao-codigo/SKILL.md`.
 
 ## Backend, SQL e dados
 

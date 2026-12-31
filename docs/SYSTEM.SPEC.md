@@ -232,10 +232,13 @@ Ver `CONVENTIONS.md` para a referência completa com exemplos. Resumo normativo:
   Nunca `Atualizar/Atualizado` — sempre `Alterar/Alterado`. Complemento inteiro antes do
   verbo (`FichaDadosAlterarDto`, nunca `FichaAlterarDadosDto`). Recuperação individual
   sempre `EntidadeRecuperarDto { id: number }`.
+- **Web DTO:** só o que sai da API se marca, com `Web` antes de `Dto`; o resto não leva marca, e `Interno` não se usa
+  em DTO novo. Ver `CONVENTIONS.md`, "Web: o que vai para fora".
 - **Herança de DTO:** negócio nunca herda negócio; negócio herda apenas core
   (`PaginatedResult<T>`, classe). Nenhum DTO é alias/re-export de outro.
-- **Métodos:** `verbo + entidade`, português, sem abreviações — `criarCampanha()`,
-  `validarLogin()` (nunca `existeLogin`).
+- **Métodos:** o nome sai do nome do DTO — verbo na frente, sem `Dto`, `Web` nem a entidade da própria classe
+  (`UsuarioSenhaAlterarDto` → `alterarSenha`). Português, sem abreviações (nunca `existeLogin`). Ver `CONVENTIONS.md`,
+  "Métodos".
 - **Variáveis:** nunca abreviadas.
 - **Enums:** string enum, valor igual ao nome, SCREAMING_SNAKE_CASE, sempre em `shared/src/enums/`.
 - **Zero primitivos** em assinaturas de service e repository — sempre DTO, mesmo com um

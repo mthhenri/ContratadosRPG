@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — skills: `dto` e `padrao-codigo`; nome de DTO interna e web
+
+- O autor decidiu revisar todas as skills, uma por vez. A `dto-conventions` virou `dto` (manda montar o objeto sem
+  spread, diz em que nome a feature está e cobre os passos da genérica) e nasceu a `padrao-codigo`.
+- Regra do autor: **só o que sai da API se marca**, com `Web`; `Interno` não se usa em DTO novo (`CONVENTIONS.md`,
+  "Web: o que vai para fora"). O código ainda está no nome antigo, e renomear é tarefa própria.
+- Regra do autor: **o nome do método sai do nome do DTO**, sem `Dto`, `Web` nem a entidade da própria classe
+  (`CONVENTIONS.md`, "Métodos").
+- `design-fidelity` revisada: separa os dois sites, exige o primitivo com os inputs e manda perguntar quando ele falta,
+  e não formata o site inteiro.
+- Comentários em `shared/src/dtos/` ainda citam `dto-conventions`; saem junto com a troca dos nomes.
+- Faltam as outras skills ([discussão](../specs/backlog/guid-no-site-v5/discussao.md)).
+
 ## 2026-12-31 — API: o padrão se espalha pelas features
 
 Cada feature é comparada com o código anterior em cópias do banco local, com os mesmos pedidos nas duas APIs.
