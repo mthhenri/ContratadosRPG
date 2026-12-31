@@ -98,6 +98,8 @@ export const dtos = {
     CampanhaInventarioAlteradoDto: {"campanhaId":"number"},
     CampanhaIdentidadeSeguraDto: {"id":"number","nome":"string","descricao":"string|null","naBase":"boolean"},
     CampanhaPainelEspectadorRecuperarDto: {"campanhaId":"number","pagina":"number","itensPorPagina":"number"},
+    CampanhaEncontroEspectadorRecuperarDto: {"campanhaId":"number"},
+    CampanhaPainelAcessoValidarDto: {"campanhaId":"number"},
     CampanhaPainelEspectadorDto: {"cenaAtiva?":{"id":"number","campanhaId":"number","nome":"string","tipo":["COMBATE","INVESTIGACAO","FURTIVA","PERSEGUICAO","RESISTENCIA"],"status":["PLANEJADA","ATIVA","ENCERRADA"],"encontro":"object|null"},"campanha":{"id":"number","nome":"string","descricao":"string|null","naBase":"boolean"},"rolagens":{"itens":"object","totalItens":"number","paginaAtual":"number","totalPaginas":"number"},"encontroAtivo":{"id":"number","campanhaId":"number","cenaId":"number","nome":"string","status":["MONTAGEM","ATIVO","ENCERRADO"],"rodadaAtual":"number","turnoIndice":"number","combatentes":"object","ordemRodada":"object","eventos":"object"},"fichas":"object","membros":"object"},
     CampanhaAcessoAlteradoDto: {"campanhaId":"number"},
     CampanhaPreviaJogadorRecuperarDto: {"campanhaId":"number","usuarioAlvoId":"number"},

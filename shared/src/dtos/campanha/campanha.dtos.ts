@@ -703,6 +703,16 @@ export interface CampanhaPainelEspectadorRecuperarDto {
   readonly itensPorPagina: number;
 }
 
+/** O encontro ativo do painel do espectador, sem a paginação do painel. */
+export interface CampanhaEncontroEspectadorRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** O que diz se a pessoa pode ver o painel do espectador desta campanha. */
+export interface CampanhaPainelAcessoValidarDto {
+  readonly campanhaId: number;
+}
+
 /**
  * Saída da projeção do painel de espectador (decisão de produto #5, `fichas`/`membros` estendidos
  * na m8-07) — identidade segura + feed paginado de rolagens exclusivamente `PUBLICA` + o painel de

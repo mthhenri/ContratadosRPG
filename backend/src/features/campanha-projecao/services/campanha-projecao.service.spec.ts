@@ -415,7 +415,7 @@ describe('CampanhaProjecaoService', () => {
 
       await expect(
         service.recuperarEncontroAtivoPainelEspectador(
-          { campanhaId: 3, pagina: 1, itensPorPagina: 1 },
+          { campanhaId: 3 },
           usuarioEspectador,
         ),
       ).resolves.toBeNull();

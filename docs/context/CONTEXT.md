@@ -70,7 +70,7 @@
 > **Próxima tarefa:** a parte 6 do visual (combate e cenas), quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **API:** o padrão de escrita foi aprovado ([`backend/PADRAO.md`](../../backend/PADRAO.md)) e vale em `usuario`,
-> `impersonacao`, `patchnote` e `rolagem`; falta espalhar pelas outras features ([spec](../specs/active/api-generica.spec.md)).
+> `impersonacao`, `patchnote`, `rolagem` e `campanha-projecao`; falta espalhar pelas outras features ([spec](../specs/active/api-generica.spec.md)).
 
 > **Telas do mestre (2026-11-28):** [`ui-43`](../specs/done/ui-43-mestre-defeitos-navegacao.spec.md)
 > concluída. A coluna de ações é uma barra só para o site (aberta numa tela, aberta em todas) e recolhe
