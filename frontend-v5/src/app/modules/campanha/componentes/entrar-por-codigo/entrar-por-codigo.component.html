@@ -1,0 +1,24 @@
+<form class="entrar" [formGroup]="formulario" (ngSubmit)="entrar()">
+    <app-campo class="entrar__campo" rotulo="Código de convite">
+        <input
+            class="campo__controle"
+            type="text"
+            placeholder="Código de convite"
+            autocapitalize="characters"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="codigoConvite"
+            required
+        />
+    </app-campo>
+    <button
+        app-botao
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        type="submit"
+        [disabled]="enviando()"
+    >
+        {{ enviando() ? "Entrando…" : "Entrar" }}
+    </button>
+</form>

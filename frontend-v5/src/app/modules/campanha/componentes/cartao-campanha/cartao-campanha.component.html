@@ -1,0 +1,120 @@
+<app-cartao
+    class="campanha-cartao"
+    [class.campanha-cartao--critica]="campanha().temFichaCritica"
+    [titulo]="etiqueta()"
+>
+    <span cartaoFim class="campanha-cartao__quando">{{ alterada() }}</span>
+
+    <div class="campanha-cartao__corpo">
+        <div class="campanha-cartao__info">
+            <h2 class="campanha-cartao__nome">{{ campanha().nome }}</h2>
+            @if (campanha().descricao; as descricao) {
+                <p class="campanha-cartao__descricao">{{ descricao }}</p>
+            }
+            <p class="campanha-cartao__contagem">{{ contagem() }}</p>
+            @if (campanha().temFichaCritica) {
+                <p class="campanha-cartao__alerta">
+                    <app-icone nome="alerta" /> {{ campanha().fichaCriticaNome }} em estado crítico
+                </p>
+            }
+            @if (minhaEmTexto(); as texto) {
+                <p class="campanha-cartao__contagem">{{ texto }}</p>
+            }
+            <div class="campanha-cartao__acoes">
+                <a
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    class="campanha-cartao__abrir"
+                    [attr.aria-label]="'Abrir ' + campanha().nome"
+                    [routerLink]="rota()"
+                >
+                    Abrir campanha
+                </a>
+                @if (campanha().codigoConvite; as codigo) {
+                    @let copiado = copiador.copiado() === codigo;
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        class="campanha-cartao__convite"
+                        type="button"
+                        [attr.aria-label]="
+                            copiado ? 'Código copiado' : 'Copiar o convite de ' + campanha().nome
+                        "
+                        (click)="copiador.copiar(codigo)"
+                    >
+                        <app-icone [nome]="copiado ? 'check' : 'copiar'" />
+                        <span class="campanha-cartao__rotulo">{{ copiado ? "Copiado" : "Convite" }}</span>
+                        {{ codigo }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (rostos().length > 0) {
+            <div class="campanha-cartao__esquadrao">
+                <ul class="campanha-cartao__rostos">
+                    @for (agente of rostos(); track agente.id) {
+                        <li>
+                            <a
+                                class="campanha-cartao__rosto"
+                                [routerLink]="['/fichas', agente.id]"
+                                [attr.aria-label]="'Abrir a ficha de ' + agente.nome"
+                            >
+                                <app-retrato
+                                    class="campanha-cartao__foto"
+                                    [imagemUrl]="agente.imagemUrl"
+                                    [cor]="agente.cor"
+                                />
+                                <strong class="campanha-cartao__quem">{{ agente.nome }}</strong>
+                            </a>
+                            <app-barra-recurso
+                                recurso="vida"
+                                rotulo="Vida"
+                                tamanho="compacto"
+                                [atual]="agente.vidaAtual"
+                                [maximo]="agente.vidaMaxima ?? agente.vidaAtual"
+                            />
+                        </li>
+                    }
+                </ul>
+                @if (demais() > 0) {
+                    <p class="campanha-cartao__contagem">e mais {{ demais() }}</p>
+                }
+            </div>
+        } @else if (minha(); as agente) {
+            <div class="campanha-cartao__minha">
+                <a
+                    class="campanha-cartao__rosto"
+                    [routerLink]="['/fichas', agente.id]"
+                    [attr.aria-label]="'Abrir a ficha de ' + agente.nome"
+                >
+                    <app-retrato
+                        class="campanha-cartao__foto"
+                        [imagemUrl]="agente.imagemUrl"
+                        [cor]="agente.cor"
+                    />
+                </a>
+                <div class="campanha-cartao__ficha">
+                    <span class="campanha-cartao__rotulo">Sua ficha</span>
+                    <strong class="campanha-cartao__quem">{{ agente.nome }}</strong>
+                    <span class="campanha-cartao__rotulo">{{ formacao() }}</span>
+                    <app-barra-recurso
+                        recurso="vida"
+                        rotulo="Vida"
+                        [atual]="agente.vidaAtual"
+                        [maximo]="agente.vidaMaxima ?? agente.vidaAtual"
+                    />
+                    <app-barra-recurso
+                        recurso="energia"
+                        rotulo="Energia"
+                        [atual]="agente.energiaAtual"
+                        [maximo]="agente.energiaMaxima ?? agente.energiaAtual"
+                    />
+                </div>
+            </div>
+        }
+    </div>
+</app-cartao>

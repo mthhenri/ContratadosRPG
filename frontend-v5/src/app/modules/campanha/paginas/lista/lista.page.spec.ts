@@ -49,17 +49,38 @@ describe("ListaCampanhasPage", () => {
       }),
       campanha(3, "Terceira", { temFichaCritica: true, fichaCriticaNome: "Ágata" }),
     ]);
-    const linhas = [...raiz.querySelectorAll("app-linha-campanha")]
+    const linhas = [...raiz.querySelectorAll("app-cartao-campanha")]
       .map(({ textContent }) => textContent!.replace(/\s+/g, " "));
     expect(linhas[0]).toContain("Mestre");
-    expect(linhas[0]).toContain("4 membros · 2 fichas");
+    expect(linhas[0]).toContain("4 membros, 2 fichas");
     expect(linhas[1]).toContain("Zeca · Vida 10/97");
-    expect(linhas[1]).toContain("1 membro ·");
+    expect(linhas[1]).toContain("1 membro,");
     expect(linhas[2]).toContain("Ágata em estado crítico");
     expect(raiz.querySelector('[aria-label="Copiar o convite de Primeira"]')).not.toBeNull();
-    expect(raiz.querySelectorAll(".linha__copiar")).toHaveLength(1);
-    expect(texto()).toContain("Fichas em campo");
-    expect(raiz.querySelector("app-linha-campanha a")!.getAttribute("href")).toBe("/campanhas/1");
+    expect(raiz.querySelectorAll(".campanha-cartao__convite")).toHaveLength(1);
+    expect(texto()).toContain("Você mestra uma e joga em 2.");
+    expect(raiz.querySelector("app-cartao-campanha a")!.getAttribute("href")).toBe("/campanhas/1");
+  });
+
+  it("mostra o esquadrão do Mestre e a ficha de quem joga, sem travar se não vierem", () => {
+    const { api, raiz, responder, tela, texto } = montar();
+    responder([
+      campanha(1, "Mesa", { papel: "MESTRE" }),
+      campanha(2, "Outra", { minhaFichaResumo: { nome: "Zeca", vidaAtual: 10, vidaMaxima: 97 } }),
+    ]);
+    const ficha = (id: number, nome: string, campanhaId: number) => ({
+      id, nome, campanhaId, imagemUrl: null, nivel: 1, vidaAtual: 5, vidaMaxima: 9,
+      energiaAtual: 3, energiaMaxima: 4, classe: "COMBATENTE", arquetipo: "GUERREIRO",
+    });
+    api.expectOne(({ url, params }) => url.endsWith("/ficha") && params.get("campanhaId") === "1")
+      .flush({ sucesso: true, dados: [1, 2, 3, 4, 5].map((n) => ficha(n, `Agente ${n}`, 1)) });
+    api.expectOne(({ url }) => url.endsWith("/ficha/minhas"))
+      .flush({ sucesso: true, dados: [ficha(8, "Zeca", 2)] });
+    tela.detectChanges();
+    expect(raiz.querySelectorAll(".campanha-cartao__rostos li")).toHaveLength(4);
+    expect(texto()).toContain("e mais 1");
+    expect(texto()).toContain("Sua ficha");
+    expect(raiz.querySelector('[aria-label="Abrir a ficha de Zeca"]')).not.toBeNull();
   });
 
   it("cria uma campanha e abre a página dela", () => {
@@ -67,28 +88,27 @@ describe("ListaCampanhasPage", () => {
     responder([]);
     tocar("Criar campanha");
     escrever("nome", "   ");
-    raiz.querySelector("form")!.dispatchEvent(new Event("submit"));
+    raiz.querySelector("app-janela-campanha form")!.dispatchEvent(new Event("submit"));
     api.expectNone(({ method }) => method === "POST");
     escrever("nome", " Mesa nova ");
-    raiz.querySelector("form")!.dispatchEvent(new Event("submit"));
+    raiz.querySelector("app-janela-campanha form")!.dispatchEvent(new Event("submit"));
     const pedido = api.expectOne(({ method }) => method === "POST");
     expect(pedido.request.body).toEqual({ nome: "Mesa nova", descricao: undefined });
     pedido.flush({ sucesso: true, dados: { id: 12 } });
     expect(navegar).toHaveBeenCalledWith(["/campanhas", 12]);
   });
 
-  it("entra por código; se o código não vale, a janela fica com o que foi escrito", () => {
-    const { api, escrever, navegar, raiz, responder, tela, tocar } = montar();
+  it("entra por código; se o código não vale, o campo fica com o que foi escrito", () => {
+    const { api, escrever, navegar, raiz, responder, tela } = montar();
     responder([]);
-    tocar("Entrar por código");
     escrever("codigoConvite", " ABC123 ");
-    const enviar = () => raiz.querySelector("form")!.dispatchEvent(new Event("submit"));
+    const enviar = () => raiz.querySelector("app-entrar-por-codigo form")!.dispatchEvent(new Event("submit"));
     enviar();
     const primeiro = api.expectOne(({ url }) => url.endsWith("/campanha/entrar"));
     expect(primeiro.request.body).toEqual({ codigoConvite: "ABC123" });
     primeiro.flush(null, { status: 404, statusText: "Not Found" });
     tela.detectChanges();
-    expect(raiz.querySelector<HTMLInputElement>("form input")!.value).toBe(" ABC123 ");
+    expect(raiz.querySelector<HTMLInputElement>("app-entrar-por-codigo input")!.value).toBe(" ABC123 ");
     expect(navegar).not.toHaveBeenCalled();
     enviar();
     api.expectOne(({ url }) => url.endsWith("/campanha/entrar"))

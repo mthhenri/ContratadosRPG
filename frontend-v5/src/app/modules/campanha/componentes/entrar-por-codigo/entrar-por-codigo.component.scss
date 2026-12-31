@@ -1,0 +1,31 @@
+@use "tema/breakpoints" as bp;
+
+.entrar {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-8);
+
+    &__campo {
+        width: 190px;
+
+        @include bp.celular {
+            flex: 1;
+            width: auto;
+        }
+
+        // O rótulo continua para quem usa leitor de tela; o marcador do campo já diz o que é.
+        ::ng-deep .campo__rotulo {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        // O asterisco de obrigatório não cabe num campo sem rótulo à vista.
+        ::ng-deep .campo::after {
+            display: none;
+        }
+    }
+}

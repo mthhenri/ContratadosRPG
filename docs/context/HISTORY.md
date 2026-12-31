@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — visual-05, corte 5a: a lista de campanhas no visual novo
+
+Primeiro dos três cortes da [visual-05](../specs/active/visual-05-campanhas.spec.md), escrita hoje.
+
+- **Cartão por campanha** com o papel, há quanto tempo mudou, missão, membros e fichas, o convite do Mestre, os rostos
+  do esquadrão com a Vida e, para quem joga, a própria ficha com Vida e Energia. O código de convite virou campo à
+  vista na lista, no lugar da janela.
+- **Decisões do autor:** os quatro números viraram a frase; a cena no ar fica de fora, porque a lista da API não a
+  traz; para os rostos, o site pede o esquadrão de cada campanha mestrada e as próprias fichas uma vez.
+- 1840 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
+- **Verificado ao vivo** nos dois temas e três tamanhos; criar campanha e entrar por código (certo e errado) feitos
+  pela tela. Os cartões de quem joga com ficha, de quem assiste e o alerta foram vistos com respostas simuladas.
+  Diferenças para a cópia na [comparação](../specs/active/visual-05-campanhas/comparacao-5a.md).
+
 ## 2026-12-30 — visual-04, corte 4c: a criação no visual novo, e a visual-04 fecha
 
 Último corte da [visual-04](../specs/done/visual-04-fichas.spec.md).

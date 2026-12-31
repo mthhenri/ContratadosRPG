@@ -1,0 +1,157 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.campanha-cartao {
+    display: block;
+
+    &--critica ::ng-deep > .cartao::before {
+        background: var(--accent);
+    }
+
+    &__quando {
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    // Duas metades: a mesa escrita à esquerda, quem está nela à direita.
+    &__corpo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+        gap: 32px;
+
+        @include bp.tablet {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+        }
+    }
+
+    &__info {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__nome {
+        margin: 0;
+        font: 900 40px/0.95 var(--font-titulo);
+        text-transform: uppercase;
+        color: var(--text);
+    }
+
+    &__descricao,
+    &__contagem,
+    &__alerta {
+        margin: 0;
+        font: 16px/1.5 var(--font-sans);
+        color: var(--text);
+    }
+
+    &__contagem {
+        font-size: 15px;
+        color: var(--text-mute);
+    }
+
+    &__alerta {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        font-size: 15px;
+        color: var(--vida-texto);
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-12);
+        margin-top: auto;
+        padding-top: var(--space-4);
+    }
+
+    &__abrir,
+    &__convite {
+        @include bp.celular {
+            flex: 1 1 100%;
+            justify-content: center;
+        }
+    }
+
+    &__rotulo {
+        font: 14px/1.35 var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__rostos {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include bp.mobile {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        li {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+            min-width: 0;
+        }
+    }
+
+    &__rosto {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-width: 0;
+        text-decoration: none;
+    }
+
+    &__foto {
+        width: 100%;
+        height: 146px;
+    }
+
+    &__quem {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 600 16px/1.3 var(--font-sans);
+        color: var(--text);
+    }
+
+    &__minha {
+        display: flex;
+        align-items: center;
+        gap: var(--space-16);
+        min-width: 0;
+
+        .campanha-cartao__rosto {
+            flex: 0 0 126px;
+
+            @include bp.mobile {
+                flex-basis: 92px;
+            }
+        }
+
+        .campanha-cartao__quem {
+            font-size: 20px;
+        }
+    }
+
+    &__ficha {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+    }
+}

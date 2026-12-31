@@ -1,64 +1,76 @@
 @use "tema/breakpoints" as bp;
+@use "tema/titulo" as titulo;
 
+// A página simples do visual novo (`VISUAL.md`), como a lista de fichas.
 .campanhas {
-    max-width: 90vw;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "cabecalho acoes"
+        "conteudo conteudo";
+    align-items: end;
+    gap: var(--space-16);
+    width: 100%;
+    max-width: 1280px;
     margin: 0 auto;
+    padding: 6px 12px 16px;
 
-    @include bp.mobile {
-        max-width: none;
-        margin: 0;
+    // No celular, entrar e criar vêm depois das campanhas.
+    @include bp.celular {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "cabecalho"
+            "conteudo"
+            "acoes";
+        gap: var(--space-12);
+        padding: 0;
     }
 
-    &__contagem {
-        font: 11px var(--font-mono);
+    &__cabecalho {
+        grid-area: cabecalho;
+    }
+
+    &__titulo {
+        @include titulo.pagina;
+    }
+
+    &__apoio {
+        margin: var(--space-8) 0 0;
+        font: 16px/1.4 var(--font-sans);
         color: var(--text-mute);
     }
 
     &__acoes {
+        grid-area: acoes;
         display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 20px;
+        gap: var(--space-12);
+
+        @include bp.celular {
+            flex-direction: column;
+        }
     }
 
-    &__acao {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 16px;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-
-        @include bp.mobile {
-            width: 100%;
+    &__criar {
+        @include bp.celular {
             justify-content: center;
-            min-height: bp.$alvo-toque;
         }
     }
 
-    &__numeros {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 20px;
-
-        @include bp.mobile {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+    &__conteudo {
+        grid-area: conteudo;
+        min-width: 0;
     }
 
     &__lista {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--gap-grid);
         margin: 0;
         padding: 2px;
         list-style: none;
     }
 
     &__esqueleto {
-        height: 72px;
+        height: 220px;
     }
 }

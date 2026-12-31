@@ -5,23 +5,21 @@ import { finalize } from "rxjs";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
-import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { NotificacaoService } from "../../../../shared/ui/notificacao/notificacao.service";
 import { CampanhaService } from "../../campanha.service";
 import { PAPEIS } from "../../papel-membro";
 
-/** Entra numa campanha pelo código de convite. O código já diz se é de jogador ou de espectador. */
+/** O campo do código de convite, à vista na lista. O código diz se é de jogador ou de espectador. */
 @Component({
-  selector: "app-janela-entrar",
-  imports: [Botao, Campo, Modal, ReactiveFormsModule],
-  templateUrl: "./janela-entrar.component.html",
-  styleUrl: "../formulario-campanha.scss",
+  selector: "app-entrar-por-codigo",
+  imports: [Botao, Campo, ReactiveFormsModule],
+  templateUrl: "./entrar-por-codigo.component.html",
+  styleUrl: "./entrar-por-codigo.component.scss",
 })
-export class JanelaEntrar {
+export class EntrarPorCodigo {
   private readonly servico = inject(CampanhaService);
   private readonly notificacoes = inject(NotificacaoService);
 
-  readonly fechou = output<void>();
   readonly entrou = output<CampanhaEntradaDto>();
 
   protected readonly enviando = signal(false);
