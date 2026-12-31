@@ -49,9 +49,9 @@ describe("AcervoPage", () => {
     const nomes = [...raiz.querySelectorAll(".cartao-agente__nome")];
     expect(nomes.map(({ textContent }) => textContent)).toEqual(["Ágata", "Zeca"]);
     const cartao = raiz.querySelector("app-cartao-agente")!.textContent!.replace(/\s+/g, " ");
-    expect(cartao).toContain("Combatente, Guerreiro · Nível 3");
-    expect(cartao).toContain("Vida 10/40");
-    expect(cartao).toContain("Energia 5/20");
+    expect(cartao).toContain("Combatente, Guerreiro, nível 3");
+    expect(cartao).toMatch(/Vida 10\s*de\s*40/);
+    expect(cartao).toMatch(/Energia 5\s*de\s*20/);
     expect(raiz.querySelector("app-cartao-agente a")!.getAttribute("href")).toBe("/fichas/1");
   });
 
@@ -61,7 +61,7 @@ describe("AcervoPage", () => {
     expect(primeira.raiz.textContent).toContain("Nenhuma ficha ainda.");
     const acao = primeira.raiz.querySelector(".acervo__acao")!;
     expect(acao.getAttribute("href")).toBe("/fichas/nova");
-    expect(acao.textContent).toContain("Criar ficha");
+    expect(acao.textContent).toContain("Criar agente");
     TestBed.resetTestingModule();
 
     gravarRascunho(0, criarRascunho());
@@ -113,9 +113,10 @@ describe("AcervoPage", () => {
   it("mostra as fichas da 4.1.4, a cópia que já existe e quem não pode vir", () => {
     const { itens, raiz } = montarComAntigas();
     const textos = itens.map(({ textContent }) => textContent!.replace(/\s+/g, " "));
-    expect(textos[0]).toContain("Combatente, Guerreiro · Nível 4 · Campanha");
+    expect(textos[0]).toContain("Combatente, Guerreiro, nível 4");
+    expect(textos[0]).toContain("Campanha");
     expect(textos[0]).toContain("Trazer para o Contratados 5");
-    expect(textos[1]).toContain("Civil · Nível 4");
+    expect(textos[1]).toContain("Civil, nível 4");
     expect(textos[1]).toContain("O Civil ainda não existe no Contratados 5.");
     expect(itens[1].querySelector("button")).toBeNull();
     expect(textos[2]).toContain("Cópia de 28/12/2026");
@@ -160,6 +161,28 @@ describe("AcervoPage", () => {
     responder("/ficha/agente/copias", [resumo(40, "Dalva")]);
     expect(raiz.textContent).toContain("Cópias dos seus jogadores");
     expect(raiz.querySelector("app-cartao-agente a")!.getAttribute("href")).toBe("/fichas/40");
+  });
+
+  it("diz a campanha de cada ficha e busca por nome, classe ou campanha", () => {
+    const { raiz, responder, tela } = montar();
+    responder("/ficha/minhas", [{ ...resumo(1, "Ágata"), campanhaId: 7 }, resumo(2, "Zeca")]);
+    responder("/campanha", [{ id: 7, nome: "Turno da Noite" }]);
+    expect(raiz.querySelector(".acervo__apoio")!.textContent).toBe("2 suas, em uma campanha.");
+    expect([...raiz.querySelectorAll(".cartao-agente__campanha")]
+      .map(({ textContent }) => textContent)).toEqual(["Turno da Noite", "sem campanha"]);
+
+    const buscar = (texto: string) => {
+      const campo = raiz.querySelector<HTMLInputElement>(".acervo__busca input")!;
+      campo.value = texto;
+      campo.dispatchEvent(new Event("input"));
+      tela.detectChanges();
+      return [...raiz.querySelectorAll(".cartao-agente__nome")].map((nome) => nome.textContent);
+    };
+    expect(buscar("agata")).toEqual(["Ágata"]);
+    expect(buscar("noite")).toEqual(["Ágata"]);
+    expect(buscar("guerreiro")).toEqual(["Ágata", "Zeca"]);
+    expect(buscar("ninguém")).toEqual([]);
+    expect(raiz.textContent).toContain("Nenhuma ficha com isso.");
   });
 
   it("oferece tentar de novo quando a lista não abre", () => {

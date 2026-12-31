@@ -1,80 +1,91 @@
 <section class="acervo">
-    <app-cartao titulo="Fichas" nivelTitulo="h1">
-        <span cartaoIndice>//</span>
-        @if (agentes().length > 0) {
-            <span cartaoFim class="acervo__contagem" aria-hidden="true">
-                {{ agentes().length }}
-            </span>
-        }
-
-        <div class="acervo__acoes">
-            <a app-botao variante="primario" class="acervo__acao" routerLink="/fichas/nova">
-                <app-icone nome="novo-agente" />
-                {{ temRascunho ? "Continuar a criação" : "Criar ficha" }}
-            </a>
+    <header class="acervo__cabecalho">
+        <div>
+            <h1 class="acervo__titulo">Fichas</h1>
+            @if (resumo()) {
+                <p class="acervo__apoio">{{ resumo() }}</p>
+            }
         </div>
+        <a app-botao variante="primario" tamanho="medio" class="acervo__acao" routerLink="/fichas/nova">
+            <app-icone nome="novo-agente" />
+            {{ temRascunho ? "Continuar a criação" : "Criar agente" }}
+        </a>
+    </header>
 
-        @if (situacao() === "FALHOU") {
-            <app-estado-vazio
-                icone="alerta"
-                titulo="As fichas não abriram."
-                linhaApoio="Confira a sua internet e tente de novo."
-            >
-                <button
-                    estadoVazioAcao
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="medio"
-                    type="button"
-                    (click)="carregar()"
-                >
-                    Tentar de novo
-                </button>
-            </app-estado-vazio>
-        } @else if (agentes().length > 0) {
-            <ul class="acervo__lista">
-                @for (agente of agentes(); track agente.id) {
-                    <li>
-                        <app-cartao-agente
-                            [agente]="agente"
-                            [copia]="ehCopia(agente)"
-                            (menu)="abrirMenu(agente, $event)"
-                        />
-                    </li>
-                }
-            </ul>
-        } @else if (situacao() === "CARREGANDO") {
-            <div class="acervo__lista" role="status" aria-label="Carregando fichas">
-                @for (i of [0, 1, 2]; track i) {
-                    <div class="acervo__esqueleto">
-                        <app-esqueleto class="acervo__esqueleto-titulo" />
-                        <app-esqueleto class="acervo__esqueleto-linha" />
-                        <app-esqueleto class="acervo__esqueleto-linha" />
-                    </div>
-                }
-            </div>
-        } @else {
-            <app-estado-vazio
-                icone="agente"
-                titulo="Nenhuma ficha ainda."
-                [linhaApoio]="
-                    originais().length > 0
-                        ? 'Crie uma ou traga uma das suas fichas da 4.1.4, logo abaixo.'
-                        : 'As suas fichas da 4.1.4 continuam no site de sempre.'
-                "
+    @if (temFichas()) {
+        <app-campo class="acervo__busca" rotulo="Buscar ficha">
+            <input
+                class="campo__controle"
+                type="search"
+                placeholder="Buscar ficha"
+                autocomplete="off"
+                [value]="busca()"
+                (input)="busca.set($any($event.target).value)"
             />
-        }
-    </app-cartao>
+        </app-campo>
+    }
 
-    @if (dosJogadores().length > 0) {
-        <app-cartao titulo="Cópias dos seus jogadores">
-            <span cartaoIndice>//</span>
+    @if (situacao() === "FALHOU") {
+        <app-estado-vazio
+            icone="alerta"
+            titulo="As fichas não abriram."
+            linhaApoio="Confira a sua internet e tente de novo."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="carregar()"
+            >
+                Tentar de novo
+            </button>
+        </app-estado-vazio>
+    } @else if (agentes().length > 0) {
+        <ul class="acervo__lista">
+            @for (agente of agentesVistos(); track agente.id) {
+                <li>
+                    <app-cartao-agente
+                        [agente]="agente"
+                        [campanha]="nomeDaCampanha(agente)"
+                        [copia]="ehCopia(agente)"
+                        (menu)="abrirMenu(agente, $event)"
+                    />
+                </li>
+            }
+        </ul>
+    } @else if (situacao() === "CARREGANDO") {
+        <div class="acervo__lista" role="status" aria-label="Carregando fichas">
+            @for (i of [0, 1, 2]; track i) {
+                <div class="acervo__esqueleto">
+                    <app-esqueleto class="acervo__esqueleto-titulo" />
+                    <app-esqueleto class="acervo__esqueleto-linha" />
+                    <app-esqueleto class="acervo__esqueleto-linha" />
+                </div>
+            }
+        </div>
+    } @else if (!semResultado()) {
+        <app-estado-vazio
+            icone="agente"
+            titulo="Nenhuma ficha ainda."
+            [linhaApoio]="
+                originais().length > 0
+                    ? 'Crie uma ou traga uma das suas fichas da 4.1.4, logo abaixo.'
+                    : 'As suas fichas da 4.1.4 continuam no site de sempre.'
+            "
+        />
+    }
+
+    @if (dosJogadoresVistos().length > 0) {
+        <app-cartao titulo="Cópias dos seus jogadores" [semCaixa]="true">
             <ul class="acervo__lista">
-                @for (agente of dosJogadores(); track agente.id) {
+                @for (agente of dosJogadoresVistos(); track agente.id) {
                     <li>
                         <app-cartao-agente
                             [agente]="agente"
+                            [campanha]="nomeDaCampanha(agente)"
                             [copia]="true"
                             (menu)="abrirMenu(agente, $event)"
                         />
@@ -84,12 +95,16 @@
         </app-cartao>
     }
 
-    @if (originais().length > 0) {
+    @if (originaisVistos().length > 0) {
         <app-fichas-antigas
-            [originais]="originais()"
+            [originais]="originaisVistos()"
             (trazer)="trazer($event)"
             (apagar)="apagarCopia($event)"
         />
+    }
+
+    @if (semResultado()) {
+        <app-estado-vazio icone="agente" titulo="Nenhuma ficha com isso." />
     }
 </section>
 

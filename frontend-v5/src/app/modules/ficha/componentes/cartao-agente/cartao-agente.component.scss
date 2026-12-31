@@ -6,91 +6,81 @@
 }
 
 .cartao-agente {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    display: block;
     height: 100%;
-    padding: 16px 18px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-control);
+
+    // A placa estica até a altura do vizinho, e o rodapé fica sempre embaixo.
+    ::ng-deep > .cartao {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    ::ng-deep > .cartao > .cartao__rodape {
+        margin-top: auto;
+    }
+
+    &__campanha {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 15px/1.4 var(--font-sans);
+        color: var(--text-mute);
+    }
 
     &__link {
         display: flex;
-        align-items: stretch;
-        gap: 10px;
+        gap: 14px;
         min-width: 0;
+        margin-bottom: var(--space-20);
         text-decoration: none;
 
         &:hover .cartao-agente__nome {
             color: var(--accent);
         }
-
-        @include bp.mobile {
-            align-items: flex-start;
-        }
     }
 
     &__retrato {
-        flex: none;
-        width: 52px;
-        min-height: 60px;
+        width: 104px;
+        height: 132px;
 
         @include bp.mobile {
-            height: 64px;
+            width: 92px;
+            height: 120px;
         }
     }
 
     &__textos {
         display: flex;
+        flex: 1;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
         min-width: 0;
         overflow-wrap: anywhere;
     }
 
     &__nome {
-        font: 700 15px var(--font-mono);
+        font: 600 19px/1.2 var(--font-sans);
+        letter-spacing: -0.025em;
         color: var(--text);
         transition: color 0.15s ease;
     }
 
     &__meta {
-        font: 12px var(--font-sans);
-        color: var(--text-dim);
+        font: 15px/1.4 var(--font-sans);
+        color: var(--text-mute);
     }
 
     &__vitais {
         display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 2px;
-        font: 11px var(--font-mono);
-        color: var(--text-mute);
-    }
-
-    &__rodape {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        flex-direction: column;
+        gap: var(--space-8);
         margin-top: auto;
-    }
-
-    &__regua {
-        flex: 1;
-        height: 1px;
-        background: var(--border);
+        padding-top: var(--space-8);
     }
 
     &__menu {
-        flex: none;
-        width: 26px;
-        height: 22px;
-        font-size: 15px;
-
-        @include bp.mobile {
-            width: bp.$alvo-toque;
-            height: bp.$alvo-toque;
-        }
+        margin-left: auto;
     }
 }

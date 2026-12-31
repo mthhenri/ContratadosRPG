@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-04, corte 4a: a lista de fichas no visual novo
+
+Primeiro dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md).
+
+- **Cartões em grade** com a campanha no canto, Vida e Energia em barra (`app-barra-recurso`) e "Abrir ficha". As
+  fichas da 4.1.4 e as cópias dos jogadores usam o mesmo desenho.
+- **Busca**, decisão do autor, por nome, classe ou campanha, só sobre o que já está carregado.
+- **O nome da campanha** vem da lista de campanhas que a API já entrega; o resumo da ficha só traz o identificador.
+- 1838 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
+  Medidas e diferenças na [comparação](../specs/active/visual-04-fichas/comparacao-4a.md).
+
 ## 2026-12-30 — visual-03-barra: barra lateral de gavetas e barra de baixo no celular
 
 Terceira parte do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). A barra de cima saiu do `frontend-v5`: no

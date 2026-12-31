@@ -1,67 +1,75 @@
-<app-cartao titulo="Suas fichas da 4.1.4">
-    <span cartaoIndice>//</span>
+<app-cartao titulo="Suas fichas da 4.1.4" [semCaixa]="true">
     <p class="fichas-antigas__apoio">
         A cópia é só para testar. A ficha de sempre continua igual, no site de sempre.
     </p>
     <ul class="fichas-antigas">
         @for (ficha of fichas(); track ficha.original.id) {
             <li class="fichas-antigas__item">
-                <app-retrato
-                    class="fichas-antigas__retrato"
-                    [imagemUrl]="ficha.original.imagemUrl"
-                    [cor]="ficha.original.cor"
-                />
-                <div class="fichas-antigas__textos">
-                    <span class="fichas-antigas__nome">{{ ficha.original.nome }}</span>
-                    <span class="fichas-antigas__meta">{{ ficha.linha }}</span>
-                    @if (ficha.original.copia; as copia) {
-                        <span class="fichas-antigas__meta">
-                            Cópia de {{ copia.data | date: "dd/MM/yyyy" }}
-                        </span>
-                    }
-                </div>
-                <div class="fichas-antigas__acoes">
-                    @if (ficha.original.copia; as copia) {
-                        <a
-                            app-botao
-                            variante="secundario"
-                            estilo="contorno"
-                            tamanho="medio"
-                            [attr.aria-label]="'Abrir a cópia de ' + ficha.original.nome"
-                            [routerLink]="['/fichas', copia.id]"
-                        >
-                            Abrir a cópia
-                        </a>
-                        <button
-                            app-botao
-                            variante="perigo"
-                            estilo="contorno"
-                            tamanho="medio"
-                            type="button"
-                            [attr.aria-label]="'Apagar a cópia de ' + ficha.original.nome"
-                            (click)="apagar.emit(ficha.original)"
-                        >
-                            Apagar a cópia
-                        </button>
-                    } @else if (ficha.original.formacao) {
-                        <button
-                            app-botao
-                            variante="primario"
-                            tamanho="medio"
-                            type="button"
-                            [attr.aria-label]="
-                                'Trazer ' + ficha.original.nome + ' para o Contratados 5'
-                            "
-                            (click)="trazer.emit(ficha.original)"
-                        >
-                            Trazer para o Contratados 5
-                        </button>
-                    } @else {
-                        <span class="fichas-antigas__meta">
-                            O Civil ainda não existe no Contratados 5.
-                        </span>
-                    }
-                </div>
+                <app-cartao class="fichas-antigas__cartao" titulo="4.1.4">
+                    <span cartaoFim class="fichas-antigas__campanha">
+                        {{ ficha.original.campanhaNome ?? "sem campanha" }}
+                    </span>
+
+                    <div class="fichas-antigas__corpo">
+                        <app-retrato
+                            class="fichas-antigas__retrato"
+                            [imagemUrl]="ficha.original.imagemUrl"
+                            [cor]="ficha.original.cor"
+                        />
+                        <div class="fichas-antigas__textos">
+                            <span class="fichas-antigas__nome">{{ ficha.original.nome }}</span>
+                            <span class="fichas-antigas__meta">{{ ficha.linha }}</span>
+                            @if (ficha.original.copia; as copia) {
+                                <span class="fichas-antigas__meta">
+                                    Cópia de {{ copia.data | date: "dd/MM/yyyy" }}
+                                </span>
+                            } @else if (!ficha.original.formacao) {
+                                <span class="fichas-antigas__meta">
+                                    O Civil ainda não existe no Contratados 5.
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <ng-container cartaoRodape>
+                        @if (ficha.original.copia; as copia) {
+                            <a
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="medio"
+                                [attr.aria-label]="'Abrir a cópia de ' + ficha.original.nome"
+                                [routerLink]="['/fichas', copia.id]"
+                            >
+                                Abrir a cópia
+                            </a>
+                            <button
+                                app-botao
+                                variante="perigo"
+                                estilo="contorno"
+                                tamanho="medio"
+                                type="button"
+                                [attr.aria-label]="'Apagar a cópia de ' + ficha.original.nome"
+                                (click)="apagar.emit(ficha.original)"
+                            >
+                                Apagar a cópia
+                            </button>
+                        } @else if (ficha.original.formacao) {
+                            <button
+                                app-botao
+                                variante="primario"
+                                tamanho="medio"
+                                type="button"
+                                [attr.aria-label]="
+                                    'Trazer ' + ficha.original.nome + ' para o Contratados 5'
+                                "
+                                (click)="trazer.emit(ficha.original)"
+                            >
+                                Trazer para o Contratados 5
+                            </button>
+                        }
+                    </ng-container>
+                </app-cartao>
             </li>
         }
     </ul>

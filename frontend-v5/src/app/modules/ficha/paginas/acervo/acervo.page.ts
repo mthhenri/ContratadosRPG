@@ -4,27 +4,31 @@ import { Router, RouterLink } from "@angular/router";
 import type {
   FichaAgenteOriginalResumoDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
-import { firstValueFrom } from "rxjs";
+import { catchError, firstValueFrom, of } from "rxjs";
 
 import { SessaoService } from "../../../../core/services/sessao.service";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
+import { CampanhaService } from "../../../campanha/campanha.service";
 import { AcervoService, type AgenteListado } from "../../acervo.service";
 import { CartaoAgente } from "../../componentes/cartao-agente/cartao-agente.component";
 import { FichasAntigas } from "../../componentes/fichas-antigas/fichas-antigas.component";
 import { CopiaFichaService, type CopiasListadas } from "../../copia-ficha.service";
+import { nomearFormacao } from "../../formacao";
+import { normalizar } from "../../normalizar-texto";
 import { lerRascunho } from "../../rascunho-agente";
 
 /** As fichas 5.0.0 de quem entrou: abrir, criar, duplicar, excluir e trazer uma da 4.1.4. */
 @Component({
   selector: "app-acervo-page",
   imports: [
-    Botao, Cartao, CartaoAgente, Esqueleto, EstadoVazio, FichasAntigas, Icone, MenuAcoes, RouterLink,
+    Botao, Campo, Cartao, CartaoAgente, Esqueleto, EstadoVazio, FichasAntigas, Icone, MenuAcoes, RouterLink,
   ],
   templateUrl: "./acervo.page.html",
   styleUrl: "./acervo.page.scss",
@@ -32,6 +36,7 @@ import { lerRascunho } from "../../rascunho-agente";
 export class AcervoPage {
   private readonly acervo = inject(AcervoService);
   private readonly copia = inject(CopiaFichaService);
+  private readonly campanhas = inject(CampanhaService);
   private readonly router = inject(Router);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly destroyRef = inject(DestroyRef);
@@ -46,6 +51,37 @@ export class AcervoPage {
     new Set(this.originais().flatMap(({ copia }) => copia?.id ?? [])));
   /** Uma criação que ficou pela metade neste aparelho. */
   protected readonly temRascunho = lerRascunho(inject(SessaoService).usuario()?.id ?? 0) !== null;
+
+  /** Os nomes para o canto de cada cartão. Vazio enquanto não chegam, ou se falharem. */
+  private readonly nomesDasCampanhas = signal<ReadonlyMap<number, string>>(new Map());
+  protected readonly busca = signal("");
+  private readonly termo = computed(() => normalizar(this.busca()));
+  protected readonly temFichas = computed(() =>
+    this.agentes().length + this.originais().length + this.dosJogadores().length > 0);
+  protected readonly agentesVistos = computed(() => this.filtrarAgentes(this.agentes()));
+  protected readonly dosJogadoresVistos = computed(() =>
+    this.filtrarAgentes(this.dosJogadores()));
+  protected readonly originaisVistos = computed(() => this.originais().filter((original) =>
+    this.casa(
+      original.nome,
+      original.formacao ? nomearFormacao(original.formacao) : "Civil",
+      original.campanhaNome,
+    )));
+  protected readonly semResultado = computed(() => this.termo() !== ""
+    && this.agentesVistos().length + this.originaisVistos().length
+      + this.dosJogadoresVistos().length === 0);
+  /** A frase embaixo do título: quantas são suas, e em quantas campanhas. */
+  protected readonly resumo = computed(() => {
+    const total = this.agentes().length;
+    if (total === 0) return "";
+    const suas = `${total} ${total === 1 ? "sua" : "suas"}`;
+    const campanhas = new Set(this.agentes().flatMap(({ campanhaId }) => campanhaId ?? [])).size;
+    if (campanhas === 0) return `${suas}.`;
+    const onde = campanhas === 1
+      ? "uma campanha"
+      : `${campanhas === 2 ? "duas" : campanhas} campanhas`;
+    return `${suas}, em ${onde}.`;
+  });
 
   private readonly menu = viewChild.required(MenuAcoes);
   private readonly alvoDoMenu = signal<AgenteListado | null>(null);
@@ -68,6 +104,31 @@ export class AcervoPage {
       error: () => this.situacao.set("FALHOU"),
     });
     this.carregarCopias();
+    this.carregarCampanhas();
+  }
+
+  private carregarCampanhas(): void {
+    this.campanhas.listar().pipe(
+      catchError(() => of([])),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((campanhas) =>
+      this.nomesDasCampanhas.set(new Map(campanhas.map(({ id, nome }) => [id, nome]))));
+  }
+
+  /** Sem o nome, o canto do cartão fica vazio; sem campanha, ele diz isso. */
+  protected nomeDaCampanha({ campanhaId }: AgenteListado): string {
+    if (!campanhaId) return "sem campanha";
+    return this.nomesDasCampanhas().get(campanhaId) ?? "";
+  }
+
+  private filtrarAgentes(agentes: readonly AgenteListado[]): readonly AgenteListado[] {
+    return agentes.filter((agente) => this.casa(
+      agente.nome, nomearFormacao(agente.formacao), this.nomeDaCampanha(agente),
+    ));
+  }
+
+  private casa(...textos: readonly (string | null)[]): boolean {
+    return normalizar(textos.filter(Boolean).join(" ")).includes(this.termo());
   }
 
   private carregarCopias(): void {

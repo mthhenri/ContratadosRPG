@@ -24,10 +24,7 @@ export class FichasAntigas {
 
   protected readonly fichas = computed(() => this.originais().map((original) => ({
     original,
-    linha: [
-      original.formacao ? nomearFormacao(original.formacao) : "Civil",
-      `Nível ${original.nivel}`,
-      ...(original.campanhaNome ? [original.campanhaNome] : []),
-    ].join(" · "),
+    linha: `${original.formacao ? nomearFormacao(original.formacao) : "Civil"}, `
+      + `nível\u00a0${original.nivel}`,
   })));
 }

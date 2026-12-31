@@ -1,8 +1,7 @@
-<div class="cartao-agente">
-    <a
-        class="cartao-agente__link"
-        [routerLink]="['/fichas', agente().id]"
-    >
+<app-cartao class="cartao-agente" titulo="Agente">
+    <span cartaoFim class="cartao-agente__campanha">{{ campanha() }}</span>
+
+    <a class="cartao-agente__link" [routerLink]="['/fichas', agente().id]">
         <app-retrato
             class="cartao-agente__retrato"
             [imagemUrl]="agente().imagemUrl"
@@ -10,40 +9,50 @@
         />
         <span class="cartao-agente__textos">
             <span class="cartao-agente__nome">{{ agente().nome }}</span>
-            <span class="cartao-agente__meta">{{ formacao() }} · Nível {{ agente().nivel }}</span>
+            <span class="cartao-agente__meta">{{ formacao() }}, nível&nbsp;{{ agente().nivel }}</span>
             <span class="cartao-agente__vitais">
-                <span>
-                    <app-icone nome="vida" /> Vida {{ agente().vidaAtual }}/{{
-                        agente().vidaMaxima ?? "—"
-                    }}
-                </span>
-                <span>
-                    <app-icone nome="energia" /> Energia {{ agente().energiaAtual }}/{{
-                        agente().energiaMaxima ?? "—"
-                    }}
-                </span>
+                <app-barra-recurso
+                    recurso="vida"
+                    rotulo="Vida"
+                    [atual]="agente().vidaAtual"
+                    [maximo]="agente().vidaMaxima ?? agente().vidaAtual"
+                />
+                <app-barra-recurso
+                    recurso="energia"
+                    rotulo="Energia"
+                    [atual]="agente().energiaAtual"
+                    [maximo]="agente().energiaMaxima ?? agente().energiaAtual"
+                />
             </span>
         </span>
     </a>
-    @if (copia() || comMenu()) {
-        <div class="cartao-agente__rodape">
-            @if (copia()) {
-                <app-chip severidade="aviso">Cópia de teste</app-chip>
-            }
-            <span class="cartao-agente__regua"></span>
-            @if (comMenu()) {
-                <button
-                    app-botao-icone
-                    tamanho="padrao"
-                    class="cartao-agente__menu"
-                    type="button"
-                    aria-haspopup="menu"
-                    [attr.aria-label]="'Ações de ' + agente().nome"
-                    (click)="abrirMenu($event)"
-                >
-                    <app-icone nome="menu-acoes" />
-                </button>
-            }
-        </div>
-    }
-</div>
+
+    <ng-container cartaoRodape>
+        <a
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="medio"
+            [routerLink]="['/fichas', agente().id]"
+            [attr.aria-label]="'Abrir a ficha de ' + agente().nome"
+        >
+            Abrir ficha
+        </a>
+        @if (copia()) {
+            <app-chip severidade="aviso">Cópia de teste</app-chip>
+        }
+        @if (comMenu()) {
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="cartao-agente__menu"
+                type="button"
+                aria-haspopup="menu"
+                [attr.aria-label]="'Ações de ' + agente().nome"
+                (click)="abrirMenu($event)"
+            >
+                <app-icone nome="menu-acoes" />
+            </button>
+        }
+    </ng-container>
+</app-cartao>
