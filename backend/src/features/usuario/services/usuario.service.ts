@@ -3,6 +3,8 @@ import * as bcrypt from "bcrypt";
 import type {
     UsuarioAdministrativoCriarDto,
     UsuarioExcluirDto,
+    UsuarioLoginRecuperarDto,
+    UsuarioInternoCriarDto,
     UsuarioInternoRecuperadoDto,
     UsuarioLoginValidarDto,
     UsuarioPerfilInternoAlterarDto,
@@ -11,14 +13,19 @@ import type {
     UsuarioRecuperarDto,
     UsuarioSenhaAlteradaDto,
     UsuarioSenhaAlterarDto,
+    UsuarioSenhaInternoAlterarDto,
     UsuarioSenhaResetadaDto,
     UsuarioSenhaResetarDto,
     UsuarioSessaoDto,
+    UsuarioSessaoInternoRecuperarDto,
     UsuarioSessaoRecuperarDto,
     UsuarioTipoAlteradoDto,
     UsuarioTipoAlterarDto,
+    UsuarioTipoContarDto,
+    UsuarioTokenRevogarDto,
 } from "@contratados-rpg/shared/dtos/usuario";
 import { SituacaoEnum, TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
+import type { CampanhaMestreInternoListarDto } from "@contratados-rpg/shared/dtos/campanha";
 import { BusinessException } from "../../../core/exceptions";
 import { GenericService, validarEstrutura } from "../../../core/generics";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
@@ -43,12 +50,18 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
         await this.validarLoginLivre(dto);
 
         // A senha nunca é gravada como veio.
-        const senha = await bcrypt.hash(dto.senha, 10);
+        const senhaCriptografada = await bcrypt.hash(dto.senha, 10);
 
-        // Toda conta nova começa na primeira versão de token.
-        const usuario = { ...dto, senha, tokenVersao: 1 };
+        // A conta como vai ser gravada. Toda conta nova começa na primeira versão de token.
+        const usuarioInternoCriarDto: UsuarioInternoCriarDto = {
+            login: dto.login,
+            senha: senhaCriptografada,
+            nome: dto.nome,
+            tipo: dto.tipo,
+            tokenVersao: 1,
+        };
 
-        return usuario;
+        return usuarioInternoCriarDto;
     }
 
     protected override async alterarCustom(dto: UsuarioPerfilInternoAlterarDto) {
@@ -58,10 +71,7 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
         return dto;
     }
 
-    protected override async excluirCustom(
-        _dto: UsuarioExcluirDto,
-        usuario: UsuarioRecuperadoDto,
-    ) {
+    protected override async excluirCustom(_dto: UsuarioExcluirDto, usuario: UsuarioRecuperadoDto) {
         // O sistema não fica sem administrador.
         await this.validarAdminRestante(usuario);
 
@@ -70,11 +80,12 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
     }
 
     /** Enquanto a conta esteve excluída, outra pessoa pode ter ficado com o login dela. */
-    protected override async reativarCustom(
-        _dto: UsuarioReativarDto,
-        usuario: UsuarioRecuperadoDto,
-    ) {
-        await this.validarLoginLivre({ login: usuario.login });
+    protected override async reativarCustom(_dto: UsuarioReativarDto, usuario: UsuarioRecuperadoDto) {
+        const usuarioLoginValidarDto: UsuarioLoginValidarDto = {
+            login: usuario.login,
+        };
+
+        await this.validarLoginLivre(usuarioLoginValidarDto);
     }
 
     // ── Específicos ─────────────────────────────────────────────────────
@@ -90,15 +101,16 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
 
     /** Muda o tipo da conta e a desconecta, para o tipo novo valer na hora. */
     @Transactional()
-    async alterarTipo(
-        dto: UsuarioTipoAlterarDto,
-        usuarioAtivo: JwtPayload,
-    ): Promise<UsuarioTipoAlteradoDto> {
+    async alterarTipo(dto: UsuarioTipoAlterarDto, usuarioAtivo: JwtPayload): Promise<UsuarioTipoAlteradoDto> {
         // Só o que o DTO declara segue adiante.
         const valido = validarEstrutura<UsuarioTipoAlterarDto>(dto);
 
         // Ninguém troca o próprio tipo.
-        const usuario = await this.recuperar({ id: valido.id }, usuarioAtivo);
+        const usuarioRecuperarDto: UsuarioRecuperarDto = {
+            id: valido.id,
+        };
+
+        const usuario = await this.recuperar(usuarioRecuperarDto, usuarioAtivo);
         if (usuario.id === usuarioAtivo.sub) {
             throw new BusinessException("Não é permitido alterar o próprio tipo pela gestão");
         }
@@ -107,7 +119,11 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
         if (valido.tipo !== TipoUsuarioEnum.ADMIN) await this.validarAdminRestante(usuario);
 
         // A sessão antiga cai.
-        await this.usuarioRepository.revogarTokens({ id: valido.id });
+        const usuarioTokenRevogarDto: UsuarioTokenRevogarDto = {
+            id: valido.id,
+        };
+
+        await this.usuarioRepository.revogarTokens(usuarioTokenRevogarDto);
 
         // A gravação.
         const usuarioAlterado = await this.usuarioRepository.alterar<UsuarioTipoAlteradoDto>(valido);
@@ -117,27 +133,34 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
 
     /** A pessoa troca a própria senha, dizendo a atual. */
     @Transactional()
-    async alterarSenha(
-        dto: UsuarioSenhaAlterarDto,
-        usuarioAtivo: JwtPayload,
-    ): Promise<UsuarioSenhaAlteradaDto> {
+    async alterarSenha(dto: UsuarioSenhaAlterarDto, usuarioAtivo: JwtPayload): Promise<UsuarioSenhaAlteradaDto> {
+        // Só o que o DTO declara segue adiante.
         const valido = validarEstrutura<UsuarioSenhaAlterarDto>(dto);
 
         // O registro com o hash da senha atual.
-        const id = usuarioAtivo.sub;
+        const usuarioRecuperarDto: UsuarioRecuperarDto = {
+            id: usuarioAtivo.sub,
+        };
+
         const usuario = await this.recuperar<UsuarioRecuperarDto, UsuarioInternoRecuperadoDto>(
-            { id }, usuarioAtivo,
+            usuarioRecuperarDto,
+            usuarioAtivo,
         );
 
         // A senha atual tem de conferir.
         const confere = await bcrypt.compare(valido.senhaAtual, usuario.senha);
         if (!confere) throw new BusinessException("Senha atual incorreta");
 
+        // A senha nova, criptografada.
+        const senhaCriptografada = await bcrypt.hash(valido.novaSenha, 10);
+        const usuarioSenhaInternoAlterarDto: UsuarioSenhaInternoAlterarDto = {
+            id: usuarioAtivo.sub,
+            senha: senhaCriptografada,
+        };
+
         // A gravação.
-        const senha = await bcrypt.hash(valido.novaSenha, 10);
-        const usuarioAlterado = await this.usuarioRepository.alterar<UsuarioSenhaAlteradaDto>(
-            { id, senha },
-        );
+        const usuarioAlterado =
+            await this.usuarioRepository.alterar<UsuarioSenhaAlteradaDto>(usuarioSenhaInternoAlterarDto);
 
         return usuarioAlterado;
     }
@@ -145,24 +168,38 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
     /** Troca a senha de outra pessoa e desconecta a conta dela. */
     @Transactional()
     async resetarSenha(dto: UsuarioSenhaResetarDto): Promise<UsuarioSenhaResetadaDto> {
+        // Só o que o DTO declara segue adiante.
         const valido = validarEstrutura<UsuarioSenhaResetarDto>(dto);
 
-        // A senha nova.
-        const senha = await bcrypt.hash(valido.novaSenha, 10);
-        const usuario = await this.usuarioRepository.alterar<UsuarioSenhaResetadaDto>(
-            { id: valido.id, senha },
-        );
+        // A senha nova, criptografada.
+        const senhaCriptografada = await bcrypt.hash(valido.novaSenha, 10);
+        const usuarioSenhaInternoAlterarDto: UsuarioSenhaInternoAlterarDto = {
+            id: valido.id,
+            senha: senhaCriptografada,
+        };
+
+        // A gravação.
+        const usuario = await this.usuarioRepository.alterar<UsuarioSenhaResetadaDto>(usuarioSenhaInternoAlterarDto);
 
         // A sessão antiga cai.
-        await this.usuarioRepository.revogarTokens({ id: valido.id });
+        const usuarioTokenRevogarDto: UsuarioTokenRevogarDto = {
+            id: valido.id,
+        };
+
+        await this.usuarioRepository.revogarTokens(usuarioTokenRevogarDto);
 
         return usuario;
     }
 
     /** A segurança de toda rota usa isto. A conta excluída também volta, para ser recusada. */
     async recuperarSessao(dto: UsuarioSessaoRecuperarDto): Promise<UsuarioSessaoDto | null> {
+        const usuarioSessaoInternoRecuperarDto: UsuarioSessaoInternoRecuperarDto = {
+            id: dto.id,
+            situacao: SituacaoEnum.TODOS,
+        };
+
         const usuarioSessao = await this.usuarioRepository.recuperar<UsuarioSessaoDto>(
-            { id: dto.id, situacao: SituacaoEnum.TODOS },
+            usuarioSessaoInternoRecuperarDto,
         );
 
         return usuarioSessao;
@@ -171,27 +208,44 @@ export class UsuarioService extends GenericService<typeof USUARIO> {
     // ── Validações ──────────────────────────────────────────────────────
 
     private async validarLoginLivre(dto: UsuarioLoginValidarDto): Promise<void> {
-        const dono = await this.usuarioRepository.recuperar({ login: dto.login });
+        const usuarioLoginRecuperarDto: UsuarioLoginRecuperarDto = {
+            login: dto.login,
+        };
+
+        const dono = await this.usuarioRepository.recuperar(usuarioLoginRecuperarDto);
         if (dono && dono.id !== dto.id) throw new BusinessException("Login já está em uso");
     }
 
     private async validarAdminRestante(usuario: UsuarioRecuperadoDto): Promise<void> {
         if (usuario.tipo !== TipoUsuarioEnum.ADMIN) return;
 
-        const admins = await this.usuarioRepository.contar({ tipo: TipoUsuarioEnum.ADMIN });
+        const usuarioTipoContarDto: UsuarioTipoContarDto = {
+            tipo: TipoUsuarioEnum.ADMIN,
+        };
+
+        const admins = await this.usuarioRepository.contar(usuarioTipoContarDto);
         if (admins < 2) {
             throw new BusinessException("O sistema deve manter ao menos um administrador ativo");
         }
     }
 
     private async validarMestre(usuario: UsuarioRecuperadoDto): Promise<void> {
-        const campanhas = await this.campanhaRepository.listarComoMestre({ usuarioId: usuario.id });
+        const campanhaMestreInternoListarDto: CampanhaMestreInternoListarDto = {
+            usuarioId: usuario.id,
+        };
+
+        const campanhas = await this.campanhaRepository.listarComoMestre(campanhaMestreInternoListarDto);
         if (campanhas.length === 0) return;
 
-        const nomes = campanhas.map((campanha) => campanha.nome).join(", ");
+        const nomesCampanhas: string[] = [];
+        for (const campanha of campanhas) {
+            nomesCampanhas.push(campanha.nome);
+        }
+
+        const nomes = nomesCampanhas.join(", ");
         throw new BusinessException(
             `Não dá para excluir a conta de quem é mestre de campanha: ${nomes}. ` +
-            "Exclua cada uma ou transfira o mestre para outra pessoa.",
+                "Exclua cada uma ou transfira o mestre para outra pessoa.",
         );
     }
 }

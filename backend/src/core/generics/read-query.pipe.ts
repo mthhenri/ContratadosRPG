@@ -12,9 +12,15 @@ export class ReadQuery<TDto extends object> implements PipeTransform {
 
     transform(query: Record<string, string>): object {
         const formatos = lerFormatos(dto(this.tipo));
-        const lido: Record<string, unknown> = "pagina" in formatos
-            ? { pagina: 1, itensPorPagina: 20, ordenarPor: "", direcao: "ASC" }
-            : {};
+        const lido: Record<string, unknown> =
+            "pagina" in formatos
+                ? {
+                      pagina: 1,
+                      itensPorPagina: 20,
+                      ordenarPor: "",
+                      direcao: "ASC",
+                  }
+                : {};
 
         for (const [campo, texto] of Object.entries(query)) {
             // Filtro em branco na tela é filtro que não veio.

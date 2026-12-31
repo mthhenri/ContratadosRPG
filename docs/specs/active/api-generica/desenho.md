@@ -6,8 +6,9 @@ Junta o que foi decidido na [discussão](discussao.md). O autor aprovou e foi ap
 
 1. **Inglês** no que é peça técnica (pasta, arquivo, classe, decorator, transação, armazenamento). **Português** nos verbos
    de service e repositório e em tudo que é do jogo ou do negócio.
-2. **Um passo por bloco:** um comentário, a linha, uma linha em branco. Um parâmetro fica na mesma linha; mais de um, um
-   por linha.
+2. **Um passo por bloco:** um comentário, a linha, uma linha em branco. A linha só quebra quando não cabe em 120 colunas,
+   e aí é um parâmetro por linha. Objeto não se monta com spread, a propriedade é sempre escrita (`senha: senha`) e o objeto é declarado antes da chamada, uma propriedade por linha, numa
+   variável com o nome do DTO.
 3. **Sem valor solto:** o que o código compara é enum, a recusa é uma exceção com nome e não há função no meio do método.
 
 ## 2. Pastas

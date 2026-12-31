@@ -1,15 +1,17 @@
-import {
-    Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import type {
     UsuarioAdministrativoCriarDto,
     UsuarioCriadoDto,
+    UsuarioExcluirDto,
     UsuarioListadosDto,
     UsuarioListarDto,
     UsuarioPerfilAlteradoDto,
     UsuarioPerfilAlterarDto,
+    UsuarioPerfilInternoAlterarDto,
+    UsuarioReativarDto,
     UsuarioReativadoDto,
     UsuarioRecuperadoDto,
+    UsuarioRecuperarDto,
     UsuarioSenhaAlteradaDto,
     UsuarioSenhaAlterarDto,
     UsuarioSenhaResetadaDto,
@@ -35,27 +37,35 @@ export class UsuarioController {
     @Get("perfil")
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async recuperarPerfil(@ActiveUser() usuarioAtivo: JwtPayload): Promise<UsuarioRecuperadoDto> {
-        const usuarioRecuperado = await this.usuarioService.recuperar(
-            { id: usuarioAtivo.sub }, usuarioAtivo,
-        );
+        const usuarioRecuperarDto: UsuarioRecuperarDto = {
+            id: usuarioAtivo.sub,
+        };
+
+        const usuarioRecuperado = await this.usuarioService.recuperar(usuarioRecuperarDto, usuarioAtivo);
         return usuarioRecuperado;
     }
 
     @Patch("perfil")
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async alterarPerfil(
-        @Body() dto: UsuarioPerfilAlterarDto, @ActiveUser() usuarioAtivo: JwtPayload,
+        @Body() dto: UsuarioPerfilAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioPerfilAlteradoDto> {
-        const usuarioAlterado = await this.usuarioService.alterar(
-            { ...dto, id: usuarioAtivo.sub }, usuarioAtivo,
-        );
+        const usuarioPerfilInternoAlterarDto: UsuarioPerfilInternoAlterarDto = {
+            id: usuarioAtivo.sub,
+            nome: dto.nome,
+            login: dto.login,
+        };
+
+        const usuarioAlterado = await this.usuarioService.alterar(usuarioPerfilInternoAlterarDto, usuarioAtivo);
         return usuarioAlterado;
     }
 
     @Patch("senha")
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async alterarSenha(
-        @Body() dto: UsuarioSenhaAlterarDto, @ActiveUser() usuarioAtivo: JwtPayload,
+        @Body() dto: UsuarioSenhaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioSenhaAlteradaDto> {
         const usuarioAlterado = await this.usuarioService.alterarSenha(dto, usuarioAtivo);
         return usuarioAlterado;
@@ -64,7 +74,11 @@ export class UsuarioController {
     @Delete()
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async excluirConta(@ActiveUser() usuarioAtivo: JwtPayload): Promise<void> {
-        await this.usuarioService.excluir({ id: usuarioAtivo.sub }, usuarioAtivo);
+        const usuarioExcluirDto: UsuarioExcluirDto = {
+            id: usuarioAtivo.sub,
+        };
+
+        await this.usuarioService.excluir(usuarioExcluirDto, usuarioAtivo);
     }
 
     // ── A gestão de contas ──────────────────────────────────────────────
@@ -80,52 +94,77 @@ export class UsuarioController {
 
     @Post("admin")
     async criar(
-        @Body() dto: UsuarioAdministrativoCriarDto, @ActiveUser() usuarioAtivo: JwtPayload,
+        @Body() dto: UsuarioAdministrativoCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioCriadoDto> {
-        const usuarioCriado = await this.usuarioService.criar<UsuarioAdministrativoCriarDto>(
-            dto, usuarioAtivo,
-        );
+        const usuarioCriado = await this.usuarioService.criar<UsuarioAdministrativoCriarDto>(dto, usuarioAtivo);
         return usuarioCriado;
     }
 
     @Patch("admin/:id")
     async alterar(
-        @Param("id", ParseIntPipe) id: number, @Body() dto: UsuarioPerfilAlterarDto,
+        @Param("id", ParseIntPipe) id: number,
+        @Body() dto: UsuarioPerfilAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioPerfilAlteradoDto> {
-        const usuarioAlterado = await this.usuarioService.alterar({ ...dto, id }, usuarioAtivo);
+        const usuarioPerfilInternoAlterarDto: UsuarioPerfilInternoAlterarDto = {
+            id: id,
+            nome: dto.nome,
+            login: dto.login,
+        };
+
+        const usuarioAlterado = await this.usuarioService.alterar(usuarioPerfilInternoAlterarDto, usuarioAtivo);
         return usuarioAlterado;
     }
 
     @Delete("admin/:id")
-    async excluir(
-        @Param("id", ParseIntPipe) id: number, @ActiveUser() usuarioAtivo: JwtPayload,
-    ): Promise<void> {
-        await this.usuarioService.excluirAdministrativo({ id }, usuarioAtivo);
+    async excluir(@Param("id", ParseIntPipe) id: number, @ActiveUser() usuarioAtivo: JwtPayload): Promise<void> {
+        const usuarioExcluirDto: UsuarioExcluirDto = {
+            id: id,
+        };
+
+        await this.usuarioService.excluirAdministrativo(usuarioExcluirDto, usuarioAtivo);
     }
 
     @Patch("admin/:id/reativar")
     async reativar(
-        @Param("id", ParseIntPipe) id: number, @ActiveUser() usuarioAtivo: JwtPayload,
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioReativadoDto> {
-        const usuarioReativado = await this.usuarioService.reativar({ id }, usuarioAtivo);
+        const usuarioReativarDto: UsuarioReativarDto = {
+            id: id,
+        };
+
+        const usuarioReativado = await this.usuarioService.reativar(usuarioReativarDto, usuarioAtivo);
         return usuarioReativado;
     }
 
     @Patch("admin/:id/tipo")
     async alterarTipo(
-        @Param("id", ParseIntPipe) id: number, @Body() dto: UsuarioTipoAlterarDto,
+        @Param("id", ParseIntPipe) id: number,
+        @Body() dto: UsuarioTipoAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioTipoAlteradoDto> {
-        const usuarioAlterado = await this.usuarioService.alterarTipo({ ...dto, id }, usuarioAtivo);
+        const usuarioTipoAlterarDto: UsuarioTipoAlterarDto = {
+            id: id,
+            tipo: dto.tipo,
+        };
+
+        const usuarioAlterado = await this.usuarioService.alterarTipo(usuarioTipoAlterarDto, usuarioAtivo);
         return usuarioAlterado;
     }
 
     @Patch("admin/:id/senha")
     async resetarSenha(
-        @Param("id", ParseIntPipe) id: number, @Body() dto: UsuarioSenhaResetarDto,
+        @Param("id", ParseIntPipe) id: number,
+        @Body() dto: UsuarioSenhaResetarDto,
     ): Promise<UsuarioSenhaResetadaDto> {
-        const usuarioAlterado = await this.usuarioService.resetarSenha({ ...dto, id });
+        const usuarioSenhaResetarDto: UsuarioSenhaResetarDto = {
+            id: id,
+            novaSenha: dto.novaSenha,
+        };
+
+        const usuarioAlterado = await this.usuarioService.resetarSenha(usuarioSenhaResetarDto);
         return usuarioAlterado;
     }
 }

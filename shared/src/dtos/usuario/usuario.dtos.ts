@@ -61,6 +61,7 @@ export interface UsuarioInternoCriarDto {
   readonly senha: string;
   readonly nome: string;
   readonly tipo: TipoUsuarioEnum;
+  readonly tokenVersao: number;
 }
 
 /** Entrada interna de busca de usuário pelo `login` (validação de duplicidade e login). */
@@ -244,6 +245,17 @@ export interface UsuarioSenhaResetadaDto {
 /** Filtro interno da contagem de administradores ativos. */
 export interface UsuarioAdminAtivoContarDto {
   readonly idExcluido?: number;
+}
+
+/** A conta que a segurança procura, mesmo que excluída. */
+export interface UsuarioSessaoInternoRecuperarDto {
+  readonly id: number;
+  readonly situacao: SituacaoEnum;
+}
+
+/** Quantas contas há de um tipo. */
+export interface UsuarioTipoContarDto {
+  readonly tipo: TipoUsuarioEnum;
 }
 
 /** Desconecta a conta de todos os aparelhos. */

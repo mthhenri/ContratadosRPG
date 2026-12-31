@@ -322,8 +322,10 @@ variáveis; enums são string enums em `shared/src/enums/`, com valores
 
 ## Backend, SQL e dados
 
+Antes de escrever no `backend/`, leia `backend/PADRAO.md`: é o padrão de escrita da API.
+
 - Controllers são finos: sem regra, `if` ou `try/catch`; só podem mesclar ids de
-  `@Param`/`@Query` no DTO (`service.alterar({ ...dto, id })`).
+  `@Param`/`@Query` no DTO, propriedade por propriedade, sem spread (`service.alterar({ id: id, nome: dto.nome })`).
 - Services concentram validações, permissões, orquestração e emissão de eventos
   após mutações bem-sucedidas.
 - Repositories contêm somente SQL e estendem `BaseRepository`; use

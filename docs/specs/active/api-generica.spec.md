@@ -3,8 +3,7 @@
 > Pedido do autor entre 29 e 30/12/2026: listar, recuperar, criar, alterar e excluir ficam prontos numa service e num
 > repositório genéricos, e cada módulo só escreve o que é dele.
 >
-> **Estado: em avaliação.** O autor pediu para subir o código e ler por aqui. Ele ainda não aprovou o padrão, e nenhum outro
-> módulo muda antes disso.
+> **Estado: padrão aprovado em 31/12.** O `usuario` e a `impersonacao` estão nele; as outras features passam uma de cada vez.
 
 ## Objetivo
 
@@ -54,7 +53,8 @@ porquê, e o que ficou em aberto está no §8 do desenho.
 1. **Feito:** a genérica, o usuário no padrão e as duas provas, com testes.
 2. **Falta:**
 
-- [ ] O autor aprovar o padrão.
+- [x] O autor aprovar o padrão (31/12). O padrão de escrita está em [`backend/PADRAO.md`](../../../backend/PADRAO.md), e o
+  [prompt para espalhar](api-generica/prompt-espalhar.md) abre a próxima sessão.
 - [ ] Ligar o calendário e os acessos, e depois os outros módulos, um de cada vez.
 - [ ] Na genérica, para a ficha: ligação que pode faltar, dados de dono e campanha juntos, e travar o registro.
 - [ ] O repositório genérico entrar na medição dos índices.

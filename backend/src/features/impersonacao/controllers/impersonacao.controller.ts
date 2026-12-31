@@ -1,8 +1,5 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import type {
-    UsuarioAutenticadoDto,
-    UsuarioImpersonarDto,
-} from "@contratados-rpg/shared/dtos/usuario";
+import type { UsuarioAutenticadoDto, UsuarioImpersonarDto } from "@contratados-rpg/shared/dtos/usuario";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { ActiveUser, TiposPermitidos } from "../../../core/decorators";
 import { DocumentarController } from "../../../core/openapi";

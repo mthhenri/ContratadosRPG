@@ -320,7 +320,7 @@ em `backend/src/core/motor/motor-acesso.ts`.
 
 **Controller — burra.** Só expõe endpoint, aplica guards/decorators e repassa. Sem if,
 sem try/catch, sem lógica. Única microinteligência: montar o DTO
-(`service.alterar({ ...dto, id })`, `service.recuperar({ id }, usuarioAtivo)`).
+(`service.alterar({ id: id, nome: dto.nome }, usuarioAtivo)`), sem spread (`CONVENTIONS.md`, "Como o código é escrito").
 
 **Service — inteligente.** Toda regra de negócio: validações, **verificação de permissões
 (§14)**, orquestração de repositórios, chamada ao motor de regras para validar dados de

@@ -10,7 +10,11 @@ import { dto as dtoTipo, type Dto } from "./entity";
  */
 export function validarEstrutura<TDto extends object>(dto: NoInfer<TDto>, tipo?: Dto<TDto>): TDto {
     const valores = dto as Record<string, unknown>;
-    const erros: string[] = [], conferido: Record<string, unknown> = {};
+    // Todos os erros são juntados, para responder de uma vez.
+    const erros: string[] = [];
+    const conferido: Record<string, unknown> = {};
+
+    // Cada campo que o DTO declara.
 
     for (const [chave, formato] of Object.entries(lerFormatos(dtoTipo(tipo)))) {
         const campo = chave.replace("?", "");
@@ -24,8 +28,11 @@ export function validarEstrutura<TDto extends object>(dto: NoInfer<TDto>, tipo?:
             conferido[campo] = valor;
         }
     }
+    // Um campo errado já recusa o pedido.
     if (erros.length > 0) throw new BusinessException("Dados inválidos", erros);
+
     const valido = conferido as TDto;
+
     return valido;
 }
 
@@ -45,8 +52,13 @@ export function separarCampos(tipo: Dto, registro: object): object | null {
     const valores = registro as Record<string, unknown>;
     const campos = lerCampos(tipo);
 
-    if (campos.some((campo) => !(campo in valores))) return null;
-    const separados = Object.fromEntries(campos.map((campo) => [campo, valores[campo]]));
+    const separados: Record<string, unknown> = {};
+
+    for (const campo of campos) {
+        if (!(campo in valores)) return null;
+        separados[campo] = valores[campo];
+    }
+
     return separados;
 }
 
@@ -58,6 +70,12 @@ export function lerFormatos(tipo: Dto): Readonly<Record<string, unknown>> {
 
 /** Os nomes dos campos do DTO. */
 export function lerCampos(tipo: Dto): string[] {
-    const campos = Object.keys(lerFormatos(tipo)).map((campo) => campo.replace("?", ""));
+    const campos: string[] = [];
+
+    // No formato, o campo opcional termina em `?`.
+    for (const chave of Object.keys(lerFormatos(tipo))) {
+        campos.push(chave.replace("?", ""));
+    }
+
     return campos;
 }

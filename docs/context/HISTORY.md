@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — API: padrão de escrita aprovado
+
+- O autor revisou o código e fechou as regras: objeto declarado antes e uma propriedade por linha, sem spread, variável
+  com o nome do DTO, um passo por bloco, linha de até 120, sem texto solto nem arrow function.
+- Criado `backend/PADRAO.md`; `generics.md` reescrito; o lint cobra o que dá em `generics`, `usuario` e `impersonacao`.
+- Próximo passo: espalhar pelo resto da API, em sessão própria (`specs/active/api-generica/prompt-espalhar.md`).
+
 ## 2026-12-31 — visual-05c: jogador, quem assiste e prévia
 
 - A campanha do jogador, do espectador e do "ver como o jogador" usa as mesmas peças da do Mestre: cabeçalho, partes

@@ -16,6 +16,26 @@ export function dto<TDto extends object>(nome?: Dto<TDto>): Dto<TDto> {
 /** Os DTOs que entram numa operação. Com mais de um, quem chama diz qual é. */
 type Entradas = readonly [Dto, ...Dto[]];
 
+/** O que entra em cada operação. A que não estiver aqui não existe para a entidade. */
+export interface EntidadeEntradas {
+    readonly [OperacaoEnum.LISTAR]: Entradas;
+    /** O primeiro também aponta quem alterar, excluir e reativar. */
+    readonly [OperacaoEnum.RECUPERAR]: Entradas;
+    readonly [OperacaoEnum.CRIAR]?: Entradas;
+    readonly [OperacaoEnum.ALTERAR]?: Entradas;
+    readonly [OperacaoEnum.EXCLUIR]?: Entradas;
+    readonly [OperacaoEnum.REATIVAR]?: Entradas;
+}
+
+/** O que sai de cada operação, quando quem chama não diz outro DTO. */
+export interface EntidadeSaidas {
+    readonly [OperacaoEnum.LISTAR]: Dto;
+    readonly [OperacaoEnum.RECUPERAR]: Dto;
+    readonly [OperacaoEnum.CRIAR]?: Dto;
+    readonly [OperacaoEnum.ALTERAR]?: Dto;
+    readonly [OperacaoEnum.REATIVAR]?: Dto;
+}
+
 /** Tudo o que os genéricos precisam saber de uma tabela. */
 export interface Entidade {
     readonly tabela: string;
@@ -33,60 +53,49 @@ export interface Entidade {
     readonly ordem: string;
     /** Os campos em que o filtro `busca` procura, todos de uma vez. */
     readonly busca?: readonly string[];
-    /** O que entra em cada operação. A que não estiver aqui não existe para esta entidade. */
-    readonly entradas: {
-        readonly [OperacaoEnum.LISTAR]: Entradas;
-        /** O primeiro também aponta quem alterar, excluir e reativar. */
-        readonly [OperacaoEnum.RECUPERAR]: Entradas;
-        readonly [OperacaoEnum.CRIAR]?: Entradas;
-        readonly [OperacaoEnum.ALTERAR]?: Entradas;
-        readonly [OperacaoEnum.EXCLUIR]?: Entradas;
-        readonly [OperacaoEnum.REATIVAR]?: Entradas;
-    };
-    /** O que sai de cada operação, quando quem chama não diz outro DTO. */
-    readonly saidas: {
-        readonly [OperacaoEnum.LISTAR]: Dto;
-        readonly [OperacaoEnum.RECUPERAR]: Dto;
-        readonly [OperacaoEnum.CRIAR]?: Dto;
-        readonly [OperacaoEnum.ALTERAR]?: Dto;
-        readonly [OperacaoEnum.REATIVAR]?: Dto;
-    };
+    /** O que entra em cada operação. */
+    readonly entradas: EntidadeEntradas;
+    /** O que sai de cada operação. */
+    readonly saidas: EntidadeSaidas;
 }
 
 /** Guarda os nomes exatos da entidade, para o TypeScript conferir cada DTO e cada campo. */
-export function criarEntidade<const TEntidade extends Entidade>(
-    entidade: TEntidade,
-): TEntidade {
+export function criarEntidade<const TEntidade extends Entidade>(entidade: TEntidade): TEntidade {
     return entidade;
 }
 
-export type Operacao = keyof Entidade["entradas"];
+/** Uma operação da entidade. */
+export type Operacao = keyof EntidadeEntradas;
 
 type Tipo<TDto> = TDto extends Dto<infer TTipo extends object> ? TTipo : never;
 
 /** Qualquer DTO que a operação aceita. É o que chega no espaço custom. */
-export type Entrada<TEntidade extends Entidade, TOperacao extends Operacao> =
-    TEntidade["entradas"][TOperacao] extends readonly (infer TDto)[] ? Tipo<TDto> : never;
+export type Entrada<
+    TEntidade extends Entidade,
+    TOperacao extends Operacao,
+> = TEntidade["entradas"][TOperacao] extends readonly (infer TDto)[] ? Tipo<TDto> : never;
 
 /** O único DTO que a operação aceita. Se houver mais de um, quem chama precisa dizer qual. */
-export type EntradaPadrao<TEntidade extends Entidade, TOperacao extends Operacao> =
-    TEntidade["entradas"][TOperacao] extends readonly [infer TDto] ? Tipo<TDto> : never;
+export type EntradaPadrao<
+    TEntidade extends Entidade,
+    TOperacao extends Operacao,
+> = TEntidade["entradas"][TOperacao] extends readonly [infer TDto] ? Tipo<TDto> : never;
 
 /** Os DTOs que podem sair: os da entidade, ou outro que só tenha campos dela. */
 export type Saida<TEntidade extends Entidade, TSaida> =
     | { readonly [TCampo in keyof TSaida]: TCampo extends keyof TEntidade["campos"] ? unknown : never }
-    | { [TOperacao in keyof Entidade["saidas"]]-?: SaidaPadrao<TEntidade, TOperacao> }[keyof Entidade["saidas"]];
+    | { [TOperacao in keyof EntidadeSaidas]-?: SaidaPadrao<TEntidade, TOperacao> }[keyof EntidadeSaidas];
 
 /** O DTO que sai quando quem chama não diz outro. */
-export type SaidaPadrao<TEntidade extends Entidade, TOperacao extends keyof Entidade["saidas"]> =
-    Tipo<TEntidade["saidas"][TOperacao]>;
+export type SaidaPadrao<TEntidade extends Entidade, TOperacao extends keyof EntidadeSaidas> = Tipo<
+    TEntidade["saidas"][TOperacao]
+>;
 
 /** O registro como ele está no banco, com os campos da saída do recuperar. */
 export type Registro<TEntidade extends Entidade> = SaidaPadrao<TEntidade, OperacaoEnum.RECUPERAR>;
 
 /** Os campos da entidade, para filtrar ou gravar. */
-export type Campos<TEntidade extends Entidade> =
-    { readonly [TCampo in keyof TEntidade["campos"]]?: unknown };
+export type Campos<TEntidade extends Entidade> = { readonly [TCampo in keyof TEntidade["campos"]]?: unknown };
 
 /** Os campos para filtrar, mais o que controla a consulta e não é filtro. */
 export type Filtros<TEntidade extends Entidade> = Campos<TEntidade> & Controles;
@@ -104,5 +113,4 @@ export interface Controles {
 }
 
 /** Com página no DTO, volta uma página. Sem ela, volta a lista. */
-export type Listagem<TDto, TLinha> =
-    TDto extends { readonly pagina: number } ? PaginatedResult<TLinha> : TLinha[];
+export type Listagem<TDto, TLinha> = TDto extends { readonly pagina: number } ? PaginatedResult<TLinha> : TLinha[];

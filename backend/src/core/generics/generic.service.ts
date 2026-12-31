@@ -5,11 +5,22 @@ import type { TransactionService } from "../../database/transaction.service";
 import { DtoNotAcceptedException, ResourceNotFoundException } from "../exceptions";
 import type { JwtPayload } from "../session/jwt-payload.interface";
 import type {
-    Campos, Dto, Entidade, Entrada, EntradaPadrao, Filtros, Listagem, Operacao, Registro, Saida,
+    Campos,
+    Dto,
+    Entidade,
+    Entrada,
+    EntradaPadrao,
+    Filtros,
+    Listagem,
+    Operacao,
+    EntidadeSaidas,
+    Registro,
+    Saida,
     SaidaPadrao,
 } from "./entity";
 import { separarCampos, validarEstrutura } from "./structure";
 import type { GenericRepository } from "./generic.repository";
+import { juntarCampos } from "./values";
 
 /** Quem está logado. Só é `null` numa rota pública, como a do registro. */
 export type UsuarioAtivo = JwtPayload | null;
@@ -62,7 +73,7 @@ export abstract class GenericService<TEntidade extends Entidade> {
         const filtros = await this.listarCustom(valido, usuarioAtivo);
 
         // A leitura.
-        const listados = await this.repository.listar(filtros, saida) as Listagem<TEntrada, TSaida>;
+        const listados = (await this.repository.listar(filtros, saida)) as Listagem<TEntrada, TSaida>;
 
         return listados;
     }
@@ -141,8 +152,11 @@ export abstract class GenericService<TEntidade extends Entidade> {
         // A regra de negócio do módulo.
         const dados = await this.alterarCustom(valido, antes, usuarioAtivo);
 
+        // O que muda, junto com o que diz qual é o registro.
+        const alteracao = juntarCampos(dados, quem);
+
         // A gravação.
-        const registro = await this.repository.alterar({ ...dados, ...quem }, this.registro);
+        const registro = await this.repository.alterar(alteracao, this.registro);
 
         // A mesa só é avisada depois de tudo gravado.
         this.avisar(this.alterarConcluido, registro, antes, usuarioAtivo);
@@ -157,11 +171,7 @@ export abstract class GenericService<TEntidade extends Entidade> {
     @Transactional()
     async excluir<
         TEntrada extends Entrada<TEntidade, OperacaoEnum.EXCLUIR> = EntradaPadrao<TEntidade, OperacaoEnum.EXCLUIR>,
-    >(
-        dto: NoInfer<TEntrada>,
-        usuarioAtivo: UsuarioAtivo,
-        entrada?: Dto<TEntrada>,
-    ): Promise<void> {
+    >(dto: NoInfer<TEntrada>, usuarioAtivo: UsuarioAtivo, entrada?: Dto<TEntrada>): Promise<void> {
         // O DTO veio completo e no formato certo.
         const valido = this.validar(OperacaoEnum.EXCLUIR, dto, entrada);
 
@@ -221,19 +231,19 @@ export abstract class GenericService<TEntidade extends Entidade> {
 
     /** Quem pode listar, e o que muda nos filtros. */
     protected listarCustom(
-        dto: Entrada<TEntidade, OperacaoEnum.LISTAR>, _usuarioAtivo: UsuarioAtivo,
+        dto: Entrada<TEntidade, OperacaoEnum.LISTAR>,
+        _usuarioAtivo: UsuarioAtivo,
     ): Talvez<Filtros<TEntidade>> {
         return dto;
     }
 
     /** Quem pode ver o registro. Vale também para alterar, excluir e reativar. */
-    protected recuperarCustom(
-        _registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo,
-    ): Talvez<void> {}
+    protected recuperarCustom(_registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo): Talvez<void> {}
 
     /** Quem pode criar, e o que vai ser gravado. */
     protected criarCustom(
-        dto: Entrada<TEntidade, OperacaoEnum.CRIAR>, _usuarioAtivo: UsuarioAtivo,
+        dto: Entrada<TEntidade, OperacaoEnum.CRIAR>,
+        _usuarioAtivo: UsuarioAtivo,
     ): Talvez<Campos<TEntidade>> {
         return dto;
     }
@@ -267,14 +277,14 @@ export abstract class GenericService<TEntidade extends Entidade> {
     protected criarConcluido(_registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo): void {}
 
     protected alterarConcluido(
-        _registro: Registro<TEntidade>, _antes: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo,
+        _registro: Registro<TEntidade>,
+        _antes: Registro<TEntidade>,
+        _usuarioAtivo: UsuarioAtivo,
     ): void {}
 
     protected excluirConcluido(_registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo): void {}
 
-    protected reativarConcluido(
-        _registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo,
-    ): void {}
+    protected reativarConcluido(_registro: Registro<TEntidade>, _usuarioAtivo: UsuarioAtivo): void {}
 
     // ── Os passos ───────────────────────────────────────────────────────
 
@@ -315,9 +325,16 @@ export abstract class GenericService<TEntidade extends Entidade> {
         usuarioAtivo: UsuarioAtivo,
         situacao: SituacaoEnum = SituacaoEnum.ATIVOS,
     ): Promise<Registro<TEntidade>> {
-        const registro = await this.repository.recuperar({ ...quem, situacao }, this.registro);
+        // Procura entre os ativos ou entre os excluídos.
+        const controles = {
+            situacao: situacao,
+        };
+
+        const filtros = juntarCampos(quem, controles);
+        const registro = await this.repository.recuperar(filtros, this.registro);
         if (!registro) throw new ResourceNotFoundException(this.entidade.nome);
 
+        // A regra de quem pode ver.
         await this.recuperarCustom(registro, usuarioAtivo);
 
         return registro;
@@ -325,7 +342,7 @@ export abstract class GenericService<TEntidade extends Entidade> {
 
     /** Põe o registro no DTO de saída. Só volta ao banco se ele pedir um campo que não veio. */
     private async apresentar<TSaida>(
-        operacao: keyof Entidade["saidas"],
+        operacao: keyof EntidadeSaidas,
         registro: Registro<TEntidade>,
         saida?: Dto<TSaida>,
     ): Promise<TSaida> {
@@ -335,7 +352,11 @@ export abstract class GenericService<TEntidade extends Entidade> {
         // O registro que já está na mão, se ele tiver todos os campos.
         const separado = separarCampos(escolhida, registro);
 
-        const lido = separado ?? await this.repository.recuperar({ id }, escolhida);
+        const apontado = {
+            id: id,
+        };
+
+        const lido = separado ?? (await this.repository.recuperar(apontado, escolhida));
         const apresentado = lido as TSaida;
 
         return apresentado;

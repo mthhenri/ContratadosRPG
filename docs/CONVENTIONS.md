@@ -4,6 +4,10 @@
 
 ---
 
+## Como o código é escrito
+
+Na API, o padrão está em [`backend/PADRAO.md`](../backend/PADRAO.md). Leia antes de escrever no `backend/`.
+
 ## Regra de Linguagem
 
 **Teste:** "Esse conceito existiria em qualquer projeto de software?"

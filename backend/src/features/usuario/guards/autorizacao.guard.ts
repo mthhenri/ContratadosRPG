@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { UsuarioSessaoRecuperarDto } from '@contratados-rpg/shared/dtos/usuario';
 import type { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { AUTENTICACAO_OPCIONAL, IS_PUBLIC_KEY } from '../../../core/decorators/public.decorator';
 import { TIPOS_PERMITIDOS_KEY } from '../../../core/decorators/tipos-permitidos.decorator';
@@ -40,7 +41,11 @@ export class AutorizacaoGuard implements CanActivate {
       throw new UnauthorizedException();
     }
 
-    const sessao = await this.usuarioService.recuperarSessao({ id: payload.sub });
+    const usuarioSessaoRecuperarDto: UsuarioSessaoRecuperarDto = {
+      id: payload.sub,
+    };
+
+    const sessao = await this.usuarioService.recuperarSessao(usuarioSessaoRecuperarDto);
     if (!sessao || sessao.isDeleted || sessao.tokenVersao !== payload.tokenVersao) {
       throw new UnauthorizedException();
     }
@@ -69,10 +74,22 @@ export class AutorizacaoGuard implements CanActivate {
     if (!payload) {
       return;
     }
-    const sessao = await this.usuarioService.recuperarSessao({ id: payload.sub });
-    requisicao.user =
-      !sessao || sessao.isDeleted || sessao.tokenVersao !== payload.tokenVersao
-        ? undefined
-        : { ...payload, tipo: sessao.tipo };
+    const usuarioSessaoRecuperarDto: UsuarioSessaoRecuperarDto = {
+      id: payload.sub,
+    };
+
+    const sessao = await this.usuarioService.recuperarSessao(usuarioSessaoRecuperarDto);
+    if (!sessao || sessao.isDeleted || sessao.tokenVersao !== payload.tokenVersao) {
+      requisicao.user = undefined;
+      return;
+    }
+    const jwtPayload: JwtPayload = {
+      sub: payload.sub,
+      login: payload.login,
+      tipo: sessao.tipo,
+      tokenVersao: payload.tokenVersao,
+    };
+
+    requisicao.user = jwtPayload;
   }
 }

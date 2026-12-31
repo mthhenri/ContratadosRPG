@@ -1,6 +1,130 @@
 # Service e repositório genéricos
 
-Este texto é a regra. O código de `generic.service.ts` e `generic.repository.ts` só faz o que está escrito aqui.
+> **Este texto é a regra.** O código de `generic.service.ts` e `generic.repository.ts` só faz o que está escrito aqui, e o
+> teste `generics.spec.ts` confere. Como escrever o resto da API está no [`PADRAO.md`](../../../PADRAO.md).
+
+Listar, recuperar, criar, alterar, excluir e reativar já vêm prontos. Uma feature escreve só o que é dela: a tabela, os
+DTOs e a regra de negócio.
+
+## Sumário
+
+- [Em um minuto](#em-um-minuto)
+- [Os arquivos](#os-arquivos)
+- [Como criar uma feature](#como-criar-uma-feature)
+- [As três camadas](#as-três-camadas) e [a ordem de todo pedido](#a-ordem-de-todo-pedido)
+- [Onde escrever o que é específico](#onde-escrever-o-que-é-específico)
+- [Uma gravação só e o aviso à mesa](#uma-gravação-só-e-o-aviso-à-mesa)
+- [A service, método por método](#a-service)
+- [O repositório, método por método](#o-repositório)
+- [Os passos, em detalhe](#os-passos-em-detalhe)
+- [As respostas de erro](#as-respostas-de-erro)
+- [O que a genérica ainda não faz](#o-que-a-genérica-ainda-não-faz)
+
+## Em um minuto
+
+```mermaid
+flowchart LR
+    Pedido([Pedido]) --> Rota[Rota<br/>segurança]
+    Rota --> Estrutura[validar<br/>o DTO está certo?]
+    Estrutura --> Negocio[Custom<br/>pode acontecer?]
+    Negocio --> Operacao[repository<br/>SQL]
+    Operacao --> Aviso[Concluido<br/>depois de gravado]
+    Aviso --> Resposta([DTO de saída])
+```
+
+| Quero | Escrevo |
+|---|---|
+| Listar com um filtro novo | um campo no `ListarDto` |
+| Devolver outros campos | um DTO de saída, dito entre `< >` |
+| Recusar uma operação | o `Custom` dela |
+| Mudar o que vai ser gravado | o `criarCustom` ou o `alterarCustom` |
+| Avisar a mesa | o `Concluido` da operação |
+| Procurar em vários campos | `busca` na entidade |
+| Fazer algo que não é nenhuma das seis operações | um método específico, com `@Transactional()` se grava |
+
+## Os arquivos
+
+| Arquivo | O que tem |
+|---|---|
+| `generic.service.ts` | os seis métodos da service, os espaços `Custom` e `Concluido` |
+| `generic.repository.ts` | o SQL: consultar, gravar, excluir e reativar |
+| `entity.ts` | o que uma entidade declara, e os tipos que conferem os DTOs |
+| `structure.ts` | a conferência do formato do DTO |
+| `values.ts` | a cópia de campos, no lugar do spread |
+| `read-query.pipe.ts` | o DTO montado a partir do endereço (`?pagina=2`) |
+| `generated-dtos.ts` | os campos de cada DTO com o programa rodando. **Gerado**, não edite |
+| `generics.md` e `generics.spec.ts` | este texto e o teste que o confere |
+
+## Como criar uma feature
+
+A feature `usuario` é o modelo. São quatro arquivos e os DTOs.
+
+**1. Os DTOs**, em `shared/src/dtos/`. Um por operação que a entidade aceita, e um por saída. Depois de mexer neles:
+
+```bash
+npm run build --workspace=shared
+npm run dtos:gerar --workspace=backend
+```
+
+**2. A entidade**, em `entities/`. Diz a tabela, os campos e o DTO de cada operação:
+
+```ts
+export const USUARIO = criarEntidade({
+    tabela: "usuario",
+    nome: "Usuário",
+    ordem: "nome",
+    busca: ["login", "nome"],
+    campos: {
+        id: "id",
+        login: "login",
+        nome: "nome",
+        tipo: "tipo_usuario.codigo",
+    },
+    entradas: {
+        [OperacaoEnum.LISTAR]: [dto<UsuarioListarDto>()],
+        [OperacaoEnum.RECUPERAR]: [dto<UsuarioRecuperarDto>()],
+    },
+    saidas: {
+        [OperacaoEnum.LISTAR]: dto<UsuarioResumoDto>(),
+        [OperacaoEnum.RECUPERAR]: dto<UsuarioRecuperadoDto>(),
+    },
+});
+```
+
+| Propriedade | Para que serve |
+|---|---|
+| `tabela` | o nome da tabela no banco |
+| `nome` | o que aparece no "não encontrado" |
+| `campos` | cada campo do DTO e a coluna dele. `outra.coluna` junta a outra tabela; `::text` lê a data como texto |
+| `ordem` | a ordem das listas, como `"nome"` ou `"criadaEm DESC"` |
+| `principais` | os filtros com índice. Declarados, toda consulta precisa trazer um |
+| `busca` | os campos em que o filtro `busca` procura |
+| `entradas` | os DTOs que cada operação aceita. O que não está aqui não existe |
+| `saidas` | o DTO que sai quando a chamada não diz outro |
+
+**3. O repositório**, em `repositories/`. Sem consulta própria, só o construtor:
+
+```ts
+@Injectable()
+export class UsuarioRepository extends GenericRepository<typeof USUARIO> {
+    constructor(@Inject(KNEX_CONNECTION) conexao: Knex) {
+        super(conexao, USUARIO);
+    }
+}
+```
+
+**4. A service**, em `services/`. Sem regra de negócio, só o construtor:
+
+```ts
+@Injectable()
+export class UsuarioService extends GenericService<typeof USUARIO> {
+    constructor(private readonly usuarioRepository: UsuarioRepository) {
+        super(usuarioRepository);
+    }
+}
+```
+
+**5. A controller**, em `controllers/`: monta o DTO e chama a service.
 
 ## As três camadas
 
@@ -42,6 +166,17 @@ return usuarioCriado;
 
 Vale nas três camadas, e o lint recusa o contrário.
 
+## Como o código é escrito
+
+O padrão de escrita da API inteira está no [`PADRAO.md`](../../../PADRAO.md). Em resumo:
+
+- Um passo por bloco: um comentário, o código, uma linha em branco.
+- O objeto é declarado antes da chamada, uma propriedade por linha, numa variável com o nome do DTO.
+- Sem spread. Onde não se sabe o nome dos campos, o `values.ts` copia um por um.
+- Toda propriedade é escrita: `senha: senha`.
+- A linha só quebra quando não cabe em 120 colunas.
+- Sem texto solto, e sem arrow function no meio do método.
+
 ## Como mudar uma regra
 
 1. Mude o texto deste arquivo: um passo, a ordem dos passos, um exemplo ou uma recusa.
@@ -50,6 +185,30 @@ Vale nas três camadas, e o lint recusa o contrário.
 4. Teste verde quer dizer que o texto e o código dizem a mesma coisa.
 
 O teste confere os passos e a ordem deles, o SQL de cada exemplo e cada recusa. Ele não lê as explicações.
+
+## Uma gravação só e o aviso à mesa
+
+O método que grava mais de uma coisa leva o `@Transactional()` em cima dele: se um passo falhar, nada fica gravado.
+Vale para o `criar`, o `alterar`, o `excluir` e o `reativar` da genérica, e para os métodos específicos.
+
+```ts
+@Transactional()
+async resetarSenha(dto: UsuarioSenhaResetarDto): Promise<UsuarioSenhaResetadaDto> {
+    // As duas gravações valem juntas, ou nenhuma vale.
+}
+```
+
+O `@Transactional()` usa o `transactionService` da classe, que a genérica já tem. Todo repositório chamado dentro do método
+entra na mesma transação, sem receber nada.
+
+O aviso à mesa (`Concluido`) é marcado dentro e só roda depois que tudo ficou gravado. Se a gravação for desfeita, ninguém
+é avisado.
+
+```ts
+protected override alterarConcluido(ficha: FichaRecuperadaDto, antes: FichaRecuperadaDto): void {
+    // Aqui a mesa já pode saber.
+}
+```
 
 ---
 
@@ -85,18 +244,6 @@ entradas: {
 - Uma operação que não está em `entradas` não existe para aquela entidade.
 
 Para usar um DTO novo: escreva o DTO, ponha ele na lista e, se a regra mudar, trate no `Custom`.
-
-## Uma gravação só
-
-O método que grava mais de uma coisa leva o `@Transactional()` em cima dele: se um passo falhar, nada fica gravado.
-Vale para o `criar`, o `alterar`, o `excluir` e o `reativar` da genérica, e para os métodos específicos.
-O aviso à mesa (`Concluido`) é marcado dentro e só roda depois que tudo ficou gravado.
-
-## Como o código é escrito
-
-- Um passo por bloco: um comentário, a linha, uma linha em branco.
-- Um parâmetro fica na mesma linha. Mais de um, um por linha.
-- O que o código compara é enum, e a recusa é uma exceção com nome.
 
 ## Como o tipo chega no programa rodando
 
@@ -391,3 +538,31 @@ O erro é 400, e diz todos os campos errados de uma vez, como `login: obrigatór
 
 Dentro de objeto e de lista ele não olha: a ficha, por exemplo, é o motor quem confere.
 Texto vazio passa, porque apagar uma anotação é um texto vazio.
+
+## As respostas de erro
+
+| Resposta | Quando |
+|---|---|
+| 400, `Dados inválidos` | o DTO veio incompleto ou com formato errado. Diz todos os campos |
+| 400, com a mensagem da regra | o `Custom` recusou, com `BusinessException` |
+| 403 | a pessoa não pode, com `UnauthorizedAccessException` |
+| 404 | o registro não existe, está excluído ou a pessoa não pode vê-lo |
+| 409 | alguém alterou antes (`updatedDate`) |
+| 500 | erro de quem programou: filtro vazio, campo que não existe, DTO que a operação não aceita |
+
+As recusas do 500 são exceções com nome, em `core/exceptions`, como a `EmptyFilterException` e a
+`NothingToSaveException`. Elas não chegam à tela de ninguém: servem para o teste e o log dizerem o que foi.
+
+## O que a genérica ainda não faz
+
+Antes de passar uma feature para o padrão, confira se ela precisa de algo daqui. Se precisar, ensine a genérica primeiro, e
+escreva o passo neste texto.
+
+- Juntar uma tabela que pode faltar. Hoje toda junção é obrigatória e é sempre pela coluna `<outra>_id`.
+- Juntar os dados do dono e da campanha na mesma consulta.
+- Travar o registro enquanto se grava.
+- Trocar o GUID pelo ID na entrada.
+- Entrar na medição dos índices (`tools/indexes/`).
+
+Consulta que não é "uma tabela com filtros" (a busca do caderno, o quadro) continua escrita à mão, num método do
+repositório.

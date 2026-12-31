@@ -13,6 +13,7 @@ export class UsuarioRepository extends GenericRepository<typeof USUARIO> {
 
     /** Desconecta a conta de todos os aparelhos. */
     async revogarTokens(dto: UsuarioTokenRevogarDto): Promise<void> {
-        await this.tabela().where({ id: dto.id }).increment("token_versao");
+        // A versão do token sobe um. Todo token antigo deixa de valer.
+        await this.tabela().where("id", dto.id).increment("token_versao");
     }
 }

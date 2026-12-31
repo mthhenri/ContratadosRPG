@@ -135,6 +135,7 @@ consomem os dois o mesmo motor — nunca reimplemente uma fórmula de um lado s�
 
 | Quero mexer em | Fica em |
 |---|---|
+| Como escrever na API (padrão de escrita) | `backend/PADRAO.md` |
 | Service e repositório genéricos (em avaliação) | `backend/src/core/generics/`, regra em `generics.md`; o tipo entre `< >`: `backend/tools/dto-type.js`; campos dos DTOs: `npm run dtos:gerar --workspace=backend`; [spec](../specs/active/api-generica.spec.md) |
 | Módulos de domínio | `backend/src/features/<assunto>/<camada>/` (`controllers/`, `services/`, `repositories/`…), com o `*.module.ts` na raiz da pasta |
 | Tela do quadro: gestos, camadas, cores do objeto, estado e tempo real | `frontend/src/app/modules/quadro/` (`componentes/quadro-mural/`, `quadro.store.ts`, `quadro-estado.ts`, `quadro-geometria.ts`, `_objeto.scss`); seção "Quadro de investigação" de `docs/design/DESIGN.md` |

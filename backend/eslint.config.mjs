@@ -35,12 +35,26 @@ export default tseslint.config(
   {
     // O padrão da API (src/core/generics/generico.md). Cada módulo entra aqui quando passa para ele.
     files: ['src/core/generics/**/*.ts', 'src/features/{usuario,impersonacao}/**/*.ts'],
-    ignores: ['**/*.spec.ts', '**/*-spec.ts'],
+    ignores: ['**/*.spec.ts', '**/*-spec.ts', '**/generated-dtos.ts'],
     rules: {
       'no-restricted-syntax': ['error', {
         selector: 'ReturnStatement > .argument:not(Identifier):not(Literal)',
         message: 'O return só devolve o que já está pronto. Monte o DTO na linha de antes.',
+      }, {
+        selector: 'ObjectExpression > SpreadElement, ObjectPattern > RestElement',
+        message: 'Objeto não se monta com spread. Escreva cada propriedade.',
+      }, {
+        // Os decorators e o `criarEntidade` são declarações, e ficam de fora.
+        selector: ':not(Decorator) > CallExpression:not([callee.name="criarEntidade"]) > ObjectExpression',
+        message: 'Declare o objeto antes, numa variável com o nome do DTO.',
+      }, {
+        selector: 'ArrowFunctionExpression',
+        message: 'Não há função no meio do método. Use um laço ou um método com nome.',
       }],
+      'object-curly-newline': ['error', { ObjectExpression: { multiline: true, minProperties: 1 } }],
+      'object-property-newline': 'error',
+      'object-shorthand': ['error', 'never'],
+      'max-len': ['error', { code: 120, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true }],
     },
   },
 );
