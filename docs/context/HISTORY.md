@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: dano, habilidade e reação
+
+- Desenhos escolhidos pelo autor em pranchas. Entram o dano **Mental** e a reação **Resistir**, os da cópia clicável;
+  nenhuma tela os usa ainda. O físico e o geral ficam com o desenho antigo (o físico com as linhas de dentro finas).
+- 1841 testes do `frontend-v5`, lint sem erros e build aprovado. Ao vivo: a Mesa da campanha com agentes simulados,
+  computador e celular, mostrando Esquiva e Bloqueio. Os demais glifos foram conferidos só em prancha.
+
 ## 2026-12-31 — ícones do site da 5.0.0: Lucide nos genéricos e dados redesenhados
 
 - **69 ícones genéricos** vêm da Lucide (`shared/icone/icones-lucide.ts`), por escolha do autor; ficaram nossos, entre

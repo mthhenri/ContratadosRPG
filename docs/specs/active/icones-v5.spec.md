@@ -25,6 +25,9 @@ continuam nossos, num padrão único. Vale só para o `frontend-v5/`.
 - [DECIDIDO pelo autor] Lote dos dados (aplicado em 31/12/2026): contorno em 1,75 e linhas de dentro em 1,1, do D2
   ao D100; o D2 e o D100 são novos.
 
+- [DECIDIDO pelo autor] Lote de dano, habilidade e reação (aplicado em 31/12/2026): físico e geral ficam com o
+  desenho antigo (o físico com as linhas de dentro finas); entram o dano Mental e a reação Resistir, os da cópia clicável.
+
 ## Parte 3: ícones novos
 
 - [PROPOSTA] Condições (só 3 das 28 têm ícone), os 10 atributos, dinheiro, deslocamento, iniciativa e lesão.

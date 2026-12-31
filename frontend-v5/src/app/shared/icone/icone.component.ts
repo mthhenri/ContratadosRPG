@@ -251,6 +251,7 @@ export type IconeNome =
     | "dano-balistico"
     | "dano-explosao"
     | "dano-quimico"
+    | "dano-mental"
     | "dano-geral"
     | "dano-composto"
     | "habilidade-geral"
@@ -265,7 +266,8 @@ export type IconeNome =
     | "habilidade-unica"
     | "reacao-esquiva"
     | "reacao-bloqueio"
-    | "reacao-contra-ataque";
+    | "reacao-contra-ataque"
+    | "reacao-resistir";
 
 /**
  * Ícone monocromático de linha (SVG inline, `stroke: currentColor`) — reutilizado nos menus de
