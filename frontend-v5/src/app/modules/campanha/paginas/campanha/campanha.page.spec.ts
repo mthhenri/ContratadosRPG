@@ -189,7 +189,7 @@ describe("CampanhaPage", () => {
 
   it("o Mestre vê os convites, muda papéis e não gere a si mesmo", async () => {
     const { botao, pedir, raiz, tocar } = montar("MESTRE");
-    tocar("Convites");
+    tocar("Membros");
     const codigos = [...raiz.querySelectorAll("code")].map(({ textContent }) => textContent);
     expect(codigos).toEqual(["JOGADOR1", "ESPECTA1"]);
     tocar("Trocar o convite de espectador");
@@ -202,10 +202,9 @@ describe("CampanhaPage", () => {
     pedir("/ficha").responder([]);
     expect(raiz.textContent).toContain("NOVO1234");
 
-    tocar("Membros");
     expect(botao("Remover Eu")).toBeNull();
     expect(botao("Passar a campanha para Visita")).toBeNull();
-    expect([...raiz.querySelectorAll("app-janela-membros a")].map((a) => a.getAttribute("href")))
+    expect([...raiz.querySelectorAll("app-lista-membros a")].map((a) => a.getAttribute("href")))
       .toEqual(["/campanhas/7/previa/3", "/campanhas/7/espectador", "/campanhas/7/espectador"]);
     tocar("Tornar Colega espectador");
     const papel = pedir("/campanha/7/membro/3/papel", "PATCH");
@@ -249,9 +248,22 @@ describe("CampanhaPage", () => {
     expect(notificar).not.toHaveBeenCalled();
   });
 
+  it("o Mestre tem as quatro partes e não tem a coluna de ações", () => {
+    const { botao, raiz, tocar } = montar("MESTRE");
+    const abas = [...raiz.querySelectorAll('[role="tab"]')].map((aba) => aba.textContent!.trim());
+    expect(abas).toEqual(["Mesa", "Esquadrão", "Rolagens", "Membros"]);
+    expect(raiz.querySelector("app-coluna-acoes")).toBeNull();
+    expect(botao("Rolar dados")).not.toBeNull();
+    tocar("Esquadrão");
+    expect(botao("Ligar uma ficha")).not.toBeNull();
+    expect(raiz.querySelector('a[href="/fichas/nova?campanha=7"]')).not.toBeNull();
+  });
+
   it("edita o nome e a descrição a partir dos atuais", () => {
-    const { pedir, raiz, tocar } = montar("MESTRE");
-    tocar("Editar campanha");
+    const { pedir, raiz, tela, tocar } = montar("MESTRE");
+    tocar("Ações da campanha");
+    raiz.querySelector<HTMLElement>('[role="menuitem"]')!.click();
+    tela.detectChanges();
     const [nome, descricao] = raiz.querySelectorAll<HTMLInputElement>("form .campo__controle");
     expect([nome.value, descricao.value]).toEqual(["Mesa de prova", "Uma descrição."]);
     descricao.value = "";

@@ -1,79 +1,95 @@
-<app-cartao titulo="Revelados na Biblioteca">
-    <span cartaoIndice>//</span>
-    <button
-        cartaoFim
-        app-botao
-        class="retomar__acao"
-        variante="secundario"
-        estilo="contorno"
-        tamanho="pequeno"
-        posicaoIcone="esquerda"
-        type="button"
-        (click)="pediuBiblioteca.emit()"
-    >
-        <app-icone nome="biblioteca" /> Biblioteca
-    </button>
-    @if (documentos(); as documentos) {
-        @if (documentos.length > 0) {
-            <ul class="retomar__documentos">
-                @for (documento of documentos; track documento.id) {
-                    <li>{{ documento.titulo }}</li>
-                }
-            </ul>
-        } @else {
+@if (mostrar() !== "CADERNO") {
+    <app-cartao titulo="Biblioteca">
+        <button
+            cartaoFim
+            app-botao
+            class="retomar__acao"
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            posicaoIcone="esquerda"
+            type="button"
+            (click)="pediuBiblioteca.emit()"
+        >
+            <app-icone nome="biblioteca" /> Abrir
+        </button>
+        @if (documentos(); as documentos) {
+            @if (documentos.length > 0) {
+                <ul class="retomar__documentos">
+                    @for (documento of documentos; track documento.id) {
+                        <li>{{ documento.titulo }}</li>
+                    }
+                </ul>
+            } @else {
+                <app-estado-vazio
+                    tamanho="compacto"
+                    icone="documentos"
+                    titulo="Nada revelado aos jogadores ainda."
+                />
+            }
+        } @else if (documentos() === null) {
             <app-estado-vazio
                 tamanho="compacto"
-                icone="documentos"
-                titulo="Nada revelado aos jogadores ainda."
+                icone="alerta"
+                titulo="Os documentos não abriram."
             />
+        } @else {
+            <app-esqueleto class="retomar__esqueleto" />
         }
-    } @else if (documentos() === null) {
-        <app-estado-vazio
-            tamanho="compacto"
-            icone="alerta"
-            titulo="Os documentos não abriram."
-        />
-    } @else {
-        <app-esqueleto class="retomar__esqueleto" />
-    }
-</app-cartao>
+    </app-cartao>
+}
 
-<app-cartao titulo="Última página do Caderno">
-    <span cartaoIndice>//</span>
-    @if (paginas() === undefined) {
-        <app-esqueleto class="retomar__esqueleto" />
-    } @else if (paginas() === null) {
-        <app-estado-vazio tamanho="compacto" icone="alerta" titulo="O Caderno não abriu." />
-    } @else if (pagina(); as pagina) {
+@if (mostrar() !== "DOCUMENTOS") {
+    <app-cartao titulo="Caderno">
         <button
+            cartaoFim
             app-botao
-            class="retomar__acao retomar__titulo"
+            class="retomar__acao"
             variante="secundario"
-            estilo="texto"
+            estilo="contorno"
+            tamanho="pequeno"
+            posicaoIcone="esquerda"
             type="button"
-            [attr.aria-label]="'Abrir a página ' + pagina.titulo"
-            (click)="pediuPagina.emit(pagina.id)"
+            [attr.aria-pressed]="cadernoAberto()"
+            (click)="pediuCaderno.emit()"
         >
-            {{ pagina.titulo }}
+            <app-icone nome="caderno" /> Abrir
         </button>
-        <p class="retomar__quando">Mexida {{ pagina.quando }}</p>
-        @if (pagina.trecho) {
-            <p class="retomar__trecho">{{ pagina.trecho }}</p>
-        }
-    } @else {
-        <app-estado-vazio tamanho="compacto" icone="caderno" titulo="O seu Caderno está vazio.">
+        @if (paginas() === undefined) {
+            <app-esqueleto class="retomar__esqueleto" />
+        } @else if (paginas() === null) {
+            <app-estado-vazio tamanho="compacto" icone="alerta" titulo="O Caderno não abriu." />
+        } @else if (pagina(); as pagina) {
             <button
-                estadoVazioAcao
                 app-botao
-                class="retomar__acao"
+                class="retomar__acao retomar__titulo"
                 variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
+                estilo="texto"
                 type="button"
-                (click)="pediuPaginaNova.emit()"
+                [attr.aria-label]="'Abrir a página ' + pagina.titulo"
+                (click)="pediuPagina.emit(pagina.id)"
             >
-                Nova página
+                {{ pagina.titulo }}
             </button>
-        </app-estado-vazio>
-    }
-</app-cartao>
+            <p class="retomar__quando">Mexida {{ pagina.quando }}</p>
+            @if (pagina.trecho) {
+                <p class="retomar__trecho">{{ pagina.trecho }}</p>
+            }
+        } @else {
+            <app-estado-vazio tamanho="compacto" icone="caderno" titulo="O seu Caderno está vazio.">
+                <button
+                    estadoVazioAcao
+                    app-botao
+                    class="retomar__acao"
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="pediuPaginaNova.emit()"
+                >
+                    Nova página
+                </button>
+            </app-estado-vazio>
+        }
+    </app-cartao>
+}

@@ -56,5 +56,8 @@ Uma de cada vez, quando o corte chegar.
   alerta de ficha em estado crítico continua no cartão da campanha.
 - [DECIDIDO pelo autor] 5a: a lista da API não traz a cena no ar, então o cartão fica sem ela e sem "Ir para o
   combate". Pendente para quando a API puder mudar.
-- 5b e 5c: os pontos saem do levantamento de cada corte (a coluna de ações e as partes que a cópia tem e o
-  site ainda não).
+- [DECIDIDO pelo autor] 5b: a coluna de ações sai, como na cópia. Os lugares ficam na barra lateral, e o resto
+  vai para o menu ao lado do nome e para as partes.
+- [DECIDIDO pelo autor] 5b: "Criaturas e NPCs", "Inventário" e a chave "Na base / Em missão" ficam de fora; o selo
+  entra. Na cópia ele é o emblema da marca, apagado, atrás do nome. Pendentes para quando o site as tiver.
+- 5c: os pontos saem do levantamento do corte.

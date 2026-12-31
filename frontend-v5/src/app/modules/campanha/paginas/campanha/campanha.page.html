@@ -1,176 +1,145 @@
-<section class="campanha">
-    @if (campanha()) {
-        <app-coluna-acoes id="campanha" rotulo="Ações da campanha">
-            <app-coluna-acoes-regiao tipo="ir-para">
-                <app-campanha-ir-para
-                    atual="campanha"
-                    [papel]="papel() ?? 'JOGADOR'"
-                    [campanhaId]="id()"
-                    [bibliotecaAberta]="janelas()?.bibliotecaAberta() ?? false"
-                    (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
-                />
-            </app-coluna-acoes-regiao>
-            <app-coluna-acoes-regiao tipo="nesta-tela">
-                <a
-                    app-coluna-acoes-item
-                    icone="agente"
-                    appTooltip="Criar agente"
-                    routerLink="/fichas/nova"
-                    [queryParams]="{ campanha: id() }"
-                >
-                    Criar agente
-                </a>
-                <button
-                    app-coluna-acoes-item
-                    icone="vincular"
-                    appTooltip="Ligar uma ficha"
-                    [pressionado]="janela() === 'LIGAR'"
-                    (click)="janela.set('LIGAR')"
-                >
-                    Ligar uma ficha
-                </button>
-                <button
-                    app-coluna-acoes-item
-                    icone="membros"
-                    appTooltip="Membros"
-                    [pressionado]="janela() === 'MEMBROS'"
-                    (click)="janela.set('MEMBROS')"
-                >
-                    Membros
-                </button>
-                @if (ehMestre()) {
-                    <button
-                        app-coluna-acoes-item
-                        icone="convite"
-                        appTooltip="Convites"
-                        [pressionado]="janela() === 'CONVITES'"
-                        (click)="janela.set('CONVITES')"
-                    >
-                        Convites
-                    </button>
-                    <button
-                        app-coluna-acoes-item
-                        icone="editar"
-                        appTooltip="Editar campanha"
-                        [pressionado]="janela() === 'EDITAR'"
-                        (click)="janela.set('EDITAR')"
-                    >
-                        Editar campanha
-                    </button>
-                    <button
-                        app-coluna-acoes-item
-                        icone="excluir"
-                        appTooltip="Excluir campanha"
-                        [perigo]="true"
-                        (click)="excluir()"
-                    >
-                        Excluir campanha
-                    </button>
-                }
-            </app-coluna-acoes-regiao>
-            <app-coluna-acoes-regiao tipo="ferramentas">
-                <button
-                    app-coluna-acoes-item
-                    icone="caderno"
-                    appTooltip="Caderno"
-                    type="button"
-                    [pressionado]="janelas()?.cadernoAberto() ?? false"
-                    (click)="janelas()?.alternarCaderno()"
-                >
-                    Caderno
-                </button>
-                <button
-                    app-coluna-acoes-item
-                    icone="d20"
-                    appTooltip="Histórico de rolagens"
-                    type="button"
-                    [pressionado]="historicoAVista()"
-                    (click)="alternarHistorico()"
-                >
-                    Histórico de rolagens
-                </button>
-                @if (ehMestre()) {
-                    <button
-                        app-coluna-acoes-item
-                        icone="dados"
-                        appTooltip="Rolar dados"
-                        type="button"
-                        [pressionado]="janela() === 'ROLAR'"
-                        (click)="janela.set('ROLAR')"
-                    >
-                        Rolar dados
-                    </button>
-                }
-            </app-coluna-acoes-regiao>
-        </app-coluna-acoes>
-    }
-
-    <div class="campanha__conteudo">
-        <header class="campanha__cabecalho">
-            <a
-                app-botao-icone
-                class="campanha__voltar"
-                routerLink="/campanhas"
-                aria-label="Voltar às campanhas"
-                appTooltip="Voltar às campanhas"
-            >
-                <app-icone nome="voltar" />
-            </a>
-            <span class="campanha__indice" aria-hidden="true">//</span>
-            @if (campanha(); as campanha) {
-                <h1 class="campanha__titulo">{{ campanha.nome }}</h1>
-            } @else if (!falha()) {
-                <app-esqueleto class="campanha__esqueleto-titulo" />
-            }
-            <span class="campanha__regua"></span>
-        </header>
-
-        @if (campanha(); as campanha) {
-            @if (campanha.descricao; as descricao) {
-                <p class="campanha__descricao">{{ descricao }}</p>
-            }
-            @if (ehMestre()) {
-                <app-roteiro [campanhaId]="campanha.id" />
-            }
-            <app-mesa-campanha
-                [campanhaId]="campanha.id"
-                [ehMestre]="ehMestre()"
-                [usuarioId]="usuarioId"
-                [agentes]="agentes()"
-                [rolagens]="historico()"
-                [carregandoRolagens]="historicoCarregando()"
-                [comMenu]="podeMudar"
-                [fichaFlutuante]="janelas()?.ficha() ?? null"
-                (abriuFicha)="janelas()?.abrirFicha($event)"
-                (menu)="abrirMenu($event)"
-                (pediuConvites)="janela.set('CONVITES')"
-                (pediuLigar)="janela.set('LIGAR')"
-            >
-                @if (ehMestre()) {
-                    <app-documentos-e-caderno
-                        [campanhaId]="campanha.id"
-                        [cadernoAberto]="janelas()?.cadernoAberto() ?? false"
-                        (pediuBiblioteca)="janelas()?.alternarBiblioteca()"
-                        (pediuPagina)="janelas()?.abrirPagina($event)"
-                        (pediuPaginaNova)="janelas()?.abrirPaginaNova()"
+@if (ehMestre() && campanha(); as campanha) {
+    <app-campanha-mestre
+        [campanha]="campanha"
+        [membros]="membros()"
+        [agentes]="agentes()"
+        [rolagens]="historico()"
+        [carregandoRolagens]="historicoCarregando()"
+        [comMenu]="podeMudar"
+        [fichaAberta]="janelas()?.ficha() ?? null"
+        [cadernoAberto]="janelas()?.cadernoAberto() ?? false"
+        (abriuFicha)="janelas()?.abrirFicha($event)"
+        (menu)="abrirMenu($event)"
+        (mudou)="reler()"
+        (ligar)="janela.set('LIGAR')"
+        (rolar)="janela.set('ROLAR')"
+        (editar)="janela.set('EDITAR')"
+        (excluir)="excluir()"
+        (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
+        (alternarCaderno)="janelas()?.alternarCaderno()"
+        (abrirPagina)="janelas()?.abrirPagina($event)"
+        (abrirPaginaNova)="janelas()?.abrirPaginaNova()"
+    />
+} @else {
+    <section class="campanha">
+        @if (campanha()) {
+            <app-coluna-acoes id="campanha" rotulo="Ações da campanha">
+                <app-coluna-acoes-regiao tipo="ir-para">
+                    <app-campanha-ir-para
+                        atual="campanha"
+                        [papel]="papel() ?? 'JOGADOR'"
+                        [campanhaId]="id()"
+                        [bibliotecaAberta]="janelas()?.bibliotecaAberta() ?? false"
+                        (alternarBiblioteca)="janelas()?.alternarBiblioteca()"
                     />
-                }
-            </app-mesa-campanha>
-        } @else if (falha(); as falha) {
-            <app-campanha-fechada
-                [falha]="falha"
-                [campanhaId]="id()"
-                (tentouDeNovo)="tentarDeNovo()"
-            />
-        } @else {
-            <div class="campanha__agentes" role="status" aria-label="Carregando a campanha">
-                @for (i of [0, 1, 2]; track i) {
-                    <app-esqueleto class="campanha__esqueleto-agente" />
-                }
-            </div>
+                </app-coluna-acoes-regiao>
+                <app-coluna-acoes-regiao tipo="nesta-tela">
+                    <a
+                        app-coluna-acoes-item
+                        icone="agente"
+                        appTooltip="Criar agente"
+                        routerLink="/fichas/nova"
+                        [queryParams]="{ campanha: id() }"
+                    >
+                        Criar agente
+                    </a>
+                    <button
+                        app-coluna-acoes-item
+                        icone="vincular"
+                        appTooltip="Ligar uma ficha"
+                        [pressionado]="janela() === 'LIGAR'"
+                        (click)="janela.set('LIGAR')"
+                    >
+                        Ligar uma ficha
+                    </button>
+                    <button
+                        app-coluna-acoes-item
+                        icone="membros"
+                        appTooltip="Membros"
+                        [pressionado]="janela() === 'MEMBROS'"
+                        (click)="janela.set('MEMBROS')"
+                    >
+                        Membros
+                    </button>
+                </app-coluna-acoes-regiao>
+                <app-coluna-acoes-regiao tipo="ferramentas">
+                    <button
+                        app-coluna-acoes-item
+                        icone="caderno"
+                        appTooltip="Caderno"
+                        type="button"
+                        [pressionado]="janelas()?.cadernoAberto() ?? false"
+                        (click)="janelas()?.alternarCaderno()"
+                    >
+                        Caderno
+                    </button>
+                    <button
+                        app-coluna-acoes-item
+                        icone="d20"
+                        appTooltip="Histórico de rolagens"
+                        type="button"
+                        [pressionado]="historicoAVista()"
+                        (click)="alternarHistorico()"
+                    >
+                        Histórico de rolagens
+                    </button>
+                </app-coluna-acoes-regiao>
+            </app-coluna-acoes>
         }
-    </div>
-</section>
+
+        <div class="campanha__conteudo">
+            <header class="campanha__cabecalho">
+                <a
+                    app-botao-icone
+                    class="campanha__voltar"
+                    routerLink="/campanhas"
+                    aria-label="Voltar às campanhas"
+                    appTooltip="Voltar às campanhas"
+                >
+                    <app-icone nome="voltar" />
+                </a>
+                <span class="campanha__indice" aria-hidden="true">//</span>
+                @if (campanha(); as campanha) {
+                    <h1 class="campanha__titulo">{{ campanha.nome }}</h1>
+                } @else if (!falha()) {
+                    <app-esqueleto class="campanha__esqueleto-titulo" />
+                }
+                <span class="campanha__regua"></span>
+            </header>
+
+            @if (campanha(); as campanha) {
+                @if (campanha.descricao; as descricao) {
+                    <p class="campanha__descricao">{{ descricao }}</p>
+                }
+                <app-mesa-campanha
+                    [campanhaId]="campanha.id"
+                    [ehMestre]="ehMestre()"
+                    [usuarioId]="usuarioId"
+                    [agentes]="agentes()"
+                    [rolagens]="historico()"
+                    [carregandoRolagens]="historicoCarregando()"
+                    [comMenu]="podeMudar"
+                    [fichaFlutuante]="janelas()?.ficha() ?? null"
+                    (abriuFicha)="janelas()?.abrirFicha($event)"
+                    (menu)="abrirMenu($event)"
+                    (pediuLigar)="janela.set('LIGAR')"
+                />
+            } @else if (falha(); as falha) {
+                <app-campanha-fechada
+                    [falha]="falha"
+                    [campanhaId]="id()"
+                    (tentouDeNovo)="tentarDeNovo()"
+                />
+            } @else {
+                <div class="campanha__agentes" role="status" aria-label="Carregando a campanha">
+                    @for (i of [0, 1, 2]; track i) {
+                        <app-esqueleto class="campanha__esqueleto-agente" />
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
 
 @if (campanha(); as campanha) {
     @switch (janela()) {
@@ -188,13 +157,6 @@
                 [podeGerir]="ehMestre()"
                 (fechou)="janela.set(null)"
                 (mudou)="reler()"
-            />
-        }
-        @case ("CONVITES") {
-            <app-janela-convites
-                [campanha]="campanha"
-                (fechou)="janela.set(null)"
-                (trocou)="reler()"
             />
         }
         @case ("ACESSO") {

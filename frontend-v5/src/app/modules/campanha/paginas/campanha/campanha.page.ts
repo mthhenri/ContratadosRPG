@@ -20,7 +20,6 @@ import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmaca
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { CenasDaCampanha } from "../../../cena/cenas-da-campanha";
-import { Roteiro } from "../../../cena/componentes/roteiro/roteiro.component";
 import { AcoesFichaService } from "../../../ficha/acoes-ficha.service";
 import { COMBATE_DA_FICHA } from "../../../ficha/combate-da-ficha";
 import type { AgenteDaCampanha } from "../../agentes-da-campanha";
@@ -29,18 +28,17 @@ import { CampanhaAberta, type ParteDaCampanha } from "../../campanha-aberta";
 import { CampanhaService } from "../../campanha.service";
 import { CombateDaCampanha } from "../../combate-da-campanha";
 import {
+  CampanhaMestre,
+} from "../../componentes/campanha-mestre/campanha-mestre.component";
+import {
   CampanhaFechada,
 } from "../../componentes/campanha-fechada/campanha-fechada.component";
 import {
   CampanhaIrPara,
 } from "../../componentes/campanha-ir-para/campanha-ir-para.component";
-import {
-  DocumentosECaderno,
-} from "../../componentes/documentos-e-caderno/documentos-e-caderno.component";
 import type { MenuDoAgente } from "../../componentes/esquadrao/esquadrao.component";
 import { JanelaAcesso } from "../../componentes/janela-acesso/janela-acesso.component";
 import { JanelaCampanha } from "../../componentes/janela-campanha/janela-campanha.component";
-import { JanelaConvites } from "../../componentes/janela-convites/janela-convites.component";
 import {
   JanelaLigarFicha,
 } from "../../componentes/janela-ligar-ficha/janela-ligar-ficha.component";
@@ -53,16 +51,15 @@ import { RolagensDaCampanha } from "../../rolagens-da-campanha";
 /** O lugar que as cinco ações pedem no celular, onde cada uma é mais alta. */
 const ALTURA_DO_MENU = 250;
 
-type Janela = "ACESSO" | "CONVITES" | "EDITAR" | "LIGAR" | "MEMBROS" | "ROLAR";
+type Janela = "ACESSO" | "EDITAR" | "LIGAR" | "MEMBROS" | "ROLAR";
 
 /** Uma campanha 5.0.0, para o Mestre e para os jogadores. */
 @Component({
   selector: "app-campanha-page",
   imports: [
-    BotaoIcone, CampanhaFechada, CampanhaIrPara, ColunaAcoes, ColunaAcoesItem, ColunaAcoesRegiao,
-    DocumentosECaderno, Esqueleto, Icone, JanelaAcesso, JanelaCampanha, JanelaConvites,
-    JanelaLigarFicha, JanelaMembros, JanelaRolar, JanelasMesa, MenuAcoes, MesaCampanha, Roteiro,
-    RouterLink, Tooltip,
+    BotaoIcone, CampanhaFechada, CampanhaIrPara, CampanhaMestre, ColunaAcoes, ColunaAcoesItem,
+    ColunaAcoesRegiao, Esqueleto, Icone, JanelaAcesso, JanelaCampanha, JanelaLigarFicha,
+    JanelaMembros, JanelaRolar, JanelasMesa, MenuAcoes, MesaCampanha, RouterLink, Tooltip,
   ],
   providers: [
     CampanhaAberta, CenasDaCampanha, CombateDaCampanha, RolagensDaCampanha,

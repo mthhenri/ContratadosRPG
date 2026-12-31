@@ -1,32 +1,14 @@
-<section class="roteiro" aria-label="Roteiro da sessão">
-    <header class="roteiro__secao">
-        <h2 class="roteiro__secao-titulo">Roteiro da sessão</h2>
-        <span class="roteiro__secao-regua"></span>
-        <a class="roteiro__todas" [routerLink]="['/campanhas', campanhaId(), 'cenas']">
-            Todas as cenas <app-icone nome="chevron" class="roteiro__seta" />
-        </a>
-    </header>
-
-    @if (estado.cenas() === null) {
-        <div class="roteiro__faixa" role="status" aria-label="Carregando as cenas">
-            <app-esqueleto class="roteiro__esqueleto-destaque" />
-            <app-esqueleto class="roteiro__esqueleto-cartao" />
-            <app-esqueleto class="roteiro__esqueleto-cartao" />
-        </div>
-    } @else {
-        <div class="roteiro__faixa">
-            @if (estado.encerradas().length; as quantas) {
-                <div class="roteiro__encerradas">
-                    <span class="roteiro__encerradas-rotulo">Encerradas</span>
-                    <span class="roteiro__encerradas-numero">{{ quantas }}</span>
-                </div>
-            }
-
+<div class="roteiro">
+    <app-cartao titulo="Em cena">
+        @if (estado.cenas() === null) {
+            <div role="status" aria-label="Carregando as cenas">
+                <app-esqueleto class="roteiro__esqueleto-destaque" />
+            </div>
+        } @else {
             @if (estado.ativa(); as cena) {
                 <div class="roteiro__destaque roteiro__destaque--ativa">
                     <div class="roteiro__destaque-texto">
                         <span class="roteiro__chips">
-                            <app-chip severidade="primario" tom="contorno">Em cena</app-chip>
                             <app-chip variante="sutil">
                                 <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
                                 {{ rotularTipo(cena.tipo) }}
@@ -91,43 +73,55 @@
                     }
                 </div>
             }
+        }
+    </app-cartao>
 
-            @if (estado.ativa() || proxima()) {
-                <ol class="roteiro__seguintes" aria-label="Próximas cenas">
+    <app-cartao titulo="Próximas cenas">
+        <a cartaoFim class="roteiro__todas" [routerLink]="['/campanhas', campanhaId(), 'cenas']">
+            Todas as cenas
+        </a>
+        @if (estado.cenas() === null) {
+            <app-esqueleto class="roteiro__esqueleto-cartao" />
+        } @else {
+            @if (seguintes().length > 0) {
+                <ol class="roteiro__seguintes">
                     @for (cena of seguintes(); track cena.id) {
-                        <li class="roteiro__item">
+                        <li>
                             <a
                                 class="roteiro__cartao"
                                 [routerLink]="['/campanhas', campanhaId(), 'cenas', cena.id]"
                             >
-                                <span class="roteiro__chips">
-                                    <app-chip variante="sutil" class="roteiro__chip-planejada">
-                                        Planejada
-                                    </app-chip>
-                                    <app-chip variante="sutil">
-                                        <app-icone
-                                            class="icone--texto"
-                                            [nome]="acharIcone(cena.tipo)"
-                                        />
-                                        {{ rotularTipo(cena.tipo) }}
-                                    </app-chip>
-                                </span>
                                 <span class="roteiro__cartao-nome">{{ cena.nome }}</span>
+                                <span class="roteiro__cartao-tipo">
+                                    <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
+                                    {{ rotularTipo(cena.tipo) }}
+                                </span>
                             </a>
                         </li>
                     }
-                    <li class="roteiro__item">
-                        <a
-                            class="roteiro__nova"
-                            appTooltip="Planejar uma cena, ou abrir já para a mesa"
-                            [routerLink]="['/campanhas', campanhaId(), 'cenas']"
-                            [queryParams]="{ nova: 1 }"
-                        >
-                            <app-icone nome="mais" /> Nova cena
-                        </a>
-                    </li>
                 </ol>
+            } @else {
+                <p class="roteiro__destaque-apoio">Nenhuma outra planejada.</p>
             }
-        </div>
-    }
-</section>
+            <div class="roteiro__pe">
+                <a
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    class="roteiro__nova"
+                    appTooltip="Planejar uma cena, ou abrir já para a mesa"
+                    [routerLink]="['/campanhas', campanhaId(), 'cenas']"
+                    [queryParams]="{ nova: 1 }"
+                >
+                    <app-icone nome="mais" /> Nova cena
+                </a>
+                @if (estado.encerradas().length; as quantas) {
+                    <span class="roteiro__destaque-apoio">
+                        {{ quantas }} {{ quantas === 1 ? "encerrada" : "encerradas" }}
+                    </span>
+                }
+            </div>
+        }
+    </app-cartao>
+</div>

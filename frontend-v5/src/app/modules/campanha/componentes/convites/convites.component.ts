@@ -6,7 +6,6 @@ import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
-import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { CampanhaService } from "../../campanha.service";
 import { CopiadorDeCodigo } from "../../copiar-codigo";
 
@@ -14,18 +13,17 @@ type TipoDeConvite = "jogador" | "espectador";
 
 /** Os dois códigos de convite: copiar e trocar. */
 @Component({
-  selector: "app-janela-convites",
-  imports: [BotaoIcone, Icone, Modal, Tooltip],
-  templateUrl: "./janela-convites.component.html",
-  styleUrl: "./janela-convites.component.scss",
+  selector: "app-convites",
+  imports: [BotaoIcone, Icone, Tooltip],
+  templateUrl: "./convites.component.html",
+  styleUrl: "./convites.component.scss",
   providers: [CopiadorDeCodigo],
 })
-export class JanelaConvites {
+export class Convites {
   private readonly servico = inject(CampanhaService);
   private readonly confirmacao = inject(ConfirmacaoService);
 
   readonly campanha = input.required<CampanhaRecuperadaDto>();
-  readonly fechou = output<void>();
   readonly trocou = output<void>();
 
   protected readonly copiador = inject(CopiadorDeCodigo);

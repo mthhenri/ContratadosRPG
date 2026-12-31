@@ -1,5 +1,18 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — visual-05, corte 5b: a campanha do Mestre no visual novo
+
+- **Topo** com o emblema apagado, o nome em estêncil com menu (editar, ver como espectador, excluir) e a Missão;
+  **quatro partes em pasta** (Mesa, Esquadrão, Rolagens, Membros) no lugar da coluna de ações. A janela de convites
+  virou cartão da parte Membros, e o roteiro virou dois cartões ("Em cena" e "Próximas cenas").
+- **Decisões do autor:** a coluna de ações sai; "Criaturas e NPCs", "Inventário" e "Na base / Em missão" ficam de
+  fora; o selo entra (na cópia é o emblema da marca).
+- A tela do jogador não mudou. O ramo do Mestre em `app-mesa-campanha` ficou sem uso nesta página e sai na 5c.
+- 1841 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
+- **Verificado ao vivo** nos três tamanhos (tema claro só no notebook), com o esquadrão simulado; menu e janela de
+  editar abertos pela tela. A ficha em janela ficou só nos testes. Diferenças na
+  [comparação](../specs/active/visual-05-campanhas/comparacao-5b.md).
+
 ## 2026-12-31 — visual-05, corte 5a: a lista de campanhas no visual novo
 
 Primeiro dos três cortes da [visual-05](../specs/active/visual-05-campanhas.spec.md), escrita hoje.

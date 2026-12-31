@@ -6,6 +6,7 @@ import { CenaTipoEnum } from "@contratados-rpg/shared/enums";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Chip } from "../../../../shared/ui/chip/chip.component";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { CenasDaCampanha } from "../../cenas-da-campanha";
@@ -15,7 +16,7 @@ import { acharIconeCena, rotularTipoCena } from "../../rotulos-cena";
 /** Onde a sessão está: quantas cenas já foram, a de agora e as próximas, na ordem do Mestre. */
 @Component({
   selector: "app-roteiro",
-  imports: [Botao, Chip, Esqueleto, Icone, RouterLink, Tooltip],
+  imports: [Botao, Cartao, Chip, Esqueleto, Icone, RouterLink, Tooltip],
   providers: [DocumentosDaCena],
   templateUrl: "./roteiro.component.html",
   styleUrl: "./roteiro.component.scss",

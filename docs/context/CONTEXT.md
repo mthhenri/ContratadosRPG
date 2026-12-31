@@ -63,8 +63,8 @@
 > de cada uma. A parte 4, a
 > [visual-04](../specs/done/visual-04-fichas.spec.md) (lista de fichas, ficha do agente e criação), está
 > pronta. Na parte 5, a
-> [visual-05](../specs/active/visual-05-campanhas.spec.md), a lista de campanhas está pronta. **Próxima tarefa:** o
-> corte 5b, a campanha do Mestre, quando o autor mandar. O resto da 5.0.0 espera
+> [visual-05](../specs/active/visual-05-campanhas.spec.md), a lista de campanhas e a campanha do Mestre
+> estão prontas. **Próxima tarefa:** o corte 5c (jogador, quem assiste e prévia), quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).

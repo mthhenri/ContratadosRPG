@@ -47,6 +47,8 @@ export class DocumentosECaderno {
   readonly campanhaId = input.required<number>();
   /** O Caderno particular não gera aviso: ao fechar, a página recente é lida de novo. */
   readonly cadernoAberto = input(false);
+  readonly mostrar = input<"DOCUMENTOS" | "CADERNO" | "AMBOS">("AMBOS");
+  readonly pediuCaderno = output<void>();
   readonly pediuBiblioteca = output<void>();
   readonly pediuPagina = output<number>();
   readonly pediuPaginaNova = output<void>();
@@ -77,10 +79,10 @@ export class DocumentosECaderno {
     merge(
       id$, documentoAlterado$.pipe(filter(({ campanhaId }) => campanhaId === this.campanhaId())),
       reconexao$,
-    ).pipe(switchMap(() => this.lerDocumentos()), takeUntilDestroyed())
+    ).pipe(filter(() => this.mostrar() !== "CADERNO"), switchMap(() => this.lerDocumentos()), takeUntilDestroyed())
       .subscribe((lidos) => this.documentos.update((antes) => lidos ?? antes ?? null));
     merge(id$, this.releituraPaginas, reconexao$)
-      .pipe(switchMap(() => this.lerPaginas()), takeUntilDestroyed())
+      .pipe(filter(() => this.mostrar() !== "DOCUMENTOS"), switchMap(() => this.lerPaginas()), takeUntilDestroyed())
       .subscribe((lidas) => this.paginas.update((antes) => lidas ?? antes ?? null));
     toObservable(computed(() => this.pagina()?.id ?? null)).pipe(
       switchMap((id) => (id === null ? of(null) : merge(of(null), this.releituraPaginas).pipe(

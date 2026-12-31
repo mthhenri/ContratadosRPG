@@ -1,0 +1,78 @@
+<ul class="membros">
+    @for (linha of linhas(); track linha.membro.usuarioId) {
+        <li class="membros__item">
+            <div class="membros__linha">
+                <app-icone class="membros__icone" [nome]="linha.papel.icone" />
+                <div class="membros__textos">
+                    <span class="membros__nome">{{ linha.membro.nome }}</span>
+                    <span class="membros__papel">{{ linha.papel.nome }}</span>
+                </div>
+                @if (linha.gerivel) {
+                    <div class="membros__acoes">
+                        <a
+                            app-botao-icone
+                            tamanho="padrao"
+                            class="membros__botao"
+                            appTooltip="Ver como esta pessoa"
+                            [attr.aria-label]="'Ver a campanha como ' + linha.membro.nome"
+                            [routerLink]="linha.comoVe"
+                        >
+                            <app-icone nome="olho" />
+                        </a>
+                        @if (linha.ehJogador) {
+                            <button
+                                app-botao-icone
+                                tamanho="padrao"
+                                class="membros__botao"
+                                type="button"
+                                appTooltip="Passar a campanha"
+                                [attr.aria-label]="'Passar a campanha para ' + linha.membro.nome"
+                                (click)="passarMestre(linha.membro)"
+                            >
+                                <app-icone nome="coroa" />
+                            </button>
+                        }
+                        @let novoPapel = linha.ehJogador ? "espectador" : "jogador";
+                        <button
+                            app-botao-icone
+                            tamanho="padrao"
+                            class="membros__botao"
+                            type="button"
+                            [appTooltip]="'Tornar ' + novoPapel"
+                            [attr.aria-label]="'Tornar ' + linha.membro.nome + ' ' + novoPapel"
+                            (click)="trocarPapel(linha.membro)"
+                        >
+                            <app-icone [nome]="linha.ehJogador ? 'fantasma' : 'protecoes'" />
+                        </button>
+                        <button
+                            app-botao-icone
+                            tamanho="padrao"
+                            class="membros__botao"
+                            type="button"
+                            appTooltip="Remover"
+                            [attr.aria-label]="'Remover ' + linha.membro.nome"
+                            (click)="remover(linha.membro)"
+                        >
+                            <app-icone nome="excluir" />
+                        </button>
+                    </div>
+                }
+            </div>
+            @for (ficha of linha.membro.fichas; track ficha.id) {
+                <app-carteirinha [agente]="ficha" />
+            }
+        </li>
+    }
+</ul>
+@if (podeGerir()) {
+    <a
+        app-botao
+        class="membros__espectador"
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        [routerLink]="['/campanhas', campanhaId(), 'espectador']"
+    >
+        <app-icone nome="fantasma" /> Ver como espectador
+    </a>
+}

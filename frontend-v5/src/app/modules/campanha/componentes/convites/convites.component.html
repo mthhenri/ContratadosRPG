@@ -1,0 +1,39 @@
+<div class="convites">
+    <p class="convites__apoio">
+        Até o lançamento, só testers e admins entram. Para quem ainda não é, o código continua
+        valendo depois.
+    </p>
+    @for (convite of convites(); track convite.tipo) {
+        <div class="convites__item">
+            <span class="convites__rotulo">Convite de {{ convite.tipo }}</span>
+            <div class="convites__linha">
+                <code class="convites__codigo">{{ convite.codigo }}</code>
+                @let copiado = convite.codigo !== null && copiador.copiado() === convite.codigo;
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    class="convites__botao"
+                    type="button"
+                    [attr.aria-label]="
+                        copiado ? 'Código copiado' : 'Copiar o convite de ' + convite.tipo
+                    "
+                    [appTooltip]="copiado ? 'Código copiado' : 'Copiar'"
+                    (click)="copiador.copiar(convite.codigo ?? '')"
+                >
+                    <app-icone [nome]="copiado ? 'check' : 'copiar'" />
+                </button>
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    class="convites__botao"
+                    type="button"
+                    [attr.aria-label]="'Trocar o convite de ' + convite.tipo"
+                    appTooltip="Trocar o código"
+                    (click)="trocar(convite.tipo)"
+                >
+                    <app-icone nome="atualizar" />
+                </button>
+            </div>
+        </div>
+    }
+</div>

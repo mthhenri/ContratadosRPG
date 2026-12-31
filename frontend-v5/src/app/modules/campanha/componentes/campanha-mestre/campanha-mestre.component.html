@@ -1,0 +1,244 @@
+@let atual = campanha();
+
+<header class="mestre__topo">
+    <div class="mestre__identidade">
+        <span class="mestre__selo" aria-hidden="true"></span>
+        <a
+            app-botao
+            class="mestre__voltar"
+            variante="secundario"
+            estilo="texto"
+            tamanho="pequeno"
+            routerLink="/campanhas"
+        >
+            <app-icone nome="voltar" /> Campanhas
+        </a>
+        <div class="mestre__nome">
+            <h1 class="mestre__titulo">{{ atual.nome }}</h1>
+            <button
+                app-botao-icone
+                tamanho="padrao"
+                class="mestre__mais"
+                type="button"
+                aria-haspopup="menu"
+                aria-label="Ações da campanha"
+                (click)="abrirMenu($event)"
+            >
+                <app-icone nome="menu-acoes" />
+            </button>
+        </div>
+        <p class="mestre__linha">{{ linha() }}</p>
+    </div>
+    @if (atual.descricao; as descricao) {
+        <app-cartao class="mestre__missao" titulo="Missão">
+            @if (missaoLonga()) {
+                <button
+                    cartaoFim
+                    app-botao
+                    class="mestre__ler"
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="pequeno"
+                    type="button"
+                    [attr.aria-expanded]="missaoAberta()"
+                    (click)="missaoAberta.set(!missaoAberta())"
+                >
+                    {{ missaoAberta() ? "Recolher" : "Ler inteira" }}
+                </button>
+            }
+            <p
+                class="mestre__descricao"
+                [class.mestre__descricao--recolhida]="missaoLonga() && !missaoAberta()"
+            >
+                {{ descricao }}
+            </p>
+        </app-cartao>
+    }
+</header>
+
+<app-abas
+    class="mestre__abas"
+    rotulo="Partes da campanha"
+    forma="pasta"
+    (navegou)="abrirParte($event)"
+>
+    @for (opcao of partes; track opcao.valor) {
+        <button
+            app-aba
+            type="button"
+            [id]="'campanha-aba-' + opcao.valor"
+            [valor]="opcao.valor"
+            [ativa]="parte() === opcao.valor"
+            [attr.aria-controls]="'campanha-parte'"
+            (click)="parte.set(opcao.valor)"
+        >
+            <app-icone [nome]="opcao.icone" /> {{ opcao.rotulo }}
+        </button>
+    }
+</app-abas>
+
+<div
+    appAbaPainel
+    id="campanha-parte"
+    class="mestre__parte"
+    [attr.aria-labelledby]="'campanha-aba-' + parte()"
+>
+    @switch (parte()) {
+        @case ("MESA") {
+            <div class="mestre__mesa">
+                <div class="mestre__coluna">
+                    <app-roteiro class="mestre__roteiro" [campanhaId]="atual.id" />
+                    <app-documentos-e-caderno
+                        class="mestre__caderno"
+                        mostrar="CADERNO"
+                        [campanhaId]="atual.id"
+                        [cadernoAberto]="cadernoAberto()"
+                        (pediuCaderno)="alternarCaderno.emit()"
+                        (pediuPagina)="abrirPagina.emit($event)"
+                        (pediuPaginaNova)="abrirPaginaNova.emit()"
+                    />
+                </div>
+                <div class="mestre__coluna">
+                    <app-cartao class="mestre__esquadrao" titulo="Esquadrão">
+                        <ng-container [ngTemplateOutlet]="esquadrao" />
+                    </app-cartao>
+                    <app-documentos-e-caderno
+                        class="mestre__biblioteca"
+                        mostrar="DOCUMENTOS"
+                        [campanhaId]="atual.id"
+                        (pediuBiblioteca)="alternarBiblioteca.emit()"
+                    />
+                </div>
+                <div class="mestre__coluna mestre__rolagens">
+                    <ng-container [ngTemplateOutlet]="rolagensDaMesa" />
+                </div>
+            </div>
+        }
+        @case ("ESQUADRAO") {
+            <div class="mestre__barra">
+                <button
+                    app-botao
+                    class="mestre__acao"
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="ligar.emit()"
+                >
+                    <app-icone nome="vincular" /> Ligar uma ficha
+                </button>
+                <a
+                    app-botao
+                    class="mestre__acao"
+                    variante="primario"
+                    tamanho="medio"
+                    routerLink="/fichas/nova"
+                    [queryParams]="{ campanha: atual.id }"
+                >
+                    <app-icone nome="mais" /> Criar agente
+                </a>
+            </div>
+            <ng-container [ngTemplateOutlet]="esquadrao" />
+        }
+        @case ("ROLAGENS") {
+            <div class="mestre__rolagens mestre__rolagens--inteiras">
+                <ng-container [ngTemplateOutlet]="rolagensDaMesa" />
+            </div>
+        }
+        @case ("MEMBROS") {
+            <div class="mestre__membros">
+                <app-cartao titulo="Membros">
+                    <app-lista-membros
+                        [campanhaId]="atual.id"
+                        [membros]="membros()"
+                        [podeGerir]="true"
+                        (mudou)="mudou.emit()"
+                    />
+                </app-cartao>
+                <app-cartao titulo="Convites">
+                    <app-convites [campanha]="atual" (trocou)="mudou.emit()" />
+                </app-cartao>
+            </div>
+        }
+    }
+</div>
+
+<app-menu-acoes
+    rotulo="Ações da campanha"
+    [contextual]="true"
+    [itens]="acoes"
+    (escolheu)="agir($event)"
+/>
+
+<ng-template #esquadrao>
+    @if (agentes().length > 0) {
+        <app-esquadrao
+            [agentes]="agentes()"
+            [abrivel]="true"
+            [fichaAberta]="fichaAberta()"
+            [comMenu]="comMenu()"
+            (abriu)="abriuFicha.emit($event)"
+            (menu)="menu.emit($event)"
+        />
+    } @else {
+        <app-estado-vazio
+            icone="agente"
+            titulo="Nenhum agente nesta campanha."
+            linhaApoio="Mande o convite de jogador e espere cada um ligar a ficha."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="parte.set('MEMBROS')"
+            >
+                Ver os convites
+            </button>
+        </app-estado-vazio>
+    }
+</ng-template>
+
+<ng-template #rolagensDaMesa>
+    <button
+        app-botao
+        class="mestre__acao mestre__rolar"
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        type="button"
+        (click)="rolar.emit()"
+    >
+        <app-icone nome="dados" /> Rolar dados
+    </button>
+    @if (emJanela()) {
+        <app-estado-vazio
+            icone="d20"
+            titulo="As rolagens estão em outra janela."
+            linhaApoio="Feche a outra para vê-las aqui."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="trazerJanela()"
+            >
+                Ir para a janela
+            </button>
+        </app-estado-vazio>
+    } @else {
+        <div class="mestre__historico">
+            <app-historico-rolagens-sidebar
+                [fixo]="true"
+                [itens]="rolagens()"
+                [carregando]="carregandoRolagens()"
+                [campanhaIdJanela]="atual.id"
+            />
+        </div>
+    }
+</ng-template>

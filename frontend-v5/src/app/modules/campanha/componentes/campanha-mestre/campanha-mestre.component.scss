@@ -1,0 +1,248 @@
+@use "tema/breakpoints" as bp;
+@use "tema/titulo" as titulo;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 6px 12px 16px;
+    container: campanha / inline-size;
+
+    @include bp.celular {
+        padding: 0;
+    }
+}
+
+.mestre {
+    &__topo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(860px, 54%));
+        gap: var(--space-20);
+        margin-bottom: var(--space-12);
+
+        @include bp.tablet {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-12);
+        }
+    }
+
+    &__identidade {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    // O emblema grande e apagado atrás do nome, como na cópia.
+    &__selo {
+        position: absolute;
+        z-index: -1;
+        top: 50%;
+        right: 0;
+        width: 260px;
+        height: 247px;
+        transform: translateY(-50%);
+        background: var(--text);
+        opacity: 0.08;
+        mask: url("/marcas/contratados-emblema.svg") center / contain no-repeat;
+        pointer-events: none;
+
+        @include bp.celular {
+            width: 150px;
+            height: 142px;
+        }
+    }
+
+    // No computador, a barra lateral já leva às campanhas.
+    &__voltar {
+        display: none;
+        align-self: flex-start;
+
+        @include bp.celular {
+            display: inline-flex;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__nome {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    &__titulo {
+        @include titulo.pagina;
+
+        min-width: 0;
+    }
+
+    &__mais {
+        flex: none;
+
+        @include bp.celular {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+            margin-left: auto;
+        }
+    }
+
+    &__linha {
+        margin: 0;
+        font: 16px/1.4 var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__descricao {
+        margin: 0;
+        font: 16px/1.5 var(--font-sans);
+        white-space: pre-line;
+        color: var(--text);
+        overflow-wrap: anywhere;
+
+        &--recolhida {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+    }
+
+    // No celular as quatro abas só cabem sem o ícone.
+    &__abas app-icone {
+        @include bp.mobile {
+            display: none;
+        }
+    }
+
+    &__abas [app-aba] {
+        @include bp.mobile {
+            flex: 1 1 auto;
+            justify-content: center;
+            min-width: 0;
+            padding-inline: var(--space-8);
+        }
+    }
+
+    &__parte {
+        padding-top: var(--space-16);
+
+        &:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+    }
+
+    &__mesa {
+        display: grid;
+        grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 360px);
+        gap: var(--gap-grid);
+        align-items: stretch;
+
+        @container campanha (max-width: 1380px) {
+            grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+
+            > .mestre__rolagens {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @container campanha (max-width: 900px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__coluna {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-grid);
+        min-width: 0;
+    }
+
+    &__historico {
+        position: relative;
+        flex: 1;
+        min-height: 420px;
+
+        @include bp.celular {
+            min-height: 300px;
+        }
+    }
+
+    &__rolagens--inteiras {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-grid);
+        max-width: 760px;
+        height: 70dvh;
+    }
+
+    &__rolar {
+        align-self: flex-start;
+    }
+
+    &__acao {
+        @include bp.mobile {
+            justify-content: center;
+            min-height: bp.$alvo-toque;
+        }
+    }
+
+    &__barra {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-12);
+        margin-bottom: var(--space-16);
+    }
+
+    &__membros {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        gap: var(--gap-grid);
+        align-items: start;
+
+        @include bp.tablet {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+// No celular, a ordem da cópia: a cena, quem está na mesa, as rolagens e o resto.
+@include bp.celular {
+    .mestre {
+        &__mesa {
+            display: flex;
+            flex-direction: column;
+        }
+
+        &__coluna:not(.mestre__rolagens) {
+            display: contents;
+        }
+
+        &__roteiro {
+            order: 0;
+        }
+
+        &__esquadrao {
+            order: 1;
+        }
+
+        &__rolagens {
+            order: 2;
+        }
+
+        &__biblioteca {
+            order: 3;
+        }
+
+        &__caderno {
+            order: 4;
+        }
+    }
+}
