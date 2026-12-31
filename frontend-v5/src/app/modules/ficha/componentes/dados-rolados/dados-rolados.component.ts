@@ -15,7 +15,7 @@ export interface DadoNaMesa {
   readonly rerolado?: boolean;
 }
 
-const COM_SILHUETA: ReadonlySet<number> = new Set([3, 4, 6, 8, 10, 12, 20]);
+const COM_SILHUETA: ReadonlySet<number> = new Set([2, 3, 4, 6, 8, 10, 12, 20, 100]);
 
 /** Os D20 de um teste: só um deles vale. */
 export function listarDadosTeste(teste: TesteRoladoDto): readonly DadoNaMesa[] {

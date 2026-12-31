@@ -7,7 +7,7 @@ type Resultado = RolagemResumoDto["resultado"];
 type Dados = Resultado["dados"][number];
 
 const ICONE_POR_FACES: Readonly<Record<number, IconeNome>> = {
-  3: "d3", 4: "d4", 6: "d6", 8: "d8", 10: "d10", 12: "d12", 20: "d20",
+  2: "d2", 3: "d3", 4: "d4", 6: "d6", 8: "d8", 10: "d10", 12: "d12", 20: "d20", 100: "d100",
 };
 
 /** O total de uma rolagem, com cada dado que saiu. */

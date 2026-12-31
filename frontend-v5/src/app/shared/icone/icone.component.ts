@@ -1,6 +1,10 @@
 import { Component, computed, input } from "@angular/core";
+import { ICONES_LUCIDE } from "./icones-lucide";
 
 /**
+ * Os genéricos vêm da Lucide (`icones-lucide.ts`, escolha do autor em 31/12/2026); o histórico abaixo dos
+ * desenhos deles vale só para o `frontend/` da 4.1.4.
+ *
  * Nomes de ícone suportados. Os seis primeiros são as abas da simulacao (batem com o
  * `caminho` da rota); os dez seguintes são as categorias do catálogo de compras + amplificador;
  * depois (m2-09) topbar, autenticação e campanhas (nav, dropdown de perfil, chips de papel,
@@ -184,12 +188,14 @@ export type IconeNome =
   | 'info'
   | 'duplicar'
   | 'd20'
+  | 'd2'
   | 'd3'
   | 'd4'
   | 'd6'
   | 'd8'
   | 'd10'
   | 'd12'
+  | 'd100'
   | 'modificador'
   | 'vassoura'
   | 'importar'
@@ -280,6 +286,8 @@ export class Icone {
   readonly nome = input.required<IconeNome>();
 
     /** SCP oficial só em Criatura; nossa marca é a referência de Regras e níveis. */
+    protected readonly desenhoLucide = computed(() => ICONES_LUCIDE[this.nome()]);
+
     protected readonly glifo = computed(() => this.nome() === "criatura" ? "scp" : this.nome());
     protected readonly preenchido = computed(() =>
         ["scp", "contratados", "vida", "energia", "defesa"].includes(this.glifo()),

@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: Lucide nos genéricos e dados redesenhados
+
+- **69 ícones genéricos** vêm da Lucide (`shared/icone/icones-lucide.ts`), por escolha do autor; ficaram nossos, entre
+  os genéricos, mover para cima e para baixo, restaurar padrão, atualizar, carregando, senha e parar. Usa o pacote
+  `lucide`, só de dados: o `@lucide/angular` levava o pacote inicial de 596 para 810 kB e estourava um teste de rota.
+- **Dados de D2 a D100** redesenhados, contorno em 1,75 e linhas de dentro em 1,1; D2 e D100 são novos.
+- 1841 testes do `frontend-v5`, lint sem erros e build aprovado. Conferido ao vivo no computador, nos dois temas, o
+  histórico de rolagens (com rolagem simulada) e a campanha do Mestre.
+- O refino dos demais segue em [icones-v5](../specs/active/icones-v5.spec.md). O `frontend/` não mudou.
+
 ## 2026-12-31 — seed de desenvolvimento na 5.0.0
 
 - As duas campanhas do seed são da 5.0.0, com oito agentes criados pela mesma criação do site. Criaturas e NPCs saíram
