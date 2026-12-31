@@ -10,6 +10,7 @@
                 rotulo="Vida"
                 icone="vida"
                 cor="vida"
+                empilhada
                 [atual]="agente.vidaAtual"
                 [alvo]="VIDA"
                 [maximo]="agente.vidaMaxima.total"
@@ -17,36 +18,58 @@
                 rotuloMenos="Tirar 1 de Vida"
                 rotuloMais="Recuperar 1 de Vida"
                 (somou)="somarVida($event)"
-            />
-            @if (vidaExtra() > 0) {
-                <p class="saude__dica">
-                    Mais {{ vidaExtra() }} de Vida extra, que sai primeiro e some no fim da cena.
-                </p>
-            }
-            @if (podeEditar()) {
-                <div class="saude__botoes">
+            >
+                @if (podeEditar()) {
                     <button
                         app-botao
                         variante="secundario"
                         estilo="contorno"
-                        tamanho="medio"
+                        tamanho="pequeno"
                         type="button"
                         (click)="levarDano()"
                     >
                         Levei dano
                     </button>
-                </div>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="curar()"
+                    >
+                        Curar
+                    </button>
+                }
+            </app-linha-vital>
+            @if (vidaExtra() > 0) {
+                <p class="saude__dica">
+                    Mais {{ vidaExtra() }} de Vida extra, que sai primeiro e some no fim da cena.
+                </p>
             }
         </app-cartao>
 
         <app-cartao class="saude__recurso">
             <p class="saude__gasto">
-                <strong>{{ gasto() }}</strong> de {{ agente.limiteGasto.total }} no turno
+                <span><strong>{{ gasto() }}</strong> de {{ agente.limiteGasto.total }} no turno</span>
+                @if (podeEditar() && temNovoTurno()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        type="button"
+                        class="saude__novo"
+                        (click)="novoTurno()"
+                    >
+                        Novo turno
+                    </button>
+                }
             </p>
             <app-linha-vital
                 rotulo="Energia"
                 icone="energia"
                 cor="energia"
+                empilhada
                 [atual]="agente.energiaAtual"
                 [alvo]="ENERGIA"
                 [maximo]="agente.energiaMaxima.total"
@@ -55,35 +78,34 @@
                 rotuloMenos="Tirar 1 de Energia"
                 rotuloMais="Recuperar 1 de Energia"
                 (somou)="somarEnergia($event)"
-            />
+            >
+                @if (podeEditar()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="gastarEnergia()"
+                    >
+                        Gastar
+                    </button>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="ganharEnergia()"
+                    >
+                        Ganhar
+                    </button>
+                }
+            </app-linha-vital>
             @if (excesso() > 0) {
                 <app-aviso-ficha>
                     Este turno passou {{ excesso() }} E do limite de gasto.
                 </app-aviso-ficha>
-            }
-            @if (podeEditar()) {
-                <div class="saude__botoes">
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="contorno"
-                        tamanho="medio"
-                        type="button"
-                        (click)="virarTurno()"
-                    >
-                        {{ emTurno() ? "Terminar meu turno" : "Começar meu turno" }}
-                    </button>
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="contorno"
-                        tamanho="medio"
-                        type="button"
-                        (click)="descansar()"
-                    >
-                        Descansar
-                    </button>
-                </div>
             }
         </app-cartao>
     </div>

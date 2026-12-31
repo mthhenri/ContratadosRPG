@@ -15,6 +15,15 @@
 }
 
 .linha-vital {
+    &__acoes {
+        display: flex;
+        gap: var(--space-8);
+
+        &:empty {
+            display: none;
+        }
+    }
+
     &__topo {
         display: flex;
         align-items: center;
@@ -43,8 +52,16 @@
     }
 
     &__atual {
-        font: 900 34px/1 var(--font-titulo);
+        font: 900 48px/0.9 var(--font-titulo);
         color: var(--text);
+
+        // O número editável é um botão, que traria a letra dele.
+        ::ng-deep .valor-editavel__botao,
+        ::ng-deep .numero-digitado {
+            font: inherit;
+            letter-spacing: 0.01em;
+            text-transform: none;
+        }
     }
 
     &__barra {
@@ -75,6 +92,61 @@
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
+        }
+    }
+}
+
+// Como no desenho da ficha: nome, o número embaixo com os botões ao lado, e a barra.
+:host(.linha-vital--empilhada) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "rotulo rotulo"
+        "valores acoes"
+        "faixa faixa";
+    align-items: center;
+    column-gap: var(--space-8);
+
+    .linha-vital__topo {
+        display: contents;
+    }
+
+    .linha-vital__rotulo {
+        grid-area: rotulo;
+    }
+
+    .linha-vital__valores {
+        grid-area: valores;
+    }
+
+    .linha-vital__acoes {
+        grid-area: acoes;
+    }
+
+    .linha-vital__faixa {
+        grid-area: faixa;
+        margin-top: var(--space-4);
+    }
+}
+
+// Sem largura ao lado do número, os botões descem para debaixo da barra.
+@container ficha (max-width: 640px) {
+    :host(.linha-vital--empilhada) {
+        grid-template-areas:
+            "rotulo valores"
+            "faixa faixa"
+            "acoes acoes";
+
+        .linha-vital__valores {
+            justify-self: end;
+        }
+
+        .linha-vital__acoes {
+            margin-top: var(--space-8);
+
+            ::ng-deep button {
+                flex: 1;
+            }
         }
     }
 }

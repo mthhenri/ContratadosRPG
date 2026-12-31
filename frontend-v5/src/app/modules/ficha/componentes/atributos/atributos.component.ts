@@ -48,6 +48,8 @@ export class Atributos {
     () => this.store.podeEditar() && !this.store.criando,
   );
   protected readonly editando = signal(false);
+  /** O quadro inteiro rola. No modo do lápis, os números voltam a abrir a conta. */
+  protected readonly rola = computed(() => this.podeEditar() && !this.editando());
   protected readonly PONTOS_MINIMOS = PONTOS_MINIMOS;
   protected readonly PONTOS_MAXIMOS = PONTOS_MAXIMOS;
   protected readonly TREINAMENTO_MAXIMO = TREINAMENTO_MAXIMO;
@@ -104,7 +106,7 @@ export class Atributos {
   });
 
   protected testar(atributo: AtributoEnum, nome: string): void {
-    this.jogo.abrir({ janela: "TESTE", titulo: `Teste de ${nome}`, atributo });
+    this.jogo.abrir({ janela: "TESTE", titulo: `Teste de ${nome}`, atributo, direto: true });
   }
 
   protected herdar(herdados: PontosHerdadosDto): void {

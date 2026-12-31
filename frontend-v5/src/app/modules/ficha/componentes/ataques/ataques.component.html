@@ -14,6 +14,7 @@
         </button>
     }
 
+    <div class="ataques__corpo cartao__rolagem">
     <div class="rolagens">
         @if (impedido()) {
             <app-aviso-ficha>Uma condição do agente impede ataques.</app-aviso-ficha>
@@ -24,34 +25,53 @@
                     <p class="ataque__nome">
                         <strong>{{ linha.opcao.nome }}</strong>
                         <span>{{ linha.etiqueta }}</span>
-                        <span class="ataque__tipo">{{ linha.tipo }}</span>
+                        <span class="ataque__tipo">
+                            @if (linha.tipoIcone; as icone) {
+                                <app-icone [nome]="icone" />
+                            }
+                            {{ linha.tipo }}
+                        </span>
                     </p>
                     @if (podeEditar()) {
+                        @let golpe = golpeDe(linha.opcao);
                         <div class="ataque__golpe">
                             <button
                                 app-botao
-                                variante="primario"
+                                [variante]="golpe ? 'secundario' : 'primario'"
                                 tamanho="medio"
                                 type="button"
                                 class="ataque__rolar"
                                 [attr.aria-label]="'Atacar: ' + linha.opcao.nome"
                                 (click)="atacar(linha.opcao)"
                             >
-                                <small>Teste</small>
+                                <small>
+                                    Teste{{ golpe ? ", deu " + golpe.total : "" }}
+                                    @if (linha.custoTeste) {
+                                        <span class="ataque__custo">
+                                            {{ linha.custoTeste }} <app-icone nome="energia" />
+                                        </span>
+                                    }
+                                </small>
                                 <strong>{{ linha.teste }}</strong>
                             </button>
                             @if (linha.dano) {
                                 <button
                                     app-botao
-                                    variante="secundario"
-                                    estilo="contorno"
+                                    [variante]="golpe ? 'primario' : 'secundario'"
                                     tamanho="medio"
                                     type="button"
                                     class="ataque__rolar"
                                     [attr.aria-label]="'Dano: ' + linha.opcao.nome"
                                     (click)="atacar(linha.opcao, true)"
                                 >
-                                    <small>Dano</small>
+                                    <small>
+                                        Dano{{ golpe?.critico ? ", foi crítico" : "" }}
+                                        @if (linha.custoDano) {
+                                            <span class="ataque__custo">
+                                                {{ linha.custoDano }} <app-icone nome="energia" />
+                                            </span>
+                                        }
+                                    </small>
                                     <strong>{{ linha.dano }}</strong>
                                 </button>
                             }
@@ -109,22 +129,25 @@
         <div class="tres">
             <div class="tres__item">
                 <span class="tres__valor">
-                    <app-numero-ficha [alvo]="DADOS_INICIATIVA" unidade="D6" />&ngsp;<app-numero-ficha
-                        [alvo]="VALOR_INICIATIVA"
-                        [comSinal]="true"
-                    />
+                    <app-numero-ficha [alvo]="DADOS_INICIATIVA" unidade="D6" />
+                    @if (temBonusIniciativa()) {
+                        &ngsp;<app-numero-ficha [alvo]="VALOR_INICIATIVA" [comSinal]="true" />
+                    }
                 </span>
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="texto"
-                    tamanho="pequeno"
-                    type="button"
-                    [disabled]="!podeEditar()"
-                    (click)="rolarIniciativa()"
-                >
-                    Iniciativa
-                </button>
+                @if (podeEditar()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        type="button"
+                        class="tres__rotulo tres__acao"
+                        (click)="rolarIniciativa()"
+                    >
+                        Iniciativa <app-icone nome="d20" />
+                    </button>
+                } @else {
+                    <span class="tres__rotulo">Iniciativa</span>
+                }
             </div>
             <div class="tres__item">
                 <span class="tres__valor">
@@ -132,13 +155,53 @@
                 </span>
                 <span class="tres__rotulo">Deslocamento</span>
             </div>
-            <div class="tres__item">
-                <span class="tres__valor">{{ percepcao() }}</span>
-                <span class="tres__rotulo">Percepção</span>
-            </div>
+            @if (percepcao(); as percepcao) {
+                <div class="tres__item">
+                    <span class="tres__valor">{{ percepcao.area }}</span>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        type="button"
+                        class="tres__rotulo tres__acao"
+                        aria-haspopup="dialog"
+                        (click)="lendoPercepcao.set(true)"
+                    >
+                        Percepção <app-icone nome="info" />
+                    </button>
+                </div>
+            }
         </div>
     }
+    </div>
 </app-cartao>
 @if (podeEditar()) {
     <app-editar-combo [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
 }
+<app-modal
+    largura="min(92vw, 480px)"
+    posicao="inferior"
+    titulo="Percepção"
+    [aberto]="lendoPercepcao()"
+    (fechou)="lendoPercepcao.set(false)"
+>
+    @if (percepcao(); as percepcao) {
+        <div class="percepcao">
+            <p>
+                É até onde você nota o que acontece. Um ser furtivo só pode ser notado se agir dentro
+                dela: aí você testa Sentidos contra o último teste de Destreza dele.
+            </p>
+            <p>
+                Você percebe por dois sentidos, e vale o maior. Agora:
+                <strong>visão {{ percepcao.visao }}</strong>,
+                <strong>audição {{ percepcao.audicao }}</strong>.
+            </p>
+            <ul>
+                <li>Breu reduz a visão em um nível de alcance.</li>
+                <li>Escuridão anula a visão.</li>
+                <li>Surdo anula a audição.</li>
+                <li>Sem visão e sem audição, você só percebe o que encosta em você.</li>
+            </ul>
+        </div>
+    }
+</app-modal>

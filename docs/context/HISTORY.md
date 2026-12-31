@@ -1,5 +1,55 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — Ficha 5.0.0, segunda rodada: o desenho da cópia na aba Ficha
+
+Retorno do autor sobre a [ficha-ajustes-v5](../specs/done/ficha-ajustes-v5.spec.md). Só `frontend-v5`; regra do jogo,
+API e `frontend/` não mudaram. Onde este bloco diverge do de baixo, vale este.
+
+- **Cor e fundo:** a ficha inteira usa a cor do agente (`acentoDaCor` garante o contraste nas duas bases) e o topo
+  ganhou o fundo de pontos da cópia, tirado da foto.
+- **Desenho:** Vida e Energia na fonte do nome; Defesa em quadros e resistências numa fileira; Habilidades com a coluna
+  mais larga e Defesa e Mochila mais justas; em tela grande as colunas vão até o pé, rolando por dentro; no computador
+  o voltar e o "salvo" foram para a linha das abas.
+- **Teste e dano** saem num cartão no canto (`app-resultado-rolado`), sem tapar a ficha; o dano feito depois do teste
+  herda o acerto e o crítico. "Ajustar" saiu dos atributos e dos ataques: a janela inteira abre por "Rolar com bônus" e
+  "Rolar com situação ou bônus". Explosivo segue confirmando na janela.
+- **Levei dano** aceita vários tipos de uma vez, um campo para cada. "Mais opções" acabou: saíram a reação, a defesa
+  contra o golpe e "Não acertou" (a reação se marca nas habilidades e a defesa se lê no quadro); o que reduz o dano
+  aparece direto, só para quem tem.
+- **Descansar** foi para a aba Lesões.
+- **Atributos:** hover discreto; no lápis, Treinamento e Instrutor voltaram a mostrar o número (o nome herdava a linha
+  inteira do nome do atributo e espremia o campo).
+
+Testes: 1844 de 1844 com o contorno do `P-138`; lint sem erros.
+Ao vivo, com conta de teste local: 1920×1080, 1366×700 e 360×800, claro e escuro, sem sobra para os lados nem erro no
+console. O que só apareceu na tela: o fundo de pontos pintava por cima do Descansar, e os dois campos herdados.
+
+Não conferido: a ficha flutuante da campanha e a Defesa da revisão na criação. A cópia some sozinha com o cartão do
+resultado e abre ações ao tocar num item da Mochila; o site ainda não faz nem um nem outro.
+
+## 2026-12-31 — ficha-ajustes-v5: a ficha 5.0.0 em um toque, e de volta ao desenho
+
+Ajustes pedidos pelo autor na ficha do `frontend-v5` ([spec](../specs/done/ficha-ajustes-v5.spec.md)). Regra do jogo,
+API e `frontend/` não mudaram.
+
+- **Um toque já rola** em atributos, teste e dano. O que estiver marcado nas habilidades entra, é cobrado e sai da
+  marca; "Ajustar" abre a janela de antes (furtivo, Frágil, esquadrão, DT). Explosivo ainda pede confirmação.
+- **Levei dano** ficou em quanto veio, tipo com a resistência do agente e Aplicar; o resto está em "Mais opções".
+  Entraram Curar, Gastar e Ganhar numa janela só, com o antes e o depois.
+- **Novo turno** substitui começar e terminar, e só aparece quando há o que renovar. Descansar foi para baixo do nome.
+- **Desenho:** número ao lado dos botões na Vida e na Energia, resumo curto nas habilidades, ícones na Defesa, nas
+  resistências e no tipo de dano, Mochila com peso, modificações, Adicionar e Loja, Percepção explicada. No celular
+  os atributos foram para a aba Ficha, e Gastar e Ganhar saem (ficam os passos e o número), como no desenho.
+- **Não mudaram**, a pedido: a foto pontilhada, o seletor de habilidades e os ícones escolhidos.
+
+Testes: 1846 de 1846 com o contorno do `P-138`; lint sem erros. Ao vivo, com conta de teste local: 1920×1080,
+1920×890, 1366×700 e 360×800, claro e escuro, janelas abertas, dano, cura, gasto e novo turno conferidos na API.
+O que só apareceu na tela: os botões de tipo de dano saíam com o nome e a resistência grudados (o `app-botao` sem
+tamanho não é flex), o topo ficava alto demais no celular e o número sumia dos passos dos atributos em 360.
+
+Ficou diferente do desenho: a Defesa e as reações seguem no `app-stat` (rótulo em cima; mudar o primitivo é decisão
+do autor). Depois de uma rolagem, o quadro da última rolagem passa 71 px de 1920×890.
+
 ## 2026-12-31 — skills: `dto` e `padrao-codigo`; nome de DTO interna e web
 
 - O autor decidiu revisar todas as skills, uma por vez. A `dto-conventions` virou `dto` (manda montar o objeto sem

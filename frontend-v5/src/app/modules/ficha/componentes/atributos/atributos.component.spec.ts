@@ -9,9 +9,16 @@ import { Atributos } from "./atributos.component";
 const { atributos } = criarFichaVazia("").escolhas;
 
 describe("Atributos", () => {
-  it("mostra os dez, com o teste e a DT que abrem a conta", () => {
-    const { raiz } = montarParte(Atributos);
+  it("mostra os dez, e os números só abrem a conta no modo do lápis", () => {
+    const { clicar, raiz } = montarParte(Atributos);
     expect(raiz.querySelectorAll(".atributos__ladrilho")).toHaveLength(10);
+    expect(raiz.querySelectorAll("app-numero-ficha button")).toHaveLength(0);
+    clicar("Mudar os pontos");
+    expect(raiz.querySelectorAll("app-numero-ficha button")).toHaveLength(40);
+  });
+
+  it("quem só lê abre a conta direto", () => {
+    const { raiz } = montarParte(Atributos, { podeEditar: false });
     expect(raiz.querySelectorAll("app-numero-ficha button")).toHaveLength(40);
   });
 
@@ -54,6 +61,9 @@ describe("Atributos", () => {
   it("tocar num atributo rola o teste dele", () => {
     montarParte(Atributos).clicar("Rolar Vigor");
     expect(TestBed.inject(JogoAgente).pedido())
-      .toMatchObject({ janela: "TESTE", titulo: "Teste de Vigor", atributo: AtributoEnum.VIGOR });
+      .toMatchObject({
+        janela: "TESTE", titulo: "Teste de Vigor", atributo: AtributoEnum.VIGOR, direto: true,
+      });
   });
+
 });

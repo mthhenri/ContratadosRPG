@@ -1,0 +1,60 @@
+.tipos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+// Com a diretiva do botão no seletor, para a coluna vencer a fila dele.
+.tipos button[app-botao].tipos__um {
+    --cor: var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+    min-height: 64px;
+    padding: var(--space-8) 2px;
+    letter-spacing: normal;
+    text-transform: none;
+
+    app-icone {
+        font-size: 20px;
+        color: var(--cor);
+    }
+
+    span {
+        font: 500 13px/1.2 var(--font-sans);
+        color: var(--text);
+    }
+
+    small {
+        font: 11px/1.2 var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+        background: var(--surface-2);
+    }
+}
+
+.tipos button[app-botao] {
+    &.tipos__um--fisico {
+        --cor: var(--dano-fisico);
+    }
+    &.tipos__um--balistico {
+        --cor: var(--dano-balistico);
+    }
+    &.tipos__um--explosao {
+        --cor: var(--dano-explosao);
+    }
+    &.tipos__um--quimico {
+        --cor: var(--dano-quimico);
+    }
+    // O tema ainda não tem uma cor para o dano Mental: o violeta de ajuda é o que sobra livre.
+    &.tipos__um--mental {
+        --cor: var(--help);
+    }
+}

@@ -27,6 +27,8 @@ export class NumeroFicha {
   readonly comSinal = input(false);
   /** Unidade depois do número, como "m". */
   readonly unidade = input("");
+  /** Só o número, sem abrir a conta: para quem já tem um botão por cima. */
+  readonly leitura = input(false);
 
   protected readonly vista = computed(() => {
     const agente = this.store.agente();

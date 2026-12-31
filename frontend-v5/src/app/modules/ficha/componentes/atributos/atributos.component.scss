@@ -3,12 +3,14 @@
 .atributos {
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
+    gap: var(--space-8);
 
+    // Os botões não engrossam o cabeçalho: o quadro dos atributos é baixo.
     &__fim {
         display: inline-flex;
         align-items: center;
         gap: var(--space-12);
+        margin-block: -6px;
     }
 
     &__contagem {
@@ -27,6 +29,15 @@
         display: flex;
         align-items: center;
         gap: var(--space-8);
+
+        app-step-input {
+            flex-shrink: 0;
+            width: 128px;
+
+            @include bp.mobile {
+                width: 160px;
+            }
+        }
 
         // Um embaixo do outro no celular, com os botões na mesma coluna.
         @include bp.mobile {
@@ -59,6 +70,13 @@
         }
     }
 
+    // Ajustando no celular, duas colunas: os passos precisam de largura para o número aparecer.
+    @container ficha (max-width: 640px) {
+        &__lista--editando {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
     &__convite {
         font: 14px var(--font-sans);
         color: var(--text-mute);
@@ -79,9 +97,13 @@
         min-width: 0;
         padding: 4px 2px;
         background: var(--surface-2);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-control);
+        border-radius: var(--radius-card);
         text-align: center;
+    }
+
+    &__pontos {
+        flex-basis: 100%;
+        justify-content: center;
     }
 
     &__valor {
@@ -91,7 +113,11 @@
         display: flex;
         flex-basis: 100%;
         justify-content: center;
-        font: 900 32px/0.9 var(--font-titulo);
+        font: 900 38px/0.9 var(--font-titulo);
+
+        @container ficha (max-width: 640px) {
+            font-size: 26px;
+        }
         color: var(--text);
     }
 
@@ -105,12 +131,22 @@
         }
     }
 
+    // O nome do herdado fica ao lado do campo, sem a linha inteira do nome do atributo.
+    &__herdado &__nome {
+        flex-basis: auto;
+    }
+
     &__teste,
     &__dt {
         position: relative;
         z-index: 1;
         font: 13px/1.2 var(--font-sans);
+        white-space: nowrap;
         color: var(--text-mute);
+
+        @container ficha (max-width: 640px) {
+            font-size: 11px;
+        }
     }
 
     &__dt {
@@ -124,8 +160,26 @@
         color: var(--warning-texto);
     }
 
-    // O ladrilho inteiro rola: o botão cobre tudo, com o dado apagado no fundo. Os números ficam
-    // por cima e continuam abrindo a conta.
+    // O quadro inteiro rola: o botão cobre tudo, com o dado apagado no fundo, e o toque atravessa os
+    // números até ele.
+    &__ladrilho--rola > :not(.atributos__rolar) {
+        position: relative;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    // No mouse, o quadro só clareia: o dado continua apagado e os números não somem.
+    @media (hover: hover) {
+        &__ladrilho--rola:hover {
+            background: color-mix(in srgb, var(--text) 9%, var(--surface-2));
+        }
+    }
+
+    &__ladrilho--rola > button.atributos__rolar:hover:not(:disabled) {
+        background: transparent;
+        color: color-mix(in srgb, var(--text) 10%, transparent);
+    }
+
     &__rolar {
         position: absolute;
         inset: 0;
@@ -136,7 +190,7 @@
         color: color-mix(in srgb, var(--text) 10%, transparent);
 
         app-icone {
-            font-size: 46px;
+            font-size: 62px;
         }
     }
 }

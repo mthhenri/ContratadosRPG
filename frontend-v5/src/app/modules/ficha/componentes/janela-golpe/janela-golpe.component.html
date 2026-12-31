@@ -42,71 +42,69 @@
             }
         </div>
     } @else {
-        <app-escolha
-            rotulo="Reação"
-            [opcoes]="reacoes()"
-            [valor]="reacao()"
-            (escolheu)="reacao.set($event)"
-        />
-        @if (defesa(); as defesa) {
-            <p class="formulario__nota">
-                O ataque precisa de&ngsp;<app-numero-avulso
-                    [conta]="defesa"
-                    titulo="Contra este ataque"
-                />&ngsp;ou mais.
-            </p>
-        }
-        @if (avisoReacao()) {
-            <app-aviso-ficha>{{ avisoReacao() }}</app-aviso-ficha>
-        }
-        <app-marcas
-            rotulo="Na defesa"
-            [opcoes]="opcoesReacao()"
-            (alternou)="alternar($event)"
-        />
-        <div class="formulario__dupla">
-            <app-passo
-                rotulo="Somar à defesa"
-                [min]="-99"
-                [max]="99"
-                [valor]="somaDefesa()"
-                (mudou)="somaDefesa.set($event)"
-            />
-            @if (recuar(); as recuar) {
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="medio"
-                    type="button"
-                    (click)="rolarRecuar(recuar.faces)"
-                >
-                    Recuar!: somar 1D{{ recuar.faces }}
-                </button>
-            }
+        <div class="formulario__grupo">
+            <span class="formulario__rotulo" id="tipo-do-dano">
+                Tipo do dano (pode marcar mais de um)
+            </span>
+            <div class="tipos" role="group" aria-labelledby="tipo-do-dano">
+                @for (tipo of tipos(); track tipo.nome) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        type="button"
+                        class="tipos__um"
+                        [class]="'tipos__um--' + tipo.cor"
+                        [attr.aria-pressed]="marcados().has(tipo.nome)"
+                        [attr.aria-label]="tipo.nome + ', ' + tipo.resiste"
+                        (click)="alternarTipo(tipo.nome)"
+                    >
+                        <app-icone [nome]="tipo.icone" />
+                        <span>{{ tipo.nome }}</span>
+                        <small>{{ tipo.resiste }}</small>
+                    </button>
+                }
+            </div>
         </div>
 
-        <app-partes-golpe
-            rotulo="Dano que o Mestre disse"
-            [partes]="partes()"
-            (mudou)="partes.set($event)"
-        />
-        <app-marcas rotulo="No dano" [opcoes]="opcoesDano()" (alternou)="alternar($event)" />
-        <div class="formulario__dupla">
+        @if (partes().length === 1) {
             <app-passo
-                rotulo="Resistência que o golpe ignora"
-                [valor]="ignorada()"
-                (mudou)="ignorada.set($event)"
+                rotulo="Quanto veio"
+                [max]="9999"
+                [valor]="partes()[0].dano"
+                (mudou)="mudarDano(0, $event)"
             />
-            @if (furia() > 0) {
-                <app-passo
-                    rotulo="Fúria na resistência (+3 por ponto)"
-                    [max]="furiaLivre()"
-                    [valor]="furiaResistencia()"
-                    (mudou)="furiaResistencia.set($event)"
-                />
-            }
-        </div>
+            <div class="rapidos">
+                @for (atalho of ATALHOS; track atalho) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="mudarDano(0, partes()[0].dano + atalho)"
+                    >
+                        +{{ atalho }}
+                    </button>
+                }
+            </div>
+        } @else {
+            <div class="formulario__dupla">
+                @for (parte of partes(); track parte.tipo; let indice = $index) {
+                    <app-passo
+                        [rotulo]="'Dano ' + parte.tipo"
+                        [max]="9999"
+                        [valor]="parte.dano"
+                        (mudou)="mudarDano(indice, $event)"
+                    />
+                }
+            </div>
+        }
+
+        <p class="antes-depois" role="status">
+            <strong>{{ passa() }}</strong>
+            entra na Vida. {{ previa() }}
+        </p>
         <app-marcas
             rotulo="Para não cair"
             [opcoes]="opcoesQueda()"
@@ -115,10 +113,29 @@
         @if (avisos().length > 0) {
             <app-aviso-ficha>{{ avisos().join(" ") }}</app-aviso-ficha>
         }
+
+        <app-marcas rotulo="No dano" [opcoes]="opcoesDano()" (alternou)="alternar($event)" />
+        @if (temResistencia() || furia() > 0) {
+            <div class="formulario__dupla">
+                @if (temResistencia()) {
+                    <app-passo
+                        rotulo="Resistência que o golpe ignora"
+                        [valor]="ignorada()"
+                        (mudou)="ignorada.set($event)"
+                    />
+                }
+                @if (furia() > 0) {
+                    <app-passo
+                        rotulo="Fúria na resistência (+3 por ponto)"
+                        [max]="furia()"
+                        [valor]="furiaResistencia()"
+                        (mudou)="furiaResistencia.set($event)"
+                    />
+                }
+            </div>
+        }
         <app-conta-dano [conta]="recebido()" />
-        <p class="formulario__nota" role="status">
-            <strong>{{ previa() }}</strong>
-        </p>
+
         <div class="formulario__acoes">
             <button
                 app-botao
@@ -126,19 +143,19 @@
                 estilo="contorno"
                 tamanho="medio"
                 type="button"
-                (click)="evitar()"
+                (click)="fechar()"
             >
-                Não acertou
+                Cancelar
             </button>
             <button
                 app-botao
-                variante="perigo"
+                variante="primario"
                 tamanho="medio"
                 type="button"
                 [disabled]="bruto() === 0"
                 (click)="sofrer()"
             >
-                Levar {{ passa() }} de dano
+                Aplicar
             </button>
         </div>
     }

@@ -3,12 +3,18 @@
 :host {
     display: block;
     container: ficha / inline-size;
+    // Refeitos aqui para saírem do acento da ficha, e não do acento do site.
+    --accent-dim: color-mix(in srgb, var(--accent) 12%, transparent);
+    --accent-border: color-mix(in srgb, var(--accent) 40%, transparent);
+    --selo-tema: var(--accent);
 }
 
 .partes {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    // O fundo de pontos do topo é mais largo que a ficha.
+    overflow-x: clip;
 
     &__painel,
     &__coluna {
@@ -18,15 +24,38 @@
         min-width: 0;
     }
 
+    // O fundo de pontos do topo passa da altura dele: as abas e os painéis ficam por cima.
+    &__barra,
+    &__painel {
+        position: relative;
+        z-index: 1;
+    }
+
     &__painel[hidden] {
         display: none;
     }
 
     &__ficha {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr) minmax(0, 1.13fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr);
         align-items: start;
         gap: 10px;
+    }
+
+    &__barra {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--space-12);
+        min-width: 0;
+    }
+
+    &__abas {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__descansar {
+        align-self: flex-start;
     }
 
     &__listas {
@@ -73,5 +102,76 @@
         justify-content: space-between;
         padding: var(--space-8) 0;
         background: var(--bg);
+    }
+}
+
+// Numa tela larga e alta, as três colunas vão até o pé e cada quadro rola por dentro, como na cópia.
+@media (min-width: 1240px) and (min-height: 780px) {
+    :host(.partes-cheia) {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+
+        .partes {
+            flex: 1;
+            min-height: 0;
+        }
+    }
+
+    @container ficha (min-width: 1081px) {
+        :host(.partes-cheia) .partes:not(.partes--uma) {
+            .partes__painel--ficha {
+                flex: 1 1 0;
+                min-height: 420px;
+            }
+
+            .partes__ficha {
+                flex: 1;
+                min-height: 0;
+                grid-template-rows: minmax(0, 1fr);
+                align-items: stretch;
+            }
+
+            .partes__ficha > app-ataques,
+            .partes__ficha > app-habilidades,
+            app-mochila-rapida {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            .partes__coluna {
+                min-height: 0;
+            }
+
+            app-defesas {
+                flex: none;
+            }
+
+            app-mochila-rapida {
+                flex: 1 1 0;
+                min-height: 120px;
+            }
+
+            ::ng-deep :is(app-ataques, app-habilidades, app-mochila-rapida) > app-cartao,
+            ::ng-deep :is(app-ataques, app-habilidades, app-mochila-rapida) > app-cartao > .cartao {
+                display: flex;
+                flex: 1 1 0;
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            ::ng-deep .cartao > .cartao__cabecalho {
+                flex: none;
+            }
+
+            ::ng-deep .cartao__rolagem {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                scrollbar-width: thin;
+            }
+        }
     }
 }

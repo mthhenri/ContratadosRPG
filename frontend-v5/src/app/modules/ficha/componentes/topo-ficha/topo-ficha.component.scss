@@ -7,11 +7,23 @@
         "foto nome saude"
         "foto atributos atributos";
     gap: 10px;
-    // O fundo de pontos da cópia, na cor do agente.
-    background:
-        radial-gradient(color-mix(in srgb, var(--cor-ficha, var(--accent)) 55%, transparent) 30%, transparent 34%)
-            0 0 / 9px 9px,
-        linear-gradient(100deg, color-mix(in srgb, var(--cor-ficha, var(--accent)) 30%, transparent), transparent 60%);
+    position: relative;
+    isolation: isolate;
+}
+
+// A faixa de pontos da cópia, na cor da ficha, por trás de todo o topo.
+:host(.topo--fundo)::before {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: -12px;
+    z-index: -3;
+    width: 1100px;
+    height: 330px;
+    background: var(--accent);
+    mask: var(--fundo) left center / 1100px auto;
+    opacity: 0.62;
+    pointer-events: none;
 }
 
 .topo {
@@ -20,7 +32,12 @@
         min-height: 232px;
     }
 
+    // O nome numa linha; embaixo, quem é o agente.
     &__nome {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0 var(--space-8);
         grid-area: nome;
         min-width: 0;
         align-self: start;
@@ -29,6 +46,7 @@
     }
 
     &__tarja {
+        margin-right: 100%;
         width: fit-content;
         max-width: 100%;
         margin: 0;
@@ -75,5 +93,21 @@
 
     .topo__tarja {
         font-size: 36px;
+    }
+}
+
+@container ficha (max-width: 640px) {
+    .topo__nome {
+        justify-self: stretch;
+        justify-content: space-between;
+    }
+
+    .topo__tarja {
+        font-size: 32px;
+    }
+
+    .topo__linha {
+        padding-inline: var(--space-8);
+        font-size: 14px;
     }
 }

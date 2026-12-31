@@ -1,6 +1,6 @@
 <section class="agente">
     <div class="agente__conteudo">
-        <header class="agente__cabecalho">
+        <ng-template #botaoVoltar>
             <a
                 app-botao-icone
                 class="agente__voltar"
@@ -10,23 +10,39 @@
             >
                 <app-icone nome="voltar" />
             </a>
-            @if (ficha(); as ficha) {
-                <h1 class="agente__titulo">{{ ficha.nome }}</h1>
-                <span class="agente__regua"></span>
-                <app-situacao-ficha />
-            } @else {
-                @if (!falha()) {
-                    <app-esqueleto class="agente__esqueleto-titulo" />
+        </ng-template>
+        @if (ficha(); as ficha) {
+            <h1 class="agente__titulo">{{ ficha.nome }}</h1>
+        }
+        @if (!ficha() || celular()) {
+            <header class="agente__cabecalho">
+                <ng-container *ngTemplateOutlet="botaoVoltar" />
+                @if (ficha()) {
+                    <span class="agente__regua"></span>
+                    <app-situacao-ficha />
+                } @else {
+                    @if (!falha()) {
+                        <app-esqueleto class="agente__esqueleto-titulo" />
+                    }
+                    <span class="agente__regua"></span>
                 }
-                <span class="agente__regua"></span>
-            }
-        </header>
+            </header>
+        }
 
         @if (ficha()) {
             @if (copia()) {
                 <app-faixa-copia (pediuParte)="partes()?.abrirAba($event)" />
             }
-            <app-partes-ficha [umaColuna]="estreita()" />
+            <app-partes-ficha [umaColuna]="estreita()" preencher>
+                @if (!celular()) {
+                    <ng-container ngProjectAs="[fichaAntes]">
+                        <ng-container *ngTemplateOutlet="botaoVoltar" />
+                    </ng-container>
+                }
+                @if (!celular()) {
+                    <app-situacao-ficha fichaDepois />
+                }
+            </app-partes-ficha>
             @if (podeEditar()) {
                 <app-historico-ficha
                     [aberto]="historicoAberto()"

@@ -1,3 +1,5 @@
+@use "tema/breakpoints" as bp;
+
 :host {
     display: flex;
     flex-direction: column;
@@ -33,16 +35,52 @@
         }
     }
 
-    &__botoes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-8);
-        margin-top: var(--space-8);
+    &__novo {
+        min-height: 0;
+        padding: 0;
+        color: var(--accent);
+        font: inherit;
+        letter-spacing: normal;
+        text-transform: none;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
     }
 
     &__dica {
         margin: var(--space-4) 0 0;
         font: 12px/1.4 var(--font-sans);
         color: var(--text-mute);
+    }
+}
+
+// Com largura, os selos e o gasto ficam na mesma linha do nome do recurso.
+@container ficha (min-width: 641px) {
+    .saude__selos,
+    .saude__gasto {
+        position: absolute;
+        top: var(--space-12);
+        right: var(--space-12);
+        z-index: 1;
+    }
+}
+
+// No celular, como no desenho: o gasto do turno fica na barra presa no alto, e a Energia muda
+// pelos passos e pelo número.
+@container ficha (max-width: 640px) {
+    .saude__gasto,
+    .saude__recurso app-linha-vital[cor="energia"] button[app-botao] {
+        display: none;
+    }
+
+    .saude__recurso app-linha-vital button[app-botao] {
+        padding-inline: var(--space-4);
+        white-space: nowrap;
+    }
+}
+
+@include bp.mobile {
+    .saude__recurso app-linha-vital button[app-botao],
+    .saude__novo {
+        min-height: bp.$alvo-toque;
     }
 }

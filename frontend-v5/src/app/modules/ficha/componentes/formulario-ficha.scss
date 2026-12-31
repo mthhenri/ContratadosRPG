@@ -43,6 +43,14 @@
         flex-wrap: wrap;
         justify-content: flex-end;
         gap: var(--space-8);
+
+        &--cartao {
+            align-items: center;
+
+            > :first-child {
+                margin-right: auto;
+            }
+        }
     }
 
     &__salvar {
@@ -51,6 +59,33 @@
         @include bp.mobile {
             align-self: stretch;
         }
+    }
+}
+
+// Os atalhos de quantidade, debaixo do número.
+.rapidos {
+    display: flex;
+    gap: var(--space-8);
+
+    > * {
+        flex: 1;
+    }
+}
+
+// O que vai acontecer na ficha, antes de aplicar.
+.antes-depois {
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--surface-2);
+    border-radius: var(--radius-control);
+    font: 14px/1.45 var(--font-sans);
+    color: var(--text-dim);
+    text-align: center;
+
+    strong {
+        display: block;
+        font: 900 34px/1 var(--font-titulo);
+        color: var(--text);
     }
 }
 

@@ -1,7 +1,7 @@
 @if (compacta()) {
     <app-cartao titulo="Habilidades">
         <app-energia-turno cartaoFim />
-        <ul class="rapidas">
+        <ul class="rapidas cartao__rolagem">
             @for (linha of todas(); track linha.codigo) {
                 <li class="rapidas__linha">
                     @if (podeEditar() && linha.uso) {
@@ -39,7 +39,7 @@
                     >
                         <span class="rapidas__textos">
                             <strong>{{ linha.nome }}</strong>
-                            <span class="rapidas__resumo">{{ linha.texto }}</span>
+                            <span class="rapidas__resumo">{{ linha.resumo }}</span>
                         </span>
                     </button>
                     <app-tipo-habilidade [momento]="linha.momento" />

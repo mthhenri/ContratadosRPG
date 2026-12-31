@@ -1,14 +1,15 @@
-import { Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
+import {
+  booleanAttribute, Component, computed, inject, input, linkedSignal, signal, type OnInit,
+} from "@angular/core";
 import { AMPLIFICADORES } from "@contratados-rpg/shared/motores/v5/amplificadores";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import { ehExperimento } from "@contratados-rpg/shared/motores/v5/classes";
 import { montarContaLivre } from "@contratados-rpg/shared/motores/v5/comum";
 import {
   AtributoEnum, CriterioRolagemEnum, HabilidadeEnum, ItemEnum, MaestriaEnum,
-  MomentoHabilidadeEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteAmplificadorDto, MudancaDto } from "@contratados-rpg/shared/motores/v5/gravacao";
-import { cabeNoTeste, calcularEfeitosTeste } from "@contratados-rpg/shared/motores/v5/habilidades";
+import { calcularEfeitosTeste } from "@contratados-rpg/shared/motores/v5/habilidades";
 import { listarAssuntosOrigem } from "@contratados-rpg/shared/motores/v5/identidade";
 import {
   rerolarDadoTeste, rolarTeste, usarDadoGuardado, usarSegundaChance, type TesteRoladoDto,
@@ -18,14 +19,19 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente, type PedidoTeste, type TesteFeito } from "../../jogo-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { guardarTeste } from "../../resultado-guardado";
-import { listarUsadas, type HabilidadeUsavel, type UsoMarcado } from "../../usos-agente";
+import {
+  entraNoTeste, listarUsadas, type HabilidadeUsavel, type UsoMarcado,
+} from "../../usos-agente";
+import { descreverGasto } from "../../descrever-gasto";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosRolados, listarDadosTeste } from "../dados-rolados/dados-rolados.component";
 import { Escolha } from "../escolha/escolha.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { Passo } from "../passo/passo.component";
+import { ResultadoRolado } from "../resultado-rolado/resultado-rolado.component";
 import { UsosHabilidade } from "../usos-habilidade/usos-habilidade.component";
 
 const { CONTROLE_DE_VARIAVEIS, MIMADO, SEGUNDA_CHANCE } = HabilidadeEnum;
@@ -36,17 +42,21 @@ const FALHA_CALCULO_PERFEITO = 3;
 @Component({
   selector: "app-janela-teste",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, DadosRolados, Escolha, NumeroAvulso, Passo, UsosHabilidade,
+    AcoesJogo, AvisoFicha, Botao, DadosRolados, Escolha, NumeroAvulso, Passo, ResultadoRolado,
+    UsosHabilidade,
   ],
   templateUrl: "./janela-teste.component.html",
   styleUrl: "../formulario-ficha.scss",
 })
-export class JanelaTeste {
+export class JanelaTeste implements OnInit {
   private readonly store = inject(FichaAgenteStore);
   private readonly jogo = inject(JogoAgente);
   private readonly amplificadores = inject(AmplificadoresAgente);
+  private readonly marcas = inject(MarcasHabilidade);
 
   readonly pedido = input.required<PedidoTeste>();
+  /** No cartão do canto, o resultado vai curto. */
+  readonly compacta = input(false, { transform: booleanAttribute });
 
   protected readonly marcados = signal<readonly UsoMarcado[]>([]);
   protected readonly dt = linkedSignal(() => this.pedido().dt ?? 0);
@@ -58,10 +68,11 @@ export class JanelaTeste {
   /** Passou por decisão de uma Maestria, com o resultado que for. */
   private readonly perdoado = signal(false);
   protected readonly recado = signal("");
+  /** O que o toque gastou, dito junto do resultado. */
+  protected readonly pago = signal("");
 
-  protected readonly opcoes = computed(() => this.jogo.usaveis().filter((usavel) =>
-    (usavel.habilidade ? cabeNoTeste(usavel.habilidade, this.pedido().atributo)
-      : usavel.foraDoLimite || usavel.momento === MomentoHabilidadeEnum.PREPARACAO)));
+  protected readonly opcoes = computed(() => this.jogo.usaveis()
+    .filter((usavel) => entraNoTeste(usavel, this.pedido().atributo)));
   protected readonly area = computed(() => {
     const { medo, semArea } = this.pedido();
     const ficha = this.store.ficha();
@@ -174,6 +185,13 @@ export class JanelaTeste {
       ? new Set(teste.rolados.map((_, indice) => indice)) : null;
   });
 
+  /** O que está marcado na ficha já entra; no toque direto, o dado rola junto. */
+  ngOnInit(): void {
+    const cabem = new Set(this.opcoes().map(({ codigo }) => codigo));
+    this.marcados.set(this.marcas.usos().filter(({ usavel }) => cabem.has(usavel.codigo)));
+    if (this.pedido().direto) this.rolar();
+  }
+
   protected rolar(): void {
     const conta = this.conta();
     if (!conta) return;
@@ -192,6 +210,8 @@ export class JanelaTeste {
     ];
     const teste = guardado ? usarDadoGuardado(dto, guardado.valor) : rolarTeste(dto);
     this.jogo.cobrar(this.marcados(), ...junto);
+    this.pago.set(descreverGasto(this.marcados(), this.jogo.somarCusto(this.marcados())));
+    this.marcas.desmarcar(this.marcados());
     this.mostrar(teste);
   }
 
@@ -209,6 +229,17 @@ export class JanelaTeste {
     this.perdoado.set(false);
     this.teste.set(null);
     this.recado.set("");
+    this.pago.set("");
+  }
+
+  protected rolarDeNovo(): void {
+    this.deNovo();
+    this.rolar();
+  }
+
+  /** A mesma rolagem, agora na janela, para pôr DT e bônus antes. */
+  protected rolarComBonus(): void {
+    this.jogo.abrir({ ...this.pedido(), direto: false });
   }
 
   protected concluir(fazer: () => void): void {

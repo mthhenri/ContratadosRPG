@@ -13,17 +13,15 @@ import { Turno } from "./turno.component";
 describe("Turno", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("começar o turno renova o limite, e terminar gasta um turno da condição", () => {
+  it("o novo turno renova o limite e gasta um turno da condição", () => {
     const { clicar, ficha, ler } = montarParte(Turno, { estado: {
       gastoTurno: 3, condicoes: [{ id: "c", condicao: CondicaoEnum.LENTO, turnos: 2 }],
     } });
     expect(ler(".resumo")).toContain("Fora do turno do agente");
     expect(ler(".resumo")).toMatch(/Deslocamento de \d+ m\.$/);
-    clicar("Começar meu turno");
+    clicar("Novo turno");
     expect(ler(".resumo")).toContain("No turno do agente");
-    expect(ficha().estado.gastoTurno).toBe(0);
-    clicar("Terminar meu turno");
-    expect(ficha().estado.emTurno).toBe(false);
+    expect(ficha().estado).toMatchObject({ emTurno: true, gastoTurno: 0 });
     expect(ficha().estado.condicoes[0].turnos).toBe(1);
   });
 
@@ -83,16 +81,16 @@ describe("Turno", () => {
     TestBed.resetTestingModule();
     const { achar } = montarParte(Turno, { lugar: { ...lugar, ehAVez: false } });
     expect(achar("Passar a vez")).toBeUndefined();
-    expect(achar("Começar meu turno")).toBeUndefined();
+    expect(achar("Novo turno")).toBeUndefined();
     TestBed.resetTestingModule();
     const montando = montarParte(Turno, { lugar: { ...lugar, emAndamento: false } });
-    expect(montando.achar("Começar meu turno")).toBeDefined();
+    expect(montando.achar("Novo turno")).toBeDefined();
   });
 
   it("quem só lê vê o turno, sem botões", () => {
     const { achar, ler } = montarParte(Turno, { podeEditar: false });
     expect(ler(".resumo")).toContain("limite de gasto");
-    expect(achar("Começar meu turno")).toBeUndefined();
-    expect(achar("Recebi um golpe")).toBeUndefined();
+    expect(achar("Novo turno")).toBeUndefined();
+    expect(achar("Levei dano")).toBeUndefined();
   });
 });

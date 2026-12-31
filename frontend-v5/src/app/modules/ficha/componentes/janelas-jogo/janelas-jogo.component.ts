@@ -5,6 +5,9 @@ import { ITENS } from "@contratados-rpg/shared/motores/v5/equipamento";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 
+import { Icone } from "../../../../shared/icone/icone.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { JogoAgente, type PedidoJogo } from "../../jogo-agente";
 import { JanelaAtaque } from "../janela-ataque/janela-ataque.component";
@@ -18,36 +21,43 @@ import { JanelaIniciativa } from "../janela-iniciativa/janela-iniciativa.compone
 import { JanelaItemCena } from "../janela-item-cena/janela-item-cena.component";
 import { JanelaItem } from "../janela-item/janela-item.component";
 import { JanelaMontar } from "../janela-montar/janela-montar.component";
+import { JanelaRecurso } from "../janela-recurso/janela-recurso.component";
 import { JanelaResistir } from "../janela-resistir/janela-resistir.component";
 import { JanelaTeste } from "../janela-teste/janela-teste.component";
 
+const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganhar Energia" };
+
 /**
- * O lugar único das janelas de rolagem: quem rola pede por `JogoAgente`, e um pedido novo troca a
- * janela aberta por outra, do começo.
+ * O lugar único das janelas de rolagem: quem rola pede por `JogoAgente`, e um pedido novo troca o
+ * que está aberto, do começo. O que rola no toque sai num cartão no canto, sem tapar a ficha; o
+ * resto abre numa janela.
  */
 @Component({
   selector: "app-janelas-jogo",
   imports: [
     JanelaAtaque, JanelaCondicao, JanelaDescanso, JanelaEfeito, JanelaFormula, JanelaGolpe,
     JanelaHabilidade, JanelaIniciativa, JanelaItem, JanelaItemCena, JanelaMontar,
-    JanelaResistir, JanelaTeste, Modal,
+    JanelaRecurso, JanelaResistir, JanelaTeste, BotaoIcone, Cartao, Icone, Modal,
   ],
   template: `
     <app-modal
       largura="min(92vw, 560px)"
       posicao="inferior"
       [titulo]="titulo()"
-      [aberto]="pedidos().length > 0"
-      (fechou)="jogo.fechar()"
+      [aberto]="pedidos().length > 0 && !noCartao()"
+      (fechou)="noCartao() || jogo.fechar()"
     >
       <div #conteudo class="conteudo" tabindex="-1">
-        @for (pedido of pedidos(); track pedido) {
+        @for (pedido of noCartao() ? [] : pedidos(); track pedido) {
           @switch (pedido.janela) {
             @case ("TESTE") {
               <app-janela-teste [pedido]="pedido" />
             }
             @case ("ATAQUE") {
               <app-janela-ataque [pedido]="pedido" />
+            }
+            @case ("RECURSO") {
+              <app-janela-recurso [acao]="pedido.acao" />
             }
             @case ("GOLPE") {
               <app-janela-golpe />
@@ -86,13 +96,89 @@ import { JanelaTeste } from "../janela-teste/janela-teste.component";
         }
       </div>
     </app-modal>
+    @if (noCartao()) {
+      <aside class="visor" role="dialog" [attr.aria-label]="titulo()">
+        <app-cartao>
+          <button
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            class="visor__fechar"
+            aria-label="Fechar o resultado"
+            (click)="jogo.fechar()"
+          >
+            <app-icone nome="fechar-painel" />
+          </button>
+          <div #conteudo class="conteudo" tabindex="-1">
+            @for (pedido of pedidos(); track pedido) {
+              @if (pedido.janela === "TESTE") {
+                <app-janela-teste [pedido]="pedido" compacta />
+              } @else if (pedido.janela === "ATAQUE") {
+                <app-janela-ataque [pedido]="pedido" compacta />
+              }
+            }
+          </div>
+        </app-cartao>
+      </aside>
+    }
   `,
   styles: `
     .conteudo:focus {
       outline: none;
     }
+
+    .visor {
+      --pad-card: 14px;
+      position: fixed;
+      z-index: 60;
+      right: 22px;
+      bottom: 22px;
+      width: 400px;
+      max-width: calc(100vw - 20px);
+      max-height: min(70dvh, 560px);
+      overflow-y: auto;
+      filter: drop-shadow(0 10px 24px rgb(0 0 0 / 45%));
+      animation: visor-sobe 0.22s ease-out;
+    }
+
+    app-cartao {
+      display: block;
+    }
+
+    .visor__fechar {
+      position: absolute;
+      top: var(--space-8);
+      right: var(--space-8);
+      z-index: 1;
+    }
+
+    @keyframes visor-sobe {
+      from {
+        opacity: 0;
+        translate: 0 12px;
+      }
+    }
+
+    // No celular, encostado nas bordas e acima da barra de baixo.
+    @media (max-width: 767px) {
+      .visor {
+        right: 10px;
+        left: 10px;
+        width: auto;
+        bottom: calc(var(--altura-barra-celular) + 10px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .visor {
+        animation: none;
+      }
+    }
   `,
-  host: { "(click)": "guardarFoco()" },
+  host: {
+    "(click)": "guardarFoco()",
+    "(document:keydown.escape)": "noCartao() && jogo.fechar()",
+  },
 })
 export class JanelasJogo {
   protected readonly jogo = inject(JogoAgente);
@@ -104,12 +190,18 @@ export class JanelasJogo {
     const pedido = this.jogo.pedido();
     return pedido ? [pedido] : [];
   });
+  /** O que rolou no próprio toque não tapa a ficha. */
+  protected readonly noCartao = computed(() => {
+    const pedido = this.jogo.pedido();
+    return (pedido?.janela === "TESTE" || pedido?.janela === "ATAQUE") && Boolean(pedido.direto);
+  });
   protected readonly titulo = computed(() => {
     const pedido = this.jogo.pedido();
     switch (pedido?.janela) {
       case "TESTE": case "FORMULA": return pedido.titulo;
       case "ATAQUE": return pedido.simples ? "Ataque simples" : "Ataque";
-      case "GOLPE": return "Recebi um golpe";
+      case "GOLPE": return "Levei dano";
+      case "RECURSO": return TITULO_RECURSO[pedido.acao];
       case "INICIATIVA": return "Iniciativa";
       case "CONDICAO": return this.nomearCondicao(pedido.id);
       case "DESCANSO": return "Descanso";

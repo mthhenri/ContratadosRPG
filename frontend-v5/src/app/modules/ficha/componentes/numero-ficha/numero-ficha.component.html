@@ -1,17 +1,26 @@
 @if (vista(); as numero) {
-    <button
-        app-botao
-        variante="secundario"
-        estilo="texto"
-        class="numero-ficha"
-        type="button"
-        aria-haspopup="dialog"
-        [attr.aria-label]="numero.rotulo"
-        (click)="abrir()"
-    >
-        <span class="numero-ficha__total">{{ numero.total }}{{ unidade() }}</span>
-        @if (numero.ajuste) {
-            &ngsp;<span class="numero-ficha__ajuste">({{ numero.ajuste }})</span>
-        }
-    </button>
+    @if (leitura()) {
+        <span class="numero-ficha__lido">
+            {{ numero.total }}{{ unidade() }}
+            @if (numero.ajuste) {
+                <span class="numero-ficha__ajuste">({{ numero.ajuste }})</span>
+            }
+        </span>
+    } @else {
+        <button
+            app-botao
+            variante="secundario"
+            estilo="texto"
+            class="numero-ficha"
+            type="button"
+            aria-haspopup="dialog"
+            [attr.aria-label]="numero.rotulo"
+            (click)="abrir()"
+        >
+            <span class="numero-ficha__total">{{ numero.total }}{{ unidade() }}</span>
+            @if (numero.ajuste) {
+                &ngsp;<span class="numero-ficha__ajuste">({{ numero.ajuste }})</span>
+            }
+        </button>
+    }
 }

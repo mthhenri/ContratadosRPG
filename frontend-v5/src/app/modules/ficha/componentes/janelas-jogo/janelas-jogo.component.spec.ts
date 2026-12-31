@@ -6,6 +6,7 @@ import {
 import type { AgenteItemDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 import { vi } from "vitest";
 
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { JogoAgente, type PedidoJogo } from "../../jogo-agente";
 import { marcarDados } from "../../testing/dados-marcados";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
@@ -208,8 +209,9 @@ describe("Ataque", () => {
     expect(jogo.pedido()).toMatchObject({ janela: "ATAQUE", depois: [] });
     clicar("Ataque simples");
     clicar("Rolar o ataque");
-    clicar("Acertou");
+    clicar("Acertou, rolar o dano");
     expect(achar("Força Bruta (2 E)")).toBeUndefined();
+    expect(texto()).toContain("Dano total:");
   });
 
   it("o Explosivo sai do inventário ao ser arremessado, e o dano ainda rola", () => {
@@ -218,9 +220,33 @@ describe("Ataque", () => {
     });
     clicar("Rolar o ataque");
     expect(itens()).toEqual([]);
-    clicar("Acertou");
-    clicar("Rolar o dano");
+    clicar("Acertou, rolar o dano");
     expect(texto()).toContain("Dano total:");
+  });
+
+  it("no toque direto, o ataque já rola; o Explosivo espera a confirmação", () => {
+    const direto = abrir({ ...ATAQUE, direto: true }, { escolhas: {
+      itens: [MACHADO, criarItem("g", ItemEnum.GRANADA_DE_MAO)],
+    } });
+    expect(direto.achar("Rolar o ataque")).toBeUndefined();
+    expect(direto.achar("Rolar dano")).toBeDefined();
+    direto.jogo.abrir({ janela: "ATAQUE", itemId: "g", habilidades: [], direto: true });
+    direto.tela.detectChanges();
+    expect(direto.achar("Rolar o ataque")).toBeDefined();
+  });
+
+  it("no toque direto, o que está marcado na ficha entra, é cobrado e sai da marca", () => {
+    const { jogo, tela, estado, texto } = abrir(ATAQUE, { escolhas: { itens: [MACHADO] } });
+    const marcas = TestBed.inject(MarcasHabilidade);
+    jogo.fechar();
+    tela.detectChanges();
+    marcas.alternar(H.FORCA_BRUTA);
+    jogo.abrir({ ...ATAQUE, soDano: true, direto: true });
+    tela.detectChanges();
+    expect(texto()).toContain("Mediana, dano");
+    expect(texto()).toContain("Usou Força Bruta, 2 E.");
+    expect(estado().energiaAtual).toBe(28);
+    expect(marcas.marcada(H.FORCA_BRUTA)).toBe(false);
   });
 
   it("avisa quando o item já saiu da ficha", () => {
@@ -235,9 +261,10 @@ describe("Golpe recebido", () => {
     const { clicar, estado, jogo, digitarEm, store, texto } = abrir(GOLPE);
     const segura = store.agente().resistencias.dano.total
       + store.agente().resistencias.tipos.FISICO.total;
-    digitarEm("Dano que o Mestre disse", 20);
-    expect(texto()).toContain(`Passam ${20 - segura} de 20.`);
-    clicar(`Levar ${20 - segura} de dano`);
+    digitarEm("Quanto veio", 20);
+    expect(texto()).toContain(`Vida vai de 50 para ${50 - 20 + segura}.`);
+    expect(texto()).toContain(`${20 - segura} entra na Vida.`);
+    clicar("Aplicar");
     expect(estado().vidaAtual).toBe(50 - 20 + segura);
     expect(texto()).toContain(`Passaram ${20 - segura} de dano.`);
     expect(jogo.rolagens()[0].titulo).toBe("Golpe recebido");
@@ -248,16 +275,18 @@ describe("Golpe recebido", () => {
       amplificadores: [{ id: "a", amplificador: AmplificadorEnum.RESISTENTE }],
     } });
     const { dano, tipos } = store.agente().resistencias;
-    digitarEm("Dano que o Mestre disse", 80);
+    digitarEm("Quanto veio", 80);
     clicar("Metade do dano");
     clicar("Amplificador Resistente: metade");
-    expect(texto()).toContain(`Passam ${20 - dano.total - tipos.FISICO.total} de 80.`);
+    expect(texto()).toContain(`${20 - dano.total - tipos.FISICO.total} entra na Vida.`);
   });
 
   it("mostra a conta do golpe, linha por linha", () => {
-    const { clicar, digitarEm, raiz, store } = abrir(GOLPE);
+    const { clicar, digitarEm, raiz, store, tela } = abrir(GOLPE);
     expect(raiz.querySelector(".conta-dano")).toBeNull();
-    digitarEm("Dano que o Mestre disse", 40);
+    raiz.querySelector<HTMLButtonElement>('[aria-label^="Físico,"]')!.click();
+    tela.detectChanges();
+    digitarEm("Quanto veio", 40);
     clicar("Metade do dano");
     const { dano, tipos } = store.agente().resistencias;
     const linhas = [...raiz.querySelectorAll(".conta-dano__linha")]
@@ -267,34 +296,46 @@ describe("Golpe recebido", () => {
     expect(linhas.at(-1)).toBe(`Passa${20 - dano.total - tipos.FISICO.total}`);
   });
 
+  it("um golpe de dois tipos tem um campo para cada um", () => {
+    const { clicar, digitarEm, estado, raiz, store, tela } = abrir(GOLPE);
+    for (const tipo of ["Físico", "Químico"]) {
+      raiz.querySelector<HTMLButtonElement>(`[aria-label^="${tipo},"]`)!.click();
+      tela.detectChanges();
+    }
+    expect(raiz.querySelectorAll('[aria-pressed="true"].tipos__um')).toHaveLength(2);
+    digitarEm("Dano Físico", 20);
+    digitarEm("Dano Químico", 10);
+    clicar("Aplicar");
+    const { dano, tipos } = store.agente().resistencias;
+    expect(estado().vidaAtual)
+      .toBe(50 - 30 + 2 * dano.total + tipos.FISICO.total + tipos.QUIMICO.total);
+  });
+
   it("Não Vou Cair deixa com 1 e cobra a Energia dela", () => {
     const { clicar, estado, digitarEm } = abrir(GOLPE, { habilidades: [H.NAO_VOU_CAIR] });
-    digitarEm("Dano que o Mestre disse", 300);
+    digitarEm("Quanto veio", 300);
     clicar("Não Vou Cair: fica com 1 (3 E)");
-    clicar("Levar 300 de dano");
+    clicar("Aplicar");
     expect(estado().vidaAtual).toBe(1);
     expect(estado().energiaAtual).toBe(27);
   });
+});
 
-  it("a reação que evita o golpe só cobra ela", () => {
-    const { clicar, escolher, estado, digitarEm, store, texto } = abrir(
-      GOLPE, { habilidades: [H.GUARDA] },
-    );
-    digitarEm("Dano que o Mestre disse", 40);
-    escolher("Reação", "ESQUIVAR");
-    const { total } = store.agente().reacoes.ESQUIVAR!;
-    clicar("Guarda: +2 (2 E)");
-    expect(texto()).toContain(`O ataque precisa de ${total + 2} ou mais.`);
-    clicar("Não acertou");
-    expect(estado().vidaAtual).toBe(50);
+describe("Curar, gastar e ganhar", () => {
+  it("diz o antes e o depois, e aplica", () => {
+    const { clicar, estado, texto } = abrir({ janela: "RECURSO", acao: "GASTAR" });
+    clicar("+2");
+    expect(texto()).toContain("Energia vai de 30 para 28");
+    clicar("Gastar");
     expect(estado().energiaAtual).toBe(28);
   });
 
-  it("contra dano Mental, avisa que só Resistir funciona", () => {
-    const { escolher, texto } = abrir(GOLPE);
-    escolher("Tipo", "Mental");
-    escolher("Reação", "ESQUIVAR");
-    expect(texto()).toContain("Contra ataques Mentais, só Resistir funciona.");
+  it("a cura para no máximo", () => {
+    const { clicar, estado, store } = abrir({ janela: "RECURSO", acao: "CURAR" });
+    const maximo = store.agente().vidaMaxima.total;
+    for (let vez = 0; vez < 20; vez += 1) clicar("+20");
+    clicar("Curar");
+    expect(estado().vidaAtual).toBe(maximo);
   });
 });
 

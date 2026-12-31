@@ -249,6 +249,25 @@ export function variantePorContraste(
   return null;
 }
 
+/**
+ * A cor de uma ficha como acento só dentro dela: a própria, clareada ou escurecida até se ler na
+ * base. Ao contrário do acento do site, nunca vira o complemento: a ficha continua da cor dela.
+ */
+export function acentoDaCor(cor: string, base: BaseTema) {
+  const alvo: [number, number, number] = base === 'claro' ? [0, 0, 0] : [255, 255, 255];
+  let tom = cor;
+  for (let passo = 1; passo <= 20; passo += 1) {
+    if (razaoContraste(tom, SUPERFICIE_BASE[base]) >= CONTRASTE_MINIMO) break;
+    tom = misturarRgb(cor, alvo, passo / 20);
+  }
+  return {
+    acento: tom,
+    texto: corTextoSobreAccent(tom),
+    sobre: corHoverAccent(tom),
+    pressionado: corPressAccent(tom),
+  };
+}
+
 /** Converte `#rrggbb` em HSL (`matiz` 0–360, `saturacao`/`luminosidade` 0–1). */
 export function hexParaHsl(hex: string): [number, number, number] {
   const [vermelho255, verde255, azul255] = hexParaRgb(hex);

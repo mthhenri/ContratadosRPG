@@ -4,18 +4,22 @@ import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 import type { AgenteComboDto, AgenteGolpeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
 import {
-  CriterioRolagemEnum, NumeroAgenteEnum,
+  CondicaoEnum, CriterioRolagemEnum, NumeroAgenteEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
-import { NOME_ALCANCE } from "@contratados-rpg/shared/motores/v5/ficha";
+import { NOME_ALCANCE, obterContaNumero } from "@contratados-rpg/shared/motores/v5/ficha";
 import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
+import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
+import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { listarAtaques, montarAtaque, type OpcaoAtaque } from "../../ataques-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { escreverTipoDano } from "../../tipos-dano";
+import { entraNoAtaque, entraNoDano, type AlvoDoUso } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { EditarCombo } from "../editar-combo/editar-combo.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
@@ -28,7 +32,9 @@ export type RascunhoCombo = Omit<AgenteComboDto, "id"> & { readonly id: string |
 /** Com o que o agente ataca agora e as sequências de golpes que ele guardou. */
 @Component({
   selector: "app-ataques",
-  imports: [AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, ItemLista, NumeroFicha],
+  imports: [
+    AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
+  ],
   templateUrl: "./ataques.component.html",
   styleUrls: ["../formulario-ficha.scss", "../rolagens.scss", "./ataques.component.scss"],
 })
@@ -36,6 +42,7 @@ export class Ataques {
   private readonly store = inject(FichaAgenteStore);
   private readonly inventario = inject(InventarioAgente);
   private readonly jogo = inject(JogoAgente);
+  private readonly marcas = inject(MarcasHabilidade);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly rascunho = signal<RascunhoCombo | null>(null);
@@ -82,11 +89,36 @@ export class Ataques {
   protected readonly ultima = computed(() => this.jogo.rolagens()[0] ?? null);
   protected readonly percepcao = computed(() => {
     const percepcao = this.store.agente()?.percepcao;
-    return percepcao ? NOME_ALCANCE[percepcao.area] : "";
+    if (!percepcao) return null;
+    const { area, visao, audicao } = percepcao;
+    const escrever = (alcance: typeof visao) =>
+      (alcance ? `em alcance ${NOME_ALCANCE[alcance].toLowerCase()}` : "nenhuma");
+    return { area: NOME_ALCANCE[area], visao: escrever(visao), audicao: escrever(audicao) };
+  });
+  protected readonly lendoPercepcao = signal(false);
+  /** O bônus zero não aparece: "1D6 +0" só confunde. */
+  protected readonly temBonusIniciativa = computed(() => {
+    const agente = this.store.agente();
+    return Boolean(agente && obterContaNumero(agente, this.VALOR_INICIATIVA)?.total);
   });
 
-  protected atacar({ arremesso, itemId }: OpcaoAtaque, soDano = false): void {
-    this.jogo.abrir({ janela: "ATAQUE", itemId, arremesso, habilidades: [], soDano });
+  /** Um toque rola, com o que estiver marcado. "Ajustar" abre antes, para pôr bônus. */
+  /** O teste deste ataque que ainda espera o dano. */
+  protected golpeDe({ arremesso, itemId }: OpcaoAtaque) {
+    const golpe = this.jogo.golpe();
+    return golpe && golpe.itemId === itemId && Boolean(golpe.arremesso) === Boolean(arremesso)
+      ? golpe : null;
+  }
+
+  protected atacar(opcao: OpcaoAtaque, soDano = false): void {
+    const { arremesso, itemId, grupo } = opcao;
+    const golpe = soDano ? this.golpeDe(opcao) : null;
+    this.jogo.abrir({
+      janela: "ATAQUE", itemId, arremesso, habilidades: [], soDano,
+      /** Rolar o Explosivo gasta o item: este confirma na janela. */
+      direto: grupo !== "EXPLOSIVO",
+      ...(golpe && { acerto: { critico: golpe.critico } }),
+    });
   }
 
   protected rolarIniciativa(): void {
@@ -113,11 +145,23 @@ export class Ataques {
     });
     const { dano } = ataque || { dano: null };
     const tipo = dano?.troca && !dano.tipo ? null : dano?.tipo;
+    const alvo: AlvoDoUso | null = ataque && !ataque.torreta ? {
+      atributo: ataque.teste.atributo, corpoACorpo: ataque.corpoACorpo,
+      armaDeFogo: ataque.armaDeFogo, akimbo: ataque.akimbo, critico: false,
+      furtivo: calculado!.condicoes.some(({ condicao }) => condicao === CondicaoEnum.FURTIVO),
+    } : null;
+    const custo = (entra: typeof entraNoAtaque) => (alvo ? this.jogo.somarCusto(
+      this.marcas.usos().filter(({ usavel }) => entra(usavel, alvo)),
+    ) : 0);
     return {
+      custoTeste: custo(entraNoAtaque),
+      custoDano: custo(entraNoDano),
       teste: ataque ? escreverTeste(ataque.teste.dados.total, ataque.teste.valor.total) : "",
       dano: dano ? escreverFormula(dano.formula) : "",
       tipo: tipo ? escreverTipoDano(tipo) : "",
-      etiqueta: ataque?.notas.join(", ") ?? "",
+      tipoIcone: tipo ? `dano-${tipo.tipo.toLowerCase()}` as IconeNome : null,
+      // Na linha da arma o alcance vai só pelo nome, como no desenho da ficha.
+      etiqueta: ataque?.notas.map((nota) => nota.replace(/^Alcance /, "")).join(", ") ?? "",
     };
   }
 }

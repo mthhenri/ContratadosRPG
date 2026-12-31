@@ -2,7 +2,7 @@
     <app-cartao titulo="Atributos">
         <span cartaoIndice>//</span>
         <span cartaoFim class="atributos__fim">
-            @if (podeEditar() && !editando()) {
+            @if (rola()) {
                 <span class="atributos__convite">toque em um para rolar</span>
             }
             @if (contagem(); as contagem) {
@@ -63,30 +63,37 @@
                     </div>
                 </div>
             }
-            <div class="atributos__lista">
+            <div class="atributos__lista" [class.atributos__lista--editando]="editando()">
             @for (grupo of grupos; track grupo.nome) {
                 <section class="atributos__grupo">
                     <h3 class="atributos__titulo">{{ grupo.nome }}</h3>
                     <div class="atributos__grade">
                         @for (item of grupo.atributos; track item.atributo) {
-                            <div class="atributos__ladrilho">
-                                <span class="atributos__nome">
-                                    {{ item.nome }}
-                                    @if (podeEditar() && !editando()) {
-                                        <button
-                                            app-botao-icone
-                                            tamanho="compacto"
-                                            type="button"
-                                            class="atributos__rolar"
-                                            [attr.aria-label]="'Rolar ' + item.nome"
-                                            (click)="testar(item.atributo, item.nome)"
-                                        >
-                                            <app-icone nome="d20" />
-                                        </button>
-                                    }
-                                </span>
+                            <div
+                                class="atributos__ladrilho"
+                                [class.atributos__ladrilho--rola]="rola()"
+                            >
+                                @if (rola()) {
+                                    <button
+                                        app-botao-icone
+                                        tamanho="compacto"
+                                        type="button"
+                                        class="atributos__rolar"
+                                        [attr.aria-label]="'Rolar ' + item.nome"
+                                        (click)="testar(item.atributo, item.nome)"
+                                    >
+                                        <app-icone nome="d20" />
+                                    </button>
+                                }
+                                <span class="atributos__nome">{{ item.nome }}</span>
+                                <app-numero-ficha
+                                    class="atributos__valor"
+                                    [alvo]="item.valor"
+                                    [leitura]="rola()"
+                                />
                                 @if (editando()) {
                                     <app-step-input
+                                        class="atributos__pontos"
                                         tamanho="compacto"
                                         [ariaRotulo]="'Pontos de ' + item.nome"
                                         [min]="PONTOS_MINIMOS"
@@ -94,19 +101,16 @@
                                         [valorExterno]="pontos[item.atributo]"
                                         (valorAlterado)="definir(item.atributo, $event)"
                                     />
-                                } @else {
-                                    <app-numero-ficha
-                                        class="atributos__valor"
-                                        [alvo]="item.valor"
-                                    />
                                 }
                                 <span class="atributos__teste">
                                     <app-numero-ficha
                                         [alvo]="item.dados"
                                         unidade="D20"
+                                        [leitura]="rola()"
                                     />&ngsp;<app-numero-ficha
                                         [alvo]="item.bonus"
                                         [comSinal]="true"
+                                        [leitura]="rola()"
                                     />
                                 </span>
                                 @if (piores()[item.atributo]; as piores) {
@@ -115,7 +119,7 @@
                                     </span>
                                 }
                                 <span class="atributos__dt">
-                                    DT&ngsp;<app-numero-ficha [alvo]="item.dt" />
+                                    DT&ngsp;<app-numero-ficha [alvo]="item.dt" [leitura]="rola()" />
                                 </span>
                             </div>
                         }

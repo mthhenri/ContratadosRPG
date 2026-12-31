@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from "@angular/core";
+import { booleanAttribute, Component, computed, input, output } from "@angular/core";
 import type { NumeroAlvoDto } from "@contratados-rpg/shared/motores/v5/comum";
 
 import { HoldRepeat } from "../../../../shared/hold-repeat/hold-repeat.directive";
@@ -16,7 +16,10 @@ import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
   imports: [BotaoIcone, HoldRepeat, Icone, NumeroDigitado, NumeroFicha],
   templateUrl: "./linha-vital.component.html",
   styleUrl: "./linha-vital.component.scss",
-  host: { "[class]": "'linha-vital--' + cor()" },
+  host: {
+    "[class]": "'linha-vital--' + cor()",
+    "[class.linha-vital--empilhada]": "empilhada()",
+  },
 })
 export class LinhaVital {
   readonly rotulo = input.required<string>();
@@ -30,6 +33,8 @@ export class LinhaVital {
   /** Se o atual para no máximo. O gasto do turno passa dele, com aviso. */
   readonly parar = input(true);
   readonly podeEditar = input.required<boolean>();
+  /** O número debaixo do nome, com os botões de quem usa ao lado dele. */
+  readonly empilhada = input(false, { transform: booleanAttribute });
   readonly rotuloMenos = input.required<string>();
   readonly rotuloMais = input.required<string>();
   readonly somou = output<number>();

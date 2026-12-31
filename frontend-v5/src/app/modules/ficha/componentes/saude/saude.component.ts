@@ -11,7 +11,7 @@ import { EnergiaNegativa } from "../energia-negativa/energia-negativa.component"
 import { LinhaVital } from "../linha-vital/linha-vital.component";
 import { Morrendo } from "../morrendo/morrendo.component";
 
-/** Vida e Energia, com o que acontece quando cada uma passa do ponto. O gasto do turno muda em Rolagens. */
+/** Vida e Energia, o que se faz com cada uma e o que acontece quando passa do ponto. */
 @Component({
   selector: "app-saude",
   imports: [AvisoFicha, Botao, Cartao, Chip, EnergiaNegativa, LinhaVital, Morrendo],
@@ -25,7 +25,7 @@ export class Saude {
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly agente = this.store.agente;
   protected readonly gasto = computed(() => this.store.ficha()?.estado.gastoTurno ?? 0);
-  protected readonly emTurno = computed(() => this.jogo.estado()?.emTurno ?? false);
+  protected readonly temNovoTurno = this.jogo.temNovoTurno;
   protected readonly vidaExtra = computed(() => this.jogo.estado()?.vidaExtra ?? 0);
   protected readonly excesso = computed(
     () => this.gasto() - (this.agente()?.limiteGasto.total ?? 0),
@@ -56,12 +56,19 @@ export class Saude {
     this.jogo.abrir({ janela: "GOLPE" });
   }
 
-  protected virarTurno(): void {
-    if (this.emTurno()) this.jogo.terminarTurno();
-    else this.jogo.comecarTurno();
+  protected curar(): void {
+    this.jogo.abrir({ janela: "RECURSO", acao: "CURAR" });
   }
 
-  protected descansar(): void {
-    this.jogo.abrir({ janela: "DESCANSO" });
+  protected gastarEnergia(): void {
+    this.jogo.abrir({ janela: "RECURSO", acao: "GASTAR" });
+  }
+
+  protected ganharEnergia(): void {
+    this.jogo.abrir({ janela: "RECURSO", acao: "GANHAR" });
+  }
+
+  protected novoTurno(): void {
+    this.jogo.novoTurno();
   }
 }

@@ -45,6 +45,12 @@ export class MarcasHabilidade {
     });
   }
 
+  /** As que já foram pagas numa rolagem saem da marca. */
+  desmarcar(usos: readonly UsoMarcado[]): void {
+    const pagas = new Set(usos.map(({ usavel }) => usavel.codigo));
+    this.marcadas.update((antes) => new Set([...antes].filter((codigo) => !pagas.has(codigo))));
+  }
+
   gastar(): void {
     if (!this.store.podeEditar()) return;
     const usos = this.usos();

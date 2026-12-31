@@ -27,6 +27,7 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
+import { resumirHabilidade } from "../../resumir-habilidade";
 import { escreverNivel, lerNivel, listarOpcoesNivel } from "../../melhorias-nivel";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { EnergiaTurno } from "../energia-turno/energia-turno.component";
@@ -62,6 +63,8 @@ interface LinhaHabilidade {
   readonly momento: MomentoHabilidadeEnum | null;
   readonly custo: string;
   readonly texto: string;
+  /** O efeito em poucas palavras, para a lista curta. */
+  readonly resumo: string;
   readonly numeros: readonly NumeroHabilidadeDto[];
   readonly mutavel: boolean;
   /** O código para usar; vazio nas Passivas. */
@@ -240,6 +243,10 @@ export class Habilidades {
     const { grupo, momento, nome } = HABILIDADES[habilidade];
     const agente = this.store.agente()!;
     const { ajustes } = this.store.ficha()!;
+    const numeros = calcularNumerosHabilidade({
+      habilidade, atributos: agente.atributos, nivel: this.habilidades.nivel(),
+      bonus: agente.bonus, ajustes,
+    });
     return {
       entrada,
       codigo: entrada?.id ?? habilidade,
@@ -252,10 +259,8 @@ export class Habilidades {
         atributos: agente.atributos, foraDeRitmo: this.foraDeRitmo(),
       }),
       texto: TEXTOS_HABILIDADES[habilidade],
-      numeros: calcularNumerosHabilidade({
-        habilidade, atributos: agente.atributos, nivel: this.habilidades.nivel(),
-        bonus: agente.bonus, ajustes,
-      }),
+      resumo: resumirHabilidade(habilidade, TEXTOS_HABILIDADES[habilidade], numeros),
+      numeros,
       mutavel: habilidade === HabilidadeEnum.MUTAVEL,
       uso: this.usaveis().has(habilidade) ? habilidade : "",
     };
@@ -266,6 +271,7 @@ export class Habilidades {
     const total = custo === null || custo === 0 ? custo : custo + this.foraDeRitmo();
     return {
       entrada, codigo: entrada.id, nome, momento, texto,
+      resumo: resumirHabilidade(null, texto),
       etiqueta: peculiaridade
         ? "Peculiaridade"
         : escreverEtiqueta(null, entrada),

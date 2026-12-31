@@ -26,7 +26,7 @@ import { Passo } from "../passo/passo.component";
 
 const CICATRIZ = "CICATRIZ";
 
-/** O turno do agente: começar, reagir, terminar, e tudo que dura um tempo. */
+/** O turno do agente: passar, reagir, e tudo que dura um tempo. */
 @Component({
   selector: "app-turno",
   imports: [
@@ -57,22 +57,14 @@ export class Turno {
     return `${estado.emTurno ? "No turno do agente" : "Fora do turno do agente"}. Resta `
       + `${Math.max(0, total - estado.gastoTurno)} de ${total} E no limite de gasto.`;
   });
-  /** No combate, quem começa e termina o turno é a ordem da mesa. */
-  private readonly noCombate = computed(() => {
-    const ficha = this.store.aberta();
-    const lugar = ficha && this.combate?.achar(ficha.id);
-    return lugar?.emAndamento ? lugar : null;
-  });
   /** O que o botão do turno faz agora; `null` enquanto outro age no combate. */
   protected readonly botao = computed(() => {
-    const lugar = this.noCombate();
+    const lugar = this.jogo.noCombate();
     if (lugar) {
       return lugar.ehAVez
         ? { rotulo: "Passar a vez", fazer: () => this.combate!.passarVez() } : null;
     }
-    return this.emTurno()
-      ? { rotulo: "Terminar meu turno", fazer: () => this.terminar() }
-      : { rotulo: "Começar meu turno", fazer: () => this.comecar() };
+    return { rotulo: "Novo turno", fazer: () => this.novoTurno() };
   });
   protected readonly acaoPerdida = computed(() => {
     const perdida = this.jogo.estado()?.acaoPadraoPerdida;
@@ -92,7 +84,7 @@ export class Turno {
       }));
   });
   protected readonly acoes = computed<readonly AcaoJogo[]>(() => [
-    { rotulo: "Recebi um golpe", fazer: () => this.jogo.abrir({ janela: "GOLPE" }) },
+    { rotulo: "Levei dano", fazer: () => this.jogo.abrir({ janela: "GOLPE" }) },
     { rotulo: "Resistir a uma condição", fazer: () => this.jogo.abrir({ janela: "RESISTIR" }) },
     { rotulo: "Recebi um efeito", fazer: () => this.jogo.abrir({ janela: "EFEITO" }) },
     { rotulo: "Rolar Iniciativa", fazer: () => this.jogo.abrir({ janela: "INICIATIVA" }) },
@@ -135,14 +127,9 @@ export class Turno {
     );
   }
 
-  private comecar(): void {
+  private novoTurno(): void {
     this.recado.set("");
-    this.jogo.comecarTurno();
-  }
-
-  private terminar(): void {
-    this.recado.set("");
-    this.jogo.terminarTurno();
+    this.jogo.novoTurno();
   }
 
   protected cobrar(id: string): void {

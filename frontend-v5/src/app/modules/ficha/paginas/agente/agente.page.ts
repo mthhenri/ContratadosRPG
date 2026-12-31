@@ -1,6 +1,7 @@
 import {
   Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal, viewChild,
 } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { Router, RouterLink } from "@angular/router";
 
 import { type AcaoFicha, TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
@@ -29,8 +30,8 @@ import { criarTelaEstreita, TELA_DE_NOTEBOOK } from "../../tela-estreita";
   selector: "app-agente-page",
   imports: [
     Botao, BotaoIcone, Esqueleto, EstadoVazio,
-    FaixaCopia, FichaOriginal, HistoricoFicha, Icone, Modal, PartesFicha, RouterLink, SituacaoFicha,
-    Tooltip,
+    FaixaCopia, FichaOriginal, HistoricoFicha, Icone, Modal, NgTemplateOutlet, PartesFicha,
+    RouterLink, SituacaoFicha, Tooltip,
   ],
   providers: [...PROVEDORES_FICHA, OriginalAgente],
   templateUrl: "./agente.page.html",
@@ -56,6 +57,8 @@ export class AgentePage {
   /** Uma cópia tem a ficha da 4.1.4 à mão: ao lado quando cabe, numa folha quando não. */
   protected readonly copia = computed(() => Boolean(this.store.aberta()?.copiaDe));
   protected readonly semLateral = criarTelaEstreita();
+  /** No celular o voltar e o "Salvo" ficam no alto; no computador, na linha das abas. */
+  protected readonly celular = criarTelaEstreita("(max-width: 640px)");
   private readonly notebook = criarTelaEstreita(TELA_DE_NOTEBOOK);
   private readonly lateralAberta = signal(true);
   protected readonly folhaAberta = signal(false);

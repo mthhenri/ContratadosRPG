@@ -2,6 +2,9 @@ import {
   CondicaoEnum, GrauLesaoEnum, PenalidadeEnergiaEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 
+import { TestBed } from "@angular/core/testing";
+
+import { JogoAgente } from "../../jogo-agente";
 import { montarParte } from "../../testing/ficha-de-teste";
 import { Saude } from "./saude.component";
 
@@ -18,11 +21,25 @@ describe("Saude", () => {
     );
   });
 
-  it("avisa o que passou do limite do turno, que renova ao começar o próximo", () => {
+  it("avisa o que passou do limite do turno, que renova no próximo", () => {
     const { clicar, ficha, ler } = montarParte(Saude, { estado: { gastoTurno: 40 } });
     expect(ler("app-aviso-ficha")).toContain("do limite de gasto.");
-    clicar("Começar meu turno");
+    clicar("Novo turno");
     expect(ficha().estado.gastoTurno).toBe(0);
+  });
+
+  it("sem nada a renovar, não oferece o novo turno", () => {
+    const { achar } = montarParte(Saude);
+    expect(achar("Novo turno")).toBeUndefined();
+  });
+
+  it("Gastar, Ganhar e Curar abrem a janela de quanto", () => {
+    const { clicar } = montarParte(Saude);
+    const jogo = TestBed.inject(JogoAgente);
+    for (const [botao, acao] of [["Curar", "CURAR"], ["Gastar", "GASTAR"], ["Ganhar", "GANHAR"]]) {
+      clicar(botao);
+      expect(jogo.pedido()).toEqual({ janela: "RECURSO", acao });
+    }
   });
 
   it("com a Vida em 0, entra em Morrendo com a DT da lesão, passa e estabiliza", () => {

@@ -1,5 +1,6 @@
 import {
-  Component, computed, inject, input, linkedSignal, signal, untracked,
+  booleanAttribute, Component, computed, inject, input, linkedSignal, signal, untracked,
+  type OnInit,
 } from "@angular/core";
 import { AMPLIFICADORES } from "@contratados-rpg/shared/motores/v5/amplificadores";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
@@ -18,7 +19,7 @@ import type {
   AgenteAmplificadorDto, AgenteItemDto, MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
-  cabeNoAtaque, calcularNumerosHabilidade, HABILIDADES, type UsoHabilidadeDto,
+  calcularNumerosHabilidade, HABILIDADES, type UsoHabilidadeDto,
 } from "@contratados-rpg/shared/motores/v5/habilidades";
 import {
   rerolarDadoFormula, rerolarDadoTeste, rolarFormula, rolarTeste, type FormulaRoladaDto,
@@ -33,17 +34,23 @@ import { ehItemDoLivro, InventarioAgente } from "../../inventario-agente";
 import { JogoAgente, type PedidoAtaque } from "../../jogo-agente";
 import { guardarFormula, guardarTeste } from "../../resultado-guardado";
 import { escreverTipoDano } from "../../tipos-dano";
-import { listarUsadas, type HabilidadeUsavel, type UsoMarcado } from "../../usos-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
+import {
+  entraNoAtaque, entraNoDano, listarUsadas, podeNoGolpe, type AlvoDoUso, type HabilidadeUsavel,
+  type UsoMarcado,
+} from "../../usos-agente";
+import { descreverGasto } from "../../descrever-gasto";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosRolados, listarDadosTeste } from "../dados-rolados/dados-rolados.component";
 import { alternarCodigo, Marcas, type OpcaoMarca } from "../marcas/marcas.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { Passo } from "../passo/passo.component";
+import { ResultadoRolado } from "../resultado-rolado/resultado-rolado.component";
 import { UsosHabilidade } from "../usos-habilidade/usos-habilidade.component";
 
 const H = HabilidadeEnum;
-const { INTENSIFICACAO, PASSIVA, PREPARACAO } = MomentoHabilidadeEnum;
+const { INTENSIFICACAO, PASSIVA } = MomentoHabilidadeEnum;
 /** O que outra pessoa dá neste ataque. Quem usou já pagou. */
 const DO_ESQUADRAO: readonly HabilidadeEnum[] = [
   H.MARCAR_ALVO, H.ANALISE_TATICA, H.PLANEJAMENTO_TATICO, H.CLASSIFICACAO_DE_CAMPO,
@@ -72,18 +79,22 @@ interface ParteRolada {
 @Component({
   selector: "app-janela-ataque",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, DadosRolados, Marcas, NumeroAvulso, Passo, UsosHabilidade,
+    AcoesJogo, AvisoFicha, Botao, DadosRolados, Marcas, NumeroAvulso, Passo, ResultadoRolado,
+    UsosHabilidade,
   ],
   templateUrl: "./janela-ataque.component.html",
   styleUrls: ["../formulario-ficha.scss", "./janela-ataque.component.scss"],
 })
-export class JanelaAtaque {
+export class JanelaAtaque implements OnInit {
   private readonly store = inject(FichaAgenteStore);
   private readonly jogo = inject(JogoAgente);
   private readonly inventario = inject(InventarioAgente);
   private readonly amplificadores = inject(AmplificadoresAgente);
+  private readonly marcas = inject(MarcasHabilidade);
 
   readonly pedido = input.required<PedidoAtaque>();
+  /** No cartão do canto, o resultado vai curto. */
+  readonly compacta = input(false, { transform: booleanAttribute });
 
   protected readonly passo = linkedSignal<"ANTES" | "TESTE" | "DANO" | "FIM">(
     () => (this.pedido().soDano ? "DANO" : "ANTES"),
@@ -109,6 +120,8 @@ export class JanelaAtaque {
   protected readonly maisValor = signal(0);
   protected readonly teste = signal<TesteRoladoDto | null>(null);
   protected readonly recado = signal("");
+  /** O que os toques gastaram, dito junto do resultado. */
+  protected readonly pago = signal<readonly string[]>([]);
   protected readonly errou = signal(false);
   /** O alvo levou o golpe: no erro com aliado junto, o 1D4 é que diz. */
   protected readonly acertou = signal(false);
@@ -126,7 +139,8 @@ export class JanelaAtaque {
   });
   /** O ataque sem nenhuma habilidade: diz o que ele é. */
   protected readonly base = computed(() => this.montar([]));
-  protected readonly critico = computed(() => Boolean(this.teste()?.critico) || this.letal());
+  protected readonly critico = computed(() => Boolean(this.teste()?.critico) || this.letal()
+    || Boolean(this.pedido().acerto?.critico));
   protected readonly ataque = computed(() => this.montar([
     ...listarUsadas(this.antes()), ...listarUsadas(this.vantagens()),
     ...listarUsadas(this.intensificacao()),
@@ -154,16 +168,17 @@ export class JanelaAtaque {
     return opcoes.filter(([codigo, , cabe]) => cabe && !(torreta && codigo === "FURTIVO"))
       .map(([codigo, rotulo]) => ({ codigo, rotulo, ligado: this.tem(codigo) }));
   });
-  protected readonly opcoesAntes = computed(() => this.listarOpcoes((usavel) =>
-    usavel.momento === PREPARACAO || usavel.foraDoLimite === true
-      || usavel.habilidade === H.ESFORCO_EXTRA));
+  protected readonly opcoesAntes = computed(() => this.listarOpcoes(entraNoAtaque));
   protected readonly opcoesVantagem = computed(() => (this.base()?.torreta ? []
     : DO_ESQUADRAO.map((habilidade): HabilidadeUsavel => ({
       codigo: habilidade, habilidade, nome: HABILIDADES[habilidade].nome,
       momento: null, custo: 0,
     }))));
-  protected readonly opcoesIntensificacao = computed(() => this.listarOpcoes((usavel) =>
-    usavel.momento === INTENSIFICACAO || usavel.habilidade === H.MUSCULATURA_DE_IMPACTO));
+  protected readonly opcoesIntensificacao = computed(() => this.listarOpcoes(entraNoDano));
+  /** Há o que escolher antes do dano: aí o acerto para no passo dele. */
+  protected readonly escolheAntesDoDano = computed(
+    () => this.opcoesIntensificacao().length > 0 && this.intensificacao().length === 0,
+  );
 
   protected readonly conta = computed(() => {
     const ataque = this.ataque();
@@ -239,6 +254,13 @@ export class JanelaAtaque {
       nome, rolada,
       tocaveis: modo === null ? null : new Set(rolada.dados.flatMap(({ rerolado, valor }, indice) =>
         (modo === "MIMADO" || (!rerolado && valor <= limite) ? [indice] : []))),
+    }));
+  });
+  protected readonly gruposDano = computed(() => {
+    const rolados = this.rolados();
+    return rolados.map(({ nome, rolada, tocaveis }) => ({
+      nome: rolados.length > 1 ? nome : undefined,
+      dados: rolada.dados, fixo: rolada.fixo, tocaveis,
     }));
   });
   protected readonly total = computed(() =>
@@ -370,6 +392,22 @@ export class JanelaAtaque {
     ];
   });
 
+  /** O que está marcado na ficha já entra; no toque direto, o dado rola junto. */
+  ngOnInit(): void {
+    const marcadas = this.marcas.usos();
+    this.antes.update((atual) => juntarUsos(atual, marcadas, this.opcoesAntes()));
+    this.intensificacao.update(
+      (atual) => juntarUsos(atual, marcadas, this.opcoesIntensificacao()),
+    );
+    const { direto, soDano, acerto } = this.pedido();
+    /** O teste saiu antes e acertou: o que vem depois do dano continua valendo. */
+    if (acerto) this.acertou.set(true);
+    if (!direto) return;
+    if (soDano) this.rolarDano();
+    /** Rolar o Explosivo gasta o item: este espera a confirmação. */
+    else if (!this.base()?.explosivo) this.rolar();
+  }
+
   protected alternar(codigo: string): void {
     this.situacao.update((atual) => alternarCodigo(atual, codigo as Situacao));
     /** O ataque simples só aceita as Passivas. */
@@ -398,6 +436,7 @@ export class JanelaAtaque {
     ];
     this.guardada.set(ficha);
     this.jogo.cobrar(this.antes(), ...junto);
+    this.anotarGasto(this.antes());
     this.mostrarTeste(rolarTeste({
       dados: conta.dados.total, valorFixo: conta.valor.total,
       margemCritico: ataque.margemCritico,
@@ -410,17 +449,27 @@ export class JanelaAtaque {
     if (teste && this.mimar()) this.mostrarTeste(rerolarDadoTeste(teste, indice));
   }
 
-  protected acertar(letal = false): void {
+  /** A mesma rolagem, agora na janela, para escolher a situação e os bônus antes. */
+  protected rolarComSituacao(): void {
+    const { itemId, arremesso } = this.pedido();
+    this.jogo.abrir({ janela: "ATAQUE", itemId, arremesso, habilidades: [], direto: false });
+  }
+
+  /** `jaEscolheu`: o que entra antes do dano já estava à vista, e o dado rola direto. */
+  protected acertar(letal = false, jaEscolheu = false): void {
     const amplificador = this.letalidade();
     if (letal && amplificador) {
       this.recado.set(this.amplificadores.usarRolando(amplificador));
       this.letal.set(true);
     }
+    /** Decidido antes de o acerto mudar o que cabe. */
+    const escolhe = this.escolheAntesDoDano();
     this.acertou.set(true);
     /** O que foi guardado no combo e não serve mais neste golpe sai daqui. */
     const cabem = new Set(this.opcoesIntensificacao().map(({ codigo }) => codigo));
     this.intensificacao.update((usos) => usos.filter(({ usavel }) => cabem.has(usavel.codigo)));
     this.passo.set("DANO");
+    if ((jaEscolheu || !escolhe) && this.ataque()?.dano) this.rolarDano();
   }
 
   protected errar(): void {
@@ -459,7 +508,9 @@ export class JanelaAtaque {
         ({ nome: origem, rolada: rolar({ dados, fixo: 0 }), repartir: inteiro(tipo) })),
     ]);
     this.jogo.cobrar(this.intensificacao(), ...this.ganharFuria(ataque));
+    this.anotarGasto(this.intensificacao());
     this.registrarDano();
+    this.jogo.golpe.set(null);
     this.passo.set("FIM");
   }
 
@@ -532,24 +583,33 @@ export class JanelaAtaque {
   }
 
   private listarOpcoes(
-    doMomento: (usavel: HabilidadeUsavel) => boolean,
+    entra: (usavel: HabilidadeUsavel, alvo: AlvoDoUso) => boolean,
   ): readonly HabilidadeUsavel[] {
+    const alvo = this.alvoDoUso();
     const simples = this.tem("SIMPLES");
-    if (!this.base() || this.base()!.torreta) return [];
-    return this.jogo.usaveis().filter((usavel) => doMomento(usavel)
-      && (!simples || usavel.momento === PASSIVA)
-      && (!usavel.habilidade || this.podeNoAtaque(usavel.habilidade)));
+    return alvo ? this.jogo.usaveis().filter((usavel) =>
+      entra(usavel, alvo) && (!simples || usavel.momento === PASSIVA)) : [];
   }
 
-  private podeNoAtaque(habilidade: HabilidadeEnum): boolean {
+  private alvoDoUso(): AlvoDoUso | null {
     const base = this.base();
-    if (!base || base.torreta) return false;
-    /** Na lista de baixo, Emendar e o par viram um botão do próximo golpe. */
-    return habilidade !== H.EMENDAR && cabeNoAtaque(habilidade, {
+    if (!base || base.torreta) return null;
+    return {
       atributo: base.teste.atributo, corpoACorpo: base.corpoACorpo,
       armaDeFogo: base.armaDeFogo, akimbo: base.akimbo,
       furtivo: this.vale("FURTIVO"), critico: this.critico(),
-    });
+    };
+  }
+
+  private podeNoAtaque(habilidade: HabilidadeEnum): boolean {
+    const alvo = this.alvoDoUso();
+    return alvo !== null && podeNoGolpe(habilidade, alvo);
+  }
+
+  private anotarGasto(usos: readonly UsoMarcado[]): void {
+    const texto = descreverGasto(usos, this.jogo.somarCusto(usos));
+    if (texto) this.pago.update((antes) => [...antes, texto]);
+    this.marcas.desmarcar(usos);
   }
 
   private acharUsavel(habilidade: HabilidadeEnum): HabilidadeUsavel | null {
@@ -612,6 +672,8 @@ export class JanelaAtaque {
 
   private mostrarTeste(teste: TesteRoladoDto): void {
     this.teste.set(teste);
+    const { itemId, arremesso } = this.pedido();
+    this.jogo.golpe.set({ itemId, arremesso, total: teste.total, critico: teste.critico });
     this.jogo.registrar({
       titulo: `Ataque: ${this.ataque()?.nome ?? ""}`,
       detalhe: `${teste.rolados.length}D20 (${teste.rolados.join(", ")})`,
@@ -627,6 +689,17 @@ export class JanelaAtaque {
       resultado: guardarFormula(...this.partes().map(({ rolada }) => rolada)),
     });
   }
+}
+
+/** O que veio no pedido, mais o que está marcado na ficha e cabe aqui. */
+function juntarUsos(
+  atual: readonly UsoMarcado[], marcadas: readonly UsoMarcado[],
+  opcoes: readonly HabilidadeUsavel[],
+): readonly UsoMarcado[] {
+  const cabem = new Set(opcoes.map(({ codigo }) => codigo));
+  const ja = new Set(atual.map(({ usavel }) => usavel.codigo));
+  return [...atual, ...marcadas.filter(({ usavel }) =>
+    cabem.has(usavel.codigo) && !ja.has(usavel.codigo))];
 }
 
 function escreverDado({ dado, tipo }: NonNullable<AtaqueMontado["danoFurtivo"]>): string {

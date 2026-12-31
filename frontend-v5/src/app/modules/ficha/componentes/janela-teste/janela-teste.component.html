@@ -1,3 +1,69 @@
+@if (compacta()) {
+    @if (feito(); as feito) {
+        <div class="formulario">
+            <app-resultado-rolado
+                [titulo]="pedido().titulo"
+                [total]="feito.teste.total"
+                [critico]="feito.teste.critico"
+                [grupos]="[{
+                    dados: dados(),
+                    fixo: feito.teste.valorFixo + (feito.teste.critico ? 2 : 0),
+                    tocaveis: tocaveis(),
+                }]"
+                acao="Rerolar com Mimado, 1 E,"
+                (tocou)="rerolar($event.dado)"
+            />
+            @if (feito.passou !== null || desfecho()) {
+                <p class="formulario__nota" role="status">
+                    <strong>{{ situacao() }}</strong>
+                    {{ desfecho()?.texto }}
+                </p>
+            }
+            @if (tocaveis()) {
+                <p class="formulario__nota">Mimado: toque num dado para rerolar, por 1 E.</p>
+            }
+            @if (pago()) {
+                <p class="formulario__nota">{{ pago() }}</p>
+            }
+            @if (recado()) {
+                <app-aviso-ficha icone="amplificador">{{ recado() }}</app-aviso-ficha>
+            }
+            <app-acoes-jogo rotulo="Mudar o resultado" [acoes]="remedios()" />
+            <div class="formulario__acoes formulario__acoes--cartao">
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="rolarComBonus()"
+                >
+                    Rolar com bônus
+                </button>
+                <button
+                    app-botao
+                    variante="secundario"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="rolarDeNovo()"
+                >
+                    Rolar de novo
+                </button>
+                @for (acao of desfecho()?.acoes; track acao.rotulo) {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="concluir(acao.fazer)"
+                    >
+                        {{ acao.rotulo }}
+                    </button>
+                }
+            </div>
+        </div>
+    }
+} @else {
 <div class="formulario">
     @if (pedido().nota; as nota) {
         <p class="formulario__nota">{{ nota }}</p>
@@ -19,6 +85,9 @@
                 Mimado: toque num dado para rerolar, por 1 E.
             }
         </p>
+        @if (pago()) {
+            <p class="formulario__nota">{{ pago() }}</p>
+        }
         @if (recado()) {
             <app-aviso-ficha icone="amplificador">{{ recado() }}</app-aviso-ficha>
         }
@@ -132,3 +201,4 @@
         </button>
     }
 </div>
+}

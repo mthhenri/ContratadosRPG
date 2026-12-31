@@ -1,5 +1,9 @@
-import type { HabilidadeEnum, MomentoHabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
-import type { UsoHabilidadeDto } from "@contratados-rpg/shared/motores/v5/habilidades";
+import {
+  HabilidadeEnum, MomentoHabilidadeEnum, type AtributoEnum,
+} from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  cabeNoAtaque, cabeNoTeste, type UsoHabilidadeDto,
+} from "@contratados-rpg/shared/motores/v5/habilidades";
 
 /** Uma habilidade que o agente pode gastar agora, do livro, da mesa ou da Personalidade. */
 export interface HabilidadeUsavel {
@@ -24,4 +28,32 @@ export interface UsoMarcado extends Pick<UsoHabilidadeDto, "escolha" | "pontos">
 export function listarUsadas(usos: readonly UsoMarcado[]): readonly UsoHabilidadeDto[] {
   return usos.flatMap(({ escolha, pontos, usavel: { habilidade } }) =>
     (habilidade ? [{ habilidade, ...(escolha && { escolha }), ...(pontos && { pontos }) }] : []));
+}
+
+/** Se a habilidade entra num teste deste atributo. */
+export function entraNoTeste(usavel: HabilidadeUsavel, atributo: AtributoEnum): boolean {
+  return usavel.habilidade ? cabeNoTeste(usavel.habilidade, atributo)
+    : usavel.foraDoLimite === true || usavel.momento === MomentoHabilidadeEnum.PREPARACAO;
+}
+
+/** O que do ataque decide quais habilidades cabem nele. */
+export type AlvoDoUso = Parameters<typeof cabeNoAtaque>[1];
+
+/** Emendar e o par viram um botão do próximo golpe, e não uma marca deste. */
+export function podeNoGolpe(habilidade: HabilidadeEnum, alvo: AlvoDoUso): boolean {
+  return habilidade !== HabilidadeEnum.EMENDAR && cabeNoAtaque(habilidade, alvo);
+}
+
+/** Entra antes do teste de um ataque. */
+export function entraNoAtaque(usavel: HabilidadeUsavel, alvo: AlvoDoUso): boolean {
+  const antes = usavel.momento === MomentoHabilidadeEnum.PREPARACAO
+    || usavel.foraDoLimite === true || usavel.habilidade === HabilidadeEnum.ESFORCO_EXTRA;
+  return antes && (!usavel.habilidade || podeNoGolpe(usavel.habilidade, alvo));
+}
+
+/** Entra antes do dano. */
+export function entraNoDano(usavel: HabilidadeUsavel, alvo: AlvoDoUso): boolean {
+  const antes = usavel.momento === MomentoHabilidadeEnum.INTENSIFICACAO
+    || usavel.habilidade === HabilidadeEnum.MUSCULATURA_DE_IMPACTO;
+  return antes && (!usavel.habilidade || podeNoGolpe(usavel.habilidade, alvo));
 }

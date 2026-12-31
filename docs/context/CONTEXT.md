@@ -67,6 +67,9 @@
 > [visual-05](../specs/done/visual-05-campanhas.spec.md) (lista de campanhas e a campanha do Mestre, do
 > jogador e de quem assiste), está pronta. Os ícones seguem em paralelo ([icones-v5](../specs/active/icones-v5.spec.md)): genéricos da
 > Lucide, refino e volta à Lucide prontos; as condições, a lesão e a ficha também; ainda sem uso em tela.
+> A ficha do agente recebeu os [ajustes do autor](../specs/done/ficha-ajustes-v5.spec.md): um toque já rola, o
+> resultado sai num cartão no canto, "Levei dano" aceita vários tipos, "Novo turno", e a aba Ficha voltou ao desenho da
+> cópia. O autor vai rever primeiro essa aba, depois o resto.
 > **Próxima tarefa:** a parte 6 do visual (combate e cenas), quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **API:** o padrão de escrita foi aprovado ([`backend/PADRAO.md`](../../backend/PADRAO.md)) e vale em `usuario`,

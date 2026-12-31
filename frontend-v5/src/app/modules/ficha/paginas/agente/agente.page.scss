@@ -24,7 +24,7 @@
     &__conteudo {
         flex: 1;
         min-width: 0;
-        padding: 24px var(--space-20) var(--space-20);
+        padding: var(--space-8) var(--space-20) var(--space-20);
 
         // Embaixo, o lugar da barra de ações, que no celular fica presa no rodapé.
         @include bp.mobile {
@@ -37,6 +37,19 @@
         align-items: center;
         gap: var(--space-12);
         margin-bottom: var(--space-8);
+    }
+
+    // Com altura para as três colunas, a página cabe na janela e quem rola são os quadros.
+    @media (min-width: 1240px) and (min-height: 780px) {
+        &:has(app-partes-ficha.partes-cheia) {
+            height: calc(100dvh - var(--altura-topbar) - var(--altura-barra-celular));
+        }
+
+        &__conteudo {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: var(--space-12);
+        }
     }
 
     &__voltar {

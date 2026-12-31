@@ -1,5 +1,23 @@
 @use "tema/breakpoints" as bp;
 
+// O resumo do pé fica no fundo do quadro, mesmo com poucos ataques.
+.ataques__corpo {
+    display: flex;
+    flex-direction: column;
+
+    > .rolagens {
+        margin-bottom: var(--space-12);
+    }
+
+    > .rolagens + * {
+        margin-top: auto;
+    }
+
+    > * {
+        flex: none;
+    }
+}
+
 .ataque {
     & + & {
         padding-top: var(--space-12);
@@ -22,7 +40,18 @@
     }
 
     &__tipo {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-4);
         margin-left: auto;
+    }
+
+    &__custo {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: var(--space-4);
+        font-weight: 600;
     }
 
     &__leitura {
@@ -101,7 +130,33 @@
     }
 
     &__rotulo {
-        font: 14px var(--font-sans);
+        font: 14px/20px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    // O rótulo que rola ou explica fica na mesma linha e no mesmo tom dos outros.
+    &__acao {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-4);
+        min-height: 0;
+        padding: 0;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+}
+
+.percepcao {
+    font: 15px/1.5 var(--font-sans);
+    color: var(--text);
+
+    p {
+        margin: 0 0 var(--space-12);
+    }
+
+    ul {
+        margin: 0;
+        padding-left: var(--space-16);
         color: var(--text-mute);
     }
 }

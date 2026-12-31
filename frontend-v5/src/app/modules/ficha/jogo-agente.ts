@@ -6,6 +6,7 @@ import {
   HabilidadeEnum, MomentoHabilidadeEnum, PenalidadeEnergiaEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { FormulaDto, ParcelaDto } from "@contratados-rpg/shared/motores/v5/comum";
+import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
 import {
   aplicarCura,
   aplicarGolpe,
@@ -30,6 +31,7 @@ import type {
 import type { TesteRoladoDto } from "@contratados-rpg/shared/motores/v5/rolagem";
 import { Subject } from "rxjs";
 
+import { COMBATE_DA_FICHA } from "./combate-da-ficha";
 import { FichaAgenteStore } from "./ficha-agente.store";
 import { HabilidadesAgente } from "./habilidades-agente";
 import type { ResultadoGuardado } from "./resultado-guardado";
@@ -40,6 +42,8 @@ const { ESFORCO_EXTRA, MUSCULATURA_DE_IMPACTO, SEMPRE_PREPARADO } = HabilidadeEn
 export const PERSONALIDADE = "PERSONALIDADE";
 const VIDA_POR_ESFORCO = 3;
 const MAXIMO_DE_ROLAGENS = 20;
+/** O turno sempre escreve nestas partes, mesmo sem nada a renovar. */
+const SEMPRE_NO_TURNO: ReadonlySet<string> = new Set(["estado.emTurno", "estado.gastoTurno"]);
 
 /** O que um teste rolado deu. `passou` é `null` quando só o Mestre sabe a DT. */
 export interface TesteFeito {
@@ -71,6 +75,14 @@ export interface PedidoTeste {
   /** Resistir a algo não é assunto da Área da Origem. */
   readonly semArea?: boolean;
   readonly desfecho?: (feito: TesteFeito) => DesfechoTeste;
+  /** Rola ao abrir, com o que estiver marcado nas habilidades. */
+  readonly direto?: boolean;
+}
+
+/** O teste de ataque que saiu e ainda espera o dano. */
+export interface GolpeDado extends Pick<AgenteGolpeDto, "itemId" | "arremesso"> {
+  readonly total: number;
+  readonly critico: boolean;
 }
 
 /** Um ataque: com o item, com o soco ou com uma sequência guardada. */
@@ -82,6 +94,10 @@ export interface PedidoAtaque extends Omit<AgenteGolpeDto, "id"> {
   readonly simples?: boolean;
   /** Vai direto ao dano: o teste já foi feito. */
   readonly soDano?: boolean;
+  /** O teste que saiu antes e acertou. */
+  readonly acerto?: { readonly critico: boolean };
+  /** Rola ao abrir, com o que estiver marcado nas habilidades. */
+  readonly direto?: boolean;
   /** Pago com Fúria: não gera mais. */
   readonly semFuria?: boolean;
 }
@@ -128,7 +144,14 @@ export interface PedidoItemCena {
   readonly habilidade?: HabilidadeEnum;
 }
 
+/** Curar, gastar Energia ou ganhar: quanto, com o antes e o depois. */
+export interface PedidoRecurso {
+  readonly janela: "RECURSO";
+  readonly acao: "CURAR" | "GASTAR" | "GANHAR";
+}
+
 export type PedidoJogo =
+  | PedidoRecurso
   | PedidoTeste
   | PedidoAtaque
   | PedidoFormula
@@ -166,6 +189,7 @@ export interface RolagemFeita {
 export class JogoAgente {
   private readonly store = inject(FichaAgenteStore);
   private readonly habilidades = inject(HabilidadesAgente);
+  private readonly combate = inject(COMBATE_DA_FICHA, { optional: true });
 
   private readonly _pedido = signal<PedidoJogo | null>(null);
   private readonly _rolagens = signal<readonly RolagemFeita[]>([]);
@@ -175,6 +199,8 @@ export class JogoAgente {
   readonly privadas = signal(false);
   /** A lesão do último golpe aplicado, para a DT de quem cai em Morrendo. */
   readonly lesaoDoGolpe = signal<GrauLesaoEnum | null>(null);
+  /** O ataque marca "deu tanto" e passa a vez para o Dano. */
+  readonly golpe = signal<GolpeDado | null>(null);
   /** A janela aberta. */
   readonly pedido = this._pedido.asReadonly();
   readonly rolagens = this._rolagens.asReadonly();
@@ -268,7 +294,32 @@ export class JogoAgente {
     if (mudancas.length > 0) this.store.mudar(...mudancas);
   }
 
+  /** No combate, quem começa e termina o turno é a ordem da mesa. */
+  readonly noCombate = computed(() => {
+    const ficha = this.store.aberta();
+    const lugar = ficha && this.combate?.achar(ficha.id);
+    return lugar?.emAndamento ? lugar : null;
+  });
+
+  /** Fora do combate, o "Novo turno" só aparece quando ele mudaria alguma coisa. */
+  readonly temNovoTurno = computed(() => {
+    const ficha = this.store.ficha();
+    if (!ficha || this.noCombate()) return false;
+    const { condicoes, gastoTurno } = ficha.estado;
+    if (gastoTurno > 0 || condicoes.some(({ condicao }) => ehCondicaoDeDano(condicao))) return true;
+    const turno = { ficha, criarCodigo };
+    return [...terminarTurno(turno), ...comecarTurno(turno)]
+      .some(({ parte }) => !SEMPRE_NO_TURNO.has(parte));
+  });
+
+  /** Termina o turno atual e começa o próximo, num toque só. */
+  novoTurno(): void {
+    this.terminarTurno();
+    this.comecarTurno();
+  }
+
   comecarTurno(): void {
+    this.golpe.set(null);
     const ficha = this.store.ficha();
     if (ficha) this.store.mudar(...comecarTurno({ ficha, criarCodigo }));
   }

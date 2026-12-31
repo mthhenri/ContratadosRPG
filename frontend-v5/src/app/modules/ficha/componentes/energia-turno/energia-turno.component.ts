@@ -1,7 +1,8 @@
-import { Component, computed, inject } from "@angular/core";
+import { booleanAttribute, Component, computed, inject, input } from "@angular/core";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 
@@ -15,6 +16,18 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
       <span class="turno-energia__conta">
         <strong>{{ gasto() + marcas.total() }}</strong> de {{ limite() }} no turno
       </span>
+      @if (comNovoTurno() && podeEditar() && jogo.temNovoTurno()) {
+        <button
+          app-botao
+          variante="secundario"
+          estilo="contorno"
+          tamanho="pequeno"
+          type="button"
+          (click)="jogo.novoTurno()"
+        >
+          Novo turno
+        </button>
+      }
       @if (podeEditar() && marcas.usos().length > 0) {
         <button app-botao variante="primario" tamanho="pequeno" type="button" (click)="marcas.gastar()">
           {{ marcas.total() > 0 ? "Gastar " + marcas.total() : "Usar" }}
@@ -29,6 +42,9 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 })
 export class EnergiaTurno {
   private readonly store = inject(FichaAgenteStore);
+  protected readonly jogo = inject(JogoAgente);
+  /** Na barra do celular, o turno passa dali mesmo. */
+  readonly comNovoTurno = input(false, { transform: booleanAttribute });
   protected readonly marcas = inject(MarcasHabilidade);
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly criando = this.store.criando;

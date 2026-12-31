@@ -3,56 +3,89 @@
 .defesas {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: 11px;
 
+    // Uma fileira só, com quantos quadros houver.
     &__reacoes {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-        gap: var(--space-8);
-        text-align: center;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 7px;
+    }
 
-        @include bp.mobile {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    &__quadro {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+        padding: 7px 0 8px;
+        letter-spacing: normal;
+        text-transform: none;
+
+        &--impedida {
+            opacity: 0.55;
+
+            .defesas__nome {
+                text-decoration: line-through;
+            }
         }
     }
 
-    &__impedida {
-        opacity: 0.6;
+    &__valor {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font: 700 26px/1.1 var(--font-sans);
+        letter-spacing: -0.02em;
+        color: var(--text);
+
+        app-icone {
+            font-size: 17px;
+            color: var(--text-mute);
+        }
     }
 
-    &__aparar {
-        padding: 0;
-        font: inherit;
-        color: inherit;
-        text-decoration: underline dotted 1px;
-        text-underline-offset: 0.22em;
-    }
-
-    &__titulo {
-        margin: var(--space-4) 0 0;
-        font: 600 13px var(--font-sans);
+    &__nome {
+        font: 400 15px/1.3 var(--font-sans);
         color: var(--text-mute);
+    }
+
+    &__oculto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     &__resistencias {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 6px;
-
-        @include bp.mobile {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
+        gap: 7px;
+        container-type: inline-size;
     }
 
+    // Ícone e valor lado a lado, o nome embaixo e a cor do tipo no pé.
     &__resistencia {
         --cor: var(--dano-geral);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 2px;
+        justify-content: flex-start;
         min-width: 0;
-        padding: 5px 4px;
-        border-bottom: 2px solid var(--cor);
+        padding: 0;
+        letter-spacing: normal;
+        text-transform: none;
+
+        &::after {
+            content: "";
+            align-self: stretch;
+            height: 3px;
+            margin-top: auto;
+            border-radius: 2px;
+            background: var(--cor);
+        }
 
         &--fisico {
             --cor: var(--dano-fisico);
@@ -72,25 +105,56 @@
         }
     }
 
-    &__tipo {
-        order: 1;
-        font: 13px var(--font-sans);
-        color: var(--text-mute);
+    &__numero {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        font: 600 18px/1.2 var(--font-sans);
+        color: var(--text);
+
+        app-icone {
+            font-size: 16px;
+            color: var(--text-mute);
+        }
     }
 
-    &__numero {
-        font: 600 17px var(--font-sans);
-        color: var(--text);
+    &__tipo {
+        margin: 1px 0 5px;
+        font: 400 14px/1.3 var(--font-sans);
+        letter-spacing: -0.045em;
+        color: var(--text-mute);
     }
 
     &__fraqueza {
-        font: 10px var(--font-sans);
+        margin-bottom: 3px;
+        font: 11px/1.2 var(--font-sans);
         color: var(--warning-texto);
     }
+}
 
-    &__dica {
-        margin: 0;
-        font: 12px/1.4 var(--font-sans);
-        color: var(--text-mute);
+// Com pouca largura, três por linha.
+@container (max-width: 343px) {
+    .defesas__resistencia {
+        min-height: 48px;
+    }
+}
+
+@include bp.mobile {
+    .defesas__reacoes {
+        gap: 6px;
+    }
+
+    .defesas__valor {
+        gap: 4px;
+        font-size: 24px;
+    }
+
+    .defesas__nome {
+        font-size: 14px;
+    }
+
+    .defesas__resistencias {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px 10px;
     }
 }

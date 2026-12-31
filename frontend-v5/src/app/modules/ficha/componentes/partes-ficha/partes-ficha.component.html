@@ -1,4 +1,6 @@
 <div class="partes" [class.partes--uma]="umaColuna()">
+    <div class="partes__barra">
+    <ng-content select="[fichaAntes]" />
     <app-abas class="partes__abas" rotulo="Partes da ficha" forma="pasta" (navegou)="abrirAba($event)">
         @for (opcao of abas(); track opcao.valor) {
             <button
@@ -15,17 +17,20 @@
             </button>
         }
     </app-abas>
+    <ng-content select="[fichaDepois]" />
+    </div>
 
-    <app-topo-ficha class="partes__topo" />
+    <app-topo-ficha class="partes__topo" [semAtributos]="celular()" />
 
     @if (aba() === "FICHA" || aba() === "HABILIDADES") {
-        <app-energia-turno class="partes__turno" />
+        <app-energia-turno class="partes__turno" comNovoTurno />
     }
 
     @for (opcao of abas(); track opcao.valor) {
         <div
             appAbaPainel
             class="partes__painel"
+            [class.partes__painel--ficha]="opcao.valor === 'FICHA'"
             [id]="'painel-' + opcao.valor"
             [attr.aria-labelledby]="'aba-' + opcao.valor"
             [hidden]="aba() !== opcao.valor"
@@ -33,12 +38,15 @@
             @if (visitadas().has(opcao.valor)) {
                 @switch (opcao.valor) {
                     @case ("FICHA") {
+                        @if (celular()) {
+                            <app-atributos />
+                        }
                         <div class="partes__ficha">
                             <app-ataques [comResumo]="true" />
                             <app-habilidades [compacta]="true" />
                             <div class="partes__coluna">
                                 <app-defesas />
-                                <app-mochila-rapida (abrir)="abrirAba('MOCHILA')" />
+                                <app-mochila-rapida />
                             </div>
                         </div>
                     }
@@ -60,6 +68,20 @@
                         }
                     }
                     @case ("LESOES") {
+                        @if (podeEditar()) {
+                            <button
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="medio"
+                                type="button"
+                                class="partes__descansar"
+                                (click)="descansar()"
+                            >
+                                <app-icone nome="descanso" />
+                                Descansar
+                            </button>
+                        }
                         <div class="partes__listas">
                             <app-condicoes />
                             <app-lesoes />
