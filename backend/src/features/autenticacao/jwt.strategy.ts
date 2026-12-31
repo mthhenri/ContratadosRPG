@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { PassportStrategy } from '@nestjs/passport';
-import { ExtractJwt, Strategy } from 'passport-jwt';
-import { ConfigService } from '../../config/config.service';
-import type { JwtPayload } from '../../core/session/jwt-payload.interface';
+import { Injectable } from "@nestjs/common";
+import { PassportStrategy } from "@nestjs/passport";
+import { ExtractJwt, Strategy, type StrategyOptionsWithoutRequest } from "passport-jwt";
+import { ConfigService } from "../../config/config.service";
+import type { JwtPayload } from "../../core/session/jwt-payload.interface";
 
 /**
  * Estratégia Passport que valida o JWT enviado como `Authorization: Bearer <token>`. O
@@ -12,16 +12,19 @@ import type { JwtPayload } from '../../core/session/jwt-payload.interface';
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(configService: ConfigService) {
-    const { secreto } = configService.obterConfiguracaoJwt();
-    super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: secreto,
-    });
-  }
+    constructor(configService: ConfigService) {
+        // Onde o token chega e o segredo que o assina.
+        const configuracaoJwt = configService.obterConfiguracaoJwt();
+        const opcoesEstrategia: StrategyOptionsWithoutRequest = {
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            ignoreExpiration: false,
+            secretOrKey: configuracaoJwt.secreto,
+        };
 
-  validate(payload: JwtPayload): JwtPayload {
-    return payload;
-  }
+        super(opcoesEstrategia);
+    }
+
+    validate(payload: JwtPayload): JwtPayload {
+        return payload;
+    }
 }

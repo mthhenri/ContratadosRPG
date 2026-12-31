@@ -67,7 +67,7 @@ describe('AutenticacaoService', () => {
       const enviado = { login: 'agente.novo', senha: 'segredo123', nome: 'Agente Novo' };
 
       // Quem se registra manda um tipo, e ele não vale.
-      const resultado = await service.registrar({ ...enviado, tipo: TipoUsuarioEnum.ADMIN } as never);
+      const resultado = await service.registrarUsuario({ ...enviado, tipo: TipoUsuarioEnum.ADMIN } as never);
 
       expect(usuarioService.criar).toHaveBeenCalledWith(
         { ...enviado, tipo: TipoUsuarioEnum.NORMAL }, null,
@@ -82,7 +82,7 @@ describe('AutenticacaoService', () => {
       compareDublado.mockResolvedValue(false as never);
 
       await expect(
-        service.autenticar({ login: 'agente.zero', senha: 'errada' }),
+        service.autenticarUsuario({ login: 'agente.zero', senha: 'errada' }),
       ).rejects.toThrow(new BusinessException('Login ou senha inválidos'));
 
       expect(sessaoToken.emitirSessao).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe('AutenticacaoService', () => {
       repositorio.recuperar.mockResolvedValue(null);
 
       await expect(
-        service.autenticar({ login: 'fantasma', senha: 'qualquer' }),
+        service.autenticarUsuario({ login: 'fantasma', senha: 'qualquer' }),
       ).rejects.toThrow(new BusinessException('Login ou senha inválidos'));
 
       expect(compareDublado).not.toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe('AutenticacaoService', () => {
         nome: 'Agente Zero', tipo: TipoUsuarioEnum.ADMIN,
       });
 
-      const resultado = await service.autenticar({ login: 'agente.zero', senha: 'segredo123' });
+      const resultado = await service.autenticarUsuario({ login: 'agente.zero', senha: 'segredo123' });
 
       expect(compareDublado).toHaveBeenCalledWith('segredo123', usuarioPersistido.senha);
       expect(sessaoToken.emitirSessao).toHaveBeenCalledWith(usuarioPersistido);

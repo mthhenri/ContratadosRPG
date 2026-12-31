@@ -15,7 +15,13 @@ export class PassagemRepository extends BaseRepository {
         super(conexao, "usuario_passagem");
     }
 
-    async criar(dto: UsuarioPassagemInternoCriarDto): Promise<void> {
+    async criarPassagem(dto: UsuarioPassagemInternoCriarDto): Promise<void> {
+        const parametros = {
+            usuarioId: dto.usuarioId,
+            tokenVersao: dto.tokenVersao,
+            codigoHash: dto.codigoHash,
+        };
+
         await this.executarComando(
             `INSERT INTO usuario_passagem
                (usuario_id, token_versao, codigo_hash, expiracao_data,
@@ -23,11 +29,7 @@ export class PassagemRepository extends BaseRepository {
              SELECT :usuarioId, :tokenVersao, :codigoHash, NOW() + INTERVAL '1 minute',
                     NOW(), NOW(), false
              RETURNING id`,
-            {
-                usuarioId: dto.usuarioId,
-                tokenVersao: dto.tokenVersao,
-                codigoHash: dto.codigoHash,
-            },
+            parametros,
         );
     }
 
@@ -36,10 +38,12 @@ export class PassagemRepository extends BaseRepository {
      * a linha e já a encontra gasta. `null` para código inexistente, gasto, vencido, ou de conta
      * excluída ou com as sessões encerradas depois do pedido.
      */
-    async consumir(
-        dto: UsuarioPassagemInternoConsumirDto,
-    ): Promise<UsuarioIdentidadeSessaoDto | null> {
-        const [usuario] = await this.executarConsulta<UsuarioIdentidadeSessaoDto>(
+    async consumirPassagem(dto: UsuarioPassagemInternoConsumirDto): Promise<UsuarioIdentidadeSessaoDto | null> {
+        const parametros = {
+            codigoHash: dto.codigoHash,
+        };
+
+        const [encontrado] = await this.executarConsulta<UsuarioIdentidadeSessaoDto>(
             `UPDATE usuario_passagem
              SET consumo_data = NOW()
              FROM usuario
@@ -54,8 +58,11 @@ export class PassagemRepository extends BaseRepository {
                AND usuario.token_versao = usuario_passagem.token_versao
              RETURNING usuario.id, usuario.login, usuario.nome, tipo_usuario.codigo AS tipo,
                usuario.token_versao AS "tokenVersao"`,
-            { codigoHash: dto.codigoHash },
+            parametros,
         );
-        return usuario ?? null;
+
+        const usuario = encontrado ?? null;
+
+        return usuario;
     }
 }

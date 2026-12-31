@@ -24,7 +24,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("passagem no PostgreSQ
         transacao = await conexao.transaction();
         conta = await transacao("usuario").where({ is_deleted: false }).orderBy("id")
             .first("id", { tokenVersao: "token_versao" });
-        await noBanco((passagens) => passagens.criar({
+        await noBanco((passagens) => passagens.criarPassagem({
             usuarioId: conta.id, tokenVersao: conta.tokenVersao, codigoHash,
         }));
         return () => transacao.rollback();
@@ -36,7 +36,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("passagem no PostgreSQ
         return transactionContext.run(transacao, () => acao(new PassagemRepository(conexao)));
     }
 
-    const consumir = () => noBanco((passagens) => passagens.consumir({ codigoHash }));
+    const consumir = () => noBanco((passagens) => passagens.consumirPassagem({ codigoHash }));
 
     it("devolve a conta na primeira vez e nada na segunda", async () => {
         expect(await consumir()).toMatchObject({ id: conta.id, tokenVersao: conta.tokenVersao });

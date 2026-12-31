@@ -18232,7 +18232,7 @@ export const schemasContratosPublicos = {
 } as const;
 
 export const operacoesContratosPublicos = {
-    "AutenticacaoController_registrar": {
+    "AutenticacaoController_registrarUsuario": {
         "controller": "AutenticacaoController",
         "metodo": "post",
         "caminho": "/autenticacao/registro",
@@ -18241,7 +18241,7 @@ export const operacoesContratosPublicos = {
         "requestSchema": "UsuarioCriarDto",
         "responseSchema": "UsuarioCriadoDto"
     },
-    "AutenticacaoController_logar": {
+    "AutenticacaoController_autenticarUsuario": {
         "controller": "AutenticacaoController",
         "metodo": "post",
         "caminho": "/autenticacao/login",

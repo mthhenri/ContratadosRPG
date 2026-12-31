@@ -11,6 +11,9 @@ Cada feature é comparada com o código anterior em cópias do banco local, com 
   `campanha-projecao` só mudou os nomes que chama. 83 respostas e 52 avisos em tempo real, nenhuma diferença.
 - `campanha-projecao`: sem tabela própria, só a forma de escrever. O encontro ativo do painel deixou de montar
   uma paginação que ninguém lia. 211 respostas, nenhuma diferença.
+- `autenticacao`: a passagem segue com repositório próprio; métodos viraram verbo e entidade
+  (`registrarUsuario`, `autenticarUsuario`, `criarPassagem`, `trocarPassagem`). O nome do método da controller é
+  o `operationId` do OpenAPI: renomear obriga `npm run openapi:gerar-contratos`. 47 respostas, nenhuma diferença.
 
 ## 2026-12-31 — API: padrão de escrita aprovado
 

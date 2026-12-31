@@ -4,8 +4,8 @@ Este é o arquivo a abrir antes de escrever qualquer coisa no `backend/`. Ele di
 passo a passo, está no [`generics.md`](src/core/generics/generics.md). As regras do projeto inteiro estão no
 [`SYSTEM.SPEC.md`](../docs/SYSTEM.SPEC.md), que vence em caso de conflito.
 
-> **Onde o padrão já vale:** `core/generics` e as features `usuario`, `impersonacao`, `patchnote`, `rolagem`
-> e `campanha-projecao`. As outras ainda são do
+> **Onde o padrão já vale:** `core/generics` e as features `usuario`, `impersonacao`, `patchnote`, `rolagem`,
+> `campanha-projecao` e `autenticacao`. As outras ainda são do
 > jeito antigo e passam para este, uma de cada vez. Código novo nasce no padrão.
 
 ## 1. As pastas

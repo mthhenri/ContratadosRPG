@@ -1,19 +1,22 @@
-import { Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import { Injectable } from "@nestjs/common";
+import * as bcrypt from "bcrypt";
 import type {
-  UsuarioAdministrativoCriarDto,
-  UsuarioAutenticadoDto,
-  UsuarioAutenticarDto,
-  UsuarioCriadoDto,
-  UsuarioCriarDto,
-  UsuarioLoginRecuperarDto,
-  UsuarioInternoRecuperadoDto,
-} from '@contratados-rpg/shared/dtos/usuario';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
-import { BusinessException } from '../../../core/exceptions';
-import { UsuarioRepository } from '../../usuario/repositories/usuario.repository';
-import { UsuarioService } from '../../usuario/services/usuario.service';
-import { SessionTokenService } from '../../../core/session/session-token.service';
+    UsuarioAdministrativoCriarDto,
+    UsuarioAutenticadoDto,
+    UsuarioAutenticarDto,
+    UsuarioCriadoDto,
+    UsuarioCriarDto,
+    UsuarioInternoRecuperadoDto,
+    UsuarioLoginRecuperarDto,
+} from "@contratados-rpg/shared/dtos/usuario";
+import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
+import { BusinessException } from "../../../core/exceptions";
+import { SessionTokenService } from "../../../core/session/session-token.service";
+import { UsuarioRepository } from "../../usuario/repositories/usuario.repository";
+import { UsuarioService } from "../../usuario/services/usuario.service";
+
+/** A mesma para login que não existe e senha errada: não revela qual dos dois falhou. */
+const MENSAGEM_CREDENCIAIS_INVALIDAS = "Login ou senha inválidos";
 
 /**
  * Regras de autenticação (SYSTEM.SPEC §12): registro com senha encriptada (bcrypt),
@@ -23,45 +26,48 @@ import { SessionTokenService } from '../../../core/session/session-token.service
  */
 @Injectable()
 export class AutenticacaoService {
-  constructor(
-    private readonly usuarioRepository: UsuarioRepository,
-    private readonly usuarioService: UsuarioService,
-    private readonly sessionTokenService: SessionTokenService,
-  ) {}
+    constructor(
+        private readonly usuarioRepository: UsuarioRepository,
+        private readonly usuarioService: UsuarioService,
+        private readonly sessionTokenService: SessionTokenService,
+    ) {}
 
-  /**
-   * Registra um novo usuário: recusa login duplicado, encripta a senha com bcrypt e
-   * persiste. Retorna os dados públicos do usuário criado — **sem** a senha.
-   */
-  async registrar(dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
-    // Quem se registra sozinho entra como conta normal: o tipo vai por cima do que veio.
-    const usuarioAdministrativoCriarDto: UsuarioAdministrativoCriarDto = {
-      login: dto.login,
-      senha: dto.senha,
-      nome: dto.nome,
-      tipo: TipoUsuarioEnum.NORMAL,
-    };
+    /**
+     * Registra um novo usuário: recusa login duplicado, encripta a senha com bcrypt e
+     * persiste. Retorna os dados públicos do usuário criado — **sem** a senha.
+     */
+    async registrarUsuario(dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
+        // Quem se registra sozinho entra como conta normal: o tipo não vem do pedido.
+        const usuarioAdministrativoCriarDto: UsuarioAdministrativoCriarDto = {
+            login: dto.login,
+            senha: dto.senha,
+            nome: dto.nome,
+            tipo: TipoUsuarioEnum.NORMAL,
+        };
 
-    return this.usuarioService.criar(usuarioAdministrativoCriarDto, null);
-  }
+        const usuario = await this.usuarioService.criar(usuarioAdministrativoCriarDto, null);
 
-  /**
-   * Autentica um usuário pelo login e senha e retorna um JWT + os dados básicos. Login
-   * inexistente e senha incorreta produzem a **mesma** mensagem (não revela qual falhou).
-   */
-  async autenticar(dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
-    const usuarioLoginRecuperarDto: UsuarioLoginRecuperarDto = {
-      login: dto.login,
-    };
-
-    const usuarioEncontrado =
-      await this.usuarioRepository.recuperar<UsuarioInternoRecuperadoDto>(usuarioLoginRecuperarDto);
-    const senhaConfere =
-      usuarioEncontrado !== null && (await bcrypt.compare(dto.senha, usuarioEncontrado.senha));
-    if (!usuarioEncontrado || !senhaConfere) {
-      throw new BusinessException('Login ou senha inválidos');
+        return usuario;
     }
 
-    return this.sessionTokenService.emitirSessao(usuarioEncontrado);
-  }
+    /** Autentica um usuário pelo login e senha e retorna um JWT + os dados básicos. */
+    async autenticarUsuario(dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
+        // A conta do login.
+        const usuarioLoginRecuperarDto: UsuarioLoginRecuperarDto = {
+            login: dto.login,
+        };
+
+        const usuario =
+            await this.usuarioRepository.recuperar<UsuarioInternoRecuperadoDto>(usuarioLoginRecuperarDto);
+        if (!usuario) throw new BusinessException(MENSAGEM_CREDENCIAIS_INVALIDAS);
+
+        // A senha tem de conferir.
+        const senhaConfere = await bcrypt.compare(dto.senha, usuario.senha);
+        if (!senhaConfere) throw new BusinessException(MENSAGEM_CREDENCIAIS_INVALIDAS);
+
+        // A sessão.
+        const sessao = this.sessionTokenService.emitirSessao(usuario);
+
+        return sessao;
+    }
 }
