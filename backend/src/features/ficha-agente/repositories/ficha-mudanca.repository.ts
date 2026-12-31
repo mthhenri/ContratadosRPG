@@ -23,6 +23,11 @@ const COLUNAS = `
     ficha_mudanca.created_date AS data,
     ficha_mudanca.mudancas`;
 
+/** Uma linha de `listarMudancasDesfazer`. */
+interface DesfazerLinha {
+    readonly mudancasDesfazer: readonly MudancaDto[];
+}
+
 /** SQL de `ficha_mudanca`, o registro das gravações da ficha 5.0.0 (m13-05). */
 @Injectable()
 export class FichaMudancaRepository extends BaseRepository {
@@ -31,36 +36,56 @@ export class FichaMudancaRepository extends BaseRepository {
     }
 
     async criarMudanca(dto: FichaMudancaInternoCriarDto): Promise<void> {
+        const parametros = {
+            fichaId: dto.fichaId,
+            usuarioId: dto.usuarioId,
+            codigo: dto.codigo,
+            revisao: dto.revisao,
+            revisaoBase: dto.revisaoBase,
+            revisaoRestaurada: dto.revisaoRestaurada,
+            mudancas: JSON.stringify(dto.mudancas),
+            mudancasDesfazer: JSON.stringify(dto.mudancasDesfazer),
+        };
+
         await this.executarComando(
             `INSERT INTO ficha_mudanca
                (ficha_id, usuario_id, codigo, revisao, revisao_base, revisao_restaurada, mudancas,
                 mudancas_desfazer, created_date, updated_date, is_deleted)
              SELECT :fichaId, :usuarioId, :codigo, :revisao, :revisaoBase, :revisaoRestaurada,
                     :mudancas::jsonb, :mudancasDesfazer::jsonb, NOW(), NOW(), false`,
-            {
-                ...dto,
-                mudancas: JSON.stringify(dto.mudancas),
-                mudancasDesfazer: JSON.stringify(dto.mudancasDesfazer),
-            },
+            parametros,
         );
     }
 
     /** Se este envio já foi gravado nesta ficha. */
     async avaliarCodigoGravado(dto: FichaMudancaInternoRecuperarDto): Promise<boolean> {
+        const parametros = {
+            fichaId: dto.fichaId,
+            codigo: dto.codigo,
+        };
+
         const linhas = await this.executarConsulta<{ id: number }>(
             `SELECT ficha_mudanca.id
              FROM ficha_mudanca
              WHERE ficha_mudanca.ficha_id = :fichaId AND ficha_mudanca.codigo = :codigo
                AND ficha_mudanca.is_deleted = false`,
-            { fichaId: dto.fichaId, codigo: dto.codigo },
+            parametros,
         );
-        return linhas.length > 0;
+
+        const gravado = linhas.length > 0;
+
+        return gravado;
     }
 
-    async listarMudancas(
-        dto: FichaMudancasInternoListarDto,
-    ): Promise<FichaMudancaInternoResumoDto[]> {
-        return this.executarConsulta<FichaMudancaInternoResumoDto>(
+    async listarMudancas(dto: FichaMudancasInternoListarDto): Promise<FichaMudancaInternoResumoDto[]> {
+        const parametros = {
+            fichaId: dto.fichaId,
+            depoisDe: dto.depoisDe,
+            ate: dto.ate,
+            limite: dto.limite,
+        };
+
+        const mudancas = await this.executarConsulta<FichaMudancaInternoResumoDto>(
             `SELECT ${COLUNAS}
              FROM ficha_mudanca
              INNER JOIN usuario ON usuario.id = ficha_mudanca.usuario_id
@@ -68,14 +93,20 @@ export class FichaMudancaRepository extends BaseRepository {
                AND ficha_mudanca.revisao > :depoisDe AND ficha_mudanca.revisao <= :ate
              ORDER BY ficha_mudanca.revisao ASC
              LIMIT :limite`,
-            { ...dto },
+            parametros,
         );
+
+        return mudancas;
     }
 
-    async listarHistorico(
-        dto: FichaMudancasHistoricoInternoListarDto,
-    ): Promise<FichaMudancaInternoResumoDto[]> {
-        return this.executarConsulta<FichaMudancaInternoResumoDto>(
+    async listarHistorico(dto: FichaMudancasHistoricoInternoListarDto): Promise<FichaMudancaInternoResumoDto[]> {
+        const parametros = {
+            fichaId: dto.fichaId,
+            antesDe: dto.antesDe,
+            limite: dto.limite,
+        };
+
+        const mudancas = await this.executarConsulta<FichaMudancaInternoResumoDto>(
             `SELECT ${COLUNAS}
              FROM ficha_mudanca
              INNER JOIN usuario ON usuario.id = ficha_mudanca.usuario_id
@@ -83,22 +114,33 @@ export class FichaMudancaRepository extends BaseRepository {
                AND (:antesDe::int IS NULL OR ficha_mudanca.revisao < :antesDe::int)
              ORDER BY ficha_mudanca.revisao DESC
              LIMIT :limite`,
-            { ...dto },
+            parametros,
         );
+
+        return mudancas;
     }
 
     /** Como desfazer cada revisão depois de um ponto, da mais nova para a mais antiga. */
-    async listarMudancasDesfazer(
-        dto: FichaMudancasDesfazerInternoListarDto,
-    ): Promise<(readonly MudancaDto[])[]> {
-        const linhas = await this.executarConsulta<{ mudancasDesfazer: readonly MudancaDto[] }>(
+    async listarMudancasDesfazer(dto: FichaMudancasDesfazerInternoListarDto): Promise<(readonly MudancaDto[])[]> {
+        const parametros = {
+            fichaId: dto.fichaId,
+            depoisDe: dto.depoisDe,
+        };
+
+        const linhas = await this.executarConsulta<DesfazerLinha>(
             `SELECT ficha_mudanca.mudancas_desfazer AS "mudancasDesfazer"
              FROM ficha_mudanca
              WHERE ficha_mudanca.ficha_id = :fichaId AND ficha_mudanca.is_deleted = false
                AND ficha_mudanca.revisao > :depoisDe
              ORDER BY ficha_mudanca.revisao DESC`,
-            { fichaId: dto.fichaId, depoisDe: dto.depoisDe },
+            parametros,
         );
-        return linhas.map(({ mudancasDesfazer }) => mudancasDesfazer);
+
+        const desfazer: (readonly MudancaDto[])[] = [];
+        for (const linha of linhas) {
+            desfazer.push(linha.mudancasDesfazer);
+        }
+
+        return desfazer;
     }
 }

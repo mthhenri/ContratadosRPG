@@ -343,6 +343,14 @@ export interface FichaAgenteCriarDto {
     readonly ficha: AgenteFichaDto;
 }
 
+/** Entrada de `assinarFicha`: a ficha nova e quem a está criando. */
+export interface FichaAgenteAssinarDto {
+    readonly ficha: AgenteFichaDto;
+    readonly autorId: number;
+    readonly autorNome: string;
+    readonly data: string;
+}
+
 /** De qual ficha da 4.1.4 uma cópia veio, e quando (m14-02). */
 export interface FichaCopiaOrigemDto {
     readonly fichaId: number;

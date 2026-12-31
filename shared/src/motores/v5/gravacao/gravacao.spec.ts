@@ -18,7 +18,9 @@ import type {
 import {
     criarFichaVazia, lerFicha, listarEscolhasNivel, montarAgente, separarDados,
 } from "./montar";
-import { aplicarMudanca, aplicarMudancas, assinarMudancas, MudancaInvalidaErro } from "./mudancas";
+import {
+    aplicarMudanca, aplicarMudancas, assinarFicha, assinarMudancas, MudancaInvalidaErro,
+} from "./mudancas";
 import { ocultarPrivado, ocultarPrivadoDaRevisao } from "./privado";
 
 const ITENS = "escolhas.itens";
@@ -291,6 +293,15 @@ describe("mudanças", () => {
         expect(mudada.ajustes).toBe(ajustada.ajustes);
         expect(calcularAgente(montarAgente(mudada)).defesa.parcelas.at(-1))
             .toEqual({ origem: "Ajuste", valor: -2 });
+    });
+
+    it("assina os ajustes de uma ficha nova, por cima do que veio", () => {
+        const ajuste = { id: "DEFESA", numero: NumeroAgenteEnum.DEFESA, diferenca: 1, autorId: 99 };
+        const ficha = assinarFicha({
+            ficha: { ...base, ajustes: [ajuste] }, autorId: 2, autorNome: "Pessoa", data: "hoje",
+        });
+        expect(ficha.ajustes).toEqual([{ ...ajuste, autorId: 2, autorNome: "Pessoa", data: "hoje" }]);
+        expect(ficha.nome).toBe(base.nome);
     });
 
     it("há um ajuste por número, com o autor e a data de quem grava", () => {

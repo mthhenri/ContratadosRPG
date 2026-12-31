@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
-import type { FichaRecuperarDto, FichaRecuperadaDto } from "@contratados-rpg/shared/dtos/ficha";
+import type { FichaInternoCriarDto, FichaRecuperadaDto, FichaRecuperarDto } from "@contratados-rpg/shared/dtos/ficha";
+import type { UsuarioRecuperarDto } from "@contratados-rpg/shared/dtos/usuario";
 import { TipoFichaEnum, TipoMotorEnum } from "@contratados-rpg/shared/enums";
 import { obterMotor } from "@contratados-rpg/shared/motores/motor";
 import { resumirAgente } from "@contratados-rpg/shared/motores/v5/ficha";
 import {
     aplicarMudancas,
+    assinarFicha,
     assinarMudancas,
     comecarTurno,
     compararFichas,
@@ -21,9 +23,13 @@ import {
     terminarTurno,
     type AgenteCondicaoDto,
     type AgenteFichaDto,
+    type AgenteTurnoLimparDto,
+    type AgenteTurnoPassarDto,
     type FichaAgenteAlterarDto,
+    type FichaAgenteAssinarDto,
     type FichaAgenteCriarDto,
     type FichaAgenteHistoricoListarDto,
+    type FichaAgenteInternoAlterarDto,
     type FichaAgenteInternoRecuperadaDto,
     type FichaAgenteRecuperadaDto,
     type FichaAgenteRestaurarDto,
@@ -31,8 +37,15 @@ import {
     type FichaAgenteRevisoesDto,
     type FichaAgenteRevisoesListarDto,
     type FichaCopiaOrigemDto,
+    type FichaMudancaInternoCriarDto,
+    type FichaMudancaInternoRecuperarDto,
     type FichaMudancaInternoResumoDto,
+    type FichaMudancasDesfazerInternoListarDto,
+    type FichaMudancasHistoricoInternoListarDto,
+    type FichaMudancasInternoListarDto,
     type MudancaDto,
+    type MudancasAssinarDto,
+    type TurnoPassarDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
     BusinessException,
@@ -41,8 +54,9 @@ import {
     UnauthorizedAccessException,
 } from "../../../core/exceptions";
 import { recuperarMotorDaRequisicao, validarMotorDaFicha } from "../../../core/motor";
-import { TransactionService } from "../../../database/transaction.service";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { TransactionService } from "../../../database/transaction.service";
+import { Transactional } from "../../../database/transactional.decorator";
 import { FichaRepository } from "../../ficha/repositories/ficha.repository";
 import { FichaService } from "../../ficha/services/ficha.service";
 import { UsuarioRepository } from "../../usuario/repositories/usuario.repository";
@@ -53,25 +67,34 @@ import { FichaMudancaRepository } from "../repositories/ficha-mudanca.repository
 const MAXIMO_REVISOES = 200;
 const HISTORICO_POR_PAGINA = 50;
 
+const MOMENTO_COMECO: AgenteTurnoPassarDto["momento"] = "COMECO";
+const PARTE_CONDICOES = "estado.condicoes";
+const PARTE_TURNO = "estado.emTurno";
+
+const MENSAGEM_SITE_ERRADO = "Esta criação é das regras 5.0.0. Use o site dessa versão.";
+const MENSAGEM_FICHA_DE_OUTRA_VERSAO = "Esta ficha não é de um agente das regras 5.0.0.";
+const MENSAGEM_FICHA_MUDOU = "Esta ficha mudou. Abra-a de novo.";
+const MENSAGEM_PONTO_INVALIDO = "Escolha um ponto anterior ao de agora.";
+
+/** As mudanças a gravar, dada a ficha já segurada no banco. */
+type MontarMudancas = (ficha: AgenteFichaDto, revisao: number) => Promise<readonly MudancaDto[]>;
+
+/** Quem está mudando e a hora, para os ajustes. */
+interface Assinatura {
+    readonly autorId: number;
+    readonly autorNome: string;
+    readonly data: string;
+}
+
+/** Um pedido de gravação, já com a permissão conferida. */
 interface Gravacao {
     readonly registro: FichaRecuperadaDto;
     readonly codigo: string;
     readonly revisaoBase: number;
     readonly revisaoRestaurada: number | null;
-    /** As mudanças a gravar, dada a ficha já segurada no banco. */
-    readonly montarMudancas: (
-        ficha: AgenteFichaDto, revisao: number,
-    ) => Promise<readonly MudancaDto[]>;
+    readonly montarMudancas: MontarMudancas;
     /** O combate já vai avisar a mesa desta mudança, junto com o que mais mudou nele. */
-    readonly combateAvisa?: boolean;
-}
-
-/** O começo ou o fim do turno de um agente, pedido pelo combate (m15-05). */
-export interface AgenteTurnoPassarDto {
-    readonly id: number;
-    readonly momento: "COMECO" | "FIM";
-    /** Um por turno do combate: voltar e avançar de novo não conta o tempo duas vezes. */
-    readonly codigo: string;
+    readonly combateAvisa: boolean;
 }
 
 /** Uma revisão nova, com o que é preciso para avisar quem está com a ficha ou a campanha aberta. */
@@ -82,8 +105,53 @@ interface GravacaoFeita {
     readonly depois: AgenteFichaDto;
 }
 
+/** O que a transação devolve: a resposta e, se houve revisão nova, o aviso a dar. */
+interface GravacaoResultado {
+    readonly revisoes: FichaAgenteRevisoesDto;
+    readonly nova: GravacaoFeita | null;
+}
+
+/** A ficha já gravada, com o que a resposta de `alterar` olha. */
+interface RevisaoAtual {
+    readonly ficha: AgenteFichaDto;
+    readonly revisao: number;
+}
+
+interface RegistroAberto {
+    readonly registro: FichaRecuperadaDto;
+    readonly podeEditar: boolean;
+}
+
+/** O que monta a resposta de uma ficha aberta. */
+interface FichaAberta {
+    readonly registro: Pick<FichaRecuperadaDto, "id" | "usuarioId" | "campanhaId" | "imagemUrl">;
+    readonly ficha: AgenteFichaDto;
+    readonly revisao: number;
+    readonly podeEditar: boolean;
+    readonly copiaDe: FichaCopiaOrigemDto | null;
+}
+
+/** O turno que o combate está passando, e as condições que acabaram nele. */
+interface TurnoPassagem {
+    readonly comeca: boolean;
+    readonly jaPassou: boolean;
+    readonly acabaram: AgenteCondicaoDto[];
+}
+
+/** O envio marcado na ficha quando o combate passa o turno. */
+interface TurnoMarca {
+    readonly id: number;
+    readonly codigo: string;
+}
+
 function definirTurno(emTurno: boolean): MudancaDto {
-    return { tipo: "DEFINIR", parte: "estado.emTurno", valor: emTurno };
+    const mudanca: MudancaDto = {
+        tipo: "DEFINIR",
+        parte: PARTE_TURNO,
+        valor: emTurno,
+    };
+
+    return mudanca;
 }
 
 /**
@@ -95,28 +163,35 @@ function definirTurno(emTurno: boolean): MudancaDto {
 export class FichaAgenteService {
     constructor(
         private readonly fichaService: FichaService,
-        private readonly fichaRepositorio: FichaRepository,
-        private readonly mudancaRepositorio: FichaMudancaRepository,
+        private readonly fichaRepository: FichaRepository,
+        private readonly fichaMudancaRepository: FichaMudancaRepository,
         private readonly usuarioRepository: UsuarioRepository,
         private readonly transactionService: TransactionService,
-        private readonly gateway: FichaAgenteGateway,
+        private readonly fichaAgenteGateway: FichaAgenteGateway,
     ) {}
 
+    // ── A ficha ─────────────────────────────────────────────────────────
+
     /** Cria a ficha solta, no acervo de quem pediu. Em campanha, só a partir da M15. */
-    async criarFicha(
-        dto: FichaAgenteCriarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRecuperadaDto> {
-        if (recuperarMotorDaRequisicao() !== TipoMotorEnum.V5) {
-            throw new BusinessException("Esta criação é das regras 5.0.0. Use o site dessa versão.");
-        }
+    async criarFicha(dto: FichaAgenteCriarDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRecuperadaDto> {
+        // Só pelo site da 5.0.0, e com a ficha no formato.
+        if (recuperarMotorDaRequisicao() !== TipoMotorEnum.V5) throw new BusinessException(MENSAGEM_SITE_ERRADO);
         const problema = conferirFicha(dto.ficha);
         if (problema) throw new BusinessException(problema);
+
+        // Os ajustes saem com o nome de quem criou.
         const assinatura = await this.montarAssinatura(usuarioAtivo);
-        const ficha: AgenteFichaDto = {
-            ...dto.ficha,
-            ajustes: dto.ficha.ajustes.map((ajuste) => ({ ...ajuste, ...assinatura })),
+        const fichaAgenteAssinarDto: FichaAgenteAssinarDto = {
+            ficha: dto.ficha,
+            autorId: assinatura.autorId,
+            autorNome: assinatura.autorNome,
+            data: assinatura.data,
         };
-        const criada = await this.fichaRepositorio.criarFicha({
+
+        const ficha = assinarFicha(fichaAgenteAssinarDto);
+
+        // A gravação.
+        const fichaInternoCriarDto: FichaInternoCriarDto = {
             campanhaId: null,
             usuarioId: usuarioAtivo.sub,
             tipo: TipoFichaEnum.JOGADOR,
@@ -124,97 +199,165 @@ export class FichaAgenteService {
             nome: ficha.nome,
             cor: ficha.cor,
             dados: separarDados(ficha) as never,
-        });
-        return this.montarRecuperada(criada, {
-            ficha, revisao: 0, podeEditar: true, copiaDe: null,
-        });
+        };
+
+        const registro = await this.fichaRepository.criarFicha(fichaInternoCriarDto);
+
+        // A resposta.
+        const fichaAberta: FichaAberta = {
+            registro: registro,
+            ficha: ficha,
+            revisao: 0,
+            podeEditar: true,
+            copiaDe: null,
+        };
+
+        const recuperada = this.montarRecuperada(fichaAberta);
+
+        return recuperada;
     }
 
-    async recuperarFicha(
-        dto: FichaRecuperarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRecuperadaDto> {
-        const { registro, podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
-        const gravada = this.exigirFicha(await this.fichaRepositorio.recuperarAgente(dto));
+    async recuperarFicha(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRecuperadaDto> {
+        // A ficha, que a pessoa tem de poder ver.
+        const aberto = await this.abrirRegistro(dto, usuarioAtivo);
+        const encontrada = await this.fichaRepository.recuperarAgente(dto);
+        const gravada = this.exigirFicha(encontrada);
         const ficha = this.lerGravada(gravada);
-        const { criadaEm, fichaOrigemId, revisao } = gravada;
-        return this.montarRecuperada(registro, {
-            ficha,
-            revisao,
-            podeEditar,
-            copiaDe: fichaOrigemId === null
-                ? null : { fichaId: fichaOrigemId, data: criadaEm.toISOString() },
-        });
+
+        // De onde ela veio, se for uma cópia.
+        let copiaDe: FichaCopiaOrigemDto | null = null;
+        if (gravada.fichaOrigemId !== null) {
+            const fichaCopiaOrigemDto: FichaCopiaOrigemDto = {
+                fichaId: gravada.fichaOrigemId,
+                data: gravada.criadaEm.toISOString(),
+            };
+
+            copiaDe = fichaCopiaOrigemDto;
+        }
+
+        // A resposta.
+        const fichaAberta: FichaAberta = {
+            registro: aberto.registro,
+            ficha: ficha,
+            revisao: gravada.revisao,
+            podeEditar: aberto.podeEditar,
+            copiaDe: copiaDe,
+        };
+
+        const recuperada = this.montarRecuperada(fichaAberta);
+
+        return recuperada;
     }
+
+    // ── As gravações ────────────────────────────────────────────────────
 
     /** Aplica as mudanças e devolve tudo que mudou desde a revisão de quem pediu. */
-    async alterarFicha(
-        dto: FichaAgenteAlterarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRevisoesDto> {
+    async alterarFicha(dto: FichaAgenteAlterarDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRevisoesDto> {
+        // O envio no formato, numa ficha que a pessoa edita.
         const problema = conferirEnvio(dto);
         if (problema) throw new BusinessException(problema);
         const registro = await this.abrirParaEditar(dto, usuarioAtivo);
         const assinatura = await this.montarAssinatura(usuarioAtivo);
-        return this.gravar({
-            registro,
+
+        // A gravação.
+        const montarMudancas = this.montarEnvio.bind(this, dto, assinatura) as MontarMudancas;
+        const gravacao: Gravacao = {
+            registro: registro,
             codigo: dto.codigo,
             revisaoBase: dto.revisao,
             revisaoRestaurada: null,
-            montarMudancas: (_ficha, revisao) => {
-                if (dto.revisao > revisao) {
-                    throw new ResourceConflictException("Esta ficha mudou. Abra-a de novo.");
-                }
-                return Promise.resolve(assinarMudancas({ ...assinatura, mudancas: dto.mudancas }));
-            },
-        }, usuarioAtivo);
+            montarMudancas: montarMudancas,
+            combateAvisa: false,
+        };
+
+        const revisoes = await this.gravarFicha(gravacao, usuarioAtivo);
+
+        return revisoes;
     }
 
     /** Volta a um ponto anterior com uma revisão nova: nada some do registro. */
-    async restaurarFicha(
-        dto: FichaAgenteRestaurarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRevisoesDto> {
+    async restaurarFicha(dto: FichaAgenteRestaurarDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRevisoesDto> {
+        // O pedido no formato, numa ficha que a pessoa edita.
         const problema = conferirRestauracao(dto);
         if (problema) throw new BusinessException(problema);
         const registro = await this.abrirParaEditar(dto, usuarioAtivo);
-        return this.gravar({
-            registro,
+
+        // A gravação.
+        const montarMudancas = this.montarVolta.bind(this, dto) as MontarMudancas;
+        const gravacao: Gravacao = {
+            registro: registro,
             codigo: dto.codigo,
             revisaoBase: dto.revisao,
             revisaoRestaurada: dto.revisao,
-            montarMudancas: async (ficha, revisao) => {
-                if (dto.revisao >= revisao) {
-                    throw new BusinessException("Escolha um ponto anterior ao de agora.");
-                }
-                const desfazer = await this.mudancaRepositorio.listarMudancasDesfazer({
-                    fichaId: dto.id, depoisDe: dto.revisao,
-                });
-                return compararFichas(ficha, desfazer.reduce(aplicarMudancas, ficha));
-            },
-        }, usuarioAtivo);
+            montarMudancas: montarMudancas,
+            combateAvisa: false,
+        };
+
+        const revisoes = await this.gravarFicha(gravacao, usuarioAtivo);
+
+        return revisoes;
     }
 
+    // ── O registro ──────────────────────────────────────────────────────
+
     async listarRevisoes(
-        dto: FichaAgenteRevisoesListarDto, usuarioAtivo: JwtPayload,
+        dto: FichaAgenteRevisoesListarDto,
+        usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
-        const { podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
-        const gravada = this.exigirFicha(await this.fichaRepositorio.recuperarAgente(dto));
-        const revisoes = await this.montarRevisoes(
-            dto, { ficha: this.lerGravada(gravada), revisao: gravada.revisao },
-        );
-        if (podeEditar) return revisoes;
-        return {
-            ...revisoes, revisoes: revisoes.revisoes?.map(ocultarPrivadoDaRevisao) ?? null,
+        // A ficha, que a pessoa tem de poder ver.
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: dto.id,
         };
+
+        const aberto = await this.abrirRegistro(fichaRecuperarDto, usuarioAtivo);
+        const encontrada = await this.fichaRepository.recuperarAgente(fichaRecuperarDto);
+        const gravada = this.exigirFicha(encontrada);
+
+        // O que mudou desde a revisão pedida.
+        const atual: RevisaoAtual = {
+            ficha: this.lerGravada(gravada),
+            revisao: gravada.revisao,
+        };
+
+        const revisoes = await this.montarRevisoes(dto, atual);
+        if (aberto.podeEditar) return revisoes;
+
+        // Quem só visualiza não recebe o que é privado.
+        const fichaAgenteRevisoesDto: FichaAgenteRevisoesDto = {
+            id: revisoes.id,
+            revisao: revisoes.revisao,
+            resumo: revisoes.resumo,
+            revisoes: revisoes.revisoes?.map(ocultarPrivadoDaRevisao) ?? null,
+        };
+
+        return fichaAgenteRevisoesDto;
     }
 
     async listarHistorico(
-        dto: FichaAgenteHistoricoListarDto, usuarioAtivo: JwtPayload,
+        dto: FichaAgenteHistoricoListarDto,
+        usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisaoDto[]> {
-        await this.abrirParaEditar(dto, usuarioAtivo);
-        const mudancas = await this.mudancaRepositorio.listarHistorico({
-            fichaId: dto.id, antesDe: dto.antesDe ?? null, limite: HISTORICO_POR_PAGINA,
-        });
-        return mudancas.map((mudanca) => this.montarRevisao(mudanca));
+        // Só quem edita vê o histórico.
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: dto.id,
+        };
+
+        await this.abrirParaEditar(fichaRecuperarDto, usuarioAtivo);
+
+        // A página pedida.
+        const fichaMudancasHistoricoInternoListarDto: FichaMudancasHistoricoInternoListarDto = {
+            fichaId: dto.id,
+            antesDe: dto.antesDe ?? null,
+            limite: HISTORICO_POR_PAGINA,
+        };
+
+        const mudancas = await this.fichaMudancaRepository.listarHistorico(fichaMudancasHistoricoInternoListarDto);
+        const historico = this.montarHistorico(mudancas);
+
+        return historico;
     }
+
+    // ── O turno do combate ──────────────────────────────────────────────
 
     /**
      * Passa o tempo na ficha quando o combate chega ao turno do agente ou sai dele, e devolve as
@@ -224,225 +367,505 @@ export class FichaAgenteService {
      * Quem já marcou o turno na própria ficha não conta duas vezes. Se o tempo deste turno já passou,
      * porque o Mestre voltou e avançou de novo, só a marca do turno muda.
      */
-    async passarTurno(
-        { id, momento, codigo }: AgenteTurnoPassarDto, usuarioAtivo: JwtPayload,
-    ): Promise<readonly AgenteCondicaoDto[]> {
-        const comeca = momento === "COMECO";
-        const jaPassou = await this.mudancaRepositorio.avaliarCodigoGravado({
-            fichaId: id, codigo,
-        });
-        let acabaram: readonly AgenteCondicaoDto[] = [];
-        await this.marcarTurno({ id, codigo: jaPassou ? randomUUID() : codigo }, (ficha) => {
-            if (Boolean(ficha.estado.emTurno) === comeca) return [];
-            if (jaPassou) return [definirTurno(comeca)];
-            const mudancas = (comeca ? comecarTurno : terminarTurno)(
-                { ficha, criarCodigo: randomUUID },
-            );
-            const tiradas = new Set(mudancas.flatMap((mudanca) =>
-                (mudanca.tipo === "TIRAR" && mudanca.parte === "estado.condicoes"
-                    ? [mudanca.id] : [])));
-            acabaram = ficha.estado.condicoes.filter((condicao) => tiradas.has(condicao.id));
-            return mudancas;
-        }, usuarioAtivo);
+    async passarTurno(dto: AgenteTurnoPassarDto, usuarioAtivo: JwtPayload): Promise<readonly AgenteCondicaoDto[]> {
+        // O tempo deste turno já passou na ficha?
+        const fichaMudancaInternoRecuperarDto: FichaMudancaInternoRecuperarDto = {
+            fichaId: dto.id,
+            codigo: dto.codigo,
+        };
+
+        const jaPassou = await this.fichaMudancaRepository.avaliarCodigoGravado(fichaMudancaInternoRecuperarDto);
+
+        // A marca do turno, com o tempo quando ainda não passou.
+        const passagem: TurnoPassagem = {
+            comeca: dto.momento === MOMENTO_COMECO,
+            jaPassou: jaPassou,
+            acabaram: [],
+        };
+
+        const marca: TurnoMarca = {
+            id: dto.id,
+            codigo: jaPassou ? randomUUID() : dto.codigo,
+        };
+
+        const montarMudancas = this.montarPassagem.bind(this, passagem) as MontarMudancas;
+        await this.marcarTurno(marca, montarMudancas, usuarioAtivo);
+
+        const acabaram = passagem.acabaram;
+
         return acabaram;
     }
 
     /** O combate começou ou acabou: ninguém está no turno, e o tempo não passa. */
-    async limparTurno({ id }: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<void> {
-        await this.marcarTurno({ id, codigo: randomUUID() }, ({ estado }) =>
-            (estado.emTurno ? [definirTurno(false)] : []), usuarioAtivo);
+    async limparTurno(dto: AgenteTurnoLimparDto, usuarioAtivo: JwtPayload): Promise<void> {
+        const marca: TurnoMarca = {
+            id: dto.id,
+            codigo: randomUUID(),
+        };
+
+        const montarMudancas = this.montarTurnoLimpo.bind(this) as MontarMudancas;
+        await this.marcarTurno(marca, montarMudancas, usuarioAtivo);
     }
 
     private async marcarTurno(
-        { id, codigo }: { readonly id: number; readonly codigo: string },
-        montar: (ficha: AgenteFichaDto) => readonly MudancaDto[],
+        marca: TurnoMarca,
+        montarMudancas: MontarMudancas,
         usuarioAtivo: JwtPayload,
     ): Promise<void> {
-        const registro = await this.fichaRepositorio.recuperarPorId({ id });
+        // Ficha que já não existe não tem turno.
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: marca.id,
+        };
+
+        const registro = await this.fichaRepository.recuperarPorId(fichaRecuperarDto);
         if (!registro) return;
-        const { revisao } = this.exigirFicha(await this.fichaRepositorio.recuperarAgente({ id }));
-        await this.gravar({
-            registro, codigo, revisaoBase: revisao, revisaoRestaurada: null, combateAvisa: true,
-            montarMudancas: (ficha) => Promise.resolve(montar(ficha)),
-        }, usuarioAtivo);
+
+        // A revisão de agora é a base da gravação.
+        const encontrada = await this.fichaRepository.recuperarAgente(fichaRecuperarDto);
+        const gravada = this.exigirFicha(encontrada);
+        const gravacao: Gravacao = {
+            registro: registro,
+            codigo: marca.codigo,
+            revisaoBase: gravada.revisao,
+            revisaoRestaurada: null,
+            montarMudancas: montarMudancas,
+            combateAvisa: true,
+        };
+
+        await this.gravarFicha(gravacao, usuarioAtivo);
     }
 
-    /** A ficha, com a permissão conferida e a versão certa. */
-    private async abrirRegistro(
-        { id }: FichaRecuperarDto, usuarioAtivo: JwtPayload,
-    ): Promise<{ readonly registro: FichaRecuperadaDto; readonly podeEditar: boolean }> {
-        const { ficha, podeEditar } = await this.fichaService.recuperarFichaComPermissao(
-            { id }, usuarioAtivo,
-        );
-        if (ficha.motor !== TipoMotorEnum.V5 || ficha.tipo !== TipoFichaEnum.JOGADOR) {
-            throw new BusinessException("Esta ficha não é de um agente das regras 5.0.0.");
+    // ── O que cada gravação muda ────────────────────────────────────────
+
+    /** As mudanças que a tela mandou, assinadas. */
+    private montarEnvio(
+        dto: FichaAgenteAlterarDto,
+        assinatura: Assinatura,
+        _ficha: AgenteFichaDto,
+        revisao: number,
+    ): Promise<readonly MudancaDto[]> {
+        if (dto.revisao > revisao) throw new ResourceConflictException(MENSAGEM_FICHA_MUDOU);
+
+        const mudancasAssinarDto: MudancasAssinarDto = {
+            mudancas: dto.mudancas,
+            autorId: assinatura.autorId,
+            autorNome: assinatura.autorNome,
+            data: assinatura.data,
+        };
+
+        const assinadas = assinarMudancas(mudancasAssinarDto);
+        const resposta = Promise.resolve(assinadas);
+
+        return resposta;
+    }
+
+    /** As mudanças que levam a ficha de agora até o ponto escolhido. */
+    private async montarVolta(
+        dto: FichaAgenteRestaurarDto,
+        ficha: AgenteFichaDto,
+        revisao: number,
+    ): Promise<readonly MudancaDto[]> {
+        if (dto.revisao >= revisao) throw new BusinessException(MENSAGEM_PONTO_INVALIDO);
+
+        // Como desfazer cada revisão posterior.
+        const fichaMudancasDesfazerInternoListarDto: FichaMudancasDesfazerInternoListarDto = {
+            fichaId: dto.id,
+            depoisDe: dto.revisao,
+        };
+
+        const desfazer =
+            await this.fichaMudancaRepository.listarMudancasDesfazer(fichaMudancasDesfazerInternoListarDto);
+
+        // A ficha como estava naquele ponto.
+        let anterior = ficha;
+        for (const mudancas of desfazer) {
+            anterior = aplicarMudancas(anterior, mudancas);
         }
-        validarMotorDaFicha(ficha);
-        return { registro: ficha, podeEditar };
+
+        const volta = compararFichas(ficha, anterior);
+
+        return volta;
     }
 
-    private async abrirParaEditar(
-        dto: FichaRecuperarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaRecuperadaDto> {
-        const { registro, podeEditar } = await this.abrirRegistro(dto, usuarioAtivo);
-        if (!podeEditar) throw new UnauthorizedAccessException();
-        return registro;
+    /** A marca do turno e, se o tempo ainda não passou, o que ele muda. */
+    private montarPassagem(passagem: TurnoPassagem, ficha: AgenteFichaDto): Promise<readonly MudancaDto[]> {
+        const mudancas = this.listarMudancasTurno(passagem, ficha);
+        const resposta = Promise.resolve(mudancas);
+
+        return resposta;
+    }
+
+    private listarMudancasTurno(passagem: TurnoPassagem, ficha: AgenteFichaDto): MudancaDto[] {
+        // Quem já marcou o turno na própria ficha não conta duas vezes.
+        const mudancas: MudancaDto[] = [];
+        if (Boolean(ficha.estado.emTurno) === passagem.comeca) return mudancas;
+
+        // O tempo deste turno já passou: só a marca muda.
+        if (passagem.jaPassou) {
+            const marca = definirTurno(passagem.comeca);
+            mudancas.push(marca);
+            return mudancas;
+        }
+
+        // O tempo passa.
+        const passarTempo = passagem.comeca ? comecarTurno : terminarTurno;
+        const turnoPassarDto: TurnoPassarDto = {
+            ficha: ficha,
+            criarCodigo: randomUUID,
+        };
+
+        const passadas = passarTempo(turnoPassarDto);
+
+        // As condições que acabaram com ele.
+        const tiradas = new Set<string>();
+        for (const mudanca of passadas) {
+            mudancas.push(mudanca);
+            if (mudanca.tipo === "TIRAR" && mudanca.parte === PARTE_CONDICOES) tiradas.add(mudanca.id);
+        }
+
+        for (const condicao of ficha.estado.condicoes) {
+            if (tiradas.has(condicao.id)) passagem.acabaram.push(condicao);
+        }
+
+        return mudancas;
+    }
+
+    private montarTurnoLimpo(ficha: AgenteFichaDto): Promise<readonly MudancaDto[]> {
+        const mudancas: MudancaDto[] = [];
+        if (ficha.estado.emTurno) {
+            const marca = definirTurno(false);
+            mudancas.push(marca);
+        }
+
+        const resposta = Promise.resolve(mudancas);
+
+        return resposta;
+    }
+
+    // ── A gravação ──────────────────────────────────────────────────────
+
+    /** Grava e, depois de estar no banco, avisa quem tem a ficha ou a campanha dela aberta. */
+    private async gravarFicha(gravacao: Gravacao, usuarioAtivo: JwtPayload): Promise<FichaAgenteRevisoesDto> {
+        const resultado = await this.registrarGravacao(gravacao, usuarioAtivo);
+
+        // Sem revisão nova não há o que avisar.
+        if (resultado.nova) {
+            const avisar = this.avisarMudanca.bind(this, gravacao, resultado.nova) as () => void;
+            this.transactionService.afterCommit(avisar);
+        }
+
+        const revisoes = resultado.revisoes;
+
+        return revisoes;
     }
 
     /**
      * Segura a ficha, aplica e registra. O envio que já foi gravado, e o que não muda nada, só
-     * devolvem o que mudou desde a revisão base. Quem tem a ficha ou a campanha dela aberta é avisado só
-     * da revisão nova, depois de ela estar no banco.
+     * devolvem o que mudou desde a revisão base.
      */
-    private async gravar(
-        gravacao: Gravacao, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRevisoesDto> {
-        const {
-            registro, codigo, combateAvisa, revisaoBase, revisaoRestaurada, montarMudancas,
-        } = gravacao;
-        const { id } = registro;
-        const { revisoes, nova } = await this.transactionService.execute(async (): Promise<{
-            readonly revisoes: FichaAgenteRevisoesDto;
-            readonly nova?: GravacaoFeita;
-        }> => {
-            const gravada = this.exigirFicha(
-                await this.fichaRepositorio.recuperarAgenteParaAlterar({ id }),
-            );
-            const antes = this.lerGravada(gravada);
-            const responder = async (ficha: AgenteFichaDto, revisao: number) => ({
-                revisoes: await this.montarRevisoes(
-                    { id, depoisDe: revisaoBase }, { ficha, revisao },
-                ),
-            });
-            if (await this.mudancaRepositorio.avaliarCodigoGravado({ fichaId: id, codigo })) {
-                return responder(antes, gravada.revisao);
-            }
-            const mudancas = await montarMudancas(antes, gravada.revisao);
-            const depois = this.aplicar(antes, mudancas);
-            const mudancasDesfazer = compararFichas(depois, antes);
-            if (mudancasDesfazer.length === 0) {
-                return responder(antes, gravada.revisao);
-            }
-            const revisao = gravada.revisao + 1;
-            await this.fichaRepositorio.alterarAgente({
-                id, nome: depois.nome, cor: depois.cor, dados: separarDados(depois), revisao,
-            });
-            await this.mudancaRepositorio.criarMudanca({
-                fichaId: id, usuarioId: usuarioAtivo.sub, codigo, revisao, revisaoBase,
-                revisaoRestaurada, mudancas, mudancasDesfazer,
-            });
-            return {
-                ...await responder(depois, revisao),
-                nova: {
-                    campanhaId: gravada.campanhaId, antes, depois,
-                    revisao: await this.montarRevisoes(
-                        { id, depoisDe: revisao - 1 }, { ficha: depois, revisao },
-                    ),
-                },
-            };
-        });
-        if (nova) {
-            this.transactionService.afterCommit(() => this.avisar(registro, nova, combateAvisa));
+    @Transactional()
+    private async registrarGravacao(gravacao: Gravacao, usuarioAtivo: JwtPayload): Promise<GravacaoResultado> {
+        // A ficha, segurada até o fim.
+        const id = gravacao.registro.id;
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: id,
+        };
+
+        const encontrada = await this.fichaRepository.recuperarAgenteParaAlterar(fichaRecuperarDto);
+        const gravada = this.exigirFicha(encontrada);
+        const antes = this.lerGravada(gravada);
+        const fichaAgenteRevisoesListarDto: FichaAgenteRevisoesListarDto = {
+            id: id,
+            depoisDe: gravacao.revisaoBase,
+        };
+
+        // O envio repetido não grava de novo.
+        const fichaMudancaInternoRecuperarDto: FichaMudancaInternoRecuperarDto = {
+            fichaId: id,
+            codigo: gravacao.codigo,
+        };
+
+        const repetido = await this.fichaMudancaRepository.avaliarCodigoGravado(fichaMudancaInternoRecuperarDto);
+        const semGravar: RevisaoAtual = {
+            ficha: antes,
+            revisao: gravada.revisao,
+        };
+
+        if (repetido) {
+            const inalterado = await this.montarSemRevisaoNova(fichaAgenteRevisoesListarDto, semGravar);
+            return inalterado;
         }
-        return revisoes;
+
+        // O que muda, e como desfazer.
+        const mudancas = await gravacao.montarMudancas(antes, gravada.revisao);
+        const depois = this.aplicarMudancasFicha(antes, mudancas);
+        const mudancasDesfazer = compararFichas(depois, antes);
+        if (mudancasDesfazer.length === 0) {
+            const inalterado = await this.montarSemRevisaoNova(fichaAgenteRevisoesListarDto, semGravar);
+            return inalterado;
+        }
+
+        // A ficha nova e a linha do registro.
+        const revisao = gravada.revisao + 1;
+        const fichaAgenteInternoAlterarDto: FichaAgenteInternoAlterarDto = {
+            id: id,
+            nome: depois.nome,
+            cor: depois.cor,
+            dados: separarDados(depois),
+            revisao: revisao,
+        };
+
+        await this.fichaRepository.alterarAgente(fichaAgenteInternoAlterarDto);
+
+        const fichaMudancaInternoCriarDto: FichaMudancaInternoCriarDto = {
+            fichaId: id,
+            usuarioId: usuarioAtivo.sub,
+            codigo: gravacao.codigo,
+            revisao: revisao,
+            revisaoBase: gravacao.revisaoBase,
+            revisaoRestaurada: gravacao.revisaoRestaurada,
+            mudancas: mudancas,
+            mudancasDesfazer: mudancasDesfazer,
+        };
+
+        await this.fichaMudancaRepository.criarMudanca(fichaMudancaInternoCriarDto);
+
+        // A resposta leva tudo desde a base; o aviso, só a revisão nova.
+        const atual: RevisaoAtual = {
+            ficha: depois,
+            revisao: revisao,
+        };
+
+        const revisoes = await this.montarRevisoes(fichaAgenteRevisoesListarDto, atual);
+        const avisoListarDto: FichaAgenteRevisoesListarDto = {
+            id: id,
+            depoisDe: revisao - 1,
+        };
+
+        const revisaoNova = await this.montarRevisoes(avisoListarDto, atual);
+        const nova: GravacaoFeita = {
+            revisao: revisaoNova,
+            campanhaId: gravada.campanhaId,
+            antes: antes,
+            depois: depois,
+        };
+
+        const resultado: GravacaoResultado = {
+            revisoes: revisoes,
+            nova: nova,
+        };
+
+        return resultado;
     }
 
-    private avisar(
-        registro: FichaRecuperadaDto, nova: GravacaoFeita, combateAvisa = false,
-    ): void {
-        this.gateway.emitirMudanca(nova.revisao);
-        const montar = (ficha: AgenteFichaDto): FichaRecuperadaDto => ({
-            ...registro, campanhaId: nova.campanhaId, nome: ficha.nome, cor: ficha.cor,
-            dados: separarDados(ficha) as never,
-        });
-        const [antes, depois] = [montar(nova.antes), montar(nova.depois)];
+    private async montarSemRevisaoNova(
+        dto: FichaAgenteRevisoesListarDto,
+        atual: RevisaoAtual,
+    ): Promise<GravacaoResultado> {
+        const revisoes = await this.montarRevisoes(dto, atual);
+        const resultado: GravacaoResultado = {
+            revisoes: revisoes,
+            nova: null,
+        };
+
+        return resultado;
+    }
+
+    private avisarMudanca(gravacao: Gravacao, nova: GravacaoFeita): void {
+        // Quem está com a ficha aberta.
+        this.fichaAgenteGateway.emitirMudanca(nova.revisao);
+
+        // As listas da campanha.
+        const antes = this.montarRegistro(gravacao.registro, nova.campanhaId, nova.antes);
+        const depois = this.montarRegistro(gravacao.registro, nova.campanhaId, nova.depois);
         this.fichaService.emitirRecortesAlterados(antes, depois);
-        if (combateAvisa || nova.campanhaId === null) return;
-        const resumir = ({ nome, cor, dados }: FichaRecuperadaDto): string => JSON.stringify([
-            nome, cor, obterMotor(TipoMotorEnum.V5).resumirAgenteEmCombate?.(dados),
-        ]);
-        if (resumir(antes) === resumir(depois)) return;
-        this.fichaService.sincronizarCombate({ id: registro.id, campanhaId: nova.campanhaId });
+
+        // O combate aberto, se o que ele mostra mudou.
+        if (gravacao.combateAvisa || nova.campanhaId === null) return;
+        if (this.resumirCombate(antes) === this.resumirCombate(depois)) return;
+
+        const combateSincronizarDto = {
+            id: gravacao.registro.id,
+            campanhaId: nova.campanhaId,
+        };
+
+        this.fichaService.sincronizarCombate(combateSincronizarDto);
     }
 
-    private aplicar(ficha: AgenteFichaDto, mudancas: readonly MudancaDto[]): AgenteFichaDto {
+    /** O registro como a `FichaService` o lê, com o nome, a cor e os dados deste momento. */
+    private montarRegistro(
+        registro: FichaRecuperadaDto,
+        campanhaId: number | null,
+        ficha: AgenteFichaDto,
+    ): FichaRecuperadaDto {
+        const fichaRecuperadaDto: FichaRecuperadaDto = {
+            id: registro.id,
+            campanhaId: campanhaId,
+            usuarioId: registro.usuarioId,
+            nome: ficha.nome,
+            cor: ficha.cor,
+            imagemUrl: registro.imagemUrl,
+            imagemFoco: registro.imagemFoco,
+            oculta: registro.oculta,
+            tipo: registro.tipo,
+            motor: registro.motor,
+            dados: separarDados(ficha) as never,
+        };
+
+        return fichaRecuperadaDto;
+    }
+
+    private resumirCombate(registro: FichaRecuperadaDto): string {
+        const motor = obterMotor(TipoMotorEnum.V5);
+        const mostrado = [registro.nome, registro.cor, motor.resumirAgenteEmCombate?.(registro.dados)];
+        const resumo = JSON.stringify(mostrado);
+
+        return resumo;
+    }
+
+    private aplicarMudancasFicha(ficha: AgenteFichaDto, mudancas: readonly MudancaDto[]): AgenteFichaDto {
         try {
-            return aplicarMudancas(ficha, mudancas);
+            const alterada = aplicarMudancas(ficha, mudancas);
+            return alterada;
         } catch (erro: unknown) {
             if (erro instanceof MudancaInvalidaErro) throw new BusinessException(erro.message);
             throw erro;
         }
     }
 
+    // ── O que as respostas montam ───────────────────────────────────────
+
     private async montarRevisoes(
-        { id, depoisDe }: FichaAgenteRevisoesListarDto,
-        { ficha, revisao }: { readonly ficha: AgenteFichaDto; readonly revisao: number },
+        dto: FichaAgenteRevisoesListarDto,
+        atual: RevisaoAtual,
     ): Promise<FichaAgenteRevisoesDto> {
-        const resumo = resumirAgente(montarAgente(ficha));
+        const agente = montarAgente(atual.ficha);
+        const resumo = resumirAgente(agente);
+
         // Uma tela à frente da ficha tem uma cópia que não existe: ela abre de novo.
-        if (depoisDe > revisao || revisao - depoisDe > MAXIMO_REVISOES) {
-            return { id, revisao, resumo, revisoes: null };
+        let revisoes: FichaAgenteRevisaoDto[] | null = null;
+        if (dto.depoisDe <= atual.revisao && atual.revisao - dto.depoisDe <= MAXIMO_REVISOES) {
+            const fichaMudancasInternoListarDto: FichaMudancasInternoListarDto = {
+                fichaId: dto.id,
+                depoisDe: dto.depoisDe,
+                ate: atual.revisao,
+                limite: MAXIMO_REVISOES,
+            };
+
+            const mudancas = await this.fichaMudancaRepository.listarMudancas(fichaMudancasInternoListarDto);
+            revisoes = this.montarHistorico(mudancas);
         }
-        const mudancas = await this.mudancaRepositorio.listarMudancas({
-            fichaId: id, depoisDe, ate: revisao, limite: MAXIMO_REVISOES,
-        });
-        return {
-            id, revisao, resumo, revisoes: mudancas.map((mudanca) => this.montarRevisao(mudanca)),
+
+        const fichaAgenteRevisoesDto: FichaAgenteRevisoesDto = {
+            id: dto.id,
+            revisao: atual.revisao,
+            resumo: resumo,
+            revisoes: revisoes,
         };
+
+        return fichaAgenteRevisoesDto;
+    }
+
+    private montarHistorico(mudancas: readonly FichaMudancaInternoResumoDto[]): FichaAgenteRevisaoDto[] {
+        const historico: FichaAgenteRevisaoDto[] = [];
+        for (const mudanca of mudancas) {
+            const revisao = this.montarRevisao(mudanca);
+            historico.push(revisao);
+        }
+
+        return historico;
     }
 
     private montarRevisao(mudanca: FichaMudancaInternoResumoDto): FichaAgenteRevisaoDto {
-        const { revisaoRestaurada, autorNome, data, ...revisao } = mudanca;
-        return {
-            ...revisao,
-            autorNome: autorNome ?? "",
-            data: data.toISOString(),
-            ...(revisaoRestaurada === null ? {} : { revisaoRestaurada }),
+        const fichaAgenteRevisaoDto: FichaAgenteRevisaoDto = {
+            revisao: mudanca.revisao,
+            revisaoBase: mudanca.revisaoBase,
+            codigo: mudanca.codigo,
+            autorId: mudanca.autorId,
+            autorNome: mudanca.autorNome ?? "",
+            data: mudanca.data.toISOString(),
+            mudancas: mudanca.mudancas,
+            revisaoRestaurada: mudanca.revisaoRestaurada ?? undefined,
         };
+
+        return fichaAgenteRevisaoDto;
     }
 
-    private montarRecuperada(
-        registro: Pick<FichaRecuperadaDto, "id" | "usuarioId" | "campanhaId" | "imagemUrl">,
-        aberta: {
-            readonly ficha: AgenteFichaDto;
-            readonly revisao: number;
-            readonly podeEditar: boolean;
-            readonly copiaDe: FichaCopiaOrigemDto | null;
-        },
-    ): FichaAgenteRecuperadaDto {
-        const { ficha, revisao, podeEditar, copiaDe } = aberta;
-        return {
-            id: registro.id,
-            usuarioId: registro.usuarioId,
-            campanhaId: registro.campanhaId,
-            imagemUrl: registro.imagemUrl,
-            podeEditar,
-            revisao,
-            copiaDe,
-            resumo: resumirAgente(montarAgente(ficha)),
-            ficha: podeEditar ? ficha : ocultarPrivado(ficha),
+    private montarRecuperada(aberta: FichaAberta): FichaAgenteRecuperadaDto {
+        const agente = montarAgente(aberta.ficha);
+        const fichaAgenteRecuperadaDto: FichaAgenteRecuperadaDto = {
+            id: aberta.registro.id,
+            usuarioId: aberta.registro.usuarioId,
+            campanhaId: aberta.registro.campanhaId,
+            imagemUrl: aberta.registro.imagemUrl,
+            podeEditar: aberta.podeEditar,
+            revisao: aberta.revisao,
+            copiaDe: aberta.copiaDe,
+            resumo: resumirAgente(agente),
+            ficha: aberta.podeEditar ? aberta.ficha : ocultarPrivado(aberta.ficha),
         };
+
+        return fichaAgenteRecuperadaDto;
     }
 
-    /** Quem está mudando e a hora, para os ajustes. */
-    private async montarAssinatura(usuarioAtivo: JwtPayload): Promise<{
-        readonly autorId: number; readonly autorNome: string; readonly data: string;
-    }> {
-        const usuario = await this.usuarioRepository.recuperar({ id: usuarioAtivo.sub });
+    private async montarAssinatura(usuarioAtivo: JwtPayload): Promise<Assinatura> {
+        const usuarioRecuperarDto: UsuarioRecuperarDto = {
+            id: usuarioAtivo.sub,
+        };
+
+        const usuario = await this.usuarioRepository.recuperar(usuarioRecuperarDto);
         if (!usuario) throw new ResourceNotFoundException("Usuário");
-        return {
-            autorId: usuarioAtivo.sub, autorNome: usuario.nome, data: new Date().toISOString(),
+
+        const assinatura: Assinatura = {
+            autorId: usuarioAtivo.sub,
+            autorNome: usuario.nome,
+            data: new Date().toISOString(),
         };
+
+        return assinatura;
     }
 
-    private lerGravada({ nome, cor, dados }: FichaAgenteInternoRecuperadaDto): AgenteFichaDto {
-        return lerFicha(nome, cor, dados);
+    // ── Validações ──────────────────────────────────────────────────────
+
+    /** A ficha, com a permissão conferida e a versão certa. */
+    private async abrirRegistro(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<RegistroAberto> {
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: dto.id,
+        };
+
+        const comPermissao = await this.fichaService.recuperarFichaComPermissao(fichaRecuperarDto, usuarioAtivo);
+        const ficha = comPermissao.ficha;
+        if (ficha.motor !== TipoMotorEnum.V5 || ficha.tipo !== TipoFichaEnum.JOGADOR) {
+            throw new BusinessException(MENSAGEM_FICHA_DE_OUTRA_VERSAO);
+        }
+        validarMotorDaFicha(ficha);
+
+        const aberto: RegistroAberto = {
+            registro: ficha,
+            podeEditar: comPermissao.podeEditar,
+        };
+
+        return aberto;
     }
 
-    private exigirFicha(
-        ficha: FichaAgenteInternoRecuperadaDto | null,
-    ): FichaAgenteInternoRecuperadaDto {
+    private async abrirParaEditar(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<FichaRecuperadaDto> {
+        const aberto = await this.abrirRegistro(dto, usuarioAtivo);
+        if (!aberto.podeEditar) throw new UnauthorizedAccessException();
+
+        const registro = aberto.registro;
+
+        return registro;
+    }
+
+    private lerGravada(gravada: FichaAgenteInternoRecuperadaDto): AgenteFichaDto {
+        const ficha = lerFicha(gravada.nome, gravada.cor, gravada.dados);
+
+        return ficha;
+    }
+
+    private exigirFicha(ficha: FichaAgenteInternoRecuperadaDto | null): FichaAgenteInternoRecuperadaDto {
         if (!ficha) throw new ResourceNotFoundException("Ficha");
+
         return ficha;
     }
 }

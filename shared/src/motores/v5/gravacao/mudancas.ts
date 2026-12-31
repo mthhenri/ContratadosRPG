@@ -2,7 +2,7 @@ import { calcularAgente } from "../ficha";
 import { ehObjeto, type Conferencia } from "./conferencia";
 import { obterConferencia } from "./formato";
 import type {
-    AgenteFichaDto, ComCodigoDto, MudancaDto, MudancaSomarDto, MudancasAssinarDto,
+    AgenteFichaDto, ComCodigoDto, FichaAgenteAssinarDto, MudancaDto, MudancaSomarDto, MudancasAssinarDto,
 } from "./gravacao.dtos";
 import { montarAgente } from "./montar";
 
@@ -187,4 +187,11 @@ export function assinarMudancas(dto: MudancasAssinarDto): readonly MudancaDto[] 
         }
         return mudanca;
     });
+}
+
+/** Põe em cada ajuste de uma ficha nova quem a criou e quando. O que veio nesses campos é ignorado. */
+export function assinarFicha(dto: FichaAgenteAssinarDto): AgenteFichaDto {
+    const { autorId, autorNome, data } = dto;
+    const ajustes = dto.ficha.ajustes.map((ajuste) => ({ ...ajuste, autorId, autorNome, data }));
+    return { ...dto.ficha, ajustes };
 }

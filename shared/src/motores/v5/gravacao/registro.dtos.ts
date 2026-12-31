@@ -28,6 +28,19 @@ export interface FichaCopiaInternoResumoDto {
     readonly criadaEm: Date;
 }
 
+/** O começo ou o fim do turno de um agente, pedido pelo combate (m15-05). */
+export interface AgenteTurnoPassarDto {
+    readonly id: number;
+    readonly momento: "COMECO" | "FIM";
+    /** Um por turno do combate: voltar e avançar de novo não conta o tempo duas vezes. */
+    readonly codigo: string;
+}
+
+/** O agente que sai do turno quando o combate começa ou acaba. */
+export interface AgenteTurnoLimparDto {
+    readonly id: number;
+}
+
 export interface FichaAgenteInternoAlterarDto {
     readonly id: number;
     readonly nome: string;

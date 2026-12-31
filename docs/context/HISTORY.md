@@ -14,6 +14,12 @@ Cada feature é comparada com o código anterior em cópias do banco local, com 
 - `autenticacao`: a passagem segue com repositório próprio; métodos viraram verbo e entidade
   (`registrarUsuario`, `autenticarUsuario`, `criarPassagem`, `trocarPassagem`). O nome do método da controller é
   o `operationId` do OpenAPI: renomear obriga `npm run openapi:gerar-contratos`. 47 respostas, nenhuma diferença.
+- `ficha-agente`: escrita à mão no padrão (a genérica não se aplica). A gravação passou para
+  um método com `@Transactional()`, e o aviso em tempo real sai depois dele. O turno do combate e a
+  ficha nova ganharam DTOs no `shared` (`AgenteTurnoPassarDto`, `AgenteTurnoLimparDto`,
+  `FichaAgenteAssinarDto`, com `assinarFicha`). Sem `validarEstrutura`: o formato continua
+  conferido por `conferirEnvio`, `conferirRestauracao` e `conferirFicha`, que dão as mensagens de
+  hoje. Comparado em cópia do banco: 105 respostas e 65 avisos, nenhuma diferença.
 
 ## 2026-12-31 — API: padrão de escrita aprovado
 

@@ -1,6 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type {
-    FichaLeituraDto, FichaRecuperarDto, FichaResumoDto,
+    FichaAcervoInternoListarDto,
+    FichaCriadaDto,
+    FichaInternoCriarDto,
+    FichaLeituraDto,
+    FichaRecuperadaDto,
+    FichaRecuperarDto,
+    FichaResumoDto,
 } from "@contratados-rpg/shared/dtos/ficha";
 import { TipoFichaEnum, TipoMotorEnum } from "@contratados-rpg/shared/enums";
 import { lerFichaAntiga } from "@contratados-rpg/shared/motores/ler-ficha-antiga";
@@ -11,22 +17,42 @@ import {
     type FichaAgenteCopiaCriarDto,
     type FichaAgenteOriginalResumoDto,
     type FichaAgenteRecuperadaDto,
+    type FichaCopiaInternoResumoDto,
+    type FichaCopiasInternoListarDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
-    ARMAZENAMENTO_PROVEDOR, StorageFolderEnum, type StorageProvider,
-} from "../../../core/storage";
-import {
-    BusinessException, ResourceConflictException, ResourceNotFoundException,
+    BusinessException,
+    ResourceConflictException,
+    ResourceNotFoundException,
     UnauthorizedAccessException,
 } from "../../../core/exceptions";
 import { recuperarMotorDaRequisicao } from "../../../core/motor";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import {
+    ARMAZENAMENTO_PROVEDOR,
+    StorageFolderEnum,
+    type StorageImageSaved,
+    type StorageProvider,
+} from "../../../core/storage";
 import { FichaRepository } from "../../ficha/repositories/ficha.repository";
 import { FichaService } from "../../ficha/services/ficha.service";
 import { FichaAgenteService } from "./ficha-agente.service";
 
 /** Um clique repetido chega junto: quem barra o segundo é o índice único do banco. */
 const REGISTRO_REPETIDO = "23505";
+
+const MENSAGEM_SITE_ERRADO = "Traga a ficha pelo site do Contratados 5.";
+const MENSAGEM_SEM_FICHA = "Diga qual ficha trazer.";
+const MENSAGEM_JA_E_DA_5 = "Esta ficha já é do Contratados 5.";
+const MENSAGEM_NAO_E_AGENTE = "Só a ficha de um agente pode ser trazida.";
+const MENSAGEM_CIVIL = "O Civil ainda não existe no Contratados 5.";
+const MENSAGEM_NAO_E_COPIA = "Esta ficha não veio da 4.1.4.";
+const MENSAGEM_COPIA_REPETIDA = "Esta ficha já tem uma cópia. Apague a cópia para trazer de novo.";
+
+/** O erro do banco, com o código do PostgreSQL. */
+interface ErroBanco {
+    readonly code?: string;
+}
 
 /**
  * Traz uma ficha da 4.1.4 para o Contratados 5 (m14-02). A original só é lida: a cópia é uma ficha
@@ -36,25 +62,41 @@ const REGISTRO_REPETIDO = "23505";
 export class FichaCopiaService {
     constructor(
         private readonly fichaService: FichaService,
-        private readonly fichaRepositorio: FichaRepository,
+        private readonly fichaRepository: FichaRepository,
         private readonly fichaAgenteService: FichaAgenteService,
         @Inject(ARMAZENAMENTO_PROVEDOR)
-        private readonly armazenamento: StorageProvider,
+        private readonly storageProvider: StorageProvider,
     ) {}
 
     /** As fichas de jogador da 4.1.4 de quem pediu, cada uma com a cópia dela. */
-    async listarOriginais(
-        usuarioAtivo: JwtPayload,
-    ): Promise<readonly FichaAgenteOriginalResumoDto[]> {
-        const usuarioId = usuarioAtivo.sub;
+    async listarOriginais(usuarioAtivo: JwtPayload): Promise<readonly FichaAgenteOriginalResumoDto[]> {
+        // As fichas antigas e as cópias já feitas.
+        const fichaAcervoInternoListarDto: FichaAcervoInternoListarDto = {
+            usuarioId: usuarioAtivo.sub,
+            motor: TipoMotorEnum.V4,
+        };
+
+        const fichaCopiasInternoListarDto: FichaCopiasInternoListarDto = {
+            usuarioId: usuarioAtivo.sub,
+        };
+
         const [fichas, copias] = await Promise.all([
-            this.fichaRepositorio.listarPorUsuario({ usuarioId, motor: TipoMotorEnum.V4 }),
-            this.fichaRepositorio.listarCopias({ usuarioId }),
+            this.fichaRepository.listarPorUsuario(fichaAcervoInternoListarDto),
+            this.fichaRepository.listarCopias(fichaCopiasInternoListarDto),
         ]);
-        const copiaPorOriginal = new Map(copias.map((copia) => [copia.fichaOrigemId, copia]));
-        return fichas.filter(({ tipo }) => tipo === TipoFichaEnum.JOGADOR).map((ficha) => {
+
+        const copiaPorOriginal = new Map<number, FichaCopiaInternoResumoDto>();
+        for (const copia of copias) {
+            copiaPorOriginal.set(copia.fichaOrigemId, copia);
+        }
+
+        // Só agente vem.
+        const originais: FichaAgenteOriginalResumoDto[] = [];
+        for (const ficha of fichas) {
+            if (ficha.tipo !== TipoFichaEnum.JOGADOR) continue;
+
             const copia = copiaPorOriginal.get(ficha.id);
-            return {
+            const original: FichaAgenteOriginalResumoDto = {
                 id: ficha.id,
                 nome: ficha.nome,
                 cor: ficha.cor ?? null,
@@ -62,14 +104,20 @@ export class FichaCopiaService {
                 campanhaNome: ficha.campanhaNome,
                 nivel: ficha.nivel,
                 formacao: traduzirFormacao(ficha),
-                copia: copia ? { id: copia.id, data: copia.criadaEm.toISOString() } : null,
+                copia: this.montarCopia(copia),
             };
-        });
+
+            originais.push(original);
+        }
+
+        return originais;
     }
 
     /** As cópias dos agentes das campanhas em que quem pediu é o Mestre. */
-    listarCopiasParaMestre(usuarioAtivo: JwtPayload): Promise<FichaResumoDto[]> {
-        return this.fichaService.listarCopiasParaMestre(usuarioAtivo);
+    async listarCopiasParaMestre(usuarioAtivo: JwtPayload): Promise<FichaResumoDto[]> {
+        const copias = await this.fichaService.listarCopiasParaMestre(usuarioAtivo);
+
+        return copias;
     }
 
     /**
@@ -77,48 +125,62 @@ export class FichaCopiaService {
      * campanha 5.0.0 em que ela entrou também monta o agente, sem ter acesso à original (m15-01).
      */
     async lerOriginal(dto: FichaRecuperarDto, usuarioAtivo: JwtPayload): Promise<FichaLeituraDto> {
-        const { copiaDe, podeEditar } = await this.fichaAgenteService
-            .recuperarFicha(dto, usuarioAtivo);
-        if (!podeEditar) throw new UnauthorizedAccessException();
-        if (!copiaDe) throw new BusinessException("Esta ficha não veio da 4.1.4.");
-        const ficha = await this.fichaRepositorio.recuperarPorId({ id: copiaDe.fichaId });
+        // A cópia, que a pessoa tem de editar.
+        const copia = await this.fichaAgenteService.recuperarFicha(dto, usuarioAtivo);
+        if (!copia.podeEditar) throw new UnauthorizedAccessException();
+        if (!copia.copiaDe) throw new BusinessException(MENSAGEM_NAO_E_COPIA);
+
+        // A original.
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: copia.copiaDe.fichaId,
+        };
+
+        const ficha = await this.fichaRepository.recuperarPorId(fichaRecuperarDto);
         if (!ficha) throw new ResourceNotFoundException("Ficha");
-        return { id: ficha.id, nome: ficha.nome, partes: lerFichaAntiga(ficha.dados) };
+
+        const fichaLeituraDto: FichaLeituraDto = {
+            id: ficha.id,
+            nome: ficha.nome,
+            partes: lerFichaAntiga(ficha.dados),
+        };
+
+        return fichaLeituraDto;
     }
 
     /** Cria a cópia, fora de campanha, com o que é igual nos dois sistemas já preenchido. */
-    async trazerFicha(
-        dto: FichaAgenteCopiaCriarDto, usuarioAtivo: JwtPayload,
-    ): Promise<FichaAgenteRecuperadaDto> {
-        if (recuperarMotorDaRequisicao() !== TipoMotorEnum.V5) {
-            throw new BusinessException("Traga a ficha pelo site do Contratados 5.");
-        }
-        if (!Number.isInteger(dto?.fichaId)) throw new BusinessException("Diga qual ficha trazer.");
-        const { ficha: original } = await this.fichaService.recuperarFichaComPermissao(
-            { id: dto.fichaId }, usuarioAtivo,
-        );
+    async trazerFicha(dto: FichaAgenteCopiaCriarDto, usuarioAtivo: JwtPayload): Promise<FichaAgenteRecuperadaDto> {
+        // Só pelo site da 5.0.0, dizendo qual ficha.
+        if (recuperarMotorDaRequisicao() !== TipoMotorEnum.V5) throw new BusinessException(MENSAGEM_SITE_ERRADO);
+        if (!Number.isInteger(dto?.fichaId)) throw new BusinessException(MENSAGEM_SEM_FICHA);
+
+        // A original, que tem de ser de quem pede.
+        const fichaRecuperarDto: FichaRecuperarDto = {
+            id: dto.fichaId,
+        };
+
+        const comPermissao = await this.fichaService.recuperarFichaComPermissao(fichaRecuperarDto, usuarioAtivo);
+        const original = comPermissao.ficha;
         if (original.usuarioId !== usuarioAtivo.sub) throw new UnauthorizedAccessException();
-        if (original.motor === TipoMotorEnum.V5) {
-            throw new BusinessException("Esta ficha já é do Contratados 5.");
-        }
-        if (original.tipo !== TipoFichaEnum.JOGADOR) {
-            throw new BusinessException("Só a ficha de um agente pode ser trazida.");
-        }
-        const ficha = trazerFicha({
+        if (original.motor === TipoMotorEnum.V5) throw new BusinessException(MENSAGEM_JA_E_DA_5);
+        if (original.tipo !== TipoFichaEnum.JOGADOR) throw new BusinessException(MENSAGEM_NAO_E_AGENTE);
+
+        // A ficha nas regras novas.
+        const fichaAntiga = {
             nome: original.nome,
             cor: original.cor ?? null,
             dados: original.dados,
-        });
-        if (!ficha) {
-            throw new BusinessException("O Civil ainda não existe no Contratados 5.");
-        }
+        };
+
+        const ficha = trazerFicha(fichaAntiga);
+        if (!ficha) throw new BusinessException(MENSAGEM_CIVIL);
         const problema = conferirFicha(ficha);
         if (problema) throw new BusinessException(problema);
 
-        const imagem = original.imagemUrl === null ? null : await this.armazenamento.copyImage({
-            caminho: original.imagemUrl, pasta: StorageFolderEnum.AGENTES,
-        });
-        const { id } = await this.fichaRepositorio.criarFicha({
+        // A imagem é copiada: apagar a cópia não apaga a da original.
+        const imagem = await this.copiarImagem(original);
+
+        // A gravação.
+        const fichaInternoCriarDto: FichaInternoCriarDto = {
             campanhaId: null,
             usuarioId: usuarioAtivo.sub,
             tipo: TipoFichaEnum.JOGADOR,
@@ -128,13 +190,54 @@ export class FichaCopiaService {
             dados: separarDados(ficha) as never,
             imagemUrl: imagem?.caminho ?? null,
             fichaOrigemId: original.id,
-        }).catch(async (erro: unknown) => {
-            if (imagem) await this.armazenamento.deleteImage(imagem);
-            if ((erro as { code?: string }).code !== REGISTRO_REPETIDO) throw erro;
-            throw new ResourceConflictException(
-                "Esta ficha já tem uma cópia. Apague a cópia para trazer de novo.",
-            );
-        });
-        return this.fichaAgenteService.recuperarFicha({ id }, usuarioAtivo);
+        };
+
+        const criada = await this.criarCopia(fichaInternoCriarDto, imagem);
+
+        // A resposta é a cópia aberta.
+        const copiaRecuperarDto: FichaRecuperarDto = {
+            id: criada.id,
+        };
+
+        const copia = await this.fichaAgenteService.recuperarFicha(copiaRecuperarDto, usuarioAtivo);
+
+        return copia;
+    }
+
+    private async copiarImagem(original: FichaRecuperadaDto): Promise<StorageImageSaved | null> {
+        if (original.imagemUrl === null) return null;
+
+        const storageImageCopy = {
+            caminho: original.imagemUrl,
+            pasta: StorageFolderEnum.AGENTES,
+        };
+
+        const imagem = await this.storageProvider.copyImage(storageImageCopy);
+
+        return imagem;
+    }
+
+    private async criarCopia(dto: FichaInternoCriarDto, imagem: StorageImageSaved | null): Promise<FichaCriadaDto> {
+        try {
+            const criada = await this.fichaRepository.criarFicha(dto);
+            return criada;
+        } catch (erro: unknown) {
+            // A cópia não existe: a imagem dela também não.
+            if (imagem) await this.storageProvider.deleteImage(imagem);
+            const erroBanco = erro as ErroBanco;
+            if (erroBanco.code !== REGISTRO_REPETIDO) throw erro;
+            throw new ResourceConflictException(MENSAGEM_COPIA_REPETIDA);
+        }
+    }
+
+    private montarCopia(copia: FichaCopiaInternoResumoDto | undefined): FichaAgenteOriginalResumoDto["copia"] {
+        if (!copia) return null;
+
+        const resumo = {
+            id: copia.id,
+            data: copia.criadaEm.toISOString(),
+        };
+
+        return resumo;
     }
 }
