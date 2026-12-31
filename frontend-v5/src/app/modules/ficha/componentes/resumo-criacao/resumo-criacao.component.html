@@ -1,5 +1,5 @@
-<app-cartao titulo="Resumo">
-    <span cartaoIndice>//</span>
+<app-cartao titulo="A ficha">
+    <span cartaoFim class="resumo-criacao__nivel">{{ dados().nivel }}</span>
     <div class="resumo-criacao">
         <div class="resumo-criacao__quem">
             <app-retrato
@@ -23,6 +23,15 @@
             <app-stat rotulo="Defesa" tamanho="fino" icone="defesa">
                 <app-numero-ficha appStatValor [alvo]="DEFESA" />
             </app-stat>
+            <app-stat rotulo="Esquivar" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="ESQUIVAR" />
+            </app-stat>
+            <app-stat rotulo="Bloquear" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="BLOQUEAR" />
+            </app-stat>
+            <app-stat rotulo="Resistir" tamanho="fino">
+                <app-numero-ficha appStatValor [alvo]="RESISTIR" />
+            </app-stat>
             <app-stat rotulo="Limite de gasto" tamanho="fino">
                 <app-numero-ficha appStatValor [alvo]="LIMITE" />
             </app-stat>
@@ -42,5 +51,16 @@
                 [variante]="dados().semDinheiro ? 'alerta' : undefined"
             />
         </div>
+        <ul class="resumo-criacao__atributos">
+            @for (atributo of atributos(); track atributo.nome) {
+                <li [attr.aria-label]="atributo.nome + ' ' + atributo.valor">
+                    <strong aria-hidden="true">{{ atributo.valor }}</strong>
+                    <span aria-hidden="true">{{ atributo.curto }}</span>
+                </li>
+            }
+        </ul>
+        @if (habilidades()) {
+            <p class="resumo-criacao__habilidades">{{ habilidades() }}</p>
+        }
     </div>
 </app-cartao>

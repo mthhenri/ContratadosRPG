@@ -1,5 +1,10 @@
 @use "../passo-criacao";
 
+// Os atributos se arrumam pela largura deste passo, como na ficha.
+:host {
+    container: ficha / inline-size;
+}
+
 .revisao {
     margin: 0;
     padding: 0;
@@ -22,9 +27,7 @@
     }
 
     &__passo {
-        font: 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
+        font: 13px var(--font-sans);
         color: var(--text-mute);
     }
 

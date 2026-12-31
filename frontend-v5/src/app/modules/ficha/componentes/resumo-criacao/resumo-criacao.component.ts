@@ -1,6 +1,10 @@
 import { Component, computed, inject } from "@angular/core";
+import {
+  ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS, NOME_ATRIBUTO,
+} from "@contratados-rpg/shared/motores/v5/atributos";
 import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
 import { NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Stat, StatValor } from "../../../../shared/ui/stat/stat.component";
@@ -25,6 +29,22 @@ export class ResumoCriacao {
   protected readonly LIMITE = { numero: NumeroAgenteEnum.LIMITE_GASTO };
   protected readonly DEFESA = { numero: NumeroAgenteEnum.DEFESA };
   protected readonly INVENTARIO = { numero: NumeroAgenteEnum.INVENTARIO };
+  protected readonly ESQUIVAR = { numero: NumeroAgenteEnum.ESQUIVAR };
+  protected readonly BLOQUEAR = { numero: NumeroAgenteEnum.BLOQUEAR };
+  protected readonly RESISTIR = { numero: NumeroAgenteEnum.RESISTIR };
+
+  protected readonly atributos = computed(() => {
+    const { atributos } = this.store.agente();
+    return [...ATRIBUTOS_FISICOS, ...ATRIBUTOS_MENTAIS].map((atributo) => ({
+      nome: NOME_ATRIBUTO[atributo], curto: NOME_ATRIBUTO[atributo].slice(0, 3),
+      valor: atributos[atributo],
+    }));
+  });
+  protected readonly habilidades = computed(() => [
+    ...this.store.agente().habilidades.map((habilidade) => HABILIDADES[habilidade].nome),
+    ...this.store.ficha()!.escolhas.habilidades
+      .flatMap(({ personalizado }) => (personalizado ? [personalizado.nome] : [])),
+  ].join(", "));
 
   protected readonly dados = computed(() => {
     const { escolhas, estado, nome, cor } = this.store.ficha()!;
@@ -33,7 +53,8 @@ export class ResumoCriacao {
       cor,
       nome: nome.trim() || "Sem nome",
       formacao: nomearFormacao(escolhas.formacao),
-      carreira: `Nível ${escolhas.nivel}, ${obterPatente(estado.patente).nome}`,
+      nivel: `nível ${escolhas.nivel}`,
+      carreira: obterPatente(estado.patente).nome,
       dinheiro: formatarDinheiro(estado.dinheiro),
       semDinheiro: estado.dinheiro < 0,
       peso: formatarNumero(pesoCarregado),

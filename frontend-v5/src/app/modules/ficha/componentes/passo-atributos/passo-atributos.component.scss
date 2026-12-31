@@ -7,16 +7,14 @@
     gap: var(--space-12);
 
     &__contagem {
-        font: 11px var(--font-mono);
+        font: 13px var(--font-sans);
         color: var(--text-mute);
         white-space: nowrap;
     }
 
     &__titulo {
         margin: 0 0 var(--space-8);
-        font: 600 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 600 13px var(--font-sans);
         color: var(--text-mute);
     }
 
@@ -43,14 +41,12 @@
     }
 
     &__nome {
-        font: 9px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font: 13px var(--font-sans);
         color: var(--text-mute);
     }
 
     &__dados {
-        font: 700 12px var(--font-mono);
+        font: 700 14px var(--font-sans);
         color: var(--text);
     }
 

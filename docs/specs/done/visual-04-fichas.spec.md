@@ -69,4 +69,4 @@ Uma de cada vez, quando o corte chegar.
   ficha", na barra, como na cópia.
 - [DECIDIDO pelo autor] 4b: marcar e gastar tudo de uma vez troca o "usar" de cada habilidade, chamando os mesmos usos,
   um por um.
-- [PROPOSTA] 4c: a cópia tem nove passos e o site tem sete. Ficam os sete de hoje, só com o desenho novo.
+- [DECIDIDO pelo autor] 4c: a cópia tem nove passos e o site tem sete. Ficam os sete de hoje, só com o desenho novo.

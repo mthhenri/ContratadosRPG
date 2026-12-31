@@ -13,6 +13,7 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { CampanhaService } from "../../../campanha/campanha.service";
 import { AvisoFicha } from "../../componentes/aviso-ficha/aviso-ficha.component";
+import { Escolha } from "../../componentes/escolha/escolha.component";
 import { ContaAberta } from "../../componentes/conta-aberta/conta-aberta.component";
 import { ContasAbertasService } from "../../componentes/conta-aberta/contas-abertas.service";
 import { Habilidades } from "../../componentes/habilidades/habilidades.component";
@@ -32,7 +33,7 @@ import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
-import { NOME_PASSO, PASSOS } from "../../passos-criacao";
+import { DICA_PASSO, NOME_PASSO, PASSOS } from "../../passos-criacao";
 import { RascunhoAgenteStore } from "../../rascunho-agente.store";
 
 const PASSO = PassoCriacaoEnum;
@@ -41,7 +42,7 @@ const PASSO = PassoCriacaoEnum;
 @Component({
   selector: "app-criar-page",
   imports: [
-    AvisoFicha, Botao, BotaoIcone, ContaAberta, Habilidades, Historia, Icone, NiveisHabilidades,
+    AvisoFicha, Botao, BotaoIcone, ContaAberta, Escolha, Habilidades, Historia, Icone, NiveisHabilidades,
     Origem, PassoAgente, PassoAtributos, PassoComeco, PassoEquipamento, PassoRevisao,
     ResumoCriacao, RouterLink, Tooltip,
   ],
@@ -71,6 +72,18 @@ export class CriarPage {
   protected readonly total = PASSOS.length;
   protected readonly indice = computed(() => PASSOS.indexOf(this.store.passo()));
   protected readonly nome = computed(() => NOME_PASSO[this.store.passo()]);
+  protected readonly dica = computed(() => DICA_PASSO[this.store.passo()]);
+  protected readonly opcoes = PASSOS.map((passo, indice) =>
+    ({ valor: passo as string, rotulo: `${indice + 1}. ${NOME_PASSO[passo]}` }));
+  /** O que ainda falta no passo aberto, ao lado dos botões. */
+  protected readonly falta = computed(() => {
+    const revisao = this.store.passo() === PASSO.REVISAO;
+    if (revisao) return this.podeCriar() ? "" : "Falta o nome do agente.";
+    // Atributos já escreve o que falta num aviso dentro do próprio passo.
+    if (this.store.passo() === PASSO.ATRIBUTOS) return "";
+    return this.store.pendencias().filter(({ passo }) => passo === this.store.passo())
+      .map(({ texto }) => texto).join(" ");
+  });
   protected readonly passos = computed(() => {
     const comPendencia = new Set(this.store.pendencias().map(({ passo }) => passo));
     const vistos = new Set(this.store.vistos());
@@ -98,6 +111,11 @@ export class CriarPage {
     const titulo = this.titulo().nativeElement;
     titulo.focus({ preventScroll: true });
     titulo.scrollIntoView?.({ block: "nearest" });
+  }
+
+  protected escolherPasso(valor: string): void {
+    const passo = PASSOS.find((candidato) => candidato === valor);
+    if (passo && passo !== this.store.passo()) this.irPara(passo);
   }
 
   protected andar(passos: number): void {

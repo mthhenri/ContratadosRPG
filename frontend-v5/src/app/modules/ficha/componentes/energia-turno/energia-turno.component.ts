@@ -10,16 +10,19 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
   selector: "app-energia-turno",
   imports: [AvisoFicha, Botao],
   template: `
-    <span class="turno-energia__conta">
-      <strong>{{ gasto() + marcas.total() }}</strong> de {{ limite() }} no turno
-    </span>
-    @if (podeEditar() && marcas.usos().length > 0) {
-      <button app-botao variante="primario" tamanho="pequeno" type="button" (click)="marcas.gastar()">
-        {{ marcas.total() > 0 ? "Gastar " + marcas.total() : "Usar" }}
-      </button>
-    }
-    @if (marcas.avisos().length > 0) {
-      <app-aviso-ficha class="turno-energia__aviso">{{ marcas.avisos().join(" ") }}</app-aviso-ficha>
+    <!-- Na criação não há turno para gastar. -->
+    @if (!criando) {
+      <span class="turno-energia__conta">
+        <strong>{{ gasto() + marcas.total() }}</strong> de {{ limite() }} no turno
+      </span>
+      @if (podeEditar() && marcas.usos().length > 0) {
+        <button app-botao variante="primario" tamanho="pequeno" type="button" (click)="marcas.gastar()">
+          {{ marcas.total() > 0 ? "Gastar " + marcas.total() : "Usar" }}
+        </button>
+      }
+      @if (marcas.avisos().length > 0) {
+        <app-aviso-ficha class="turno-energia__aviso">{{ marcas.avisos().join(" ") }}</app-aviso-ficha>
+      }
     }
   `,
   styleUrl: "./energia-turno.component.scss",
@@ -28,6 +31,7 @@ export class EnergiaTurno {
   private readonly store = inject(FichaAgenteStore);
   protected readonly marcas = inject(MarcasHabilidade);
   protected readonly podeEditar = this.store.podeEditar;
+  protected readonly criando = this.store.criando;
   protected readonly gasto = computed(() => this.store.ficha()?.estado.gastoTurno ?? 0);
   protected readonly limite = computed(() => this.store.agente()?.limiteGasto.total ?? 0);
 }

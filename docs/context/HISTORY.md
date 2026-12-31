@@ -1,8 +1,23 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-04, corte 4c: a criação no visual novo, e a visual-04 fecha
+
+Último corte da [visual-04](../specs/done/visual-04-fichas.spec.md).
+
+- **Decisão do autor:** ficam os sete passos do site, e não os nove da cópia, só com o desenho novo.
+- Título em estêncil, passos numerados à esquerda (lista suspensa no celular), o passo no meio e "A ficha" se montando
+  à direita, agora com as reações, os atributos e as habilidades. "Sair" no primeiro passo, "Voltar" nos outros, e o
+  que falta junto dos botões.
+- **Só apareceu olhando a tela**, e vinha da 4b: os atributos espremidos na Revisão, o contador de turno numa criação
+  que não tem turno e o número sumindo entre o − e o + a 1366 de largura.
+- 1839 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
+- **Verificado ao vivo** nos dois temas, em 1920×1080, 1366×700 e 360×800, sem rolagem lateral, e uma ficha criada
+  até o fim pela tela. Nem todo passo foi visto em toda combinação de tema e tamanho. Diferenças para a cópia na
+  [comparação](../specs/done/visual-04-fichas/comparacao-4c.md).
+
 ## 2026-12-30 — visual-04, corte 4b: a ficha do agente no visual novo
 
-Segundo dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md).
+Segundo dos três cortes da [visual-04](../specs/done/visual-04-fichas.spec.md).
 
 - **Sete abas em pasta** (`app-abas forma="pasta"`) e um topo em todas elas, com a foto em pontos, nome, patente,
   dinheiro, Vida, Energia e atributos. A largura que vale é a da ficha (`container`), porque as mesmas peças vivem na
@@ -15,18 +30,18 @@ Segundo dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md
 - **Só apareceu no teste:** o serviço novo precisava entrar também na criação e nos dublês de teste, e a janela não
   abre para o Golpe Esmagador, que não tem escolha a fazer.
 - 1838 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
-  Medidas, diferenças e o que ficou por olhar na [comparação](../specs/active/visual-04-fichas/comparacao-4b.md).
+  Medidas, diferenças e o que ficou por olhar na [comparação](../specs/done/visual-04-fichas/comparacao-4b.md).
 
 ## 2026-12-30 — visual-04, corte 4a: a lista de fichas no visual novo
 
-Primeiro dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md).
+Primeiro dos três cortes da [visual-04](../specs/done/visual-04-fichas.spec.md).
 
 - **Cartões em grade** com a campanha no canto, Vida e Energia em barra (`app-barra-recurso`) e "Abrir ficha". As
   fichas da 4.1.4 e as cópias dos jogadores usam o mesmo desenho.
 - **Busca**, decisão do autor, por nome, classe ou campanha, só sobre o que já está carregado.
 - **O nome da campanha** vem da lista de campanhas que a API já entrega; o resumo da ficha só traz o identificador.
 - 1838 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
-  Medidas e diferenças na [comparação](../specs/active/visual-04-fichas/comparacao-4a.md).
+  Medidas e diferenças na [comparação](../specs/done/visual-04-fichas/comparacao-4a.md).
 
 ## 2026-12-30 — visual-03-barra: barra lateral de gavetas e barra de baixo no celular
 

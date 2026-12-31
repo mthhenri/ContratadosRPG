@@ -53,8 +53,7 @@ describe("CriarPage", () => {
       titulos.push(ler(".criar__secao"));
     }
     expect(titulos).toEqual([
-      "1 Começo", "2 Agente", "3 Atributos", "4 Habilidades", "5 Origem", "6 Equipamento",
-      "7 Revisão",
+      "Começo", "Agente", "Atributos", "Habilidades", "Origem", "Equipamento", "Revisão",
     ]);
     const situacoes = [...raiz.querySelectorAll(".criar__passo")]
       .map((passo) => passo.querySelector(".criar__situacao")?.textContent ?? "");
@@ -63,8 +62,19 @@ describe("CriarPage", () => {
     ]);
     expect(achar("Criar ficha")!.disabled).toBe(true);
     clicar("Ir a Origem");
-    expect(ler(".criar__secao")).toBe("5 Origem");
+    expect(ler(".criar__secao")).toBe("Origem");
     expect(raiz.querySelector('[aria-current="step"]')!.textContent).toContain("Origem");
+  });
+
+  it("no primeiro passo sai, depois volta, e diz o que falta junto dos botões", () => {
+    const { achar, clicar, ler, raiz } = montar();
+    expect(raiz.querySelector(".criar__sair")!.getAttribute("href")).toBe("/fichas");
+    expect(achar("Voltar")).toBeFalsy();
+    clicar("Continuar");
+    expect(ler(".criar__dica")).toContain("Falta o nome");
+    expect(raiz.querySelector(".criar__sair")).toBeNull();
+    clicar("Voltar");
+    expect(ler(".criar__secao")).toBe("Começo");
   });
 
   it("com o nome, cria a ficha e a abre no lugar da criação", async () => {

@@ -9,8 +9,7 @@
         >
             <app-icone nome="voltar" />
         </a>
-        <span class="criar__indice" aria-hidden="true">//</span>
-        <h1 class="criar__titulo">Novo agente</h1>
+        <h1 class="criar__titulo">Criar agente</h1>
         <span class="criar__regua"></span>
         <span class="criar__guardado">Rascunho neste aparelho</span>
     </header>
@@ -32,11 +31,15 @@
         </app-aviso-ficha>
     }
 
-    <div class="criar__progresso" aria-hidden="true">
-        <span class="criar__progresso-texto">{{ indice() + 1 }}/{{ total }}</span>
-        <span class="criar__trilho">
-            <span class="criar__enchimento" [style.width.%]="((indice() + 1) / total) * 100"></span>
-        </span>
+    <div class="criar__onde">
+        <span class="criar__onde-conta">{{ indice() + 1 }} de {{ total }}</span>
+        <app-escolha
+            class="criar__onde-passo"
+            rotulo="Passo"
+            [opcoes]="opcoes"
+            [valor]="store.passo()"
+            (escolheu)="escolherPasso($event)"
+        />
     </div>
 
     <div class="criar__colunas">
@@ -75,11 +78,10 @@
         </nav>
 
         <div class="criar__conteudo">
-            <h2 #titulo class="criar__secao" tabindex="-1">
-                <span class="criar__indice" aria-hidden="true">{{ indice() + 1 }}</span>
-                {{ nome() }}
-                <span class="criar__regua"></span>
-            </h2>
+            <header class="criar__cabeca">
+                <h2 #titulo class="criar__secao" tabindex="-1">{{ nome() }}</h2>
+                <p class="criar__frase">{{ dica() }}</p>
+            </header>
             @switch (store.passo()) {
                 @case (PASSO.COMECO) {
                     <app-passo-comeco />
@@ -106,49 +108,59 @@
                     <app-passo-revisao (pediuPasso)="irPara($event)" />
                 }
             }
+        <footer class="criar__rodape">
+            @if (indice() === 0) {
+                <a
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    class="criar__sair"
+                    [routerLink]="voltar().rota"
+                >
+                    Sair
+                </a>
+            } @else {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="andar(-1)"
+                >
+                    Voltar
+                </button>
+            }
+            <span class="criar__dica">{{ falta() }}</span>
+            @if (indice() < total - 1) {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="andar(1)"
+                >
+                    Continuar
+                </button>
+            } @else {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    [carregando]="store.enviando()"
+                    [disabled]="!podeCriar()"
+                    (click)="criar()"
+                >
+                    Criar ficha
+                </button>
+            }
+        </footer>
         </div>
 
         <app-resumo-criacao class="criar__resumo" />
     </div>
 
-    <footer class="criar__rodape">
-        <button
-            app-botao
-            variante="secundario"
-            estilo="contorno"
-            tamanho="medio"
-            type="button"
-            [disabled]="indice() === 0"
-            (click)="andar(-1)"
-        >
-            Voltar
-        </button>
-        @if (indice() < total - 1) {
-            <button
-                app-botao
-                variante="primario"
-                tamanho="medio"
-                type="button"
-                (click)="andar(1)"
-            >
-                Continuar
-            </button>
-        } @else {
-            @if (!podeCriar()) {
-                <span class="criar__dica">Falta o nome do agente.</span>
-            }
-            <button
-                app-botao
-                variante="primario"
-                tamanho="medio"
-                type="button"
-                [carregando]="store.enviando()"
-                [disabled]="!podeCriar()"
-                (click)="criar()"
-            >
-                Criar ficha
-            </button>
-        }
-    </footer>
 </section>
 <app-conta-aberta />

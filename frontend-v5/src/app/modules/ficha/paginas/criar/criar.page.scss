@@ -6,9 +6,12 @@
 }
 
 .criar {
+    max-width: 1280px;
+    margin: 0 auto;
+
     @include bp.mobile {
-        // O lugar da barra de baixo, que fica presa no rodapé.
-        padding-bottom: calc(70px + env(safe-area-inset-bottom));
+        // O lugar do rodapé, preso acima da barra de baixo.
+        padding-bottom: calc(128px + env(safe-area-inset-bottom));
     }
 
     &__cabecalho {
@@ -30,11 +33,6 @@
         }
     }
 
-    &__indice {
-        // O índice não existe no visual novo.
-        display: none;
-    }
-
     &__titulo {
         @include titulo.pagina;
 
@@ -43,16 +41,11 @@
 
     &__regua {
         flex: 1;
-        min-width: 0;
-        height: 1px;
-        background: var(--border);
     }
 
     &__guardado {
         flex: none;
-        font: 600 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 13px var(--font-sans);
         color: var(--text-mute);
 
         @include bp.mobile {
@@ -64,46 +57,37 @@
         margin-bottom: var(--space-16);
     }
 
-    &__progresso {
+    &__onde {
         display: none;
 
         @include bp.mobile {
             display: flex;
             align-items: center;
             gap: var(--space-12);
-            margin-bottom: var(--space-12);
+            margin-bottom: var(--space-16);
         }
     }
 
-    &__progresso-texto {
-        font: 700 11px var(--font-mono);
-        color: var(--accent);
+    &__onde-conta {
+        flex: none;
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
     }
 
-    &__trilho {
+    // O rótulo do seletor fica só para o leitor de tela.
+    &__onde-passo {
         flex: 1;
-        height: 3px;
-        overflow: hidden;
-        background: var(--border-strong);
-        border-radius: var(--radius-tight);
     }
 
-    &__enchimento {
-        display: block;
-        height: 100%;
-        background: var(--accent);
-        transition: width 0.2s ease;
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
+    &__onde-passo ::ng-deep .escolha__rotulo {
+        display: none;
     }
 
     &__colunas {
         display: grid;
-        grid-template-columns: 200px minmax(0, 1fr) 300px;
+        grid-template-columns: 204px minmax(0, 1fr) 316px;
         align-items: start;
-        gap: var(--gap-grid);
+        gap: var(--space-24, 24px);
 
         @include bp.tablet {
             grid-template-columns: 180px minmax(0, 1fr);
@@ -125,11 +109,6 @@
     }
 
     &__trilha {
-        padding: var(--space-8);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-card);
-
         @include bp.mobile {
             display: none;
         }
@@ -153,16 +132,16 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 10px;
-        min-height: 48px;
-        padding: 6px 8px;
+        gap: var(--space-12);
+        min-height: 44px;
+        padding: 4px 8px;
         text-align: left;
-        color: var(--text-dim);
+        color: var(--text-mute);
         border-radius: var(--radius-control);
 
         &--ativo {
             color: var(--text);
-            background: var(--accent-dim);
+            background: var(--surface);
         }
     }
 
@@ -170,17 +149,16 @@
         display: grid;
         flex: none;
         place-items: center;
-        width: 26px;
-        height: 26px;
-        font: 700 11px var(--font-mono);
+        width: 27px;
+        height: 27px;
+        font: 600 14px var(--font-sans);
         color: var(--text-mute);
-        border: 1px solid var(--border-strong);
+        background: var(--surface);
         border-radius: var(--radius-control);
 
         .criar__passo--ativo & {
             color: var(--accent-text);
             background: var(--accent);
-            border-color: var(--accent);
         }
     }
 
@@ -193,9 +171,7 @@
     }
 
     &__nome {
-        font: 600 11px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font: 500 15px/1.25 var(--font-sans);
     }
 
     &__situacao {
@@ -220,15 +196,16 @@
         min-width: 0;
     }
 
-    &__secao {
+    &__cabeca {
         display: flex;
-        align-items: center;
-        gap: var(--space-12);
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__secao {
         margin: 0;
         scroll-margin-top: calc(var(--altura-topbar) + var(--space-16));
-        font: 700 14px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 700 20px/1.2 var(--font-sans);
         color: var(--text);
 
         // O foco só serve para o teclado e o leitor de tela recomeçarem daqui.
@@ -237,14 +214,16 @@
         }
     }
 
+    &__frase {
+        margin: 0;
+        font: 15px/1.35 var(--font-sans);
+        color: var(--text-mute);
+    }
+
     &__rodape {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: var(--space-12);
-        margin-top: var(--space-16);
-        padding-top: var(--space-16);
-        border-top: 1px solid var(--border);
 
         @include bp.mobile {
             position: fixed;
@@ -252,19 +231,41 @@
             inset: auto 0 var(--altura-barra-celular);
             margin: 0;
             padding: 10px 12px;
-            background: var(--surface);
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: var(--space-8) var(--space-12);
         }
 
-        button {
+        button,
+        a {
             @include bp.mobile {
                 min-height: bp.$alvo-toque;
             }
         }
     }
 
+    &__sair {
+        text-decoration: none;
+    }
+
     &__dica {
-        margin-left: auto;
-        font: 12px var(--font-sans);
-        color: var(--warning-texto);
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+        font: 14px/1.35 var(--font-sans);
+        color: var(--text-mute);
+
+        // No celular o texto ganha a linha toda, em cima dos botões.
+        @include bp.mobile {
+            order: -1;
+            flex-basis: 100%;
+            text-align: left;
+
+            &:empty {
+                display: none;
+            }
+        }
     }
 }

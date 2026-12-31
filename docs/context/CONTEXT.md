@@ -60,9 +60,9 @@
 > `frontend-v5` está entrando em oito partes ([visual-site-v5](../specs/backlog/visual-site-v5.spec.md)): a
 > [base](../specs/done/visual-01-base.spec.md), o [login](../specs/done/visual-02-login.spec.md) com o criar
 > conta e a [barra](../specs/done/visual-03-barra.spec.md) estão prontos. O conteúdo das outras telas segue com a disposição antiga até a parte
-> de cada uma. Na parte 4, a
-> [visual-04](../specs/active/visual-04-fichas.spec.md), a lista de fichas e a ficha do agente estão
-> prontas. **Próxima tarefa:** o corte 4c, a criação, quando o autor mandar. O resto da 5.0.0 espera
+> de cada uma. A parte 4, a
+> [visual-04](../specs/done/visual-04-fichas.spec.md) (lista de fichas, ficha do agente e criação), está
+> pronta. **Próxima tarefa:** a parte 5, a campanha, quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).
