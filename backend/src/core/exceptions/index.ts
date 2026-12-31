@@ -9,3 +9,4 @@ export { UnknownFieldException } from "./unknown-field.exception";
 export { ReadOnlyFieldException } from "./read-only-field.exception";
 export { NothingToSaveException } from "./nothing-to-save.exception";
 export { MissingDtoTransformException } from "./missing-dto-transform.exception";
+export { MalformedFileException } from "./malformed-file.exception";

@@ -1,5 +1,12 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — API: o padrão se espalha pelas features
+
+Cada feature é comparada com o código anterior em cópias do banco local, com os mesmos pedidos nas duas APIs.
+
+- `patchnote`: só a forma de escrever; o arquivo malformado virou `MalformedFileException` (ainda 500). 18 pedidos,
+  nenhuma diferença.
+
 ## 2026-12-31 — API: padrão de escrita aprovado
 
 - O autor revisou o código e fechou as regras: objeto declarado antes e uma propriedade por linha, sem spread, variável

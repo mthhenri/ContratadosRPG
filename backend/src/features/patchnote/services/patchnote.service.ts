@@ -1,31 +1,32 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from "@nestjs/common";
 import type {
-  PatchnoteCacheReiniciadoDto,
-  PatchnoteRecuperadoDto,
-  PatchnoteRecuperarDto,
-  PatchnoteResumoDto,
-} from '@contratados-rpg/shared/dtos/patchnote';
-import { ehVersaoPatchnoteValida } from '@contratados-rpg/shared/validators';
+    PatchnoteCacheReiniciadoDto,
+    PatchnoteRecuperadoDto,
+    PatchnoteRecuperarDto,
+    PatchnoteResumoDto,
+} from "@contratados-rpg/shared/dtos/patchnote";
+import { ehVersaoPatchnoteValida } from "@contratados-rpg/shared/validators";
+import { MalformedFileException, ResourceNotFoundException } from "../../../core/exceptions";
 import {
-  ARMAZENAMENTO_PROVEDOR,
-  StorageFolderEnum,
-  type StorageProvider,
-} from '../../../core/storage';
-import { ResourceNotFoundException } from '../../../core/exceptions';
-import {
-  interpretarIndicePatchnotes,
-  interpretarPatchnote,
-  ordenarPatchnotes,
-} from '../utils/patchnote-formato.util';
+    ARMAZENAMENTO_PROVEDOR,
+    StorageFolderEnum,
+    type StorageProvider,
+    type StorageTextRead,
+} from "../../../core/storage";
+import { interpretarIndicePatchnotes, interpretarPatchnote, ordenarPatchnotes } from "../utils/patchnote-formato.util";
 
 /** Tempo de vida de cada entrada do cache: as notas mudam a cada versão, não a cada visita. */
 export const PATCHNOTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-const NOME_INDICE = 'indice.json';
+const NOME_ENTIDADE = "Patchnote";
+const NOME_INDICE = "indice.json";
+const EXTENSAO_NOTA = ".md";
+const CHAVE_INDICE = "indice";
+const PREFIXO_CHAVE_NOTA = "nota:";
 
 interface EntradaCache<T> {
-  readonly expiraEm: number;
-  readonly valor: Promise<T>;
+    readonly expiraEm: number;
+    readonly valor: Promise<T>;
 }
 
 /**
@@ -41,73 +42,138 @@ interface EntradaCache<T> {
  */
 @Injectable()
 export class PatchnoteService {
-  private readonly cache = new Map<string, EntradaCache<unknown>>();
+    private readonly cache = new Map<string, EntradaCache<unknown>>();
 
-  constructor(
-    @Inject(ARMAZENAMENTO_PROVEDOR) private readonly storageProvider: StorageProvider,
-  ) {}
+    constructor(@Inject(ARMAZENAMENTO_PROVEDOR) private readonly storageProvider: StorageProvider) {}
 
-  /** Índice de versões publicadas, da mais nova para a mais antiga. */
-  async listarPatchnotes(): Promise<PatchnoteResumoDto[]> {
-    return this.memorizar('indice', async () => {
-      const texto = await this.storageProvider.readText({
-        pasta: StorageFolderEnum.PATCHNOTES,
-        nomeArquivo: NOME_INDICE,
-      });
-      return ordenarPatchnotes(interpretarIndicePatchnotes(texto));
-    });
-  }
+    /** Índice de versões publicadas, da mais nova para a mais antiga. */
+    async listarPatchnotes(): Promise<PatchnoteResumoDto[]> {
+        // O índice, do cache ou do armazenamento.
+        let leitura = this.recuperarLeitura<PatchnoteResumoDto[]>(CHAVE_INDICE);
+        if (!leitura) {
+            leitura = this.carregarIndice();
+            void this.guardarLeitura(CHAVE_INDICE, leitura);
+        }
 
-  /** Nota completa de uma versão publicada. */
-  async recuperarPatchnote(dto: PatchnoteRecuperarDto): Promise<PatchnoteRecuperadoDto> {
-    if (!ehVersaoPatchnoteValida(dto.versao)) {
-      throw new ResourceNotFoundException('Patchnote');
-    }
-    const indice = await this.listarPatchnotes();
-    if (!indice.some((item) => item.versao === dto.versao)) {
-      throw new ResourceNotFoundException('Patchnote');
+        const indice = await leitura;
+
+        return indice;
     }
 
-    return this.memorizar(`nota:${dto.versao}`, async () => {
-      const texto = await this.storageProvider.readText({
-        pasta: StorageFolderEnum.PATCHNOTES,
-        nomeArquivo: `${dto.versao}.md`,
-      });
-      if (texto === null) {
-        throw new ResourceNotFoundException('Patchnote');
-      }
-      const leitura = interpretarPatchnote(texto);
-      if ('erros' in leitura || leitura.patchnote.versao !== dto.versao) {
-        throw new Error(`Patchnote ${dto.versao} malformado no armazenamento.`);
-      }
-      return leitura.patchnote;
-    });
-  }
+    /** Nota completa de uma versão publicada. */
+    async recuperarPatchnote(dto: PatchnoteRecuperarDto): Promise<PatchnoteRecuperadoDto> {
+        // A versão vira nome de arquivo: só passa no formato X.Y.Z.
+        if (!ehVersaoPatchnoteValida(dto.versao)) throw new ResourceNotFoundException(NOME_ENTIDADE);
 
-  /**
-   * Esvazia o cache inteiro (índice e notas) — a próxima leitura volta ao armazenamento. Uma leitura
-   * em voo não é afetada: quem já a aguarda recebe o resultado, mas ela não volta ao cache.
-   */
-  reiniciarCache(): PatchnoteCacheReiniciadoDto {
-    const entradasRemovidas = this.cache.size;
-    this.cache.clear();
-    return { entradasRemovidas };
-  }
+        // E só se estiver no índice.
+        const indice = await this.listarPatchnotes();
+        const publicada = this.avaliarVersaoPublicada(indice, dto);
+        if (!publicada) throw new ResourceNotFoundException(NOME_ENTIDADE);
 
-  private memorizar<T>(chave: string, carregar: () => Promise<T>): Promise<T> {
-    const agora = Date.now();
-    const existente = this.cache.get(chave) as EntradaCache<T> | undefined;
-    if (existente && existente.expiraEm > agora) {
-      return existente.valor;
+        // A nota, do cache ou do armazenamento.
+        const chave = `${PREFIXO_CHAVE_NOTA}${dto.versao}`;
+        let leitura = this.recuperarLeitura<PatchnoteRecuperadoDto>(chave);
+        if (!leitura) {
+            leitura = this.carregarNota(dto);
+            void this.guardarLeitura(chave, leitura);
+        }
+
+        const patchnote = await leitura;
+
+        return patchnote;
     }
-    const valor = carregar();
-    const entrada: EntradaCache<T> = { expiraEm: agora + PATCHNOTE_CACHE_TTL_MS, valor };
-    this.cache.set(chave, entrada);
-    valor.catch(() => {
-      if (this.cache.get(chave) === entrada) {
-        this.cache.delete(chave);
-      }
-    });
-    return valor;
-  }
+
+    /**
+     * Esvazia o cache inteiro (índice e notas) — a próxima leitura volta ao armazenamento. Uma leitura
+     * em voo não é afetada: quem já a aguarda recebe o resultado, mas ela não volta ao cache.
+     */
+    reiniciarCache(): PatchnoteCacheReiniciadoDto {
+        // Quantas entradas havia.
+        const patchnoteCacheReiniciadoDto: PatchnoteCacheReiniciadoDto = {
+            entradasRemovidas: this.cache.size,
+        };
+
+        // Nenhuma fica.
+        this.cache.clear();
+
+        return patchnoteCacheReiniciadoDto;
+    }
+
+    // ── Leitura do armazenamento ────────────────────────────────────────
+
+    private async carregarIndice(): Promise<PatchnoteResumoDto[]> {
+        // O arquivo do índice.
+        const storageTextRead: StorageTextRead = {
+            pasta: StorageFolderEnum.PATCHNOTES,
+            nomeArquivo: NOME_INDICE,
+        };
+
+        const texto = await this.storageProvider.readText(storageTextRead);
+
+        // Interpretado e ordenado.
+        const itens = interpretarIndicePatchnotes(texto);
+        const indice = ordenarPatchnotes(itens);
+
+        return indice;
+    }
+
+    private async carregarNota(dto: PatchnoteRecuperarDto): Promise<PatchnoteRecuperadoDto> {
+        // O arquivo da nota.
+        const storageTextRead: StorageTextRead = {
+            pasta: StorageFolderEnum.PATCHNOTES,
+            nomeArquivo: `${dto.versao}${EXTENSAO_NOTA}`,
+        };
+
+        const texto = await this.storageProvider.readText(storageTextRead);
+        if (texto === null) throw new ResourceNotFoundException(NOME_ENTIDADE);
+
+        // A nota tem de estar bem formada e dizer a mesma versão do nome.
+        const leitura = interpretarPatchnote(texto);
+        if ("erros" in leitura || leitura.patchnote.versao !== dto.versao) {
+            throw new MalformedFileException(`Patchnote ${dto.versao} malformado no armazenamento.`);
+        }
+
+        const patchnote = leitura.patchnote;
+
+        return patchnote;
+    }
+
+    // ── Cache ───────────────────────────────────────────────────────────
+
+    /** A leitura guardada, enquanto estiver no prazo. */
+    private recuperarLeitura<T>(chave: string): Promise<T> | null {
+        const entrada = this.cache.get(chave) as EntradaCache<T> | undefined;
+        if (!entrada || entrada.expiraEm <= Date.now()) return null;
+
+        const leitura = entrada.valor;
+
+        return leitura;
+    }
+
+    /** Guarda a leitura antes de ela terminar: pedidos simultâneos dividem o mesmo acesso. */
+    private async guardarLeitura<T>(chave: string, leitura: Promise<T>): Promise<void> {
+        const entrada: EntradaCache<T> = {
+            expiraEm: Date.now() + PATCHNOTE_CACHE_TTL_MS,
+            valor: leitura,
+        };
+
+        this.cache.set(chave, entrada);
+
+        // Uma leitura que falha sai do cache: o erro nunca fica guardado. Quem a pediu recebe a falha.
+        try {
+            await leitura;
+        } catch {
+            if (this.cache.get(chave) === entrada) this.cache.delete(chave);
+        }
+    }
+
+    // ── Validações ──────────────────────────────────────────────────────
+
+    private avaliarVersaoPublicada(indice: readonly PatchnoteResumoDto[], dto: PatchnoteRecuperarDto): boolean {
+        for (const item of indice) {
+            if (item.versao === dto.versao) return true;
+        }
+
+        return false;
+    }
 }
