@@ -20,6 +20,7 @@
     "test": "npm run test --workspaces --if-present",
     "predev": "npm run db:up",
     "dev": "concurrently -k -n backend,frontend -c red,gray \"npm:backend:dev\" \"npm:frontend:dev\"",
+    "dev:v5": "concurrently -k -n backend,frontend -c red,gray \"npm:backend:dev\" \"npm:frontend-v5:dev\"",
     "predev:watch": "npm run db:up",
     "dev:watch": "concurrently -k -n shared,backend,frontend -c yellow,red,gray \"npm:shared:watch\" \"npm:backend:dev\" \"npm:frontend:dev\"",
     "shared:watch": "npm run build --workspace=shared -- --watch --preserveWatchOutput",
