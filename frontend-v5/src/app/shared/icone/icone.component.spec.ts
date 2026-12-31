@@ -197,100 +197,101 @@ describe('Icone', () => {
     expect(assinatura('senha')).not.toBe(assinatura('vincular'));
   });
 
-    // M10-03: desenhos aprovados em ICO[nome].op[dec], sem escolhas locais do navegador.
+    // Identidade: desenhos aprovados pelo autor (M10-03 e lote 3 do refino, icones-v5).
     const identidade: ReadonlyArray<readonly [IconeNome, string]> = [
         [
             "combatente",
-            "<path d=\"M4 4l10.5 10.5M4 4h3.5l9 9M20 4l-10.5 10.5M20 4h-3.5l-9 9\"/>" +
-            "<path d=\"M13 16.5l4.5-4.5M7 12l4.5 4.5M16 15l4 4M8 15l-4 4\"/>",
+            "<path d=\"M3 3l14 14M3 3h3.500L19 15.500M3 3v3.500L15.500 19\"/>" +
+            "<path d=\"M14 20l6-6M17 17l4 4\"/>" +
+            "<path d=\"M21 3h-3.500l-5 5M21 3v3.500l-5 5M8 12.500 4.500 16M11.500 16 8 19.500M4 14l6 6M7 17l-4 4\"/>",
         ],
         [
             "especialista",
-            "<circle cx=\"12\" cy=\"12\" r=\"9\"/>" +
-            "<path d=\"M15.5 8.5 13.4 13.4 8.5 15.5l2.1-4.9z\"/>",
+            "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/>" +
+            "<path d=\"M16 8l-2.500 5.500L8 16l2.500-5.500z\"/>" +
+            "<path d=\"M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2\" stroke-width=\"1.1\"/>",
         ],
         [
             "suporte",
-            "<circle cx=\"12\" cy=\"12\" r=\"9\"/>" +
+            "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/>" +
             "<path d=\"M10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z\"/>",
         ],
         [
             "lutador",
-            "<rect x=\"5\" y=\"6.5\" width=\"3\" height=\"11\" rx=\"1\"/>" +
-            "<rect x=\"16\" y=\"6.5\" width=\"3\" height=\"11\" rx=\"1\"/>" +
-            "<path d=\"M8 12h8M3 9.5v5M21 9.5v5\"/>",
+            "<path d=\"M12 2l3 3v10H9V5z\"/>" +
+            "<path d=\"M5 15h14M12 15v5\"/>" +
+            "<circle cx=\"12\" cy=\"21\" r=\"1\"/>" +
+            "<path d=\"M12 5v10\" stroke-width=\"1.1\"/>",
         ],
         [
             "mercenario",
-            "<circle cx=\"12\" cy=\"12\" r=\"7\"/>" +
-            "<path d=\"M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4\"/>" +
-            "<circle cx=\"12\" cy=\"12\" r=\".8\" fill=\"currentColor\"/>",
+            "<circle cx=\"12\" cy=\"12\" r=\"7.5\"/>" +
+            "<path d=\"M12 2v5M12 17v5M2 12h5M17 12h5\"/>" +
+            "<path d=\"M12 12h.010\" stroke-width=\"1.1\"/>",
         ],
         [
             "vanguarda",
-            "<path d=\"M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z\"/>" +
-            "<path d=\"M8.5 13.5 12 10l3.5 3.5\"/>",
+            "<path d=\"M12 2.5l8 3V11c0 5-3.5 8.5-8 10.500-4.500-2-8-5.500-8-10.500V5.500z\"/>" +
+            "<path d=\"M8 12l4-4 4 4\"/>" +
+            "<path d=\"M8 16l4-4 4 4\" stroke-width=\"1.1\"/>",
         ],
         [
             "engenheiro",
-            "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17a2.1 2.1 0 0 0 3 3l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z\"/>",
+            "<path d=\"M14.500 6.500a4 4 0 0 0-5.300 5.300L4 17a2.100 2.100 0 0 0 3 3l5.200-5.200a4 4 0 0 0 5.300-5.300l-2.500 2.500-2.500-.500-.500-2.500z\"/>" +
+            "<path d=\"M5.700 18.300h.010\" stroke-width=\"1.1\"/>",
         ],
         [
             "assassino",
-            "<g transform=\"rotate(45 12 12)\">" +
-            "<path d=\"M12 2.5 14 5v8.5h-4V5z\"/>" +
-            "<path d=\"M8 13.5h8\"/>" +
-            "<path d=\"M12 13.5v5\"/>" +
-            "<circle cx=\"12\" cy=\"20\" r=\"1.5\"/>" +
-            "</g>",
+            "<path d=\"M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z\"/>" +
+            "<circle cx=\"12\" cy=\"12\" r=\"1.8\" stroke-width=\"1.1\"/>" +
+            "<path d=\"M14.500 9.500 17 7M14.500 14.500 17 17M9.500 14.500 7 17M9.500 9.500 7 7\" stroke-width=\"1.1\"/>",
         ],
         [
             "academico",
-            "<path d=\"M2.5 9 12 5l9.5 4L12 13z\"/>" +
-            "<path d=\"M6.5 11v4.5c3 2.5 8 2.5 11 0V11\"/>" +
-            "<path d=\"M21.5 9v5\"/>",
+            "<circle cx=\"6.5\" cy=\"14\" r=\"4\"/>" +
+            "<circle cx=\"17.5\" cy=\"14\" r=\"4\"/>" +
+            "<path d=\"M10.500 13c1-1 2-1 3 0M2.500 14 5 6h2M21.500 14 19 6h-2\"/>",
         ],
         [
             "paramedico",
-            "<path d=\"M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z\"/>",
+            "<path d=\"M3 8h18v12H3zM9 8V4h6v4\"/>" +
+            "<path d=\"M12 11v6M9 14h6\"/>",
         ],
         [
             "diplomata",
-            "<path d=\"M12 4v16M7.5 20h9M5 7h14\"/>" +
-            "<path d=\"M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z\"/>",
+            "<path d=\"M12 4v16M7.500 20h9M5 7h14\"/>" +
+            "<path d=\"M5 7 2 13a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z\"/>" +
+            "<circle cx=\"12\" cy=\"3.5\" r=\"1\" stroke-width=\"1.1\"/>",
         ],
         [
             "comandante",
-            "<path d=\"M5 9l7-4 7 4M5 14l7-4 7 4M5 19l7-4 7 4\"/>",
+            "<path d=\"M5 9l7-5 7 5M5 14l7-5 7 5M5 19l7-5 7 5\"/>",
         ],
         [
             "bestial",
-            "<path d=\"M6 3.5c-1.5 5-.5 11 2.5 16.5\"/>" +
-            "<path d=\"M11 3c-1.3 5.5-.3 11.5 3 17.5\"/>" +
-            "<path d=\"M16 3.5c-1 5 0 10 3 15\"/>",
+            "<path d=\"M6 3c-2 6-1 12 3 18-.5-6-1-12-3-18zM12 2c-2 7-1 13 3 20 0-7-.5-13-3-20zM18 3c-2 5-1 10 3 15 0-6-.5-10-3-15z\"/>",
         ],
         [
             "artificial",
-            "<rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/>" +
-            "<rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\".5\"/>" +
-            "<path d=\"M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21\"/>",
+            "<path d=\"M6 6h12v12H6z\"/>" +
+            "<path d=\"M9.500 9.500h5v5h-5z\" stroke-width=\"1.1\"/>" +
+            "<path d=\"M9 2.500V6M15 2.500V6M9 18v3.500M15 18v3.500M2.500 9H6M2.500 15H6M18 9h3.500M18 15h3.500\"/>",
         ],
         [
             "hibrido",
-            "<path d=\"M7 3c0 6 10 6 10 12s-10 3-10 6\"/>" +
-            "<path d=\"M17 3c0 6-10 6-10 12s10 3 10 6\"/>" +
-            "<path d=\"M8.5 6.5h7M9 12h6M8.5 17.5h7\"/>",
+            "<path d=\"M7 2.500c0 7 10 7 10 9.500s-10 2.500-10 9.500M17 2.500c0 7-10 7-10 9.500s10 2.500 10 9.500\"/>" +
+            "<path d=\"M8 5h8M9.500 9h5M9.500 15h5M8 19h8\" stroke-width=\"1.1\"/>",
         ],
         [
             "civil",
-            "<circle cx=\"12\" cy=\"8\" r=\"4\"/>" +
-            "<path d=\"M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5\"/>",
+            "<circle cx=\"12\" cy=\"8\" r=\"4.5\"/>" +
+            "<path d=\"M4 21a8 7 0 0 1 16 0\"/>",
         ],
         [
             "npc",
-            "<circle cx=\"12\" cy=\"6\" r=\"2.5\"/>" +
-            "<path d=\"M9.5 10h5l1 7h-7z\"/>" +
-            "<path d=\"M6.5 20.5h11M7.5 17h9\"/>",
+            "<circle cx=\"12\" cy=\"6\" r=\"3\"/>" +
+            "<path d=\"M9 11h6l1.500 7h-9zM6 21.500h12\"/>" +
+            "<path d=\"M7.500 18h9\" stroke-width=\"1.1\"/>",
         ],
     ];
 
@@ -335,7 +336,7 @@ describe('Icone', () => {
             '<svg xmlns="http://www.w3.org/2000/svg">' + desenho + "</svg>",
             "image/svg+xml",
         ).documentElement;
-        // Compara toda a árvore, incluindo transform da adaga e preenchimento da mira.
+        // Compara toda a árvore.
         function descrever(elemento: Element): unknown {
             return {
                 nome: elemento.localName,
@@ -415,7 +416,8 @@ describe('Icone', () => {
     it("distingue os 21 ícones entre si e dos vizinhos que podem se confundir", () => {
         const nomes: IconeNome[] = [
             ...dano, ...categorias, ...reacoes, ...fragmentos,
-            "fragmento", "link", "chama", "civil", "defesa", "explosivos", "corpo-a-corpo", "armas-de-fogo",
+            // `civil` fica de fora: o autor escolheu para ele a mesma pessoa de `habilidade-personalidade`.
+            "fragmento", "link", "chama", "defesa", "explosivos", "corpo-a-corpo", "armas-de-fogo",
         ];
         const formas = nomes.map(assinatura);
         expect(formas.every((forma) => forma !== "")).toBe(true);

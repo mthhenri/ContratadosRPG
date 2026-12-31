@@ -28,6 +28,10 @@ continuam nossos, num padrão único. Vale só para o `frontend-v5/`.
 - [DECIDIDO pelo autor] Lote de dano, habilidade e reação (aplicado em 31/12/2026): físico e geral ficam com o
   desenho antigo (o físico com as linhas de dentro finas); entram o dano Mental e a reação Resistir, os da cópia clicável.
 
+- [DECIDIDO pelo autor] Lote de classes e arquétipos (31/12/2026): opção A da prancha nas classes, arquétipos e
+  figuras; o guerreiro fica com o halter até haver desenho melhor. Revistos depois: combatente com as espadas
+  finas, guerreiro com o espadão, assassino com a estrela ninja e analista com os óculos.
+
 ## Parte 3: ícones novos
 
 - [PROPOSTA] Condições (só 3 das 28 têm ícone), os 10 atributos, dinheiro, deslocamento, iniciativa e lesão.

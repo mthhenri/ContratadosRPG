@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — ícones do site da 5.0.0: classes e arquétipos
+
+- Desenhos escolhidos pelo autor em duas pranchas. Combatente, guerreiro, assassino e analista ganharam uma segunda
+  rodada: espadas finas, espadão, estrela ninja e óculos. Os nomes dos glifos (`lutador`, `mercenario`, `academico`)
+  continuam os da 4.1.
+- O civil ficou com a mesma pessoa de `habilidade-personalidade`, por escolha do autor.
+- 1841 testes do `frontend-v5`, lint sem erros e build aprovado. Nenhuma tela usa estes glifos ainda: o app subiu sem
+  erro, e o desenho foi conferido só em prancha.
+
 ## 2026-12-31 — ícones do site da 5.0.0: dano, habilidade e reação
 
 - Desenhos escolhidos pelo autor em pranchas. Entram o dano **Mental** e a reação **Resistir**, os da cópia clicável;
