@@ -1,5 +1,5 @@
+// O corpo da campanha em pastas, igual para o Mestre, o jogador e quem assiste.
 @use "tema/breakpoints" as bp;
-@use "tema/titulo" as titulo;
 
 :host {
     display: flex;
@@ -15,104 +15,7 @@
     }
 }
 
-.mestre {
-    &__topo {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, min(860px, 54%));
-        gap: var(--space-20);
-        margin-bottom: var(--space-12);
-
-        @include bp.tablet {
-            grid-template-columns: minmax(0, 1fr);
-            gap: var(--space-12);
-        }
-    }
-
-    &__identidade {
-        position: relative;
-        isolation: isolate;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 11px;
-        min-width: 0;
-    }
-
-    // O emblema grande e apagado atrás do nome, como na cópia.
-    &__selo {
-        position: absolute;
-        z-index: -1;
-        top: 50%;
-        right: 0;
-        width: 260px;
-        height: 247px;
-        transform: translateY(-50%);
-        background: var(--text);
-        opacity: 0.08;
-        mask: url("/marcas/contratados-emblema.svg") center / contain no-repeat;
-        pointer-events: none;
-
-        @include bp.celular {
-            width: 150px;
-            height: 142px;
-        }
-    }
-
-    // No computador, a barra lateral já leva às campanhas.
-    &__voltar {
-        display: none;
-        align-self: flex-start;
-
-        @include bp.celular {
-            display: inline-flex;
-            min-height: bp.$alvo-toque;
-        }
-    }
-
-    &__nome {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        min-width: 0;
-    }
-
-    &__titulo {
-        @include titulo.pagina;
-
-        min-width: 0;
-    }
-
-    &__mais {
-        flex: none;
-
-        @include bp.celular {
-            width: bp.$alvo-toque;
-            height: bp.$alvo-toque;
-            margin-left: auto;
-        }
-    }
-
-    &__linha {
-        margin: 0;
-        font: 16px/1.4 var(--font-sans);
-        color: var(--text-mute);
-    }
-
-    &__descricao {
-        margin: 0;
-        font: 16px/1.5 var(--font-sans);
-        white-space: pre-line;
-        color: var(--text);
-        overflow-wrap: anywhere;
-
-        &--recolhida {
-            display: -webkit-box;
-            overflow: hidden;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-        }
-    }
-
+.pastas {
     // No celular as quatro abas só cabem sem o ícone.
     &__abas app-icone {
         @include bp.mobile {
@@ -147,7 +50,7 @@
         @container campanha (max-width: 1380px) {
             grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
 
-            > .mestre__rolagens {
+            > .pastas__rolagens {
                 grid-column: 1 / -1;
             }
         }
@@ -215,13 +118,13 @@
 
 // No celular, a ordem da cópia: a cena, quem está na mesa, as rolagens e o resto.
 @include bp.celular {
-    .mestre {
+    .pastas {
         &__mesa {
             display: flex;
             flex-direction: column;
         }
 
-        &__coluna:not(.mestre__rolagens) {
+        &__coluna:not(.pastas__rolagens) {
             display: contents;
         }
 

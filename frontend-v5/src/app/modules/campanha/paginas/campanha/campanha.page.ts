@@ -11,15 +11,11 @@ import { TopbarContextoService } from "../../../../core/services/topbar-contexto
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
-import { ColunaAcoes } from "../../../../shared/ui/coluna-acoes/coluna-acoes.component";
-import { ColunaAcoesItem } from "../../../../shared/ui/coluna-acoes/coluna-acoes-item.component";
-import {
-  ColunaAcoesRegiao,
-} from "../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component";
 import { ConfirmacaoService } from "../../../../shared/ui/confirmacao/confirmacao.service";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { MenuAcoes } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { CenasDaCampanha } from "../../../cena/cenas-da-campanha";
+import { acharIconeCena, rotularTipoCena } from "../../../cena/rotulos-cena";
 import { AcoesFichaService } from "../../../ficha/acoes-ficha.service";
 import { COMBATE_DA_FICHA } from "../../../ficha/combate-da-ficha";
 import type { AgenteDaCampanha } from "../../agentes-da-campanha";
@@ -28,14 +24,14 @@ import { CampanhaAberta, type ParteDaCampanha } from "../../campanha-aberta";
 import { CampanhaService } from "../../campanha.service";
 import { CombateDaCampanha } from "../../combate-da-campanha";
 import {
+  CampanhaJogador, type CenaNoAr,
+} from "../../componentes/campanha-jogador/campanha-jogador.component";
+import {
   CampanhaMestre,
 } from "../../componentes/campanha-mestre/campanha-mestre.component";
 import {
   CampanhaFechada,
 } from "../../componentes/campanha-fechada/campanha-fechada.component";
-import {
-  CampanhaIrPara,
-} from "../../componentes/campanha-ir-para/campanha-ir-para.component";
 import type { MenuDoAgente } from "../../componentes/esquadrao/esquadrao.component";
 import { JanelaAcesso } from "../../componentes/janela-acesso/janela-acesso.component";
 import { JanelaCampanha } from "../../componentes/janela-campanha/janela-campanha.component";
@@ -45,7 +41,6 @@ import {
 import { JanelaMembros } from "../../componentes/janela-membros/janela-membros.component";
 import { JanelaRolar } from "../../componentes/janela-rolar/janela-rolar.component";
 import { JanelasMesa } from "../../componentes/janelas-mesa/janelas-mesa.component";
-import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { RolagensDaCampanha } from "../../rolagens-da-campanha";
 
 /** O lugar que as cinco ações pedem no celular, onde cada uma é mais alta. */
@@ -57,9 +52,9 @@ type Janela = "ACESSO" | "EDITAR" | "LIGAR" | "MEMBROS" | "ROLAR";
 @Component({
   selector: "app-campanha-page",
   imports: [
-    BotaoIcone, CampanhaFechada, CampanhaIrPara, CampanhaMestre, ColunaAcoes, ColunaAcoesItem,
-    ColunaAcoesRegiao, Esqueleto, Icone, JanelaAcesso, JanelaCampanha, JanelaLigarFicha,
-    JanelaMembros, JanelaRolar, JanelasMesa, MenuAcoes, MesaCampanha, RouterLink, Tooltip,
+    BotaoIcone, CampanhaFechada, CampanhaJogador, CampanhaMestre, Esqueleto, Icone, JanelaAcesso,
+    JanelaCampanha, JanelaLigarFicha, JanelaMembros, JanelaRolar, JanelasMesa, MenuAcoes, RouterLink,
+    Tooltip,
   ],
   providers: [
     CampanhaAberta, CenasDaCampanha, CombateDaCampanha, RolagensDaCampanha,
@@ -93,8 +88,13 @@ export class CampanhaPage {
 
   protected readonly historico = this.rolagens.itens;
   protected readonly historicoCarregando = this.rolagens.carregando;
-  private readonly mesa = viewChild(MesaCampanha);
-  protected readonly historicoAVista = computed(() => this.mesa()?.rolagensAVista() ?? false);
+  protected readonly cenaNoAr = computed((): CenaNoAr | null => {
+    const cena = this.cenas.ativa();
+    return cena && {
+      rotulo: rotularTipoCena(cena.tipo), nome: cena.nome, icone: acharIconeCena(cena.tipo),
+      rota: ["/campanhas", this.id(), "cenas", cena.id],
+    };
+  });
 
   protected readonly janelas = viewChild(JanelasMesa);
 
@@ -139,10 +139,6 @@ export class CampanhaPage {
 
   protected tentarDeNovo(): void {
     this.aberta.abrir(this.id());
-  }
-
-  protected alternarHistorico(): void {
-    this.mesa()?.alternarRolagens();
   }
 
   protected abrirMenu({ agente, lugar }: MenuDoAgente): void {

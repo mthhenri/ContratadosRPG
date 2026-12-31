@@ -44,6 +44,16 @@ $cartao-estreito: 440px;
         }
     }
 
+    &--destaque &__retrato {
+        width: 168px;
+        height: 222px;
+
+        @container cartao-mesa (max-width: #{$cartao-estreito - 1px}) {
+            width: 104px;
+            height: 150px;
+        }
+    }
+
     &__corpo {
         display: flex;
         flex: 1;

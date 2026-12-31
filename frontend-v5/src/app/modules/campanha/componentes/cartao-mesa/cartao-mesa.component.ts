@@ -41,6 +41,8 @@ export class CartaoMesa {
   /** A ficha dele é a que está aberta na tela. */
   readonly aberto = input(false);
   readonly comMenu = input(false);
+  /** A ficha de quem está olhando: retrato grande. */
+  readonly destaque = input(false);
   readonly abriu = output<void>();
   /** Onde abrir o menu de ações. */
   readonly menu = output<DOMRect>();

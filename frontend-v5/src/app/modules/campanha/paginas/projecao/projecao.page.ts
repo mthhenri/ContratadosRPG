@@ -2,26 +2,16 @@ import {
   booleanAttribute, Component, computed, DestroyRef, effect, inject, input, numberAttribute,
   signal, untracked, viewChild,
 } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { Router, RouterLink } from "@angular/router";
 import { CenaTipoEnum, TipoCampanhaMembroPapelEnum } from "@contratados-rpg/shared/enums";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
-import {
-  HistoricoRolagensJanelaService,
-} from "../../../../shared/historico-rolagens-sidebar/historico-rolagens-janela.service";
-import {
-  HistoricoRolagensSidebar,
-} from "../../../../shared/historico-rolagens-sidebar/historico-rolagens-sidebar.component";
+import type { CampanhaIrParaPrevia } from "../../componentes/campanha-ir-para/campanha-ir-para.component";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
+import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
-import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
-import { Chip } from "../../../../shared/ui/chip/chip.component";
-import { ColunaAcoes } from "../../../../shared/ui/coluna-acoes/coluna-acoes.component";
-import { ColunaAcoesItem } from "../../../../shared/ui/coluna-acoes/coluna-acoes-item.component";
-import {
-  ColunaAcoesRegiao,
-} from "../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import {
@@ -35,10 +25,12 @@ import {
   CampanhaFechada,
 } from "../../componentes/campanha-fechada/campanha-fechada.component";
 import {
-  CampanhaIrPara, type CampanhaIrParaPrevia,
-} from "../../componentes/campanha-ir-para/campanha-ir-para.component";
+  FichaFlutuante,
+} from "../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component";
+import {
+  CampanhaJogador, type CenaNoAr,
+} from "../../componentes/campanha-jogador/campanha-jogador.component";
 import { CombateJogador } from "../../componentes/combate-jogador/combate-jogador.component";
-import { Esquadrao } from "../../componentes/esquadrao/esquadrao.component";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
 import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
 
@@ -46,9 +38,9 @@ import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
 @Component({
   selector: "app-projecao-page",
   imports: [
-    BibliotecaFlutuante, BotaoIcone, CampanhaFechada, CampanhaIrPara, Cartao, Chip, ColunaAcoes,
-    ColunaAcoesItem, ColunaAcoesRegiao, CombateJogador, Esquadrao, Esqueleto, EstadoVazio,
-    HistoricoRolagensSidebar, Icone, Investigacao, MesaCampanha, RouterLink, Tooltip,
+    BibliotecaFlutuante, Botao, BotaoIcone, CampanhaFechada, CampanhaJogador, CombateJogador,
+    Esqueleto, EstadoVazio, FichaFlutuante, Icone, Investigacao, MesaCampanha, NgTemplateOutlet,
+    RouterLink, Tooltip,
   ],
   providers: [ProjecaoDaCampanha],
   templateUrl: "./projecao.page.html",
@@ -56,7 +48,6 @@ import { ProjecaoDaCampanha } from "../../projecao-da-campanha";
 })
 export class ProjecaoPage {
   private readonly projecao = inject(ProjecaoDaCampanha);
-  private readonly janelaHistorico = inject(HistoricoRolagensJanelaService);
 
   readonly id = input.required({ transform: numberAttribute });
   /** O jogador cuja visão o Mestre confere. Sem ele, a visão é a do espectador. */
@@ -87,7 +78,6 @@ export class ProjecaoPage {
     .map(({ resumo }) => resumo.id)));
   protected readonly temMais = this.projecao.temMais;
   protected readonly falha = this.projecao.falha;
-  private readonly comRolagens = signal(true);
 
   protected readonly ehDoEspectador = computed(() => this.usuarioAlvoId() === null);
   protected readonly previa = computed((): CampanhaIrParaPrevia | null => {
@@ -96,19 +86,22 @@ export class ProjecaoPage {
     return usuarioAlvoId === null
       ? { tipo: "espectador" } : { tipo: "jogador", usuarioAlvoId };
   });
-  protected readonly selo = computed(() => {
-    if (!this.ehDoEspectador()) return `Prévia de ${this.projecao.nomeAlvo()}`;
-    return this.previa() ? "Prévia do espectador" : "Modo espectador";
+  protected readonly nomeAlvo = this.projecao.nomeAlvo;
+  /** Na prévia de um jogador a cena tem página própria: a campanha só leva até ela. */
+  protected readonly cenaDaPrevia = computed((): CenaNoAr | null => {
+    const cena = this.ehDoEspectador() ? null : this.projecao.cena();
+    return cena && {
+      rotulo: rotularTipoCena(cena.tipo), nome: cena.nome, icone: acharIconeCena(cena.tipo),
+      rota: ["/campanhas", this.id(), "previa", this.usuarioAlvoId() ?? "", "cena"],
+    };
   });
+  protected readonly pedida = signal<number | null>(null);
+  /** A ficha que o Mestre abriu na prévia. Se o jogador deixa de vê-la, a janela fecha. */
+  protected readonly ficha = computed(() => (this.agentes()
+    .some(({ aberto }) => aberto?.id === this.pedida()) ? this.pedida() : null));
   protected readonly tituloRolagens = computed(() =>
     (this.ehDoEspectador() ? "Rolagens públicas" : "Histórico de rolagens"));
-  protected readonly colunaDeRolagens = computed(() =>
-    this.comRolagens() && !this.janelaHistorico.estaAbertaCampanha(this.id()));
-
-  private readonly mesa = viewChild(MesaCampanha);
-  protected readonly rolagensAVista = computed(() =>
-    (this.ehDoEspectador() ? this.comRolagens() : this.mesa()?.rolagensAVista() ?? false));
-
+  private readonly flutuante = viewChild(FichaFlutuante);
   private readonly biblioteca = viewChild(BibliotecaFlutuante);
   protected readonly bibliotecaAberta = computed(() => this.biblioteca()?.aberto() ?? false);
 
@@ -141,9 +134,9 @@ export class ProjecaoPage {
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 
-  protected alternarRolagens(): void {
-    if (this.ehDoEspectador()) this.comRolagens.update((com) => !com);
-    else this.mesa()?.alternarRolagens();
+  protected abrirFicha(fichaId: number): void {
+    this.pedida.set(fichaId);
+    this.flutuante()?.mostrar();
   }
 
   protected alternarBiblioteca(): void {

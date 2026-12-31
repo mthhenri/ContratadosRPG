@@ -1,0 +1,48 @@
+@use "tema/breakpoints" as bp;
+
+.jogador {
+    &__cena {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-8);
+    }
+
+    &__cena-tipo {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-4);
+        font: 600 11px var(--font-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-mute);
+    }
+
+    &__cena-nome {
+        font: 700 18px/1.3 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__cartao {
+        display: block;
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-8);
+    }
+
+    &__membros {
+        display: block;
+        max-width: 900px;
+    }
+}
+
+@include bp.celular {
+    .jogador__ficha {
+        order: 1;
+    }
+}

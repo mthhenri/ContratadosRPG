@@ -1,0 +1,59 @@
+@let atual = campanha();
+
+<header class="topo">
+    <div class="topo__identidade">
+        <span class="topo__selo" aria-hidden="true"></span>
+        <a
+            app-botao
+            class="topo__voltar"
+            variante="secundario"
+            estilo="texto"
+            tamanho="pequeno"
+            routerLink="/campanhas"
+        >
+            <app-icone nome="voltar" /> Campanhas
+        </a>
+        <div class="topo__nome">
+            <h1 class="topo__titulo">{{ atual.nome }}</h1>
+            @if (comMenu()) {
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    class="topo__mais"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-label="Ações da campanha"
+                    (click)="menu.emit($event)"
+                >
+                    <app-icone nome="menu-acoes" />
+                </button>
+            }
+        </div>
+        <p class="topo__linha">{{ linha() }}</p>
+    </div>
+    @if (atual.descricao; as descricao) {
+        <app-cartao class="topo__missao" titulo="Missão">
+            @if (missaoLonga()) {
+                <button
+                    cartaoFim
+                    app-botao
+                    class="topo__ler"
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="pequeno"
+                    type="button"
+                    [attr.aria-expanded]="missaoAberta()"
+                    (click)="missaoAberta.set(!missaoAberta())"
+                >
+                    {{ missaoAberta() ? "Recolher" : "Ler inteira" }}
+                </button>
+            }
+            <p
+                class="topo__descricao"
+                [class.topo__descricao--recolhida]="missaoLonga() && !missaoAberta()"
+            >
+                {{ descricao }}
+            </p>
+        </app-cartao>
+    }
+</header>

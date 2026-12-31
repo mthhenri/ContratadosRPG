@@ -8,44 +8,32 @@
 }
 
 .projecao {
-    &__descricao {
-        max-width: 90ch;
-        margin: 0;
-        font: 13px/1.5 var(--font-sans);
-        white-space: pre-line;
-        color: var(--text-dim);
-        overflow-wrap: anywhere;
+    &__faixa {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-12);
+        padding: var(--space-8) var(--space-20);
+        background: var(--accent);
+        color: var(--accent-text);
+        border-radius: var(--radius-control);
+        margin: 0 12px;
+
+        @include bp.mobile {
+            margin: 0;
+            padding: var(--space-8) var(--space-12);
+        }
     }
 
     &__selo {
-        flex: none;
+        flex: 1 1 220px;
+        margin: 0;
+        font: 15px/1.4 var(--font-sans);
     }
 
-    &__colunas {
-        display: grid;
-        flex: 1;
-        grid-template-columns: minmax(0, 1fr) var(--largura-painel-lateral);
-        gap: var(--space-16);
-        align-items: start;
-
-        &--uma {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        @include bp.tablet {
-            grid-template-columns: minmax(0, 1fr);
-            align-content: start;
-        }
-    }
-
-    // O histórico preenche quem o hospeda e rola por dentro.
-    &__rolagens {
-        position: relative;
-        align-self: stretch;
-        min-height: 360px;
-
-        @include bp.tablet {
-            min-height: 60dvh;
+    &__sair {
+        @include bp.mobile {
+            min-height: bp.$alvo-toque;
         }
     }
 

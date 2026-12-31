@@ -8,15 +8,6 @@
 }
 
 .campanha {
-    &__descricao {
-        max-width: 90ch;
-        margin: 0;
-        font: 13px/1.5 var(--font-sans);
-        white-space: pre-line;
-        color: var(--text-dim);
-        overflow-wrap: anywhere;
-    }
-
     &__agentes {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));

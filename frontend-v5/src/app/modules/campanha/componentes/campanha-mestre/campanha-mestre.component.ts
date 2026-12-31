@@ -17,12 +17,12 @@ import { Aba } from "../../../../shared/ui/abas/aba.component";
 import { AbaPainel } from "../../../../shared/ui/abas/aba-painel.directive";
 import { Abas } from "../../../../shared/ui/abas/abas.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
-import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { MenuAcoes, type MenuAcoesItem } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { Roteiro } from "../../../cena/componentes/roteiro/roteiro.component";
 import type { AgenteDaCampanha } from "../../agentes-da-campanha";
+import { CampanhaTopo } from "../campanha-topo/campanha-topo.component";
 import { Convites } from "../convites/convites.component";
 import {
   DocumentosECaderno,
@@ -39,19 +39,16 @@ const PARTES = [
   { valor: "MEMBROS", rotulo: "Membros", icone: "membros" },
 ] as const;
 
-/** A partir de quantas letras a missão vem recolhida. */
-const MISSAO_LONGA = 240;
-
 /** A campanha pelos olhos do Mestre: o topo e as quatro partes em forma de pasta. */
 @Component({
   selector: "app-campanha-mestre",
   imports: [
-    Aba, AbaPainel, Abas, Botao, BotaoIcone, Cartao, Convites, DocumentosECaderno, Esquadrao,
+    Aba, AbaPainel, Abas, Botao, CampanhaTopo, Cartao, Convites, DocumentosECaderno, Esquadrao,
     EstadoVazio, HistoricoRolagensSidebar, Icone, ListaMembros, MenuAcoes, NgTemplateOutlet,
     Roteiro, RouterLink,
   ],
   templateUrl: "./campanha-mestre.component.html",
-  styleUrl: "./campanha-mestre.component.scss",
+  styleUrl: "../campanha-pastas.scss",
 })
 export class CampanhaMestre {
   private readonly router = inject(Router);
@@ -80,9 +77,6 @@ export class CampanhaMestre {
 
   protected readonly partes = PARTES;
   protected readonly parte = signal<Parte>("MESA");
-  protected readonly missaoAberta = signal(false);
-  protected readonly missaoLonga = computed(() =>
-    (this.campanha().descricao?.length ?? 0) > MISSAO_LONGA);
   protected readonly linha = computed(() => {
     const [membros, fichas] = [this.membros().length, this.agentes().length];
     return `Você é o Mestre. ${membros} ${membros === 1 ? "membro" : "membros"}, `

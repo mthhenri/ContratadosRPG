@@ -1,5 +1,14 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — visual-05c: jogador, quem assiste e prévia
+
+- A campanha do jogador, do espectador e do "ver como o jogador" usa as mesmas peças da do Mestre: cabeçalho, partes
+  em pastas e três colunas. A coluna de ações saiu; espectador e prévia ganharam a faixa que diz o que se vê.
+- A ficha do jogador é um resumo que abre a janela (decisão do autor); na prévia a janela é só leitura.
+- A cena no ar virou o cartão "Agora". O combate do espectador segue como era, para a parte 6.
+- Testes (1835), lint e build do `frontend-v5` passam. Conferido no app em 1920×1080, 1366×700 e 360×800; limites na
+  [comparação](../specs/done/visual-05-campanhas/comparacao-5c.md). Com ela a parte 5 fechou.
+
 ## 2026-12-31 — ícones do site da 5.0.0: condições, lesão e ficha
 
 - 29 ícones novos (parte 3 da spec): 25 condições, dinheiro, deslocamento, iniciativa e lesão. Atributos ficam sem
@@ -91,11 +100,11 @@
 - 1841 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
 - **Verificado ao vivo** nos três tamanhos (tema claro só no notebook), com o esquadrão simulado; menu e janela de
   editar abertos pela tela. A ficha em janela ficou só nos testes. Diferenças na
-  [comparação](../specs/active/visual-05-campanhas/comparacao-5b.md).
+  [comparação](../specs/done/visual-05-campanhas/comparacao-5b.md).
 
 ## 2026-12-31 — visual-05, corte 5a: a lista de campanhas no visual novo
 
-Primeiro dos três cortes da [visual-05](../specs/active/visual-05-campanhas.spec.md), escrita hoje.
+Primeiro dos três cortes da [visual-05](../specs/done/visual-05-campanhas.spec.md), escrita hoje.
 
 - **Cartão por campanha** com o papel, há quanto tempo mudou, missão, membros e fichas, o convite do Mestre, os rostos
   do esquadrão com a Vida e, para quem joga, a própria ficha com Vida e Energia. O código de convite virou campo à
@@ -105,7 +114,7 @@ Primeiro dos três cortes da [visual-05](../specs/active/visual-05-campanhas.spe
 - 1840 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
 - **Verificado ao vivo** nos dois temas e três tamanhos; criar campanha e entrar por código (certo e errado) feitos
   pela tela. Os cartões de quem joga com ficha, de quem assiste e o alerta foram vistos com respostas simuladas.
-  Diferenças para a cópia na [comparação](../specs/active/visual-05-campanhas/comparacao-5a.md).
+  Diferenças para a cópia na [comparação](../specs/done/visual-05-campanhas/comparacao-5a.md).
 
 ## 2026-12-30 — visual-04, corte 4c: a criação no visual novo, e a visual-04 fecha
 

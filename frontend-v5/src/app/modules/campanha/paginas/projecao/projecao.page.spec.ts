@@ -11,6 +11,9 @@ import {
 import { agenteEmCombate, cenaDeTeste, combateDeTeste } from "../../testing/combate-de-teste";
 import { usarInvestigacaoFalsa } from "../../../cena/testing/cena-de-teste";
 import { MesaCampanha } from "../../componentes/mesa-campanha/mesa-campanha.component";
+import {
+  FichaFlutuante,
+} from "../../../ficha/componentes/ficha-flutuante/ficha-flutuante.component";
 import { usarFichaFalsa } from "../../../ficha/testing/ficha-na-mesa-falsa";
 import { ProjecaoPage } from "./projecao.page";
 
@@ -33,7 +36,7 @@ describe("ProjecaoPage", () => {
         { provide: SessaoService, useValue: { usuario: () => ({ id: EU }) } },
       ],
     });
-    usarFichaFalsa(MesaCampanha);
+    usarFichaFalsa(MesaCampanha, FichaFlutuante);
     usarInvestigacaoFalsa(ProjecaoPage);
     const api = TestBed.inject(HttpTestingController);
     const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
@@ -80,7 +83,7 @@ describe("ProjecaoPage", () => {
     }
     expect(cartoes[0].querySelector("a, button, input")).toBeNull();
     expect(raiz.textContent).not.toContain("Oculta");
-    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Modo espectador");
+    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Assistindo.");
     expect(raiz.querySelector("app-biblioteca-flutuante")).not.toBeNull();
   });
 
@@ -98,8 +101,6 @@ describe("ProjecaoPage", () => {
     expect(agora(painel.raiz)).toEqual(
       ["Age agora", "Ágata", "Você está assistindo a esta cena."],
     );
-    expect(painel.raiz.querySelector(".projecao__campanha")!.textContent)
-      .toContain("Combate · Porão alagado");
     for (const naCena of [false, true]) {
       TestBed.resetTestingModule();
       const previa = montar("MESTRE", "3", naCena);
@@ -109,7 +110,11 @@ describe("ProjecaoPage", () => {
       }, COMBATE);
       expect(previa.raiz.querySelector("app-combate-jogador button")).toBeNull();
       if (naCena) expect(agora(previa.raiz)).toEqual(["Sua vez", "Ágata"]);
-      else expect(previa.raiz.querySelector("app-combate-jogador")).toBeNull();
+      else {
+        expect(previa.raiz.querySelector("app-combate-jogador")).toBeNull();
+        expect(previa.raiz.querySelector('.jogador__cena a')!.getAttribute("href"))
+          .toBe("/campanhas/7/previa/3/cena");
+      }
     }
   });
 
@@ -160,9 +165,9 @@ describe("ProjecaoPage", () => {
 
   it("o Mestre confere o painel do espectador com a saída da prévia à mão", () => {
     const { raiz } = montarPainel("MESTRE");
-    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Prévia do espectador");
-    expect(raiz.querySelector('app-campanha-ir-para a[href="/campanhas/7"]')!.textContent)
-      .toContain("Sair da prévia");
+    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Vendo como quem assiste.");
+    expect(raiz.querySelector('a.projecao__sair[href="/campanhas/7"]')!.textContent)
+      .toContain("Voltar a ser o Mestre");
     expect(raiz.querySelector("app-biblioteca-flutuante")).toBeNull();
   });
 
@@ -172,16 +177,18 @@ describe("ProjecaoPage", () => {
       campanha, fichas: [agente(30, "Ágata", 3)], rolagens: [rolagem(1, 30)],
       membros: [...membros, membro(4, "Outro", "JOGADOR", [ficha(40, "Vera")])],
     });
-    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Prévia de Colega");
-    expect(raiz.querySelector("app-ficha-na-mesa")!.textContent).toBe("ficha 30 só leitura");
-    [...raiz.querySelectorAll<HTMLButtonElement>("[app-segmentado-item]")]
-      .find(({ textContent }) => textContent!.includes("Esquadrão"))!.click();
-    tela.detectChanges();
-    expect(raiz.querySelectorAll("app-cartao-mesa")).toHaveLength(1);
+    expect(raiz.querySelector(".projecao__selo")!.textContent).toContain("Vendo como Colega.");
+    expect(raiz.querySelector(".cartao-mesa--destaque")!.textContent).toContain("Ágata");
     expect(raiz.querySelector(".cartao-mesa__menu")).toBeNull();
+    expect([...raiz.querySelectorAll('[role="tab"]')].map((aba) => aba.textContent!.trim()))
+      .toEqual(["Mesa", "Esquadrão", "Rolagens"]);
     const fechadas = [...raiz.querySelectorAll("app-carteirinha")].map((c) => c.textContent);
     expect(fechadas).toHaveLength(2);
     expect(fechadas.join()).toContain("Vera");
+    [...raiz.querySelectorAll("button")]
+      .find(({ textContent }) => textContent!.trim() === "Abrir ficha")!.click();
+    tela.detectChanges();
+    expect(raiz.querySelector("app-ficha-na-mesa")!.textContent).toContain("ficha 30 só leitura");
   });
 
   it("quem deixou de assistir vai para a página da campanha", () => {

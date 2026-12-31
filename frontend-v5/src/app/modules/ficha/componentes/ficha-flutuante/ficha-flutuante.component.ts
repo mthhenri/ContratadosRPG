@@ -17,7 +17,7 @@ const DUAS_COLUNAS = 860;
 const POSICAO = { x: 240, y: 72 };
 const MARGEM = 8;
 
-/** Uma ficha da campanha numa janela que se arrasta, para o Mestre não sair da tela dele. */
+/** Uma ficha da campanha numa janela que se arrasta, para não sair da campanha. */
 @Component({
   selector: "app-ficha-flutuante",
   imports: [BotaoIcone, FichaNaMesa, Icone, PainelFlutuante, Tooltip],
@@ -58,6 +58,7 @@ const MARGEM = 8;
             [id]="aberta"
             [campanhaId]="campanhaId()"
             [comNome]="false"
+            [soLeitura]="soLeitura()"
             [umaColuna]="celular() || medidas().largura < duasColunas"
             (abriu)="nome.set($event)"
           />
@@ -84,6 +85,8 @@ const MARGEM = 8;
 export class FichaFlutuante {
   readonly id = input.required<number>();
   readonly campanhaId = input.required<number>();
+  /** Na prévia de um jogador, o Mestre só lê a ficha. */
+  readonly soLeitura = input(false);
   readonly fechou = output<void>();
 
   protected readonly posicao = POSICAO;

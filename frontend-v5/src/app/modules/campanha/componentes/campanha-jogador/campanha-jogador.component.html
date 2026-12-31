@@ -1,0 +1,257 @@
+<app-campanha-topo [campanha]="campanha()" [linha]="linha()" />
+
+<ng-content select="[campanhaCena]" />
+
+<app-abas
+    class="pastas__abas"
+    rotulo="Partes da campanha"
+    forma="pasta"
+    (navegou)="abrirParte($event)"
+>
+    @for (opcao of partes(); track opcao.valor) {
+        <button
+            app-aba
+            type="button"
+            [id]="'campanha-aba-' + opcao.valor"
+            [valor]="opcao.valor"
+            [ativa]="parte() === opcao.valor"
+            [attr.aria-controls]="'campanha-parte'"
+            (click)="parte.set(opcao.valor)"
+        >
+            <app-icone [nome]="opcao.icone" /> {{ opcao.rotulo }}
+        </button>
+    }
+</app-abas>
+
+<div
+    appAbaPainel
+    id="campanha-parte"
+    class="pastas__parte"
+    [attr.aria-labelledby]="'campanha-aba-' + parte()"
+>
+    @switch (parte()) {
+        @case ("MESA") {
+            <div class="pastas__mesa">
+                <div class="pastas__coluna">
+                    @if (cena(); as cena) {
+                        <app-cartao class="pastas__roteiro" titulo="Agora">
+                            <div class="jogador__cena">
+                                <span class="jogador__cena-tipo">
+                                    <app-icone [nome]="cena.icone" /> {{ cena.rotulo }}
+                                </span>
+                                <strong class="jogador__cena-nome">{{ cena.nome }}</strong>
+                                <a
+                                    app-botao
+                                    class="pastas__acao"
+                                    variante="primario"
+                                    tamanho="medio"
+                                    [routerLink]="cena.rota"
+                                >
+                                    {{ joga() ? "Entrar na cena" : "Ver a cena" }}
+                                </a>
+                            </div>
+                        </app-cartao>
+                    }
+                    @if (comBiblioteca() && assiste()) {
+                        <ng-container [ngTemplateOutlet]="biblioteca" />
+                    }
+                    @if (joga()) {
+                        <app-documentos-e-caderno
+                            class="pastas__caderno"
+                            mostrar="CADERNO"
+                            [campanhaId]="campanhaId()"
+                            [cadernoAberto]="cadernoAberto()"
+                            (pediuCaderno)="alternarCaderno.emit()"
+                            (pediuPagina)="abrirPagina.emit($event)"
+                            (pediuPaginaNova)="abrirPaginaNova.emit()"
+                        />
+                    }
+                </div>
+                <div class="pastas__coluna">
+                    @if (!assiste()) {
+                        <app-cartao class="jogador__ficha" titulo="Sua ficha">
+                            @if (minhasFichas()[0]; as primeira) {
+                                <button
+                                    cartaoFim
+                                    app-botao
+                                    class="pastas__acao"
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="pequeno"
+                                    posicaoIcone="esquerda"
+                                    type="button"
+                                    (click)="abriuFicha.emit(primeira.aberto.id)"
+                                >
+                                    <app-icone nome="ficha" /> Abrir ficha
+                                </button>
+                            }
+                            @for (minha of minhasFichas(); track minha.aberto.id) {
+                                <app-cartao-mesa
+                                    class="jogador__cartao"
+                                    [agente]="minha.aberto"
+                                    [jogador]="minha.agente.membro.nome"
+                                    [agora]="agora()"
+                                    [destaque]="true"
+                                    [abrivel]="true"
+                                    [aberto]="fichaAberta() === minha.aberto.id"
+                                    [comMenu]="comMenu()?.(minha.agente) ?? false"
+                                    (abriu)="abriuFicha.emit(minha.aberto.id)"
+                                    (menu)="menu.emit({ agente: minha.agente, lugar: $event })"
+                                />
+                            } @empty {
+                                <app-estado-vazio
+                                    icone="agente"
+                                    titulo="Nenhuma ficha nesta campanha."
+                                    [linhaApoio]="
+                                        joga()
+                                            ? 'Ligue uma ficha sua ou crie um agente para jogar aqui.'
+                                            : 'Esta pessoa ainda não ligou uma ficha.'
+                                    "
+                                >
+                                    @if (joga()) {
+                                        <div estadoVazioAcao class="jogador__acoes">
+                                            <ng-container [ngTemplateOutlet]="ligarOuCriar" />
+                                        </div>
+                                    }
+                                </app-estado-vazio>
+                            }
+                        </app-cartao>
+                    }
+                    <app-cartao class="pastas__esquadrao" titulo="Esquadrão">
+                        @if (outros().length > 0) {
+                            <app-esquadrao
+                                [agentes]="outros()"
+                                [rolagens]="rolagens()"
+                                [abrivel]="!assiste()"
+                                [fichaAberta]="fichaAberta()"
+                                [comMenu]="comMenu()"
+                                (abriu)="abriuFicha.emit($event)"
+                                (menu)="menu.emit($event)"
+                            />
+                        } @else {
+                            <app-estado-vazio
+                                tamanho="compacto"
+                                icone="agente"
+                                titulo="Nenhum outro agente à vista."
+                            />
+                        }
+                    </app-cartao>
+                    @if (comBiblioteca() && !assiste()) {
+                        <ng-container [ngTemplateOutlet]="biblioteca" />
+                    }
+                </div>
+                <div class="pastas__coluna pastas__rolagens">
+                    <ng-container [ngTemplateOutlet]="rolagensDaMesa" />
+                </div>
+            </div>
+        }
+        @case ("ESQUADRAO") {
+            @if (joga()) {
+                <div class="pastas__barra">
+                    <ng-container [ngTemplateOutlet]="ligarOuCriar" />
+                </div>
+            }
+            @if (agentes().length > 0) {
+                <app-esquadrao
+                    [agentes]="agentes()"
+                    [rolagens]="rolagens()"
+                    [abrivel]="!assiste()"
+                    [fichaAberta]="fichaAberta()"
+                    [comMenu]="comMenu()"
+                    (abriu)="abriuFicha.emit($event)"
+                    (menu)="menu.emit($event)"
+                />
+            } @else {
+                <app-estado-vazio
+                    icone="agente"
+                    titulo="Nenhum agente à vista."
+                    linhaApoio="Os agentes de quem joga aparecem aqui."
+                />
+            }
+        }
+        @case ("ROLAGENS") {
+            <div class="pastas__rolagens pastas__rolagens--inteiras">
+                <ng-container [ngTemplateOutlet]="rolagensDaMesa" />
+            </div>
+        }
+        @case ("MEMBROS") {
+            <app-cartao class="jogador__membros" titulo="Membros">
+                <app-lista-membros
+                    [campanhaId]="campanhaId()"
+                    [membros]="membros()"
+                    [podeGerir]="false"
+                    (mudou)="mudou.emit()"
+                />
+            </app-cartao>
+        }
+    }
+</div>
+
+<ng-template #biblioteca>
+    <app-documentos-e-caderno
+        class="pastas__biblioteca"
+        mostrar="DOCUMENTOS"
+        [campanhaId]="campanhaId()"
+        (pediuBiblioteca)="alternarBiblioteca.emit()"
+    />
+</ng-template>
+
+<ng-template #ligarOuCriar>
+    <button
+        app-botao
+        class="pastas__acao"
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        type="button"
+        (click)="ligar.emit()"
+    >
+        <app-icone nome="vincular" /> Ligar uma ficha
+    </button>
+    <a
+        app-botao
+        class="pastas__acao"
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        routerLink="/fichas/nova"
+        [queryParams]="{ campanha: campanhaId() }"
+    >
+        <app-icone nome="mais" /> Criar agente
+    </a>
+</ng-template>
+
+<ng-template #rolagensDaMesa>
+    @if (emJanela()) {
+        <app-estado-vazio
+            icone="d20"
+            titulo="As rolagens estão em outra janela."
+            linhaApoio="Feche a outra para vê-las aqui."
+        >
+            <button
+                estadoVazioAcao
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="trazerJanela()"
+            >
+                Ir para a janela
+            </button>
+        </app-estado-vazio>
+    } @else {
+        <div class="pastas__historico">
+            <app-historico-rolagens-sidebar
+                [fixo]="true"
+                [titulo]="tituloRolagens()"
+                [itens]="rolagens()"
+                [carregando]="carregandoRolagens()"
+                [temMais]="temMais()"
+                [campanhaIdJanela]="vista() === 'PREVIA' ? null : campanhaId()"
+                [origemJanela]="origemJanela()"
+                (carregarMais)="carregarMais.emit()"
+            />
+        </div>
+    }
+</ng-template>

@@ -60,4 +60,5 @@ Uma de cada vez, quando o corte chegar.
   vai para o menu ao lado do nome e para as partes.
 - [DECIDIDO pelo autor] 5b: "Criaturas e NPCs", "Inventário" e a chave "Na base / Em missão" ficam de fora; o selo
   entra. Na cópia ele é o emblema da marca, apagado, atrás do nome. Pendentes para quando o site as tiver.
-- 5c: os pontos saem do levantamento do corte.
+- [DECIDIDO pelo autor] 5c: a ficha do jogador aparece na página como resumo, e "Abrir ficha" abre a janela com a
+  ficha inteira.

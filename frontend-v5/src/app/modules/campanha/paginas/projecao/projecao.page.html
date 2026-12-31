@@ -1,159 +1,163 @@
-<section class="projecao" [class.projecao--investigacao]="investigacao()">
-    @if (campanha()) {
-        <app-coluna-acoes
-            id="projecao"
-            [rotulo]="ehDoEspectador() ? 'Ações do espectador' : 'Ações da prévia'"
-        >
-            <app-coluna-acoes-regiao tipo="ir-para">
-                <app-campanha-ir-para
-                    [atual]="naCena() ? 'cena' : 'campanha'"
-                    [papel]="ehDoEspectador() ? 'ESPECTADOR' : 'JOGADOR'"
-                    [campanhaId]="id()"
-                    [previa]="previa()"
-                    [bibliotecaAberta]="bibliotecaAberta()"
-                    (alternarBiblioteca)="alternarBiblioteca()"
-                />
-            </app-coluna-acoes-regiao>
-            @if (!investigacao()) {
-                <app-coluna-acoes-regiao tipo="nesta-tela">
-                    <button
-                        app-coluna-acoes-item
-                        icone="d20"
-                        type="button"
-                        [appTooltip]="tituloRolagens()"
-                        [pressionado]="rolagensAVista()"
-                        (click)="alternarRolagens()"
+@if (campanha() && !naCena() && !investigacao()) {
+    <ng-container [ngTemplateOutlet]="faixa" />
+    <app-campanha-jogador
+        [campanhaId]="id()"
+        [campanha]="campanha()!"
+        [membros]="membros()"
+        [agentes]="agentes()"
+        [rolagens]="rolagens()"
+        [vista]="ehDoEspectador() ? 'ESPECTADOR' : 'PREVIA'"
+        [comBiblioteca]="!previa()"
+        [usuarioId]="usuarioAlvoId()"
+        [cena]="cenaDaPrevia()"
+        [fichaAberta]="ficha()"
+        [tituloRolagens]="tituloRolagens()"
+        [temMais]="ehDoEspectador() && temMais()"
+        [origemJanela]="ehDoEspectador() ? 'espectador' : 'campanha'"
+        (abriuFicha)="abrirFicha($event)"
+        (carregarMais)="carregarMais()"
+        (alternarBiblioteca)="alternarBiblioteca()"
+    >
+        @if (cena() && combate(); as combate) {
+            <app-combate-jogador
+                campanhaCena
+                [combate]="combate"
+                [tipo]="cena()!.tipo"
+                [soLeitura]="true"
+            />
+        }
+    </app-campanha-jogador>
+} @else {
+    <section class="projecao" [class.projecao--investigacao]="investigacao()">
+        <div class="projecao__conteudo">
+            @if (campanha()) {
+                <ng-container [ngTemplateOutlet]="faixa" />
+            }
+            <header class="projecao__cabecalho">
+                @if (previa()?.tipo === "jogador") {
+                    <a
+                        app-botao-icone
+                        class="projecao__voltar"
+                        [routerLink]="['/campanhas', id(), 'previa', usuarioAlvoId()]"
+                        aria-label="Voltar à campanha"
+                        appTooltip="Voltar à campanha"
                     >
-                        Rolagens
-                    </button>
-                </app-coluna-acoes-regiao>
-            }
-        </app-coluna-acoes>
-    }
+                        <app-icone nome="voltar" />
+                    </a>
+                } @else if (!previa()) {
+                    <a
+                        app-botao-icone
+                        class="projecao__voltar"
+                        routerLink="/campanhas"
+                        aria-label="Voltar às campanhas"
+                        appTooltip="Voltar às campanhas"
+                    >
+                        <app-icone nome="voltar" />
+                    </a>
+                }
+                @if (campanha(); as campanha) {
+                    <h1 class="projecao__titulo">{{ campanha.nome }}</h1>
+                    @if (cena(); as cena) {
+                        <span class="projecao__campanha">
+                            <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
+                            {{ rotularTipo(cena.tipo) }} · {{ cena.nome }}
+                        </span>
+                    }
+                } @else if (!falha()) {
+                    <app-esqueleto class="projecao__esqueleto-titulo" />
+                }
+                <span class="projecao__regua"></span>
+            </header>
 
-    <div class="projecao__conteudo">
-        <header class="projecao__cabecalho">
-            @if (!previa()) {
-                <a
-                    app-botao-icone
-                    class="projecao__voltar"
-                    routerLink="/campanhas"
-                    aria-label="Voltar às campanhas"
-                    appTooltip="Voltar às campanhas"
-                >
-                    <app-icone nome="voltar" />
-                </a>
-            }
-            <span class="projecao__indice" aria-hidden="true">//</span>
             @if (campanha(); as campanha) {
-                <h1 class="projecao__titulo">{{ campanha.nome }}</h1>
-                @if (cena(); as cena) {
-                    <span class="projecao__campanha">
-                        <app-icone class="icone--texto" [nome]="acharIcone(cena.tipo)" />
-                        {{ rotularTipo(cena.tipo) }} · {{ cena.nome }}
-                    </span>
-                }
-                <app-chip class="projecao__selo" severidade="secundario">
-                    <app-icone [nome]="ehDoEspectador() ? 'fantasma' : 'olho'" /> {{ selo() }}
-                </app-chip>
-            } @else if (!falha()) {
-                <app-esqueleto class="projecao__esqueleto-titulo" />
-            }
-            <span class="projecao__regua"></span>
-        </header>
-
-        @if (campanha(); as campanha) {
-            @if (!cena() && !naCena() && campanha.descricao; as descricao) {
-                <p class="projecao__descricao">{{ descricao }}</p>
-            }
-            @if (investigacao(); as cena) {
-                @for (id of [cena.id]; track id) {
-                    <app-investigacao
-                        [campanhaId]="campanha.id"
-                        [cenaId]="id"
-                        [papel]="ESPECTADOR"
-                        [usuarioAlvoId]="usuarioAlvoId()"
-                        [membros]="membros()"
-                        [agentes]="agentes()"
-                        [rolagens]="rolagens()"
-                    />
-                }
-            } @else if (naCena() && !cena()) {
-                <app-estado-vazio
-                    icone="cenas"
-                    titulo="Nenhuma cena no momento."
-                    linhaApoio="Quando você abrir uma cena, ela aparece aqui como o jogador a vê."
-                />
-            } @else if (usuarioAlvoId(); as usuarioId) {
-                <app-mesa-campanha
-                    [campanhaId]="campanha.id"
-                    [ehMestre]="false"
-                    [soLeitura]="true"
-                    [usuarioId]="usuarioId"
-                    [agentes]="agentes()"
-                    [rolagens]="rolagens()"
-                >
-                    @if (cena() && combate(); as combate) {
-                        <app-combate-jogador
-                            mesaCombate
-                            [combate]="combate"
-                            [tipo]="cena()!.tipo"
-                            [minhasFichas]="minhasFichas()"
-                            [soLeitura]="true"
+                @if (investigacao(); as cena) {
+                    @for (id of [cena.id]; track id) {
+                        <app-investigacao
+                            [campanhaId]="campanha.id"
+                            [cenaId]="id"
+                            [papel]="ESPECTADOR"
+                            [usuarioAlvoId]="usuarioAlvoId()"
+                            [membros]="membros()"
+                            [agentes]="agentes()"
+                            [rolagens]="rolagens()"
                         />
                     }
-                </app-mesa-campanha>
-            } @else {
-                @if (cena() && combate(); as combate) {
-                    <app-combate-jogador
-                        [combate]="combate"
-                        [tipo]="cena()!.tipo"
-                        [soLeitura]="true"
+                } @else if (naCena() && !cena()) {
+                    <app-estado-vazio
+                        icone="cenas"
+                        titulo="Nenhuma cena no momento."
+                        linhaApoio="Quando você abrir uma cena, ela aparece aqui como o jogador a vê."
                     />
-                }
-                <div class="projecao__colunas" [class.projecao__colunas--uma]="!colunaDeRolagens()">
-                    <app-cartao titulo="Esquadrão">
-                        <span cartaoIndice>//</span>
-                        @if (agentes().length > 0) {
-                            <app-esquadrao [agentes]="agentes()" [rolagens]="rolagens()" />
-                        } @else {
-                            <app-estado-vazio
-                                icone="agente"
-                                titulo="Nenhum agente à vista."
-                                linhaApoio="Os agentes que não estão ocultos aparecem aqui."
+                } @else if (usuarioAlvoId(); as usuarioId) {
+                    <app-mesa-campanha
+                        [campanhaId]="campanha.id"
+                        [ehMestre]="false"
+                        [soLeitura]="true"
+                        [usuarioId]="usuarioId"
+                        [agentes]="agentes()"
+                        [rolagens]="rolagens()"
+                    >
+                        @if (cena() && combate(); as combate) {
+                            <app-combate-jogador
+                                mesaCombate
+                                [combate]="combate"
+                                [tipo]="cena()!.tipo"
+                                [minhasFichas]="minhasFichas()"
+                                [soLeitura]="true"
                             />
                         }
-                    </app-cartao>
-                    @if (colunaDeRolagens()) {
-                        <div class="projecao__rolagens">
-                            <app-historico-rolagens-sidebar
-                                [fixo]="true"
-                                [titulo]="tituloRolagens()"
-                                [itens]="rolagens()"
-                                [temMais]="temMais()"
-                                [campanhaIdJanela]="id()"
-                                origemJanela="espectador"
-                                (carregarMais)="carregarMais()"
-                            />
-                        </div>
+                    </app-mesa-campanha>
+                }
+            } @else if (falha(); as falha) {
+                <app-campanha-fechada
+                    [falha]="falha"
+                    [campanhaId]="id()"
+                    (tentouDeNovo)="tentarDeNovo()"
+                />
+            } @else {
+                <div class="projecao__agentes" role="status" aria-label="Carregando a campanha">
+                    @for (i of [0, 1]; track i) {
+                        <app-esqueleto class="projecao__esqueleto-agente" />
                     }
                 </div>
             }
-        } @else if (falha(); as falha) {
-            <app-campanha-fechada
-                [falha]="falha"
-                [campanhaId]="id()"
-                (tentouDeNovo)="tentarDeNovo()"
-            />
-        } @else {
-            <div class="projecao__agentes" role="status" aria-label="Carregando a campanha">
-                @for (i of [0, 1]; track i) {
-                    <app-esqueleto class="projecao__esqueleto-agente" />
-                }
-            </div>
-        }
+        </div>
+    </section>
+}
+
+@if (ficha(); as fichaId) {
+    <app-ficha-flutuante
+        [id]="fichaId"
+        [campanhaId]="id()"
+        [soLeitura]="true"
+        (fechou)="pedida.set(null)"
+    />
+}
+
+<ng-template #faixa>
+    <div class="projecao__faixa">
+        <p class="projecao__selo">
+            @if (!previa()) {
+                <strong>Assistindo.</strong> Você vê a mesa e não mexe em nada.
+            } @else if (ehDoEspectador()) {
+                <strong>Vendo como quem assiste.</strong> É o que o espectador enxerga, sem os
+                segredos.
+            } @else {
+                <strong>Vendo como {{ nomeAlvo() }}.</strong> É o que a mesa enxerga, sem os
+                segredos.
+            }
+        </p>
+        <a
+            app-botao
+            class="projecao__sair"
+            variante="secundario"
+            tamanho="pequeno"
+            [routerLink]="previa() ? ['/campanhas', id()] : ['/campanhas']"
+        >
+            {{ previa() ? "Voltar a ser o Mestre" : "Sair" }}
+        </a>
     </div>
-</section>
+</ng-template>
 
 @if (campanha() && !previa()) {
     <app-biblioteca-flutuante
