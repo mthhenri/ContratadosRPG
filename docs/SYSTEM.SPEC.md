@@ -134,6 +134,7 @@ contratados-rpg/
     core/                       → regras do jogo: cópia GERADA do banco (regras:exportar); não editar à mão
     context/                    → estado do projeto (atualizado após cada task)
       CONTEXT.md                → o que é verdade agora (REESCRITO, teto ~400 linhas)
+      SISTEMA.md                → como cada área funciona hoje (editada por área)
       HISTORY.md                → o que aconteceu e por quê (ACUMULA, nunca reescrito)
       PROBLEMS.md               → problemas conhecidos (item sai quando é resolvido)
       MEMORY.md                 → mapa: onde fica o quê / onde estão as regras
@@ -189,9 +190,8 @@ versionada quando for asset necessário do produto, fonte canônica ou fixture
 reproduzível definida pela spec — não por ter sido usado na verificação.
 
 Documentação permanente continua no seu lugar: regras em `docs/core/`, design
-canônico em `docs/design/`, contexto em `docs/context/`, notas de versão em
-`docs/patchnotes/` e modelos reutilizáveis em `docs/generic_base/`. Esses documentos
-não são depósitos de execução; propostas pontuais pertencem à sua tarefa.
+canônico em `docs/design/`, contexto em `docs/context/` e notas de versão em
+`docs/patchnotes/`. Esses documentos não são depósitos de execução; propostas pontuais pertencem à sua tarefa.
 
 Execute `npm run repo:verificar` antes do fecho e
 `npm run repo:verificar -- --staged` depois de preparar um commit. O CI verifica

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hook PreToolUse (Bash) do Claude Code: subagente não chama agente externo.
+# Hook PreToolUse (Bash e PowerShell) do Claude Code: subagente não chama agente externo.
 # O Claude Code inclui "agent_id" na entrada do hook só quando a chamada vem de
 # um subagente; nesse caso, bloqueia os wrappers de scripts/agentes/ (exit 2).
 entrada="$(cat)"

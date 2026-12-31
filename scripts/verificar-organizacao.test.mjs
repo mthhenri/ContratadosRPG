@@ -12,7 +12,7 @@ test("aceita anexos, fonte SVG, corpus e documentos canônicos", () => {
         "docs/specs/active/m10-04.spec.md", "docs/specs/active/m10-04/prancha.html",
         "docs/specs/active/m10-04/fonte.svg", "docs/specs/active/m10-04/corpus.json",
         "docs/core/livro.pdf", "frontend/public/logo.png", "docs/design/tema/_tokens.scss",
-        "docs/specs/TEMPLATE.spec.md", "docs/generic_base/specs/TEMPLATE.spec.md"
+        "docs/specs/TEMPLATE.spec.md"
     ]), []);
 });
 

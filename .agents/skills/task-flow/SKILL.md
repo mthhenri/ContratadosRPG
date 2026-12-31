@@ -1,123 +1,110 @@
 ---
 name: task-flow
 description: >
-  Conduz uma tarefa do início ao fecho auditável: abrir a spec, implementar exatamente o que ela
-  define, rodar os gates certos e registrar o resultado em docs/context/ no formato de cada
-  arquivo. Use ao começar a task, implementar a spec, concluir, fechar, atualizar o contexto ou
-  registrar no histórico — não só quando a palavra "spec" aparece. É a skill mais violada na
-  prática: trabalho commitado sem passar pelo fecho é o defeito mais comum do repositório.
+  Conduz uma tarefa do início ao fecho auditável: abrir a spec, implementar o que ela define, rodar
+  testes, lint e build, registrar em docs/context/ e commitar. Use ao começar uma tarefa, implementar
+  a spec, concluir, fechar, atualizar o contexto, registrar no histórico, anotar um problema ou uma
+  ideia, ou commitar — não só quando a palavra "spec" aparece.
 ---
 
-# Fluxo de Task — Abrir, Implementar, Gates, Fechar
+# Fluxo de tarefa — abrir, implementar, conferir, fechar
 
-> A regra em si vive em `CLAUDE.md`/`AGENTS.md` ("Fluxo orientado por especificação" e "Gate
-> obrigatório de qualidade e conclusão") — em conflito, o documento vence e esta skill é
-> corrigida. Destinos e artefatos seguem `docs/SYSTEM.SPEC.md` §3.1, inclusive quando uma skill
-> externa sugerir suas próprias pastas. O que esta skill acrescenta é a **ordem de execução** e os **formatos copiáveis**
-> de `docs/context/`, que hoje não estão reunidos em lugar nenhum.
+> A regra vive em `CLAUDE.md` ("Fluxo orientado por especificação" e "Gate obrigatório") e em
+> `docs/SYSTEM.SPEC.md` §3.1, que vencem. Esta skill traz a ordem e os comandos.
 
 ## 1. Abrir
 
-- Mover `docs/specs/backlog/<tarefa>.spec.md` → `docs/specs/active/`.
-- Spec de milestone (`m0-*`…`m7-*`) ou guarda-chuva: **quebrar em tasks numeradas antes de
-  implementar** — não implementar o arquivo guarda-chuva direto.
-- Spec em `docs/specs/done/` é registro histórico — preservar requisitos e decisões;
-  realocação permite só correções mecânicas dos ponteiros conforme `SYSTEM.SPEC.md` §3.1.
-- Sem spec ainda para o pedido? Escrever uma nova com `docs/specs/TEMPLATE.spec.md` antes de
-  tocar código (seções obrigatórias marcadas no próprio template).
-- Antes de gravar plano/design/revisão/auditoria, localizar a spec proprietária e usar
-  `docs/specs/<estado>/<tarefa>/`. Não aceitar os destinos padrão de Superpowers/GSD ou
-  outros plugins quando criarem outro ciclo. Anexo não é uma segunda spec.
-- Antes da verificação, criar `.artifacts/<tarefa>/` para capturas, logs, dumps e cenários
-  temporários. Gravar somente o relatório textual junto da spec; fontes/assets/fixtures
-  definidos pela spec são distintos de saídas brutas. Não usar `git add -f` para evidências.
+- `git status` primeiro: **outra sessão pode estar trabalhando nesta pasta**. O que ela mudou não é
+  seu.
+- Trabalhe no branch em que está. `master` é produção, e levar algo para lá é decisão do autor.
+- Mova a spec de `docs/specs/backlog/` para `active/`, com a pasta de anexos. Sem spec, escreva uma
+  com `docs/specs/TEMPLATE.spec.md` antes do código. Retoque do autor numa entrega ainda aberta
+  continua na mesma spec.
+- Spec de milestone ou guarda-chuva se quebra em tarefas numeradas antes. `done/` e `discarded/` não
+  são fila.
+- Planos, design, revisão e verificação vão em `docs/specs/<estado>/<tarefa>/`, mesmo que outra
+  skill sugira outra pasta. Capturas e saídas brutas em `.artifacts/<tarefa>/`.
+- Procure a área em `docs/context/PROBLEMS.md`, `SISTEMA.md` e `MEMORY.md`.
+- Ideia de `IDEAS.md` que ganhou spec passa de "Abertas" para "Promovidas" já aqui.
 
 ## 2. Implementar
 
-Exatamente o que a spec define — sem extrapolar, sem "já que estou aqui". Achado fora do escopo
-vira entrada em `PROBLEMS.md` (defeito) ou `IDEAS.md` (melhoria), nunca diff desta task. Para
-nomear um DTO, use a skill `dto`; para escrever o código, `padrao-codigo`; para verificar UI ao vivo, `verify`.
+Só o que a spec define. Achado fora dela vai para `PROBLEMS.md` (defeito) ou `IDEAS.md` (melhoria).
 
-## 3. Gates — comandos reais
+| Vai mexer em | Skill |
+|---|---|
+| código | `padrao-codigo`; DTO, `dto` |
+| banco | `sql-migrations` |
+| conta ou regra do jogo | `regras-do-jogo` |
+| tela | `design-fidelity` |
+| coisa usada em vários lugares | `gerenciamento-de-impacto` |
+| evento, WebSocket | `tempo-real` |
 
-| Workspace | Teste focado | Suíte completa | Lint |
-|---|---|---|---|
-| `shared` | `npm run test --workspace=shared -- <arquivo>` | `npm run test --workspace=shared` | `npm run lint --workspace=shared` |
-| `backend` | `npm run test --workspace=backend -- <arquivo>` | `npm run test --workspace=backend` | `npm run lint --workspace=backend` |
-| `frontend` | `npm run test --workspace=frontend -- --include=<arquivo>` | `npm run test --workspace=frontend` | `npm run lint --workspace=frontend` |
+## 3. Conferir
 
-- `npm run lint --workspace=backend` também roda `tsc --noEmit -p tsconfig.json` (specs e `tools/`,
-  que o build exclui) — erro de tipo em spec derruba o lint (P-087).
-- `npm run lint` (raiz) roda os três workspaces de uma vez; `npm run test --workspaces --if-present`
-  idem, para a suíte completa no gate de integração/conclusão — não repita build/lint/teste sem
-  mudança relevante desde a última rodada (`CLAUDE.md` "Rigor com eficiência").
-- **DTO/enum novo em `shared/`**: rode `npm run build --workspace=shared` antes de testar contra
-  o backend rodando — ele importa `shared/dist`, não `shared/src` (armadilha documentada em
-  `verify`).
-- Durante a implementação, teste focado no que mudou; suíte ampla e lint dos três workspaces no
-  gate de integração e no fecho.
-- Falha existente **antes** da task: relatar separada da falha causada pela task — nunca misturar
-  as duas no mesmo relato nem "consertar de passagem" a preexistente sem registrar em
-  `PROBLEMS.md`.
-- UI/estilo: cumprir o processo visual obrigatório do `CLAUDE.md` (análogo aprovado, `verify` nos
-  dois viewports, comparação visual) — build/lint/teste verdes não substituem essa etapa.
+Mudou `shared/`: **primeiro** `npm run build --workspace=shared`, e confira também quem o usa
+(`backend`, `frontend` e `frontend-v5`), mesmo sem ter mexido neles. Nos demais casos, o workspace
+mexido:
+
+| O quê | Comando |
+|---|---|
+| teste focado, `shared` e `backend` | `npm run test --workspace=<w> -- <arquivo>` |
+| teste focado, os dois sites | `npm run test --workspace=<w> -- --include=<arquivo>` |
+| suíte, no fecho | `npm run test --workspace=<w>` |
+| lint | `npm run lint --workspace=<w>` (no `backend`, confere também os tipos) |
+| build, no fecho | `npm run build --workspace=<w>` |
+| tipos dos testes do `shared` | `npm run typecheck --workspace=shared` (já há erros: `P-152`) |
+
+- **O CI só roda em pull request (ou à mão), e não compila o backend nem os sites.** No trabalho
+  direto no branch, o que você não rodar ninguém roda.
+- Falha de ambiente conhecida, antes de achar que quebrou: os testes dos sites pedem
+  `NODE_OPTIONS=--no-experimental-webstorage` (`P-138`); veja também `P-144`, `P-151` e `P-154`.
+- Com o backend do autor no ar, avise antes: o build do `shared` chega nele, e o do `backend` apaga e
+  refaz o `dist`.
+- Tela: skill `verify`, nos viewports do `CLAUDE.md`. Teste verde não substitui.
+- Passe final: `convencoes-check`. Mudança de risco pede o `revisor` (skill `orquestracao`).
+
+Falha que já existia se relata separada, e não se conserta de passagem.
 
 ## 4. Fechar
 
-1. Mover a spec para `docs/specs/done/`.
-   Mover também sua pasta de anexos e corrigir os ponteiros; não mover avaliação parcial
-   para `done/` só porque já existe relatório.
-2. `HISTORY.md`: bloco novo **no topo** (nunca no fim) — ver formato abaixo.
-3. `CONTEXT.md`: editar **só as seções afetadas** — nunca um bullet de diário acrescentado sem
-   reorganizar a seção existente.
-4. `PROBLEMS.md`: remover da lista de Ativos todo item que a task corrigiu (o relato da correção
-   vai para `HISTORY.md`, não fica repetido aqui).
-5. `IDEAS.md`: mover de "Abertas" para "Promovidas" a ideia que virou spec nesta task.
-6. `MEMORY.md`: só se algo descoberto sobreviver à tarefa (onde uma regra/código/doc passou a
-   viver) — é ponteiro, nunca cópia de conteúdo.
+1. `verificacao.md` na pasta da tarefa: comandos e resultados, viewports e estados, comparação
+   visual, achados e limites. Depois, spec e anexos para `done/`, corrigindo os ponteiros. **Só com
+   todo critério cumprido**: faltando um, a spec fica em `active/` com a pendência escrita no
+   relatório, e os passos abaixo valem do mesmo jeito.
+2. `HISTORY.md`, bloco **no topo**: `## AAAA-MM-DD — <assunto>: <resumo>`, com o que mudou e por quê,
+   os testes em número, o que foi visto ao vivo e o que não foi.
+3. `CONTEXT.md` (estado e próxima tarefa, "Onde estamos" e a seção afetada) e `SISTEMA.md` (como a
+   área funciona), **substituindo** o texto velho. Sem bloco datado. O `CONTEXT.md` tem teto de cerca
+   de 400 linhas: o que passar disso é do `HISTORY.md` ou do `SISTEMA.md`.
+4. `PROBLEMS.md`: sai o que foi corrigido (o relato fica no `HISTORY.md`); entra o que apareceu.
+5. `MEMORY.md`: só se algo mudou de lugar. É ponteiro, não cópia.
+6. Mudou `CLAUDE.md` ou uma skill: repita em `AGENTS.md` ou `.agents/skills/`.
+7. `npm run repo:test` e `npm run repo:verificar`.
 
-## 5. Fecho auditável
+No relato ao autor: o que foi verificado e o que ficou pendente.
 
-Antes de declarar pronto, listar o que foi verificado e o que ficou pendente. Item sem
-verificação obrigatória (gate de teste que não rodou, gate visual não executado) fica **aberto**,
-não "concluído" — mesmo que o resto da task esteja pronto.
+### Formatos
 
-Rodar `npm run repo:verificar`. Conferir que o relatório versionado registra resultados e
-limites, identifica evidência local e não depende de uma captura ausente para explicar o
-veredito. Fonte do jogo/design, corpus de aceite e fixture reproduzível não são lixo de teste.
+Número novo é o maior já usado mais um, e número removido não volta:
 
-## Formatos copiáveis de `docs/context/`
-
-O cabeçalho de cada arquivo já traz o bloco oficial — abaixo, só o essencial para não abrir os
-três arquivos toda vez. Numeração é sequencial por arquivo e **número removido nunca é
-reaproveitado**.
-
-```markdown
-### P-0NN — <título curto> · `ABERTO|CONTORNADO|ACEITO` · <área>
-- **Sintoma:** — **Causa:** — **Contorno:** — **Correção:** — **Desde:**
+```bash
+grep -ohE "P-[0-9]{3}" docs/context/PROBLEMS.md docs/context/HISTORY.md | sort -u | tail -1
+grep -ohE "I-[0-9]{3}" docs/context/IDEAS.md | sort -u | tail -1
 ```
 
-```markdown
-### I-0NN — <título curto> · <área>
-- **Ideia:** — **Origem:** — **Por quê:** — **Custo aparente:**
-```
+O bloco de cada um está no cabeçalho de `PROBLEMS.md` (`P-0NN`) e de `IDEAS.md` (`I-0NN`): copie de
+lá, um item por campo.
 
-`HISTORY.md` não tem bloco de campos fixos — é narrativa livre, mas todo bloco bom do repositório
-cobre: o que mudou e por quê, o que foi testado (números), o que foi verificado ao vivo (skill
-`verify`, viewports) e — quando existir — o achado que só apareceu **na** verificação, não antes
-dela. Título do bloco: `## AAAA-MM-DD — <task ou assunto>: <resumo de uma linha>`.
+Trabalho que chegou por PR, fora do fluxo, também vai para o `HISTORY.md` (`IDEAS.md` `I-003`).
 
-## Trabalho que chegou por PR, fora do fluxo de spec
+## 5. Commit, só quando o autor pedir
 
-Registrar em `HISTORY.md` mesmo assim — um histórico com buraco silencioso é pior que incompleto
-sabido. Esta skill não decide a política de fundo (registrar todo PR sempre vs. aceitar que essa
-via não é documentada); a decisão em aberto está em `IDEAS.md` `I-003` — aponte quem perguntar
-para lá em vez de inventar uma regra nova aqui.
-
-## Commit
-
-Todo commit leva `Co-authored-by:` identificando o agente (`CLAUDE.md` "Coautoria de commits").
-Depois de commitar, confira com `git log -1` ou `git show` que o trailer foi gravado de verdade —
-não assuma que a mensagem passada ao comando chegou intacta.
-Antes, com os arquivos preparados, rodar `npm run repo:verificar -- --staged`; o modo padrão
-confere a árvore local, enquanto `--staged` confere o conteúdo efetivamente preparado.
+- `git add <seus arquivos>`, **nunca `-A`**. Confira com `git diff --cached --name-only`.
+- Arquivo que as duas sessões mudaram (o `HISTORY.md`, por exemplo): pergunte ao autor se vai
+  inteiro, com o trecho dela, ou fica de fora.
+- O índice é um só: se já houver arquivo dela preparado, commite por caminho
+  (`git commit -- <seus arquivos>`) e avise.
+- `npm run repo:verificar -- --staged`.
+- Mensagem `tipo(escopo): frase` em português, como no `git log`, com o `Co-authored-by:` do agente.
+  Confira com `git log -1` que o trailer ficou.

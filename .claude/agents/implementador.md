@@ -14,7 +14,7 @@ Antes de editar:
 - Siga `CLAUDE.md` (regras de arquitetura, nomenclatura e o gate de qualidade).
 - Leia a skill do recorte quando ele tocar: código → `.claude/skills/padrao-codigo/`,
   DTO → `dto/`, SQL/migration → `sql-migrations/`, regra do jogo → `regras-do-jogo/`, WebSocket →
-  `tempo-real/`, UI/estilo → `design-fidelity/`.
+  `tempo-real/`, UI/estilo → `design-fidelity/`, algo usado em vários lugares → `gerenciamento-de-impacto/`.
 - Leia só os arquivos indicados e o mínimo ao redor para entender o padrão local.
 
 Limites:

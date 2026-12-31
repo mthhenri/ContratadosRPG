@@ -19,7 +19,7 @@ export function avaliarEdicao(entrada, { raiz = RAIZ, jaAvisados = new Set(), co
     const naZona = CONFIG.zonas.some((zona) => arquivo.startsWith(zona));
     const total = (contar ?? ((alvo) => consumidoresDoArquivo(alvo, { raiz }).consumidores.length))(arquivo);
     if (!naZona && total < CONFIG.minimoConsumidores) return null;
-    const icone = CONFIG.icone && arquivo.startsWith(CONFIG.icone.pasta)
+    const icone = CONFIG.icones?.some(({ pasta }) => arquivo.startsWith(pasta))
         ? " Ícone: o impacto é por glifo — rode `npm run impacto -- --icone <nome>` para cada glifo alterado."
         : "";
     return `Gerenciamento de impacto: \`${arquivo}\` tem ${total} consumidor(es) direto(s)${naZona ? " e fica numa zona compartilhada" : ""}. `

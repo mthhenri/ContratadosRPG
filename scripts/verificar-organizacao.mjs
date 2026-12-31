@@ -26,8 +26,7 @@ export function verificarCaminhos(caminhos) {
         if (/\.spec\.md$/i.test(caminho)
             && !/^docs\/specs\/(?:backlog|active|done|discarded)\/[^/]+\.spec\.md$/.test(caminho)
             && caminho !== "docs/specs/TEMPLATE.spec.md"
-            && caminho !== "docs/SYSTEM.SPEC.md"
-            && caminho !== "docs/generic_base/specs/TEMPLATE.spec.md") {
+            && caminho !== "docs/SYSTEM.SPEC.md") {
             erros.push(`${caminho}: spec fora do fluxo backlog → active → done.`);
         }
         if (!caminho.startsWith("docs/specs/")) continue;

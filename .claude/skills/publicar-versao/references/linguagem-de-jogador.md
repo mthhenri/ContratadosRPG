@@ -1,7 +1,7 @@
 # Formato da nota e linguagem de jogador
 
-Modelos reais: `docs/patchnotes/1.4.0.md` (rascunho local) ou `GET /patchnote/1.4.0`. A regra de formato é
-do código (`patchnote-formato.util.ts` valida; `frontend/.../patchnote-formato.ts` interpreta); aqui só o
+Modelo real: a nota mais recente de `docs/patchnotes/`. A regra de formato é
+do código (`patchnote-formato.util.ts` valida na API; o `patchnote-formato.ts` de cada site interpreta); aqui só o
 que ajuda a escrever bem.
 
 ## Arquivo

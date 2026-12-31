@@ -27,6 +27,11 @@
 
 ## Promovidas
 
+### I-066 — Levar ao kit genérico a revisão das skills de 31/12 · docs/generic_base
+
+- **Promovida em 31/12** para `docs/specs/backlog/kit-de-projeto-novo.spec.md`: o autor mandou remover o kit antigo e
+  gerar outro, que já nasce com as skills revisadas.
+
 ### I-042 — Quadro de pinos com conexões · campanha/documentos
 
 - **Promovida:** guarda-chuva `docs/specs/backlog/quadro-investigacao-campanha.spec.md`, redefinida em
@@ -253,13 +258,6 @@
   só Chromium) continua descartada como via principal; pode voltar como upgrade opcional.
 
 ## Abertas
-
-### I-066 — Levar ao kit genérico a revisão das skills de 31/12 · docs/generic_base
-
-- **Ideia:** espelhar em `docs/generic_base/` o que mudar na revisão das skills do projeto.
-- **Origem:** revisão pedida pelo autor, skill a skill; o kit pede o espelho ou este registro.
-- **Por quê:** o kit ainda tem `dto-conventions` e não tem skill de padrão de código.
-- **Custo aparente:** só documentação, depois que a revisão terminar.
 
 ### I-065 — Decidir o destino das specs antigas · processo/documentação
 

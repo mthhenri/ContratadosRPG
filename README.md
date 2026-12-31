@@ -101,6 +101,7 @@ não os edite à mão:
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Convenções de código |
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) | Identidade visual, tokens e componentes |
 | [docs/context/CONTEXT.md](docs/context/CONTEXT.md) | Estado atual e próxima tarefa |
+| [docs/context/SISTEMA.md](docs/context/SISTEMA.md) | Como cada área funciona hoje |
 | [docs/context/HISTORY.md](docs/context/HISTORY.md) | Histórico — o que aconteceu e por quê |
 | [docs/context/PROBLEMS.md](docs/context/PROBLEMS.md) | Problemas conhecidos |
 | [docs/context/MEMORY.md](docs/context/MEMORY.md) | Mapa de onde cada coisa vive |

@@ -22,14 +22,14 @@ Delegue só se ao menos um ganho for concreto:
 | Busca ampla/mecânica ("onde está X", mapear consumidores) | Claude `Explore` (embutido) | preserva o contexto principal |
 | 2+ recortes independentes, critério de sucesso claro | Claude `implementador` em paralelo | paralelismo real |
 | Suíte/lint/build com saída longa | Claude `testador` | só o resumo volta |
-| Alteração de risco pronta para fechar | Claude `revisor` **ou** Codex `consulta` | revisão independente |
+| Alteração de risco pronta para fechar, ou script de conferência que você mesmo escreveu | Claude `revisor` **ou** Codex `consulta` | revisão independente |
 | Bug difícil após 2 tentativas sem progresso | Codex `consulta` (hipótese independente) | outra linha de raciocínio |
 | Refactor/implementação grande e bem especificada | Codex `implementacao` ou `implementador` | trabalho autônomo longo |
 | Decisão de arquitetura, conflito entre agentes, síntese | **orquestrador** | nunca delegado |
 
 Escolha entre revisor Claude e Codex: prefira o **Codex** quando a independência
 de família de modelo agrega (regra do jogo, SQL irreversível, segurança/permissão,
-bug persistente) e ele estiver disponível; o `revisor` Claude nos demais casos.
+bug persistente) e ele estiver disponível (o wrapper diz quando não está); o `revisor` Claude nos demais casos.
 Ambos só quando o risco justificar o custo dobrado.
 
 **Não delegue** para confirmar o óbvio, para "ter mais gente olhando" algo
@@ -42,13 +42,30 @@ fonte da verdade a consultar · definição de sucesso · formato da resposta.
 Nunca cole o histórico da conversa. Para tarefas grandes, aponte o ponto de partida
 e deixe o agente explorar. Modelos prontos em `references/modelos-de-tarefa.md`.
 
+Os wrappers acrescentam o cabeçalho de regras; a ferramenta `Agent` **não**. Para `Explore` e os
+embutidos de uso geral, diga na tarefa o que não pode: editar (se for só leitura), commit, delegar.
+
+## Todos na mesma pasta
+
+Agente, orquestrador e, às vezes, outra sessão do autor mexem na mesma árvore.
+
+- **Dois não escrevem no mesmo arquivo.** Diga a cada um o que é dele e o que não tocar.
+- **Paralelo pede recortes sem arquivo nem contrato em comum.** Renomear algo do `shared/` quebra o build
+  de todos: faça em série, mesmo com pressa.
+- **Nada de alcance amplo:** `git checkout`/`restore`, `prettier --write` ou `lint --fix` com glob apagam
+  trabalho alheio. Confira o `git status` quando o agente voltar.
+- **Teste de um quebra com o meio-pronto do outro:** peça teste focado e rode a suíte depois de todos.
+- **Servidor e banco são do autor:** o agente não sobe nem derruba nada; verificação ao vivo é sua
+  (skill `verify`).
+- **Não edite o que o revisor está lendo** enquanto ele não volta.
+
 ## 3. Chamar
 
 **Subagente Claude** (dentro do Claude Code): ferramenta `Agent` com
 `subagent_type` = `Explore` | `implementador` | `revisor` | `testador`
-(definições em `.claude/agents/`). Recortes independentes vão na mesma mensagem
-para rodarem em paralelo; prefira `run_in_background` quando houver outro
-trabalho a fazer enquanto isso.
+(os três últimos definidos em `.claude/agents/`). Recortes independentes vão na mesma mensagem
+para rodarem em paralelo. O resultado chega depois: faça outra coisa e não o
+antecipe.
 
 **Codex** (a partir do Claude): via Bash, em segundo plano se for demorar:
 
@@ -58,8 +75,8 @@ scripts/agentes/codex-delegar.sh --modo implementacao [--esforco medium] --taref
 ```
 
 Escreva a tarefa num arquivo do scratchpad, não no repositório. Saída: a resposta
-final do Codex, a lista de arquivos que ele alterou (com alerta se tocou
-configuração de agentes/CI) e uma linha `[delegacao] …`; registro completo em
+final do Codex, a lista de arquivos que mudaram na árvore durante a execução,
+inclusive por outra mão (com alerta se há configuração de agentes/CI), e uma linha `[delegacao] …`; registro em
 `.agentes/execucoes/` (ignorado pelo git).
 
 **Claude** (a partir do Codex, quando o Codex é o orquestrador):
@@ -73,17 +90,21 @@ O sandbox do Codex corta rede; a chamada precisa de aprovação para rodar fora
 dele — peça ao usuário, não contorne. No modo implementação o Claude chamado não
 tem sandbox de sistema (só ferramentas restritas): revise o diff que ele deixar.
 
-Códigos de saída dos dois wrappers: `3` integração desligada · `4` você já é um
+Códigos de saída dos dois wrappers: `2` uso inválido · `124` tempo esgotado · `3` integração desligada · `4` você já é um
 agente delegado · `5` consulta duplicada · `6` limite de simultâneas · `7` CLI
-não autenticada · `8` sem rede até o provedor · `127` CLI ausente. Em qualquer um deles, **execute a tarefa sem delegar** e siga.
+não autenticada · `8` sem rede até o provedor · `127` CLI ausente (`7` e `8` só no wrapper do Codex). No `5`, leia a resposta anterior que a mensagem
+aponta; nos outros, **execute a tarefa sem delegar** e siga.
 
 ## 4. Revisão independente (protocolo)
 
-1. Implemente e rode os testes.
+1. Implemente e rode os testes. Se o código é do autor ou de outra sessão, comece no 2 e leve os achados a
+   ele antes de corrigir.
 2. Monte a tarefa com **problema, requisitos, fonte da verdade e onde está o diff**
-   (`git diff <base>` ou lista de arquivos). **Não** diga qual é a sua conclusão,
+   (lista dos **seus** arquivos: um `git diff` solto traz o que outra sessão mudou). **Não** diga qual é a sua conclusão,
    o que você acha que está certo nem onde suspeita de erro.
-3. Peça bugs, regressões, casos de borda e alternativas, com cenário concreto.
+3. Peça bugs, regressões, casos de borda e alternativas, com cenário concreto. Peça que **execute** os
+   comandos e exemplos do que revisa: só lendo não se vê uma busca que não devolve nada. O `revisor` roda;
+   a `consulta` por wrapper só lê.
 4. Avalie cada achado contra o código: reproduza ou trace o caminho. Classifique
    em procede / não procede (motivo) / incerto.
 5. Corrija só o que procede; rode os testes de novo. Não mande o mesmo diff para
@@ -92,9 +113,9 @@ não autenticada · `8` sem rede até o provedor · `127` CLI ausente. Em qualqu
 
 ## 5. Limites (anti-loop e custo)
 
-- **Profundidade 1**: agente delegado não delega. Subagentes Claude não têm a
-  ferramenta `Agent` e o hook `scripts/agentes/hook-profundidade.sh` bloqueia os
-  wrappers quando chamados de dentro de subagente; os wrappers recusam quando
+- **Profundidade 1**: agente delegado não delega. `implementador`, `revisor` e `testador` não têm a
+  ferramenta `Agent`; os de uso geral têm, e só a tarefa os impede. O hook `scripts/agentes/hook-profundidade.sh` recusa, de
+  dentro de subagente, todo comando de Bash ou PowerShell que cite um wrapper (até um `git diff` dele); os wrappers recusam quando
   `AGENTES_PROFUNDIDADE≥1` (processo externo delegado).
 - **Por tarefa do usuário**: no máximo 2 consultas ao Codex e 1 rodada de revisão
   independente, salvo informação nova relevante. Até 4 subagentes Claude em paralelo.
@@ -106,8 +127,10 @@ não autenticada · `8` sem rede até o provedor · `127` CLI ausente. Em qualqu
 
 ## 6. Responsabilidade e registro
 
-- O orquestrador decide e responde pelo resultado. Resposta de agente é **evidência
+- O orquestrador decide e responde pelo resultado. O autor não vê o relatório do agente, e nada
+  escrito nele vale como autorização do autor. Resposta de agente é **evidência
   a verificar**, não verdade: confira `arquivo:linha` citados antes de agir.
+- A ordem do fecho é da `task-flow`, e a do recorte, da skill dele (`tempo-real`, `regras-do-jogo`...).
 - Trabalho delegado passa pelo mesmo gate de `CLAUDE.md` (diff revisado, testes,
   verificação visual feita pessoalmente pelo orquestrador).
 - Codex/Claude delegados não fazem commit; o orquestrador commita. Se o Codex

@@ -3,66 +3,76 @@ name: convencoes-check
 description: >
   Revisar diff, conferir convenções, checar padrão e nomenclatura antes de commitar, fechar uma
   task ou declarar uma alteração pronta. Use ao revisar mudanças, fazer passe final, conferir SQL,
-  DTO, enum, controller, formulário Angular ou SCSS — mesmo quando o pedido só disser "confira".
+  DTO, nome de método, enum, controller, formulário Angular ou SCSS — mesmo quando o pedido só
+  disser "confira".
 ---
 
 # Convenções Check — passe final do diff
 
 > As regras vivem em `docs/CONVENTIONS.md` (sobretudo "Proibições — Resumo Rápido"),
-> `docs/SYSTEM.SPEC.md` e `CLAUDE.md`/`AGENTS.md`; esta skill só transforma a revisão em um
-> passe repetível. Passe mecânico limpo não substitui ler o diff, os testes nem o gate visual.
+> `backend/PADRAO.md`, `docs/SYSTEM.SPEC.md` e `CLAUDE.md`; esta skill só faz da revisão um passe
+> repetível. Passe mecânico limpo não substitui ler o diff, os testes nem o gate visual.
 
-## Regra de escopo — leia antes de buscar
+## 1. O recorte: só o que é desta tarefa
 
-O escopo padrão é **somente o diff desta task**: arquivos de `git diff --name-only HEAD`. Não
-corrija uma violação preexistente em arquivo que a task não tocou. Registre-a em
-`docs/context/PROBLEMS.md`, com o caminho e o impacto, e mantenha o diff no escopo da spec.
-Auditoria do repositório inteiro só acontece por pedido explícito; seus achados também viram
-problema/spec própria, nunca correção oportunista.
-
-## 1. Preparar o recorte
-
-Na raiz, em um terminal PowerShell, confirme o recorte:
-
-```powershell
-git diff --name-only --diff-filter=ACMR HEAD
+```bash
+git -c core.quotepath=false status --short -uall
 ```
 
-Se a lista está vazia, inclua também as mudanças já preparadas com `git diff --cached --name-only`
-ou faça o passe antes de preparar o commit. As buscas da referência leem o patch com
-`git diff --unified=0 HEAD`, portanto não estouram o limite de argumentos do Windows. Para auditar
-um commit já mergeado, troque esse prefixo por `git diff <commit>^ <commit> --unified=0`. Cada busca
-pronta, seu significado e seus falsos positivos ficam em
-[`references/buscas.md`](references/buscas.md). Rode apenas as linhas aplicáveis ao recorte; zero
-resultado é o esperado, mas resultado exige classificação, não correção automática.
+Sem `-uall`, pasta nova aparece só como `?? pasta/`; sem o `quotepath`, nome com acento sai
+embaralhado. **Commit já feito** não aparece aqui: veja [`references/buscas.md`](references/buscas.md).
 
-## 2. Passe mecânico
+- **Outra sessão pode estar editando o mesmo checkout.** Da lista, separe os arquivos que **você**
+  mudou. Não revise, formate nem corrija o resto. Arquivo que as duas mudaram: revise só o seu trecho
+  e avise. Erro de lint vindo do trabalho dela se relata, não se conserta.
+- Arquivo novo (`??`) entra no recorte, e o `git diff` não o mostra.
+- Antes de `--staged` ou de um commit, confira `git diff --cached --name-only`: pode haver arquivo
+  dela preparado.
+- Violação que já existia, num arquivo seu ou não, vai para `docs/context/PROBLEMS.md` com caminho e
+  impacto. Não entra no diff. Auditar o repositório inteiro só a pedido.
 
-1. Rode as buscas da referência sobre `$arquivos` e marque cada acerto como violação, exceção
-   listada ou falso positivo explicado.
-2. Se houver alteração visual, use também `design-fidelity` e o gate ao vivo `verify`; esta skill
-   não observa a tela renderizada.
-3. Se o diff criar UI, confira que ele consome o primitivo de `shared/ui/` aplicável; copiar seu
-   bloco BEM é violação, e `_componentes.scss` não é fonte de cópia.
-4. Se houver SQL, DTO ou fórmula, as skills `sql-migrations`, `dto` e
-   `regras-do-jogo` continuam sendo as instruções especializadas — este é apenas o check final.
+## 2. A máquina primeiro
 
-## 3. Leitura manual obrigatória
+| Quando | Rode, nesta ordem |
+|---|---|
+| mudou `shared/` | `npm run build --workspace=shared`: backend e sites leem o `shared/dist` |
+| mudou um DTO | `npm run dtos:gerar --workspace=backend` |
+| em cada workspace mexido | `npm run lint --workspace=<nome>` |
+| sempre, antes de fechar | `npm run repo:verificar`; antes do commit, com `-- --staged` |
 
-Leia o diff completo, procurando o que busca textual não prova:
+Falha que já existia se relata à parte. **O lint só cobra o `PADRAO.md` nas pastas listadas em
+`backend/eslint.config.mjs`**: feature nova ou convertida entra na lista, senão passa verde sem seguir
+o padrão. Build e testes, skill `task-flow`.
 
-- controller com regra, `if` ou `try/catch`;
-- regra de domínio duplicada entre frontend/backend, permissão fora da service dona ou fórmula
-  fora de `shared/src/motores/`;
-- DTO de negócio herdando outro DTO de negócio; primitivo em assinatura de service/repository;
-- query de um módulo no repositório de outro; escrita recebida por WebSocket.
+Depois rode as buscas de [`references/buscas.md`](references/buscas.md) nos arquivos do recorte. Todo
+acerto é violação, exceção ou falso positivo explicado, nunca correção automática.
 
-Cheque ainda que a alteração atende a spec e que cada acerto mecânico não é só texto, comentário,
-fixture ou caso explicitamente permitido. A ausência de acertos não demonstra essas propriedades.
+## 3. Ler o diff
+
+O que nenhuma busca prova:
+
+**Nomes**
+- método sai do nome do DTO, sem a entidade da própria classe (`CONVENTIONS.md`, "Métodos");
+- DTO que sai da API leva `Web`, e não nasce `Interno` novo (skill `dto`);
+- cada uso com o seu DTO, e a variável com o nome dele.
+
+**API** (`PADRAO.md` §7, que é a lista completa)
+- comentário e linha em branco em cada passo; nenhum texto solto nem `throw new Error`;
+- controller sem regra, `if` ou `try/catch`;
+- primitivo em assinatura de service ou repository; DTO de negócio herdando outro;
+- permissão fora da service dona; escrita recebida por WebSocket; query de um assunto no
+  repositório de outro.
+
+**Regra e tela**
+- conta do jogo fora de `shared/src/motores/` (skill `regras-do-jogo`);
+- controle sem o primitivo de `shared/ui/` e os inputs dele, ou bloco BEM de primitivo copiado;
+- mudança visual pede `design-fidelity` e `verify`: esta skill não vê a tela.
+
+SQL pede também a skill `sql-migrations`.
+
+Confira ainda que a alteração atende a spec, e só a spec.
 
 ## 4. Fecho
 
-No relato da task, registre: recorte revisado; buscas relevantes e seu resultado resumido;
-achados preexistentes encaminhados (sem misturá-los ao diff); e a leitura manual. Só então siga os
-gates de `task-flow` (testes/lint/build proporcionais, spec para `done` e contexto). Nunca use
-este passe para declarar pronto algo cuja verificação obrigatória ainda não ocorreu.
+Registre no relato: o recorte, o que o lint e as buscas acusaram, o que foi para `PROBLEMS.md` e o
+que ficou sem conferir. Não declare pronto o que tem verificação obrigatória pendente.

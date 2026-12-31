@@ -104,7 +104,59 @@ nome pela regra é `criarUsuario`. Renomear é tarefa própria.
 quando ele falta (antes mandava reaproveitar um padrão local, contra o `CLAUDE.md`), a formatar só o que se tocou e a
 apontar telas que existem. Testada por um agente em seis pedidos.
 
+**Etapa 3, `verify`** (31/12): passou a cobrir os dois sites (porta, sessão, cabeçalho, quem entra, rotas), a
+proteger o que é do autor (backend no ar, banco, seed que reescreve, `db:reset:dev`) e a corrigir o aviso da porta
+4301 e das rotas `/painel`, que não existem mais. Conferida por um agente em cinco tarefas, **só por leitura: não foi
+exercitada com a aplicação rodando**, o que o contrato de skill pede.
+
+**Etapa 4, `regras-do-jogo`** (31/12): passou a separar a 4.1.x da 5.0.0 (livro, quem muda o texto, motor, site e
+consumidores), a avisar que exportar não muda tabelas nem preços, que atualização de formato ainda não migra ficha
+gravada e que o livro em CRLF derruba os testes (`P-154`), e tirou duas armadilhas de problemas já resolvidos.
+Conferida por um agente em seis tarefas, só por leitura.
+
+**Etapa 5, `convencoes-check`** (31/12): os comandos não rodavam (usavam `rg`, que não há no PowerShell) e não viam
+arquivo novo. Passou a buscar pelos arquivos da tarefa no Git Bash, a cobrar o lint e o `PADRAO.md`, os nomes de DTO e
+de método, os dois sites e o cuidado com a outra sessão. As buscas foram provadas contra violações plantadas.
+
+**Etapa 6, `sql-migrations`** (31/12): avisava errado sobre o teste de volta (`db:rollback` desfaz o lote inteiro, no
+banco de trabalho). Passou a testar numa cópia, a tratar a API antiga que continua gravando durante a publicação, a
+genérica e o `identificador`. Conferida por um agente em quatro tarefas, só por leitura: os comandos da cópia não foram
+executados.
+
+**Etapa 7, `task-flow`** (31/12): não conhecia o `frontend-v5`, o build nem a outra sessão na mesma pasta. Passou a
+cobrir os quatro workspaces, o relatório de verificação, o bloco do topo do `CONTEXT.md` e o commit só do que é seu.
+Conferida por um agente em quatro tarefas, só por leitura: nenhum comando dela foi executado além da numeração.
+
+**Etapa 8, `publicar-versao`** (31/12): mandava abrir PR (as versões saem direto na `master`), não dizia que o push na
+`master` também migra e troca a API, não sabia da `contratados-5` nem do botão que limpa o cache. Ensaiada por um agente
+num pedido real, só por leitura; build, testes, worktree, commit e push dela não foram executados.
+
+Achados do ensaio fora da skill (nada alterado): o `shared/src/versao.spec.ts` não confere o `frontend-v5`; o
+`docs/DEPLOY.md` não cita o botão do cache; a spec `patchnotes-versao-sistema` ainda descreve a publicação local em
+trechos que a própria decisão 1 revista derrubou.
+
+**Etapa 9, `gerenciamento-de-impacto`** (31/12): tratava o site como um só e apontava para um `shared/regras` que não é
+mais pasta. O script por trás dela tinha três pontos cegos, corrigidos no mesmo dia a pedido do autor. Ensaiada por um
+agente em dois pedidos, só por leitura.
+
+**Etapa 10, `tempo-real`** (31/12): descrevia um gateway só e um site só, e mandava seguir uma seção da `verify` que
+mudou de lugar. O mapa evento a evento, que envelhece, deu lugar a duas buscas, à escolha do formato do aviso e às
+armadilhas. O ensaio achou erros na primeira versão, o pior
+uma busca de assinantes que não devolvia nada. Achados fora dela: `P-161` (instâncias), `P-162` (§9 da `SYSTEM.SPEC`) e
+`P-163` (sair antes de entrar).
+
+**Etapa 11, `orquestracao`** (31/12), a última: dizia que nenhum subagente consegue delegar (os de uso geral conseguem),
+dava dois códigos de saída como dos dois scripts e não falava de várias mãos na mesma pasta. Nesta máquina o `codex` não
+está no PATH, então a revisão independente fica com o `revisor`. O ensaio achou que a consulta delegada ao Claude não era só
+leitura; corrigido no mesmo dia, a pedido do autor.
+
 Fora das skills, documentos que se contradizem (nada alterado):
+
+- o `PADRAO.md` lista `rolagem` como no padrão, e o repositório dela escreve SQL; o `SYSTEM.SPEC` §7.4 diz que só
+  `usuario` usa a genérica, e `calendario-evento` e `ficha-acesso` também usam;
+- o `CONVENTIONS.md`, "Migrations", ainda manda usar o número `0009`;
+- o `SYSTEM.SPEC` §10.2 proíbe `?`, e a genérica usa `?` por dentro;
+- o `CLAUDE.md`, "Fontes da verdade", só fala do livro que vem do banco; o da 5.0.0 é copiado de outra Oficina;
 
 - o `CLAUDE.md` diz que os tokens de `docs/design/tema/` são os de execução; o app importa `frontend/src/styles/tema/`;
 - o `VISUAL.md` diz que o celular começa abaixo de 820 px; a disposição da ficha 5.0.0 troca em 560 px;

@@ -1,43 +1,51 @@
-# Armadilhas de Campo — Regras do Jogo
+# Armadilhas de campo — regras do jogo
 
-Leia esta referência quando o cálculo mistura snapshot persistido, equipamento, modificação ou
-progressão. A regra em si continua nos documentos de `docs/core/` e no motor compartilhado.
+Recortes que já causaram erro. A regra continua no livro.
 
-## Stored vs. efetivo — P-030
+## 4.1.x
 
-`dados.derivados` e `dados.estado` guardam snapshots editáveis de criação/edição. Bônus transitórios
-de amplificadores portados e de Proteções equipadas são compostos na leitura e não voltam para o
-JSONB: persistir esse delta transformaria um efeito transitório em override manual.
+### Gravado não é o mesmo que valendo
 
-Ao alterar esse tipo de cálculo, encontre ou crie uma composição pura única em
-`shared/src/motores/v4/agente/` e percorra, no mínimo:
+`dados.derivados` e `dados.estado` guardam o que se grava e se edita. Bônus passageiro, de
+amplificador portado ou Proteção equipada, é somado **na leitura** e não volta para o JSONB: gravar
+esse delta vira ajuste manual. Faça a soma numa função pura de `motores/v4/agente/` e percorra ficha,
+Inventário, loja, `paraResumoPublico` e o combate. Ler só o gravado já fez painel e Iniciativa
+divergirem da ficha: consertar um consumidor não conserta os outros.
 
-- a ficha que mostra o estado efetivo;
-- Inventário e catálogo “Adicionar itens”, que alteram a origem dos bônus;
-- `FichaService.paraResumoPublico`, que alimenta cartões/resumos;
-- `backend/src/features/encontro/mappers/encontro-combatente.mapper.ts` e os cartões do Encontro.
+### Stat já fundido
 
-`P-030` é o contraexemplo: uma leitura limitada ao valor stored fez painel e Iniciativa divergirem
-da ficha. Não suponha que corrigir um consumidor corrige os demais; busque os usos do símbolo e
-dos campos de entrada. Veja `docs/context/PROBLEMS.md` para o estado atual do problema.
+Uma modificação pode criar um tipo de resistência na Proteção. Bônus que incide sobre a
+Proteção-base (Maestria de Vigor, Tanque) precisa receber a base separada, senão beneficia o tipo
+criado. Em `motores/v4/agente/resistencia.ts` a conta está em **dois lugares**:
+`aplicarBonusProtecaoNaResistencia` (Inventário e leitura da ficha antiga) e
+`calcularResistenciaEquipamento` (totais e combate). Conserte os dois, com base e final separadas.
 
-## Stat fundido — P-029
+### Classe fora da tabela
 
-Uma modificação pode acrescentar resistência/tipo ao valor final de uma Proteção. Bônus cuja regra
-incide sobre a Proteção-base — como Maestria de Vigor e Tanque — precisam receber também o recorte
-da resistência-base; aplicá-los ao stat já fundido beneficia tipos criados pela modificação.
+`motores/v4/dados/progressao-civil.dados.ts` só tem Treinamento 0 a 5, e Civil não usa Prestígio.
+Fora da faixa, as funções de progressão devolvem lista vazia sem acusar erro. O guia de criação ainda
+trata Civil como as outras classes: `PROBLEMS.md` `P-018`.
 
-Comece em `shared/src/motores/v4/agente/resistencia.ts`, preserve entradas distintas para base e final
-e confira os mesmos resultados na ficha, no Inventário, no catálogo “Adicionar itens” e no
-Encontro. O problema e a spec de correção continuam registrados em `PROBLEMS.md` `P-029`.
+## 5.0.0
 
-## Classe fora da tabela — P-018
+### Tirar ou renomear campo ou código da ficha
 
-Antes de usar uma progressão, valide se a classe/categoria tem a faixa correspondente na tabela de
-dados. `shared/src/motores/v4/dados/progressao-civil.dados.ts` define somente Treinamento Civil 0–5;
-Civil não usa Prestígio. Funções de progressão podem devolver lista vazia fora da faixa sem sinalizar
-erro, então um número herdado de outro fluxo pode parecer válido e eliminar benefícios em silêncio.
+Ficha gravada continua com o nome antigo. Escreva a atualização em
+`motores/v5/preparador/atualizacoes-agente.ts` (ou `atualizacoes-ameacas.ts`). O teste
+`trava-formato.spec.ts` acusa o que sumiu. `GRAVAR_FORMATO=1` regrava o retrato: rode **depois** de
+escrever a atualização, nunca para calar o teste. Campo ou código novo não pede atualização, salvo
+campo obrigatório dentro de lista.
 
-Ao tocar no guia ou progressão, trate Civil como ramo próprio e confira o contrato de entrada, a
-tabela tipada, os rótulos de UI e o cálculo consumidor. O escopo da correção fica em
-`docs/specs/backlog/civil-guia-criacao.spec.md`; esta referência só evita repetir o diagnóstico.
+**A atualização ainda não migra ficha gravada:** ela roda no `PreparadorFicha`, que nenhuma tela ou
+API chama (`CONTEXT.md`). A API lê o código antigo como está, o desfazer também o guarda e o rascunho
+do aparelho é descartado. Antes de renomear, diga isso ao autor.
+
+### Livro copiado de novo
+
+`motores/v5/textos/` é gerado do livro por `npm run regras:textos-v5`: não edite à mão. Os testes leem
+o livro (`v5/_livro/`), então copiar um novo pode quebrar tabelas e fichas de prova. A falha é o
+aviso do que mudou: ajuste o motor, não o teste.
+
+Antes de concluir isso: **no Windows o livro em CRLF derruba esses testes** ("O livro não tem a
+seção…") sem a regra ter mudado (`PROBLEMS.md` `P-154`). E versão com outro nome de arquivo não é
+lida: `_livro/livro.ts` e `scripts/textos-v5.mjs` apontam para `sistema-v5.0.0.md`.

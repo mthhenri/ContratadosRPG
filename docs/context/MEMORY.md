@@ -78,7 +78,6 @@ Estas são as fontes da verdade. Em conflito entre código e documento, **o docu
 | Como escrever o código | skill `padrao-codigo` + [`backend/PADRAO.md`](../../backend/PADRAO.md) | escrever ou revisar código, passar feature para a genérica |
 | Skills de agente — onde vivem e o contrato que cumprem | [`CLAUDE.md`](../../CLAUDE.md) "Sincronização com CLAUDE.md"/"Contrato comum a toda skill do projeto" — skills ficam em `.claude/skills/<nome>/SKILL.md`, cópia idêntica em `.agents/skills/<nome>/SKILL.md` | criar, corrigir ou revisar qualquer skill; escolher qual skill ler antes de um tipo de trabalho (hoje: `dto` antes de nomear DTO, `padrao-codigo` antes de escrever código, `verify` antes de declarar uma UI pronta, `task-flow` antes de abrir/implementar/fechar qualquer task, `sql-migrations` antes de tocar schema/migration/SQL de repositório, `design-fidelity` antes de criar/ajustar qualquer UI — contra o que comparar, não como rodar o app, `regras-do-jogo` antes de tocar fórmula `tempo-real` antes de alterar/diagnosticar WebSocket, salas ou consumidores sincronizados e `gerenciamento-de-impacto` antes de alterar/reaproveitar qualquer item usado em vários lugares — `npm run impacto` em `scripts/impacto.mjs`, lembrete automático do Claude Code em `scripts/agentes/hook-impacto.mjs` via `.claude/settings.json`) |
 | Orquestração multiagente (delegar a subagente Claude, Codex ou, do Codex, ao Claude) | [`CLAUDE.md`](../../CLAUDE.md) "Orquestração multiagente" + skill `orquestracao` (`references/configuracao.md`: modelos, liga/desliga, remoção); subagentes em `.claude/agents/`; wrappers em `scripts/agentes/`; registro local em `.agentes/` (ignorado); mod opcional de painel em `.claude/mods/painel-orquestracao/` | decidir se delega, chamar o Codex/Claude de forma não interativa, trocar modelo, desligar ou remover a integração |
-| Kit reutilizável para projetos novos (CLAUDE.md, arquitetura, skills, subagentes, scripts de agentes, `repo:verificar`, CI) + TO-DO de adoção | [`docs/generic_base/README.md`](../generic_base/README.md); instalador `docs/generic_base/instalar-kit.sh` | iniciar outro projeto; mudar processo/skills/scripts de agentes aqui (espelhar no kit e atualizar a data de sincronização) |
 | Runbook de deploy | [`docs/DEPLOY.md`](../DEPLOY.md) | mexer em produção |
 | Banco local, reset, fixtures e credenciais dev | [`docs/DEVELOPMENT.md`](../DEVELOPMENT.md) + `backend/tools/database/` | recriar ou popular o ambiente local |
 | Pendências operacionais do M1 | [`docs/PARIDADE-M1.md`](../PARIDADE-M1.md) | fechar o M1 de fato |
@@ -235,6 +234,7 @@ docs/
   PARIDADE-M1.md      checklist operacional do M1
   context/            ← estado do projeto (este diretório)
     CONTEXT.md        o que é verdade agora        (reescrito, teto ~400 linhas)
+    SISTEMA.md        como cada área funciona hoje (editado por área)
     HISTORY.md        o que aconteceu e por quê    (acumula, nunca reescrito)
     PROBLEMS.md       o que está quebrado agora    (item sai ao ser resolvido)
     MEMORY.md         onde fica o quê              (este arquivo)
@@ -290,4 +290,4 @@ obrigatório de qualidade e conclusão") — a ordem de execução e os formatos
 qualquer task, em vez de reler o `CLAUDE.md` inteiro toda vez. Em uma linha: mover a spec de
 `backlog/` para `active/` (spec nova: partir de `docs/specs/TEMPLATE.spec.md`) → implementar
 **exatamente** o que a spec define, sem extrapolar → mover a spec para `done/` → registrar em
-`docs/context/` (relato em `HISTORY.md`, estado em `CONTEXT.md`).
+`docs/context/` (relato em `HISTORY.md`, estado em `CONTEXT.md`, funcionamento em `SISTEMA.md`).

@@ -1,86 +1,94 @@
 ---
 name: regras-do-jogo
 description: >
-  Alterar ou investigar fórmula, cálculo, regra do jogo, progressão, nível, patente, atributo,
-  dano, resistência, energia, vida, maestria, habilidade, Civil, Experimento ou classe — inclusive
-  quando "o valor está errado na tela X". Use antes de tocar em regra de domínio para achar o
-  documento canônico, o motor puro compartilhado e todos os consumidores derivados.
+  Alterar ou investigar fórmula, cálculo ou regra do jogo, na 4.1.x ou na 5.0.0: atributo, teste,
+  dano, defesa, resistência, vida, energia, sanidade, lesão, condição, iniciativa, nível, patente,
+  maestria, habilidade, fragmento, amplificador, item, preço, Civil, classe, criatura, NPC ou Bando.
+  Use também quando "o valor está errado na tela X", ao copiar um livro novo, e ao tirar ou renomear
+  campo ou código da ficha.
 ---
 
-# Regras do Jogo — Documento, Motor e Consumidores
+# Regras do jogo — livro, motor e quem consome
 
-> A regra canônica vive no **banco** (Oficina das Regras, `SYSTEM.SPEC.md` §1.1); a cópia que se
-> lê no repositório é gerada em [`docs/core/`](../../../docs/core/): jogador em
-> `sistema-v4.1.5.md`, ameaça/criatura/NPC em `guia_de_mestre-v4.2.0.md`. A arquitetura vive em
-> `SYSTEM.SPEC.md` §6.6 e a convenção curta em `CONVENTIONS.md` (“Motor de Regras”); o mapa de
-> localização está em `MEMORY.md` §1/§2. Em conflito, o documento vence — a skill executa o
-> caminho, não reescreve regra nem fórmula.
+> A regra vive no livro; `docs/core/` é a cópia que se lê aqui. A arquitetura está em
+> `SYSTEM.SPEC.md` §1.1 e §6.6, e em `CONVENTIONS.md` ("Motor de Regras"). Em conflito, o documento
+> vence: a skill só diz o caminho, não repete regra nem fórmula.
 
-## 1. Localizar a fonte e o motor
+## 0. Qual versão
 
-1. Classifique a regra: jogador → `docs/core/sistema-v4.1.5.md`; ameaça, criatura ou NPC →
-   `docs/core/guia_de_mestre-v4.2.0.md`. Cite arquivo e seção no teste e no fecho.
-2. Leia a seção canônica antes do código. Se divergir do código, altere o código e o teste; não
-   adapte o documento sem decisão expressa do autor. **`docs/core/` é cópia gerada: nunca edite
-   à mão.** Para mudar a regra, o autor (ADMIN) altera o livro na Oficina do site e publica;
-   depois rode `npm run regras:exportar` (`-- --conferir` compara sem gravar) e leve a cópia nova
-   no mesmo commit do código e dos testes. `repo:verificar` acusa a cópia editada à mão.
-3. Localize a área do motor pelo mapa abaixo e confira os arquivos reais, não só o nome da pasta.
-   Regra nova ou composição reutilizável nasce ali como função pura compartilhada.
-4. Liste quem consome o resultado antes de editar. Frontend e backend usam o mesmo motor; não
-   replique uma fórmula numa página, service, mapper ou componente.
+Há dois jogos no repositório, sem código em comum. Se o pedido não disser qual, **pergunte**.
+Consertar um não conserta o outro: se o mesmo erro está nos dois, diga.
 
-| Assunto | Área do motor puro |
+| | 4.1.x (`V4`) | 5.0.0 (`V5`) |
+|---|---|---|
+| Livro | `sistema-v4.1.5.md`, `guia_de_mestre-v4.2.0.md` | `sistema-v5.0.0.md` |
+| O texto muda | na Oficina das Regras do site; depois `npm run regras:exportar` | na Oficina do Contratados 5, e é copiado de lá; depois `npm run regras:textos-v5` |
+| Motor | `shared/src/motores/v4/` (`shared/regras/<área>`) | `shared/src/motores/v5/` |
+| Site | `frontend/` | `frontend-v5/` |
+
+**Nunca edite `docs/core/` à mão** (`repo:verificar` acusa). Quem muda a regra é o autor, na Oficina.
+
+Exportar só atualiza `docs/core/` e as condições do site: tabelas e preços (`*.dados.ts`) se mudam à
+mão. E o `regras:exportar` lê o banco **local**: se a publicação foi no site no ar, traga-a antes
+(`docs/DEVELOPMENT.md`, "Trazer a publicação atual dos livros"), senão você exporta o livro velho.
+
+O **Guia de Mestre da 5.0.0 não tem cópia** no repositório. Para criatura, NPC e Bando, as tabelas
+que os testes conferem estão em `motores/v5/_livro/guia.ts`; o que não estiver ali, pergunte.
+
+## 1. Antes de editar
+
+1. Leia a seção do livro **antes** do código. Código diferente do livro: muda o código e o teste.
+   Livro ambíguo ou que parece errado: pergunte, não escolha.
+2. Ache o motor (abaixo) e confira os arquivos, não só o nome da pasta.
+3. Liste quem consome o resultado (§3).
+
+### Motor da 4.1.x
+
+| Assunto | Pasta em `motores/v4/` |
 |---|---|
-| Atributos, saúde, defesa, dano, inventário, habilidades, progressão e stats de agente | `shared/src/motores/v4/agente/` |
-| Catálogo, carrinho, modificações, amplificadores, venda e fragmentos | `shared/src/motores/v4/compras/` |
-| Atributos, saúde, defesa, resistência, ataques e validação de ameaças | `shared/src/motores/v4/criatura/` |
-| Tabelas tipadas de progressão, Civil e patentes | `shared/src/motores/v4/dados/` |
-| Recuperação, dados e resultado de descanso | `shared/src/motores/v4/descanso/` |
-| Dificuldade de Teste de atributo | `shared/src/motores/v4/dt/` |
-| Ordem, condições e dano recebido em Encontro | `shared/src/motores/v4/encontro/` |
-| Personalidade, origem, formação e Experimento | `shared/src/motores/v4/identidade/` |
-| Entrada de novo agente | `shared/src/motores/v4/novo-agente/` |
-| Consulta de patente por Prestígio | `shared/src/motores/v4/patente/` |
-| Fórmula, validação e rolagem de dados | `shared/src/motores/v4/rolagem/` |
+| Agente: atributos, saúde, defesa, dano, inventário, habilidades, progressão | `agente/` |
+| Loja, carrinho, modificações, amplificadores, venda, fragmentos | `compras/` |
+| Ameaças: criatura · NPC | `criatura/` · `npc/` |
+| Tabelas de progressão, Civil e patentes | `dados/` · `patente/` |
+| Descanso · DT · cena | `descanso/` · `dt/` · `cena/` |
+| Ordem, condições e dano recebido no combate | `encontro/` |
+| Personalidade, origem, formação, Experimento | `identidade/` |
+| Entrada de novo agente · dados e rolagem | `novo-agente/` · `rolagem/` |
 
-Este mapa é o motor da 4.1.4, importado como `@contratados-rpg/shared/regras/<área>`. A 5.0.0 mora em
-`shared/src/motores/v5/` e não divide código com ele (lint `local/motores-separados`).
+### Motor da 5.0.0
 
-A leitura de Regras no site vem da API (`/livros/<código>`, a fotografia que o papel vê,
-projetada em `shared/src/livro/projetar-pecas-em-regras.ts`). Derivados da publicação: o
-Markdown gerado (`shared/src/livro/exportar-markdown.ts`) e `condicoes.dados.ts` do frontend,
-ambos regenerados por `npm run regras:exportar`. O normalizador do frontend virou ferramenta
-do importador (fonte inicial em `frontend/scripts/fixtures/fonte-inicial/`). Para conferir uma
-regra, volte à cópia gerada acima e ao motor puro.
+Uma pasta por assunto. O mapa de arquivos está em `MEMORY.md`, "Contas da 5.0.0". Escreva no
+[padrão do motor 5](../../../docs/specs/done/m12-18-motor-por-assunto/padrao-de-codigo.md), que não é
+o do resto do código: um motor por assunto, nomes curtos em português sem "de/do/da", nada de `Dto`
+dentro do motor e a fórmula em português acima da conta. Não usa `enums/` nem `dtos/` do shared.
 
-## 2. Limites do motor
+## 2. Limites
 
-- Só funções puras e dados tipados: sem I/O, estado, persistência, permissão ou framework.
-- Dependência externa não entra em `shared/src/motores/`. A exceção de aleatoriedade precisa ser
-  explícita e isolada na utilidade de rolagem.
-- Serviço orquestra e autoriza; interface só apresenta estado e encaminha interação. Nenhuma das
-  duas camadas recalcula a regra por conta própria.
-- Todo cálculo alterado ganha teste unitário contra o documento, com a seção usada citada no
-  comentário/descrição do teste. Rode `npm run test --workspace=shared` antes dos demais gates.
+- Só função pura e dado tipado: sem banco, API, tela, permissão ou estado. Aleatoriedade só na
+  rolagem. (`v5/_livro/` lê arquivo porque é só de teste.)
+- A service autoriza e orquestra, a tela mostra. Nenhuma das duas refaz a conta.
+- Toda conta mudada ganha teste contra o livro, citando a seção.
 
-## 3. Consumidores derivados — não fechar cedo
+## 3. Quem consome
 
-Antes de concluir uma mudança, procure pelo símbolo da função, pelos campos de entrada e pelo
-campo persistido/derivado. Para agentes, confira sempre os consumidores relevantes: ficha,
-Inventário, catálogo “Adicionar itens”, `FichaService.paraResumoPublico`,
-`backend/src/features/encontro/mappers/encontro-combatente.mapper.ts` e Encontro. Um cálculo aplicado
-“por cima” nasce no motor compartilhado e é consumido nesses pontos; nunca só numa tela.
+Procure o nome da função, os campos de entrada e o campo gravado. Além das telas:
 
-Leia [`references/armadilhas.md`](references/armadilhas.md) quando houver estado persistido,
-modificação de equipamento, Maestria/Tanque, Civil ou progressão. Ela descreve os recortes que já
-causaram divergência, sem copiar nenhuma fórmula do jogo.
+- **Nas duas:** `shared/src/motores/motor.ts`, o seletor por onde a API resume ficha e conduz combate.
+- **Cartões, nas duas:** `FichaService.paraResumoPublico` (e `…PeloMotor`) e a lista de campanhas
+  (`campanha.repository.ts` entrega a Vida atual crua; `campanha.service.ts` recalcula só a máxima).
+- **4.1.x:** ficha, Inventário, loja,
+  `features/encontro/mappers/encontro-combatente.mapper.ts` e o combate.
+- **5.0.0:** `backend/src/features/ficha-agente/`, os serviços `*-agente.ts` de
+  `frontend-v5/src/app/modules/ficha/` e as telas de campanha e combate.
+- **Entre as duas:** `motores/trazer-ficha.ts` (copia ficha da 4.1.4) e `ler-ficha-antiga.ts`.
+
+Estado gravado, modificação de equipamento, Maestria, Civil, progressão, formato da ficha ou livro
+copiado: leia [`references/armadilhas.md`](references/armadilhas.md).
 
 ## 4. Fecho
 
-- [ ] Documento canônico e seção citados; divergência resolvida a favor do documento.
-- [ ] Função/dado puro fica na área correta de `shared/src/motores/v4/`.
-- [ ] Teste unitário cobre a regra contra o documento e `npm run test --workspace=shared` passou.
-- [ ] Todos os consumidores derivados foram listados e atualizados quando aplicável.
-- [ ] Não há fórmula duplicada fora de `shared/src/motores/`.
-- [ ] Escopo do problema, pendências e evidência foram registrados conforme `task-flow`.
+- [ ] Versão, livro e seção citados; divergência resolvida a favor do livro.
+- [ ] Conta só no motor, sem cópia em tela, service ou mapper.
+- [ ] `npm run test --workspace=shared` passou; depois, `npm run build --workspace=shared`, senão o
+  backend continua com a conta velha.
+- [ ] Consumidores listados e conferidos.

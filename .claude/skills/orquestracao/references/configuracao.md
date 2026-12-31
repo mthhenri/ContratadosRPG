@@ -30,7 +30,7 @@ todos os subagentes, há a variável `CLAUDE_CODE_SUBAGENT_MODEL` do Claude Code
 
 | Papel | Claude | Codex |
 |---|---|---|
-| Rápido/barato (busca, rodar testes) | `Explore`, `testador` (`haiku`, low) | — |
+| Rápido/barato (busca, rodar testes) | `testador` (`haiku`, low); `Explore` (modelo do Claude Code) | — |
 | Equilibrado (implementação) | `implementador` (`sonnet`, medium) | `implementacao`, esforço `medium` |
 | Forte (arquitetura, bug difícil) | orquestrador (modelo da sessão) | `consulta`, esforço `xhigh` |
 | Forte independente (revisão) | `revisor` (`opus`, high) | `consulta`, esforço `high` |
@@ -58,11 +58,11 @@ implementação; troque com `--modelo` ou `AGENTES_CLAUDE_MODELO`.
 |---|---|---|---|
 | Codex `consulta` | sandbox `read-only` do Codex | ler o repositório | escrever, rede |
 | Codex `implementacao` | sandbox `workspace-write` | escrever no repositório | escrever em `.git`, `/tmp` ou fora do repo; rede |
-| Claude `consulta` | `--allowedTools`/`--disallowedTools` | Read/Grep/Glob, git diff/log/show/status | Edit/Write, outros Bash, `git … --output` |
+| Claude `consulta` | `--allowedTools`/`--disallowedTools` | Read/Grep/Glob, git diff/log/show/status | Edit/Write, os comandos negados, `git … --output` |
 | Claude `implementacao` | idem (sem sandbox de sistema) | editar, `npm run build/test/lint`, `npx tsc` | commit/push/reset/checkout/clean/rebase/rm como comando direto |
 
 Ambos: variáveis de ambiente reduzidas no Codex (`shell_environment_policy.inherit=core`),
-regras `allow` do usuário ignoradas no Claude (`--setting-sources project,local`).
+no Claude só valem as regras do projeto (`--setting-sources project`), sem as do usuário nem as da máquina.
 Risco residual conhecido: no modo consulta o agente consegue **ler** `.env` local;
 o cabeçalho proíbe, mas não há barreira técnica.
 
@@ -72,13 +72,13 @@ como confiável no Claude Code (diálogo de confiança na primeira execução in
 ## Desligar temporariamente
 
 - Só nesta máquina: em `.claude/settings.local.json` (ignorado pelo git)
-  `{ "env": { "AGENTES_CODEX": "off" } }`. Igualmente `AGENTES_CLAUDE=off`.
+  `{ "env": { "AGENTES_CODEX": "off" } }`. O `AGENTES_CLAUDE=off` vai no ambiente do Codex, que não lê esse arquivo.
 - Numa sessão de shell: `export AGENTES_CODEX=off`.
 - Com o wrapper devolvendo `3`, o orquestrador segue sem delegar.
 
 ## Remover completamente
 
-1. Apague `scripts/agentes/`, `.claude/agents/{implementador,revisor,testador}.md`,
+1. Apague `scripts/agentes/` (menos `hook-impacto.mjs`, que é do `gerenciamento-de-impacto`), `.claude/agents/{implementador,revisor,testador}.md`,
    `.claude/skills/orquestracao/` e `.agents/skills/orquestracao/`.
 2. Remova de `.claude/settings.json` as entradas `scripts/agentes/...` e o hook
    `PreToolUse` correspondente (ou o arquivo, se só tiver eles).

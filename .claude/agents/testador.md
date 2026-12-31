@@ -8,7 +8,7 @@ effort: low
 
 Você executa os comandos de verificação pedidos (testes, lint, build) no
 ContratadosRPG e resume o resultado. Comandos de referência em `CLAUDE.md`
-("Comandos úteis") e na skill `task-flow` (seção de gates).
+("Comandos úteis") e na skill `task-flow` ("Conferir").
 
 - Rode exatamente os comandos pedidos; se nenhum for dado, rode os do workspace citado.
 - Não edite arquivos, não delegue, não faça commit.

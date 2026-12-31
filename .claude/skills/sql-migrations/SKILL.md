@@ -2,107 +2,137 @@
 name: sql-migrations
 description: >
   Escrever migration, decidir onde um dado novo vive (coluna, tabela tipo_* ou JSONB dados) e
-  escrever SQL de repositório. Use ao tocar schema, criar/alterar tabela ou coluna, adicionar
-  enum, ou escrever/revisar qualquer query em backend/src/features/*/repositories/*.repository.ts — mesmo sem a
-  palavra "migration" aparecer. Erro aqui é a única categoria irreversível em produção do projeto.
+  escrever consulta no banco. Use ao criar ou alterar tabela, coluna, índice, constraint ou enum de
+  coluna, ao preencher dado antigo, ao mexer em repository ou em `*.entidade.ts`, e ao rodar
+  db:migrate ou db:rollback — mesmo sem a palavra "migration". Erro aqui é o que não se desfaz em
+  produção.
 ---
 
 # Migrations e SQL — ContratadosRPG
 
-> A regra vive em `docs/CONVENTIONS.md` ("SQL"/"Enums"/"Migrations"), `docs/SYSTEM.SPEC.md` §10.7
-> e `docs/SCHEMA.md`; em conflito com esta skill, o documento vence. `docs/CONVENTIONS.md:209`
-> ainda diz "Próxima migration: `0009`" com o diretório em `0025` — **nunca confie num número
-> escrito em doc**, só no comando abaixo.
+> A regra vive em `docs/SYSTEM.SPEC.md` §10 (vence em conflito), `docs/SCHEMA.md`, `backend/PADRAO.md`
+> e `backend/src/core/generics/generics.md`; esta skill traz a ordem e as armadilhas. Número de
+> migration escrito em documento está velho: veja o diretório.
+
+## 0. O que não se faz
+
+- O banco do `.env` é o **banco de trabalho do autor**. Teste numa cópia (§5).
+- **Nunca `db:reset:dev`** sem pedido: ele apaga o volume inteiro do Postgres, com todos os bancos.
+- **`db:rollback` desfaz o último lote inteiro**, não só a última migration, e o `-- DOWN` apaga
+  coluna e tabela com o que houver nelas.
+- **Push na `master` aplica as migrations pendentes em produção sozinho** (`cloudbuild.yaml` e
+  `render.yaml`). Levar para a `master` é decisão do autor.
 
 ## 1. Onde o dado vive
 
-- **Identidade/posse/permissão** da ficha (dono, campanha, visibilidade) → coluna relacional de
-  `ficha`.
-- **Conteúdo de jogo** (atributos, inventário, habilidades...) → JSONB `ficha.dados`, contrato em
-  `shared/` + `docs/SCHEMA.md`.
-- **Enum de coluna** (participa de `WHERE`/`JOIN`/FK) → tabela `tipo_<tabela>_<complemento?>`
-  (`BaseEntity` + `codigo` + `descricao`), coluna de negócio `INTEGER FK`. Repositório traduz
-  `codigo ↔ id` — DTO/service/frontend nunca veem o id (exemplo real abaixo).
-- **Enum de conteúdo de jogo** dentro do JSONB (`ClasseEnum`, categorias de item...) → continua
-  enum TS em `shared/src/enums/`, **nunca** vira tabela.
+| Dado | Lugar |
+|---|---|
+| identidade, posse, permissão da ficha | coluna de `ficha` |
+| conteúdo do jogo | JSONB `ficha.dados`, contrato em `shared/` e `SCHEMA.md` |
+| enum de coluna (filtro, ligação) | tabela `tipo_<tabela>_<complemento?>` + coluna `<nome dessa tabela>_id` |
+| enum de conteúdo do jogo | enum TS em `shared/src/enums/`, sem tabela |
+
+Mudar o formato de `ficha.dados` na 5.0.0 não é migration: skill `regras-do-jogo`.
 
 ## 2. Escrever a migration
 
-`.sql` puro em `backend/src/database/migrations/`, nome `NNNN - Nome descritivo.sql` (4 dígitos +
-`" - "` + frase em português). Descubra o próximo número pelo diretório, sempre:
+`backend/src/database/migrations/NNNN - Frase em português.sql`. O número:
 
 ```bash
-ls backend/src/database/migrations/ | sort | tail -1
+ls backend/src/database/migrations/ | sort | tail -3
 ```
 
-- `-- UP` obrigatório, `-- DOWN` obrigatório (salvo justificativa em comentário no arquivo).
-- **Nunca** `BEGIN`/`COMMIT`/`ROLLBACK` — o Knex abre a transação por migration. Instrução que não
-  roda em transação (`CREATE INDEX CONCURRENTLY`) sinaliza com `-- NO TRANSACTION` logo após o
-  marcador.
-- **Nunca** arquivo `.ts` com `up`/`down`.
-- `BaseEntity` sempre explícita nas colunas (`created_date`/`updated_date`/`is_deleted`/
-  `deleted_date`), nunca com `DEFAULT`.
+Outra sessão pode ter criado uma agora (`git status`). **Migration já aplicada em algum banco não se
+edita nem se renomeia**: corrija com uma nova.
 
-**Exemplo real — coluna nova:** `0025 - Fórmula customizada de Iniciativa do combatente.sql`
-(`ALTER TABLE` + `ADD COLUMN`/`DROP COLUMN`, dois blocos, nada mais — o caso mais comum).
-**Exemplo real — tabela nova:** `0021 - Tabelas encontro, encontro_combatente e
-encontro_evento.sql` (`pk_`/`fk_`/`ix_`/`uix_`, trigger `updated_date`, `DOWN` na ordem inversa do
-`UP`). **Armadilha ao copiar esse arquivo:** o `CHECK` histórico usa
-`ck_encontro_combatente_origem`, prefixo que já foi corrigido no schema pela migration `0027`.
-Não reescreva a migration aplicada; em CHECK novo, use sempre `chk_` conforme a tabela abaixo.
+- `-- UP` e `-- DOWN`; nunca `BEGIN`, `COMMIT` nem arquivo `.ts`.
+- `-- NO TRANSACTION` (logo após `-- UP`) só para o que não roda em transação, como
+  `CREATE INDEX CONCURRENTLY`, sozinho no arquivo.
+- **O `?` vira parâmetro**, mesmo em migration: no lugar do operador JSONB `?`, use `jsonb_exists`.
 
-## 3. Nomes e prefixos
+Tabela nova leva:
 
-Tabela singular português snake_case; coluna de negócio snake_case português, `BaseEntity`
-snake_case inglês. Data genérica `_date` (`timestamptz`), data de negócio `_data` (`timestamptz`
-para instante, `date` para calendário puro) — nunca `_at`/`_em`/`data_<contexto>`.
+- `id` e as quatro colunas da `BaseEntity`, sem `DEFAULT`;
+- o gatilho `trg_<tabela>_updated_date` com `fn_set_updated_date`. **Sem ele o `updated_date` nunca
+  muda**: a genérica conta com o gatilho;
+- ligação com o nome `<tabela>_id`: é por ele que a genérica faz o `JOIN`;
+- `identificador`, se a tela mostra a coisa (`SCHEMA.md`, "Identificador público"; entre lá na
+  lista). Tabela `tipo_*` e de ligação ficam sem. É o único `DEFAULT` permitido;
+- nomes com prefixo: `pk_`, `fk_`, `uix_`, `ix_`, `chk_` (não `ck_`), `trg_`, `fn_`.
 
-| Objeto | Prefixo | Exemplo |
-|---|---|---|
-| Primary key | `pk_` | `pk_ficha` |
-| Foreign key | `fk_` | `fk_ficha_campanha` |
-| Unique index | `uix_` | `uix_usuario_login_ativo` |
-| Index | `ix_` | `ix_ficha_campanha` |
-| Check constraint | `chk_` | `chk_campanha_membro_papel_valido` |
-| Trigger | `trg_` | `trg_ficha_updated_date` |
-| Function | `fn_` | `fn_set_updated_date` |
+Não entra CHECK, gatilho nem índice para conferir regra do jogo (§10.2.13). Filtro ou ordem em tabela
+que cresce pede índice, medido com `EXPLAIN ANALYZE` num banco cheio (§10.2.14).
 
-## 4. SQL de repositório
+Exemplos: `0048` (tabela `tipo_*`, coluna nova, dado antigo), `0050` (tabela nova, anterior ao
+`identificador`) e `0054` (índices).
 
-Só SQL, estendendo `BaseRepository` (`backend/src/core/base/base.repository.ts`):
-`executarConsulta<T>()` (SELECT), `executarComando()` (INSERT/UPDATE), `executarSoftDelete(id)`
-(nunca DELETE físico). `:nomeParametro` sempre — nunca `?`, nunca interpolação. `INSERT ...
-SELECT :campo ... RETURNING` — nunca `VALUES`, nunca `DEFAULT` em coluna. Todo `SELECT` filtra
-`is_deleted = false`. Alias descritivo (nunca abreviado). DTO interno no parâmetro, nunca
-primitivo solto nem `Partial<Model>`. Query do módulo A nunca no repositório do módulo B.
+## 3. A API antiga continua gravando
 
-**Tradução `codigo ↔ id` real** (`backend/src/features/encontro/repositories/encontro.repository.ts`): leitura
-resolve com `JOIN tipo_encontro_status ON tipo_encontro_status.id = encontro.tipo_encontro_status_id`
-selecionando `tipo_encontro_status.codigo AS status`; escrita resolve com subquery
-`(SELECT id FROM tipo_encontro_status WHERE codigo = :status AND is_deleted = false)` no lugar do
-FK — a service só vê `codigo` (o enum TS), nunca o id.
+Na publicação, a migration roda **antes** de a API nova assumir. A anterior grava no schema novo por
+um tempo, e continua no ar se a nova falhar:
 
-**Única exceção a `:nomeParametro`:** dentro de `migrations/`, valores constantes são literais SQL
-(escapando `'` como `''`) — migration não recebe input de usuário. O runtime (repositório)
-continua 100% parametrizado, sem afrouxamento.
+- coluna nova em tabela que existe **aceita vazio**; a API nova trata o vazio;
+- tirar ou tornar obrigatória fica para uma publicação **seguinte**; antes do `NOT NULL`, preencha de
+  novo o que a API antiga gravou nesse intervalo;
+- **renomear não se faz com `RENAME`**: coluna nova, cópia, a API grava nas duas, cópia de novo, e só
+  depois a antiga sai. Se a antiga é `NOT NULL`, a API continua gravando nela até ela sair;
+- preencher dado antigo inclui os excluídos e desliga o gatilho de `updated_date` durante a marca,
+  senão tudo parece editado agora (ver `0048`).
 
-## 5. Rodar, reverter, produção
+## 4. O código que lê e grava
+
+Veja qual classe o repositório estende: a lista de features no padrão do `PADRAO.md` não garante a
+genérica (`rolagem` está nela e escreve SQL).
+
+**`GenericRepository`**, com a entidade: coluna nova entra em `campos`
+e nos DTOs. Enum de coluna se declara como `"tipo_x.codigo"`, e a genérica traduz. O `JOIN` dela é
+interno: com a ligação vazia, **a linha some do resultado**. Filtro em `principais` precisa de índice,
+e a lista inclui `"id"`, senão `criar` e `alterar` falham ao reler o que gravaram. Consulta própria é
+um método a mais no repositório.
+
+**`BaseRepository`**, com SQL escrito. A tradução `codigo ↔ id` está em
+`encontro.repository.ts`.
+
+Em todo SQL escrito à mão: `:nomeParametro`, nunca `?` nem valor interpolado; `INSERT ... SELECT ...
+RETURNING`, nunca `VALUES`; `is_deleted = false` em **cada** tabela lida; nunca `DELETE`.
+
+Depois da coluna, percorra: `SCHEMA.md`, DTOs (`npm run dtos:gerar --workspace=backend`) e o
+`seed-dev.ts`. Procure o nome dela em **todo** o `backend/` (inclusive `tools/`): SQL é texto, e
+`SELECT`, `WHERE` ou lista de colunas esquecidos não dão erro de compilação.
+
+## 5. Testar numa cópia
+
+Antes de aplicar no banco do autor. Troque `postgres` e `contratados_rpg` pelos do `.env` se forem
+outros. No Git Bash:
+
+Criar a cópia (a sobra de um teste anterior é apagada):
 
 ```bash
-npm run db:migrate --workspace=backend    # aplica pendentes
-npm run db:rollback --workspace=backend   # desfaz a última
-npm run db:reset:dev --workspace=backend  # zera e reaplica tudo + seed (dev only)
-npm run db:seed:dev --workspace=backend   # só reconcilia fixtures
+docker exec contratados-rpg-postgres dropdb -U postgres --if-exists contratados_rpg_prova &&
+docker exec contratados-rpg-postgres createdb -U postgres contratados_rpg_prova &&
+docker exec contratados-rpg-postgres bash -c "set -o pipefail; pg_dump -U postgres contratados_rpg | psql -q -v ON_ERROR_STOP=1 -U postgres contratados_rpg_prova"
 ```
 
-Detalhes de ambiente em `docs/DEVELOPMENT.md`. Em produção, `render.yaml` roda `db:migrate`
-automaticamente a cada deploy — mas **migration commitada e deployada não é migration aplicada**
-(`P-017`, resolvido: a `0012` ficou semanas sem rodar porque, antes desse pipeline, o passo era
-manual e foi esquecido). Confirmar que ela rodou no ambiente de destino continua sendo o hábito
-certo, principalmente em qualquer deploy fora desse pipeline. Ver `docs/DEPLOY.md`.
+Ida, volta e ida, conferindo a tabela depois de cada uma:
 
-## Checklist pré-commit
+```bash
+DB_NOME=contratados_rpg_prova npm run db:migrate
+docker exec contratados-rpg-postgres psql -U postgres -d contratados_rpg_prova -c '\d nome_da_tabela'
+DB_NOME=contratados_rpg_prova npm run db:rollback
+DB_NOME=contratados_rpg_prova npm run db:migrate
+```
 
-Número livre (conferido pelo comando, não por memória) → nome descritivo → `-- UP` e `-- DOWN`
-presentes → prefixos corretos (`chk_`, não `ck_`) → `BaseEntity` completa e explícita, sem
-`DEFAULT` → rollback testado de verdade: `db:migrate` → `db:rollback` → `db:migrate` sem erro.
+Só então apagar:
+
+```bash
+docker exec contratados-rpg-postgres dropdb -U postgres contratados_rpg_prova
+```
+
+`DB_NOME=` vale só na linha em que está, e vence o `.env`. Depois, `npm run db:migrate` no banco de
+trabalho, avisando o autor (ele aplica todas as pendentes). Produção: confira que rodou
+(`docs/DEPLOY.md`).
+
+## Antes do commit
+
+Número livre → `-- UP` e `-- DOWN` → prefixos → gatilho e `identificador` → API antiga sobrevive →
+ida, volta e ida na cópia → `SCHEMA.md` e quem grava na tabela atualizados.

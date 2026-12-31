@@ -54,6 +54,7 @@ Leia também os arquivos específicos de `docs/context/` conforme a pergunta:
 - `PROBLEMS.md`: defeitos conhecidos; consulte antes de investigar falhas.
 - `HISTORY.md`: decisões e histórico; procure por código da tarefa ou arquivo,
   sem ler o arquivo inteiro.
+- `SISTEMA.md`: como cada área funciona hoje; leia a subseção da área que vai tocar.
 - `MEMORY.md`: mapa de onde regras, código e documentação vivem.
 - `IDEAS.md`: ideias consideradas, mas ainda não incorporadas ao sistema.
 
@@ -90,14 +91,16 @@ padrões BEM de `_componentes.scss`; a identidade é dark-first com IBM Plex.
 | Arquivo | Responsabilidade | Operação |
 |---|---|---|
 | `CONTEXT.md` | o que é verdade agora | editar/reorganizar, cerca de 400 linhas |
+| `SISTEMA.md` | como cada área funciona hoje | editar a subseção da área |
 | `HISTORY.md` | o que aconteceu e por quê | acrescentar no topo |
 | `PROBLEMS.md` | o que está quebrado | registrar; remover ao corrigir |
 | `MEMORY.md` | onde as coisas vivem | somente ponteiros |
 | `IDEAS.md` | o que ainda não é sistema | retirar de abertas ao especificar |
 
 Ao concluir uma tarefa, registre a narrativa completa em `HISTORY.md`, edite
-somente as seções afetadas de `CONTEXT.md` e atualize os demais arquivos quando
-algo descoberto sobreviver à tarefa. Não acrescente um diário em `CONTEXT.md`.
+somente as seções afetadas de `CONTEXT.md` e de `SISTEMA.md` e atualize os demais
+arquivos quando algo descoberto sobreviver à tarefa. Não acrescente um diário em
+nenhum dos dois.
 O conteúdo da documentação do projeto é em português.
 
 ## Fluxo orientado por especificação

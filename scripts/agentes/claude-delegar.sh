@@ -16,7 +16,8 @@
 #                  reset, checkout, rm e subagentes negados como comandos diretos.
 # Limite honesto: ao contrário do Codex, não há sandbox de sistema — código que o
 # próprio agente escreva e rode via `npm run test` não é isolado. Revise o diff.
-# --setting-sources project,local ignora as regras `allow` do usuário (~/.claude).
+# --setting-sources project: só as regras do projeto. As `allow` do usuário (~/.claude) e as da
+# máquina (settings.local.json) liberariam comandos que escrevem, até na consulta.
 #
 # Variáveis: AGENTES_CLAUDE=off desliga · AGENTES_CLAUDE_MODELO fixa o modelo ·
 # CLAUDE_BIN aponta o executável · AGENTES_MAX_PARALELO limita simultâneas.
@@ -83,7 +84,7 @@ argumentos=(-p
   --effort "$esforco"
   --permission-mode "$permissao"
   --no-session-persistence
-  --setting-sources project,local
+  --setting-sources project
   --output-format text
   --max-budget-usd "$orcamento"
   --allowedTools "${permitidas[@]}"

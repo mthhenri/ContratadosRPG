@@ -1,74 +1,69 @@
-# Buscas mecânicas do `convencoes-check`
+# Buscas do `convencoes-check`
 
-> Os comandos leem somente linhas adicionadas/modificadas no patch atual. `rg` retornar 1 significa
-> resultado limpo, não erro. Para um commit, troque `git diff --unified=0 HEAD` por
-> `git diff <commit>^ <commit> --unified=0`; para auditoria total, use os equivalentes indicados
-> em cada seção. Todo acerto exige leitura do trecho e da hunk próxima.
+**Rode no Git Bash** (ou pela ferramenta de busca do agente): o PowerShell do projeto não tem `rg`
+nem `grep`. Liste os arquivos do recorte, um por item, porque há nomes com espaço e acento:
 
-## Nomes e contratos TypeScript
-
-```powershell
-git diff --unified=0 HEAD -- '*.ts' '*.tsx' | rg -n -i '^\+[^+].*\b(readonly|private|protected|public|const|let|var|function)\s+\w*(atualizar|atualizado)\w*'
+```bash
+A=( "caminho/um.ts" )                      # todos
+B=( "backend/src/.../x.repository.ts" )    # os .ts e .sql do backend
+T=( "frontend-v5/src/.../x.html" )         # os .html
+S=( "frontend-v5/src/.../x.scss" )         # os .scss
 ```
 
-Identificadores devem usar `alterar`/`alterado`; texto de UI, comentário e documentação não entram.
-Em auditoria total, rode `rg -n -i '\b(atualizar|atualizado)[A-Za-z0-9_]*\b' shared backend frontend --glob '*.{ts,tsx}'`: ele deve reencontrar `campanha.dtos.ts:atualizadoEm` e `ficha-edicao-criatura.service.ts:atualizarDados`.
+O `/dev/null` no fim evita que a busca trave esperando entrada quando a lista está vazia. Acerto em
+trecho que você não mudou é problema antigo: confira com `git diff`.
 
-```powershell
-git diff --unified=0 HEAD -- '*.ts' '*.tsx' | rg -n '^\+[^+].*export (interface|class|type) \w+Dto\b'
-git diff --unified=0 HEAD -- '*.ts' '*.tsx' | rg -n '^\+[^+].*(export )?enum\s+\w+'
+**Commit já feito:** a lista sai de `git show --name-only --format= <commit>`, e a busca é no
+conteúdo dele, não no disco: `git grep -nE '...' <commit> -- "${A[@]}"`.
+
+## Nomes e contratos
+
+```bash
+grep -niE 'atualiza(r|d[oa])' "${A[@]}" /dev/null
+grep -nE '(interface|class|type) \w*Interno\w*Dto' "${A[@]}" /dev/null
+grep -nE '^export (interface|class|type) \w+Dto\b|\benum +\w+' "${A[@]}" /dev/null
+grep -nE '\b(NgModule|ngModel|ngForm)\b' "${A[@]}" /dev/null
 ```
 
-Todo DTO declarado deve estar em `shared/src/dtos/`. Todo enum de domínio deve ficar em `shared/src/enums/`; leia os membros: string enum, valores iguais ao nome em `SCREAMING_SNAKE_CASE`. `Dto` citado/importado e enum local técnico são falsos positivos possíveis, mas exigem classificação.
+- É `alterar`, em identificador; texto de tela e comentário não contam. **Exceção:** a atualização de
+  formato da ficha da 5.0.0 (`AtualizadorFicha`, `atualizacoes-*.ts`) é nome do assunto.
+- `Interno` só pode aparecer em DTO que já existia.
+- DTO e enum moram em `shared/`: `dtos/`, `enums/`, ou dentro do motor, nos formatos dele. Enum é
+  string enum, valor igual ao nome, `SCREAMING_SNAKE_CASE`; união de textos no lugar de enum também
+  é achado.
+- Componente é standalone e formulário é reativo.
 
-```powershell
-git diff --unified=0 HEAD -- '*.ts' '*.html' | rg -n '^\+[^+].*\b(NgModule|ngModel|ngForm)\b'
+## SQL (`B`)
+
+```bash
+grep -niE '([=<>(,]|\b(like|limit|offset|in)) *\?([^.:?]|$)' "${B[@]}" /dev/null
+grep -n '\${' "${B[@]}" /dev/null
+grep -niE '\binsert +into\b.*\bvalues\b|\bdefault\b' "${B[@]}" /dev/null
+grep -niE '\bdelete +from\b' "${B[@]}" /dev/null
+grep -niE '\bselect\b' "${B[@]}" /dev/null
+grep -n 'process\.env' "${B[@]}" /dev/null
 ```
 
-Feature nova é standalone e formulário é reativo. Imports/testes legados podem ser falso positivo; confirme se o achado entra no caminho de produção.
+- Parâmetro é `:nome`; `${...}` só com trecho fixo de SQL, nunca com valor vindo de fora.
+- INSERT é `INSERT ... SELECT ... RETURNING`, sem `DEFAULT` (migration com constante é outra coisa:
+  skill `sql-migrations`). `VALUES` em outra linha não aparece na busca: leia o INSERT.
+- Cada `SELECT` filtra `is_deleted = false` em **toda** tabela lida. A busca só aponta onde ler.
+- DELETE físico é proibido. `process.env` só em `backend/src/config/` e, comentado, no `knexfile.ts`.
 
-## SQL de runtime
+## Tela (os dois sites)
 
-```powershell
-git diff --unified=0 HEAD -- 'backend/src/**/*.ts' 'backend/src/**/*.sql' | rg -n '^\+[^+].*(\?|\$\{[^}]+\})'
-git diff --unified=0 HEAD -- 'backend/src/**/*.ts' 'backend/src/**/*.sql' | rg -n -i '^\+[^+].*(\binsert\s+into\b.*\bvalues\b|\bdefault\b)'
+```bash
+grep -nE '(^|[[:space:].[])(title|style|ngStyle)]? *=' "${T[@]}" /dev/null
+grep -nE '#[A-Fa-f0-9]{3,8}\b|\b(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(|color *: *(white|black|red|green|blue|gray|grey)\b|(font|font-family|border[a-z-]*radius) *: *[^v ]' "${S[@]}" /dev/null
+grep -nE '(^|[ ,>+~}])#[A-Za-z_][A-Za-z0-9_-]* *([{,:.>+~]|$)' "${S[@]}" /dev/null
+LC_ALL=C.UTF-8 grep -nE '.{101,}' "${T[@]}" "${S[@]}" /dev/null
+printf '%s\n' "${A[@]}" | grep '\.css$'
 ```
 
-Em query de runtime, `?` posicional e interpolação são proibidos: use `:nomeParametro`. Fora de `migrations/`, INSERT deve ser `INSERT ... SELECT ... RETURNING` e coluna não recebe `DEFAULT`. `?` de TypeScript, template string que não é SQL, palavra `default` fora de SQL e migration com constante literal são falsos positivos.
-
-```powershell
-git diff --unified=0 HEAD -- 'backend/src/features/**/repositories/*.repository.ts' | rg -n -i '^\+[^+].*\bselect\b'
-git diff --unified=0 HEAD -- 'backend/src/**/*.ts' 'backend/src/**/*.sql' | rg -n -i '^\+[^+].*\bdelete(\s+from)?\b'
-git diff --unified=0 HEAD -- 'backend/src/**/*.ts' | rg -n '^\+[^+].*\bprocess\.env\b'
-```
-
-Leia cada `SELECT` e confirme `is_deleted = false` para cada tabela lida; a busca não tenta interpretar SQL multilinha/CTE, portanto é candidata de revisão, não violação automática. Subquery que só lê `tipo_*` também precisa do filtro. DELETE físico é proibido; `executarSoftDelete` e comentários são falsos positivos. Fora de `backend/src/config/`, use `ConfigService`; hoje os acertos conhecidos em `process.env` são comentários citando a regra, então confirme que não é acesso executável.
-
-## Frontend e estilo
-
-```powershell
-git diff --unified=0 HEAD -- 'frontend/src/**/*.html' | rg -n '^\+[^+].*\btitle\s*='
-git diff --unified=0 HEAD -- 'frontend/src/**/*.scss' | rg -n '^\+[^+].*(#[A-Fa-f0-9]{3,8}\b|\b(rgb|hsl)a?\(|font-family\s*:|border-radius\s*:)' 
-git diff --unified=0 HEAD -- 'frontend/src/**/*.html' | rg -n '^\+[^+].*\bstyle\s*='
-git diff --unified=0 HEAD -- 'frontend/src/**/*.scss' | rg -n '^\+[^+]\s*#[-_A-Za-z0-9]+'
-git diff --name-only HEAD | rg '\.css$'
-```
-
-Tooltip usa `[appTooltip]`; atributo `title` HTML nativo é violação. Estilo usa tokens, sem cor, fonte ou raio hardcoded. Permissões conhecidas: `#000` dentro de máscara/gradiente de fade em `acervo.page.scss` e `ficha-inventario.component.scss`; tokens globais são a fonte de verdade. `border-radius: 0` e `font-family: inherit` exigem leitura. `[style.--cor-ficha]` é a exceção canônica de instância por personagem; IDs em URL, cor em comentário e CSS de dependência não são seletor/arquivo de componente.
-
-```powershell
-git diff --unified=0 HEAD -- 'frontend/src/**/*.html' 'frontend/src/**/*.scss' | rg -n '^\+[^+].{101,}'
-```
-
-Linha longa é achado de legibilidade (`P-020`), não formate TypeScript em massa. A correção prevista é `npm run format:html-scss -w frontend`; confira o `package.json` antes de sugeri-la, porque até a spec de formatação fechar ela pode estar somente planejada.
-
-## Auditoria total explícita
-
-Sem expansão de lista de arquivos (que excede o limite de argumentos do Windows), substitua o prefixo `git diff ... |` pelo diretório adequado, por exemplo:
-
-```powershell
-rg -n -i '\b(atualizar|atualizado)[A-Za-z0-9_]*\b' shared backend frontend --glob '*.{ts,tsx}'
-rg -n '\bprocess\.env\b' backend/src --glob '*.ts'
-```
-
-Não corrija nessa passada o que não pertence à task. Cada violação real encontrada é registrada em `docs/context/PROBLEMS.md` e recebe spec própria quando for priorizada.
+- Tooltip é `[appTooltip]`, não `title` (menos em `iframe`). `[title]` num componente nosso pode ser
+  só o nome de um input: veja o que ele faz.
+- Cor, fonte e raio saem dos tokens. `#000` em máscara de gradiente, `border-radius: 0` e
+  `font-family: inherit` pedem leitura. `[style.--cor-ficha]` é a exceção por personagem.
+- Seletor de ID e arquivo `.css` não existem no projeto.
+- Linha acima de 100 em HTML ou SCSS: formate **só o arquivo**, na pasta do site,
+  `npx prettier --write src/...`. O `format:html-scss` reescreve o site inteiro.

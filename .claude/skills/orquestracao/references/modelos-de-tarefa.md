@@ -15,12 +15,12 @@ partir de `scripts/agentes/cabecalho-delegado.md`; não o repita.
 - <regra/critério 2>
 
 ## Onde está a mudança
-`git diff <base>...HEAD -- <caminhos>` (ou: arquivos <a>, <b>)
+`git diff <base> -- <seus arquivos>` (inclui o que não foi commitado); arquivo novo: <caminho>
 
 ## O que quero
 Procure bugs, regressões, casos de borda e violações dos requisitos ou de
 `CLAUDE.md`. Para cada achado, dê o cenário concreto de falha. Se houver uma
-abordagem claramente melhor, descreva-a. Não altere arquivos.
+abordagem claramente melhor, descreva-a. Se puder, rode <teste ou comando>. Não altere arquivos.
 ```
 
 Não inclua: sua conclusão, o que você já verificou, onde suspeita de erro.
@@ -58,6 +58,18 @@ Arquivos que podem mudar: <lista>. Fora do escopo: <lista>.
 ## Sucesso
 - <teste/comando> passa
 - <critério observável>
+```
+
+## Ensaio de skill ou documento (subagente de uso geral, só leitura)
+
+```markdown
+Leia <arquivo> e siga-o para os pedidos abaixo, sem editar nada, sem subir servidor e sem delegar.
+
+1. <pedido real, com as palavras de quem pede>
+2. <segundo pedido, de outro tipo>
+
+Depois: confira cada afirmação do documento contra o código, rodando os comandos que ele manda, e diga
+onde ele errou, faltou ou atrapalhou. Sem elogio; só o que mudar.
 ```
 
 ## Exploração (`Explore`)
