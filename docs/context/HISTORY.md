@@ -1,5 +1,15 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-02-login: ajustes depois de o autor olhar, e spec concluída
+
+- **Primeira calma mais curta**, de 5 a 30 segundos, para quem acabou de chegar ver o efeito. As voltas seguintes
+  continuam de 10 segundos a 1 minuto.
+- **Luz nova.** A da cópia saía em feixes largos de uma lâmpada só e não parecia vazar pelo desenho. Agora cada ponto
+  olha para trás na direção da lâmpada e soma o que há de aberto, então os raios saem das bordas do emblema e das
+  letras. Em volta das letras fica mais escuro, para o nome continuar legível.
+- **Só apareceu olhando:** a primeira versão engolia o nome, e com sangue a luz vermelha quase sumia.
+- O autor aprovou. Medidas e limites na [verificação](../specs/done/visual-02-login/verificacao.md).
+
 ## 2026-12-30 — visual-02-login: login e criar conta no visual novo
 
 Segunda parte do [visual-site-v5](../specs/backlog/visual-site-v5.spec.md). Login e criar conta ficam no centro, com o emblema
@@ -10,7 +20,7 @@ iluminado e a parede que racha e sangra. As outras telas seguem com a disposiç�
 - **Diferente da amostra:** os campos e o botão são as peças de `shared/ui`; em tela baixa a marca encolhe para o formulário
   caber; e o quadrado claro em volta do emblema pequeno saiu.
 - **Falta** ver a animação num celular e num computador de verdade, então a spec segue aberta. O resto está na
-  [verificação](../specs/active/visual-02-login/verificacao.md).
+  [verificação](../specs/done/visual-02-login/verificacao.md).
 
 ## 2026-12-30 — visual-01-base: cores, letras e peças do visual novo no `frontend-v5`
 

@@ -121,8 +121,13 @@ vec2 cobrirNome(vec2 ponto) {
 `;
 
 export const RAIOS = `${COMUM}
-const int PASSOS_EMBLEMA = 34;
-const int PASSOS_NOME = 22;
+const int PASSOS_EMBLEMA = 48;
+const int PASSOS_NOME = 36;
+
+// Quanto do caminho até a lâmpada cada ponto olha para trás. É o comprimento dos raios: perto de 1,
+// eles vão longe.
+const float ALCANCE_EMBLEMA = .74;
+const float ALCANCE_NOME = .7;
 
 // A luz é branca. Onde ela atravessa o sangue, sai vermelha, e mais escura onde ele é grosso.
 vec3 filtrarLuz(vec2 sangue) {
@@ -130,76 +135,74 @@ vec3 filtrarLuz(vec2 sangue) {
   return mix(vec3(1.), vermelha, sangue.x);
 }
 
+// A luz vaza pelos próprios recortes. Cada ponto anda na direção da lâmpada e soma o que encontra de
+// aberto no caminho, pesando mais o que está perto. Assim cada traço solta o seu raio.
 void main() {
   vec2 ponto = acharPonto();
   float sorteio = aleatorio(gl_FragCoord.xy + fract(tempo) * 61.);
-
-  // ---------- a luz do emblema
-  // Anda da lâmpada até este ponto e vê quanto do caminho passa por dentro do recorte.
-  vec2 caminho = ponto - lampadaEmblema;
-  float distancia = length(caminho);
-  float raio = caixaEmblema.z * .56;
-  float alcance = min(distancia, raio);
-  vec2 direcao = caminho / max(distancia, 1.);
-
-  float passou = 0.;
-  vec3 cor = vec3(0.);
-  for (int passo = 0; passo < PASSOS_EMBLEMA; passo++) {
-    vec2 lugar = lampadaEmblema + direcao * alcance * (float(passo) + sorteio) / float(PASSOS_EMBLEMA);
-    vec2 molde = acharNoEmblema(lugar);
-    float aberto = estaDentro(molde) * texture2D(moldeEmblema, molde).a;
-
-    passou += aberto;
-    if (aberto > .02) cor += aberto * (sangueEmblema > 0. ? filtrarLuz(cobrirEmblema(lugar)) : vec3(1.));
-  }
-  cor /= max(passou, .001);
-  passou = passou / float(PASSOS_EMBLEMA) * alcance / raio;
-
-  // Longe da lâmpada a luz cai, e a poeira do ar deixa os raios irregulares.
-  float longe = max(distancia / raio, .55);
+  // A poeira do ar deixa os raios irregulares.
   float ar = mancha(ponto / caixaEmblema.z * 1.7 + vec2(tempo * .05, -tempo * .03)) * .62
     + mancha(ponto / caixaEmblema.z * 4.1 + vec2(-tempo * .07, -tempo * .05)) * .38;
-  float luz = smoothstep(.36, .72, passou) * pow(longe, -1.05) * (.5 + .95 * ar) * .5
-    + pow(longe, -1.5) * .2 * passou;
-  luz *= smoothstep(8.5, 1.5, longe);
 
+  // ---------- a luz do emblema
+  vec2 caminho = ponto - lampadaEmblema;
+  float soma = 0.;
+  float pesos = 0.;
+  vec3 cor = vec3(0.);
+  for (int passo = 0; passo < PASSOS_EMBLEMA; passo++) {
+    float andado = (float(passo) + sorteio) / float(PASSOS_EMBLEMA);
+    float peso = 1. - andado * .8;
+    vec2 lugar = lampadaEmblema + caminho * (1. - andado * ALCANCE_EMBLEMA);
+    vec2 molde = acharNoEmblema(lugar);
+    float aberto = estaDentro(molde) * texture2D(moldeEmblema, molde).a * peso;
+
+    pesos += peso;
+    soma += aberto;
+    if (aberto > .02) cor += aberto * (sangueEmblema > 0. ? filtrarLuz(cobrirEmblema(lugar)) : vec3(1.));
+  }
+  cor /= max(soma, .001);
+  soma /= pesos;
+
+  // Longe do emblema sobra um clarão fraco no ar.
+  float longe = max(length(caminho) / (caixaEmblema.z * .5), 1.);
+  float luz = pow(soma, 1.1) * (.3 + 1.4 * ar) * .62 + pow(longe, -1.7) * .09 * (.5 + ar);
   // Dentro do emblema e atrás do nome ela é fraca, para os dois continuarem legíveis.
-  luz *= mix(.12, 1.05, smoothstep(.8, 1.3, distancia / raio));
+  luz *= mix(.12, 1., smoothstep(.65, 1.25, length(caminho) / (caixaEmblema.z * .5)));
   vec2 doNome = (ponto - caixaNome.xy - caixaNome.zw * .5) / (caixaNome.zw * vec2(.55, .8));
-  luz *= 1. - .62 * exp(-dot(doNome, doNome));
+  luz *= 1. - .5 * exp(-dot(doNome, doNome));
 
-  vec3 total = cor * luz;
+  // A luz vermelha parece mais fraca que a branca: coberta de sangue, ela ganha força.
+  vec3 total = cor * luz * (1. + .9 * sangueEmblema);
 
   // ---------- a luz do nome
   caminho = ponto - lampadaNome;
-  distancia = length(caminho);
-  direcao = caminho / max(distancia, 1.);
-  float saida = min(
-    caixaNome.z * .5 / max(abs(direcao.x), .001),
-    caixaNome.w * .5 / max(abs(direcao.y), .001)
-  );
-  alcance = min(distancia, saida);
-
-  passou = 0.;
+  soma = 0.;
+  pesos = 0.;
   cor = vec3(0.);
   for (int passo = 0; passo < PASSOS_NOME; passo++) {
-    vec2 lugar = lampadaNome + direcao * alcance * (float(passo) + sorteio) / float(PASSOS_NOME);
+    float andado = (float(passo) + sorteio) / float(PASSOS_NOME);
+    float peso = 1. - andado * .8;
+    vec2 lugar = lampadaNome + caminho * (1. - andado * ALCANCE_NOME);
     vec2 molde = acharNoNome(lugar);
-    float aberto = estaDentro(molde) * texture2D(moldeNome, molde).a;
+    float aberto = estaDentro(molde) * texture2D(moldeNome, molde).a * peso;
 
-    passou += aberto;
+    pesos += peso;
+    soma += aberto;
     if (aberto > .02) cor += aberto * (sangueNome > 0. ? filtrarLuz(cobrirNome(lugar)) : vec3(1.));
   }
-  cor /= max(passou, .001);
-  passou /= float(PASSOS_NOME);
+  cor /= max(soma, .001);
+  soma /= pesos;
 
   vec2 borda = max(abs(ponto - caixaNome.xy - caixaNome.zw * .5) - caixaNome.zw * .5, 0.);
   float afastado = length(borda);
-  luz = smoothstep(.16, .62, passou) * .62 * (.5 + .95 * ar) + .10;
-  luz *= pow(1. + afastado / 46., -1.35) * exp(-afastado / 330.);
-  luz *= mix(.05, 1., smoothstep(2., 26., afastado));
+  luz = pow(soma, 1.1) * (.3 + 1.4 * ar) * .55 + .05 * exp(-afastado / 90.);
 
-  total += cor * luz;
+  total += cor * luz * (1. + .9 * sangueNome);
+
+  // Logo em volta das letras fica escuro, para o nome continuar legível no meio dos raios.
+  vec2 moldeLetras = acharNoNome(ponto);
+  float junto = estaDentro(moldeLetras) * texture2D(moldeNome, moldeLetras, 3.2).a;
+  total *= 1. - .72 * clamp(junto * 2.2, 0., 1.);
 
   // Guarda a raiz, para não perder os tons escuros. A CENA desfaz.
   gl_FragColor = vec4(sqrt(min(total * forca * .7, 1.)), 1.);

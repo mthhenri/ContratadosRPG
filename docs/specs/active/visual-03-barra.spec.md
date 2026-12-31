@@ -52,7 +52,7 @@ Trocar a barra de cima por uma lateral de gavetas no computador e por uma barra 
 
 ## Dependências
 
-[visual-01-base](../done/visual-01-base.spec.md) e [visual-02-login](visual-02-login.spec.md).
+[visual-01-base](../done/visual-01-base.spec.md) e [visual-02-login](../done/visual-02-login.spec.md).
 
 ## Perguntar ao autor
 

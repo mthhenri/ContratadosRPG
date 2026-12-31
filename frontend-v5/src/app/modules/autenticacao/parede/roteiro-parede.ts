@@ -3,9 +3,10 @@
 // A volta inteira: calma, rachaduras, sangue no emblema, sangue no nome, tudo coberto, apagão e
 // calma de novo. Aqui só tem tempo e número. Quem desenha é o PintorParede.
 
-// Quanto a calma dura. É sorteado a cada volta, para ninguém saber quando começa.
-const CALMA_MENOR = 10;
-const CALMA_MAIOR = 60;
+// Quanto a calma dura. É sorteado a cada volta, para ninguém saber quando começa. A primeira é mais
+// curta, para quem acabou de chegar na tela ver o efeito.
+const PRIMEIRA_CALMA = { menor: 5, maior: 30 };
+const CALMA = { menor: 10, maior: 60 };
 
 // Os tempos abaixo são em segundos, contados da primeira rachadura.
 const RACHADURAS = [0, 3.5, 6.5, 9, 11.4, 13.4, 15.2, 17] as const;
@@ -46,7 +47,7 @@ export class RoteiroParede {
   private calma: number;
 
   constructor(private readonly sortear: () => number = Math.random) {
-    this.calma = this.sortearCalma();
+    this.calma = this.sortearCalma(PRIMEIRA_CALMA);
   }
 
   /** Anda o relógio e diz como a parede está agora. */
@@ -72,17 +73,17 @@ export class RoteiroParede {
 
   /** A parede num segundo escolhido do evento, para conferir o desenho sem esperar o sorteio. */
   mostrarEvento(evento: number): InstanteParede {
-    return montarInstante(evento + CALMA_MENOR, evento, 1);
+    return montarInstante(evento + CALMA.menor, evento, 1);
   }
 
   private recomecar(): void {
     this.segundosVolta = 0;
     this.primeiraVolta = false;
-    this.calma = this.sortearCalma();
+    this.calma = this.sortearCalma(CALMA);
   }
 
-  private sortearCalma(): number {
-    return CALMA_MENOR + this.sortear() * (CALMA_MAIOR - CALMA_MENOR);
+  private sortearCalma({ menor, maior }: { menor: number; maior: number }): number {
+    return menor + this.sortear() * (maior - menor);
   }
 }
 

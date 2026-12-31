@@ -22,8 +22,8 @@ Login e criar conta no centro da tela, com o emblema e o nome iluminados e a par
    | `pintor-parede.ts` | Junta tudo e pinta um quadro |
    | `parede.component.*` | A peça que as duas páginas usam |
 
-2. **A sequência**, aprovada pelo autor: tudo calmo na luz branca; num momento sorteado, entre 10
-   segundos e 1 minuto, abre a primeira rachadura e sangra um pouco; as rachaduras aumentam; o sangue
+2. **A sequência**, aprovada pelo autor: tudo calmo na luz branca; num momento sorteado (entre 5 e
+   30 segundos na primeira vez na tela, e entre 10 segundos e 1 minuto nas voltas seguintes), abre a primeira rachadura e sangra um pouco; as rachaduras aumentam; o sangue
    cobre o emblema e depois o nome; fica coberto uns 10 segundos; as luzes apagam de uma vez; recomeça.
 3. **Login e criar conta** com `app-parede` e `app-cartao`, e um estilo só para as duas
    (`formulario-acesso.scss`). Senha visível, erros, retorno e links ficam como estão.
@@ -56,3 +56,6 @@ Login e criar conta no centro da tela, com o emblema e o nome iluminados e a par
 
 Sem a barra, quem não entrou perderia o botão Tema e o acesso a Novidades nessas duas telas. Os dois ficam,
 pequenos, embaixo da placa (30/12/2026).
+
+A luz vaza pelos próprios recortes: os raios saem das bordas do emblema e das letras. Aqui ela fica
+diferente da cópia, a pedido do autor, que achou a de lá estranha (30/12/2026).

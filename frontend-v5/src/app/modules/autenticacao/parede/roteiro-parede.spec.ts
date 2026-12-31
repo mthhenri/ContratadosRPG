@@ -11,16 +11,29 @@ function andar(roteiro: RoteiroParede, segundos: number): InstanteParede {
 }
 
 describe('RoteiroParede', () => {
-  it('espera de 10 segundos a 1 minuto, conforme o sorteio', () => {
-    expect(andar(new RoteiroParede(() => 0), 9.5).evento).toBe(-1);
-    expect(andar(new RoteiroParede(() => 0), 10).evento).toBe(0);
+  it('na primeira vez espera de 5 a 30 segundos, conforme o sorteio', () => {
+    expect(andar(new RoteiroParede(() => 0), 4.5).evento).toBe(-1);
+    expect(andar(new RoteiroParede(() => 0), 5).evento).toBe(0);
 
-    expect(andar(new RoteiroParede(() => 1), 59.5).evento).toBe(-1);
-    expect(andar(new RoteiroParede(() => 1), 60).evento).toBe(0);
+    expect(andar(new RoteiroParede(() => 1), 29.5).evento).toBe(-1);
+    expect(andar(new RoteiroParede(() => 1), 30).evento).toBe(0);
+  });
+
+  it('nas voltas seguintes espera de 10 segundos a 1 minuto', () => {
+    // A primeira volta dura a calma mais os 45,8 segundos do evento; o relógio anda de meio em meio.
+    const curta = new RoteiroParede(() => 0);
+    andar(curta, 51);
+    expect(andar(curta, 9.5).evento).toBe(-1);
+    expect(andar(curta, 0.5).evento).toBe(0);
+
+    const longa = new RoteiroParede(() => 1);
+    andar(longa, 76);
+    expect(andar(longa, 59.5).evento).toBe(-1);
+    expect(andar(longa, 0.5).evento).toBe(0);
   });
 
   it('na calma nada rachou nem sangrou', () => {
-    const calma = andar(new RoteiroParede(() => 0), 5);
+    const calma = andar(new RoteiroParede(() => 0), 4);
 
     expect(calma.aberturas.every((abertura) => abertura === 0)).toBe(true);
     expect(calma.sangueEmblema).toBe(0);
@@ -33,7 +46,7 @@ describe('RoteiroParede', () => {
     const contarAbertas = (instante: InstanteParede) =>
       instante.aberturas.filter((abertura) => abertura > 0).length;
 
-    expect(contarAbertas(andar(roteiro, 11))).toBe(1);
+    expect(contarAbertas(andar(roteiro, 6))).toBe(1);
     expect(contarAbertas(roteiro.mostrarEvento(10))).toBe(4);
     expect(contarAbertas(roteiro.mostrarEvento(18))).toBe(8);
 

@@ -18,6 +18,14 @@ Conferido em 30/12/2026, com API, banco e site no ar.
 | Quadrado claro em volta do emblema pequeno | O brilho some antes da beira |
 | Emblema branco sumia antes de o desenho aparecer | Ele só some depois |
 
-## Aberto
+## Depois de o autor olhar
 
-- **A animação num computador e num celular de verdade.** Aqui não há placa de vídeo.
+Conferido em 30/12/2026, no navegador do app.
+
+- A pedido do autor, a primeira calma passou a ser de 5 a 30 segundos, e a luz passou a sair das bordas do
+  emblema e das letras. A luz deixou de bater com a cópia.
+- Segundos 5, 30 e 40 em `1920×1080` e 5 em `360×800`, no tema escuro. Depois do último reforço da luz
+  vermelha, só o 5 e o 30 no computador foram olhados de novo. O tema claro não foi repetido.
+- 1813 testes do `frontend-v5` passam. No Node 26 é preciso
+  `NODE_OPTIONS=--no-experimental-webstorage`; sem isso, 442 falham já antes da mudança.
+- O autor viu a luz e a animação e aprovou ("ficou bom").
