@@ -20,6 +20,24 @@
                 unidade=" m"
             />.
         </p>
+        <app-linha-vital
+            rotulo="Gasto no turno"
+            icone="energia"
+            cor="turno"
+            [atual]="gasto()"
+            [alvo]="LIMITE"
+            [maximo]="limite()"
+            [parar]="false"
+            [podeEditar]="podeEditar()"
+            rotuloMenos="Devolver 1 de Energia gasta no turno"
+            rotuloMais="Gastar 1 de Energia no turno"
+            (somou)="gastar($event)"
+        />
+        @if (podeEditar()) {
+            <p class="resumo">
+                O que entra no turno sai da Energia. O limite volta no início do seu turno.
+            </p>
+        }
         @if (acaoPerdida()) {
             <app-aviso-ficha>{{ acaoPerdida() }}</app-aviso-ficha>
         }

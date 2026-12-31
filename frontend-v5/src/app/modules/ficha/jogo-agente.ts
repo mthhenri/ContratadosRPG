@@ -80,6 +80,8 @@ export interface PedidoAtaque extends Omit<AgenteGolpeDto, "id"> {
   readonly depois?: readonly AgenteGolpeDto[];
   /** Só aceita as Passivas. */
   readonly simples?: boolean;
+  /** Vai direto ao dano: o teste já foi feito. */
+  readonly soDano?: boolean;
   /** Pago com Fúria: não gera mais. */
   readonly semFuria?: boolean;
 }

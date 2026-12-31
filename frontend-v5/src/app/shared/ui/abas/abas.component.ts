@@ -27,6 +27,7 @@ import { Aba } from './aba.component';
   styleUrl: './abas.component.scss',
   host: {
     class: 'abas',
+    '[class.abas--pasta]': "forma() === 'pasta'",
     role: 'tablist',
     '[attr.aria-label]': 'rotulo()',
     '(keydown)': 'onTeclado($event)',
@@ -35,6 +36,9 @@ import { Aba } from './aba.component';
 export class Abas {
   /** Rótulo acessível da barra (`aria-label` do `tablist`). */
   readonly rotulo = input.required<string>();
+
+  /** `pasta` é a ficha: orelhas de arquivo sobre uma linha na cor de destaque, com o rótulo sempre. */
+  readonly forma = input<'barra' | 'pasta'>('barra');
 
   /**
    * Emite o `[valor]` do item para o qual o foco acabou de mover (seta ou Home/End) — o

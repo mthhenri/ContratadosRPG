@@ -17,6 +17,7 @@ import { nomearEfeito } from "../../nomear-efeito";
 import { guardarFormula } from "../../resultado-guardado";
 import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { LinhaVital } from "../linha-vital/linha-vital.component";
 import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -29,7 +30,8 @@ const CICATRIZ = "CICATRIZ";
 @Component({
   selector: "app-turno",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, NumeroFicha, Passo,
+    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, LinhaVital, NumeroFicha,
+    Passo,
   ],
   templateUrl: "./turno.component.html",
   styleUrls: ["../formulario-ficha.scss", "../rolagens.scss"],
@@ -44,6 +46,9 @@ export class Turno {
   /** Quanto o agente anda no turno, à vista sem trocar de aba. */
   protected readonly DESLOCAMENTO = { numero: NumeroAgenteEnum.DESLOCAMENTO };
 
+  protected readonly gasto = computed(() => this.jogo.estado()?.gastoTurno ?? 0);
+  protected readonly limite = computed(() => this.store.agente()?.limiteGasto.total ?? 0);
+  protected readonly LIMITE = { numero: NumeroAgenteEnum.LIMITE_GASTO };
   protected readonly emTurno = computed(() => this.jogo.estado()?.emTurno ?? false);
   protected readonly resumo = computed(() => {
     const [agente, estado] = [this.store.agente(), this.jogo.estado()];
@@ -121,6 +126,14 @@ export class Turno {
       })),
     ];
   });
+
+  /** O que entra no turno sai da Energia, como numa habilidade. */
+  protected gastar(diferenca: number): void {
+    this.store.mudar(
+      { tipo: "SOMAR", parte: "estado.gastoTurno", diferenca },
+      { tipo: "SOMAR", parte: "estado.energiaAtual", diferenca: -diferenca },
+    );
+  }
 
   private comecar(): void {
     this.recado.set("");

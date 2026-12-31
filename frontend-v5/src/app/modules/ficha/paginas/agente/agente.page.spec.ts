@@ -9,15 +9,18 @@ import { of } from "rxjs";
 
 import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import { AcervoService } from "../../acervo.service";
+import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { CopiaFichaService } from "../../copia-ficha.service";
 import {
   ContasAbertasService,
 } from "../../componentes/conta-aberta/contas-abertas.service";
 import { FichaAgenteService } from "../../ficha-agente.service";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { FragmentosAgente } from "../../fragmentos-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { OriginalAgente } from "../../original-agente";
 import { RegistroRolagens } from "../../registro-rolagens";
 import { AgentePage } from "./agente.page";
@@ -57,7 +60,7 @@ describe("AgentePage", () => {
       set: {
         providers: [
           ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente,
-          OriginalAgente, { provide: RegistroRolagens, useValue: {} },
+          MarcasHabilidade, OriginalAgente, AmplificadoresAgente, FragmentosAgente, { provide: RegistroRolagens, useValue: {} },
           { provide: FichaAgenteStore, useValue: store },
         ],
       },
@@ -74,15 +77,27 @@ describe("AgentePage", () => {
     expect(raiz.querySelector("app-saude")).toBeNull();
     store.ficha.set(criarFichaVazia("Agente"));
     tela.detectChanges();
-    for (const parte of [
-      "identidade", "saude", "defesas", "atributos", "numeros-jogo", "condicoes", "lesoes",
-      "sanidade", "conta-aberta", "historico-ficha",
-    ]) expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
-    raiz.querySelector<HTMLButtonElement>("#aba-ROLAGENS")!.click();
-    tela.detectChanges();
-    for (const parte of ["turno", "ataques", "testes", "ultimas-rolagens"]) {
-      expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
-    }
+    const tem = (partes: readonly string[]) => {
+      for (const parte of partes) {
+        expect(raiz.querySelector(`app-${parte}`), parte).not.toBeNull();
+      }
+    };
+    const abrir = (aba: string) => {
+      raiz.querySelector<HTMLButtonElement>(`#aba-${aba}`)!.click();
+      tela.detectChanges();
+    };
+    tem([
+      "topo-ficha", "saude", "atributos", "ataques", "habilidades", "defesas", "mochila-rapida",
+      "conta-aberta", "historico-ficha",
+    ]);
+    abrir("QUEM");
+    tem(["identidade", "origem", "historia"]);
+    abrir("LESOES");
+    tem(["condicoes", "lesoes", "sanidade"]);
+    abrir("MOCHILA");
+    tem(["inventario", "fragmentos", "amplificadores"]);
+    abrir("ROLAGENS");
+    tem(["turno", "testes", "numeros-jogo", "ultimas-rolagens"]);
     expect(TestBed.inject(TopbarContextoService).ficha()).toBe("Agente");
     tela.destroy();
     expect(TestBed.inject(TopbarContextoService).ficha()).toBeNull();
@@ -93,32 +108,19 @@ describe("AgentePage", () => {
     store.ficha.set(criarFichaVazia("Agente"));
     tela.detectChanges();
     const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-    expect(abas.map(({ textContent }) => textContent!.trim()))
-      .toEqual(["Em jogo", "Rolagens", "Inventário", "Habilidades", "História"]);
-    expect(raiz.querySelector("app-habilidades")).toBeNull();
-    abas[3].click();
+    expect(abas.map(({ textContent }) => textContent!.trim())).toEqual(
+      ["Ficha", "Habilidades", "Mochila", "Quem é", "Lesões", "Rolagens", "Anotações"],
+    );
+    expect(raiz.querySelector("app-inventario")).toBeNull();
+    abas[2].click();
     tela.detectChanges();
-    expect(raiz.querySelector("app-habilidades")).not.toBeNull();
-    expect(raiz.querySelector("#painel-EM_JOGO")!.hasAttribute("hidden")).toBe(true);
-    abas[3].focus();
-    abas[3].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(raiz.querySelector("app-inventario")).not.toBeNull();
+    expect(raiz.querySelector("#painel-FICHA")!.hasAttribute("hidden")).toBe(true);
+    abas[2].focus();
+    abas[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     tela.detectChanges();
-    expect(raiz.querySelectorAll("app-historia")).toHaveLength(3);
-    expect(raiz.querySelector("app-habilidades")).not.toBeNull();
-  });
-
-  it("na tela estreita, o agente é a primeira aba", () => {
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
-    }));
-    const { raiz, store, tela } = montar();
-    store.ficha.set(criarFichaVazia("Agente"));
-    tela.detectChanges();
-    vi.unstubAllGlobals();
-    expect(raiz.querySelector("[role=tab]")!.textContent).toContain("Agente");
-    expect(raiz.querySelectorAll("app-saude")).toHaveLength(1);
-    expect(raiz.querySelector("#painel-AGENTE app-saude")).not.toBeNull();
-    expect(raiz.querySelector("app-atributos")).toBeNull();
+    expect(raiz.querySelector("app-identidade")).not.toBeNull();
+    expect(raiz.querySelector("app-inventario")).not.toBeNull();
   });
 
   describe("cópia de uma ficha da 4.1.4", () => {
@@ -135,28 +137,30 @@ describe("AgentePage", () => {
       parte.store.aberta.set({ id: 7, copiaDe });
       parte.store.ficha.set(criarFichaVazia("Agente"));
       parte.tela.detectChanges();
-      const botao = () => [...parte.raiz.querySelectorAll<HTMLElement>("[app-coluna-acoes-item]")]
-        .find(({ textContent }) => textContent!.includes("Ficha da 4.1.4"));
+      const acao = () => TestBed.inject(TopbarContextoService).acoesFicha()
+        .find(({ rotulo }) => rotulo === "Ficha da 4.1.4");
       const tocar = (elemento?: HTMLElement | null) => {
         elemento!.click();
         parte.tela.detectChanges();
       };
-      return { ...parte, botao, tocar };
+      const pedir = () => {
+        acao()!.fazer();
+        parte.tela.detectChanges();
+      };
+      return { ...parte, acao, pedir, tocar };
     };
 
     it("abre a original ao lado, fecha e reabre sem trocar de aba", () => {
-      const { botao, raiz, tocar } = abrirCopia(1366);
+      const { pedir, raiz, tocar } = abrirCopia(1366);
       const aba = () => raiz.querySelector("app-abas [aria-selected=true]")!.textContent!.trim();
       expect(raiz.querySelector("app-faixa-copia")).not.toBeNull();
       expect(raiz.querySelector("aside app-ficha-original")).not.toBeNull();
-      expect(aba()).toBe("Agente");
+      expect(aba()).toBe("Ficha");
       tocar(raiz.querySelector<HTMLElement>("#aba-HABILIDADES"));
       tocar(raiz.querySelector<HTMLElement>("[aria-label='Fechar a ficha da 4.1.4']"));
       expect(raiz.querySelector("aside")).toBeNull();
-      expect(raiz.querySelector("#aba-AGENTE")).toBeNull();
       expect(aba()).toBe("Habilidades");
-      expect(botao()!.getAttribute("aria-pressed")).toBe("false");
-      tocar(botao());
+      pedir();
       expect(raiz.querySelector("aside")).not.toBeNull();
       expect(aba()).toBe("Habilidades");
     });
@@ -164,14 +168,14 @@ describe("AgentePage", () => {
     it("na tela larga, a ficha segue em duas colunas", () => {
       const { raiz } = abrirCopia(1920);
       expect(raiz.querySelector("aside")).not.toBeNull();
-      expect(raiz.querySelectorAll(".partes__coluna")).toHaveLength(2);
+      expect(raiz.querySelector(".partes--uma")).toBeNull();
     });
 
     it("no celular, abre numa folha pelo botão", () => {
-      const { botao, raiz, tocar } = abrirCopia(360);
+      const { pedir, raiz } = abrirCopia(360);
       expect(raiz.querySelector("aside")).toBeNull();
       expect(raiz.querySelector("app-ficha-original")).toBeNull();
-      tocar(botao());
+      pedir();
       expect(raiz.querySelector("app-modal app-ficha-original")).not.toBeNull();
     });
 
@@ -183,7 +187,7 @@ describe("AgentePage", () => {
       expect(raiz.querySelector("app-faixa-copia")).not.toBeNull();
       TestBed.resetTestingModule();
       const outra = abrirCopia(1920, null);
-      expect(outra.botao()).toBeUndefined();
+      expect(outra.acao()).toBeUndefined();
       expect(outra.raiz.querySelector("aside, app-faixa-copia")).toBeNull();
     });
   });
@@ -193,9 +197,10 @@ describe("AgentePage", () => {
     store.ficha.set(criarFichaVazia("Agente"));
     store.podeEditar.set(false);
     tela.detectChanges();
-    raiz.querySelector<HTMLButtonElement>("#aba-HISTORIA")!.click();
+    raiz.querySelector<HTMLButtonElement>("#aba-QUEM")!.click();
     tela.detectChanges();
     expect(raiz.querySelectorAll("app-historia")).toHaveLength(1);
+    expect(raiz.querySelector("#aba-ANOTACOES")).toBeNull();
   });
 
   it("mostra a gravação o tempo todo", () => {
@@ -215,7 +220,7 @@ describe("AgentePage", () => {
     store.ficha.set(criarFichaVazia("Agente"));
     store.podeEditar.set(false);
     tela.detectChanges();
-    expect(raiz.querySelector("app-coluna-acoes")).toBeNull();
+    expect(TestBed.inject(TopbarContextoService).acoesFicha()).toEqual([]);
     expect(raiz.querySelector("app-historico-ficha")).toBeNull();
     expect(raiz.querySelector(".situacao")!.textContent).toBe("Só leitura");
   });

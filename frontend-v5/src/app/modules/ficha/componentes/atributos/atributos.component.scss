@@ -35,61 +35,108 @@
         }
     }
 
-    &__titulo {
-        margin: 0 0 var(--space-8);
-        font: 600 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        color: var(--text-mute);
+    // Físicos e Mentais viram uma fila só; o nome do grupo fica para o leitor de tela.
+    &__grupo,
+    &__grade {
+        display: contents;
     }
 
-    &__grade {
+    &__titulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    &__lista {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(10, minmax(0, 1fr));
         gap: var(--space-8);
 
-        @include bp.mobile {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        @container ficha (max-width: 1080px) {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+
+    &__convite {
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
+
+        @container ficha (max-width: 640px) {
+            display: none;
         }
     }
 
     &__ladrilho {
+        position: relative;
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
+        flex-flow: row wrap;
+        justify-content: center;
+        align-content: center;
+        align-items: baseline;
+        gap: 2px 6px;
         min-width: 0;
-        padding: 8px 6px;
+        padding: 4px 2px;
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius-control);
-    }
-
-    &__nome {
-        font: 9px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--text-mute);
+        text-align: center;
     }
 
     &__valor {
-        font: 700 22px/1 var(--font-mono);
+        order: -1;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-basis: 100%;
+        justify-content: center;
+        font: 900 32px/0.9 var(--font-titulo);
         color: var(--text);
     }
 
-    &__teste {
-        font: 700 12px var(--font-mono);
+    &__nome {
+        flex-basis: 100%;
+        font: 500 14px/1.2 var(--font-sans);
+        color: var(--text);
+
+        @container ficha (max-width: 640px) {
+            font-size: 11.5px;
+        }
+    }
+
+    &__teste,
+    &__dt {
+        position: relative;
+        z-index: 1;
+        font: 13px/1.2 var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__dt {
+        font-weight: 600;
         color: var(--text);
     }
 
     &__pior {
+        flex-basis: 100%;
         font: 11px var(--font-sans);
-        text-align: center;
         color: var(--warning-texto);
     }
 
-    &__dt {
-        font: 11px var(--font-mono);
-        color: var(--text-dim);
+    // O ladrilho inteiro rola: o botão cobre tudo, com o dado apagado no fundo. Os números ficam
+    // por cima e continuam abrindo a conta.
+    &__rolar {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        color: color-mix(in srgb, var(--text) 10%, transparent);
+
+        app-icone {
+            font-size: 46px;
+        }
     }
 }

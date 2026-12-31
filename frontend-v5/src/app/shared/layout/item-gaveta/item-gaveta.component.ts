@@ -38,6 +38,11 @@ export class ItemGaveta {
     return this.item().exato ? { ...ENDERECO, paths: "exact" } : ENDERECO;
   }
 
+  protected fazer(): void {
+    this.item().fazer!();
+    this.escolhido.emit();
+  }
+
   protected encerrar(): void {
     this.sair.emit();
     this.escolhido.emit();

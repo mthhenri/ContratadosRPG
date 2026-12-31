@@ -1,51 +1,4 @@
 <section class="agente">
-    @if (podeEditar()) {
-        <app-coluna-acoes id="ficha-agente" rotulo="Ações da ficha">
-            @if (copia()) {
-                <app-coluna-acoes-regiao tipo="ir-para">
-                    <button
-                        #botaoOriginal
-                        app-coluna-acoes-item
-                        icone="ficha"
-                        appTooltip="Ficha da 4.1.4"
-                        [pressionado]="originalAberta()"
-                        (click)="alternarOriginal()"
-                    >
-                        Ficha da 4.1.4
-                    </button>
-                </app-coluna-acoes-regiao>
-            }
-            <app-coluna-acoes-regiao tipo="nesta-tela">
-                <button
-                    app-coluna-acoes-item
-                    icone="desfazer"
-                    appTooltip="Histórico"
-                    [pressionado]="historicoAberto()"
-                    (click)="historicoAberto.set(true)"
-                >
-                    Histórico
-                </button>
-                <button
-                    app-coluna-acoes-item
-                    icone="duplicar"
-                    appTooltip="Duplicar ficha"
-                    (click)="duplicar()"
-                >
-                    Duplicar ficha
-                </button>
-                <button
-                    app-coluna-acoes-item
-                    icone="excluir"
-                    appTooltip="Excluir ficha"
-                    [perigo]="true"
-                    (click)="excluir()"
-                >
-                    Excluir ficha
-                </button>
-            </app-coluna-acoes-regiao>
-        </app-coluna-acoes>
-    }
-
     <div class="agente__conteudo">
         <header class="agente__cabecalho">
             <a
@@ -57,7 +10,6 @@
             >
                 <app-icone nome="voltar" />
             </a>
-            <span class="agente__indice" aria-hidden="true">//</span>
             @if (ficha(); as ficha) {
                 <h1 class="agente__titulo">{{ ficha.nome }}</h1>
                 <span class="agente__regua"></span>

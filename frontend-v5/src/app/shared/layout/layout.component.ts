@@ -59,6 +59,7 @@ export class Layout {
     usuario: this.sessaoService.usuario(),
     campanha: this.topbarContexto.campanha(),
     ficha: this.topbarContexto.ficha(),
+    acoesFicha: this.topbarContexto.acoesFicha(),
     versao: this.versaoService.versao,
     versaoNova: this.versaoService.versaoNova(),
   }));

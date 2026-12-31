@@ -132,17 +132,22 @@ describe("Habilidades", () => {
     }
   });
 
-  it("a que se gasta na hora abre a janela dela, e a Passiva não tem botão", () => {
-    const { achar, clicar } = montar([
-      { id: "1", habilidade: HabilidadeEnum.GOLPE_ESMAGADOR, nivel: 0 },
+  it("marcar e gastar cobra as que só custam Energia e abre a janela das outras", () => {
+    const { achar, clicar, ficha, raiz } = montar([
+      { id: "1", habilidade: HabilidadeEnum.VIGILIA, nivel: 0 },
       { id: "2", habilidade: HabilidadeEnum.MURALHA }, daMesa,
     ]);
     const jogo = TestBed.inject(JogoAgente);
-    expect(achar("Usar Muralha")).toBeUndefined();
-    clicar("Usar Golpe Esmagador");
+    const energia = ficha().estado.energiaAtual;
+    expect(achar("Marcar Muralha")).toBeUndefined();
+    clicar("Marcar Sexto Sentido");
+    clicar("Gastar 2");
+    expect(ficha().estado.energiaAtual).toBe(energia - 2);
+    expect(jogo.pedido()).toBeNull();
+    clicar("Marcar Vigília");
+    raiz.querySelector<HTMLButtonElement>("app-energia-turno button")!.click();
+    TestBed.tick();
     expect(jogo.pedido())
-      .toEqual({ janela: "HABILIDADE", codigo: HabilidadeEnum.GOLPE_ESMAGADOR });
-    clicar("Usar Sexto Sentido");
-    expect(jogo.pedido()).toEqual({ janela: "HABILIDADE", codigo: "m" });
+      .toEqual({ janela: "HABILIDADE", codigo: HabilidadeEnum.VIGILIA });
   });
 });

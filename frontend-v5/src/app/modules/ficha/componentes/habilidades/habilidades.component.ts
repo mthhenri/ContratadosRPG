@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, input, signal } from "@angular/core";
 import {
   GrupoHabilidadeEnum,
   HabilidadeEnum,
@@ -17,15 +17,19 @@ import {
 } from "@contratados-rpg/shared/motores/v5/habilidades";
 import { TEXTOS_HABILIDADES } from "@contratados-rpg/shared/motores/v5/textos";
 
+import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { escreverCusto } from "../../escrever-custo";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { JogoAgente } from "../../jogo-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { escreverNivel, lerNivel, listarOpcoesNivel } from "../../melhorias-nivel";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { EnergiaTurno } from "../energia-turno/energia-turno.component";
 import { CatalogoHabilidades } from "../catalogo-habilidades/catalogo-habilidades.component";
 import { Escolha } from "../escolha/escolha.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
@@ -40,6 +44,9 @@ import { Mutacoes } from "../mutacoes/mutacoes.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { Personalidade } from "../personalidade/personalidade.component";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
+import { TipoHabilidade } from "../tipo-habilidade/tipo-habilidade.component";
+
+const TEMPO_DE_SEGURAR = 430;
 
 /** Estas pedem quanto gastar dentro da rolagem: usadas soltas, não fazem nada. */
 const SO_AO_ROLAR: ReadonlySet<string> = new Set([
@@ -79,7 +86,8 @@ const CAMADAS: Readonly<Record<CamadaHabilidade, Pick<Grupo, "titulo" | "marca">
   selector: "app-habilidades",
   imports: [
     AvisoFicha, Botao, Cartao, CatalogoHabilidades, Escolha, GrupoLista, HabilidadePersonalizada,
-    ItemLista, Maestria, Modal, Mutacoes, NumeroAvulso, Personalidade, TextoRegra,
+    ItemLista, Maestria, Modal, Mutacoes, NumeroAvulso, Personalidade, TextoRegra, TipoHabilidade,
+    EnergiaTurno, BotaoIcone, Icone,
   ],
   templateUrl: "./habilidades.component.html",
   styleUrls: ["../formulario-ficha.scss", "./habilidades.component.scss"],
@@ -88,6 +96,14 @@ export class Habilidades {
   private readonly store = inject(FichaAgenteStore);
   private readonly habilidades = inject(HabilidadesAgente);
   private readonly jogo = inject(JogoAgente);
+  protected readonly marcas = inject(MarcasHabilidade);
+
+  /** Na aba Ficha: uma linha por habilidade, sem os textos e sem os botões de mudar a lista. */
+  readonly compacta = input(false);
+  /** A que está com o texto aberto. */
+  protected readonly lendo = signal<LinhaHabilidade | null>(null);
+  /** Todas, na ordem da ficha, para a lista curta. */
+  protected readonly todas = computed(() => this.linhas());
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly catalogoAberto = signal(false);
@@ -162,8 +178,36 @@ export class Habilidades {
     this.escolhido.set(this.filtro() === momento ? null : momento);
   }
 
-  protected usar(codigo: string): void {
-    this.jogo.abrir({ janela: "HABILIDADE", codigo });
+  private segurando: ReturnType<typeof setTimeout> | undefined;
+  private ponteiro = "";
+  private segurou = false;
+
+  /** No toque, segurar abre o texto, e o toque curto marca. */
+  protected apertar(evento: PointerEvent, linha: LinhaHabilidade): void {
+    this.ponteiro = evento.pointerType;
+    this.segurou = false;
+    this.soltar();
+    if (evento.pointerType === "mouse") return;
+    this.segurando = setTimeout(() => {
+      this.segurou = true;
+      this.lendo.set(linha);
+    }, TEMPO_DE_SEGURAR);
+  }
+
+  protected soltar(): void {
+    clearTimeout(this.segurando);
+  }
+
+  /** Tocar no nome: com o mouse ou o teclado abre o texto; com o dedo, marca. */
+  protected tocar(linha: LinhaHabilidade): void {
+    const dedo = this.ponteiro === "touch" || this.ponteiro === "pen";
+    this.ponteiro = "";
+    if (this.segurou) {
+      this.segurou = false;
+      return;
+    }
+    if (dedo && linha.uso && this.podeEditar()) this.marcas.alternar(linha.uso);
+    else this.lendo.set(linha);
   }
 
   protected editar(linha: LinhaHabilidade): void {
@@ -202,7 +246,7 @@ export class Habilidades {
       nome,
       momento,
       etiqueta: escreverEtiqueta(
-        grupo === GrupoHabilidadeEnum.GERAL ? null : nomearGrupo(grupo), momento, entrada,
+        grupo === GrupoHabilidadeEnum.GERAL ? null : nomearGrupo(grupo), entrada,
       ),
       custo: momento === MomentoHabilidadeEnum.PASSIVA ? "" : escreverCusto(habilidade, {
         atributos: agente.atributos, foraDeRitmo: this.foraDeRitmo(),
@@ -223,8 +267,8 @@ export class Habilidades {
     return {
       entrada, codigo: entrada.id, nome, momento, texto,
       etiqueta: peculiaridade
-        ? ["Peculiaridade", momento && NOME_MOMENTO[momento]].filter(Boolean).join(", ")
-        : escreverEtiqueta(null, momento, entrada),
+        ? "Peculiaridade"
+        : escreverEtiqueta(null, entrada),
       custo: total === null ? "No texto" : total > 0 ? `${total} E` : "",
       numeros: [],
       mutavel: false,
@@ -240,10 +284,9 @@ export class Habilidades {
       .filter(({ penalidade }) => penalidade === PenalidadeEnergiaEnum.FORA_DE_RITMO).length);
 }
 
-function escreverEtiqueta(
-  origem: string | null, momento: MomentoHabilidadeEnum | null, entrada: AgenteHabilidadeDto | null,
-): string {
+// O momento não entra: o botão do tipo já o diz, ao lado.
+function escreverEtiqueta(origem: string | null, entrada: AgenteHabilidadeDto | null): string {
   const nivel = entrada
     && (entrada.nivel === undefined ? "Fora dos Níveis" : `Nível ${entrada.nivel}`);
-  return [origem, momento && NOME_MOMENTO[momento], nivel].filter(Boolean).join(", ");
+  return [origem, nivel].filter(Boolean).join(", ");
 }

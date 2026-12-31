@@ -3,7 +3,7 @@
 
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 
-import type { CampanhaNavegacao } from "../../../core/services/topbar-contexto.service";
+import type { AcaoFicha, CampanhaNavegacao } from "../../../core/services/topbar-contexto.service";
 import type { IconeNome } from "../../icone/icone.component";
 
 export interface ItemNavegacao {
@@ -12,6 +12,9 @@ export interface ItemNavegacao {
   /** Para onde leva. Sem rota, o item é uma ação. */
   readonly rota?: (string | number)[];
   readonly acao?: "tema" | "sair";
+  /** O que o item faz, quando é uma ação da página. */
+  readonly fazer?: () => void;
+  readonly perigo?: boolean;
   /** Só marca o item como atual no endereço exato, sem os de baixo dele. */
   readonly exato?: boolean;
   /** Letra miúda ao lado: a versão, em Novidades. */
@@ -25,7 +28,7 @@ export interface ItemNavegacao {
 }
 
 export interface GavetaNavegacao {
-  readonly id: "contratados" | "campanha" | "pessoa";
+  readonly id: "contratados" | "campanha" | "ficha" | "pessoa";
   readonly titulo: string;
   readonly icone: IconeNome;
   readonly ponto?: boolean;
@@ -38,6 +41,7 @@ export interface ContextoNavegacao {
   readonly usuario: { readonly nome: string; readonly tipo: TipoUsuarioEnum } | null;
   readonly campanha: CampanhaNavegacao | null;
   readonly ficha: string | null;
+  readonly acoesFicha?: readonly AcaoFicha[];
   readonly versao: string;
   readonly versaoNova: boolean;
 }
@@ -55,6 +59,7 @@ export function montarGavetas(contexto: ContextoNavegacao): GavetaNavegacao[] {
   return [
     montarContratados(contexto),
     ...(campanha ? [montarCampanha(campanha)] : []),
+    ...(contexto.acoesFicha?.length ? [montarFicha(contexto.acoesFicha)] : []),
     montarPessoa(contexto),
   ];
 }
@@ -93,6 +98,10 @@ function montarContratados(contexto: ContextoNavegacao): GavetaNavegacao {
         : []),
     ],
   };
+}
+
+function montarFicha(itens: readonly AcaoFicha[]): GavetaNavegacao {
+  return { id: "ficha", titulo: "Esta ficha", icone: "ficha", itens };
 }
 
 // Segue o "Ir para" da coluna de ações: só o Mestre tem Cenas, o espectador passa por

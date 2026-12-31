@@ -1,0 +1,31 @@
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-12);
+    min-width: 0;
+}
+
+.turno-energia {
+    &__conta {
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
+
+        strong {
+            color: var(--text);
+        }
+    }
+
+    &__aviso {
+        flex-basis: 100%;
+    }
+}
+
+button {
+    @include bp.mobile {
+        min-height: bp.$alvo-toque;
+    }
+}

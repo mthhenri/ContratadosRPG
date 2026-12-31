@@ -19,3 +19,12 @@
         display: none;
     }
 }
+
+:host(.abas--pasta) {
+    gap: var(--space-4);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--accent);
+    border-radius: 0;
+}

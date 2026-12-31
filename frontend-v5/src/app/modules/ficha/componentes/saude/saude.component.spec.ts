@@ -18,16 +18,11 @@ describe("Saude", () => {
     );
   });
 
-  it("tira da Energia o que entra no turno, avisa o excesso e renova", () => {
-    const { clicar, ficha, ler, store, tela } = montarParte(Saude);
-    const limite = store.agente().limiteGasto.total;
-    tela.componentInstance["gastar"](limite + 2);
-    tela.detectChanges();
-    expect(ficha().estado).toMatchObject({ gastoTurno: limite + 2, energiaAtual: 8 - limite });
-    expect(ler("app-saude app-aviso-ficha, .saude > app-aviso-ficha"))
-      .toContain("Este turno passou 2 E do limite de gasto.");
+  it("avisa o que passou do limite do turno, que renova ao começar o próximo", () => {
+    const { clicar, ficha, ler } = montarParte(Saude, { estado: { gastoTurno: 40 } });
+    expect(ler("app-aviso-ficha")).toContain("do limite de gasto.");
     clicar("Começar meu turno");
-    expect(ficha().estado).toMatchObject({ gastoTurno: 0, energiaAtual: 8 - limite });
+    expect(ficha().estado.gastoTurno).toBe(0);
   });
 
   it("com a Vida em 0, entra em Morrendo com a DT da lesão, passa e estabiliza", () => {

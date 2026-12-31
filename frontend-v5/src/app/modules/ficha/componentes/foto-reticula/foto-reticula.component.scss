@@ -1,0 +1,41 @@
+:host {
+    position: relative;
+    display: block;
+    overflow: hidden;
+}
+
+.reticula {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+
+    &__pontos {
+        position: absolute;
+        inset: 0;
+        background: var(--cor-ficha, var(--accent));
+        mask: var(--mascara) center top / cover;
+    }
+
+    &__foto {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+    }
+
+    &--pronta &__foto {
+        opacity: 0;
+        transition: opacity 0.25s;
+    }
+
+    &--pronta:hover &__foto {
+        opacity: 1;
+    }
+
+    &__vazia {
+        position: absolute;
+        inset: 0;
+    }
+}

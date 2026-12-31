@@ -1,24 +1,20 @@
-@use "tema/breakpoints" as bp;
-
+// A largura que vale é a da ficha, não a da janela: a página, a campanha e a ficha flutuante usam as
+// mesmas peças.
 :host {
     display: block;
+    container: ficha / inline-size;
 }
 
 .partes {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-    gap: var(--gap-grid);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 
-    &--uma {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    &__coluna,
-    &__painel {
+    &__painel,
+    &__coluna {
         display: flex;
         flex-direction: column;
-        gap: var(--gap-grid);
+        gap: 10px;
         min-width: 0;
     }
 
@@ -26,10 +22,56 @@
         display: none;
     }
 
+    &__ficha {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr) minmax(0, 1.13fr);
+        align-items: start;
+        gap: 10px;
+    }
+
     &__listas {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
         align-items: start;
-        gap: var(--gap-grid);
+        gap: 10px;
+    }
+
+    &__turno {
+        display: none;
+    }
+
+    &--uma &__ficha {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container ficha (max-width: 1080px) {
+    .partes__ficha {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .partes__ficha > .partes__coluna {
+        grid-column: 1 / -1;
+    }
+}
+
+@container ficha (max-width: 640px) {
+    .partes__ficha {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    // No celular o alto da ficha vem antes das abas, e a Energia do turno fica presa no topo.
+    .partes__topo {
+        order: -1;
+    }
+
+    .partes__turno {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        padding: var(--space-8) 0;
+        background: var(--bg);
     }
 }

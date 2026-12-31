@@ -91,3 +91,31 @@
         text-overflow: ellipsis;
     }
 }
+
+// Na forma de pasta cada aba é uma orelha com o canto cortado, e o rótulo nunca se esconde.
+:host-context(.abas--pasta) {
+    flex: 0 1 162px;
+    min-height: 46px;
+    background: var(--surface-2);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+
+    @include bp.mobile {
+        flex: 1 0 auto;
+        padding-inline: var(--space-12);
+    }
+}
+
+:host-context(.abas--pasta).abas__item--ativa {
+    color: var(--accent-text);
+    background: var(--accent);
+}
+
+:host-context(.abas--pasta) ::ng-deep .abas__rotulo {
+    @include bp.mobile {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+}

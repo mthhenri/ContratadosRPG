@@ -2,7 +2,7 @@
     --vital-cor: var(--energy);
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: 2px;
     min-width: 0;
 }
 
@@ -26,10 +26,8 @@
         display: inline-flex;
         align-items: center;
         gap: var(--space-4);
-        font: 600 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-        color: var(--text-mute);
+        font: 500 14px var(--font-sans);
+        color: var(--text-dim);
     }
 
     &__icone {
@@ -40,14 +38,13 @@
         display: inline-flex;
         align-items: baseline;
         gap: var(--space-4);
-        font: 14px var(--font-mono);
+        font: 14px var(--font-sans);
         color: var(--text-dim);
     }
 
     &__atual {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--vital-cor);
+        font: 900 34px/1 var(--font-titulo);
+        color: var(--text);
     }
 
     &__barra {
@@ -67,6 +64,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-control);
         overflow: hidden;
+        min-width: 24px;
     }
 
     &__cheio {

@@ -1,0 +1,113 @@
+@use "tema/breakpoints" as bp;
+
+.ataque {
+    & + & {
+        padding-top: var(--space-12);
+        border-top: 1px solid var(--border);
+    }
+
+    &__nome {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-4) var(--space-8);
+        margin: 0 0 var(--space-4);
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
+
+        strong {
+            font: 600 17px var(--font-sans);
+            color: var(--text);
+        }
+    }
+
+    &__tipo {
+        margin-left: auto;
+    }
+
+    &__leitura {
+        margin: 0;
+        font: 600 15px/1.5 var(--font-sans);
+        color: var(--text);
+    }
+
+    &__golpe {
+        display: grid;
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+        gap: 7px;
+    }
+
+    &__rolar {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0;
+        min-width: 0;
+        min-height: 48px;
+        text-align: left;
+
+        small {
+            font: 400 13px/1.2 var(--font-sans);
+        }
+
+        strong {
+            font: 600 16px/1.25 var(--font-sans);
+            white-space: normal;
+        }
+    }
+}
+
+.ultima {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: var(--space-16) 0 0;
+    padding: var(--space-8) 14px;
+    background: var(--surface-2);
+    font: 14px/1.35 var(--font-sans);
+    color: var(--text-mute);
+
+    strong {
+        color: var(--text);
+    }
+
+    .ultima__total {
+        font: 900 40px/1 var(--font-titulo);
+    }
+}
+
+.tres {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--border);
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
+
+        & + & {
+            border-left: 1px solid var(--border);
+        }
+    }
+
+    &__valor {
+        font: 600 18px var(--font-sans);
+        color: var(--text);
+    }
+
+    &__rotulo {
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
+    }
+}
+
+@include bp.mobile {
+    .tres button {
+        min-height: bp.$alvo-toque;
+    }
+}

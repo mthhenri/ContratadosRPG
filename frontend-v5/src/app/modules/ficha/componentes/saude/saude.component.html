@@ -1,13 +1,11 @@
 @if (agente(); as agente) {
-    <app-cartao titulo="Saúde">
-        <span cartaoIndice>//</span>
-        <span cartaoFim class="saude__selos">
-            @for (selo of selos(); track selo.condicao) {
-                <app-chip [severidade]="selo.severidade">{{ selo.nome }}</app-chip>
-            }
-        </span>
-
-        <div class="saude">
+    <div class="saude">
+        <app-cartao class="saude__recurso">
+            <span class="saude__selos">
+                @for (selo of selos(); track selo.condicao) {
+                    <app-chip [severidade]="selo.severidade">{{ selo.nome }}</app-chip>
+                }
+            </span>
             <app-linha-vital
                 rotulo="Vida"
                 icone="vida"
@@ -25,8 +23,26 @@
                     Mais {{ vidaExtra() }} de Vida extra, que sai primeiro e some no fim da cena.
                 </p>
             }
-            <app-morrendo />
+            @if (podeEditar()) {
+                <div class="saude__botoes">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="levarDano()"
+                    >
+                        Levei dano
+                    </button>
+                </div>
+            }
+        </app-cartao>
 
+        <app-cartao class="saude__recurso">
+            <p class="saude__gasto">
+                <strong>{{ gasto() }}</strong> de {{ agente.limiteGasto.total }} no turno
+            </p>
             <app-linha-vital
                 rotulo="Energia"
                 icone="energia"
@@ -40,53 +56,37 @@
                 rotuloMais="Recuperar 1 de Energia"
                 (somou)="somarEnergia($event)"
             />
-            <app-energia-negativa />
-
-            <app-linha-vital
-                rotulo="Gasto no turno"
-                icone="energia"
-                cor="turno"
-                [atual]="gasto()"
-                [alvo]="LIMITE"
-                [maximo]="agente.limiteGasto.total"
-                [parar]="false"
-                [podeEditar]="podeEditar()"
-                rotuloMenos="Devolver 1 de Energia gasta no turno"
-                rotuloMais="Gastar 1 de Energia no turno"
-                (somou)="gastar($event)"
-            />
             @if (excesso() > 0) {
                 <app-aviso-ficha>
                     Este turno passou {{ excesso() }} E do limite de gasto.
                 </app-aviso-ficha>
             }
             @if (podeEditar()) {
-                <div class="saude__turno">
-                    <span class="saude__dica">
-                        O que entra no turno sai da Energia. O limite volta no início do seu turno.
-                    </span>
+                <div class="saude__botoes">
                     <button
                         app-botao
                         variante="secundario"
                         estilo="contorno"
-                        tamanho="pequeno"
-                        type="button"
-                        (click)="descansar()"
-                    >
-                        Descansar
-                    </button>
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="contorno"
-                        tamanho="pequeno"
+                        tamanho="medio"
                         type="button"
                         (click)="virarTurno()"
                     >
                         {{ emTurno() ? "Terminar meu turno" : "Começar meu turno" }}
                     </button>
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="descansar()"
+                    >
+                        Descansar
+                    </button>
                 </div>
             }
-        </div>
-    </app-cartao>
+        </app-cartao>
+    </div>
+    <app-morrendo />
+    <app-energia-negativa />
 }

@@ -1,0 +1,79 @@
+// As larguras seguem o espaço da ficha, e não o da janela: a mesma peça vive na página, na campanha
+// e na ficha flutuante.
+:host {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas:
+        "foto nome saude"
+        "foto atributos atributos";
+    gap: 10px;
+    // O fundo de pontos da cópia, na cor do agente.
+    background:
+        radial-gradient(color-mix(in srgb, var(--cor-ficha, var(--accent)) 55%, transparent) 30%, transparent 34%)
+            0 0 / 9px 9px,
+        linear-gradient(100deg, color-mix(in srgb, var(--cor-ficha, var(--accent)) 30%, transparent), transparent 60%);
+}
+
+.topo {
+    &__foto {
+        grid-area: foto;
+        min-height: 232px;
+    }
+
+    &__nome {
+        grid-area: nome;
+        min-width: 0;
+        align-self: start;
+        justify-self: start;
+        max-width: 100%;
+    }
+
+    &__tarja {
+        width: fit-content;
+        max-width: 100%;
+        margin: 0;
+        padding: 6px 12px 2px;
+        background: var(--bg);
+        font: 900 44px/0.95 var(--font-titulo);
+        text-transform: uppercase;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__linha {
+        width: fit-content;
+        margin: 0;
+        padding: 4px 12px 6px;
+        background: var(--bg);
+        font: 15px/1.35 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    &__saude {
+        grid-area: saude;
+        min-width: 0;
+    }
+
+    &__atributos {
+        grid-area: atributos;
+        min-width: 0;
+    }
+}
+
+@container ficha (max-width: 900px) {
+    :host {
+        grid-template-columns: 120px minmax(0, 1fr);
+        grid-template-areas:
+            "nome nome"
+            "foto saude"
+            "atributos atributos";
+    }
+
+    .topo__foto {
+        min-height: 0;
+    }
+
+    .topo__tarja {
+        font-size: 36px;
+    }
+}

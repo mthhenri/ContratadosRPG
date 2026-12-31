@@ -7,8 +7,9 @@
 
     &__reacoes {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
         gap: var(--space-8);
+        text-align: center;
 
         @include bp.mobile {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -29,9 +30,7 @@
 
     &__titulo {
         margin: var(--space-4) 0 0;
-        font: 600 10px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
+        font: 600 13px var(--font-sans);
         color: var(--text-mute);
     }
 
@@ -53,9 +52,7 @@
         gap: 2px;
         min-width: 0;
         padding: 5px 4px;
-        background: var(--surface-2);
-        border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
-        border-radius: var(--radius-control);
+        border-bottom: 2px solid var(--cor);
 
         &--fisico {
             --cor: var(--dano-fisico);
@@ -76,15 +73,14 @@
     }
 
     &__tipo {
-        font: 9px var(--font-mono);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        order: 1;
+        font: 13px var(--font-sans);
         color: var(--text-mute);
     }
 
     &__numero {
-        font: 700 15px var(--font-mono);
-        color: var(--cor);
+        font: 600 17px var(--font-sans);
+        color: var(--text);
     }
 
     &__fraqueza {

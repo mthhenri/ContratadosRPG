@@ -62,11 +62,11 @@ Uma de cada vez, quando o corte chegar.
 
 - [DECIDIDO pelo autor] 4a: a busca da cópia entra, por nome, classe ou campanha, filtrando só o que já está
   carregado. O filtro por tipo fica para quando houver criatura e NPC.
-- [PROPOSTA] 4b: o que a cópia não mostra entra assim: condições e sanidade em Lesões; fragmentos e
+- [DECIDIDO pelo autor] 4b: o que a cópia não mostra entra assim: condições e sanidade em Lesões; fragmentos e
   amplificadores na Mochila; testes e turno em Rolagens; níveis de habilidade em Habilidades; aparência e
   história em Quem é.
-- [PROPOSTA] 4b: Histórico, Duplicar, Excluir e Ficha da 4.1.4 saem da coluna de ações para a gaveta "Esta
+- [DECIDIDO pelo autor] 4b: Histórico, Duplicar, Excluir e Ficha da 4.1.4 saem da coluna de ações para a gaveta "Esta
   ficha", na barra, como na cópia.
-- [PROPOSTA] 4b: marcar e gastar tudo de uma vez troca o "usar" de cada habilidade, chamando os mesmos usos,
+- [DECIDIDO pelo autor] 4b: marcar e gastar tudo de uma vez troca o "usar" de cada habilidade, chamando os mesmos usos,
   um por um.
 - [PROPOSTA] 4c: a cópia tem nove passos e o site tem sete. Ficam os sete de hoje, só com o desenho novo.

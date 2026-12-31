@@ -9,6 +9,7 @@ import { FichaAgenteStore } from "../ficha-agente.store";
 import { HabilidadesAgente } from "../habilidades-agente";
 import { InventarioAgente } from "../inventario-agente";
 import { JogoAgente } from "../jogo-agente";
+import { MarcasHabilidade } from "../marcas-habilidade";
 import { RascunhoAgenteStore } from "../rascunho-agente.store";
 import { montarTela } from "./ficha-de-teste";
 
@@ -18,7 +19,7 @@ export function montarPasso<T>(passo: Type<T>, criacao: Partial<AgenteCriacaoDto
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(), provideHttpClientTesting(),
-      ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, RascunhoAgenteStore,
+      ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
       { provide: FichaAgenteStore, useExisting: RascunhoAgenteStore },
     ],
   });

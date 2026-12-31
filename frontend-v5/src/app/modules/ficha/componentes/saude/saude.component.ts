@@ -11,7 +11,7 @@ import { EnergiaNegativa } from "../energia-negativa/energia-negativa.component"
 import { LinhaVital } from "../linha-vital/linha-vital.component";
 import { Morrendo } from "../morrendo/morrendo.component";
 
-/** Vida, Energia e o gasto do turno, com o que acontece quando cada um passa do ponto. */
+/** Vida e Energia, com o que acontece quando cada uma passa do ponto. O gasto do turno muda em Rolagens. */
 @Component({
   selector: "app-saude",
   imports: [AvisoFicha, Botao, Cartao, Chip, EnergiaNegativa, LinhaVital, Morrendo],
@@ -41,7 +41,6 @@ export class Saude {
 
   protected readonly VIDA = { numero: NumeroAgenteEnum.VIDA_MAXIMA };
   protected readonly ENERGIA = { numero: NumeroAgenteEnum.ENERGIA_MAXIMA };
-  protected readonly LIMITE = { numero: NumeroAgenteEnum.LIMITE_GASTO };
   /** A Energia desce sem limite; este é só o piso do campo de digitar. */
   protected readonly PISO_ENERGIA = -9999;
 
@@ -53,12 +52,8 @@ export class Saude {
     this.store.mudar({ tipo: "SOMAR", parte: "estado.energiaAtual", diferenca });
   }
 
-  /** O que entra no turno sai da Energia, como numa habilidade. */
-  protected gastar(diferenca: number): void {
-    this.store.mudar(
-      { tipo: "SOMAR", parte: "estado.gastoTurno", diferenca },
-      { tipo: "SOMAR", parte: "estado.energiaAtual", diferenca: -diferenca },
-    );
+  protected levarDano(): void {
+    this.jogo.abrir({ janela: "GOLPE" });
   }
 
   protected virarTurno(): void {

@@ -2,6 +2,9 @@
     <app-cartao titulo="Atributos">
         <span cartaoIndice>//</span>
         <span cartaoFim class="atributos__fim">
+            @if (podeEditar() && !editando()) {
+                <span class="atributos__convite">toque em um para rolar</span>
+            }
             @if (contagem(); as contagem) {
                 <span class="atributos__contagem">
                     {{ contagem.usados }} de&ngsp;<app-numero-avulso
@@ -60,6 +63,7 @@
                     </div>
                 </div>
             }
+            <div class="atributos__lista">
             @for (grupo of grupos; track grupo.nome) {
                 <section class="atributos__grupo">
                     <h3 class="atributos__titulo">{{ grupo.nome }}</h3>
@@ -77,7 +81,7 @@
                                             [attr.aria-label]="'Rolar ' + item.nome"
                                             (click)="testar(item.atributo, item.nome)"
                                         >
-                                            <app-icone nome="dado" />
+                                            <app-icone nome="d20" />
                                         </button>
                                     }
                                 </span>
@@ -118,6 +122,7 @@
                     </div>
                 </section>
             }
+            </div>
         </div>
     </app-cartao>
 }

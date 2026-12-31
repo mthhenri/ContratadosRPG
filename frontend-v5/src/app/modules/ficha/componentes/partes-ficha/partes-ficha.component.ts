@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
 
 import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
@@ -9,10 +8,10 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { RegistroRolagens } from "../../registro-rolagens";
 import { Amplificadores } from "../amplificadores/amplificadores.component";
 import { Ataques } from "../ataques/ataques.component";
-import { Atributos } from "../atributos/atributos.component";
 import { Condicoes } from "../condicoes/condicoes.component";
 import { ContaAberta } from "../conta-aberta/conta-aberta.component";
 import { Defesas } from "../defesas/defesas.component";
+import { EnergiaTurno } from "../energia-turno/energia-turno.component";
 import { Fragmentos } from "../fragmentos/fragmentos.component";
 import { Habilidades } from "../habilidades/habilidades.component";
 import { Historia } from "../historia/historia.component";
@@ -20,16 +19,18 @@ import { Identidade } from "../identidade/identidade.component";
 import { Inventario } from "../inventario/inventario.component";
 import { JanelasJogo } from "../janelas-jogo/janelas-jogo.component";
 import { Lesoes } from "../lesoes/lesoes.component";
+import { MochilaRapida } from "../mochila-rapida/mochila-rapida.component";
 import { NiveisHabilidades } from "../niveis-habilidades/niveis-habilidades.component";
 import { NumerosJogo } from "../numeros-jogo/numeros-jogo.component";
 import { Origem } from "../origem/origem.component";
 import { Sanidade } from "../sanidade/sanidade.component";
-import { Saude } from "../saude/saude.component";
 import { Testes } from "../testes/testes.component";
+import { TopoFicha } from "../topo-ficha/topo-ficha.component";
 import { Turno } from "../turno/turno.component";
 import { UltimasRolagens } from "../ultimas-rolagens/ultimas-rolagens.component";
 
-type AbaFicha = "AGENTE" | "EM_JOGO" | "ROLAGENS" | "INVENTARIO" | "HABILIDADES" | "HISTORIA";
+type AbaFicha =
+  | "FICHA" | "HABILIDADES" | "MOCHILA" | "QUEM" | "LESOES" | "ROLAGENS" | "ANOTACOES";
 
 interface OpcaoAba {
   readonly valor: AbaFicha;
@@ -38,33 +39,35 @@ interface OpcaoAba {
 }
 
 const ABAS: readonly OpcaoAba[] = [
-  { valor: "AGENTE", rotulo: "Agente", icone: "agente" },
-  { valor: "EM_JOGO", rotulo: "Em jogo", icone: "visao-geral" },
-  { valor: "ROLAGENS", rotulo: "Rolagens", icone: "dados" },
-  { valor: "INVENTARIO", rotulo: "Inventário", icone: "inventario" },
+  { valor: "FICHA", rotulo: "Ficha", icone: "visao-geral" },
   { valor: "HABILIDADES", rotulo: "Habilidades", icone: "habilidades" },
-  { valor: "HISTORIA", rotulo: "História", icone: "anotacoes" },
+  { valor: "MOCHILA", rotulo: "Mochila", icone: "inventario" },
+  { valor: "QUEM", rotulo: "Quem é", icone: "agente" },
+  { valor: "LESOES", rotulo: "Lesões", icone: "machucado" },
+  { valor: "ROLAGENS", rotulo: "Rolagens", icone: "d20" },
+  { valor: "ANOTACOES", rotulo: "Anotações", icone: "anotacoes" },
 ];
 
 /** As partes da ficha aberta, na página dela ou dentro de uma campanha. */
 @Component({
   selector: "app-partes-ficha",
   imports: [
-    Aba, AbaPainel, Abas, Amplificadores, Ataques, Atributos, Condicoes, ContaAberta, Defesas,
+    Aba, AbaPainel, Abas, Amplificadores, Ataques, Condicoes, ContaAberta, Defesas,
     Fragmentos, Habilidades, Historia, Icone, Identidade, Inventario, JanelasJogo, Lesoes,
-    NgTemplateOutlet, NiveisHabilidades, NumerosJogo, Origem, Sanidade, Saude, Testes, Turno,
-    UltimasRolagens,
+    NiveisHabilidades, NumerosJogo, Origem, Sanidade, Testes, TopoFicha, Turno,
+    UltimasRolagens, EnergiaTurno, MochilaRapida,
   ],
   templateUrl: "./partes-ficha.component.html",
   styleUrl: "./partes-ficha.component.scss",
 })
 export class PartesFicha {
-  /** Sem lugar para duas colunas, a da esquerda vira a primeira aba. */
+  /** Quem hospeda pede a aba Ficha em uma coluna só, mesmo com largura para mais. */
   readonly umaColuna = input.required<boolean>();
 
   protected readonly podeEditar = inject(FichaAgenteStore).podeEditar;
+  /** As Anotações são só de quem pode mudar a ficha. */
   protected readonly abas = computed(
-    () => ABAS.filter(({ valor }) => valor !== "AGENTE" || this.umaColuna()),
+    () => ABAS.filter(({ valor }) => valor !== "ANOTACOES" || this.podeEditar()),
   );
   private readonly escolhida = signal<AbaFicha | null>(null);
   protected readonly aba = computed(() => {

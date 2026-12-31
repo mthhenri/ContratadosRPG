@@ -27,6 +27,14 @@ describe("Turno", () => {
     expect(ficha().estado.condicoes[0].turnos).toBe(1);
   });
 
+  it("o que entra no gasto do turno sai da Energia", () => {
+    const { ficha, store, tela } = montarParte(Turno);
+    const limite = store.agente().limiteGasto.total;
+    tela.componentInstance["gastar"](limite + 2);
+    tela.detectChanges();
+    expect(ficha().estado).toMatchObject({ gastoTurno: limite + 2, energiaAtual: 8 - limite });
+  });
+
   it("no turno, cobra o dano de cada condição uma vez só", () => {
     const { achar, clicar, tela } = montarParte(Turno, { estado: {
       emTurno: true,

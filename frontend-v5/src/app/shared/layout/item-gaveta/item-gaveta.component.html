@@ -44,6 +44,18 @@
     </a>
 } @else if (item().acao === "tema") {
     <app-configuracoes-tema />
+} @else if (item().fazer) {
+    <button
+        app-botao
+        type="button"
+        variante="secundario"
+        estilo="texto"
+        class="item-gaveta"
+        [class.item-gaveta--sair]="item().perigo"
+        (click)="fazer()"
+    >
+        <ng-container [ngTemplateOutlet]="conteudo" />
+    </button>
 } @else {
     <button
         app-botao

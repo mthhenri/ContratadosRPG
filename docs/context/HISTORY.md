@@ -1,5 +1,22 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-30 — visual-04, corte 4b: a ficha do agente no visual novo
+
+Segundo dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md).
+
+- **Sete abas em pasta** (`app-abas forma="pasta"`) e um topo em todas elas, com a foto em pontos, nome, patente,
+  dinheiro, Vida, Energia e atributos. A largura que vale é a da ficha (`container`), porque as mesmas peças vivem na
+  página, na campanha e na janela flutuante.
+- **Decisões do autor:** o que não cabia na cópia foi para as abas como a spec propunha; as ações da coluna viraram a
+  gaveta "Esta ficha" (no celular, dentro do "Mais"); habilidades passam a marcar e gastar.
+- **Marcar e gastar sem regra nova** (`marcas-habilidade.ts`): as que só custam Energia são cobradas juntas; as que
+  pedem uma escolha abrem a janela delas, uma depois da outra. O que cada uma pede saiu da janela para
+  `regras-de-uso.ts`, lido pelos dois.
+- **Só apareceu no teste:** o serviço novo precisava entrar também na criação e nos dublês de teste, e a janela não
+  abre para o Golpe Esmagador, que não tem escolha a fazer.
+- 1838 testes do `frontend-v5` passam, lint sem erros e build aprovado com o aviso de tamanho que já havia.
+  Medidas, diferenças e o que ficou por olhar na [comparação](../specs/active/visual-04-fichas/comparacao-4b.md).
+
 ## 2026-12-30 — visual-04, corte 4a: a lista de fichas no visual novo
 
 Primeiro dos três cortes da [visual-04](../specs/active/visual-04-fichas.spec.md).

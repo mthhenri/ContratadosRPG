@@ -1,8 +1,7 @@
 @use "tema/breakpoints" as bp;
-@use "tema/titulo" as titulo;
 
-// A coluna de ações encosta na borda da página: cancela o respiro de `.conteudo`, e o conteúdo da
-// ficha refaz o dele.
+// A ficha da 4.1.4, ao lado, encosta na borda da página: cancela o respiro de `.conteudo`, e o
+// conteúdo da ficha refaz o dele.
 :host {
     display: block;
     margin: -24px -20px;
@@ -37,7 +36,7 @@
         display: flex;
         align-items: center;
         gap: var(--space-12);
-        margin-bottom: var(--space-16);
+        margin-bottom: var(--space-8);
     }
 
     &__voltar {
@@ -52,15 +51,15 @@
         }
     }
 
-    &__indice {
-        // O índice não existe no visual novo.
-        display: none;
-    }
-
+    // O nome já está no topo da ficha, em tamanho grande: aqui ele fica só para o leitor de tela.
     &__titulo {
-        @include titulo.pagina;
-
-        min-width: 0;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     &__regua {

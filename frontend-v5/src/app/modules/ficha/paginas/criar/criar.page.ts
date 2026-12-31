@@ -31,6 +31,7 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { NOME_PASSO, PASSOS } from "../../passos-criacao";
 import { RascunhoAgenteStore } from "../../rascunho-agente.store";
 
@@ -45,7 +46,7 @@ const PASSO = PassoCriacaoEnum;
     ResumoCriacao, RouterLink, Tooltip,
   ],
   providers: [
-    ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, RascunhoAgenteStore,
+    ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
     { provide: FichaAgenteStore, useExisting: RascunhoAgenteStore },
   ],
   templateUrl: "./criar.page.html",

@@ -1,7 +1,13 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, input, signal } from "@angular/core";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 import type { AgenteComboDto, AgenteGolpeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+
+import {
+  CriterioRolagemEnum, NumeroAgenteEnum,
+} from "@contratados-rpg/shared/motores/v5/enums";
+import { NOME_ALCANCE } from "@contratados-rpg/shared/motores/v5/ficha";
+import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
@@ -13,6 +19,7 @@ import { escreverTipoDano } from "../../tipos-dano";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { EditarCombo } from "../editar-combo/editar-combo.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
+import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
 
 /** Um combo novo ainda não tem código. */
@@ -21,9 +28,9 @@ export type RascunhoCombo = Omit<AgenteComboDto, "id"> & { readonly id: string |
 /** Com o que o agente ataca agora e as sequências de golpes que ele guardou. */
 @Component({
   selector: "app-ataques",
-  imports: [AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, ItemLista],
+  imports: [AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, ItemLista, NumeroFicha],
   templateUrl: "./ataques.component.html",
-  styleUrls: ["../formulario-ficha.scss", "../rolagens.scss"],
+  styleUrls: ["../formulario-ficha.scss", "../rolagens.scss", "./ataques.component.scss"],
 })
 export class Ataques {
   private readonly store = inject(FichaAgenteStore);
@@ -67,8 +74,23 @@ export class Ataques {
     });
   });
 
-  protected atacar({ arremesso, itemId }: OpcaoAtaque): void {
-    this.jogo.abrir({ janela: "ATAQUE", itemId, arremesso, habilidades: [] });
+  /** Na aba Ficha, o pé com a última rolagem, a Iniciativa, o Deslocamento e a Percepção. */
+  readonly comResumo = input(false);
+  protected readonly DADOS_INICIATIVA = { numero: NumeroAgenteEnum.DADOS_INICIATIVA };
+  protected readonly VALOR_INICIATIVA = { numero: NumeroAgenteEnum.VALOR_INICIATIVA };
+  protected readonly DESLOCAMENTO = { numero: NumeroAgenteEnum.DESLOCAMENTO };
+  protected readonly ultima = computed(() => this.jogo.rolagens()[0] ?? null);
+  protected readonly percepcao = computed(() => {
+    const percepcao = this.store.agente()?.percepcao;
+    return percepcao ? NOME_ALCANCE[percepcao.area] : "";
+  });
+
+  protected atacar({ arremesso, itemId }: OpcaoAtaque, soDano = false): void {
+    this.jogo.abrir({ janela: "ATAQUE", itemId, arremesso, habilidades: [], soDano });
+  }
+
+  protected rolarIniciativa(): void {
+    this.jogo.abrir({ janela: "INICIATIVA" });
   }
 
   protected usar({ golpes: [primeiro, ...depois] }: AgenteComboDto): void {
@@ -92,9 +114,17 @@ export class Ataques {
     const { dano } = ataque || { dano: null };
     const tipo = dano?.troca && !dano.tipo ? null : dano?.tipo;
     return {
-      dano: dano
-        ? `Dano ${escreverFormula(dano.formula)}${tipo ? ` ${escreverTipoDano(tipo)}` : ""}` : "",
+      teste: ataque ? escreverTeste(ataque.teste.dados.total, ataque.teste.valor.total) : "",
+      dano: dano ? escreverFormula(dano.formula) : "",
+      tipo: tipo ? escreverTipoDano(tipo) : "",
       etiqueta: ataque?.notas.join(", ") ?? "",
     };
   }
+}
+
+/** `4D20 +11`; sem nenhum dado, os que se rolam para ficar com o pior. */
+function escreverTeste(dados: number, valor: number): string {
+  const { quantidade, criterio } = montarRolagemTeste(dados);
+  const pior = criterio === CriterioRolagemEnum.PIOR ? " (pior)" : "";
+  return `${quantidade}D20${pior} ${valor < 0 ? "-" : "+"}${Math.abs(valor)}`;
 }

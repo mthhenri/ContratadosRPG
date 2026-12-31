@@ -1,34 +1,48 @@
-@use "tema/breakpoints" as bp;
-
-.saude {
+:host {
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
+    gap: 10px;
+}
 
-    &__selos {
-        display: inline-flex;
+.saude {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 10px;
+
+    &__recurso {
+        --pad-card: var(--space-12);
+        position: relative;
+        display: block;
+        min-width: 0;
+    }
+
+    // Os selos da Vida e o gasto do turno ficam no canto de cima, ao lado do nome do recurso.
+    &__selos,
+    &__gasto {
+        display: flex;
         flex-wrap: wrap;
         justify-content: flex-end;
         gap: var(--space-4);
+        min-height: 20px;
+        margin: 0;
+        font: 13px/20px var(--font-sans);
+        color: var(--text-mute);
+
+        strong {
+            color: var(--text);
+        }
     }
 
-    &__turno {
+    &__botoes {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-8) var(--space-12);
+        gap: var(--space-8);
+        margin-top: var(--space-8);
     }
 
     &__dica {
-        flex: 1 1 200px;
+        margin: var(--space-4) 0 0;
         font: 12px/1.4 var(--font-sans);
         color: var(--text-mute);
-    }
-}
-
-button {
-    @include bp.mobile {
-        min-height: bp.$alvo-toque;
     }
 }

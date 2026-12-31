@@ -20,6 +20,7 @@ import { FragmentosAgente } from "../fragmentos-agente";
 import { HabilidadesAgente } from "../habilidades-agente";
 import { InventarioAgente } from "../inventario-agente";
 import { JogoAgente } from "../jogo-agente";
+import { MarcasHabilidade } from "../marcas-habilidade";
 
 export interface FichaDeTeste {
   readonly escolhas?: Partial<AgenteFichaDto["escolhas"]>;
@@ -94,7 +95,7 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
   TestBed.configureTestingModule({
     providers: [
       AmplificadoresAgente, ContasAbertasService, FragmentosAgente, HabilidadesAgente,
-      InventarioAgente, JogoAgente,
+      InventarioAgente, JogoAgente, MarcasHabilidade,
       { provide: FichaAgenteStore, useValue: store },
       ...(lugar ? [{ provide: COMBATE_DA_FICHA, useValue: combate }] : []),
     ],

@@ -61,8 +61,8 @@
 > [base](../specs/done/visual-01-base.spec.md), o [login](../specs/done/visual-02-login.spec.md) com o criar
 > conta e a [barra](../specs/done/visual-03-barra.spec.md) estão prontos. O conteúdo das outras telas segue com a disposição antiga até a parte
 > de cada uma. Na parte 4, a
-> [visual-04](../specs/active/visual-04-fichas.spec.md), a lista de fichas está pronta. **Próxima tarefa:** o corte 4b, a
-> ficha do agente, quando o autor mandar. O resto da 5.0.0 espera
+> [visual-04](../specs/active/visual-04-fichas.spec.md), a lista de fichas e a ficha do agente estão
+> prontas. **Próxima tarefa:** o corte 4c, a criação, quando o autor mandar. O resto da 5.0.0 espera
 > o visual ou a autorização para publicar a m12-08. Nada desta branch vai à
 > `master` sem autorização do autor. **Em avaliação pelo autor:** a service e o repositório genéricos da API, com o módulo
 > `usuario` já no padrão ([spec](../specs/active/api-generica.spec.md)).

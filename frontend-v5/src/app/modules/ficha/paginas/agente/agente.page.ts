@@ -1,17 +1,13 @@
 import {
-  Component, computed, DestroyRef, effect, ElementRef, inject, input, numberAttribute, signal,
-  viewChild,
+  Component, computed, DestroyRef, effect, inject, input, numberAttribute, signal, viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 
-import { TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
+import { type AcaoFicha, TopbarContextoService } from "../../../../core/services/topbar-contexto.service";
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
-import { ColunaAcoes } from "../../../../shared/ui/coluna-acoes/coluna-acoes.component";
-import { ColunaAcoesItem } from "../../../../shared/ui/coluna-acoes/coluna-acoes-item.component";
-import { ColunaAcoesRegiao } from "../../../../shared/ui/coluna-acoes/coluna-acoes-regiao.component";
 import { Esqueleto } from "../../../../shared/ui/esqueleto/esqueleto.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
@@ -32,7 +28,7 @@ import { criarTelaEstreita, TELA_DE_NOTEBOOK } from "../../tela-estreita";
 @Component({
   selector: "app-agente-page",
   imports: [
-    Botao, BotaoIcone, ColunaAcoes, ColunaAcoesItem, ColunaAcoesRegiao, Esqueleto, EstadoVazio,
+    Botao, BotaoIcone, Esqueleto, EstadoVazio,
     FaixaCopia, FichaOriginal, HistoricoFicha, Icone, Modal, PartesFicha, RouterLink, SituacaoFicha,
     Tooltip,
   ],
@@ -65,13 +61,7 @@ export class AgentePage {
   protected readonly folhaAberta = signal(false);
   protected readonly comLateral = computed(() =>
     this.copia() && this.podeEditar() && !this.semLateral() && this.lateralAberta());
-  protected readonly originalAberta = computed(() =>
-    (this.semLateral() ? this.folhaAberta() : this.lateralAberta()));
-  private readonly botaoOriginal = viewChild("botaoOriginal", {
-    read: ElementRef<HTMLElement>,
-  });
-
-  /** Sem lugar para duas colunas, a da esquerda vira a primeira aba. */
+  /** Ao lado da ficha da 4.1.4 no notebook, a ficha fica em uma coluna. */
   protected readonly estreita = computed(() =>
     this.semLateral() || (this.comLateral() && this.notebook()));
   protected readonly partes = viewChild(PartesFicha);
@@ -80,6 +70,7 @@ export class AgentePage {
     const topbar = inject(TopbarContextoService);
     effect(() => void this.store.abrir(this.id()));
     effect(() => topbar.definirFicha(this.ficha()?.nome ?? null));
+    effect(() => topbar.definirAcoesFicha(this.listarAcoes()));
     inject(DestroyRef).onDestroy(() => topbar.limpar());
   }
 
@@ -95,7 +86,21 @@ export class AgentePage {
 
   protected fecharLateral(): void {
     this.alternarOriginal();
-    this.botaoOriginal()?.nativeElement.focus();
+  }
+
+  /** O que se faz com esta ficha, na barra. Quem só lê não tem nada aqui. */
+  private listarAcoes(): readonly AcaoFicha[] {
+    if (!this.ficha() || !this.podeEditar()) return [];
+    return [
+      ...(this.copia() ? [{
+        rotulo: "Ficha da 4.1.4", icone: "ficha" as const, fazer: () => this.alternarOriginal(),
+      }] : []),
+      { rotulo: "Histórico", icone: "desfazer", fazer: () => this.historicoAberto.set(true) },
+      { rotulo: "Duplicar ficha", icone: "duplicar", fazer: () => void this.duplicar() },
+      {
+        rotulo: "Excluir ficha", icone: "excluir", perigo: true, fazer: () => void this.excluir(),
+      },
+    ];
   }
 
   protected tentarDeNovo(): void {

@@ -85,7 +85,9 @@ export class JanelaAtaque {
 
   readonly pedido = input.required<PedidoAtaque>();
 
-  protected readonly passo = signal<"ANTES" | "TESTE" | "DANO" | "FIM">("ANTES");
+  protected readonly passo = linkedSignal<"ANTES" | "TESTE" | "DANO" | "FIM">(
+    () => (this.pedido().soDano ? "DANO" : "ANTES"),
+  );
   protected readonly situacao = linkedSignal<ReadonlySet<Situacao>>(() => {
     const simples = this.pedido().simples;
     return new Set(untracked(() => this.lerSituacao(Boolean(simples))));

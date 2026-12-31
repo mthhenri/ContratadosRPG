@@ -19,35 +19,53 @@
             <app-aviso-ficha>Uma condição do agente impede ataques.</app-aviso-ficha>
         }
         @for (grupo of grupos(); track grupo.titulo) {
-            <app-grupo-lista
-                [titulo]="grupo.titulo"
-                [marca]="grupo.marca"
-                [contagem]="'' + grupo.linhas.length"
-            >
-                @for (linha of grupo.linhas; track $index) {
-                    <li
-                        app-item-lista
-                        [nome]="linha.opcao.nome"
-                        [etiqueta]="linha.etiqueta"
-                        [descricao]="linha.dano"
-                        [editavel]="false"
-                        [tiravel]="false"
-                        [podeEditar]="podeEditar()"
-                    >
-                        <button
-                            itemAcao
-                            app-botao
-                            variante="primario"
-                            tamanho="pequeno"
-                            type="button"
-                            [attr.aria-label]="'Atacar: ' + linha.opcao.nome"
-                            (click)="atacar(linha.opcao)"
-                        >
-                            Atacar
-                        </button>
-                    </li>
-                }
-            </app-grupo-lista>
+            @for (linha of grupo.linhas; track $index) {
+                <div class="ataque">
+                    <p class="ataque__nome">
+                        <strong>{{ linha.opcao.nome }}</strong>
+                        <span>{{ linha.etiqueta }}</span>
+                        <span class="ataque__tipo">{{ linha.tipo }}</span>
+                    </p>
+                    @if (podeEditar()) {
+                        <div class="ataque__golpe">
+                            <button
+                                app-botao
+                                variante="primario"
+                                tamanho="medio"
+                                type="button"
+                                class="ataque__rolar"
+                                [attr.aria-label]="'Atacar: ' + linha.opcao.nome"
+                                (click)="atacar(linha.opcao)"
+                            >
+                                <small>Teste</small>
+                                <strong>{{ linha.teste }}</strong>
+                            </button>
+                            @if (linha.dano) {
+                                <button
+                                    app-botao
+                                    variante="secundario"
+                                    estilo="contorno"
+                                    tamanho="medio"
+                                    type="button"
+                                    class="ataque__rolar"
+                                    [attr.aria-label]="'Dano: ' + linha.opcao.nome"
+                                    (click)="atacar(linha.opcao, true)"
+                                >
+                                    <small>Dano</small>
+                                    <strong>{{ linha.dano }}</strong>
+                                </button>
+                            }
+                        </div>
+                    } @else {
+                        <p class="ataque__leitura">
+                            Teste {{ linha.teste }}
+                            @if (linha.dano) {
+                                <br />Dano {{ linha.dano }}
+                            }
+                        </p>
+                    }
+                </div>
+            }
         }
         @if (combos().length > 0) {
             <app-grupo-lista titulo="Combos" marca="energia" [contagem]="'' + combos().length">
@@ -80,6 +98,46 @@
             </app-grupo-lista>
         }
     </div>
+
+    @if (comResumo()) {
+        @if (ultima(); as ultima) {
+            <p class="ultima">
+                <strong class="ultima__total">{{ ultima.total }}</strong>
+                <span><strong>{{ ultima.titulo }}</strong> última rolagem<br />{{ ultima.detalhe }}</span>
+            </p>
+        }
+        <div class="tres">
+            <div class="tres__item">
+                <span class="tres__valor">
+                    <app-numero-ficha [alvo]="DADOS_INICIATIVA" unidade="D6" />&ngsp;<app-numero-ficha
+                        [alvo]="VALOR_INICIATIVA"
+                        [comSinal]="true"
+                    />
+                </span>
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="pequeno"
+                    type="button"
+                    [disabled]="!podeEditar()"
+                    (click)="rolarIniciativa()"
+                >
+                    Iniciativa
+                </button>
+            </div>
+            <div class="tres__item">
+                <span class="tres__valor">
+                    <app-numero-ficha [alvo]="DESLOCAMENTO" unidade=" m" />
+                </span>
+                <span class="tres__rotulo">Deslocamento</span>
+            </div>
+            <div class="tres__item">
+                <span class="tres__valor">{{ percepcao() }}</span>
+                <span class="tres__rotulo">Percepção</span>
+            </div>
+        </div>
+    }
 </app-cartao>
 @if (podeEditar()) {
     <app-editar-combo [inicial]="rascunho()" (fechou)="rascunho.set(null)" />

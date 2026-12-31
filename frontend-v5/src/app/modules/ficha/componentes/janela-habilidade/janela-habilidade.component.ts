@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal } from "@angular/core";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import { escreverFormula, type FormulaDto } from "@contratados-rpg/shared/motores/v5/comum";
 import {
-  AmplificadorEnum, AtributoEnum, CondicaoEnum, HabilidadeEnum,
+  AmplificadorEnum, CondicaoEnum, HabilidadeEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import type { AgenteEfeitoDto, MudancaDto } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -21,6 +21,9 @@ import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { AmplificadoresAgente } from "../../amplificadores-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { criarCodigo, JogoAgente } from "../../jogo-agente";
+import {
+  ABRE_ATAQUE, ABRE_TESTE, EFEITO_PROPRIO, NO_ITEM, TIRA_CONDICAO,
+} from "../../regras-de-uso";
 import type { UsoMarcado } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
@@ -31,26 +34,8 @@ import { Passo } from "../passo/passo.component";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
 
 const H = HabilidadeEnum;
-/** Os que ficam na ficha de quem usa. */
-const EFEITO_PROPRIO: readonly HabilidadeEnum[] = [
-  H.ANALISE_TATICA, H.EXOESQUELETO, H.RESISTIR_A_DOR,
-];
-/** Estas pedem um ataque simples em seguida. */
-const ABRE_ATAQUE: readonly HabilidadeEnum[] = [
-  H.CONTRA_ATAQUE, H.GOLPE_DE_OPORTUNIDADE, H.VIGILIA,
-];
-const ABRE_TESTE: Readonly<Partial<Record<HabilidadeEnum, AtributoEnum>>> = {
-  [H.CLASSIFICACAO_DE_CAMPO]: AtributoEnum.INTELECTO,
-  [H.ENCICLOPEDIA_VIVA]: AtributoEnum.INTELECTO,
-  [H.QUEBRAR_A_VONTADE]: AtributoEnum.SOCIAL,
-  [H.GATUNO]: AtributoEnum.DESTREZA,
-};
-const TIRA_CONDICAO: readonly HabilidadeEnum[] = [H.SACUDIR, H.INABALAVEL, H.SANGUE_FRIO];
 const NAO_SACODE: readonly CondicaoEnum[] = [
   CondicaoEnum.MORRENDO, CondicaoEnum.MACHUCADO, CondicaoEnum.INCONSCIENTE,
-];
-const NO_ITEM: readonly HabilidadeEnum[] = [
-  H.SOBRECARREGAR, H.REFORCO, H.MODIFICACAO_IMPROVISADA,
 ];
 
 /** Usar uma habilidade fora de um teste ou de um ataque: o custo, os dados e o que ela deixa. */
