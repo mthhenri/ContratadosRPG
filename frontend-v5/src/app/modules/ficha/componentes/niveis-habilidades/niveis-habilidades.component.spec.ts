@@ -36,25 +36,28 @@ describe("NiveisHabilidades", () => {
     expect(montar(escolhidas).ler(".nivel__situacao")).toBe(situacao);
   });
 
-  it("a lista de um Nível mostra só o que cabe nele e fecha quando ele fecha", () => {
+  it("a lista de um Nível mostra o que ele aceita e não fecha sozinha", () => {
     const { clicar, ficha, raiz } = montar([propria, geral]);
     clicar("Escolher no Nível 0");
-    const nomes = [...raiz.querySelectorAll("app-catalogo-habilidades .item__nome")]
+    const nomes = [...raiz.querySelectorAll("app-catalogo-habilidades .catalogo__nome")]
       .map(({ textContent }) => textContent);
     expect(nomes.length).toBeGreaterThan(5);
-    expect(nomes).not.toContain(HABILIDADES[outraPropria].nome);
+    expect(nomes).toContain(HABILIDADES[outraPropria].nome);
     const outraGeral = doTipo("GERAL")[1];
     clicar(`Adicionar ${HABILIDADES[outraGeral].nome}`);
     expect(ficha().escolhas.habilidades.at(-1)).toEqual({
       id: expect.any(String), habilidade: outraGeral, nivel: 0,
     });
-    expect(raiz.querySelector("app-catalogo-habilidades .item__nome")).toBeNull();
+    const marca = (habilidade: HabilidadeEnum, verbo: string) => raiz.querySelector<HTMLButtonElement>(
+      `app-catalogo-habilidades [aria-label="${verbo} ${HABILIDADES[habilidade].nome}"]`)!;
+    expect(marca(outraGeral, "Tirar").disabled).toBe(false);
+    expect(marca(outraPropria, "Adicionar").disabled).toBe(true);
   });
 
   it("busca no nome e no texto, sem acento", () => {
     const { clicar, digitar, raiz } = montar([]);
     clicar("Escolher no Nível 0");
-    const contar = () => raiz.querySelectorAll("app-catalogo-habilidades .item__nome").length;
+    const contar = () => raiz.querySelectorAll("app-catalogo-habilidades .catalogo__nome").length;
     const todas = contar();
     digitar("input[type=search]", "critico");
     expect(contar()).toBeGreaterThan(0);

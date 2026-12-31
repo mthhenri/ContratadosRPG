@@ -1,4 +1,5 @@
 import { MelhoriaNivelEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { COMPOSICOES } from "@contratados-rpg/shared/motores/v5/habilidades";
 
 import type { SeletorOpcao } from "../../shared/ui/seletor/seletor.component";
 
@@ -40,6 +41,19 @@ export function descreverMelhoria(
       };
     default: throw new RangeError(`Melhoria desconhecida: ${String(melhoria)}`);
   }
+}
+
+const plural = (total: number, um: string, varios: string) => `${total} ${total === 1 ? um : varios}`;
+
+/** A regra inteira de um Nível em uma frase, com o que ele aceita escolher. */
+export function escreverEscolha(melhoria: MelhoriaNivelEnum, ehExperimento: boolean): string {
+  const propria = ehExperimento ? "classe ou subclasse" : "classe ou arquétipo";
+  const opcoes = COMPOSICOES[melhoria].map((opcao) => [
+    opcao.PROPRIA && `${plural(opcao.PROPRIA, "habilidade", "habilidades")} de ${propria}`,
+    opcao.GERAL && plural(opcao.GERAL, "habilidade geral", "habilidades gerais"),
+    opcao.OUTRA && `${plural(opcao.OUTRA, "habilidade", "habilidades")} de outra classe ou arquétipo`,
+  ].filter(Boolean).join(" e ")).filter(Boolean);
+  return `Escolha ${opcoes.join(", ou ")}.`;
 }
 
 /** Os Níveis de um agente num seletor, e o que fica fora deles. */

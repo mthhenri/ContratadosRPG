@@ -90,7 +90,7 @@ const CAMADAS: Readonly<Record<CamadaHabilidade, Pick<Grupo, "titulo" | "marca">
     EnergiaTurno, BotaoIcone, Icone,
   ],
   templateUrl: "./habilidades.component.html",
-  styleUrls: ["../formulario-ficha.scss", "./habilidades.component.scss"],
+  styleUrls: ["../formulario-ficha.scss", "../_custo.scss", "./habilidades.component.scss"],
 })
 export class Habilidades {
   private readonly store = inject(FichaAgenteStore);

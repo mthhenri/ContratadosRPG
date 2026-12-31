@@ -85,6 +85,7 @@ import { ICONES_LUCIDE } from "./icones-lucide";
 // Ações: desenhos originais Codex (OpenAI), votos de 20/10/2026, prancha-acoes aprovada.
 export type IconeNome =
   | 'menu-acoes'
+  | 'lista'
   | 'quadro'
   | 'mao-aberta'
   | 'mao-fechada'

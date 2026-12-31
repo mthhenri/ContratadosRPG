@@ -9,6 +9,17 @@
 - Pares quase iguais, apontados ao autor: sanidade e dano mental; arma de fogo e artilheiro; cena furtiva e espectador.
 - Testes, lint e build do `frontend-v5` conferidos sobre o conteúdo commitado; aba Membros vista ao vivo.
 
+## 2026-12-31 — seletor de habilidades da 5.0.0 refeito
+
+- O autor achava ruim escolher: listas misturadas. Agora a janela tem abas ("Todas" primeiro, depois classe,
+  arquétipo, Geral e "De fora"), busca por aba, um cartão por habilidade com marcar e desmarcar e a lista "Na ficha".
+  Mockup aprovado antes; detalhes em `specs/done/seletor-habilidades.spec.md`.
+- Ajustes depois de o autor ver no site: saiu a linha de retrato e nome, entrou só a frase com a regra inteira do Nível (a do que faltava foi tentada e confundiu); a janela deixou de fechar sozinha
+  quando o Nível completa e só fecha no "Pronto", a rolagem ganhou respiro e a faixa ficou na cor da ficha.
+- 3327 testes do `shared` e 1846 do `frontend-v5`, lint sem erros. Ao vivo em 1920×1080 e 360×800.
+- Achado na verificação: a cor da ficha é a coluna `ficha.cor`, não `dados.cor`. No Node 26 os testes do
+  `frontend-v5` falham em massa sem `NODE_OPTIONS=--no-experimental-webstorage`.
+
 ## 2026-12-31 — ícones do site da 5.0.0: itens e categorias
 
 - Desenhos escolhidos pelo autor. Nasce `escudos`; proteções vira o colete. Os três de fragmento são provisórios: o

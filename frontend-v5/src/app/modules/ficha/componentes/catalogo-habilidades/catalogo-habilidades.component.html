@@ -1,70 +1,185 @@
 <app-modal
-    largura="min(94vw, 860px)"
+    forma="pasta"
+    [style.--faixa-cor]="cor()"
+    largura="min(96vw, 1180px)"
     posicao="inferior"
     [titulo]="titulo()"
     [aberto]="aberto()"
     (fechou)="fechou.emit()"
 >
     @if (aberto()) {
-        <div class="catalogo">
-            @if (cabe()) {
-                <p class="catalogo__cabe">{{ cabe() }}</p>
+        <div class="catalogo" [class.catalogo--vendo-ficha]="vendoFicha()">
+            @if (escolha()) {
+                <p class="catalogo__escolha">{{ escolha() }}</p>
             }
-            <div class="catalogo__filtros">
-                <app-campo rotulo="Buscar no nome e no texto" icone="busca">
-                    <input
-                        class="campo__controle"
-                        type="search"
-                        autocomplete="off"
-                        [value]="busca()"
-                        (input)="lerBusca($event)"
-                    />
-                </app-campo>
-                <app-escolha
-                    rotulo="Lista"
-                    [opcoes]="grupos()"
-                    [valor]="grupo()"
-                    (escolheu)="grupo.set($event)"
-                />
-            </div>
-            <ul class="catalogo__lista">
-                @for (linha of linhas(); track linha.habilidade) {
-                    <li
-                        app-item-lista
-                        [nome]="linha.nome"
-                        [etiqueta]="linha.etiqueta"
-                        [valor]="linha.custo"
+
+            <div class="catalogo__colunas">
+                <div class="catalogo__listas">
+                    <app-abas
+                        forma="pasta"
+                        rotulo="Listas de habilidades"
+                        (navegou)="aba.set($event)"
                     >
-                        <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
-                        <div class="catalogo__fim">
-                            @if (linha.naFicha) {
-                                <span class="catalogo__na-ficha">Na ficha</span>
-                            } @else {
-                                <span
-                                    class="catalogo__destino"
-                                    [class.catalogo__destino--fora]="linha.nivel === null"
-                                >
-                                    {{ linha.destino }}
-                                </span>
-                                <button
-                                    app-botao
-                                    variante="secundario"
-                                    estilo="contorno"
-                                    tamanho="pequeno"
-                                    type="button"
-                                    [attr.aria-label]="'Adicionar ' + linha.nome"
-                                    (click)="adicionar(linha.habilidade, linha.nivel)"
-                                >
-                                    Adicionar
-                                </button>
-                            }
-                        </div>
-                    </li>
-                }
-            </ul>
-            @if (linhas().length === 0) {
-                <app-estado-vazio tamanho="compacto" titulo="Nenhuma habilidade encontrada." />
-            }
+                        @for (opcao of abas(); track opcao.valor) {
+                            <button
+                                app-aba
+                                type="button"
+                                [valor]="opcao.valor"
+                                [ativa]="aba() === opcao.valor"
+                                (click)="aba.set(opcao.valor)"
+                            >
+                                <app-icone [nome]="opcao.icone" />
+                                <span class="abas__rotulo">{{ opcao.rotulo }}</span>
+                            </button>
+                        }
+                    </app-abas>
+
+                    <app-campo rotulo="Buscar no nome e no texto" icone="busca">
+                        <input
+                            class="campo__controle"
+                            type="search"
+                            autocomplete="off"
+                            [placeholder]="dicaBusca()"
+                            [value]="busca()"
+                            (input)="lerBusca($event)"
+                        />
+                    </app-campo>
+
+                    <div class="catalogo__rolagem">
+                        @for (grupo of grupos(); track grupo.valor) {
+                            <section class="catalogo__grupo">
+                                @if (comTitulos()) {
+                                    <h3 class="catalogo__grupo-titulo">
+                                        <app-icone [nome]="grupo.icone" />
+                                        <span class="catalogo__grupo-nome">{{ grupo.rotulo }}</span>
+                                        <span class="catalogo__contagem">{{
+                                            grupo.linhas.length
+                                        }}</span>
+                                    </h3>
+                                }
+                                <ul class="catalogo__cartoes">
+                                    @for (linha of grupo.linhas; track linha.habilidade) {
+                                        <li
+                                            class="catalogo__cartao"
+                                            [class.catalogo__cartao--na-ficha]="linha.naFicha"
+                                        >
+                                            <div class="catalogo__topo">
+                                                <button
+                                                    app-botao-icone
+                                                    tamanho="compacto"
+                                                    type="button"
+                                                    class="catalogo__marca"
+                                                    role="checkbox"
+                                                    [ativo]="linha.naFicha"
+                                                    [disabled]="linha.semVaga"
+                                                    [attr.aria-checked]="linha.naFicha"
+                                                    [attr.aria-label]="
+                                                        (linha.naFicha ? 'Tirar ' : 'Adicionar ') +
+                                                        linha.nome
+                                                    "
+                                                    (click)="alternar(linha.habilidade)"
+                                                >
+                                                    <app-icone
+                                                        [nome]="linha.naFicha ? 'check' : 'mais'"
+                                                    />
+                                                </button>
+                                                <h4 class="catalogo__nome">{{ linha.nome }}</h4>
+                                                @if (linha.custo) {
+                                                    <span
+                                                        class="custo"
+                                                        [attr.aria-label]="'gasta ' + linha.custo"
+                                                    >
+                                                        @if (linha.custo.endsWith(" E")) {
+                                                            {{ linha.custo.slice(0, -2) }}
+                                                            <app-icone nome="energia" />
+                                                        } @else {
+                                                            {{ linha.custo }}
+                                                        }
+                                                    </span>
+                                                }
+                                            </div>
+                                            <app-texto-regra
+                                                [texto]="linha.texto"
+                                                [nome]="linha.nome"
+                                            />
+                                            <div class="catalogo__fim">
+                                                <app-tipo-habilidade [momento]="linha.momento" />
+                                                <span
+                                                    class="catalogo__destino"
+                                                    [class.catalogo__destino--fora]="linha.fora"
+                                                >
+                                                    {{ linha.destino }}
+                                                </span>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </section>
+                        }
+                        @if (grupos().length === 0) {
+                            <app-estado-vazio
+                                tamanho="compacto"
+                                titulo="Nenhuma habilidade encontrada."
+                            />
+                        }
+                    </div>
+                </div>
+
+                <aside class="catalogo__ficha" aria-label="Na ficha">
+                    <h3 class="catalogo__etiqueta">Na ficha: {{ naFicha().total }}</h3>
+                    <div class="catalogo__rolagem">
+                        @for (grupo of naFicha().grupos; track grupo.rotulo) {
+                            <h4 class="catalogo__ficha-grupo">{{ grupo.rotulo }}</h4>
+                            <ul class="catalogo__ficha-lista">
+                                @for (item of grupo.itens; track item.nome) {
+                                    <li class="catalogo__ficha-item">
+                                        <span class="catalogo__ficha-nome">{{ item.nome }}</span>
+                                        @if (item.nota) {
+                                            <span class="catalogo__contagem">{{ item.nota }}</span>
+                                        }
+                                        @if (item.id) {
+                                            <button
+                                                app-botao-icone
+                                                tamanho="compacto"
+                                                type="button"
+                                                [attr.aria-label]="
+                                                    'Tirar ' + item.nome + ' da ficha'
+                                                "
+                                                (click)="tirar(item.id)"
+                                            >
+                                                <app-icone nome="fechar-painel" />
+                                            </button>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </aside>
+            </div>
         </div>
     }
+
+    <button
+        modalAcoes
+        app-botao
+        variante="secundario"
+        estilo="contorno"
+        tamanho="medio"
+        type="button"
+        class="catalogo__ver"
+        (click)="vendoFicha.set(!vendoFicha())"
+    >
+        {{ vendoFicha() ? "Voltar às listas" : "Ver ficha, " + naFicha().total }}
+    </button>
+    <button
+        modalAcoes
+        app-botao
+        variante="primario"
+        tamanho="medio"
+        type="button"
+        (click)="fechou.emit()"
+    >
+        Pronto
+    </button>
 </app-modal>

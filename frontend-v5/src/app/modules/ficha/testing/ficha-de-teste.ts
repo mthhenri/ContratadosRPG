@@ -70,7 +70,9 @@ export function montarTela<T>(parte: Type<T>, entradas: Readonly<Record<string, 
 }
 
 /** Monta uma parte sobre uma ficha de verdade: as mudanças valem, e as contas se refazem. */
-export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
+export function montarParte<T>(
+  parte: Type<T>, dados: FichaDeTeste = {}, entradas: Readonly<Record<string, unknown>> = {},
+) {
   const vazia = criarFichaVazia("Agente");
   const ficha = signal<AgenteFichaDto>({
     ...vazia,
@@ -100,5 +102,5 @@ export function montarParte<T>(parte: Type<T>, dados: FichaDeTeste = {}) {
       ...(lugar ? [{ provide: COMBATE_DA_FICHA, useValue: combate }] : []),
     ],
   });
-  return { combate, ficha, store, mudar, ...montarTela(parte) };
+  return { combate, ficha, store, mudar, ...montarTela(parte, entradas) };
 }

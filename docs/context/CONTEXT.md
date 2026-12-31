@@ -36,7 +36,8 @@
 > item da mesa), a [m13-11](../specs/done/m13-11-fragmentos-e-amplificadores.spec.md) (Fragmentos e Amplificadores), a
 > [m13-12](../specs/done/m13-12-rolagens-e-reacoes.spec.md) (o turno jogado pela ficha), a
 > [m13-13](../specs/done/m13-13-criacao-de-agente.spec.md) (criação de agente passo a passo) e a
-> [m13-14](../specs/done/m13-14-celular-e-computador.spec.md) (a ficha conferida no computador e no celular). Da M13
+> [m13-14](../specs/done/m13-14-celular-e-computador.spec.md) (a ficha conferida no computador e no celular). Depois da M13, o
+> [seletor de habilidades](../specs/done/seletor-habilidades.spec.md) da ficha foi refeito em abas. Da M13
 > falta só a m13-15, a publicação, que anda com autorização do autor na hora e depois da m12-08. Da M14
 > estão prontas a [m14-02](../specs/done/m14-02-trazer-a-ficha.spec.md) (cópia de teste de uma ficha da 4.1.4) e a
 > [m14-03](../specs/done/m14-03-ficha-antiga-ao-lado.spec.md) (a ficha antiga ao lado). A m14-04 usa o site publicado e

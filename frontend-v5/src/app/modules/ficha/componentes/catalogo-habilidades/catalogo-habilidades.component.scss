@@ -4,57 +4,237 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
+    // A altura fica parada enquanto a busca corta a lista.
+    height: min(68dvh, 720px);
 
-    &__cabe {
+    &__escolha {
+        flex: none;
         margin: 0;
-        font: 13px/1.45 var(--font-sans);
-        color: var(--text-dim);
+        font: 600 15px/1.4 var(--font-sans);
+        color: var(--text);
     }
 
-    &__filtros {
+    &__colunas {
         display: grid;
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        align-items: end;
-        gap: var(--space-12);
+        grid-template-columns: minmax(0, 1fr) 300px;
+        grid-template-rows: minmax(0, 1fr);
+        flex: 1;
+        gap: var(--space-16);
+        min-height: 0;
+    }
 
-        @include bp.mobile {
-            grid-template-columns: minmax(0, 1fr);
+    &__listas,
+    &__ficha {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-height: 0;
+    }
+
+    &__listas app-abas,
+    &__listas app-campo {
+        flex: none;
+    }
+
+    &__rolagem {
+        flex: 1;
+        min-height: 0;
+        // O respiro entre os cartões e a barra.
+        padding-right: var(--space-12);
+        overflow-y: auto;
+    }
+
+    &__grupo + &__grupo {
+        margin-top: var(--space-16);
+    }
+
+    &__grupo-titulo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        margin: 0 0 var(--space-8);
+        font: 700 16px var(--font-sans);
+        color: var(--text);
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-strong);
         }
     }
 
-    // A altura fica parada enquanto a busca corta a lista.
-    &__lista {
+    &__contagem {
+        font: 400 14px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__cartoes {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-        align-content: start;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
         align-items: start;
-        gap: 6px;
-        height: 56vh;
+        gap: var(--space-8);
         margin: 0;
         padding: 0;
-        overflow-y: auto;
         list-style: none;
+    }
 
-        &:empty {
-            display: none;
+    &__cartao {
+        --corte: 12px;
+
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        padding: var(--space-8) var(--space-12) var(--space-12);
+        background: var(--surface-2);
+        box-shadow: inset 3px 0 0 transparent;
+        clip-path: polygon(
+            0 0,
+            calc(100% - var(--corte)) 0,
+            100% var(--corte),
+            100% 100%,
+            var(--corte) 100%,
+            0 calc(100% - var(--corte))
+        );
+
+        &--na-ficha {
+            background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+    }
+
+    &__topo,
+    &__fim {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__nome {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font: 700 16px/1.25 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__marca {
+        flex: none;
+        border: 1.5px solid var(--text-mute);
+
+        // Marcada continua cheia com o ponteiro em cima.
+        &[aria-checked="true"],
+        &[aria-checked="true"]:hover {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-text);
         }
     }
 
     &__fim {
-        display: flex;
-        align-items: center;
         justify-content: space-between;
-        gap: var(--space-8);
-        margin-top: 6px;
     }
 
-    &__destino,
-    &__na-ficha {
-        font: 11px var(--font-mono);
+    &__destino {
+        font: 14px var(--font-sans);
         color: var(--text-mute);
+        text-align: right;
 
         &--fora {
             color: var(--warning-texto);
+        }
+    }
+
+    &__ficha {
+        padding: 0 var(--space-12) var(--space-12);
+        background: var(--surface);
+        border: 1px solid var(--border);
+    }
+
+    &__etiqueta {
+        align-self: flex-start;
+        margin: 0 0 0 calc(var(--space-12) * -1);
+        padding: 7px 27px 7px 14px;
+        background: var(--etiqueta);
+        color: var(--etiqueta-texto);
+        font: 600 15px var(--font-sans);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 100%, 0 100%);
+    }
+
+    &__ficha-grupo {
+        margin: var(--space-8) 0 var(--space-4);
+        font: 600 14px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__ficha-lista {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__ficha-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        min-height: 40px;
+        border-top: 1px solid var(--border);
+    }
+
+    &__ficha-nome {
+        flex: 1;
+        min-width: 0;
+        font: 600 15px var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    // Só o celular alterna entre as habilidades e a ficha.
+    &__ver {
+        display: none;
+    }
+
+    @include bp.mobile {
+        // O que sobra da folha depois do título e do rodapé.
+        height: calc(94dvh - 200px);
+
+        // O campo já diz o que procura; o rótulo fica só para o leitor de tela.
+        &__listas ::ng-deep .campo__rotulo {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        &__colunas {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__ficha,
+        &--vendo-ficha &__listas {
+            display: none;
+        }
+
+        &--vendo-ficha &__ficha {
+            display: flex;
+        }
+
+        &__marca {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+
+        &__ficha-item {
+            min-height: bp.$alvo-toque;
+        }
+
+        &__ver {
+            display: inline-flex;
+            margin-right: auto;
         }
     }
 }

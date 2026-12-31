@@ -59,6 +59,7 @@ import {
     LayoutGrid,
     Library,
     Link,
+    List,
     ListRestart,
     LogIn,
     LogOut,
@@ -110,6 +111,7 @@ import type { IconeNome } from "./icone.component";
 /** Os ícones genéricos, que vêm da biblioteca Lucide. Os demais são desenhos nossos, no template. */
 export const ICONES_LUCIDE: Partial<Record<IconeNome, IconNode>> = {
     "menu-acoes": Ellipsis,
+    "lista": List,
     "opcoes": Ellipsis,
     "voltar": ArrowLeft,
     "chevron": ChevronDown,

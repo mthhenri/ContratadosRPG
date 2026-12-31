@@ -117,22 +117,6 @@
     }
 }
 
-// O custo é um quadrado azul com o número.
-.custo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    min-height: 26px;
-    padding: 0 6px;
-    border: 1px solid color-mix(in srgb, var(--energy) 48%, transparent);
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--energy) 16%, transparent);
-    font: 600 14px var(--font-sans);
-    white-space: nowrap;
-    color: var(--text);
-}
-
 // Na aba Habilidades, cada uma é um cartão, em até quatro colunas.
 :host ::ng-deep .grupo__lista {
     display: grid;

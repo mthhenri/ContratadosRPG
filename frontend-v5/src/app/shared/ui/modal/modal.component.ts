@@ -69,6 +69,9 @@ export class Modal {
    *  preserva um formulário com dado digitado, evitando perda acidental. */
   readonly fechavelPeloFundo = input(true);
 
+  /** `pasta` é o que se abre como pasta: faixa de perigo no topo, concreto e título em estêncil. */
+  readonly forma = input<"janela" | "pasta">("janela");
+
   readonly fechou = output<void>();
 
   protected readonly tituloId = `modal-titulo-${(sequenciaModal += 1)}`;

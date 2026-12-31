@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seletor de habilidades, celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Big+Shoulders+Stencil:wght@900&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#c3c8cf}a:hover{color:#f1f2f3}</style>
+</helmet>
+<div style="position:relative;width:360px;height:800px;box-sizing:border-box;background:#101112 url(/_blob/aa1527472253b52bd6e3c3afe848e7f9);background-size:768px;color:#f1f2f3;font-family:Geist,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(135deg,#d53030 0 10px,#050606 10px 20px)"></div>
+  <header style="display:flex;gap:10px;align-items:stretch;padding:24px 10px 10px">
+    <div style="position:relative;flex:none;width:56px;height:64px;background-color:#c42b2b;background-image:radial-gradient(rgba(0,0,0,.45) 1px,transparent 1.4px);background-size:5px 5px;overflow:hidden"><img src="/_blob/89786a3072b540c7fa99eb0171b2330b" alt="Retrato de Ada Moura" style="position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:top"></div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px">
+      <h1 style="margin:0;font-family:'Big Shoulders Stencil',Geist,sans-serif;font-weight:900;text-transform:uppercase;font-size:30px;line-height:.95">Habilidades</h1>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:#c3c8cf;align-items:center"><span style="background:#000;color:#fff;padding:1px 7px;font-weight:600">Ada Moura</span><span>Suporte, Comandante, Nível 7</span></div>
+    </div>
+    <button type="button" aria-label="Fechar" style="font:inherit;border:0;cursor:pointer;color:inherit;align-self:flex-start;width:44px;height:44px;border-radius:2px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+    <sc-if value="{{verCartoes}}" hint-placeholder-val="{{true}}"><div role="tablist" style="display:flex;gap:4px;border-bottom:3px solid #d53030;padding:0 10px">
+    <button type="button" role="tab" aria-selected="{{on0}}" onClick="{{ir0}}" style="font:inherit;border:0;cursor:pointer;color:inherit;flex:1 1 auto;min-width:0;flex-direction:column;justify-content:center;padding:4px 3px;gap:2px;font-size:14px;min-height:50px;display:flex;align-items:center;font-weight:600;background:{{fundo0}};clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Todas</span></button><button type="button" role="tab" aria-selected="{{on1}}" onClick="{{ir1}}" style="font:inherit;border:0;cursor:pointer;color:inherit;flex:1 1 auto;min-width:0;flex-direction:column;justify-content:center;padding:4px 3px;gap:2px;font-size:14px;min-height:50px;display:flex;align-items:center;font-weight:600;background:{{fundo1}};clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="9.5" />
+            <path d="M10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z" /></svg><span>Suporte</span></button><button type="button" role="tab" aria-selected="{{on2}}" onClick="{{ir2}}" style="font:inherit;border:0;cursor:pointer;color:inherit;flex:1 1 auto;min-width:0;flex-direction:column;justify-content:center;padding:4px 3px;gap:2px;font-size:14px;min-height:50px;display:flex;align-items:center;font-weight:600;background:{{fundo2}};clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 9l7-5 7 5M5 14l7-5 7 5M5 19l7-5 7 5" /></svg><span>Comandante</span></button><button type="button" role="tab" aria-selected="{{on3}}" onClick="{{ir3}}" style="font:inherit;border:0;cursor:pointer;color:inherit;flex:1 1 auto;min-width:0;flex-direction:column;justify-content:center;padding:4px 3px;gap:2px;font-size:14px;min-height:50px;display:flex;align-items:center;font-weight:600;background:{{fundo3}};clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 2.500l2.900 5.900 6.500 1-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-1z" /></svg><span>Gerais</span></button>
+  </div><div style="padding:10px 10px"><input type="search" aria-label="{{dicaBusca}}" placeholder="{{dicaBusca}}" value="{{q}}" onChange="{{buscar}}" style="font:inherit;box-sizing:border-box;width:100%;height:44px;border:0;border-radius:2px;padding:0 12px;background:#232527;color:#f1f2f3"></div><div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;padding:0 10px 10px">
+    <sc-for list="{{secoes}}" as="s" hint-placeholder-count="1">
+    <sc-if value="{{s.titulo}}" hint-placeholder-val="{{false}}"><h3 style="display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:16px;font-weight:700">{{s.titulo}}<span style="color:#9aa1a9;font-weight:400;font-size:14px">{{s.qtd}}</span><span aria-hidden="true" style="flex:1;height:1px;background:rgba(255,255,255,.18)"></span></h3></sc-if>
+    <div style="display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:8px;align-items:start">
+    <sc-for list="{{s.itens}}" as="l" hint-placeholder-count="8">
+      <article style="background:{{l.borda}};padding:1px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))">
+        <div style="background:{{l.fundo}};padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" aria-pressed="{{l.na}}" aria-label="{{l.rotulo}}" onClick="{{l.troca}}" style="font:inherit;border:0;cursor:pointer;color:inherit;flex:none;width:44px;height:44px;border-radius:2px;display:flex;align-items:center;justify-content:center;background:{{l.caixa}};box-shadow:inset 0 0 0 1.5px {{l.caixaLinha}}"><sc-if value="{{l.na}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 12l5 5L20 7"/></svg></sc-if><sc-if value="{{l.fora}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></sc-if></button>
+            <h2 style="margin:0;flex:1;min-width:0;font-size:16px;font-weight:700">{{l.n}}</h2>
+            <sc-if value="{{l.c}}" hint-placeholder-val="{{true}}"><span aria-label="custo em Energia" style="display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px 0 8px;border-radius:2px;color:#6aa6e4;background:rgba(76,141,208,.16);box-shadow:inset 0 0 0 1px rgba(76,141,208,.45);font-weight:700">{{l.c}}<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12h-6.5z" /></svg></span></sc-if>
+          </div>
+          <button type="button" aria-expanded="{{l.aberta}}" onClick="{{l.abrir}}" style="font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;text-align:left;font-size:15px;line-height:1.4;color:#c3c8cf"><span style="{{l.corte}}">{{l.x}}</span></button>
+          <div style="display:flex;align-items:center;gap:8px;font-size:14px">
+            <span style="background:rgba(255,255,255,.09);border-radius:2px;padding:3px 9px;font-weight:500">{{l.t}}</span>
+                        <span style="flex:1;text-align:right;color:{{l.corDestino}}">{{l.destino}}</span>
+          </div>
+        </div>
+      </article>
+    </sc-for>
+    </div>
+    </sc-for>
+    <sc-if value="{{vazio}}" hint-placeholder-val="{{false}}"><p style="color:#9aa1a9">Nenhuma habilidade com esse nome.</p></sc-if>
+  </div></sc-if>
+    <sc-if value="{{verFicha}}" hint-placeholder-val="{{false}}"><div style="align-self:flex-start;display:flex;align-items:center;height:34px;padding:0 26px 0 14px;background:#f1f2f3;color:#0c0d0e;font-size:15px;font-weight:600;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)"><span>Na ficha: {{total}}</span></div><div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;padding:0 12px 12px">
+    <sc-for list="{{grupos}}" as="g" hint-placeholder-count="3">
+      <h3 style="margin:12px 0 4px;font-size:14px;font-weight:600;color:#9aa1a9">{{g.nome}}</h3>
+      <sc-for list="{{g.itens}}" as="i" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.1);min-height:44px">
+          <span style="flex:1;min-width:0;font-weight:600;font-size:15px">{{i.n}}</span>
+          <span style="color:#6aa6e4;font-size:14px;font-weight:700">{{i.c}}</span>
+          <button type="button" aria-label="{{i.rotulo}}" onClick="{{i.tirar}}" style="font:inherit;border:0;cursor:pointer;color:inherit;width:44px;height:44px;border-radius:2px;background:none;color:#f0716a;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </sc-for>
+    </sc-for>
+  </div></sc-if>
+    <div style="display:flex;justify-content:space-between;gap:8px;padding:10px;background:#17191b;border-top:1px solid rgba(255,255,255,.1)">
+      <button type="button" onClick="{{alternar}}" style="font:inherit;border:0;cursor:pointer;color:inherit;min-height:44px;padding:0 16px;border-radius:2px;background:rgba(255,255,255,.09);font-weight:500">{{botaoFicha}}</button><button type="button" style="font:inherit;border:0;cursor:pointer;color:inherit;min-height:44px;padding:0 24px;border-radius:2px;font-weight:600;background:#d53030;color:#fff">Pronto</button>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":800}}'>
+class Component extends DCLogic {
+  state = { aba: 0, qs: {}, aberta: '', ficha: false, postas: ['Incentivo', 'Marcar Alvo', 'Guarda', 'Inabalável', 'Análise Tática'] };
+  renderVals() {
+    const listas = [["Suporte",[{"n":"Competente","t":"Livre","c":1,"x":"Ao usar um Item Medicinal, soma o dobro da sua Medicina à cura."},{"n":"Eloquência Persuasiva","t":"Reação","c":3,"x":"Desconsidera uma falha que tenha obtido enquanto conversa com um NPC."},{"n":"Incentivo","t":"Movimento","c":0,"x":"Usa a sua ação de movimento. Uma vez por turno, você repassa até o dobro do seu Social da sua Energia para um aliado em alcance médio."},{"n":"Inspirador Nato","t":"Ação padrão","c":4,"x":"Usa a sua ação padrão. Concede +2 em testes de Social e Vontade para aliados em até alcance médio."},{"n":"Marcar Alvo","t":"Movimento","c":2,"x":"Usa a sua ação de movimento. Marque um alvo visível. Até o início do seu próximo turno, todos os aliados recebem +1 dado nos ataques contra ele. Apenas um alvo pode estar marcado por vez."},{"n":"Motivação","t":"Reação","c":4,"x":"Uma vez por aliado, pode motivá-lo a perseverar em seu objetivo, permitindo-o refazer um teste."},{"n":"Planejamento Tático","t":"Livre","c":3,"x":"Fora de combate, antes de uma cena de combate, você e seus aliados reajustam suas estratégias, e cada um recebe +1 dado ou +3 em uma ação à escolha."},{"n":"Sempre Preparado","t":"Ação padrão","c":0,"x":"Usa a sua ação padrão. Gastando o peso do item × 2 em Energia, saca um Item Medicinal temporário, ou um Item Operacional que não seja Consumível (Kits e Ferramentas ou Equipamentos de Campo). O item dura apenas nesta cena e não pode ter peso maior que 3 nem que o seu Intelecto. Para essa habilidade, o peso do item é sempre arredondado para cima."},{"n":"Socorro Imediato","t":"Livre","c":2,"x":"Ao usar um Item Medicinal, a ação desce um nível: completa vira padrão, padrão vira movimento, movimento vira livre."}]],["Comandante",[{"n":"Análise Tática","t":"Ação padrão","c":3,"x":"Usa a sua ação padrão. Uma vez por cena, por Intelecto turnos, você e seus aliados ganham +1 dado no teste ou no dano, à escolha de cada um a cada uso."},{"n":"Extrair Potencial","t":"Livre","c":2,"x":"Uma vez por cena, escolha um aliado. Por Intelecto turnos, ele recebe um destes bônus, à sua escolha: +1 dado nos testes de um atributo; +1 dado de dano com uma arma que esteja portando; +1 metro de deslocamento; 2 de resistência a dano; +1 de Defesa; ou +2 no limite de gasto."},{"n":"Formação Tática","t":"Ação padrão","c":3,"x":"Usa a sua ação padrão. Uma vez por cena, concede uma ação de movimento extra para todos os seus aliados que estejam em seu campo de visão."},{"n":"Recuar!","t":"Ação padrão","c":3,"x":"Usa a sua ação padrão. Até o início do seu próximo turno, os aliados em alcance médio somam 1D4 à Defesa quando forem atacados, ou 1D6 se estiverem Machucados."}]],["Gerais",[{"n":"Adaptar-se","t":"Livre","c":2,"x":"Escolha uma condição do ambiente em que você está, como escuridão, fumaça, chuva ou terreno difícil. Até o fim da cena, ela não afeta você."},{"n":"Ataque Calculado","t":"Preparação","c":3,"x":"Se você Estudou o alvo (ver Ações) no seu turno anterior, soma ao teste de ataque o atributo que o próprio teste usa (inclusive o atributo trocado por outra habilidade)."},{"n":"Ataque Duplo","t":"Livre","c":4,"x":"Uma vez por turno, depois de atacar, você faz um segundo ataque normal (não é um ataque simples). Nele, você pode usar de novo as habilidades que usou no primeiro, pagando o custo outra vez."},{"n":"Carregar Ferido","t":"Livre","c":1,"x":"Ao se deslocar, leva junto um aliado adjacente Caído ou Morrendo, ou o corpo de um agente, sem perder deslocamento, sem ocupar as mãos e sem contar o peso dele."},{"n":"Combater com Duas Armas","t":"Refinamento","c":1,"x":"Quando você obtém um crítico num ataque com um item Akimbo, escolha um: você faz um ataque simples com o par contra o mesmo alvo; ou o alvo fica Exposto até o fim do seu próximo turno."},{"n":"Desengajar","t":"Livre","c":2,"x":"Neste turno, o seu deslocamento não provoca reações de ataque, como o Golpe de Oportunidade."},{"n":"Esforço Extra","t":"Passiva","c":0,"x":"Uma vez por turno, antes de rolar um teste, você pode sacrificar Vida: recebe +1 no resultado a cada 3 de Vida, até metade do seu Nível."},{"n":"Evasão","t":"Reação","c":2,"x":"Reduz o dano recebido em Destreza + Nível ÷ 2. Acumula com o Couro Grosso."},{"n":"Fintar","t":"Preparação","c":3,"x":"Contra um ataque corpo a corpo (pelo alcance, com qualquer arma), o alvo não pode Esquivar nem Bloquear. Se ele não tiver essas reações, fica Exposto contra esse ataque."},{"n":"Golpe Crítico","t":"Preparação","c":3,"x":"Aumenta a margem de crítico do teste em 1."},{"n":"Golpe de Oportunidade","t":"Reação","c":3,"x":"Quando um inimigo sai do seu alcance corpo a corpo, ou realiza uma ação enquanto você está mirando nele, você faz um ataque simples contra ele, e ele fica Vulnerável contra esse ataque."},{"n":"Guarda","t":"Reação","c":2,"x":"Ao esquivar ou bloquear, soma +2 na reação escolhida contra esse ataque."},{"n":"Inabalável","t":"Reação","c":4,"x":"Uma vez por cena, quando você receber uma condição, pode ignorá-la completamente."},{"n":"Lábia","t":"Livre","c":1,"x":"Um NPC Neutro ou melhor faz um pequeno favor que não o coloque em risco, como abrir uma porta, emprestar algo ou dar uma informação comum, sem teste."},{"n":"Mãos Rápidas","t":"Livre","c":1,"x":"Sacar ou guardar um item que não seja arma é uma ação livre."},{"n":"Mimado","t":"Refinamento","c":1,"x":"Rerola um dado à escolha antes de declarar seu valor. Pode ser usado várias vezes no turno, inclusive no mesmo dado."},{"n":"Mira Relâmpago","t":"Movimento","c":1,"x":"Troca a ação de mirar para ação de movimento."},{"n":"Passos Furtivos","t":"Passiva","c":0,"x":"Enquanto estiver furtivo, você se move com o deslocamento inteiro, sem a redução pela metade."},{"n":"Primeiros Socorros","t":"Livre","c":2,"x":"Ao usar um Item Medicinal, soma sua Medicina à cura. Acumula com o Competente."},{"n":"Queima-Roupa","t":"Passiva","c":0,"x":"Ao disparar adjacente ao alvo, recebe +1 dado de dano."},{"n":"Rede de Conexões","t":"Passiva","c":0,"x":"Uma vez por missão, você pede ajuda a um conhecido que não está na cena (o Mestre define quem). Ele faz um favor: abrigo, uma informação ou acesso a um lugar."},{"n":"Reposicionar","t":"Livre","c":2,"x":"Em qualquer momento do seu turno, inclusive depois de um ataque, você se move até Destreza ÷ 2 metros, sem gastar ação."},{"n":"Resistir à Dor","t":"Livre","c":4,"x":"Uma vez por cena, por Vigor turnos, você recebe resistência a todo dano igual ao seu Vigor. Enquanto você estiver Machucado, a resistência dobra."},{"n":"Sangue Frio","t":"Reação","c":3,"x":"Quando você recebe uma condição mental, pode ignorá-la perdendo 2 + Nível de Vida."},{"n":"Tomar Iniciativa","t":"Livre","c":4,"x":"No seu primeiro turno do combate, você ganha uma ação padrão extra."},{"n":"Último Esforço","t":"Passiva","c":0,"x":"Uma vez por missão, quando você entraria em Morrendo, faz um último turno completo antes de cair. Depois, cai em Morrendo, e o primeiro teste de Morrendo tem −1 dado."}]]];
+    const { aba, qs, aberta, postas, ficha } = this.state;
+    const q = qs[aba] || '';
+    const limpa = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const todas = listas.flatMap(([lista, l], i) => l.map((h) => ({ ...h, i, lista })));
+    const acha = (h) => limpa(h.n + ' ' + h.x).includes(limpa(q));
+    const troca = (n) => this.setState({ postas: postas.includes(n) ? postas.filter((x) => x !== n) : [...postas, n] });
+    const vals = {
+      q, buscar: (e) => this.setState({ qs: { ...qs, [aba]: e.target.value } }),
+      dicaBusca: aba ? 'Buscar em ' + listas[aba - 1][0] : 'Buscar em todas as habilidades',
+      secoes: listas.map(([nome], i) => ({ nome, i })).filter((s) => !aba || s.i === aba - 1).map((s) => {
+        const itens = todas.filter((h) => h.i === s.i && acha(h));
+        return { titulo: aba ? '' : s.nome, qtd: itens.length, itens: itens.map((h) => {
+        const na = postas.includes(h.n), ab = aberta === h.n;
+        return {
+          n: h.n, x: h.x, t: h.t, c: h.c, na, fora: !na,
+          rotulo: (na ? 'Tirar ' : 'Adicionar ') + h.n, troca: () => troca(h.n),
+          aberta: ab, abrir: () => this.setState({ aberta: ab ? '' : h.n }),
+          corte: ab ? 'display:block' : 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden',
+          borda: na ? '#d53030' : 'rgba(255,255,255,.1)', fundo: na ? '#1f1a1b' : '#1d2022',
+          caixa: na ? '#d53030' : '#232527', caixaLinha: na ? '#d53030' : 'rgba(255,255,255,.28)',
+          destino: na ? 'Na ficha' : 'Entra no Nível 8', corDestino: na ? '#f0716a' : '#9aa1a9',
+        };
+      }) };
+      }).filter((s) => s.itens.length),
+      vazio: !todas.some((h) => (!aba || h.i === aba - 1) && acha(h)),
+      total: postas.length,
+      grupos: listas.map(([nome, l]) => ({ nome, itens: l.filter((h) => postas.includes(h.n)).map((h) => ({ n: h.n, c: h.c || '', rotulo: 'Tirar ' + h.n, tirar: () => troca(h.n) })) })).filter((g) => g.itens.length),
+      verFicha: ficha, verCartoes: !ficha, alternar: () => this.setState({ ficha: !ficha }),
+      botaoFicha: ficha ? 'Voltar às listas' : 'Ver ficha, ' + postas.length,
+    };
+    [null, ...listas].forEach((_, i) => {
+      const on = aba === i;
+      vals['on' + i] = on; vals['fundo' + i] = on ? '#d53030' : '#26292c'; vals['ir' + i] = () => this.setState({ aba: i });
+    });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>
