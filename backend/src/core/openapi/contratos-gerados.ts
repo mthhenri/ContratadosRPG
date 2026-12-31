@@ -1456,6 +1456,32 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada da projeção do painel de espectador (complemento `PainelEspectador` antes do verbo) —\no `campanhaId` vem do `@Param`; `pagina`/`itensPorPagina` da `@Query` (mesmo padrão paginado de\n`RolagemInternoListarDto`)."
     },
+    "CampanhaEncontroEspectadorRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro ativo do painel do espectador, sem a paginação do painel."
+    },
+    "CampanhaPainelAcessoValidarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "O que diz se a pessoa pode ver o painel do espectador desta campanha."
+    },
     "CampanhaPainelEspectadorDto": {
         "type": "object",
         "properties": {
@@ -14544,6 +14570,40 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Entrada do registro de uma rolagem — o `fichaId` vem da rota (`@Param`, injetado no DTO pela\ncontroller). `visibilidade` decide quem além do autor enxerga a rolagem (`PUBLICA` = todos os\nmembros da campanha; `PRIVADA` = autor + mestre). Para NPC, a service sempre força `PRIVADA`."
     },
+    "RolagemFichaRegistrarDto": {
+        "type": "object",
+        "properties": {
+            "fichaId": {
+                "type": "number"
+            },
+            "rotulo": {
+                "type": "string"
+            },
+            "formula": {
+                "type": "string"
+            },
+            "visibilidade": {
+                "type": "string",
+                "enum": [
+                    "PUBLICA",
+                    "PRIVADA"
+                ]
+            },
+            "resultado": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "fichaId",
+            "rotulo",
+            "formula",
+            "visibilidade",
+            "resultado"
+        ],
+        "additionalProperties": false,
+        "description": "Rolagem de uma ficha, com o `fichaId` que a controller tirou da rota."
+    },
     "RolagemAvulsoRegistrarDto": {
         "type": "object",
         "properties": {
@@ -14557,8 +14617,7 @@ export const schemasContratosPublicos = {
                 "type": "string"
             },
             "formula": {
-                "type": "string",
-                "description": "Expressão de dados usada na rolagem (ex.: `2d6+3[Físico]`), exibida como legenda discreta no\nhistórico/feed. `null` quando quem registra não a informa. O teste direto de NPC envia a\nfórmula completa, incluindo Nível, ajustes e dados de Competência."
+                "type": "string"
             },
             "visibilidade": {
                 "type": "string",
@@ -14776,10 +14835,18 @@ export const schemasContratosPublicos = {
         "properties": {
             "fichaId": {
                 "type": "number"
+            },
+            "pagina": {
+                "type": "number"
+            },
+            "itensPorPagina": {
+                "type": "number"
             }
         },
         "required": [
-            "fichaId"
+            "fichaId",
+            "pagina",
+            "itensPorPagina"
         ],
         "additionalProperties": false,
         "description": "Entrada da listagem do histórico de uma ficha — o `fichaId` vem do `@Param`. Exige permissão de\n**visualização** da ficha (§14, reusa `FichaService.recuperarFicha` — quem pode ver a ficha pode\nver o histórico dela). Paginado (`executarConsultaPaginada`, §10.5), mais recente primeiro."
@@ -15406,6 +15473,24 @@ export const schemasContratosPublicos = {
         },
         "additionalProperties": false,
         "description": "Filtro interno da contagem de administradores ativos."
+    },
+    "UsuarioTipoContarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "NORMAL",
+                    "ADMIN",
+                    "TESTER"
+                ]
+            }
+        },
+        "required": [
+            "tipo"
+        ],
+        "additionalProperties": false,
+        "description": "Quantas contas há de um tipo."
     },
     "UsuarioTokenRevogarDto": {
         "type": "object",
@@ -19575,7 +19660,7 @@ export const operacoesContratosPublicos = {
         "requestSchema": "RolagemRegistrarDto",
         "responseSchema": "RolagemResumoDto"
     },
-    "RolagemController_registrarAvulsaDaCampanha": {
+    "RolagemController_registrarAvulsaCampanha": {
         "controller": "RolagemController",
         "metodo": "post",
         "caminho": "/campanha/:id/rolagem-avulsa",
@@ -19584,7 +19669,7 @@ export const operacoesContratosPublicos = {
         "requestSchema": "RolagemRegistrarDto",
         "responseSchema": "RolagemResumoDto"
     },
-    "RolagemController_listarPorFicha": {
+    "RolagemController_listarHistorico": {
         "controller": "RolagemController",
         "metodo": "get",
         "caminho": "/ficha/:id/rolagem",
@@ -19592,7 +19677,7 @@ export const operacoesContratosPublicos = {
         "publica": false,
         "responseSchema": "PaginatedResult<RolagemResumoDto>"
     },
-    "RolagemController_listarPorCampanha": {
+    "RolagemController_listarFeed": {
         "controller": "RolagemController",
         "metodo": "get",
         "caminho": "/campanha/:id/rolagem",

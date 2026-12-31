@@ -69,7 +69,7 @@ export class RolagemController {
     }
 
     @Post("campanha/:id/rolagem-avulsa")
-    async registrarAvulsaDaCampanha(
+    async registrarAvulsaCampanha(
         @Param("id", ParseIntPipe) id: number,
         @Body() dto: RolagemRegistrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
@@ -91,7 +91,7 @@ export class RolagemController {
     }
 
     @Get("ficha/:id/rolagem")
-    async listarPorFicha(
+    async listarHistorico(
         @Param("id", ParseIntPipe) id: number,
         @Query("pagina", new DefaultValuePipe(1), ParseIntPipe) pagina: number,
         @Query("itensPorPagina", new DefaultValuePipe(20), ParseIntPipe) itensPorPagina: number,
@@ -109,7 +109,7 @@ export class RolagemController {
     }
 
     @Get("campanha/:id/rolagem")
-    async listarPorCampanha(
+    async listarFeed(
         @Param("id", ParseIntPipe) id: number,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto[]> {
