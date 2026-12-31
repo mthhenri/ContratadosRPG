@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { CampanhaModule } from '../campanha/campanha.module';
+import { UsuarioController } from './controllers/usuario.controller';
+import { UsuarioRepository } from './repositories/usuario.repository';
+import { UsuarioService } from './services/usuario.service';
+
+/**
+ * Módulo `usuario` (SYSTEM.SPEC §13): perfil e troca de senha self-service (m2-03), sobre a
+ * persistência `UsuarioRepository` (m2-02, também consumida pelo `autenticacao` no registro/
+ * login). Expõe o repositório para os módulos que o injetam.
+ */
+@Module({
+  imports: [CampanhaModule],
+  controllers: [UsuarioController],
+  providers: [UsuarioRepository, UsuarioService],
+  exports: [UsuarioRepository, UsuarioService],
+})
+export class UsuarioModule {}

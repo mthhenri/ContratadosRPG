@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 
 const RAIZ = __dirname;
 
-/** A pasta de `core/` ou `modules/` onde o arquivo está. `null` para o que fica fora das duas. */
+/** A pasta de `core/` ou `features/` onde o arquivo está. `null` para o que fica fora das duas. */
 function acharPasta(arquivo: string): string | null {
     const [grupo, nome, ...resto] = relative(RAIZ, arquivo).split(sep);
-    if (grupo !== "core" && grupo !== "modules") return null;
+    if (grupo !== "core" && grupo !== "features") return null;
     return resto.length ? `${grupo}/${nome}` : grupo;
 }
 
@@ -62,7 +62,7 @@ describe("dependência circular", () => {
 
     it("acha as pastas e as ligações entre elas", () => {
         expect(dependencias.size).toBeGreaterThan(20);
-        expect(dependencias.get("modules/ficha")).toContain("core/gateway");
+        expect(dependencias.get("features/ficha")).toContain("core/gateway");
     });
 
     it("nenhuma pasta depende de outra que dependa dela", () => {
@@ -74,7 +74,7 @@ describe("dependência circular", () => {
     it("core não conhece módulo nenhum", () => {
         const ligacoes = [...dependencias].flatMap(([pasta, destinos]) =>
             pasta.startsWith("core")
-                ? [...destinos].filter((destino) => destino.startsWith("modules")).map((destino) => `${pasta} usa ${destino}`)
+                ? [...destinos].filter((destino) => destino.startsWith("features")).map((destino) => `${pasta} usa ${destino}`)
                 : []);
         expect(ligacoes).toEqual([]);
     });

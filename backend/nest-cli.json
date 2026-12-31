@@ -4,6 +4,6 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "plugins": ["../tools/dto-tipo.js"]
+    "plugins": ["../tools/dto-type.js"]
   }
 }

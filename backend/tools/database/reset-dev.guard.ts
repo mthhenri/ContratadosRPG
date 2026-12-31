@@ -5,7 +5,7 @@ export interface ConfiguracaoResetDev {
   readonly nome: 'contratados_rpg';
   readonly usuario: 'postgres';
   readonly senha: string;
-  readonly armazenamentoProvedor: 'local';
+  readonly storageProvider: 'local';
 }
 
 function obterVariavelObrigatoria(ambiente: NodeJS.ProcessEnv, chave: string): string {
@@ -25,7 +25,7 @@ export function validarConfiguracaoResetDev(
   const nome = obterVariavelObrigatoria(ambiente, 'DB_NOME');
   const usuario = obterVariavelObrigatoria(ambiente, 'DB_USUARIO');
   const senha = obterVariavelObrigatoria(ambiente, 'DB_SENHA');
-  const armazenamentoProvedor = obterVariavelObrigatoria(
+  const storageProvider = obterVariavelObrigatoria(
     ambiente,
     'ARMAZENAMENTO_PROVEDOR',
   );
@@ -45,7 +45,7 @@ export function validarConfiguracaoResetDev(
   if (usuario !== 'postgres') {
     throw new Error('Reset recusado: DB_USUARIO deve ser postgres.');
   }
-  if (armazenamentoProvedor !== 'local') {
+  if (storageProvider !== 'local') {
     throw new Error('Reset recusado: ARMAZENAMENTO_PROVEDOR deve ser local.');
   }
 
@@ -56,6 +56,6 @@ export function validarConfiguracaoResetDev(
     nome,
     usuario,
     senha,
-    armazenamentoProvedor,
+    storageProvider,
   };
 }

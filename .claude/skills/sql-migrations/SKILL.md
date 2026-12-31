@@ -3,7 +3,7 @@ name: sql-migrations
 description: >
   Escrever migration, decidir onde um dado novo vive (coluna, tabela tipo_* ou JSONB dados) e
   escrever SQL de repositório. Use ao tocar schema, criar/alterar tabela ou coluna, adicionar
-  enum, ou escrever/revisar qualquer query em backend/src/modules/*/*.repository.ts — mesmo sem a
+  enum, ou escrever/revisar qualquer query em backend/src/features/*/repositories/*.repository.ts — mesmo sem a
   palavra "migration" aparecer. Erro aqui é a única categoria irreversível em produção do projeto.
 ---
 
@@ -76,7 +76,7 @@ SELECT :campo ... RETURNING` — nunca `VALUES`, nunca `DEFAULT` em coluna. Todo
 `is_deleted = false`. Alias descritivo (nunca abreviado). DTO interno no parâmetro, nunca
 primitivo solto nem `Partial<Model>`. Query do módulo A nunca no repositório do módulo B.
 
-**Tradução `codigo ↔ id` real** (`backend/src/modules/encontro/encontro.repository.ts`): leitura
+**Tradução `codigo ↔ id` real** (`backend/src/features/encontro/repositories/encontro.repository.ts`): leitura
 resolve com `JOIN tipo_encontro_status ON tipo_encontro_status.id = encontro.tipo_encontro_status_id`
 selecionando `tipo_encontro_status.codigo AS status`; escrita resolve com subquery
 `(SELECT id FROM tipo_encontro_status WHERE codigo = :status AND is_deleted = false)` no lugar do

@@ -33,8 +33,8 @@ export default tseslint.config(
     },
   },
   {
-    // O padrão da API (src/core/generico/generico.md). Cada módulo entra aqui quando passa para ele.
-    files: ['src/core/generico/**/*.ts', 'src/modules/usuario/**/*.ts'],
+    // O padrão da API (src/core/generics/generico.md). Cada módulo entra aqui quando passa para ele.
+    files: ['src/core/generics/**/*.ts', 'src/features/{usuario,impersonacao}/**/*.ts'],
     ignores: ['**/*.spec.ts', '**/*-spec.ts'],
     rules: {
       'no-restricted-syntax': ['error', {

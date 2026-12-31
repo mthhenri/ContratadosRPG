@@ -39,9 +39,6 @@ export class UsuarioAdminService {
     if (dto.nome) params = params.set('nome', dto.nome);
     if (dto.busca) params = params.set('busca', dto.busca);
     if (dto.tipo) params = params.set('tipo', dto.tipo);
-    if (dto.apenasExcluidos !== undefined) {
-      params = params.set('apenasExcluidos', dto.apenasExcluidos);
-    }
     if (dto.situacao) params = params.set('situacao', dto.situacao);
     return this.httpClient
       .get<StandardResponse<UsuarioListadosDto>>(this.base, { params })

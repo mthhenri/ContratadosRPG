@@ -287,7 +287,8 @@ Este é um monorepo com quatro workspaces:
   `motores/`, os motores puros de regras consumidos pelo frontend e backend. O da 4.1.x fica
   em `motores/v4` e é importado como `shared/regras/*`.
 - `backend/`: API NestJS e gateway Socket.IO. Fluxo:
-  `controller (fino) → service (regra de negócio) → repository (SQL puro)`.
+  `controller (fino) → service (regra de negócio) → repository (SQL puro)`. Cada assunto é uma
+  pasta em `backend/src/features/`, com uma subpasta por camada; o técnico fica em `backend/src/core/`.
 - `frontend/`: Angular 21 standalone com Signals e PrimeNG 21. Calculadoras são
   públicas e client-side e usam `shared/regras`.
 - `frontend-v5/`: o site da 5.0.0 (M13), copiado do `frontend/` aos poucos, com as contas de
@@ -297,7 +298,7 @@ DTOs e enums nunca são redefinidos em `backend/` ou `frontend/`.
 
 ## Regras de idioma e nomenclatura
 
-Use inglês para conceitos genéricos de software (pastas, classes genéricas,
+Use inglês para conceitos genéricos de software (pastas, arquivos e classes de peça técnica,
 `BaseEntity`, exceções e decorators) e português para conceitos do domínio
 (entidades, métodos, variáveis, DTOs, valores de enum, tabelas e colunas).
 

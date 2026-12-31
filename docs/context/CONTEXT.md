@@ -375,7 +375,7 @@
 > visibilidade — "apresentar" chama `DocumentoService.revelarDocumento`, nunca o repository dela.
 > Nova tabela `cena_documento` (migration `0035`, molde `usuario_ficha_acesso`), só `ordem`/`em_foco`
 > como estado próprio da cena; `CenaDocumentoRepository`/`CenaDocumentoService` novos em
-> `backend/src/modules/cena/` (listar/anexar/remover/reordenar/focar/apresentar, mestre-only, cena
+> `backend/src/features/cena/` (listar/anexar/remover/reordenar/focar/apresentar, mestre-only, cena
 > `ENCERRADA` é somente leitura); `CenaModule` importa `DocumentoModule` (mão única).
 > `CampanhaGateway.emitirCenaDocumentoAlterado` — dataless (`{ campanhaId, cenaId }`, molde de
 > `campanha:inventario-alterado`) — quem recebe refaz o `GET` já no próprio recorte; "focar" (palco
@@ -2307,7 +2307,7 @@ recorte do papel). `CampanhaGateway` roteia a sala de WebSocket por papel — `E
 `campanha:<id>:espectador`, sala própria que só recebe rolagem `PUBLICA`, nunca `ficha:criada`/
 `campanha:inventario-alterado`/`caderno-esquadrao:*`/`campanha:membro-papel-alterado` (fechado por
 construção, não por filtro por evento). Duas projeções de leitura novas em
-`backend/src/modules/campanha-projecao/` (módulo próprio para não criar ciclo entre
+`backend/src/features/campanha-projecao/` (módulo próprio para não criar ciclo entre
 `campanha`/`ficha`/`rolagem`): painel do espectador (identidade segura + feed paginado só-`PUBLICA`,
 legível por espectador e por mestre em prévia) e prévia de jogador (fichas visíveis, feed e
 capacidade de inventário calculados com a identidade do alvo — só o mestre pede, alvo precisa ser
@@ -2472,15 +2472,15 @@ peça, não dedução. `validarArvoreLivro` valida a árvore (`trabalho` ou `fot
 pendências `ESTRUTURAL` (impedem qualquer publicação) ou `CONTEUDO` (impedem só a versão); a tabela
 de aninhamento (`LIVRO_FILHOS_PERMITIDOS`) alimenta também o menu de inserção da Oficina. API e UI vêm nas
 `m11-03`…`m11-09`. Banco (M11-02): migration `0036`, módulo
-`backend/src/modules/livro` (`LivroRepository`, `RegraPecaRepository`, `LivroVersaoRepository`);
-ver `docs/SCHEMA.md`. Importador (M11-03): `backend/src/modules/livro/importador/` converte a saída do
+`backend/src/features/livro` (`LivroRepository`, `RegraPecaRepository`, `LivroVersaoRepository`);
+ver `docs/SCHEMA.md`. Importador (M11-03): `backend/src/features/livro/importador/` converte a saída do
 normalizador em peças (`converterRegrasEmPecas`), projeta de volta no formato do leitor
 (`projetarPecasEmRegras`, ponte para a `m11-04`) e grava livro, peças e a 1ª fotografia `PUBLICADA` numa
 transação (`npm run regras:importar --workspace=backend -- --usuario=<id>`; ainda **não executado** no
 banco de dev do autor). O selo "VERSÃO x.y.z" viaja em `ABERTURA.selo`; o título "Contratados" da capa é
 fixo no leitor. [Diagnóstico](../specs/done/m11-03-importador-livros/diagnostico.md).
 
-Publicação e leitura (M11-04): `LivroService` (`backend/src/modules/livro`) fotografa a cópia de trabalho
+Publicação e leitura (M11-04): `LivroService` (`backend/src/features/livro`) fotografa a cópia de trabalho
 (links → âncora atual, `ancorasAntigas` no envelope) e publica rascunho ou versão (só `ADMIN`; versão
 exige zero pendência, rascunho passa com pendência de conteúdo, estrutural recusa ambos). Rotas
 `GET /livros`, `GET /livros/:codigo` (login opcional via `@AutenticacaoOpcional()`: visitante e `NORMAL`
@@ -3058,7 +3058,7 @@ placeholder decorativo no cabeçalho (com selos de trocar/remover, `ajustavelAmp
 acervo — upload/remoção via `POST`/`DELETE /ficha/:id/imagem` (multipart, endpoint dedicado fora do
 `PUT` genérico), persistidos **imediatamente** (sem o debounce dos demais campos), com o arquivo
 guardado em disco local (dev) ou Cloudflare R2 (produção) atrás de `ArmazenamentoProvedor`
-(`backend/src/core/armazenamento/`), escolhido por `ARMAZENAMENTO_PROVEDOR`. O card do acervo usa a
+(`backend/src/core/storage/`), escolhido por `ARMAZENAMENTO_PROVEDOR`. O card do acervo usa a
 mesma receita visual do card de ficha do Esquadrão (`CampanhaDetalhe`, `m3-52`): borda + listras
 diagonais do avatar seguem `--cor-ficha` (`color-mix` sobre `--border-strong` sem cor definida) e o
 hover sustentado sobre o avatar abre um preview 300×300 sem recorte
@@ -3289,7 +3289,7 @@ progresso no topo, resumo operacional vira bottom sheet aberto por um botão ded
 ### Encontro de Combate — `backend/encontro`, `frontend/src/app/modules/encontro`
 
 **Cena-mãe (`m7-21`/`m7-22`).** Todo encontro pendura numa `cena` (`encontro.cena_id NOT NULL`,
-migrations `0032`/`0033`) e só nasce dentro dela, pela `CenaService` (`backend/src/modules/cena/`),
+migrations `0032`/`0033`) e só nasce dentro dela, pela `CenaService` (`backend/src/features/cena/`),
 na mesma transação — só para os tipos em que `cenaTemIniciativa` é verdadeiro. O ciclo de vida é o
 da cena: abrir (`PLANEJADA → ATIVA`) torna o encontro visível à mesa, encerrar a cena encerra o
 encontro junto, e no máximo uma cena `ATIVA` por campanha (abrir/criar já ativa encerra a atual na
@@ -3315,7 +3315,7 @@ listagem omite, broadcast descarta o recorte de jogador/espectador; iniciar e pe
 exigem a cena aberta. **Jogador só na cena atual** (`jogador-acesso-somente-cena-atual`): o jogador
 lê apenas a cena `ATIVA` — `GET cena/:id`, `GET cena/:id/documento`, `GET encontro/:id` (antes de
 ler o log) e o broadcast recusam a `ENCERRADA`, e as listagens de cenas/encontros a omitem. A
-política única por papel é `backend/src/modules/campanha/cena-visibilidade.ts` (mestre: tudo;
+política única por papel é `backend/src/features/campanha/cena-visibilidade.ts` (mestre: tudo;
 jogador: `ATIVA`; espectador: `ATIVA` + `ENCERRADA`, sem ampliação).
 
 **Hub e painel de cena (`m7-23`, `frontend/src/app/modules/cena/`).** `/campanhas/:campanhaId/cenas`
@@ -3353,7 +3353,7 @@ Ferramentas, a própria ficha (primeira ficha `JOGADOR` dele na campanha) no mes
 `semIniciativa()`** e refaz `listarFichas` a cada `ficha:alterada` de uma delas; o painel de
 Iniciativa não entra em sala de ficha nenhuma (teste da casca prova).
 
-**Coluna Documentos — Investigação (`m7-25`, `backend/src/modules/cena/cena-documento.*`,
+**Coluna Documentos — Investigação (`m7-25`, `backend/src/features/cena/cena-documento.*`,
 tabela `cena_documento`, migration `0035`).** Vínculo cena↔documento da biblioteca da M9
 (`documento`, M9-02/M9-04): só `ordem`/`em_foco` são estado próprio da cena — quem sabe se um
 documento está revelado continua sendo `documento.revelado`, e "apresentar" chama

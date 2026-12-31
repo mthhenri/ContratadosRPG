@@ -67,12 +67,12 @@ Para qualquer campo de ficha que mudar, confirme explicitamente os itens aplicá
   `visualizar-criatura.page.ts`.
 - [ ] Resumo público/mini-card: `FichaService.paraResumoPublico` e
   `frontend/src/app/modules/campanha/paginas/detalhe/detalhe.page.ts`.
-- [ ] Combatente da Iniciativa: `backend/src/modules/encontro/encontro-combatente.mapper.ts`.
+- [ ] Combatente da Iniciativa: `backend/src/features/encontro/mappers/encontro-combatente.mapper.ts`.
 - [ ] Painel de Iniciativa: `EncontroService.sincronizarFichaAlterada` →
   `CampanhaGateway.emitirEncontroAlterado` → `painel-encontro.page.ts`.
 - [ ] Ficha flutuante: a escrita continua em `FichaService`; não crie um caminho paralelo no
   Encontro.
-- [ ] Revelação/ocultação: `backend/src/modules/encontro/encontro-revelacao.ts` continua sendo o
+- [ ] Revelação/ocultação: `backend/src/features/encontro/encontro-revelacao.ts` continua sendo o
   recorte posterior ao mapper, nunca uma decisão do gateway.
 
 Se o campo for um cálculo de jogo stored versus efetivo, aplique também `regras-do-jogo`: esta

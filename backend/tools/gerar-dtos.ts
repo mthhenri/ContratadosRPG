@@ -4,7 +4,7 @@ import ts from "typescript";
 
 const RAIZ = resolve(__dirname, "..", "..");
 const DTOS = join(RAIZ, "shared", "src", "dtos");
-const SAIDA = join(RAIZ, "backend", "src", "core", "generico", "dtos-gerados.ts");
+const SAIDA = join(RAIZ, "backend", "src", "core", "generics", "generated-dtos.ts");
 
 /** Lê os DTOs do `shared` e escreve os campos deles, para a genérica poder ler com o programa rodando. */
 export function gerarDtos(): string {

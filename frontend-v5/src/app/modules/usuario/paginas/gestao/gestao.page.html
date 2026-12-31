@@ -47,9 +47,9 @@
                 </select></label
             ><label
                 >Situação<select formControlName="situacao">
-                    <option [value]="UsuarioSituacaoEnum.ATIVOS">Não deletados</option>
-                    <option [value]="UsuarioSituacaoEnum.EXCLUIDOS">Deletados</option>
-                    <option [value]="UsuarioSituacaoEnum.TODOS">Todos</option>
+                    <option [value]="SituacaoEnum.ATIVOS">Não deletados</option>
+                    <option [value]="SituacaoEnum.EXCLUIDOS">Deletados</option>
+                    <option [value]="SituacaoEnum.TODOS">Todos</option>
                 </select></label
             ><button
                 app-botao-icone
@@ -66,7 +66,7 @@
         <p class="gestao__estado" role="status">Carregando usuários…</p>
         } @else if (!usuarios().length) {
         <p class="gestao__estado">
-            {{ filtroForm.controls.situacao.value === UsuarioSituacaoEnum.EXCLUIDOS ? 'Nenhuma conta
+            {{ filtroForm.controls.situacao.value === SituacaoEnum.EXCLUIDOS ? 'Nenhuma conta
             excluída.' : 'Nenhum usuário encontrado.' }}
         </p>
         } @else {

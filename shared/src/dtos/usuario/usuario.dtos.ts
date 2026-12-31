@@ -1,4 +1,4 @@
-import type { TipoUsuarioEnum, UsuarioSituacaoEnum } from '../../enums';
+import type { DirecaoEnum, SituacaoEnum, TipoUsuarioEnum } from '../../enums';
 import { PaginatedResult } from '../../interfaces';
 
 /**
@@ -179,14 +179,13 @@ export interface UsuarioListarDto {
   readonly pagina: number;
   readonly itensPorPagina: number;
   readonly ordenarPor: string;
-  readonly direcao: 'ASC' | 'DESC';
+  readonly direcao: DirecaoEnum;
   readonly allRows?: boolean;
   readonly login?: string;
   readonly nome?: string;
   readonly busca?: string;
   readonly tipo?: TipoUsuarioEnum;
-  readonly apenasExcluidos?: boolean;
-  readonly situacao?: UsuarioSituacaoEnum;
+  readonly situacao?: SituacaoEnum;
 }
 
 /** Recorte de uma conta exibido na listagem administrativa. */
@@ -245,6 +244,17 @@ export interface UsuarioSenhaResetadaDto {
 /** Filtro interno da contagem de administradores ativos. */
 export interface UsuarioAdminAtivoContarDto {
   readonly idExcluido?: number;
+}
+
+/** Desconecta a conta de todos os aparelhos. */
+export interface UsuarioTokenRevogarDto {
+  readonly id: number;
+}
+
+/** O login que se quer usar e, numa alteração, a conta que já pode tê-lo. */
+export interface UsuarioLoginValidarDto {
+  readonly login: string;
+  readonly id?: number;
 }
 
 /** Entrada administrativa para substituir a sessão atual pela identidade da conta alvo. */

@@ -14,7 +14,7 @@ import {
   tap,
 } from 'rxjs';
 import { UsuarioListarDto, UsuarioResumoDto } from '@contratados-rpg/shared/dtos/usuario';
-import { TipoUsuarioEnum, UsuarioSituacaoEnum } from '@contratados-rpg/shared/enums';
+import { DirecaoEnum, SituacaoEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 
 import { Icone } from '../../../../shared/icone/icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
@@ -50,7 +50,7 @@ export class UsuarioGestao {
   private readonly tempoRealService = inject(TempoRealService);
   private readonly router = inject(Router);
   protected readonly TipoUsuarioEnum = TipoUsuarioEnum;
-  protected readonly UsuarioSituacaoEnum = UsuarioSituacaoEnum;
+  protected readonly SituacaoEnum = SituacaoEnum;
   protected readonly tipos = [
     { codigo: TipoUsuarioEnum.NORMAL, rotulo: 'Normal' },
     { codigo: TipoUsuarioEnum.ADMIN, rotulo: 'Administrador' },
@@ -73,7 +73,7 @@ export class UsuarioGestao {
   private geracaoListagem = 0;
 
   protected readonly filtroForm = this.formBuilder.nonNullable.group({
-    busca: [''], tipo: ['' as TipoUsuarioEnum | ''], situacao: [UsuarioSituacaoEnum.ATIVOS],
+    busca: [''], tipo: ['' as TipoUsuarioEnum | ''], situacao: [SituacaoEnum.ATIVOS],
   });
   protected readonly criacaoForm = this.formBuilder.nonNullable.group({
     nome: ['', Validators.required], login: ['', Validators.required],
@@ -129,7 +129,7 @@ export class UsuarioGestao {
   private montarFiltroListagem(): UsuarioListarDto {
     const filtro = this.filtroForm.getRawValue();
     return {
-      pagina: this.pagina(), itensPorPagina: 10, ordenarPor: 'nome', direcao: 'ASC',
+      pagina: this.pagina(), itensPorPagina: 10, ordenarPor: 'nome', direcao: DirecaoEnum.ASC,
       ...(filtro.busca.trim() ? { busca: filtro.busca.trim() } : {}),
       ...(filtro.tipo ? { tipo: filtro.tipo } : {}),
       situacao: filtro.situacao,
@@ -158,7 +158,7 @@ export class UsuarioGestao {
   }
   protected limparFiltros(): void {
     this.filtroForm.reset(
-      { busca: '', tipo: '', situacao: UsuarioSituacaoEnum.ATIVOS },
+      { busca: '', tipo: '', situacao: SituacaoEnum.ATIVOS },
       { emitEvent: false },
     );
     this.aplicarFiltros();

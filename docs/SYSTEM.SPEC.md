@@ -103,18 +103,21 @@ contratados-rpg/
     tsconfig.json
   backend/
     src/
-      modules/
+      features/                 → uma pasta por assunto; dentro, controllers/ services/ repositories/ entities/ guards/…
         autenticacao/
         usuario/
+        impersonacao/
         campanha/
         ficha/
-      core/
+      core/                     → o que é técnico e não conhece feature nenhuma
         base/                   → base.entity.ts, base.repository.ts
+        generics/               → service e repositório genéricos (§7.4)
         exceptions/
         filters/
         interceptors/
         gateway/                → infraestrutura WebSocket genérica (auth de handshake)
-        database/
+        search/  storage/  session/  origin/
+      database/                 → conexão, migrations, TransactionService e @Transactional()
       config/
   frontend/
     src/app/
@@ -214,6 +217,7 @@ não protege contra arquivo já rastreado ou inclusão forçada.
 | Exceptions: `BusinessException`, `ResourceNotFoundException`, `UnauthorizedAccessException` | Valores de enum: `MESTRE`, `JOGADOR`, `COMBATENTE`, `CRIATURA` |
 | Decorators: `@Public()`, `@ActiveUser()` | Módulos de negócio (pasta): `usuario/`, `campanha/`, `ficha/` |
 | Padrões técnicos: `auth-token.interceptor.ts`, `global-exception.filter.ts` | Comportamento de negócio: `autenticacao.guard.ts` |
+| Peças técnicas inteiras: `generics/`, `storage/`, `transaction.service.ts`, `@Transactional()` | Verbos de service e repositório: `listar`, `recuperar`, `criar`, `alterar` |
 | Objetos genéricos de banco: `fn_set_updated_date()`, `trg_ficha_updated_date` | Tabelas/colunas de negócio em SQL |
 | Eventos WS de infra (se genéricos) | Eventos WS de negócio: `ficha:alterada`, `membro:entrou` |
 
@@ -334,10 +338,13 @@ Idênticos ao padrão de referência do autor (ver `CONVENTIONS.md`):
 (`sucesso`, `dados`, `mensagem`, `erros?`) montado pelo `response-format.interceptor`;
 `global-exception.filter` padroniza erros; exceções carregam o mesmo formato.
 
-### 7.3 Módulos sem dependência circular
+### 7.3 Features sem dependência circular
+
+Cada assunto é uma pasta em `features/`. Toda entidade é uma feature; nem toda feature é uma entidade (a
+`impersonacao` usa o `usuario` e não tem entidade própria). Onde o texto diz "módulo", é o `*.module.ts` da feature.
 
 Se um módulo usa outro, o outro não o usa de volta, nem por um terceiro, e `core/` não importa nada de
-`modules/`. Nenhum `forwardRef`. O teste `backend/src/dependencia-circular.spec.ts` confere as três coisas.
+`features/`. Nenhum `forwardRef`. O teste `backend/src/dependencia-circular.spec.ts` confere as três coisas.
 Quando dois módulos precisam um do outro:
 
 - o que os dois usam muda para o módulo de que ambos já dependem (como `campanha/cena-visibilidade.ts`);
@@ -345,9 +352,9 @@ Quando dois módulos precisam um do outro:
 
 ### 7.4 Service e repositório genéricos
 
-Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generico/`, e o que cada um faz está
-no [`generico.md`](../backend/src/core/generico/generico.md). O teste ao lado confere se o código segue o texto. Hoje só o
-módulo `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
+Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generics/`, e o que cada um faz está
+no [`generics.md`](../backend/src/core/generics/generics.md). O teste ao lado confere se o código segue o texto. Hoje só a
+feature `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
 [spec](specs/active/api-generica.spec.md).
 
 ---

@@ -12,10 +12,10 @@ Uma variação de tela vira um DTO novo, e não um método novo. O DTO diz o que
 
 ## Por onde ler
 
-1. [`generico.md`](../../../backend/src/core/generico/generico.md): a regra, passo a passo. O teste ao lado falha se o código
+1. [`generics.md`](../../../backend/src/core/generics/generics.md): a regra, passo a passo. O teste ao lado falha se o código
    não fizer o que está escrito.
-2. `backend/src/modules/usuario/`: o primeiro módulo no padrão, já em uso pela API.
-3. `backend/src/core/generico/service-generica.ts` e `repository-generico.ts`: a genérica.
+2. `backend/src/features/usuario/`: o primeiro módulo no padrão, já em uso pela API.
+3. `backend/src/core/generics/generic.service.ts` e `generic.repository.ts`: a genérica.
 4. `calendario/calendario-evento.*` e `ficha/ficha-acesso.*`: duas provas do padrão. **Nenhuma tela usa ainda**; a API segue
    com o `calendario.service.ts` e os acessos de sempre.
 
@@ -29,16 +29,24 @@ Uma variação de tela vira um DTO novo, e não um método novo. O DTO diz o que
 
 ## Como o tipo entre `< >` funciona
 
-O TypeScript apaga o tipo ao compilar. O `backend/tools/dto-tipo.js` escreve o nome do DTO na chamada antes disso, no Nest
+O TypeScript apaga o tipo ao compilar. O `backend/tools/dto-type.js` escreve o nome do DTO na chamada antes disso, no Nest
 (`nest-cli.json`), nos testes (`vitest.config.ts`) e nos scripts (`tsconfig.json`). Sem ele, a API nem abre, e a mensagem diz
 o motivo. É o mesmo recurso que o plugin do Swagger do Nest usa.
 
 Ao mudar um DTO, rode `npm run dtos:gerar --workspace=backend`. Um teste avisa se esquecer.
 
+## Segunda rodada (31/12)
+
+O autor leu o código, discutiu e aprovou o [desenho](api-generica/desenho.md), aplicado no mesmo dia: peças técnicas em
+inglês, `modules/` virou `features/` com uma pasta por camada, `@Transactional()`, enums e recusas com nome, a `busca` na
+entidade, a `impersonacao` fora do `usuario` e um DTO só para criar conta. A [discussão](api-generica/discussao.md) guarda o
+porquê, e o que ficou em aberto está no §8 do desenho.
+
 ## O que mudou para quem usa a API
 
 - Pedido com campo faltando ou de tipo errado responde 400 e diz qual campo. Antes, uma parte virava erro interno.
 - Reativar uma conta cujo login já é de outra responde "Login já está em uso". Antes, erro interno.
+- A lista de contas não aceita mais `apenasExcluidos`; os sites já pediam por `situacao`.
 - A recusa de excluir a conta de um Mestre tem uma mensagem só, na gestão e no Perfil, e diz as campanhas.
 
 ## Entregáveis
@@ -54,7 +62,7 @@ Ao mudar um DTO, rode `npm run dtos:gerar --workspace=backend`. Um teste avisa s
 
 ## Critérios de Aceite
 
-- `generico.spec.ts` passa, e com ele o texto e o código dizem a mesma coisa.
+- `generics.spec.ts` passa, e com ele o texto e o código dizem a mesma coisa.
 - Cada módulo trocado responde igual ao código anterior num PostgreSQL local. Feito em 30/12: 636 casos de usuário e 1.235
   de acesso, nenhuma diferença; 432 de calendário, com 5 diferenças, todas o aviso à mesa ao ocultar o que já estava oculto.
 

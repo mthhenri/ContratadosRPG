@@ -69,7 +69,7 @@ regra, volte à cópia gerada acima e ao motor puro.
 Antes de concluir uma mudança, procure pelo símbolo da função, pelos campos de entrada e pelo
 campo persistido/derivado. Para agentes, confira sempre os consumidores relevantes: ficha,
 Inventário, catálogo “Adicionar itens”, `FichaService.paraResumoPublico`,
-`backend/src/modules/encontro/encontro-combatente.mapper.ts` e Encontro. Um cálculo aplicado
+`backend/src/features/encontro/mappers/encontro-combatente.mapper.ts` e Encontro. Um cálculo aplicado
 “por cima” nasce no motor compartilhado e é consumido nesses pontos; nunca só numa tela.
 
 Leia [`references/armadilhas.md`](references/armadilhas.md) quando houver estado persistido,

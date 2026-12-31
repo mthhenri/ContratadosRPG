@@ -5,12 +5,12 @@ import { AppModule } from './app.module';
 import { ConfigService } from './config/config.service';
 import { WsIoAdapter } from './core/gateway/ws-io.adapter';
 import { configurarDocumentacaoOpenApi } from './core/openapi';
-import { criarRegraOrigem } from './core/origem/origem-permitida';
+import { criarRegraOrigem } from './core/origin/allowed-origin';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configurarDocumentacaoOpenApi(app);
-  // Avatar da ficha em `ArmazenamentoLocalProvedor` (m3-62, dev sem credencial R2): serve
+  // Avatar da ficha em `LocalStorageProvider` (m3-62, dev sem credencial R2): serve
   // `backend/uploads/` estático sob `/uploads` — `NestExpressApplication`, já habilitado por
   // `@nestjs/platform-express`, sem dependência nova.
   app.useStaticAssets(resolve(__dirname, '..', 'uploads'), { prefix: '/uploads' });

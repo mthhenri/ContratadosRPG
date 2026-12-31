@@ -1,13 +1,13 @@
 import knex from 'knex';
 import type { Knex } from 'knex';
-import { TransacaoService } from '../../src/database/transacao.service';
-import { converterRegrasEmPecas } from '../../src/modules/livro/importador/converter-regras-em-pecas';
-import { importarLivros } from '../../src/modules/livro/importador/importar-livro';
-import { lerFontesDeRegras } from '../../src/modules/livro/importador/ler-fontes-regras';
+import { TransactionService } from '../../src/database/transaction.service';
+import { converterRegrasEmPecas } from '../../src/features/livro/importador/converter-regras-em-pecas';
+import { importarLivros } from '../../src/features/livro/importador/importar-livro';
+import { lerFontesDeRegras } from '../../src/features/livro/importador/ler-fontes-regras';
 import { validarArvoreLivro } from '@contratados-rpg/shared/livro';
-import { LivroRepository } from '../../src/modules/livro/livro.repository';
-import { LivroVersaoRepository } from '../../src/modules/livro/livro-versao.repository';
-import { RegraPecaRepository } from '../../src/modules/livro/regra-peca.repository';
+import { LivroRepository } from '../../src/features/livro/repositories/livro.repository';
+import { LivroVersaoRepository } from '../../src/features/livro/repositories/livro-versao.repository';
+import { RegraPecaRepository } from '../../src/features/livro/repositories/regra-peca.repository';
 import configuracao from '../../knexfile';
 import { validarConfiguracaoResetDev } from '../database/reset-dev.guard';
 
@@ -64,12 +64,12 @@ export async function main(argumentos: readonly string[] = process.argv.slice(2)
   if (refazer) validarConfiguracaoResetDev(process.env);
   const conexao: Knex = knex(configuracao);
   try {
-    const transacao = new TransacaoService(conexao);
+    const transacao = new TransactionService(conexao);
     const dependencias = {
       livros: new LivroRepository(conexao),
       pecas: new RegraPecaRepository(conexao),
       versoes: new LivroVersaoRepository(conexao),
-      executarEmTransacao: <T>(operacao: () => Promise<T>): Promise<T> => transacao.executar(operacao),
+      executarEmTransacao: <T>(operacao: () => Promise<T>): Promise<T> => transacao.execute(operacao),
     };
     const resumos = await importarLivros(
       dependencias,

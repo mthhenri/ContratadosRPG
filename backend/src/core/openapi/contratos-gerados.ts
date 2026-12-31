@@ -15185,9 +15185,6 @@ export const schemasContratosPublicos = {
                     "TESTER"
                 ]
             },
-            "apenasExcluidos": {
-                "type": "boolean"
-            },
             "situacao": {
                 "type": "string",
                 "enum": [
@@ -15409,6 +15406,35 @@ export const schemasContratosPublicos = {
         },
         "additionalProperties": false,
         "description": "Filtro interno da contagem de administradores ativos."
+    },
+    "UsuarioTokenRevogarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Desconecta a conta de todos os aparelhos."
+    },
+    "UsuarioLoginValidarDto": {
+        "type": "object",
+        "properties": {
+            "login": {
+                "type": "string"
+            },
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "login"
+        ],
+        "additionalProperties": false,
+        "description": "O login que se quer usar e, numa alteração, a conta que já pode tê-lo."
     },
     "UsuarioImpersonarDto": {
         "type": "object",
@@ -18121,14 +18147,6 @@ export const schemasContratosPublicos = {
 } as const;
 
 export const operacoesContratosPublicos = {
-    "HealthController_verificar": {
-        "controller": "HealthController",
-        "metodo": "get",
-        "caminho": "/health",
-        "tag": "Operação",
-        "publica": true,
-        "responseSchema": "object"
-    },
     "AutenticacaoController_registrar": {
         "controller": "AutenticacaoController",
         "metodo": "post",
@@ -19684,13 +19702,12 @@ export const operacoesContratosPublicos = {
         "requestSchema": "UsuarioSenhaResetarDto",
         "responseSchema": "UsuarioSenhaResetadaDto"
     },
-    "UsuarioController_impersonar": {
-        "controller": "UsuarioController",
-        "metodo": "post",
-        "caminho": "/usuario/admin/impersonar",
-        "tag": "Usuários",
-        "publica": false,
-        "requestSchema": "UsuarioImpersonarDto",
-        "responseSchema": "UsuarioAutenticadoDto"
+    "HealthController_verificar": {
+        "controller": "HealthController",
+        "metodo": "get",
+        "caminho": "/health",
+        "tag": "Operação",
+        "publica": true,
+        "responseSchema": "object"
     }
 } as const;

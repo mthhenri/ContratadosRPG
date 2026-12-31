@@ -4,7 +4,7 @@ import type { JwtService } from '@nestjs/jwt';
 import type { Server, Socket } from 'socket.io';
 import { TipoCampanhaMembroPapelEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { UnauthorizedAccessException } from '../exceptions';
-import type { JwtPayload } from '../sessao/jwt-payload.interface';
+import type { JwtPayload } from '../session/jwt-payload.interface';
 import type { AvisosInternos } from './avisos-internos';
 import { CampanhaGateway } from './campanha.gateway';
 

@@ -7,24 +7,25 @@ import { GlobalExceptionFilter } from './core/filters/global-exception.filter';
 import { MotorRequisicaoMiddleware } from './core/motor';
 import { ResponseFormatInterceptor } from './core/interceptors/response-format.interceptor';
 import { HealthController } from './health/health.controller';
-import { AutenticacaoModule } from './modules/autenticacao/autenticacao.module';
-import { JwtAuthGuard } from './modules/autenticacao/autenticacao.guard';
-import { UsuarioModule } from './modules/usuario/usuario.module';
-import { AutorizacaoGuard } from './modules/usuario/autorizacao.guard';
-import { CampanhaVersaoGuard } from './modules/campanha/campanha-versao.guard';
-import { CampanhaModule } from './modules/campanha/campanha.module';
-import { CampanhaProjecaoModule } from './modules/campanha-projecao/campanha-projecao.module';
-import { FichaModule } from './modules/ficha/ficha.module';
-import { FichaAgenteModule } from './modules/ficha-agente/ficha-agente.module';
-import { EncontroModule } from './modules/encontro/encontro.module';
-import { CenaModule } from './modules/cena/cena.module';
-import { RolagemModule } from './modules/rolagem/rolagem.module';
-import { PaginaCadernoModule } from './modules/pagina-caderno/pagina-caderno.module';
-import { DocumentoModule } from './modules/documento/documento.module';
-import { CalendarioModule } from './modules/calendario/calendario.module';
-import { QuadroModule } from './modules/quadro/quadro.module';
-import { PatchnoteModule } from './modules/patchnote/patchnote.module';
-import { LivroModule } from './modules/livro/livro.module';
+import { AutenticacaoModule } from './features/autenticacao/autenticacao.module';
+import { JwtAuthGuard } from './features/autenticacao/guards/autenticacao.guard';
+import { UsuarioModule } from './features/usuario/usuario.module';
+import { ImpersonacaoModule } from './features/impersonacao/impersonacao.module';
+import { AutorizacaoGuard } from './features/usuario/guards/autorizacao.guard';
+import { CampanhaVersaoGuard } from './features/campanha/guards/campanha-versao.guard';
+import { CampanhaModule } from './features/campanha/campanha.module';
+import { CampanhaProjecaoModule } from './features/campanha-projecao/campanha-projecao.module';
+import { FichaModule } from './features/ficha/ficha.module';
+import { FichaAgenteModule } from './features/ficha-agente/ficha-agente.module';
+import { EncontroModule } from './features/encontro/encontro.module';
+import { CenaModule } from './features/cena/cena.module';
+import { RolagemModule } from './features/rolagem/rolagem.module';
+import { PaginaCadernoModule } from './features/pagina-caderno/pagina-caderno.module';
+import { DocumentoModule } from './features/documento/documento.module';
+import { CalendarioModule } from './features/calendario/calendario.module';
+import { QuadroModule } from './features/quadro/quadro.module';
+import { PatchnoteModule } from './features/patchnote/patchnote.module';
+import { LivroModule } from './features/livro/livro.module';
 
 /**
  * Módulo raiz da aplicação. Registra a infraestrutura genérica (`core/`) global, o
@@ -42,6 +43,7 @@ import { LivroModule } from './modules/livro/livro.module';
     DatabaseModule,
     AutenticacaoModule,
     UsuarioModule,
+    ImpersonacaoModule,
     CampanhaModule,
     CampanhaProjecaoModule,
     FichaModule,

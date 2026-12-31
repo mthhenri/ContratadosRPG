@@ -2,7 +2,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { ServerOptions } from 'socket.io';
 
-import { criarRegraOrigem } from '../origem/origem-permitida';
+import { criarRegraOrigem } from '../origin/allowed-origin';
 
 /**
  * Adaptador Socket.IO com as **origens travadas em `APP_FRONTEND_ORIGEM`** (SYSTEM.SPEC §9/§10.6).

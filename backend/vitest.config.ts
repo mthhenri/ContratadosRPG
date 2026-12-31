@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { vite as dtoTipo } from './tools/dto-tipo.js';
+import { vite as dtoTipo } from './tools/dto-type.js';
 
 /**
  * Configuração de testes do backend (Vitest, mesmo runner do `shared/`). Os testes de

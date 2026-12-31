@@ -66,7 +66,7 @@ import type {
   QuadroZonaEventoDto,
 } from '@contratados-rpg/shared/dtos/quadro';
 import type { Server, Socket } from 'socket.io';
-import type { JwtPayload } from '../sessao/jwt-payload.interface';
+import type { JwtPayload } from '../session/jwt-payload.interface';
 import { AvisosInternos } from './avisos-internos';
 import { obterUsuarioConexao } from './conexao';
 import {

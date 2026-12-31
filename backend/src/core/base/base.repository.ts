@@ -1,6 +1,6 @@
 import type { Knex } from 'knex';
 import { PaginatedResult } from '@contratados-rpg/shared/interfaces';
-import { contextoTransacao } from '../../database/transacao.service';
+import { transactionContext } from '../../database/transaction.service';
 
 /**
  * Parâmetros de uma listagem paginada (SYSTEM.SPEC §10.5). `ordenarPor` deve vir de uma
@@ -32,7 +32,7 @@ export interface ParametrosConsultaPaginada {
  * }
  * ```
  *
- * Dentro de `TransacaoService.executar`, toda consulta sai pela transação corrente em vez da
+ * Dentro de `TransactionService.execute`, toda consulta sai pela transação corrente em vez da
  * conexão — o repositório não muda nada para participar dela.
  */
 export abstract class BaseRepository {
@@ -43,7 +43,7 @@ export abstract class BaseRepository {
 
   /** A transação aberta pela service chamadora, se houver; senão, a conexão. */
   private obterExecutor(): Knex {
-    return contextoTransacao.getStore() ?? this.conexao;
+    return transactionContext.getStore() ?? this.conexao;
   }
 
   /**

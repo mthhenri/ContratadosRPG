@@ -12,11 +12,11 @@ import {
 } from "@contratados-rpg/shared/enums";
 import type { FichaJogadorDadosDto } from "@contratados-rpg/shared/dtos/ficha";
 import configuracao from "../../../knexfile";
-import { contextoTransacao } from "../../database/transacao.service";
-import { CampanhaRepository } from "../../modules/campanha/campanha.repository";
-import { CenaRepository } from "../../modules/cena/cena.repository";
-import { EncontroRepository } from "../../modules/encontro/encontro.repository";
-import { FichaRepository } from "../../modules/ficha/ficha.repository";
+import { transactionContext } from "../../database/transaction.service";
+import { CampanhaRepository } from "../../features/campanha/repositories/campanha.repository";
+import { CenaRepository } from "../../features/cena/repositories/cena.repository";
+import { EncontroRepository } from "../../features/encontro/repositories/encontro.repository";
+import { FichaRepository } from "../../features/ficha/repositories/ficha.repository";
 
 /**
  * A marca do motor de regras (migration 0048) no PostgreSQL local, que os repositórios dublados não
@@ -34,7 +34,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_MOTOR === "1")("motor no PostgreSQL l
         const conexao = knex(configuracao);
         try {
             await expect(conexao.transaction(async (transacao) => {
-                await contextoTransacao.run(transacao, () => verificar(transacao, conexao));
+                await transactionContext.run(transacao, () => verificar(transacao, conexao));
                 throw desfazer;
             })).rejects.toBe(desfazer);
         } finally {

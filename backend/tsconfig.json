@@ -24,7 +24,7 @@
   },
   "ts-node": {
     "transpileOnly": true,
-    "require": ["./tools/dto-tipo-ts-node.js"],
+    "require": ["./tools/dto-type-ts-node.js"],
     "compilerOptions": {
       "module": "CommonJS",
       "moduleResolution": "node",

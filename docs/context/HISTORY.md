@@ -1,5 +1,16 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — API: genérica revista, `features/` e nomes técnicos em inglês
+
+- Desenho discutido e aprovado pelo autor ([desenho](../specs/active/api-generica/desenho.md)).
+- `core/` e `database/`: peças técnicas em inglês (`generics`, `storage`, `search`, `session`, `origin`,
+  `TransactionService`). `modules/` virou `features/<assunto>/<camada>/`.
+- Genérica: `@Transactional()`, `OperacaoEnum` e outros enums, recusas com nome, `busca` declarada na entidade.
+- `usuario`: sem `listarCustom`, um DTO para criar, `apenasExcluidos` saiu (API e os dois sites) e a
+  impersonação virou feature própria, na mesma rota.
+- Testes: `backend` 1693 (10 arquivos de Postgres pulados), `frontend` 4134 e `frontend-v5` 1835. No Node 26 os dos
+  sites pedem `NODE_OPTIONS=--no-experimental-webstorage`. No Windows o `generics.spec.ts` falhava por CRLF; corrigido.
+
 ## 2026-12-31 — ícones do site da 5.0.0: o resto e a volta à Lucide
 
 - Lote do resto escolhido em pranchas; a cena de combate virou a `Swords` da Lucide depois de uma busca no Iconify.

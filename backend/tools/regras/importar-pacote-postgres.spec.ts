@@ -16,14 +16,14 @@ import { executarPacoteLocal } from "./importar-pacote-runtime";
 import {
   criarPacoteLivros,
   serializarCanonico,
-} from "../../src/modules/livro/transporte/pacote-livros";
-import { criarRecuperacao } from "../../src/modules/livro/transporte/recuperacao-pacote";
-import { ImportacaoPacoteRepository } from "../../src/modules/livro/transporte/importacao-pacote.repository";
-import { LivroRepository } from "../../src/modules/livro/livro.repository";
-import { RegraPecaRepository } from "../../src/modules/livro/regra-peca.repository";
-import { LivroVersaoRepository } from "../../src/modules/livro/livro-versao.repository";
-import { LivroService } from "../../src/modules/livro/livro.service";
-import { TransacaoService } from "../../src/database/transacao.service";
+} from "../../src/features/livro/transporte/pacote-livros";
+import { criarRecuperacao } from "../../src/features/livro/transporte/recuperacao-pacote";
+import { ImportacaoPacoteRepository } from "../../src/features/livro/transporte/importacao-pacote.repository";
+import { LivroRepository } from "../../src/features/livro/repositories/livro.repository";
+import { RegraPecaRepository } from "../../src/features/livro/repositories/regra-peca.repository";
+import { LivroVersaoRepository } from "../../src/features/livro/repositories/livro-versao.repository";
+import { LivroService } from "../../src/features/livro/services/livro.service";
+import { TransactionService } from "../../src/database/transaction.service";
 
 describe.runIf(process.env.TESTAR_POSTGRES_PACOTE === "1")(
   "pacote PostgreSQL isolado porta 5434",
@@ -247,7 +247,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_PACOTE === "1")(
           new LivroRepository(conexao),
           pecas,
           versoes,
-          new TransacaoService(conexao),
+          new TransactionService(conexao),
         );
         const rascunho = await servicoRascunho.publicar(
           {
@@ -309,7 +309,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_PACOTE === "1")(
           new LivroRepository(conexao),
           pecas,
           versoes,
-          new TransacaoService(conexao),
+          new TransactionService(conexao),
         );
         const publicada = await serviço.publicar(
           {

@@ -37,7 +37,7 @@ git diff --unified=0 HEAD -- 'backend/src/**/*.ts' 'backend/src/**/*.sql' | rg -
 Em query de runtime, `?` posicional e interpolação são proibidos: use `:nomeParametro`. Fora de `migrations/`, INSERT deve ser `INSERT ... SELECT ... RETURNING` e coluna não recebe `DEFAULT`. `?` de TypeScript, template string que não é SQL, palavra `default` fora de SQL e migration com constante literal são falsos positivos.
 
 ```powershell
-git diff --unified=0 HEAD -- 'backend/src/modules/**/*.repository.ts' | rg -n -i '^\+[^+].*\bselect\b'
+git diff --unified=0 HEAD -- 'backend/src/features/**/repositories/*.repository.ts' | rg -n -i '^\+[^+].*\bselect\b'
 git diff --unified=0 HEAD -- 'backend/src/**/*.ts' 'backend/src/**/*.sql' | rg -n -i '^\+[^+].*\bdelete(\s+from)?\b'
 git diff --unified=0 HEAD -- 'backend/src/**/*.ts' | rg -n '^\+[^+].*\bprocess\.env\b'
 ```

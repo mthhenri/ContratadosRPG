@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { UsuarioListadosDto } from '@contratados-rpg/shared/dtos/usuario';
-import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
+import { DirecaoEnum, SituacaoEnum, TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
 import { StandardResponse } from '@contratados-rpg/shared/interfaces';
 
 import { UsuarioAdminService } from './usuario-admin.service';
@@ -32,8 +32,8 @@ describe('UsuarioAdminService', () => {
     let recebido: UsuarioListadosDto | undefined;
 
     servico.listarUsuarios({
-      pagina: 2, itensPorPagina: 10, ordenarPor: 'nome', direcao: 'ASC',
-      login: 'ana', nome: 'martins', tipo: TipoUsuarioEnum.ADMIN, apenasExcluidos: true,
+      pagina: 2, itensPorPagina: 10, ordenarPor: 'nome', direcao: DirecaoEnum.ASC,
+      login: 'ana', nome: 'martins', tipo: TipoUsuarioEnum.ADMIN, situacao: SituacaoEnum.EXCLUIDOS,
     }).subscribe((dados) => (recebido = dados));
 
     const requisicao = http.expectOne((req) => req.url.endsWith('/usuario/admin'));
@@ -43,7 +43,7 @@ describe('UsuarioAdminService', () => {
     expect(requisicao.request.params.get('login')).toBe('ana');
     expect(requisicao.request.params.get('nome')).toBe('martins');
     expect(requisicao.request.params.get('tipo')).toBe(TipoUsuarioEnum.ADMIN);
-    expect(requisicao.request.params.get('apenasExcluidos')).toBe('true');
+    expect(requisicao.request.params.get('situacao')).toBe(SituacaoEnum.EXCLUIDOS);
     requisicao.flush(envelope(resultado));
     expect(recebido).toEqual(resultado);
   });

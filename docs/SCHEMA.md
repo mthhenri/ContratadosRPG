@@ -520,7 +520,7 @@ CREATE TABLE cena (
 
 A invariante **no máximo uma cena `ATIVA` por campanha** não vira índice parcial único, pelo mesmo
 motivo de `encontro` (subquery proibida no predicado do índice) — é arbitrada pela `CenaService`
-(m7-22), que encerra a ativa e ativa a nova **na mesma transação** (`TransacaoService`). Os
+(m7-22), que encerra a ativa e ativa a nova **na mesma transação** (`TransactionService`). Os
 encontros anteriores à m7-21 ganharam, pela migration `0032`, uma cena `COMBATE` equivalente (mesmo
 nome, status mapeado `MONTAGEM/ATIVO/ENCERRADO → PLANEJADA/ATIVA/ENCERRADA`); a `0033` fez o mesmo
 para os criados entre as duas tasks e realinhou o status das cenas cujo encontro avançou nesse
@@ -543,7 +543,7 @@ CREATE TABLE documento (
   tipo_documento_id  INTEGER      NOT NULL, -- fk_documento_tipo_documento
   titulo             VARCHAR(120) NOT NULL, -- chk_documento_titulo: 1..120 sem contar espaços das pontas
   conteudo_markdown  TEXT,                  -- só TEXTO; chk_documento_conteudo: até 100 000
-  imagem_url         VARCHAR,               -- só IMAGEM; URL pública do core/armazenamento
+  imagem_url         VARCHAR,               -- só IMAGEM; URL pública do core/storage
   revelado           BOOLEAN      NOT NULL, -- false ao nascer; o mestre revela/oculta
   ordem              INTEGER      NOT NULL, -- ordem manual da biblioteca da campanha
   busca              TSVECTOR     NOT NULL  -- mantido por trg_documento_busca
@@ -713,7 +713,7 @@ mestre enquanto a cena está `PLANEJADA` e à sala cheia + espectador depois de 
 **Jogador só na cena atual (2026-09-29).** Para o jogador, cena `ENCERRADA` recebe a mesma trava:
 `GET cena/:id`, `GET cena/:id/documento`, `GET encontro/:id` e o recorte do `encontro:alterado`
 recusam; as listagens de cenas e encontros a omitem. O espectador mantém a leitura do histórico.
-Política única em `backend/src/modules/campanha/cena-visibilidade.ts`.
+Política única em `backend/src/features/campanha/cena-visibilidade.ts`.
 
 ---
 

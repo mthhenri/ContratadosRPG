@@ -308,10 +308,11 @@ async alterar(dto: FichaInternoAlterarDto, usuarioAtivo: JwtPayload) {
 ```
 
 **Escrita atômica** (várias escritas que não podem ficar pela metade — trocar a cena ativa, criar a
-cena com o seu encontro): a service envolve só as escritas em `transacaoService.executar(...)`
-(`backend/src/database/transacao.service.ts`, m7-22). Todo repositório chamado dentro do callback
-participa da mesma transação sem receber `trx`; o SQL continua no repositório dono da tabela.
-Emissão de tempo real fica **fora** do callback, depois do commit.
+cena com o seu encontro): o método leva `@Transactional()`
+(`backend/src/database/transactional.decorator.ts`) quando é uma gravação só do começo ao fim, ou envolve só as escritas em
+`transactionService.execute(...)` (`backend/src/database/transaction.service.ts`, m7-22). Todo repositório chamado dentro
+participa da mesma transação sem receber `trx`; o SQL continua no repositório dono da tabela. Emissão de tempo real fica
+**depois** do commit (`transactionService.afterCommit` quando há o decorator).
 
 ### Repository — só SQL
 Sem lógica. `executarConsulta()` / `executarComando()` / `executarSoftDelete()`.

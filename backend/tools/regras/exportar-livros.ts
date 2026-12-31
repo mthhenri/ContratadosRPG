@@ -2,12 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import knex from 'knex';
 import type { Knex } from 'knex';
-import { RAIZ_DO_REPOSITORIO } from '../../src/modules/livro/importador/ler-fontes-regras';
-import { CAMINHO_DAS_CONDICOES, montarCondicoesDados } from '../../src/modules/livro/exportador/condicoes-dados';
-import { aplicarArquivosGerados, lerPublicadas } from '../../src/modules/livro/exportador/exportar-livros';
-import { montarArquivoGerado } from '../../src/modules/livro/exportador/arquivo-gerado';
-import { LivroRepository } from '../../src/modules/livro/livro.repository';
-import { LivroVersaoRepository } from '../../src/modules/livro/livro-versao.repository';
+import { RAIZ_DO_REPOSITORIO } from '../../src/features/livro/importador/ler-fontes-regras';
+import { CAMINHO_DAS_CONDICOES, montarCondicoesDados } from '../../src/features/livro/exportador/condicoes-dados';
+import { aplicarArquivosGerados, lerPublicadas } from '../../src/features/livro/exportador/exportar-livros';
+import { montarArquivoGerado } from '../../src/features/livro/exportador/arquivo-gerado';
+import { LivroRepository } from '../../src/features/livro/repositories/livro.repository';
+import { LivroVersaoRepository } from '../../src/features/livro/repositories/livro-versao.repository';
 import configuracao from '../../knexfile';
 
 /**

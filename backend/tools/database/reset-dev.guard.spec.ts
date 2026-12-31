@@ -20,7 +20,7 @@ describe('validarConfiguracaoResetDev', () => {
       nome: 'contratados_rpg',
       usuario: 'postgres',
       senha: 'postgres',
-      armazenamentoProvedor: 'local',
+      storageProvider: 'local',
     });
   });
 

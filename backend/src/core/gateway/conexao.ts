@@ -1,5 +1,5 @@
 import type { Socket } from "socket.io";
-import type { JwtPayload } from "../sessao/jwt-payload.interface";
+import type { JwtPayload } from "../session/jwt-payload.interface";
 
 /** Resposta de quem pede para entrar numa sala: o cliente sabe se a permissão foi concedida. */
 export interface EntradaSalaResultado {

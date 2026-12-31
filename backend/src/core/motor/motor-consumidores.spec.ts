@@ -8,13 +8,13 @@ import { describe, expect, it } from "vitest";
  */
 describe("consumidores do motor", () => {
     it.each([
-        "ficha/ficha.service.ts",
-        "ficha/ficha-npc-validacao.util.ts",
-        "encontro/encontro-combatente.mapper.ts",
-        "encontro/encontro.service.ts",
-        "cena/cena.service.ts",
+        "ficha/services/ficha.service.ts",
+        "ficha/utils/ficha-npc-validacao.util.ts",
+        "encontro/mappers/encontro-combatente.mapper.ts",
+        "encontro/services/encontro.service.ts",
+        "cena/services/cena.service.ts",
     ])("%s não importa as contas de uma versão", (arquivo) => {
-        const codigo = readFileSync(resolve(__dirname, "../../modules", arquivo), "utf8");
+        const codigo = readFileSync(resolve(__dirname, "../../features", arquivo), "utf8");
         expect(codigo).not.toMatch(/from\s+['"]@contratados-rpg\/shared\/(regras|motores\/v\d)/);
         expect(codigo).toMatch(/shared\/motores\/motor['"]|core\/motor['"]/);
     });

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { of, Subject } from 'rxjs';
 import { TipoUsuarioEnum } from '@contratados-rpg/shared/enums';
-import { UsuarioSituacaoEnum } from '@contratados-rpg/shared/enums';
+import { SituacaoEnum } from '@contratados-rpg/shared/enums';
 import { UsuarioResumoDto } from '@contratados-rpg/shared/dtos/usuario';
 
 import { UsuarioAdminService } from '../../usuario-admin.service';
@@ -13,8 +13,8 @@ import { Router } from '@angular/router';
 
 interface GestaoTestApi {
   filtroForm: {
-    setValue(valor: { busca: string; tipo: TipoUsuarioEnum | ''; situacao: UsuarioSituacaoEnum }): void;
-    getRawValue(): { busca: string; tipo: TipoUsuarioEnum | ''; situacao: UsuarioSituacaoEnum };
+    setValue(valor: { busca: string; tipo: TipoUsuarioEnum | ''; situacao: SituacaoEnum }): void;
+    getRawValue(): { busca: string; tipo: TipoUsuarioEnum | ''; situacao: SituacaoEnum };
   };
   senhaForm: { setValue(valor: { novaSenha: string }): void };
   aplicarFiltros(): void;
@@ -62,10 +62,10 @@ describe('UsuarioGestao', () => {
     expect(raiz.textContent).toContain('Administrador');
     expect(raiz.textContent).not.toContain('ADMIN');
     const componente = fixture.componentInstance as unknown as GestaoTestApi;
-    componente.filtroForm.setValue({ busca: 'ana', tipo: TipoUsuarioEnum.ADMIN, situacao: UsuarioSituacaoEnum.EXCLUIDOS });
+    componente.filtroForm.setValue({ busca: 'ana', tipo: TipoUsuarioEnum.ADMIN, situacao: SituacaoEnum.EXCLUIDOS });
     componente.aplicarFiltros();
     expect(servico.listarUsuarios).toHaveBeenLastCalledWith(expect.objectContaining({
-      pagina: 1, busca: 'ana', tipo: TipoUsuarioEnum.ADMIN, situacao: UsuarioSituacaoEnum.EXCLUIDOS,
+      pagina: 1, busca: 'ana', tipo: TipoUsuarioEnum.ADMIN, situacao: SituacaoEnum.EXCLUIDOS,
     }));
   });
 
@@ -74,7 +74,7 @@ describe('UsuarioGestao', () => {
     componente.filtroForm.setValue({
       busca: 'ana',
       tipo: TipoUsuarioEnum.ADMIN,
-      situacao: UsuarioSituacaoEnum.EXCLUIDOS,
+      situacao: SituacaoEnum.EXCLUIDOS,
     });
     servico.listarUsuarios.mockClear();
 
@@ -83,12 +83,12 @@ describe('UsuarioGestao', () => {
     expect(componente.filtroForm.getRawValue()).toEqual({
       busca: '',
       tipo: '',
-      situacao: UsuarioSituacaoEnum.ATIVOS,
+      situacao: SituacaoEnum.ATIVOS,
     });
     expect(servico.listarUsuarios).toHaveBeenCalledTimes(1);
     expect(servico.listarUsuarios).toHaveBeenCalledWith(expect.objectContaining({
       pagina: 1,
-      situacao: UsuarioSituacaoEnum.ATIVOS,
+      situacao: SituacaoEnum.ATIVOS,
     }));
   });
 

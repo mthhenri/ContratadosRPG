@@ -15,7 +15,7 @@ Ao alterar esse tipo de cálculo, encontre ou crie uma composição pura única 
 - a ficha que mostra o estado efetivo;
 - Inventário e catálogo “Adicionar itens”, que alteram a origem dos bônus;
 - `FichaService.paraResumoPublico`, que alimenta cartões/resumos;
-- `backend/src/modules/encontro/encontro-combatente.mapper.ts` e os cartões do Encontro.
+- `backend/src/features/encontro/mappers/encontro-combatente.mapper.ts` e os cartões do Encontro.
 
 `P-030` é o contraexemplo: uma leitura limitada ao valor stored fez painel e Iniciativa divergirem
 da ficha. Não suponha que corrigir um consumidor corrige os demais; busque os usos do símbolo e

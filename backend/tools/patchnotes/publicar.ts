@@ -3,16 +3,16 @@ import { resolve } from 'node:path';
 import type { PatchnoteResumoDto } from '@contratados-rpg/shared/dtos/patchnote';
 import { ConfigService } from '../../src/config/config.service';
 import {
-  ArmazenamentoPastaEnum,
-  criarArmazenamentoProvedor,
-  type ArmazenamentoProvedor,
-} from '../../src/core/armazenamento';
+  StorageFolderEnum,
+  createStorageProvider,
+  type StorageProvider,
+} from '../../src/core/storage';
 import {
   interpretarIndicePatchnotes,
   interpretarPatchnote,
   normalizarTextoPatchnote,
   ordenarPatchnotes,
-} from '../../src/modules/patchnote/patchnote-formato.util';
+} from '../../src/features/patchnote/utils/patchnote-formato.util';
 
 /**
  * Publicação de patchnotes (pn-05): grava `patchnotes/<versao>.md` no armazenamento (R2 em
@@ -40,7 +40,7 @@ const NOME_INDICE = 'indice.json';
  * valida e calcula o resultado sem escrever.
  */
 export async function publicarPatchnotes(dto: {
-  readonly armazenamento: ArmazenamentoProvedor;
+  readonly armazenamento: StorageProvider;
   readonly arquivos: readonly ArquivoPatchnote[];
   readonly simular?: boolean;
 }): Promise<ResumoPublicacao> {
@@ -63,8 +63,8 @@ export async function publicarPatchnotes(dto: {
   }
 
   const indiceAtual = interpretarIndicePatchnotes(
-    await dto.armazenamento.lerTexto({
-      pasta: ArmazenamentoPastaEnum.PATCHNOTES,
+    await dto.armazenamento.readText({
+      pasta: StorageFolderEnum.PATCHNOTES,
       nomeArquivo: NOME_INDICE,
     }),
   );
@@ -80,15 +80,15 @@ export async function publicarPatchnotes(dto: {
 
   if (!dto.simular) {
     for (const { arquivo, patchnote } of notas) {
-      await dto.armazenamento.salvarTexto({
-        pasta: ArmazenamentoPastaEnum.PATCHNOTES,
+      await dto.armazenamento.saveText({
+        pasta: StorageFolderEnum.PATCHNOTES,
         nomeArquivo: `${patchnote.versao}.md`,
         conteudo: normalizarTextoPatchnote(arquivo.texto),
         mimetype: 'text/markdown',
       });
     }
-    await dto.armazenamento.salvarTexto({
-      pasta: ArmazenamentoPastaEnum.PATCHNOTES,
+    await dto.armazenamento.saveText({
+      pasta: StorageFolderEnum.PATCHNOTES,
       nomeArquivo: NOME_INDICE,
       conteudo: `${JSON.stringify(indice, null, 2)}\n`,
       mimetype: 'application/json',
@@ -113,7 +113,7 @@ export async function main(argumentos: readonly string[]): Promise<void> {
   console.log(`${simular ? '[simulação] ' : ''}Destino: ${destino}`);
 
   const resumo = await publicarPatchnotes({
-    armazenamento: criarArmazenamentoProvedor(configuracao),
+    armazenamento: createStorageProvider(configuracao),
     arquivos,
     simular,
   });

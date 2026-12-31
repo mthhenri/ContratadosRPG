@@ -73,7 +73,7 @@ export function verificarEspelhos(caminhos, lerArquivo) {
     });
 }
 
-// Mesma marca que backend/src/modules/livro/exportador/arquivo-gerado.ts grava (`npm run regras:exportar`).
+// Mesma marca que backend/src/features/livro/exportador/arquivo-gerado.ts grava (`npm run regras:exportar`).
 const MARCA_GERADA = /^<!-- GERADO por "npm run regras:exportar" .*? livro: ([\w-]+); versão: ([\w.-]+); sha256 do corpo: ([0-9a-f]{64}) -->\n\n/;
 // Até o lançamento da 5.0.0 (m12-01), o livro dela é editado na Oficina do Contratados 5, fora do banco, e
 // copiado de lá já com a versão da página de origem.

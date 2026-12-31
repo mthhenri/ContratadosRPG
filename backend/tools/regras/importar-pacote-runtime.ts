@@ -11,23 +11,23 @@ import type {
   LivroVersaoConteudoDto,
 } from "@contratados-rpg/shared/dtos/livro";
 import { validarConfiguracaoResetDev } from "../database/reset-dev.guard";
-import { TransacaoService } from "../../src/database/transacao.service";
-import { LivroRepository } from "../../src/modules/livro/livro.repository";
-import { RegraPecaRepository } from "../../src/modules/livro/regra-peca.repository";
-import { LivroVersaoRepository } from "../../src/modules/livro/livro-versao.repository";
-import { ImportacaoPacoteRepository } from "../../src/modules/livro/transporte/importacao-pacote.repository";
-import { adaptarFotografiaTrabalho } from "../../src/modules/livro/transporte/importacao-links";
+import { TransactionService } from "../../src/database/transaction.service";
+import { LivroRepository } from "../../src/features/livro/repositories/livro.repository";
+import { RegraPecaRepository } from "../../src/features/livro/repositories/regra-peca.repository";
+import { LivroVersaoRepository } from "../../src/features/livro/repositories/livro-versao.repository";
+import { ImportacaoPacoteRepository } from "../../src/features/livro/transporte/importacao-pacote.repository";
+import { adaptarFotografiaTrabalho } from "../../src/features/livro/transporte/importacao-links";
 import {
   serializarCanonico,
   validarConteudoLivro,
   validarEstruturaConteudoLivro,
   validarPacoteLivros,
-} from "../../src/modules/livro/transporte/pacote-livros";
+} from "../../src/features/livro/transporte/pacote-livros";
 import {
   criarRecuperacao,
   validarRecuperacao,
-} from "../../src/modules/livro/transporte/recuperacao-pacote";
-import { RAIZ_DO_REPOSITORIO } from "../../src/modules/livro/importador/ler-fontes-regras";
+} from "../../src/features/livro/transporte/recuperacao-pacote";
+import { RAIZ_DO_REPOSITORIO } from "../../src/features/livro/importador/ler-fontes-regras";
 import { LivroPendenciaGravidadeEnum, TipoLivroVersaoSituacaoEnum } from "@contratados-rpg/shared/enums";
 import { validarArvoreLivro } from "@contratados-rpg/shared/livro";
 interface DependenciasFerramenta {
@@ -158,7 +158,7 @@ export async function executarPacoteLocal(
   const informar = dependencias.informar ?? console.log;
   try {
     const repositorio = new ImportacaoPacoteRepository(conexao);
-    await new TransacaoService(conexao).executar(async () => {
+    await new TransactionService(conexao).execute(async () => {
       if (
         (
           await repositorio.recuperarAdministrador({

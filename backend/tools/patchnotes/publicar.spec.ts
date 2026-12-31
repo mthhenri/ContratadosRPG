@@ -1,37 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import type {
-  ArmazenamentoProvedor,
-  ArmazenamentoTextoLer,
-  ArmazenamentoTextoSalvar,
-} from '../../src/core/armazenamento';
+  StorageProvider,
+  StorageTextRead,
+  StorageTextSave,
+} from '../../src/core/storage';
 import { publicarPatchnotes } from './publicar';
 
-class ArmazenamentoMemoria implements ArmazenamentoProvedor {
+class ArmazenamentoMemoria implements StorageProvider {
   readonly arquivos = new Map<string, string>();
   readonly gravacoes: string[] = [];
   falharAoGravar: string | null = null;
 
-  salvarImagem(): Promise<{ caminho: string }> {
+  saveImage(): Promise<{ caminho: string }> {
     throw new Error('não usado');
   }
 
-  excluirImagem(): Promise<void> {
+  deleteImage(): Promise<void> {
     throw new Error('não usado');
   }
 
-  copiarImagem(): Promise<null> {
+  copyImage(): Promise<null> {
     throw new Error('não usado');
   }
 
-  listarImagens(): Promise<never[]> {
+  listImages(): Promise<never[]> {
     throw new Error('não usado');
   }
 
-  lerTexto(dto: ArmazenamentoTextoLer): Promise<string | null> {
+  readText(dto: StorageTextRead): Promise<string | null> {
     return Promise.resolve(this.arquivos.get(dto.nomeArquivo) ?? null);
   }
 
-  salvarTexto(dto: ArmazenamentoTextoSalvar): Promise<void> {
+  saveText(dto: StorageTextSave): Promise<void> {
     if (this.falharAoGravar === dto.nomeArquivo) {
       return Promise.reject(new Error(`falha ao gravar ${dto.nomeArquivo}`));
     }
