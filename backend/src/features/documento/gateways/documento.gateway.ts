@@ -1,11 +1,19 @@
 import type { OnModuleInit } from "@nestjs/common";
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from "@nestjs/websockets";
-import type { DocumentoLeituraInformarDto } from "@contratados-rpg/shared/dtos/documento";
+import type {
+    DocumentoLeituraConexaoInternoRemoverDto,
+    DocumentoLeituraInformarDto,
+    DocumentoLeituraInternoInformarDto,
+    DocumentoLeituraUsuarioInternoRemoverDto,
+} from "@contratados-rpg/shared/dtos/documento";
 import type { Socket } from "socket.io";
 import { AvisosInternos } from "../../../core/gateway/avisos-internos";
 import { obterUsuarioConexao } from "../../../core/gateway/conexao";
 import { DocumentoLeituraService } from "../services/documento-leitura.service";
 import { DocumentoService } from "../services/documento.service";
+
+type RemoverLeituraUsuario = (dto: DocumentoLeituraUsuarioInternoRemoverDto) => void;
+type RemoverLeituraConexao = (dto: DocumentoLeituraConexaoInternoRemoverDto) => void;
 
 /** Quem está lendo cada documento da Biblioteca (m9-09). Divide a conexão com o `CampanhaGateway`. */
 @WebSocketGateway()
@@ -18,10 +26,17 @@ export class DocumentoGateway implements OnModuleInit {
 
     /** Quem perde o acesso, sai da campanha ou cai deixa de aparecer como leitor. */
     onModuleInit(): void {
-        this.avisosInternos.ouvir("acessoMudou", (dto) =>
-            this.documentoLeituraService.removerLeituraUsuario(dto));
-        this.avisosInternos.ouvir("conexaoSaiu", (dto) =>
-            this.documentoLeituraService.removerLeituraConexao(dto));
+        // As remoções presas ao serviço de leitura.
+        const removerUsuario = this.documentoLeituraService.removerLeituraUsuario.bind(
+            this.documentoLeituraService,
+        ) as RemoverLeituraUsuario;
+        const removerConexao = this.documentoLeituraService.removerLeituraConexao.bind(
+            this.documentoLeituraService,
+        ) as RemoverLeituraConexao;
+
+        // Ouve a perda de acesso e a queda da conexão.
+        this.avisosInternos.ouvir("acessoMudou", removerUsuario);
+        this.avisosInternos.ouvir("conexaoSaiu", removerConexao);
     }
 
     /**
@@ -30,13 +45,25 @@ export class DocumentoGateway implements OnModuleInit {
      */
     @SubscribeMessage("documento:leitura")
     async informarLeitura(
-        @ConnectedSocket() cliente: Socket, @MessageBody() dto: DocumentoLeituraInformarDto,
+        @ConnectedSocket() cliente: Socket,
+        @MessageBody() dto: DocumentoLeituraInformarDto,
     ): Promise<void> {
+        // Conexão sem usuário é ignorada.
         const usuario = obterUsuarioConexao(cliente);
-        if (!usuario) return;
 
+        if (!usuario) {
+            return;
+        }
+
+        // A leitura segue para o serviço.
         try {
-            await this.documentoService.informarLeitura({ ...dto, conexaoId: cliente.id }, usuario);
+            const documentoLeituraInternoInformarDto: DocumentoLeituraInternoInformarDto = {
+                conexaoId: cliente.id,
+                campanhaId: dto.campanhaId,
+                documentoId: dto.documentoId,
+            };
+
+            await this.documentoService.informarLeitura(documentoLeituraInternoInformarDto, usuario);
         } catch {
             return;
         }

@@ -1,16 +1,16 @@
-import { Module } from '@nestjs/common';
-import { StorageModule } from '../../core/storage';
-import { GatewayModule } from '../../core/gateway/gateway.module';
-import { CampanhaModule } from '../campanha/campanha.module';
-import { QuadroPropagacaoModule } from '../quadro-propagacao/quadro-propagacao.module';
-import { DocumentoController } from './controllers/documento.controller';
-import { DocumentoPastaController } from './controllers/documento-pasta.controller';
-import { DocumentoPastaRepository } from './repositories/documento-pasta.repository';
-import { DocumentoPastaService } from './services/documento-pasta.service';
-import { DocumentoLeituraService } from './services/documento-leitura.service';
-import { DocumentoGateway } from './gateways/documento.gateway';
-import { DocumentoRepository } from './repositories/documento.repository';
-import { DocumentoService } from './services/documento.service';
+import { Module } from "@nestjs/common";
+import { StorageModule } from "../../core/storage";
+import { GatewayModule } from "../../core/gateway/gateway.module";
+import { CampanhaModule } from "../campanha/campanha.module";
+import { QuadroPropagacaoModule } from "../quadro-propagacao/quadro-propagacao.module";
+import { DocumentoController } from "./controllers/documento.controller";
+import { DocumentoPastaController } from "./controllers/documento-pasta.controller";
+import { DocumentoPastaRepository } from "./repositories/documento-pasta.repository";
+import { DocumentoPastaService } from "./services/documento-pasta.service";
+import { DocumentoLeituraService } from "./services/documento-leitura.service";
+import { DocumentoGateway } from "./gateways/documento.gateway";
+import { DocumentoRepository } from "./repositories/documento.repository";
+import { DocumentoService } from "./services/documento.service";
 
 /**
  * Módulo `documento` (m9-02) — a biblioteca de documentos da campanha; dono das queries de
@@ -27,21 +27,16 @@ import { DocumentoService } from './services/documento.service';
  * mesmo motivo ela avisa o `QuadroPropagacaoService` ao ocultar, revelar e excluir (quadro-01).
  */
 @Module({
-  imports: [
-    CampanhaModule,
-    StorageModule,
-    QuadroPropagacaoModule,
-    GatewayModule,
-  ],
-  controllers: [DocumentoController, DocumentoPastaController],
-  providers: [
-    DocumentoRepository,
-    DocumentoService,
-    DocumentoLeituraService,
-    DocumentoGateway,
-    DocumentoPastaRepository,
-    DocumentoPastaService,
-  ],
-  exports: [DocumentoService],
+    imports: [CampanhaModule, StorageModule, QuadroPropagacaoModule, GatewayModule],
+    controllers: [DocumentoController, DocumentoPastaController],
+    providers: [
+        DocumentoRepository,
+        DocumentoService,
+        DocumentoLeituraService,
+        DocumentoGateway,
+        DocumentoPastaRepository,
+        DocumentoPastaService,
+    ],
+    exports: [DocumentoService],
 })
 export class DocumentoModule {}

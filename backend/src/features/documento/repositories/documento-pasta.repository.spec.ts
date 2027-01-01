@@ -78,7 +78,7 @@ describe('DocumentoPastaRepository', () => {
   it('limpar o vínculo dos jogadores atinge só a organização JOGADOR', async () => {
     const { raw, repositorio } = criar([{}]);
 
-    const removidos = await repositorio.removerVinculoJogadores(70);
+    const removidos = await repositorio.removerVinculoJogadores({ documentoId: 70 });
 
     const [sql, parametros] = raw.mock.calls[0] as [string, Record<string, unknown>];
     expect(sql).toContain("codigo = 'JOGADOR'");

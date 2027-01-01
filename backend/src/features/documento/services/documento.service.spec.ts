@@ -758,7 +758,7 @@ describe('DocumentoService', () => {
       await service.informarLeitura({ conexaoId: 's-j', campanhaId: 5, documentoId: 70 }, usuario(JOGADOR));
 
       expect(campanhaGateway.emitirDocumentoLeitores).not.toHaveBeenCalled();
-      expect(documentoLeituraService.montarRetrato(5).leitores).toEqual([]);
+      expect(documentoLeituraService.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
     });
 
     it('espectador informando um id inexistente vira null', async () => {
@@ -766,7 +766,7 @@ describe('DocumentoService', () => {
 
       await service.informarLeitura({ conexaoId: 's-e', campanhaId: 5, documentoId: 999 }, usuario(ESPECTADOR));
 
-      expect(documentoLeituraService.montarRetrato(5).leitores).toEqual([]);
+      expect(documentoLeituraService.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
     });
 
     it('um documento revelado de outra campanha vira null', async () => {
@@ -774,8 +774,8 @@ describe('DocumentoService', () => {
 
       await service.informarLeitura({ conexaoId: 's-j', campanhaId: 5, documentoId: 70 }, usuario(JOGADOR));
 
-      expect(documentoLeituraService.montarRetrato(5).leitores).toEqual([]);
-      expect(documentoLeituraService.montarRetrato(8).leitores).toEqual([]);
+      expect(documentoLeituraService.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
+      expect(documentoLeituraService.montarRetrato({ campanhaId: 8 }).leitores).toEqual([]);
     });
 
     it('quem não é membro é recusado e nada é registrado', async () => {

@@ -2962,6 +2962,317 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Payload de broadcast (`cena:documento-alterado`) — dataless como `campanha:inventario-alterado`:\nsó avisa que a coluna Documentos desta cena mudou; quem recebe refaz o `GET` já no próprio\nrecorte (mestre vê tudo; jogador/espectador, só o revelado)."
     },
+    "DocumentoPalcoLimparDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O documento que sai do palco das cenas."
+    },
+    "DocumentoVinculoJogadoresLimparDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "O documento ocultado, que sai das pastas dos jogadores."
+    },
+    "DocumentoVinculosLimparDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "O documento excluído, que sai das pastas de todos."
+    },
+    "DocumentoVinculoJogadoresRemoverDto": {
+        "type": "object",
+        "properties": {
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "O vínculo a remover só na organização dos jogadores."
+    },
+    "DocumentoVinculoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "documentoId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            }
+        },
+        "required": [
+            "documentoId",
+            "organizacao"
+        ],
+        "additionalProperties": false,
+        "description": "O vínculo de um documento numa organização."
+    },
+    "DocumentoVinculoPosicaoGravarDto": {
+        "type": "object",
+        "properties": {
+            "documentoId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "pastaId": {
+                "type": "number"
+            },
+            "posicao": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "documentoId",
+            "organizacao",
+            "pastaId"
+        ],
+        "additionalProperties": false,
+        "description": "O documento numa posição da pasta; sem `posicao`, vai para o fim."
+    },
+    "DocumentoPastaRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta de um id."
+    },
+    "DocumentoPastaOrganizacaoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId",
+            "organizacao"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta, desde que seja daquela campanha e organização."
+    },
+    "DocumentoPastaNivelRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta de que se quer o nível."
+    },
+    "DocumentoPastaAlturaRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta de que se quer a altura da subárvore."
+    },
+    "DocumentoPastaSubarvoreListarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta de que se quer a subárvore."
+    },
+    "DocumentoPastaDocumentosListarDto": {
+        "type": "object",
+        "properties": {
+            "pastaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "pastaId"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta de que se quer os documentos."
+    },
+    "DocumentoPastaIrmasListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "pastaMaeId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "organizacao",
+            "pastaMaeId"
+        ],
+        "additionalProperties": false,
+        "description": "As pastas de mesma mãe numa organização; `null` é a raiz."
+    },
+    "DocumentoPastaVinculosListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "apenasRevelados": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "organizacao",
+            "apenasRevelados"
+        ],
+        "additionalProperties": false,
+        "description": "Os vínculos de uma organização."
+    },
+    "DocumentoPastaPosicaoGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "organizacao": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR"
+                ]
+            },
+            "pastaMaeId": {
+                "type": "number"
+            },
+            "posicao": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId",
+            "organizacao",
+            "pastaMaeId"
+        ],
+        "additionalProperties": false,
+        "description": "A pasta numa posição entre as irmãs; sem `posicao`, vai para o fim."
+    },
+    "DocumentoLeitoresRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A campanha de que se quer o retrato de quem lê."
+    },
+    "DocumentoLeitoresEmitirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "retratoAnterior": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "retratoAnterior"
+        ],
+        "additionalProperties": false,
+        "description": "O retrato de antes, para só emitir o que mudou."
+    },
     "DocumentoPastaDto": {
         "type": "object",
         "properties": {

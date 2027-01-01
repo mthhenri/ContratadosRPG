@@ -174,3 +174,105 @@ export interface DocumentoVinculoInternoRemoverDto {
 export interface DocumentoVinculosInternoRemoverDto {
   readonly documentoId: number;
 }
+
+/** O documento que sai do palco das cenas. */
+export interface DocumentoPalcoLimparDto {
+  readonly id: number;
+}
+
+/** O documento ocultado, que sai das pastas dos jogadores. */
+export interface DocumentoVinculoJogadoresLimparDto {
+  readonly campanhaId: number;
+  readonly documentoId: number;
+}
+
+/** O documento excluído, que sai das pastas de todos. */
+export interface DocumentoVinculosLimparDto {
+  readonly campanhaId: number;
+  readonly documentoId: number;
+}
+
+/** O vínculo a remover só na organização dos jogadores. */
+export interface DocumentoVinculoJogadoresRemoverDto {
+  readonly documentoId: number;
+}
+
+/** O vínculo de um documento numa organização. */
+export interface DocumentoVinculoRecuperarDto {
+  readonly documentoId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+}
+
+/** O documento numa posição da pasta; sem `posicao`, vai para o fim. */
+export interface DocumentoVinculoPosicaoGravarDto {
+  readonly documentoId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+  readonly pastaId: number;
+  readonly posicao?: number;
+}
+
+/** A pasta de um id. */
+export interface DocumentoPastaRecuperarDto {
+  readonly id: number;
+}
+
+/** A pasta, desde que seja daquela campanha e organização. */
+export interface DocumentoPastaOrganizacaoRecuperarDto {
+  readonly id: number;
+  readonly campanhaId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+}
+
+/** A pasta de que se quer o nível. */
+export interface DocumentoPastaNivelRecuperarDto {
+  readonly id: number;
+}
+
+/** A pasta de que se quer a altura da subárvore. */
+export interface DocumentoPastaAlturaRecuperarDto {
+  readonly id: number;
+}
+
+/** A pasta de que se quer a subárvore. */
+export interface DocumentoPastaSubarvoreListarDto {
+  readonly id: number;
+}
+
+/** A pasta de que se quer os documentos. */
+export interface DocumentoPastaDocumentosListarDto {
+  readonly pastaId: number;
+}
+
+/** As pastas de mesma mãe numa organização; `null` é a raiz. */
+export interface DocumentoPastaIrmasListarDto {
+  readonly campanhaId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+  readonly pastaMaeId: number | null;
+}
+
+/** Os vínculos de uma organização. */
+export interface DocumentoPastaVinculosListarDto {
+  readonly campanhaId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+  readonly apenasRevelados: boolean;
+}
+
+/** A pasta numa posição entre as irmãs; sem `posicao`, vai para o fim. */
+export interface DocumentoPastaPosicaoGravarDto {
+  readonly id: number;
+  readonly campanhaId: number;
+  readonly organizacao: TipoDocumentoOrganizacaoEnum;
+  readonly pastaMaeId: number | null;
+  readonly posicao?: number;
+}
+
+/** A campanha de que se quer o retrato de quem lê. */
+export interface DocumentoLeitoresRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** O retrato de antes, para só emitir o que mudou. */
+export interface DocumentoLeitoresEmitirDto {
+  readonly campanhaId: number;
+  readonly retratoAnterior: string;
+}

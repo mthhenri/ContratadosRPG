@@ -295,7 +295,7 @@ describe('DocumentoPastaService', () => {
 
     it('recusa mover para dentro de si mesma ou de uma descendente', async () => {
       pastaRepositorio.listarIdsSubarvore.mockResolvedValue([10, 12]);
-      pastaRepositorio.recuperarPasta.mockImplementation((id: number) =>
+      pastaRepositorio.recuperarPasta.mockImplementation(({ id }: { id: number }) =>
         Promise.resolve(pasta({ id })),
       );
 
@@ -309,7 +309,7 @@ describe('DocumentoPastaService', () => {
     });
 
     it('respeita o teto: nível do destino + altura da subárvore', async () => {
-      pastaRepositorio.recuperarPasta.mockImplementation((id: number) =>
+      pastaRepositorio.recuperarPasta.mockImplementation(({ id }: { id: number }) =>
         Promise.resolve(pasta({ id })),
       );
       pastaRepositorio.listarIdsSubarvore.mockResolvedValue([10]);

@@ -1,13 +1,21 @@
 import {
-  Injectable,
-  PayloadTooLargeException,
-  type CallHandler,
-  type ExecutionContext,
-  type NestInterceptor,
-} from '@nestjs/common';
-import { catchError, throwError, type Observable } from 'rxjs';
-import { BusinessException } from '../../../core/exceptions';
-import { MENSAGEM_IMAGEM_DOCUMENTO_GRANDE } from '../services/documento.service';
+    Injectable,
+    PayloadTooLargeException,
+    type CallHandler,
+    type ExecutionContext,
+    type NestInterceptor,
+} from "@nestjs/common";
+import { catchError, type Observable } from "rxjs";
+import { BusinessException } from "../../../core/exceptions";
+import { MENSAGEM_IMAGEM_DOCUMENTO_GRANDE } from "../services/documento.service";
+
+/** Relança o erro do upload, trocando o do Multer pelo nosso. */
+function traduzirErro(erro: unknown): never {
+    const erroTraduzido =
+        erro instanceof PayloadTooLargeException ? new BusinessException(MENSAGEM_IMAGEM_DOCUMENTO_GRANDE) : erro;
+
+    throw erroTraduzido;
+}
 
 /**
  * Traduz o teto do Multer do upload de imagem de documento (m9-02). O `FileInterceptor` recebe
@@ -19,15 +27,9 @@ import { MENSAGEM_IMAGEM_DOCUMENTO_GRANDE } from '../services/documento.service'
  */
 @Injectable()
 export class ImagemDocumentoGrandeInterceptor implements NestInterceptor {
-  intercept(_contexto: ExecutionContext, proximo: CallHandler): Observable<unknown> {
-    return proximo.handle().pipe(
-      catchError((erro: unknown) =>
-        throwError(() =>
-          erro instanceof PayloadTooLargeException
-            ? new BusinessException(MENSAGEM_IMAGEM_DOCUMENTO_GRANDE)
-            : erro,
-        ),
-      ),
-    );
-  }
+    intercept(_contexto: ExecutionContext, proximo: CallHandler): Observable<unknown> {
+        const resposta = proximo.handle().pipe(catchError(traduzirErro));
+
+        return resposta;
+    }
 }

@@ -53,11 +53,11 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
     ler('aba-2', 2, JOGADOR, 70);
 
     expect(campanhaGateway.emitirDocumentoLeitores).toHaveBeenCalledTimes(1);
-    expect(service.montarRetrato(5).leitores).toEqual([{ documentoId: 70, usuarioId: 2, papel: JOGADOR }]);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([{ documentoId: 70, usuarioId: 2, papel: JOGADOR }]);
 
     service.removerLeituraConexao({ conexaoId: 'aba-1', campanhaId: null });
     expect(campanhaGateway.emitirDocumentoLeitores).toHaveBeenCalledTimes(1);
-    expect(service.montarRetrato(5).leitores).toHaveLength(1);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toHaveLength(1);
   });
 
   it('o retrato agrupa por usuário e documento, em ordem estável, com o espectador marcado', () => {
@@ -65,7 +65,7 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
     ler('s-j', 2, JOGADOR, 71);
     ler('s-j2', 4, JOGADOR, 70);
 
-    expect(service.montarRetrato(5).leitores).toEqual([
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([
       { documentoId: 70, usuarioId: 4, papel: JOGADOR },
       { documentoId: 71, usuarioId: 2, papel: JOGADOR },
       { documentoId: 71, usuarioId: 3, papel: ESPECTADOR },
@@ -76,7 +76,7 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
     ler('s-m', 1, MESTRE, 70);
 
     expect(campanhaGateway.emitirDocumentoLeitores).not.toHaveBeenCalled();
-    expect(service.montarRetrato(5).leitores).toEqual([]);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
   });
 
   it('o mestre que informa recebe o retrato atual direto na conexão dele', () => {
@@ -116,10 +116,10 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
     ler('s-j', 2, JOGADOR, 70);
 
     service.removerLeituraConexao({ conexaoId: 's-j', campanhaId: 8 });
-    expect(service.montarRetrato(5).leitores).toHaveLength(1);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toHaveLength(1);
 
     service.removerLeituraConexao({ conexaoId: 's-j', campanhaId: 5 });
-    expect(service.montarRetrato(5).leitores).toEqual([]);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
     expect(retratosEmitidos().at(-1)).toEqual({ campanhaId: 5, leitores: [] });
   });
 
@@ -127,7 +127,7 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
     ler('s-j', 2, JOGADOR, 70, 5);
     ler('s-j', 2, JOGADOR, 90, 8);
 
-    expect(service.montarRetrato(5).leitores).toEqual([]);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([]);
     expect(retratosEmitidos().slice(-2)).toEqual(
       expect.arrayContaining([
         { campanhaId: 5, leitores: [] },
@@ -143,7 +143,7 @@ describe('DocumentoLeituraService (m9-09, presença de leitura)', () => {
 
     service.removerLeituraUsuario({ campanhaId: 5, usuarioId: 2 });
 
-    expect(service.montarRetrato(5).leitores).toEqual([{ documentoId: 70, usuarioId: 3, papel: ESPECTADOR }]);
+    expect(service.montarRetrato({ campanhaId: 5 }).leitores).toEqual([{ documentoId: 70, usuarioId: 3, papel: ESPECTADOR }]);
   });
 
   it('documento ocultado ou removido perde os leitores não-mestre; o resto fica', () => {
