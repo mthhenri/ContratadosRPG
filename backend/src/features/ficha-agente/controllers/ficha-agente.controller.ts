@@ -12,7 +12,7 @@ import type {
     FichaAgenteRevisoesDto,
     FichaAgenteRevisoesListarDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
-import { ActiveUser } from "../../../core/decorators";
+import { ActiveUser, BodyOrEmpty } from "../../../core/decorators";
 import { DocumentarController } from "../../../core/openapi";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import { FichaAgenteService } from "../services/ficha-agente.service";
@@ -101,7 +101,7 @@ export class FichaAgenteController {
     @Post(":id/mudancas")
     async alterar(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: FichaAgenteAlterarDto,
+        @BodyOrEmpty() dto: FichaAgenteAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
         const fichaAgenteAlterarDto: FichaAgenteAlterarDto = {
@@ -153,7 +153,7 @@ export class FichaAgenteController {
     @Post(":id/restaurar")
     async restaurar(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: FichaAgenteRestaurarDto,
+        @BodyOrEmpty() dto: FichaAgenteRestaurarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRevisoesDto> {
         const fichaAgenteRestaurarDto: FichaAgenteRestaurarDto = {

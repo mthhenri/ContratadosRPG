@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
+import { Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
 import type {
     RolagemAvulsoRegistrarDto,
     RolagemCampanhaAvulsaRegistrarDto,
@@ -12,7 +12,7 @@ import type {
 } from "@contratados-rpg/shared/dtos/rolagem";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
-import { ActiveUser, TiposPermitidos } from "../../../core/decorators";
+import { ActiveUser, BodyOrEmpty, TiposPermitidos } from "../../../core/decorators";
 import { DocumentarController } from "../../../core/openapi";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import { RolagemService } from "../services/rolagem.service";
@@ -31,7 +31,7 @@ export class RolagemController {
     @Post("ficha/:id/rolagem")
     async registrar(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: RolagemRegistrarDto,
+        @BodyOrEmpty() dto: RolagemRegistrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
         const rolagemFichaRegistrarDto: RolagemFichaRegistrarDto = {
@@ -51,7 +51,7 @@ export class RolagemController {
     async registrarAvulso(
         @Param("encontroId", ParseIntPipe) encontroId: number,
         @Param("combatenteId", ParseIntPipe) combatenteId: number,
-        @Body() dto: RolagemRegistrarDto,
+        @BodyOrEmpty() dto: RolagemRegistrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
         const rolagemAvulsoRegistrarDto: RolagemAvulsoRegistrarDto = {
@@ -71,7 +71,7 @@ export class RolagemController {
     @Post("campanha/:id/rolagem-avulsa")
     async registrarCampanhaAvulsa(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: RolagemRegistrarDto,
+        @BodyOrEmpty() dto: RolagemRegistrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
         const rolagemCampanhaAvulsaRegistrarDto: RolagemCampanhaAvulsaRegistrarDto = {

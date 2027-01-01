@@ -252,7 +252,7 @@ function gerarOperacoes(programa: ts.Program): Record<string, OperacaoContratoGe
                 const caminho = `/${[prefixo, caminhoRota].filter(Boolean).join("/")}`.replace(/\/+/g, "/");
                 const chaveMetodo = membro.name.getText();
                 const parametroBody = membro.parameters.find((parametro) =>
-                    obterDecorators(parametro).some((decorator) => nomeDecorator(decorator) === "Body"),
+                    obterDecorators(parametro).some((decorator) => ["Body", "BodyOrEmpty"].includes(nomeDecorator(decorator) ?? "")),
                 );
                 const retorno = membro.type ? nomeSchema(membro.type) : "object";
                 const chave = `${controller}_${chaveMetodo}`;
