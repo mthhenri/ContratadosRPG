@@ -48,10 +48,8 @@ O que a `master` ganhou depois da 1.14.0 (30/11 a 02/12: calendário, quadro, ex
 - [Ícones](../specs/active/icones-v5.spec.md): troca pela Lucide e refino prontos; os de condições, lesão e ficha
   existem, ainda sem uso em tela.
 
-**API:** o [padrão de escrita](../../backend/PADRAO.md) está aprovado e vale em `usuario`, `impersonacao`, `patchnote`,
-`rolagem`, `campanha-projecao`, `autenticacao`, `ficha-agente`, `calendario`, `pagina-caderno`, `cena`,
-`quadro-propagacao` e `quadro`; faltam `campanha`, `documento`, `encontro`, `livro` e `ficha`
-([spec](../specs/active/api-generica.spec.md)).
+**API:** o [padrão de escrita](../../backend/PADRAO.md) está aprovado e vale em todas as features. Ligar as outras à
+genérica é outro passo, ainda por fazer ([spec](../specs/active/api-generica.spec.md)).
 
 **Skills:** todas revisadas uma a uma com o autor em 31/12 ([registro](../specs/backlog/guid-no-site-v5/discussao.md)).
 

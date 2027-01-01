@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2027-01-01 — API: o padrão de escrita em todas as features
+
+- **Origem:** o autor aprovou o padrão e pediu para espalhar ([api-generica](../specs/active/api-generica.spec.md)).
+  Este passo cobre `campanha`, `documento`, `encontro`, `livro` e `ficha`, as que faltavam.
+- **O que mudou por dentro:** as contas e conferências puras saíram do `FichaService` para arquivos em
+  `ficha/utils/`; `copyWith` (em `core/utils/`) faz as cópias que eram spread; pegar e mandar item do esquadrão passam
+  a gravar a ficha e o inventário numa transação só (antes, uma falha no meio deixava o item duplicado ou perdido).
+  `LivroInternoAlterarDto` virou `LivroTituloOrdemAlterarDto`.
+- **O que muda por fora:** nada nas respostas nem nos avisos de tempo real, comparados numa cópia do banco. Em quatro
+  rotas da `campanha`, só o nome do corpo no OpenAPI. O conversor de regras recusa bloco desconhecido e `itens` que
+  não é lista, em vez de perder o conteúdo; com entrada malformada a mensagem de erro é outra.
+- **Testes:** backend 1693, lint sem erros. Comparação: `campanha` 178 respostas, `documento` 215, `encontro` 385,
+  `livro` 105 e `ficha` 381, sem diferença. Os 500 que já existiam ficaram no P-164, no P-169 e no P-170.
+
 ## 2027-01-01 — Ficha 5.0.0: desenhos de um montador melhor
 
 Três desenhos clicáveis, publicados como artifact e guardados em

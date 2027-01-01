@@ -322,10 +322,31 @@
 
 - **Sintoma:** erro interno em: login sem senha ou sem corpo; `POST` de rolagem sem corpo; criar página do Caderno
   (ou "+ Página" do quadro) sem título ou sem texto; `PUT /pagina-caderno/:id` sem corpo; `POST /cena/:id/documento`
-  sem `documentoId`; `POST` de fio do quadro sem corpo.
+  sem `documentoId`; `POST` de fio do quadro sem corpo; `PUT /campanha/:id/estado`, `PUT /campanha/:id`,
+  `POST /campanha`, `POST /campanha/entrar`, mudar papel e transferir o Mestre sem corpo; em `/encontro`, incluir
+  combatente, iniciativa, condição e Vida sem corpo; em `/ficha`, criar, alterar, conceder acesso e mudar de campanha
+  sem corpo (agente, criatura e NPC); `POST /livros/:codigo/pecas` com `filhos` que não é lista.
 - **Causa:** o campo que falta chega indefinido à regra ou ao SQL sem ser conferido. Já era assim antes do padrão de
   escrita, que manteve as respostas.
 - **Contorno:** nenhum; os dois sites mandam os campos.
 - **Correção:** conferir o campo na service e responder 400.
-- **Desde:** achado em 31/12, na comparação das respostas.
+- **Desde:** achado em 31/12 e 01/01, na comparação das respostas.
+
+### P-169 — Inventário de esquadrão aceita item vazio e quantidade nula · `ABERTO` · backend/campanha
+
+- **Sintoma:** `POST /campanha/:id/inventario/item` sem corpo responde 201 e grava um item vazio; o `PATCH` de
+  quantidade sem `delta` grava `quantidade: null`.
+- **Causa:** os campos não são conferidos antes de gravar. Já era assim antes do padrão de escrita.
+- **Contorno:** nenhum; os sites mandam os campos.
+- **Correção:** conferir o item e o `delta` na service e responder 400.
+- **Desde:** achado em 01/01, na comparação das respostas.
+
+### P-170 — Médias do esquadrão respondem 500 numa campanha 5.0.0 · `ABERTO` · backend/ficha
+
+- **Sintoma:** `GET /ficha/medias-esquadrao` com uma campanha 5.0.0 responde 500.
+- **Causa:** o motor 5.0.0 ainda não tem `calcularMediasEsquadrao` (`MotorSemContaErro`), e o erro não vira resposta
+  de regra. Já era assim antes do padrão de escrita.
+- **Contorno:** nenhum; o site da 5.0.0 não chama a rota.
+- **Correção:** calcular no motor 5.0.0 ou responder que a versão não tem a conta.
+- **Desde:** achado em 01/01, na comparação das respostas.
 
