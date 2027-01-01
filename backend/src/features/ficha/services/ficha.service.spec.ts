@@ -348,6 +348,7 @@ describe('FichaService', () => {
       campanhaServiceDublado as unknown as CampanhaService,
       campanhaGateway as unknown as CampanhaGateway,
       storageProvider as unknown as StorageProvider,
+    { execute: (operacao: () => Promise<unknown>) => operacao() } as never,
     );
   });
 
@@ -2062,16 +2063,16 @@ describe('FichaService', () => {
         dados: separarDados({ ...vazia, estado: { ...vazia.estado, ...estado } }) as never,
       });
       const antes = comEstado({ vidaAtual: 20 });
-      service.emitirRecortesAlterados(antes, comEstado({ vidaAtual: 20, dinheiro: 900 }));
+      service.emitirRecortesAlterados({ anterior: antes, posterior: comEstado({ vidaAtual: 20, dinheiro: 900 }) });
       expect(campanhaGateway.emitirFichaRecortesAlterados).not.toHaveBeenCalled();
 
-      service.emitirRecortesAlterados(antes, comEstado({ vidaAtual: 19 }));
+      service.emitirRecortesAlterados({ anterior: antes, posterior: comEstado({ vidaAtual: 19 }) });
       expect(campanhaGateway.emitirFichaRecortesAlterados).toHaveBeenLastCalledWith({
         campanhaId: 3, fichas: true, membros: false,
       });
-      service.emitirRecortesAlterados(antes, comEstado({
+      service.emitirRecortesAlterados({ anterior: antes, posterior: comEstado({
         vidaAtual: 20, condicoes: [{ id: 'c1', condicao: CondicaoEnum.INCONSCIENTE }],
-      }));
+      }) });
       expect(campanhaGateway.emitirFichaRecortesAlterados).toHaveBeenLastCalledWith({
         campanhaId: 3, fichas: true, membros: true,
       });

@@ -133,8 +133,8 @@ describe("FichaAgenteService", () => {
     it("avisa a campanha em que a ficha estava ao gravar (m15-01)", async () => {
         await alterar();
         expect(fichaService.emitirRecortesAlterados).toHaveBeenCalledOnce();
-        const [antes, depois] = fichaService.emitirRecortesAlterados.mock.calls[0] as [
-            typeof registro & { dados: AgenteFichaDto }, typeof registro & { dados: AgenteFichaDto },
+        const [{ anterior: antes, posterior: depois }] = fichaService.emitirRecortesAlterados.mock.calls[0] as [
+            Record<"anterior" | "posterior", typeof registro & { dados: AgenteFichaDto }>,
         ];
         expect([antes.campanhaId, depois.campanhaId]).toEqual([3, 3]);
         expect(antes.dados.estado.vidaAtual).toBe(20);

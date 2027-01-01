@@ -86,6 +86,7 @@ describe("FichaService: versão das regras", () => {
         service = new FichaService(
             { ...escritas, ...leituras } as never, campanhas as never, campanhaService as never,
             gateway as never, armazenamento as never,
+            { execute: (operacao: () => Promise<unknown>) => operacao() } as never,
         );
     });
 

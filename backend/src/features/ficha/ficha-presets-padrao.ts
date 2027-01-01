@@ -6,10 +6,10 @@ import type { FichaRolagemDto } from "@contratados-rpg/shared/dtos/ficha";
  * atributo-como-fonte-de-dados (m3-29): cada ponto de Destreza é 1d6 rolado na Iniciativa.
  */
 export const PRESET_INICIATIVA_PADRAO: FichaRolagemDto = {
-  nome: "Iniciativa",
-  formula: "DESd6",
-  descricao:
-    "Quantidade de dados rolados para a iniciativa. Essa quantidade é relativa ao seu atributo " +
-    "de DESTREZA, sendo cada ponto neste atributo 1 dado de 6 faces (D6) a ser rolado na " +
-    "Iniciativa, somando todos para obter o valor total.",
+    nome: "Iniciativa",
+    formula: "DESd6",
+    descricao:
+        "Quantidade de dados rolados para a iniciativa. Essa quantidade é relativa ao seu atributo " +
+        "de DESTREZA, sendo cada ponto neste atributo 1 dado de 6 faces (D6) a ser rolado na " +
+        "Iniciativa, somando todos para obter o valor total.",
 };

@@ -8993,6 +8993,235 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Avalia a reserva da identidade de rolagem segundo o estado atual da ficha."
     },
+    "FichaAlvoListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAlvoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioAlvoId"
+        ],
+        "additionalProperties": false,
+        "description": "As fichas que um jogador da campanha enxerga, pedidas por quem monta a tela dele."
+    },
+    "FichaMembroListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "membro": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "campanhaId",
+            "membro"
+        ],
+        "additionalProperties": false,
+        "description": "As fichas que o papel de um membro enxerga na campanha."
+    },
+    "FichaMembroAlvoConferirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem precisa ser membro, não espectador. `campanhaId` nulo é ficha solta: ninguém qualifica."
+    },
+    "FichaMestreAlvoConferirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem precisa ser mestre da campanha."
+    },
+    "FichaMestreConferirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem cria ameaça: mestre desta campanha ou, sem campanha, de alguma."
+    },
+    "FichaInventarioTransferenciaGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "dados": {
+                "$ref": "#/components/schemas/FichaJogadorDadosDto"
+            },
+            "campanhaId": {
+                "type": "number"
+            },
+            "itens": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CampanhaInventarioItemDto"
+                }
+            }
+        },
+        "required": [
+            "id",
+            "dados",
+            "campanhaId",
+            "itens"
+        ],
+        "additionalProperties": false,
+        "description": "As duas gravações de uma transferência de item entre a ficha e o inventário de esquadrão."
+    },
+    "FichaEntradaCampanhaAvisarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/FichaCriadaDto"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "JOGADOR",
+                    "CRIATURA",
+                    "NPC"
+                ]
+            },
+            "oculta": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "ficha",
+            "tipo",
+            "oculta"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha que acabou de entrar numa campanha, com o que decide quem é avisado."
+    },
+    "FichaRecortesEmitirDto": {
+        "type": "object",
+        "properties": {
+            "anterior": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "posterior": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "tipoForcado": {
+                "type": "string",
+                "enum": [
+                    "JOGADOR",
+                    "CRIATURA",
+                    "NPC"
+                ]
+            }
+        },
+        "required": [
+            "anterior",
+            "posterior"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha antes e depois de uma mudança, para avisar só as listas que mudaram."
+    },
+    "FichaVisibilidadeAvaliarDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "ficha",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Se um usuário enxerga a ficha, e como."
+    },
+    "FichaAcessoMotorConferirDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "ficha",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "A trava da versão das regras para um usuário sobre uma ficha."
+    },
+    "FichaMestreOriginalConferirDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "ficha",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Se o usuário é o mestre da campanha onde está a ficha de que esta é cópia."
+    },
+    "FichaComPermissaoRecuperadaDto": {
+        "type": "object",
+        "properties": {
+            "ficha": {
+                "$ref": "#/components/schemas/FichaRecuperadaDto"
+            },
+            "podeEditar": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "ficha",
+            "podeEditar"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha com o que quem pediu pode fazer nela."
+    },
     "FichaAtributosDto": {
         "type": "object",
         "properties": {

@@ -1,11 +1,12 @@
-import type { FichaJogadorDadosDto } from '@contratados-rpg/shared/dtos/ficha';
+import type { FichaJogadorDadosDto } from "@contratados-rpg/shared/dtos/ficha";
+import { copyWith } from "../../../core/utils/copy-with.util";
 
 /**
  * Campos de `FichaJogadorDadosDto` visíveis só para **dono** ou **mestre** — nunca para um
  * visualizador só-acesso (§14). Introduzido pela `historia` (m3-50); `anotacoes` entra na m3-51,
  * mesmo mecanismo (item 4 — "gate de visualização, igual à História").
  */
-export const CAMPOS_PRIVADOS_FICHA: readonly (keyof FichaJogadorDadosDto)[] = ['historia', 'anotacoes'];
+export const CAMPOS_PRIVADOS_FICHA: readonly (keyof FichaJogadorDadosDto)[] = ["historia", "anotacoes"];
 
 /**
  * Remove os `CAMPOS_PRIVADOS_FICHA` de um `dados` de ficha. Reusado por
@@ -15,11 +16,15 @@ export const CAMPOS_PRIVADOS_FICHA: readonly (keyof FichaJogadorDadosDto)[] = ['
  * dono/mestre, que recuperam o valor atualizado via REST).
  */
 export function omitirCamposPrivados(dados: FichaJogadorDadosDto): FichaJogadorDadosDto {
-  const dadosFiltrados = { ...dados };
-  for (const campo of CAMPOS_PRIVADOS_FICHA) {
-    delete dadosFiltrados[campo];
-  }
-  return dadosFiltrados;
+    // Parte de uma cópia
+    const dadosFiltrados = copyWith<FichaJogadorDadosDto>(dados);
+
+    // E tira dela os campos privados
+    for (const campo of CAMPOS_PRIVADOS_FICHA) {
+        delete dadosFiltrados[campo];
+    }
+
+    return dadosFiltrados;
 }
 
 /**
@@ -31,11 +36,17 @@ export function omitirCamposPrivados(dados: FichaJogadorDadosDto): FichaJogadorD
  * Não muta os documentos recebidos.
  */
 export function preservarCamposPrivados<T extends object>(armazenados: object, recebidos: T): T {
-  const preservados = { ...recebidos } as Record<string, unknown>;
-  for (const campo of CAMPOS_PRIVADOS_FICHA) {
-    if (!(campo in preservados) && campo in armazenados) {
-      preservados[campo] = (armazenados as Record<string, unknown>)[campo];
+    // Parte do que foi recebido
+    const preservados = copyWith<object>(recebidos) as Record<string, unknown>;
+
+    // E devolve a ele o campo privado que não veio
+    for (const campo of CAMPOS_PRIVADOS_FICHA) {
+        if (!(campo in preservados) && campo in armazenados) {
+            preservados[campo] = (armazenados as Record<string, unknown>)[campo];
+        }
     }
-  }
-  return preservados as T;
+
+    const completo = preservados as T;
+
+    return completo;
 }

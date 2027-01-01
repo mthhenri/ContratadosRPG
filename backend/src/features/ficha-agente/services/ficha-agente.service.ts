@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type {
     FichaCombateSincronizarDto,
     FichaInternoCriarDto,
-    FichaRecuperadaDto,
+    FichaRecortesEmitirDto, FichaRecuperadaDto,
     FichaRecuperarDto,
 } from "@contratados-rpg/shared/dtos/ficha";
 import type { UsuarioRecuperarDto } from "@contratados-rpg/shared/dtos/usuario";
@@ -700,7 +700,12 @@ export class FichaAgenteService {
         // As listas da campanha.
         const antes = this.montarRegistro(nova, nova.antes);
         const depois = this.montarRegistro(nova, nova.depois);
-        this.fichaService.emitirRecortesAlterados(antes, depois);
+        const fichaRecortesEmitirDto: FichaRecortesEmitirDto = {
+            anterior: antes,
+            posterior: depois,
+        };
+
+        this.fichaService.emitirRecortesAlterados(fichaRecortesEmitirDto);
 
         // O combate aberto, se o que ele mostra mudou.
         if (gravacao.combateAvisa || nova.campanhaId === null) return;

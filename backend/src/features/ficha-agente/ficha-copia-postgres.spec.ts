@@ -76,7 +76,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
                 avisarFichaMudouDeRecorte: () => Promise.resolve(),
                 emitirFichaCriada: () => undefined,
             } as never,
-            armazenamento as never,
+            armazenamento as never, new TransactionService(conexao),
         );
         agentes = new FichaAgenteService(
             fichaService, fichas, new FichaMudancaRepository(conexao),

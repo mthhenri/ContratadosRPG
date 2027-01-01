@@ -74,7 +74,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("ficha 5.0.0 no Postgr
         conexao = knex(configuracao);
         fichas = new FichaRepository(conexao);
         const fichaService = new FichaService(
-            fichas, new CampanhaRepository(conexao), {} as never, {} as never, {} as never,
+            fichas, new CampanhaRepository(conexao), {} as never, {} as never, {} as never, new TransactionService(conexao),
         );
         service = new FichaAgenteService(
             fichaService, fichas, new FichaMudancaRepository(conexao),

@@ -14,3 +14,4 @@ export * from './ficha-medias-esquadrao.dtos';
 export * from './ficha-arquivo.dtos';
 export * from "./ficha-resumo-motor.dtos";
 export * from "./ficha-leitura.dtos";
+export * from "./ficha-service.dtos";

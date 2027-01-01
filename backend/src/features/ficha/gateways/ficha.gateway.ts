@@ -5,6 +5,14 @@ import { obterUsuarioConexao, type EntradaSalaResultado } from "../../../core/ga
 import { salaFicha } from "../../../core/gateway/salas";
 import { FichaService } from "../services/ficha.service";
 
+const ENTRADA_RECUSADA: EntradaSalaResultado = {
+    sucesso: false,
+};
+
+const ENTRADA_ACEITA: EntradaSalaResultado = {
+    sucesso: true,
+};
+
 /** Entrada e saída da sala da ficha 4.1.x. Divide a conexão com o `CampanhaGateway`. */
 @WebSocketGateway()
 export class FichaGateway {
@@ -13,25 +21,40 @@ export class FichaGateway {
     /** A mesma permissão de visualização do REST (§14) decide quem entra. */
     @SubscribeMessage("ficha:entrar")
     async entrar(
-        @ConnectedSocket() cliente: Socket, @MessageBody() dto: FichaRecuperarDto,
+        @ConnectedSocket() cliente: Socket,
+        @MessageBody() dto: FichaRecuperarDto,
     ): Promise<EntradaSalaResultado> {
+        // Só conexão identificada entra
         const usuario = obterUsuarioConexao(cliente);
-        if (!usuario) return { sucesso: false };
 
-        try {
-            await this.fichaService.recuperarFicha({ id: dto.id }, usuario);
-        } catch {
-            return { sucesso: false };
+        if (!usuario) {
+            return ENTRADA_RECUSADA;
         }
 
-        await cliente.join(salaFicha(dto.id));
-        return { sucesso: true };
+        // Quem não pode ver a ficha é recusado
+        try {
+            const fichaRecuperarDto: FichaRecuperarDto = {
+                id: dto.id,
+            };
+
+            await this.fichaService.recuperarFicha(fichaRecuperarDto, usuario);
+        } catch {
+            return ENTRADA_RECUSADA;
+        }
+
+        // Entra na sala dela
+        const sala = salaFicha(dto.id);
+
+        await cliente.join(sala);
+
+        return ENTRADA_ACEITA;
     }
 
     @SubscribeMessage("ficha:sair")
-    async sair(
-        @ConnectedSocket() cliente: Socket, @MessageBody() dto: FichaSalaSairDto,
-    ): Promise<void> {
-        await cliente.leave(salaFicha(dto.id));
+    async sair(@ConnectedSocket() cliente: Socket, @MessageBody() dto: FichaSalaSairDto): Promise<void> {
+        // Sai da sala da ficha
+        const sala = salaFicha(dto.id);
+
+        await cliente.leave(sala);
     }
 }
