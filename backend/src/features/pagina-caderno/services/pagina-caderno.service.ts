@@ -1015,7 +1015,7 @@ export class PaginaCadernoService {
     private async recuperarPapelMembro(dto: CampanhaMembroInternoRecuperarDto): Promise<TipoCampanhaMembroPapelEnum> {
         const membro = await this.campanhaRepository.recuperarMembro(dto);
 
-        if (!membro || this.campanhaService.ehEspectador(membro.papel)) {
+        if (!membro || this.campanhaService.ehEspectador(membro)) {
             throw new UnauthorizedAccessException();
         }
 

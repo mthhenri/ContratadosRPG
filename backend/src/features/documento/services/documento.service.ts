@@ -491,7 +491,7 @@ export class DocumentoService {
 
   /** O recorte único: só o mestre lê um documento que ainda não foi revelado. */
   private podeLerNaoReveladas(papel: TipoCampanhaMembroPapelEnum): boolean {
-    return this.campanhaService.ehMestre(papel);
+    return this.campanhaService.ehMestre({ papel });
   }
 
   /**
@@ -519,7 +519,7 @@ export class DocumentoService {
     usuarioAtivo: JwtPayload,
   ): Promise<DocumentoRecuperadoDto> {
     const { documento, papel } = await this.recuperarLegivel(id, usuarioAtivo);
-    if (!this.campanhaService.ehMestre(papel)) {
+    if (!this.campanhaService.ehMestre({ papel })) {
       throw new UnauthorizedAccessException();
     }
     return documento;
@@ -543,7 +543,7 @@ export class DocumentoService {
   /** Exige ser o mestre da campanha — quem cria, edita, ordena e revela documentos. */
   private async validarMestre(campanhaId: number, usuarioAtivo: JwtPayload): Promise<void> {
     const papel = await this.validarMembro(campanhaId, usuarioAtivo);
-    if (!this.campanhaService.ehMestre(papel)) {
+    if (!this.campanhaService.ehMestre({ papel })) {
       throw new UnauthorizedAccessException();
     }
   }

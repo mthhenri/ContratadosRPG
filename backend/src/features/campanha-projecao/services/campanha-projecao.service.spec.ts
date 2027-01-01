@@ -67,8 +67,8 @@ describe('CampanhaProjecaoService', () => {
     campanhaServico = {
       listarMembrosComoAlvo: vi.fn().mockResolvedValue([]),
       validarMembro: vi.fn(),
-      ehEspectador: vi.fn((papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
-      ehMestre: vi.fn((papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.MESTRE),
+      ehEspectador: vi.fn(({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
+      ehMestre: vi.fn(({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.MESTRE),
     };
     encontroServico = {
       recuperarEncontroAtivoParaEspectador: vi.fn().mockResolvedValue(null),
@@ -154,7 +154,8 @@ describe('CampanhaProjecaoService', () => {
         campanhaId: 3,
         usuarioAtivoId: usuarioEspectador.sub,
         usuarioAtivoEhMestre: false,
-      }, campanhaPersistida);
+        motor: undefined,
+      });
       expect(resultado.fichas).toBe(fichasDoPainel);
       expect(resultado.membros).toBe(membrosDoPainel);
     });
@@ -279,7 +280,8 @@ describe('CampanhaProjecaoService', () => {
         campanhaId: 3,
         usuarioAtivoId: usuarioJogador.sub,
         usuarioAtivoEhMestre: false,
-      }, campanhaPersistida);
+        motor: undefined,
+      });
       expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 3,
         usuarioId: usuarioJogador.sub,

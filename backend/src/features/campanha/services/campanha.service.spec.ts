@@ -106,6 +106,7 @@ describe('CampanhaService', () => {
     service = new CampanhaService(
       repositorio as unknown as CampanhaRepository,
       campanhaGateway as unknown as CampanhaGateway,
+      { execute: vi.fn((operacao: () => unknown) => operacao()) } as never,
     );
   });
 

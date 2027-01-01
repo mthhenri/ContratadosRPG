@@ -1760,6 +1760,78 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "A prévia de uma campanha só abre para o mestre dela."
     },
+    "CampanhaPapelConferirDto": {
+        "type": "object",
+        "properties": {
+            "papel": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR",
+                    "ESPECTADOR"
+                ]
+            }
+        },
+        "required": [
+            "papel"
+        ],
+        "additionalProperties": false,
+        "description": "O papel de um membro, para saber o que ele é na campanha."
+    },
+    "CampanhaMembrosAlvoListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAtivoId": {
+                "type": "number"
+            },
+            "usuarioAtivoEhMestre": {
+                "type": "boolean"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ]
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioAtivoId",
+            "usuarioAtivoEhMestre"
+        ],
+        "additionalProperties": false,
+        "description": "Os membros como alguém os vê, numa campanha já conferida por quem chama."
+    },
+    "CampanhaMembroSalasRecalibrarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            },
+            "papel": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR",
+                    "ESPECTADOR"
+                ]
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioId",
+            "papel"
+        ],
+        "additionalProperties": false,
+        "description": "As salas de um membro depois que o papel dele muda ou ele sai."
+    },
     "CenaLinhaDto": {
         "type": "object",
         "properties": {
@@ -21486,7 +21558,7 @@ export const operacoesContratosPublicos = {
         "caminho": "/campanha/:id/membro/:usuarioId/papel",
         "tag": "Campanhas",
         "publica": false,
-        "requestSchema": "Omit",
+        "requestSchema": "CampanhaMembroPapelAlterarDto",
         "responseSchema": "CampanhaMembroPapelAlteradoDto"
     },
     "CampanhaController_removerMembro": {
@@ -21555,7 +21627,7 @@ export const operacoesContratosPublicos = {
         "caminho": "/campanha/:id/inventario/item/:itemId",
         "tag": "Campanhas",
         "publica": false,
-        "requestSchema": "Omit",
+        "requestSchema": "CampanhaInventarioItemAlterarDto",
         "responseSchema": "CampanhaInventarioDto"
     },
     "CampanhaController_removerItemInventario": {
@@ -21572,7 +21644,7 @@ export const operacoesContratosPublicos = {
         "caminho": "/campanha/:id/inventario/item/:itemId/quantidade",
         "tag": "Campanhas",
         "publica": false,
-        "requestSchema": "object",
+        "requestSchema": "CampanhaInventarioItemQuantidadeAjustarDto",
         "responseSchema": "CampanhaInventarioDto"
     },
     "CampanhaProjecaoController_recuperarPainelEspectador": {

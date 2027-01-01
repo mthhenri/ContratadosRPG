@@ -316,13 +316,13 @@ describe('FichaService', () => {
     campanhaServiceDublado = {
       validarAcessoInventario: vi.fn(),
       ehEspectador: vi.fn(
-        (papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR,
+        ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR,
       ),
       ehJogador: vi.fn(
-        (papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.JOGADOR,
+        ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.JOGADOR,
       ),
       ehMestre: vi.fn(
-        (papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.MESTRE,
+        ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.MESTRE,
       ),
     };
     campanhaGateway = {

@@ -228,7 +228,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_FICHA === "1")("cópia de ficha no Po
         expect((await abrir(id, colega)).podeEditar).toBe(true);
         expect((await noSite(() => copias.lerOriginal({ id }, colega))).id).toBe(originalId);
 
-        const service = new CampanhaService(campanhas, {} as never);
+        const service = new CampanhaService(campanhas, {} as never, {} as never);
         const membros = await noSite(() => service.listarMembros({ campanhaId: nova }, colega));
         const [ficha] = membros.flatMap((membro) => membro.fichas);
         expect(ficha).toMatchObject({

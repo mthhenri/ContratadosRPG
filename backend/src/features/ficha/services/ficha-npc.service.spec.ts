@@ -87,8 +87,8 @@ describe("FichaService — NPC (m4-07)", () => {
         service = new FichaService(
             repositorio as unknown as FichaRepository,
             campanha as unknown as CampanhaRepository,
-            { ehEspectador: (papel: TipoCampanhaMembroPapelEnum) =>
-                CampanhaService.prototype.ehEspectador(papel) } as CampanhaService,
+            { ehEspectador: ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) =>
+                CampanhaService.prototype.ehEspectador({ papel }) } as CampanhaService,
             gateway as unknown as CampanhaGateway,
             {} as StorageProvider,
         );

@@ -30,8 +30,8 @@ function criarContexto() {
   const documentoRepositorio = { recuperarPorId: vi.fn().mockResolvedValue(documento) };
   const campanhaService = {
     validarMembro: vi.fn().mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.ESPECTADOR }),
-    ehMestre: vi.fn((papel) => papel === TipoCampanhaMembroPapelEnum.MESTRE),
-    ehEspectador: vi.fn((papel) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
+    ehMestre: vi.fn(({ papel }) => papel === TipoCampanhaMembroPapelEnum.MESTRE),
+    ehEspectador: vi.fn(({ papel }) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
   };
   const campanhaRepositorio = {
     recuperarPorId: vi.fn().mockResolvedValue({ id: 3 }),

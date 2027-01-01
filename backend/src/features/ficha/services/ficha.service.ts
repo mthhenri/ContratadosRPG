@@ -172,7 +172,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
     });
-    if (!membroAtivo || this.campanhaService.ehEspectador(membroAtivo.papel)) {
+    if (!membroAtivo || this.campanhaService.ehEspectador(membroAtivo)) {
       throw new UnauthorizedAccessException();
     }
 
@@ -225,7 +225,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: usuarioAtivo.sub,
     });
-    if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado.papel)) {
+    if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado)) {
       throw new UnauthorizedAccessException();
     }
     return membroEncontrado;
@@ -267,7 +267,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: dto.usuarioAlvoId,
     });
-    if (!membroAlvo || !this.campanhaService.ehJogador(membroAlvo.papel)) {
+    if (!membroAlvo || !this.campanhaService.ehJogador(membroAlvo)) {
       throw new UnauthorizedAccessException();
     }
 
@@ -323,7 +323,7 @@ export class FichaService {
       campanhaId: fichaEncontrada.campanhaId,
       usuarioId: usuarioAtivo.sub,
     });
-    if (!membroAtivo || !this.campanhaService.ehMestre(membroAtivo.papel)) {
+    if (!membroAtivo || !this.campanhaService.ehMestre(membroAtivo)) {
       throw new UnauthorizedAccessException();
     }
 
@@ -331,7 +331,7 @@ export class FichaService {
       campanhaId: fichaEncontrada.campanhaId,
       usuarioId: dto.usuarioAlvoId,
     });
-    if (!membroAlvo || !this.campanhaService.ehJogador(membroAlvo.papel)) {
+    if (!membroAlvo || !this.campanhaService.ehJogador(membroAlvo)) {
       throw new UnauthorizedAccessException();
     }
 
@@ -1823,7 +1823,7 @@ export class FichaService {
       // (decisão de produto #4: "uma concessão em usuario_ficha_acesso não amplia este papel").
       // Checado antes da posse para não deixar a ficha antiga do ex-jogador escapar pelo `return`
       // logo abaixo.
-      if (membroEncontrado && this.campanhaService.ehEspectador(membroEncontrado.papel)) {
+      if (membroEncontrado && this.campanhaService.ehEspectador(membroEncontrado)) {
         throw new UnauthorizedAccessException();
       }
       if (ficha.usuarioId === usuarioId) {
@@ -1923,7 +1923,7 @@ export class FichaService {
       });
       // m8-02: mesmo racional de `validarPermissaoVisualizacao` — espectador nunca edita ficha,
       // nem a própria, checado antes da posse.
-      if (membroEncontrado && this.campanhaService.ehEspectador(membroEncontrado.papel)) {
+      if (membroEncontrado && this.campanhaService.ehEspectador(membroEncontrado)) {
         throw new UnauthorizedAccessException();
       }
       if (ficha.usuarioId === usuarioAtivo.sub) {
@@ -1977,7 +1977,7 @@ export class FichaService {
       campanhaId: dto.campanhaId,
       usuarioId: dto.usuarioId,
     });
-    if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado.papel)) {
+    if (!membroEncontrado || this.campanhaService.ehEspectador(membroEncontrado)) {
       throw new ResourceNotFoundException('Membro');
     }
     return membroEncontrado;

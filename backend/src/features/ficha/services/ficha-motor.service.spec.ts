@@ -41,9 +41,9 @@ describe("FichaService: versão das regras", () => {
     };
     const campanhaService = {
         validarAcessoInventario: vi.fn(),
-        ehEspectador: (papel: TipoCampanhaMembroPapelEnum) => papel === ESPECTADOR,
-        ehJogador: (papel: TipoCampanhaMembroPapelEnum) => papel === JOGADOR,
-        ehMestre: (papel: TipoCampanhaMembroPapelEnum) => papel === MESTRE,
+        ehEspectador: ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === ESPECTADOR,
+        ehJogador: ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === JOGADOR,
+        ehMestre: ({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === MESTRE,
     };
     // Aceita qualquer emissão: nenhuma recusa pode chegar a emitir.
     const emissao = vi.fn();

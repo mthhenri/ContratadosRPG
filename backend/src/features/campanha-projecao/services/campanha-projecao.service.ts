@@ -3,7 +3,7 @@ import type {
     CampanhaEncontroEspectadorRecuperarDto,
     CampanhaIdentidadeSeguraDto,
     CampanhaMembroInternoRecuperarDto,
-    CampanhaMembrosInternoListarDto,
+    CampanhaMembrosAlvoListarDto,
     CampanhaMestrePreviaValidarDto,
     CampanhaPainelAcessoValidarDto,
     CampanhaPainelEspectadorDto,
@@ -102,10 +102,11 @@ export class CampanhaProjecaoService {
         };
 
         // `membros` só resolve o nome do dono de cada ficha: nunca amplia `acessoCompleto`.
-        const campanhaMembrosInternoListarDto: CampanhaMembrosInternoListarDto = {
+        const campanhaMembrosAlvoListarDto: CampanhaMembrosAlvoListarDto = {
             campanhaId: dto.campanhaId,
             usuarioAtivoId: usuarioAtivo.sub,
             usuarioAtivoEhMestre: false,
+            motor: campanha.motor,
         };
 
         const rolagemFeedPublicoListarDto: RolagemFeedPublicoListarDto = {
@@ -121,7 +122,7 @@ export class CampanhaProjecaoService {
         // As quatro leituras de uma vez.
         const [fichas, membros, pagina, cenaAtiva] = await Promise.all([
             this.fichaService.listarFichasParaEspectador(fichaListarDto),
-            this.campanhaService.listarMembrosComoAlvo(campanhaMembrosInternoListarDto, campanha),
+            this.campanhaService.listarMembrosComoAlvo(campanhaMembrosAlvoListarDto),
             this.rolagemRepository.listarFeedPublico(rolagemFeedPublicoListarDto),
             this.cenaService.recuperarCenaAtivaParaEspectador(cenaEspectadorAtivaRecuperarDto),
         ]);
@@ -226,10 +227,11 @@ export class CampanhaProjecaoService {
         const fichas = await this.fichaService.listarFichasParaAlvo(dto);
 
         // A mesma consulta de equipe do mestre, mas com a identidade do **alvo**.
-        const campanhaMembrosInternoListarDto: CampanhaMembrosInternoListarDto = {
+        const campanhaMembrosAlvoListarDto: CampanhaMembrosAlvoListarDto = {
             campanhaId: dto.campanhaId,
             usuarioAtivoId: dto.usuarioAlvoId,
             usuarioAtivoEhMestre: false,
+            motor: campanha.motor,
         };
 
         const rolagemFeedMembroListarDto: RolagemFeedMembroListarDto = {
@@ -240,7 +242,7 @@ export class CampanhaProjecaoService {
 
         // As três leituras de uma vez.
         const [membros, feed, encontroAtivo] = await Promise.all([
-            this.campanhaService.listarMembrosComoAlvo(campanhaMembrosInternoListarDto, campanha),
+            this.campanhaService.listarMembrosComoAlvo(campanhaMembrosAlvoListarDto),
             this.rolagemRepository.listarFeedMembro(rolagemFeedMembroListarDto),
             this.encontroService.recuperarEncontroAtivoParaAlvo(dto),
         ]);
@@ -327,7 +329,7 @@ export class CampanhaProjecaoService {
         };
 
         const membro = await this.campanhaService.validarMembro(campanhaMembroInternoRecuperarDto);
-        if (!this.campanhaService.ehEspectador(membro.papel) && !this.campanhaService.ehMestre(membro.papel)) {
+        if (!this.campanhaService.ehEspectador(membro) && !this.campanhaService.ehMestre(membro)) {
             throw new UnauthorizedAccessException();
         }
 
@@ -353,7 +355,7 @@ export class CampanhaProjecaoService {
         };
 
         const membro = await this.campanhaService.validarMembro(campanhaMembroInternoRecuperarDto);
-        if (!this.campanhaService.ehMestre(membro.papel)) throw new UnauthorizedAccessException();
+        if (!this.campanhaService.ehMestre(membro)) throw new UnauthorizedAccessException();
 
         return campanha;
     }

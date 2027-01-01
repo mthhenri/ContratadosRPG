@@ -806,3 +806,23 @@ export interface CampanhaPreviaJogadorFichaRecuperarDto {
 export interface CampanhaMestrePreviaValidarDto {
   readonly campanhaId: number;
 }
+
+/** O papel de um membro, para saber o que ele é na campanha. */
+export interface CampanhaPapelConferirDto {
+  readonly papel: TipoCampanhaMembroPapelEnum;
+}
+
+/** Os membros como alguém os vê, numa campanha já conferida por quem chama. */
+export interface CampanhaMembrosAlvoListarDto {
+  readonly campanhaId: number;
+  readonly usuarioAtivoId: number;
+  readonly usuarioAtivoEhMestre: boolean;
+  readonly motor?: TipoMotorEnum;
+}
+
+/** As salas de um membro depois que o papel dele muda ou ele sai. */
+export interface CampanhaMembroSalasRecalibrarDto {
+  readonly campanhaId: number;
+  readonly usuarioId: number;
+  readonly papel: TipoCampanhaMembroPapelEnum | null;
+}

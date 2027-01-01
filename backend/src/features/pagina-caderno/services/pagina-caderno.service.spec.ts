@@ -121,7 +121,7 @@ describe('PaginaCadernoService', () => {
       emitirPaginaEsquadraoExcluida: vi.fn(),
     };
     campanhaServico = {
-      ehEspectador: vi.fn((papel: TipoCampanhaMembroPapelEnum) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
+      ehEspectador: vi.fn(({ papel }: { papel: TipoCampanhaMembroPapelEnum }) => papel === TipoCampanhaMembroPapelEnum.ESPECTADOR),
     };
     service = new PaginaCadernoService(
       paginaRepositorio as unknown as PaginaCadernoRepository,
