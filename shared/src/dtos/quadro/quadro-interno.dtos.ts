@@ -1,4 +1,7 @@
 import type {
+  QuadroRecursoContadoEnum,
+  TipoCampanhaMembroPapelEnum,
+  TipoDocumentoEnum,
   TipoPaginaCadernoEnum,
   TipoQuadroCategoriaCorEnum,
   TipoQuadroEnum,
@@ -6,6 +9,7 @@ import type {
   TipoQuadroZonaEnum,
 } from '../../enums';
 import type {
+  QuadroAcaoDto,
   QuadroAncoraPontoDto,
   QuadroAncoraTrechoDto,
   QuadroDocumentoDto,
@@ -246,4 +250,467 @@ export interface QuadroPaginaInternoRecuperadaDto {
 /** Entrada interna da leitura de uma página pelo quadro. */
 export interface QuadroPaginaInternoRecuperarDto {
   readonly id: number;
+}
+
+/** Um lugar pelo id. */
+export interface QuadroLugarRecuperarDto {
+  readonly id: number;
+}
+
+/** Uma nota pelo id. */
+export interface QuadroNotaRecuperarDto {
+  readonly id: number;
+}
+
+/** Um fio pelo id. */
+export interface QuadroFioRecuperarDto {
+  readonly id: number;
+}
+
+/** Os fios que tocam um lugar. */
+export interface QuadroLugarFiosListarDto {
+  readonly lugarId: number;
+}
+
+/** Exclusão lógica dos fios que tocam um lugar. */
+export interface QuadroLugarFiosExcluirDto {
+  readonly lugarId: number;
+}
+
+/** Uma zona pelo id. */
+export interface QuadroZonaRecuperarDto {
+  readonly id: number;
+}
+
+/** Uma categoria pelo id. */
+export interface QuadroCategoriaRecuperarDto {
+  readonly id: number;
+}
+
+/** Trava de um quadro até o fim da transação. */
+export interface QuadroTravarDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** Quantos registros ativos de um recurso o quadro tem. */
+export interface QuadroRecursoContarDto {
+  readonly recurso: QuadroRecursoContadoEnum;
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** Documento ocultado: os lugares dele saem do quadro dos jogadores. */
+export interface QuadroDocumentoOcultarDto {
+  readonly documentoId: number;
+}
+
+/** Documento revelado de novo: os lugares dele voltam. */
+export interface QuadroDocumentoReveladoAnunciarDto {
+  readonly documentoId: number;
+}
+
+/** Página criada fora do quadro, a prender na zona "Do Caderno". */
+export interface QuadroPaginaNovaPrenderDto {
+  readonly paginaId: number;
+  readonly usuarioId: number;
+}
+
+/** A página já lida, pronta para ganhar o lugar. */
+export interface QuadroPaginaNovaGravarDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+  readonly paginaId: number;
+  readonly privado: boolean;
+  readonly usuarioId: number;
+}
+
+/** O que a página nova criou; `null` quando não foi preciso. */
+export interface QuadroPaginaNovaGravadaDto {
+  readonly zonaId: number | null;
+  readonly lugarId: number | null;
+}
+
+/** Página cujo conteúdo ou visibilidade mudou. */
+export interface QuadroPaginaAnunciarDto {
+  readonly paginaId: number;
+}
+
+/** Página do esquadrão que virou "Só eu vejo". */
+export interface QuadroPaginaPrivarDto {
+  readonly paginaId: number;
+  readonly autorId: number;
+}
+
+/** Citações a apagar antes de a página privada passar ao esquadrão. */
+export interface QuadroPaginaCitacoesLimparDto {
+  readonly paginaId: number;
+  readonly conteudoMarkdown: string;
+}
+
+/** Página privada que passou ao esquadrão. */
+export interface QuadroPaginaCompartilharDto {
+  readonly paginaId: number;
+}
+
+/** Os lugares de uma página, nos dois quadros. */
+export interface QuadroPaginaLugaresListarDto {
+  readonly paginaId: number;
+}
+
+/** Os lugares de um documento no quadro dos jogadores. */
+export interface QuadroDocumentoLugaresListarDto {
+  readonly documentoId: number;
+}
+
+/** Item que virou "Só eu vejo": os demais perdem o lugar. */
+export interface QuadroItemPrivadoAvisarDto {
+  readonly campanhaId: number;
+  readonly autorId: number;
+  readonly lugares: readonly QuadroLugarInternoRecuperadoDto[];
+  readonly notaIds?: readonly number[];
+  readonly paginaIds?: readonly number[];
+}
+
+/** Lugares cujos fios vão junto. */
+export interface QuadroLugaresRecolherDto {
+  readonly lugares: readonly QuadroLugarInternoRecuperadoDto[];
+}
+
+/** O que sai de um quadro, antes de ser agrupado por quem recebe. */
+export interface QuadroRemovidosDto {
+  readonly lugares: readonly QuadroLugarInternoRecuperadoDto[];
+  readonly fios: readonly QuadroFioInternoRecuperadoDto[];
+}
+
+/** O que foi lido de um item antes de ele ser excluído. */
+export interface QuadroRemocaoPreparadaDto {
+  readonly tipoItem: TipoQuadroItemEnum;
+  readonly itemId: number;
+  readonly lugares: readonly QuadroLugarInternoRecuperadoDto[];
+  readonly fios: readonly QuadroFioInternoRecuperadoDto[];
+  readonly pagina: QuadroPaginaInternoRecuperadaDto | null;
+}
+
+/** Aviso do que saiu; `recemOcultados` são os lugares que acabaram de ser ocultados. */
+export interface QuadroRemovidosEmitirDto {
+  readonly lugares: readonly QuadroLugarInternoRecuperadoDto[];
+  readonly fios: readonly QuadroFioInternoRecuperadoDto[];
+  readonly recemOcultados?: ReadonlySet<number>;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Um grupo de ids removidos: mesma campanha, quadro e audiência. */
+export interface QuadroRemovidosGrupoDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+  readonly audiencia: QuadroAudienciaInternoDto;
+  readonly lugarIds: number[];
+  readonly fioIds: number[];
+}
+
+/** Onde um id removido se agrupa. */
+export interface QuadroRemovidosGrupoRecuperarDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+  readonly audiencia: QuadroAudienciaInternoDto;
+}
+
+/** Aviso de um lugar criado ou alterado. */
+export interface QuadroLugarEmitirDto {
+  readonly lugar: QuadroLugarInternoRecuperadoDto;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Aviso de um fio criado ou alterado. */
+export interface QuadroFioEmitirDto {
+  readonly fio: QuadroFioInternoRecuperadoDto;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Os fios visíveis de um lugar, a avisar. */
+export interface QuadroLugarFiosEmitirDto {
+  readonly lugarId: number;
+}
+
+/** Aviso de uma nota num quadro. */
+export interface QuadroNotaEmitirDto {
+  readonly nota: QuadroNotaInternoRecuperadaDto;
+  readonly quadro: TipoQuadroEnum;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Aviso de uma página no quadro onde mora. */
+export interface QuadroPaginaEmitirDto {
+  readonly pagina: QuadroPaginaInternoRecuperadaDto;
+}
+
+/** Aviso de uma zona criada ou alterada. */
+export interface QuadroZonaEmitirDto {
+  readonly zona: QuadroZonaInternoRecuperadaDto;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** Aviso de uma categoria criada ou alterada. */
+export interface QuadroCategoriaEmitirDto {
+  readonly categoria: QuadroCategoriaInternoRecuperadaDto;
+}
+
+/** `quadro:removido`, só com ids. Sem `audiencia`, é a do quadro inteiro. */
+export interface QuadroRemocaoEmitirDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+  readonly lugarIds?: readonly number[];
+  readonly fioIds?: readonly number[];
+  readonly zonaIds?: readonly number[];
+  readonly categoriaIds?: readonly number[];
+  readonly notaIds?: readonly number[];
+  readonly paginaIds?: readonly number[];
+  readonly audiencia?: QuadroAudienciaInternoDto;
+  readonly acao?: QuadroAcaoDto;
+}
+
+/** A campanha cujo quadro se pede. */
+export interface QuadroContextoResolverDto {
+  readonly campanhaId: number;
+}
+
+/** Quem pede, em que quadro escreve e se escreve. */
+export interface QuadroContextoDto {
+  readonly campanhaId: number;
+  readonly usuarioId: number;
+  readonly papel: TipoCampanhaMembroPapelEnum;
+  readonly quadroProprio: TipoQuadroEnum;
+  readonly escreve: boolean;
+}
+
+/** O quadro a montar, para quem o lê. */
+export interface QuadroMontarDto {
+  readonly contexto: QuadroContextoDto;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** O quadro em que se quer escrever. */
+export interface QuadroEscritaExigirDto {
+  readonly contexto: QuadroContextoDto;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** Uma zona ou categoria que se quer alterar. */
+export interface QuadroRecursoValidarDto {
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+  readonly nome: string;
+}
+
+/** O recurso que se quer criar num quadro. */
+export interface QuadroLimiteValidarDto {
+  readonly recurso: QuadroRecursoContadoEnum;
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** Um id como chegou. */
+export interface QuadroIdValidarDto {
+  readonly id: unknown;
+}
+
+/** Um texto curto como chegou. */
+export interface QuadroTextoValidarDto {
+  readonly texto: unknown;
+  readonly maximo: number;
+  readonly campo: string;
+}
+
+/** O texto da nota como chegou. */
+export interface QuadroNotaConteudoValidarDto {
+  readonly conteudoMarkdown: unknown;
+}
+
+/** O "Só eu vejo" como chegou. */
+export interface QuadroNotaPrivadoValidarDto {
+  readonly privado: unknown;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** Uma posição como chegou. */
+export interface QuadroPosicaoValidarDto {
+  readonly posicaoX: unknown;
+  readonly posicaoY: unknown;
+}
+
+/** Um dos eixos de uma posição, como chegou. */
+export interface QuadroCoordenadaValidarDto {
+  readonly valor: unknown;
+}
+
+/** Um ponto do quadro. */
+export interface QuadroPosicaoDto {
+  readonly posicaoX: number;
+  readonly posicaoY: number;
+}
+
+/** Uma rotação como chegou. */
+export interface QuadroRotacaoValidarDto {
+  readonly rotacao: unknown;
+}
+
+/** O rótulo de um fio como chegou. */
+export interface QuadroRotuloValidarDto {
+  readonly rotulo: unknown;
+}
+
+/** A largura de uma zona como chegou. */
+export interface QuadroZonaLarguraValidarDto {
+  readonly largura: unknown;
+}
+
+/** A cor de uma categoria como chegou. */
+export interface QuadroCorValidarDto {
+  readonly cor: unknown;
+}
+
+/** A categoria pedida para um lugar de um quadro. */
+export interface QuadroCategoriaLugarValidarDto {
+  readonly categoriaId?: number | null;
+  readonly campanhaId: number;
+  readonly quadro: TipoQuadroEnum;
+}
+
+/** A linha do tempo pedida para um lugar. */
+export interface QuadroLinhaLugarValidarDto {
+  readonly linhaZonaId?: number | null;
+  readonly lugar: QuadroLugarInternoRecuperadoDto;
+}
+
+/** O item que se quer prender no quadro. */
+export interface QuadroItemValidarDto {
+  readonly tipoItem: TipoQuadroItemEnum;
+  readonly itemId: number;
+  readonly contexto: QuadroContextoDto;
+}
+
+/** De onde o fio quer sair. */
+export interface QuadroAncoraOrigemValidarDto {
+  readonly ancora?: QuadroAncoraTrechoDto | QuadroAncoraPontoDto | null;
+  readonly origem: QuadroLugarInternoRecuperadoDto;
+}
+
+/** Um ponto numa foto, como chegou. */
+export interface QuadroPontoValidarDto {
+  readonly ancora: QuadroAncoraPontoDto;
+}
+
+/** O ponto remarcado de um fio que já existe. */
+export interface QuadroPontoNovoValidarDto {
+  readonly ancora: QuadroAncoraPontoDto;
+  readonly fio: QuadroFioInternoRecuperadoDto;
+}
+
+/** Um lugar que quem pede precisa poder ver. */
+export interface QuadroLugarVisivelRecuperarDto {
+  readonly id: number;
+}
+
+/** Um lugar que quem pede precisa poder alterar. */
+export interface QuadroLugarEdicaoRecuperarDto {
+  readonly id: number;
+}
+
+/** O lugar e quem o pediu. */
+export interface QuadroLugarComContextoDto {
+  readonly lugar: QuadroLugarInternoRecuperadoDto;
+  readonly contexto: QuadroContextoDto;
+}
+
+/** Uma ponta de fio na campanha de quem pede. */
+export interface QuadroPontaRecuperarDto {
+  readonly lugarId: number;
+  readonly contexto: QuadroContextoDto;
+}
+
+/** Um fio que quem pede precisa poder alterar. */
+export interface QuadroFioEdicaoRecuperarDto {
+  readonly id: number;
+}
+
+/** Uma nota que quem pede precisa poder alterar. */
+export interface QuadroNotaEdicaoRecuperarDto {
+  readonly id: number;
+}
+
+/** A nota e quem a pediu. */
+export interface QuadroNotaComContextoDto {
+  readonly nota: QuadroNotaInternoRecuperadaDto;
+  readonly contexto: QuadroContextoDto;
+}
+
+/** Uma zona que quem pede precisa poder alterar. */
+export interface QuadroZonaEdicaoRecuperarDto {
+  readonly id: number;
+}
+
+/** Uma categoria que quem pede precisa poder alterar. */
+export interface QuadroCategoriaEdicaoRecuperarDto {
+  readonly id: number;
+}
+
+/** O lugar que vai como resposta a quem pediu. */
+export interface QuadroLugarResponderDto {
+  readonly contexto: QuadroContextoDto;
+  readonly lugar: QuadroLugarInternoRecuperadoDto;
+}
+
+/** A nota antes e depois de alterada. */
+export interface QuadroNotaPropagarDto {
+  readonly anterior: QuadroNotaInternoRecuperadaDto;
+  readonly atual: QuadroNotaInternoRecuperadaDto;
+  readonly acao: QuadroAcaoDto;
+}
+
+/** A nota nova e o lugar em que ela nasce. */
+export interface QuadroNotaGravarDto {
+  readonly nota: QuadroNotaInternoCriarDto;
+  readonly posicao: QuadroPosicaoDto;
+  readonly rotacao: number;
+  readonly categoriaId: number | null;
+}
+
+/** O "Quando" e, se o lugar também mudou, a posição. */
+export interface QuadroQuandoGravarDto {
+  readonly quando: QuadroLugarInternoQuandoAlterarDto;
+  readonly posicao: QuadroPosicaoDto | null;
+}
+
+/** A data do "Quando" nas colunas do lugar. */
+export interface QuadroPartesDataDto {
+  readonly quandoAno: number | null;
+  readonly quandoMes: number | null;
+  readonly quandoDia: number | null;
+}
+
+/** O documento revelado que vai para o quadro dos jogadores. */
+export interface QuadroLugarReveladoGravarDto {
+  readonly campanhaId: number;
+  readonly documentoId: number;
+  readonly tipoDocumento: TipoDocumentoEnum;
+  readonly usuarioId: number;
+}
+
+/** O que já havia ou o que foi criado ao revelar no quadro. */
+export interface QuadroLugarReveladoGravadoDto {
+  readonly existenteId: number | null;
+  readonly zonaId: number | null;
+  readonly lugarId: number | null;
+}
+
+/** Onde cai o que o mestre revela. */
+export interface QuadroPosicaoMestreEscolherDto {
+  readonly campanhaId: number;
+}
+
+/** A posição escolhida e a zona criada para ela, se houve. */
+export interface QuadroPosicaoMestreDto {
+  readonly posicao: QuadroPosicaoDto;
+  readonly zonaId: number | null;
 }

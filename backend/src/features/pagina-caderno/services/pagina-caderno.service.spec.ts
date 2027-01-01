@@ -493,7 +493,7 @@ describe('PaginaCadernoService', () => {
         campanhaId: 3,
         paginaId: 9,
       });
-      expect(quadro['privarPagina']).toHaveBeenCalledWith(9, 22);
+      expect(quadro['privarPagina']).toHaveBeenCalledWith({ paginaId: 9, autorId: 22 });
       expect(calendario.anunciarMudancaDePagina).toHaveBeenCalledWith({ campanhaId: 3, paginaCadernoId: 9 });
     });
 
@@ -563,8 +563,11 @@ describe('PaginaCadernoService', () => {
       expect(gravado.getXmlFragment('prosemirror').length).toBe(1);
       expect(campanhaGateway.emitirPaginaEsquadraoCriada).toHaveBeenCalled();
       expect(calendario.anunciarMudancaDePagina).toHaveBeenCalled();
-      expect(quadro['limparCitacoesAusentes']).toHaveBeenCalledWith(9, expect.any(String));
-      expect(quadro['compartilharPagina']).toHaveBeenCalledWith(9);
+      expect(quadro['limparCitacoesAusentes']).toHaveBeenCalledWith({
+        paginaId: 9,
+        conteudoMarkdown: expect.any(String) as unknown,
+      });
+      expect(quadro['compartilharPagina']).toHaveBeenCalledWith({ paginaId: 9 });
     });
 
     it('pedir o que a página já é não grava nem emite', async () => {
@@ -589,6 +592,6 @@ describe('PaginaCadernoService', () => {
       usuarioAutor,
     );
 
-    expect(quadro['prenderPaginaNova']).toHaveBeenCalledWith(9, 7);
+    expect(quadro['prenderPaginaNova']).toHaveBeenCalledWith({ paginaId: 9, usuarioId: 7 });
   });
 });

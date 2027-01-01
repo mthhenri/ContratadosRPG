@@ -60,7 +60,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
             const lugarId = (await repositorio.criarLugar(novoLugar)) as number;
             await expect(repositorio.criarLugar(novoLugar)).resolves.toBeNull();
 
-            const lugar = await repositorio.recuperarLugar(lugarId);
+            const lugar = await repositorio.recuperarLugar({ id: lugarId });
             expect(lugar).toMatchObject({
               presoPorNome: membro.rows[0].usuarioNome,
               privadoAutorId: usuarioId,
@@ -75,7 +75,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
             await transacao.raw('UPDATE quadro_lugar SET usuario_autor_id = NULL WHERE id = ?', [
               lugarId,
             ]);
-            await expect(repositorio.recuperarLugar(lugarId)).resolves.toMatchObject({
+            await expect(repositorio.recuperarLugar({ id: lugarId })).resolves.toMatchObject({
               presoPorNome: null,
             });
 
@@ -126,7 +126,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
               },
             });
             await repositorio.alterarFio({ id: fioId, rotulo: null, duvida: true, ancoraOrigem: null });
-            await expect(repositorio.recuperarFio(fioId)).resolves.toMatchObject({
+            await expect(repositorio.recuperarFio({ id: fioId })).resolves.toMatchObject({
               ancoraOrigem: { citacao: "disse: 'saí' :cedo", indiceBloco: 3 },
               origemPrivadoAutorId: usuarioId,
               destinoPrivadoAutorId: null,
@@ -161,10 +161,10 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
               tipoItem: TipoQuadroItemEnum.NOTA,
               itemId: outraNotaId,
             });
-            await expect(repositorio.recuperarFio(fioId)).resolves.toBeNull();
-            await expect(repositorio.recuperarLugar(outroLugarId)).resolves.toBeNull();
-            await expect(repositorio.recuperarFio(fioQueSaiId)).resolves.toBeNull();
-            await expect(repositorio.recuperarFio(fioAlheioId)).resolves.not.toBeNull();
+            await expect(repositorio.recuperarFio({ id: fioId })).resolves.toBeNull();
+            await expect(repositorio.recuperarLugar({ id: outroLugarId })).resolves.toBeNull();
+            await expect(repositorio.recuperarFio({ id: fioQueSaiId })).resolves.toBeNull();
+            await expect(repositorio.recuperarFio({ id: fioAlheioId })).resolves.not.toBeNull();
 
             // Violações em savepoint, para a transação externa continuar utilizável.
             const violar = (sql: string) =>
@@ -236,7 +236,7 @@ describe.runIf(process.env.TESTAR_POSTGRES_QUADRO === '1')('quadro no PostgreSQL
             ).resolves.toBe(false);
 
             // Tirado do quadro, o item pode ser preso de novo.
-            await repositorio.removerLugar(lugarId);
+            await repositorio.removerLugar({ id: lugarId });
             await expect(repositorio.listarNotasSoltas({ campanhaId, quadro })).resolves.toEqual(
               expect.arrayContaining([expect.objectContaining({ id: notaId })]),
             );

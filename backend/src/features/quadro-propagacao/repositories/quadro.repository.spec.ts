@@ -115,7 +115,7 @@ describe('QuadroRepository', () => {
   it('excluir categoria deixa os lugares sem categoria, sem DELETE físico', async () => {
     const { raw, repositorio } = criarRepositorio();
 
-    await repositorio.excluirCategoria(3);
+    await repositorio.excluirCategoria({ id: 3 });
 
     const sqls = raw.mock.calls.map((chamada) => (chamada as Chamada)[0]);
     expect(sqls[0]).toContain('SET quadro_categoria_id = NULL');

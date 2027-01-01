@@ -139,7 +139,7 @@ describe('QuadroService', () => {
       listarLugares: vi.fn(({ quadro }: { quadro: TipoQuadroEnum }) =>
         Promise.resolve(LUGARES.filter((item) => item.quadro === quadro)),
       ),
-      recuperarLugar: vi.fn((id: number) =>
+      recuperarLugar: vi.fn(({ id }: { id: number }) =>
         Promise.resolve(LUGARES.find((item) => item.id === id) ?? null),
       ),
       recuperarLugarPorItem: vi.fn().mockResolvedValue(null),
@@ -561,8 +561,8 @@ describe('QuadroService', () => {
 
     it('tirar do quadro apaga o lugar e os fios, nunca a nota', async () => {
       await service.removerLugar({ id: 1 }, usuario(OUTRO));
-      expect(repositorio.excluirFiosDoLugar).toHaveBeenCalledWith(1);
-      expect(repositorio.removerLugar).toHaveBeenCalledWith(1);
+      expect(repositorio.excluirFiosDoLugar).toHaveBeenCalledWith({ lugarId: 1 });
+      expect(repositorio.removerLugar).toHaveBeenCalledWith({ id: 1 });
       expect(repositorio.excluirNota).not.toHaveBeenCalled();
     });
 
@@ -790,7 +790,7 @@ describe('QuadroService', () => {
       );
 
     it('o fio de um trecho de página grava só os campos do contrato, normalizados', async () => {
-      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(folha(id)));
+      repositorio.recuperarLugar.mockImplementation(({ id }: { id: number }) => Promise.resolve(folha(id)));
       await ligarTrecho({ ...trecho, sobra: 'x' });
       expect(repositorio.criarFio).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -805,7 +805,7 @@ describe('QuadroService', () => {
 
     it('trecho fora de uma página ou mal formado é 400', async () => {
       await expect(ligarTrecho(trecho)).rejects.toThrow(BusinessException);
-      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(folha(id)));
+      repositorio.recuperarLugar.mockImplementation(({ id }: { id: number }) => Promise.resolve(folha(id)));
       await expect(ligarTrecho({ ...trecho, citacao: 'nunca escrito' })).rejects.toThrow(
         BusinessException,
       );
@@ -825,7 +825,7 @@ describe('QuadroService', () => {
       });
 
     it('o fio de um ponto sai de uma foto, com o rótulo aparado', async () => {
-      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(foto(id)));
+      repositorio.recuperarLugar.mockImplementation(({ id }: { id: number }) => Promise.resolve(foto(id)));
       await ligarTrecho({ ...ponto, sobra: 1 });
       expect(repositorio.criarFio).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -836,7 +836,7 @@ describe('QuadroService', () => {
 
     it('ponto fora de uma foto ou fora da imagem é 400', async () => {
       await expect(ligarTrecho(ponto)).rejects.toThrow(BusinessException);
-      repositorio.recuperarLugar.mockImplementation((id: number) => Promise.resolve(foto(id)));
+      repositorio.recuperarLugar.mockImplementation(({ id }: { id: number }) => Promise.resolve(foto(id)));
       await expect(ligarTrecho({ ...ponto, x: 1.2 })).rejects.toThrow(BusinessException);
       await expect(ligarTrecho({ ...ponto, rotulo: 'x'.repeat(41) })).rejects.toThrow(
         BusinessException,

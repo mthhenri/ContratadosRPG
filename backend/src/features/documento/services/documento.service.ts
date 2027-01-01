@@ -21,6 +21,10 @@ import type {
   DocumentoReveladoDto,
   DocumentoRevelarDto,
 } from '@contratados-rpg/shared/dtos/documento';
+import type {
+  QuadroDocumentoOcultarDto,
+  QuadroDocumentoReveladoAnunciarDto,
+} from '@contratados-rpg/shared/dtos/quadro';
 import {
   DocumentoAlteracaoEnum,
   TipoCampanhaMembroPapelEnum,
@@ -266,7 +270,10 @@ export class DocumentoService {
       DocumentoAlteracaoEnum.REVELADO,
       true,
     );
-    await this.quadroPropagacaoService.revelarDocumento(documentoRevelado.id);
+    const quadroDocumentoReveladoAnunciarDto: QuadroDocumentoReveladoAnunciarDto = {
+      documentoId: documentoRevelado.id,
+    };
+    await this.quadroPropagacaoService.revelarDocumento(quadroDocumentoReveladoAnunciarDto);
     return {
       id: documentoRevelado.id,
       revelado: documentoRevelado.revelado,
@@ -307,7 +314,10 @@ export class DocumentoService {
       campanhaId: documentoOcultado.campanhaId,
       documentoId: documentoOcultado.id,
     });
-    await this.quadroPropagacaoService.ocultarDocumento(documentoOcultado.id);
+    const quadroDocumentoOcultarDto: QuadroDocumentoOcultarDto = {
+      documentoId: documentoOcultado.id,
+    };
+    await this.quadroPropagacaoService.ocultarDocumento(quadroDocumentoOcultarDto);
     return {
       id: documentoOcultado.id,
       revelado: documentoOcultado.revelado,

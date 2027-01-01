@@ -1,249 +1,446 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
+import { Controller, Delete, Get, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
 import type {
-  QuadroCategoriaAlteradaDto,
-  QuadroCategoriaAlterarDto,
-  QuadroCategoriaCriadaDto,
-  QuadroCategoriaCriarDto,
-  QuadroDocumentoReveladoDto,
-  QuadroDto,
-  QuadroFioAlteradoDto,
-  QuadroFioAlterarDto,
-  QuadroFioCriadoDto,
-  QuadroFioCriarDto,
-  QuadroLugarCategoriaAlteradaDto,
-  QuadroLugarCategoriaAlterarDto,
-  QuadroLugarCriadoDto,
-  QuadroLugarCriarDto,
-  QuadroLugarMestreCriadoDto,
-  QuadroLugarMestreCriarDto,
-  QuadroLugarPosicaoAlteradaDto,
-  QuadroLugarPosicaoAlterarDto,
-  QuadroLugarQuandoAlteradoDto,
-  QuadroLugarQuandoAlterarDto,
-  QuadroNotaAlteradaDto,
-  QuadroNotaAlterarDto,
-  QuadroNotaCriadaDto,
-  QuadroNotaCriarDto,
-  QuadroPaginaCriadaDto,
-  QuadroPaginaCriarDto,
-  QuadroZonaAlteradaDto,
-  QuadroZonaAlterarDto,
-  QuadroZonaCriadaDto,
-  QuadroZonaCriarDto,
-} from '@contratados-rpg/shared/dtos/quadro';
-import { ActiveUser } from '../../../core/decorators';
-import { DocumentarController } from '../../../core/openapi';
-import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
-import { QuadroService } from '../services/quadro.service';
+    QuadroCategoriaAlteradaDto,
+    QuadroCategoriaAlterarDto,
+    QuadroCategoriaCriadaDto,
+    QuadroCategoriaCriarDto,
+    QuadroCategoriaExcluirDto,
+    QuadroDocumentoReveladoDto,
+    QuadroDocumentoRevelarDto,
+    QuadroDto,
+    QuadroFioAlteradoDto,
+    QuadroFioAlterarDto,
+    QuadroFioCriadoDto,
+    QuadroFioCriarDto,
+    QuadroFioExcluirDto,
+    QuadroJogadoresPreviaRecuperarDto,
+    QuadroLugarCategoriaAlteradaDto,
+    QuadroLugarCategoriaAlterarDto,
+    QuadroLugarCriadoDto,
+    QuadroLugarCriarDto,
+    QuadroLugarMestreCriadoDto,
+    QuadroLugarMestreCriarDto,
+    QuadroLugarPosicaoAlteradaDto,
+    QuadroLugarPosicaoAlterarDto,
+    QuadroLugarQuandoAlteradoDto,
+    QuadroLugarQuandoAlterarDto,
+    QuadroLugarRemoverDto,
+    QuadroNotaAlteradaDto,
+    QuadroNotaAlterarDto,
+    QuadroNotaCriadaDto,
+    QuadroNotaCriarDto,
+    QuadroNotaExcluirDto,
+    QuadroPaginaCriadaDto,
+    QuadroPaginaCriarDto,
+    QuadroRecuperarDto,
+    QuadroZonaAlteradaDto,
+    QuadroZonaAlterarDto,
+    QuadroZonaCriadaDto,
+    QuadroZonaCriarDto,
+    QuadroZonaExcluirDto,
+} from "@contratados-rpg/shared/dtos/quadro";
+import { ActiveUser, BodyOrEmpty } from "../../../core/decorators";
+import { DocumentarController } from "../../../core/openapi";
+import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { QuadroService } from "../services/quadro.service";
 
 /**
  * Endpoints do quadro de investigação — rotas **protegidas**. Nenhuma recebe o cargo do quadro: a
  * service o decide pelo papel do usuário. Controller burra: só mescla o id da rota no DTO.
  */
 @Controller()
-@DocumentarController('Quadro')
+@DocumentarController("Quadro")
 export class QuadroController {
-  constructor(private readonly quadroService: QuadroService) {}
+    constructor(private readonly quadroService: QuadroService) {}
 
-  @Get('campanha/:campanhaId/quadro')
-  recuperar(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroDto> {
-    return this.quadroService.recuperarQuadro({ campanhaId }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/quadro")
+    recuperar(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroDto> {
+        const quadroRecuperarDto: QuadroRecuperarDto = {
+            campanhaId: campanhaId,
+        };
 
-  @Get('campanha/:campanhaId/quadro-jogadores')
-  recuperarJogadores(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroDto> {
-    return this.quadroService.recuperarQuadroJogadores({ campanhaId }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.recuperarQuadro(quadroRecuperarDto, usuarioAtivo);
 
-  @Get('campanha/:campanhaId/quadro-jogadores/previa/:usuarioAlvoId')
-  recuperarJogadoresPrevia(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Param('usuarioAlvoId', ParseIntPipe) usuarioAlvoId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroDto> {
-    return this.quadroService.recuperarQuadroJogadoresPrevia(
-      { campanhaId, usuarioAlvoId },
-      usuarioAtivo,
-    );
-  }
+        return resposta;
+    }
 
-  @Post('campanha/:campanhaId/quadro-pagina')
-  criarPagina(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroPaginaCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroPaginaCriadaDto> {
-    return this.quadroService.criarPagina({ ...dto, campanhaId }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/quadro-jogadores")
+    recuperarJogadores(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroDto> {
+        const quadroRecuperarDto: QuadroRecuperarDto = {
+            campanhaId: campanhaId,
+        };
 
-  @Post('campanha/:campanhaId/quadro-nota')
-  criarNota(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroNotaCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroNotaCriadaDto> {
-    return this.quadroService.criarNota({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.recuperarQuadroJogadores(quadroRecuperarDto, usuarioAtivo);
 
-  @Put('quadro-nota/:id')
-  alterarNota(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroNotaAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroNotaAlteradaDto> {
-    return this.quadroService.alterarNota({ ...dto, id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Delete('quadro-nota/:id')
-  excluirNota(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.quadroService.excluirNota({ id }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/quadro-jogadores/previa/:usuarioAlvoId")
+    recuperarJogadoresPrevia(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @Param("usuarioAlvoId", ParseIntPipe) usuarioAlvoId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroDto> {
+        const quadroJogadoresPreviaRecuperarDto: QuadroJogadoresPreviaRecuperarDto = {
+            campanhaId: campanhaId,
+            usuarioAlvoId: usuarioAlvoId,
+        };
 
-  @Post('campanha/:campanhaId/quadro-lugar')
-  criarLugar(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroLugarCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroLugarCriadoDto> {
-    return this.quadroService.criarLugar({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.recuperarQuadroJogadoresPrevia(
+            quadroJogadoresPreviaRecuperarDto,
+            usuarioAtivo,
+        );
 
-  @Post('quadro-documento/:documentoId/revelar')
-  revelarDocumento(
-    @Param('documentoId', ParseIntPipe) documentoId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroDocumentoReveladoDto> {
-    return this.quadroService.revelarDocumentoNoQuadro({ documentoId }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Post('quadro-lugar/:id/mestre')
-  criarLugarMestre(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroLugarMestreCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroLugarMestreCriadoDto> {
-    return this.quadroService.criarLugarMestre({ ...dto, id }, usuarioAtivo);
-  }
+    @Post("campanha/:campanhaId/quadro-pagina")
+    criarPagina(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroPaginaCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroPaginaCriadaDto> {
+        const quadroPaginaCriarDto: QuadroPaginaCriarDto = {
+            campanhaId: campanhaId,
+            titulo: dto.titulo,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+            categoriaId: dto.categoriaId,
+        };
 
-  @Put('quadro-lugar/:id/posicao')
-  alterarPosicaoLugar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroLugarPosicaoAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroLugarPosicaoAlteradaDto> {
-    return this.quadroService.alterarPosicaoLugar({ ...dto, id }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.criarPagina(quadroPaginaCriarDto, usuarioAtivo);
 
-  @Put('quadro-lugar/:id/quando')
-  alterarQuandoLugar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroLugarQuandoAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroLugarQuandoAlteradoDto> {
-    return this.quadroService.alterarQuandoLugar({ ...dto, id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('quadro-lugar/:id/categoria')
-  alterarCategoriaLugar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroLugarCategoriaAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroLugarCategoriaAlteradaDto> {
-    return this.quadroService.alterarCategoriaLugar({ ...dto, id }, usuarioAtivo);
-  }
+    @Post("campanha/:campanhaId/quadro-nota")
+    criarNota(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroNotaCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroNotaCriadaDto> {
+        const quadroNotaCriarDto: QuadroNotaCriarDto = {
+            campanhaId: campanhaId,
+            titulo: dto.titulo,
+            conteudoMarkdown: dto.conteudoMarkdown,
+            privado: dto.privado,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+            rotacao: dto.rotacao,
+            categoriaId: dto.categoriaId,
+        };
 
-  @Delete('quadro-lugar/:id')
-  removerLugar(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.quadroService.removerLugar({ id }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.criarNota(quadroNotaCriarDto, usuarioAtivo);
 
-  @Post('campanha/:campanhaId/quadro-fio')
-  criarFio(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroFioCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroFioCriadoDto> {
-    return this.quadroService.criarFio({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('quadro-fio/:id')
-  alterarFio(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroFioAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroFioAlteradoDto> {
-    return this.quadroService.alterarFio({ ...dto, id }, usuarioAtivo);
-  }
+    @Put("quadro-nota/:id")
+    alterarNota(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroNotaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroNotaAlteradaDto> {
+        const quadroNotaAlterarDto: QuadroNotaAlterarDto = {
+            id: id,
+            titulo: dto.titulo,
+            conteudoMarkdown: dto.conteudoMarkdown,
+            privado: dto.privado,
+        };
 
-  @Delete('quadro-fio/:id')
-  excluirFio(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.quadroService.excluirFio({ id }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.alterarNota(quadroNotaAlterarDto, usuarioAtivo);
 
-  @Post('campanha/:campanhaId/quadro-zona')
-  criarZona(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroZonaCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroZonaCriadaDto> {
-    return this.quadroService.criarZona({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('quadro-zona/:id')
-  alterarZona(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroZonaAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroZonaAlteradaDto> {
-    return this.quadroService.alterarZona({ ...dto, id }, usuarioAtivo);
-  }
+    @Delete("quadro-nota/:id")
+    excluirNota(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const quadroNotaExcluirDto: QuadroNotaExcluirDto = {
+            id: id,
+        };
 
-  @Delete('quadro-zona/:id')
-  excluirZona(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.quadroService.excluirZona({ id }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.excluirNota(quadroNotaExcluirDto, usuarioAtivo);
 
-  @Post('campanha/:campanhaId/quadro-categoria')
-  criarCategoria(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: QuadroCategoriaCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroCategoriaCriadaDto> {
-    return this.quadroService.criarCategoria({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('quadro-categoria/:id')
-  alterarCategoria(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: QuadroCategoriaAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<QuadroCategoriaAlteradaDto> {
-    return this.quadroService.alterarCategoria({ ...dto, id }, usuarioAtivo);
-  }
+    @Post("campanha/:campanhaId/quadro-lugar")
+    criarLugar(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroLugarCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroLugarCriadoDto> {
+        const quadroLugarCriarDto: QuadroLugarCriarDto = {
+            campanhaId: campanhaId,
+            tipoItem: dto.tipoItem,
+            itemId: dto.itemId,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+            rotacao: dto.rotacao,
+            categoriaId: dto.categoriaId,
+        };
 
-  @Delete('quadro-categoria/:id')
-  excluirCategoria(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.quadroService.excluirCategoria({ id }, usuarioAtivo);
-  }
+        const resposta = this.quadroService.criarLugar(quadroLugarCriarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("quadro-documento/:documentoId/revelar")
+    revelarDocumento(
+        @Param("documentoId", ParseIntPipe) documentoId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroDocumentoReveladoDto> {
+        const quadroDocumentoRevelarDto: QuadroDocumentoRevelarDto = {
+            documentoId: documentoId,
+        };
+
+        const resposta = this.quadroService.revelarDocumentoNoQuadro(quadroDocumentoRevelarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("quadro-lugar/:id/mestre")
+    criarLugarMestre(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroLugarMestreCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroLugarMestreCriadoDto> {
+        const quadroLugarMestreCriarDto: QuadroLugarMestreCriarDto = {
+            id: id,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+        };
+
+        const resposta = this.quadroService.criarLugarMestre(quadroLugarMestreCriarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-lugar/:id/posicao")
+    alterarPosicaoLugar(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroLugarPosicaoAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroLugarPosicaoAlteradaDto> {
+        const quadroLugarPosicaoAlterarDto: QuadroLugarPosicaoAlterarDto = {
+            id: id,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+        };
+
+        const resposta = this.quadroService.alterarPosicaoLugar(quadroLugarPosicaoAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-lugar/:id/quando")
+    alterarQuandoLugar(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroLugarQuandoAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroLugarQuandoAlteradoDto> {
+        const quadroLugarQuandoAlterarDto: QuadroLugarQuandoAlterarDto = {
+            id: id,
+            quando: dto.quando,
+            linhaZonaId: dto.linhaZonaId,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+        };
+
+        const resposta = this.quadroService.alterarQuandoLugar(quadroLugarQuandoAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-lugar/:id/categoria")
+    alterarCategoriaLugar(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroLugarCategoriaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroLugarCategoriaAlteradaDto> {
+        const quadroLugarCategoriaAlterarDto: QuadroLugarCategoriaAlterarDto = {
+            id: id,
+            categoriaId: dto.categoriaId,
+        };
+
+        const resposta = this.quadroService.alterarCategoriaLugar(quadroLugarCategoriaAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Delete("quadro-lugar/:id")
+    removerLugar(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const quadroLugarRemoverDto: QuadroLugarRemoverDto = {
+            id: id,
+        };
+
+        const resposta = this.quadroService.removerLugar(quadroLugarRemoverDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("campanha/:campanhaId/quadro-fio")
+    criarFio(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroFioCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroFioCriadoDto> {
+        const quadroFioCriarDto: QuadroFioCriarDto = {
+            campanhaId: campanhaId,
+            lugarOrigemId: dto.lugarOrigemId,
+            lugarDestinoId: dto.lugarDestinoId,
+            rotulo: dto.rotulo,
+            duvida: dto.duvida,
+            ancoraOrigem: dto.ancoraOrigem,
+        };
+
+        const resposta = this.quadroService.criarFio(quadroFioCriarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-fio/:id")
+    alterarFio(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroFioAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroFioAlteradoDto> {
+        const quadroFioAlterarDto: QuadroFioAlterarDto = {
+            id: id,
+            rotulo: dto.rotulo,
+            duvida: dto.duvida,
+            ancoraOrigem: dto.ancoraOrigem,
+        };
+
+        const resposta = this.quadroService.alterarFio(quadroFioAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Delete("quadro-fio/:id")
+    excluirFio(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const quadroFioExcluirDto: QuadroFioExcluirDto = {
+            id: id,
+        };
+
+        const resposta = this.quadroService.excluirFio(quadroFioExcluirDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("campanha/:campanhaId/quadro-zona")
+    criarZona(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroZonaCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroZonaCriadaDto> {
+        const quadroZonaCriarDto: QuadroZonaCriarDto = {
+            campanhaId: campanhaId,
+            tipo: dto.tipo,
+            nome: dto.nome,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+            largura: dto.largura,
+        };
+
+        const resposta = this.quadroService.criarZona(quadroZonaCriarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-zona/:id")
+    alterarZona(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroZonaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroZonaAlteradaDto> {
+        const quadroZonaAlterarDto: QuadroZonaAlterarDto = {
+            id: id,
+            nome: dto.nome,
+            posicaoX: dto.posicaoX,
+            posicaoY: dto.posicaoY,
+            largura: dto.largura,
+        };
+
+        const resposta = this.quadroService.alterarZona(quadroZonaAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Delete("quadro-zona/:id")
+    excluirZona(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const quadroZonaExcluirDto: QuadroZonaExcluirDto = {
+            id: id,
+        };
+
+        const resposta = this.quadroService.excluirZona(quadroZonaExcluirDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("campanha/:campanhaId/quadro-categoria")
+    criarCategoria(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: QuadroCategoriaCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroCategoriaCriadaDto> {
+        const quadroCategoriaCriarDto: QuadroCategoriaCriarDto = {
+            campanhaId: campanhaId,
+            nome: dto.nome,
+            cor: dto.cor,
+        };
+
+        const resposta = this.quadroService.criarCategoria(quadroCategoriaCriarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("quadro-categoria/:id")
+    alterarCategoria(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: QuadroCategoriaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<QuadroCategoriaAlteradaDto> {
+        const quadroCategoriaAlterarDto: QuadroCategoriaAlterarDto = {
+            id: id,
+            nome: dto.nome,
+            cor: dto.cor,
+        };
+
+        const resposta = this.quadroService.alterarCategoria(quadroCategoriaAlterarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Delete("quadro-categoria/:id")
+    excluirCategoria(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const quadroCategoriaExcluirDto: QuadroCategoriaExcluirDto = {
+            id: id,
+        };
+
+        const resposta = this.quadroService.excluirCategoria(quadroCategoriaExcluirDto, usuarioAtivo);
+
+        return resposta;
+    }
 }

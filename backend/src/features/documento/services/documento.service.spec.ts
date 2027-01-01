@@ -224,12 +224,12 @@ describe('DocumentoService', () => {
       documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento());
       documentoRepositorio.alterarRevelado.mockResolvedValue(criarDocumento({ revelado: true }));
       await service.revelarDocumento({ id: 70 }, usuario(MESTRE));
-      expect(quadroPropagacao.revelarDocumento).toHaveBeenCalledWith(70);
+      expect(quadroPropagacao.revelarDocumento).toHaveBeenCalledWith({ documentoId: 70 });
 
       documentoRepositorio.recuperarPorId.mockResolvedValue(criarDocumento({ revelado: true }));
       documentoRepositorio.alterarRevelado.mockResolvedValue(criarDocumento());
       await service.ocultarDocumento({ id: 70 }, usuario(MESTRE));
-      expect(quadroPropagacao.ocultarDocumento).toHaveBeenCalledWith(70);
+      expect(quadroPropagacao.ocultarDocumento).toHaveBeenCalledWith({ documentoId: 70 });
     });
 
     it('excluir lê os lugares antes e só apaga do quadro depois de excluir o documento', async () => {

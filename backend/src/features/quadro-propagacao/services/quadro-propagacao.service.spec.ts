@@ -88,7 +88,7 @@ describe('QuadroPropagacaoService — ganchos da Biblioteca', () => {
       lugarDeDocumento(4, TipoQuadroEnum.MESTRE, false),
     ]);
 
-    await service.ocultarDocumento(70);
+    await service.ocultarDocumento({ documentoId: 70 });
 
     expect(repositorio.removerLugar).not.toHaveBeenCalled();
     expect(JSON.stringify(gateway.emitirQuadro.mock.calls)).not.toMatch(/Carta|segredo|contradiz/);
@@ -112,7 +112,7 @@ describe('QuadroPropagacaoService — ganchos da Biblioteca', () => {
       lugarDeDocumento(1, TipoQuadroEnum.JOGADOR, true),
     ]);
 
-    await service.revelarDocumento(70);
+    await service.revelarDocumento({ documentoId: 70 });
 
     const [primeiroEvento] = gateway.emitirQuadro.mock.calls;
     expect(primeiroEvento).toMatchObject([
@@ -240,7 +240,7 @@ describe('QuadroPropagacaoService — páginas', () => {
       { ...FIO, id: 14, lugarOrigemId: 2 },
     ]);
 
-    await service.limparCitacoesAusentes(200, 'texto **ainda** aqui');
+    await service.limparCitacoesAusentes({ paginaId: 200, conteudoMarkdown: 'texto **ainda** aqui' });
 
     expect(repositorio.alterarAncoraDoFio.mock.calls).toEqual([
       [{ id: 11, ancoraOrigem: ancora('') }],
@@ -248,7 +248,7 @@ describe('QuadroPropagacaoService — páginas', () => {
   });
 
   it('privatizar tira dos demais só com ids e devolve ao autor e ao mestre', async () => {
-    await service.privarPagina(200, 2);
+    await service.privarPagina({ paginaId: 200, autorId: 2 });
 
     expect(audiencias()).toEqual([
       ['quadro:removido', { alvo: 'JOGADORES_EXCETO_AUTOR', usuarioAutorId: 2 }],
@@ -264,7 +264,7 @@ describe('QuadroPropagacaoService — páginas', () => {
   it('página privada solta só é anunciada ao autor e ao mestre', async () => {
     repositorio.listarLugaresDoItem.mockResolvedValue([]);
 
-    await service.anunciarPagina(200);
+    await service.anunciarPagina({ paginaId: 200 });
 
     expect(audiencias()).toEqual([
       ['quadro:item-alterado', { alvo: 'PRIVADO', usuarioAutorId: 2 }],
@@ -272,7 +272,7 @@ describe('QuadroPropagacaoService — páginas', () => {
   });
 
   it('a página privada nova não cria a zona à vista de todos', async () => {
-    await service.prenderPaginaNova(200, 2);
+    await service.prenderPaginaNova({ paginaId: 200, usuarioId: 2 });
 
     expect(repositorio.criarZona).not.toHaveBeenCalled();
     expect(repositorio.travarQuadro).toHaveBeenCalled();
@@ -286,7 +286,7 @@ describe('QuadroPropagacaoService — páginas', () => {
       pagina({ tipo: 'ESQUADRAO', privado: false, usuarioAutorId: null }),
     );
 
-    await service.prenderPaginaNova(200, 2);
+    await service.prenderPaginaNova({ paginaId: 200, usuarioId: 2 });
 
     expect(repositorio.criarZona).toHaveBeenCalledWith(
       expect.objectContaining({ nome: 'Do Caderno' }),

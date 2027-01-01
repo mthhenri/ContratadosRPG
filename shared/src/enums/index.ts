@@ -62,3 +62,4 @@ export * from "./ficha-leitura-parte.enum";
 export * from "./direcao.enum";
 export * from "./operacao.enum";
 export * from "./comparacao.enum";
+export * from './quadro-recurso-contado.enum';

@@ -42,6 +42,11 @@ import type {
 } from "@contratados-rpg/shared/dtos/pagina-caderno";
 import type {
     QuadroItemInternoListarDto,
+    QuadroPaginaAnunciarDto,
+    QuadroPaginaCitacoesLimparDto,
+    QuadroPaginaCompartilharDto,
+    QuadroPaginaNovaPrenderDto,
+    QuadroPaginaPrivarDto,
 } from "@contratados-rpg/shared/dtos/quadro";
 import {
     BuscaCampanhaFonteEnum,
@@ -121,7 +126,12 @@ export class PaginaCadernoService {
         const pagina = await this.inserirPagina(dto, usuarioAtivo);
 
         // E ganha lugar no quadro.
-        await this.quadroPropagacaoService.prenderPaginaNova(pagina.id, usuarioAtivo.sub);
+        const quadroPaginaNovaPrenderDto: QuadroPaginaNovaPrenderDto = {
+            paginaId: pagina.id,
+            usuarioId: usuarioAtivo.sub,
+        };
+
+        await this.quadroPropagacaoService.prenderPaginaNova(quadroPaginaNovaPrenderDto);
 
         return pagina;
     }
@@ -264,13 +274,22 @@ export class PaginaCadernoService {
 
             this.campanhaGateway.emitirPaginaEsquadraoExcluida(paginaExcluida);
 
-            await this.quadroPropagacaoService.privarPagina(pagina.id, usuarioAtivo.sub);
+            const quadroPaginaPrivarDto: QuadroPaginaPrivarDto = {
+                paginaId: pagina.id,
+                autorId: usuarioAtivo.sub,
+            };
+
+            await this.quadroPropagacaoService.privarPagina(quadroPaginaPrivarDto);
         } else {
             const resumo = this.mapearResumo(alterada);
 
             this.campanhaGateway.emitirPaginaEsquadraoCriada(resumo);
 
-            await this.quadroPropagacaoService.compartilharPagina(pagina.id);
+            const quadroPaginaCompartilharDto: QuadroPaginaCompartilharDto = {
+                paginaId: pagina.id,
+            };
+
+            await this.quadroPropagacaoService.compartilharPagina(quadroPaginaCompartilharDto);
         }
 
         // Um anexo do calendário para esta página passa a mostrar (ou a bloquear) o título.
@@ -470,7 +489,11 @@ export class PaginaCadernoService {
             throw new ResourceConflictException(MENSAGEM_CONFLITO);
         }
 
-        await this.quadroPropagacaoService.anunciarPagina(paginaAlterada.id);
+        const quadroPaginaAnunciarDto: QuadroPaginaAnunciarDto = {
+            paginaId: paginaAlterada.id,
+        };
+
+        await this.quadroPropagacaoService.anunciarPagina(quadroPaginaAnunciarDto);
 
         const paginaCadernoMapearDto: PaginaCadernoMapearDto = {
             pagina: paginaAlterada,
@@ -527,7 +550,12 @@ export class PaginaCadernoService {
         const criada = await this.inserirPaginaEsquadrao(dto, usuarioAtivo);
 
         // E ganha lugar no quadro.
-        await this.quadroPropagacaoService.prenderPaginaNova(criada.pagina.id, usuarioAtivo.sub);
+        const quadroPaginaNovaPrenderDto: QuadroPaginaNovaPrenderDto = {
+            paginaId: criada.pagina.id,
+            usuarioId: usuarioAtivo.sub,
+        };
+
+        await this.quadroPropagacaoService.prenderPaginaNova(quadroPaginaNovaPrenderDto);
 
         return criada;
     }
@@ -656,7 +684,11 @@ export class PaginaCadernoService {
 
         this.campanhaGateway.emitirPaginaEsquadraoAlterada(paginaCadernoEsquadraoAlteradaDto);
 
-        await this.quadroPropagacaoService.anunciarPagina(paginaAlterada.id);
+        const quadroPaginaAnunciarDto: QuadroPaginaAnunciarDto = {
+            paginaId: paginaAlterada.id,
+        };
+
+        await this.quadroPropagacaoService.anunciarPagina(quadroPaginaAnunciarDto);
 
         return paginaCadernoEsquadraoAlteradaDto;
     }
@@ -806,7 +838,12 @@ export class PaginaCadernoService {
     @Transactional()
     private async gravarCompartilhamento(dto: PaginaCadernoCompartilhamentoGravarDto): Promise<void> {
         // O fio que citava um trecho ausente perde a citação.
-        await this.quadroPropagacaoService.limparCitacoesAusentes(dto.id, dto.conteudoMarkdown);
+        const quadroPaginaCitacoesLimparDto: QuadroPaginaCitacoesLimparDto = {
+            paginaId: dto.id,
+            conteudoMarkdown: dto.conteudoMarkdown,
+        };
+
+        await this.quadroPropagacaoService.limparCitacoesAusentes(quadroPaginaCitacoesLimparDto);
 
         // A página passa ao esquadrão.
         const paginaCadernoInternoCompartilharDto: PaginaCadernoInternoCompartilharDto = {
