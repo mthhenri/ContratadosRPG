@@ -113,7 +113,8 @@ Nem chamada, nem `await`, nem conta, nem objeto montado no `return`.
   que existem saem quando forem renomeados ([CONVENTIONS](../docs/CONVENTIONS.md), "Web: o que vai para fora").
 - **Cada uso tem o seu.** Para derrubar os tokens é `UsuarioTokenRevogarDto`, não o `UsuarioRecuperarDto` emprestado.
 - A assinatura recebe o DTO inteiro, `(dto: XDto)`, sem desestruturar e sem primitivo solto. No corpo, `dto.id`.
-- Um método não recebe `A | B`. Se dois caminhos gravam a mesma coisa, é um DTO só.
+- Um método não recebe `A | B`. Se dois caminhos gravam a mesma coisa, é um DTO só. A exceção é o espaço `Custom` da
+  genérica: a operação que aceita mais de um DTO entrega a ele qualquer um dos que aceita.
 - Campo que só o sistema decide não vira opcional no DTO público: quem se registra não pode escolher o `tipo`.
 - Vivem em `shared/src/dtos/`, e nunca herdam de outro DTO de negócio.
 
@@ -151,7 +152,8 @@ Um método específico que grava mais de uma coisa leva `@Transactional()`, e co
 
 ### Repository
 
-Só SQL. Estende o `GenericRepository`. Consulta própria é um método a mais, que só fala com o banco.
+Só SQL. Estende o `GenericRepository`. Consulta própria é um método a mais, que só fala com o banco. O repositório é um
+só: o `BaseRepository`, que as tabelas sem entidade declarada ainda estendem, vai ser juntado nele.
 
 ## 6. O que continua valendo do resto do projeto
 

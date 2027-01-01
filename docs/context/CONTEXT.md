@@ -270,7 +270,7 @@ Armadilhas que já custaram retrabalho.
 - `COUNT(*)` é `bigint` e o `pg` devolve `string`: use `COUNT(*)::int` quando alimentar um `number`.
 - Controller é burro: sem lógica, `try/catch` ou `if`; só funde ids de `@Param`/`@Query` no DTO.
 - Feature no padrão novo segue `backend/PADRAO.md` e `generics.md` (repositório estende `GenericRepository`). O
-  `CLAUDE.md` e o `SYSTEM.SPEC` ainda falam em `BaseRepository`, que vale para as não migradas.
+  `CLAUDE.md` e o `SYSTEM.SPEC` dizem que o repositório é um só: juntar o `BaseRepository` na genérica falta fazer.
 
 **Regras de jogo**
 
@@ -313,7 +313,7 @@ Esperam resposta do autor. Outras questões estão em [`PROBLEMS.md`](PROBLEMS.m
   botão abre a campanha no site atual. As leituras marcadas lá como "a confirmar" também.
 - Nomes de método: confirmar que os seis da genérica ficam só com o verbo.
 - Documentos que se contradizem (`CLAUDE.md`, `SYSTEM.SPEC`, `CONVENTIONS.md`, `PADRAO.md`, `generics.md`, `VISUAL.md`):
-  lista na mesma discussão, nada alterado.
+  lista na mesma discussão. Todas resolvidas em 01/01.
 - P-153 (duração de condição no combate 4.1.4) mexe no site no ar: o conserto espera o autor.
 
 **4.1.x e livros**

@@ -10,8 +10,8 @@ description: >
 
 # Tempo real
 
-> Salas, eventos e o que cada um carrega: `docs/SYSTEM.SPEC.md` §9 (atrasada em parte, `P-162`: o destino
-> real está no gateway). Quem pode ver o quê: §14. Onde os arquivos vivem: `docs/context/MEMORY.md`. Esta skill dá a ordem da investigação e as armadilhas.
+> Salas, eventos e o que cada um carrega: `docs/SYSTEM.SPEC.md` §9 (aviso novo entra na
+> tabela dela; em dúvida sobre o destino, confira o gateway). Quem pode ver o quê: §14. Onde os arquivos vivem: `docs/context/MEMORY.md`. Esta skill dá a ordem da investigação e as armadilhas.
 
 Duas regras não têm exceção: **toda escrita entra por REST** (o socket só avisa, e a presença efêmera da
 §9 é a única coisa que o cliente manda) e **o aviso sai depois de gravar**.

@@ -39,16 +39,6 @@
 - **Correção:** ordenar entrada e saída por conexão.
 - **Desde:** visto em 31/12, por leitura do código, na revisão da skill `tempo-real`.
 
-### P-162 — A §9 da `SYSTEM.SPEC` não acompanha o tempo real · `ABERTO` · docs
-
-- **Sintoma:** a §9 diz que o espectador "hoje" só recebe `rolagem:registrada` pública, e não cita `ficha-agente:mudou` nem
-  a sala da ficha 5.0.0.
-- **Causa:** o código ganhou avisos (encontro, cena, documento, calendário, quadro e a ficha 5.0.0) e o parágrafo das
-  salas não foi reescrito.
-- **Contorno:** conferir o destino no `campanha.gateway.ts` e no `ficha-agente.gateway.ts`.
-- **Correção:** reescrever o parágrafo das salas, com o ok do autor (é a constituição).
-- **Desde:** visto em 31/12, na revisão da skill `tempo-real`.
-
 ### P-161 — Aviso em tempo real não cruza instâncias da API · `ABERTO` · backend/gateway
 
 - **Sintoma:** com mais de uma instância, quem está conectado em uma não recebe o que foi gravado na outra. Não foi

@@ -27,8 +27,8 @@ Cada site tem o seu visual. Nunca leve cor, medida ou forma de um para o outro.
 | Subir | `npm run frontend:dev` (4300) | `npm run frontend-v5:dev` (4301) |
 
 No `frontend-v5/`, o `DESIGN.md` não vale. Lá há dois pontos de quebra: os controles passam à altura
-de toque abaixo de 820 px (`bp.celular`), e a disposição de muitas telas, a ficha inclusive, ainda
-troca em 560 px (`bp.mobile`). Siga o que o arquivo faz, sem trocar o ponto por conta própria.
+de toque abaixo de 820 px (`bp.celular`), e a disposição de muitas telas, a ficha inclusive, só
+troca entre 560 px (`bp.mobile`) e 640 px. Siga o que o arquivo faz, sem trocar o ponto por conta própria.
 
 ## 1. Antes de editar — registrar a referência
 
@@ -53,9 +53,11 @@ desfaça para "ficar igual ao desenho"**. Na dúvida entre os dois, pergunte.
 
 ## 2. Construir
 
-- **Todo controle usa o primitivo de `shared/ui/` do próprio site, com os inputs** (`[variante]`,
-  `[estilo]`, `[tamanho]`...). Os dois sites têm os mesmos nomes e implementações que divergiram:
-  leia o do site em que está.
+- **Os componentes de `shared/ui/` do próprio site são obrigatórios**: botão, campo, seletor, chip, cartão, abas,
+  segmentado, modal, estado vazio, esqueleto. Antes de escrever HTML, liste a pasta. Use com os inputs (`[variante]`,
+  `[estilo]`, `[tamanho]`...). Os dois sites têm os mesmos nomes e implementações que divergiram.
+- **Componente só no nome não conta.** Classe local que redefine fundo, borda ou letra de um componente é o controle
+  feito à mão de novo. No componente, a classe local só posiciona: margem, `grid`, `flex`, largura.
 - **Falta primitivo, variante ou tamanho: pare e pergunte ao autor**, com as opções. Nada de HTML
   nativo estilizado nem receita local.
 - Só tokens: nenhum hex, fonte ou raio solto. BEM em português; Tailwind no layout.
@@ -99,6 +101,13 @@ Screenshot ou relato de subagente não fecha o gate: olhe você. Sem como rodar,
 
 ## Antes de entregar
 
+- **Controle por controle**, nos `.html` da tarefa: cada um leva o componente (ou está dentro do `app-campo`), e o
+  `.scss` não o redesenha. Liste com o comando abaixo; `checkbox`, `radio`, `file`, `color` e `range` não têm
+  componente.
+
+  ```bash
+  grep -n -A4 -E "<(button|input|select|textarea)\b" <arquivos .html da tarefa>
+  ```
 - HTML e SCSS legíveis, sem bloco compactado numa linha. Formate **só o que você tocou**, de dentro
   da pasta do site: `npx prettier --write src/caminho/do/arquivo.scss`. O `format:html-scss` reescreve
   o site inteiro, inclusive o que outra sessão está editando.

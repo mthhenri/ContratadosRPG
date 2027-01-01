@@ -25,6 +25,8 @@ Uma variação de tela vira um DTO novo, e não um método novo. O DTO diz o que
 - A ordem é segurança, estrutura e negócio.
 - O controller recebe só a service do módulo. O que é injetado tem o nome da classe.
 - Nome de método não tem "por", "pela", "de" nem "do".
+- **O repositório é um só** (01/01/2027). `BaseRepository` e `GenericRepository` deveriam ser a mesma coisa: as duas
+  classes de hoje são passagem, não escolha.
 
 ## Como o tipo entre `< >` funciona
 
@@ -58,6 +60,7 @@ porquê, e o que ficou em aberto está no §8 do desenho.
 - [ ] Ligar o calendário e os acessos, e depois os outros módulos, um de cada vez.
 - [ ] Na genérica, para a ficha: ligação que pode faltar, dados de dono e campanha juntos, e travar o registro.
 - [ ] O repositório genérico entrar na medição dos índices.
+- [ ] Juntar o `BaseRepository` na genérica, e sobrar uma classe de repositório.
 - [ ] O [GUID](../backlog/guid-no-site-v5.spec.md) no site da 5.0.0, com a genérica trocando o GUID pelo ID na entrada.
 
 ## Critérios de Aceite

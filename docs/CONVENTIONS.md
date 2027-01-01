@@ -146,8 +146,8 @@ Sem abreviações. Sempre explícitas:
 
 ```typescript
 // ✅
-const usuarioEncontrado  = await this.usuarioRepositorio.buscarLogin({ login });
-const fichaRecuperada    = await this.fichaRepositorio.recuperar({ id: dto.id });
+const usuarioEncontrado  = await this.usuarioRepository.buscarLogin({ login });
+const fichaRecuperada    = await this.fichaRepository.recuperar({ id: dto.id });
 const senhaEstaCorreta   = await bcrypt.compare(senhaNaoEncriptada, senhaEncriptada);
 
 // ❌
@@ -244,7 +244,7 @@ validados via `@IsEnum`. A fonte da verdade deles é `docs/core/sistema-v4.1.3.m
 
 Arquivo `.sql` puro em `backend/src/database/migrations/`, nome `NNNN - Nome descritivo.sql`
 (4 dígitos + `" - "` + frase em português). Duas seções por marcador sozinho na linha: `-- UP`
-(obrigatória) e `-- DOWN` (obrigatória, salvo justificativa no arquivo). Próxima migration: `0009`.
+(obrigatória) e `-- DOWN` (obrigatória, salvo justificativa no arquivo). O número é o seguinte ao maior da pasta.
 Detalhes completos no `SYSTEM.SPEC.md` §10.7.
 
 ```sql
@@ -333,13 +333,13 @@ alterar(@Param('id', ParseIntPipe) id: number, @Body() dto: FichaAlterarDto, @Ac
 Regras de negócio, validações, **permissões**, orquestração, motor de regras, emissão WS:
 ```typescript
 async alterar(dto: FichaInternoAlterarDto, usuarioAtivo: JwtPayload) {
-  const fichaRecuperada = await this.fichaRepositorio.recuperar({ id: dto.id });
+  const fichaRecuperada = await this.fichaRepository.recuperar({ id: dto.id });
   if (!fichaRecuperada) throw new ResourceNotFoundException('Ficha');
 
   await this.validarPermissaoEdicao({ fichaId: dto.id }, usuarioAtivo);   // dono ou mestre
   this.validarDadosContraRegras(dto);                                     // shared/regras
 
-  const fichaAlterada = await this.fichaRepositorio.alterar(dto);
+  const fichaAlterada = await this.fichaRepository.alterar(dto);
   this.campanhaGateway.emitirFichaAlterada(fichaAlterada);                // pós-mutação
   return fichaAlterada;
 }
@@ -422,7 +422,7 @@ fechar) para o histórico da decisão.
 **Escopo:** estilo de componente no `.scss` do componente; `styles.scss` só o global
 **Proibido:** `style=""` inline, seletor de ID
 **Identidade visual:** tema "Terminal de Contenção" — **fonte da verdade em `docs/design/`**
-(tokens em `docs/design/tema/_tokens.scss`). Estilos de componente **consomem os tokens**
+(referência em `docs/design/tema/_tokens.scss`, espelhada em `frontend/src/styles/tema/`). Estilos de componente **consomem os tokens**
 (`var(--surface)`, `var(--accent)`, `var(--font-mono)`, `var(--positive)`…) — **nunca hex
 solto**. **Leia `docs/design/DESIGN.md` antes de qualquer trabalho de UI.**
 

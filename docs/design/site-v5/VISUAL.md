@@ -78,7 +78,8 @@ cópia, e o documento é corrigido na mesma tarefa.
 | Faixa de perigo | 14 px de altura, no topo da pasta | igual |
 | Página simples | até 1320 px, 30 por 32 px de respiro | 14 por 12 px |
 
-O celular começa abaixo de 820 px de largura.
+O celular começa abaixo de 820 px de largura: aí os controles passam à altura de toque. A disposição de muitas telas, a
+ficha inclusive, só troca mais embaixo, entre 560 e 640 px.
 
 ## Tamanho de tela
 

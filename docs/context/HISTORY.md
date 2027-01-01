@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — documentos que se contradiziam: o texto atrasado
+
+Conferidas contra o código as contradições anotadas na revisão das skills. Com o ok do autor, corrigidos oito pontos em
+`SYSTEM.SPEC.md` (quem usa a genérica, `?` e `VALUES` no SQL da genérica, class-validator que não existe, livro da
+5.0.0, tokens), `CONVENTIONS.md` (número da migration, `usuarioRepository`, tokens), `CLAUDE.md`/`AGENTS.md` (livro da
+5.0.0, tokens), `VISUAL.md` (onde a disposição troca) e na skill `design-fidelity`. `repo:verificar` aprovado; só
+documentação.
+
+Decisões do autor em 01/01/2027: o repositório é um só (`BaseRepository` e `GenericRepository` deveriam ser a mesma
+coisa; juntar é código, anotado na `api-generica`), e os componentes de `shared/ui/` são obrigatórios. A `design-fidelity`
+passou a dizer que componente só no nome não conta e a conferir controle por controle. Contagem por texto na 5.0.0, sem
+abrir tela: 31 controles nativos sem componente, e 62 botões com o componente cuja classe local redefine fundo, borda ou
+letra. O `Custom` da genérica virou a exceção escrita do `A | B`, no `PADRAO.md`. A §9 da `SYSTEM.SPEC.md` foi completada com as salas e todos os
+avisos, conferidos contra os gateways, e o `P-162` saiu (o autor preferiu a lista completa a só as regras).
+
 ## 2026-12-31 — API no padrão de escrita: calendário, caderno, cena e os dois do quadro
 
 - **O que passou:** `calendario`, `pagina-caderno`, `cena`, `quadro-propagacao` e `quadro` seguem o

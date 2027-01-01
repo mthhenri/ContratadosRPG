@@ -78,8 +78,12 @@ altere o livro pela Oficina, publique e exporte de novo. Em caso de conflito, o
 documento vence o código. O site lê a API (`/livros/<código>`); não há mais JSON
 estático gerado do Markdown.
 
-As decisões visuais estão em `docs/design/`. Os tokens de
-`docs/design/tema/_tokens.scss` são a fonte de verdade em runtime. Componentes
+`docs/core/sistema-v5.0.0.md` é o livro da 5.0.0. Até o lançamento, o texto dela muda na Oficina do Contratados 5,
+fora deste banco, e a cópia vem de lá. Também não se edita à mão.
+
+As decisões visuais estão em `docs/design/`. `docs/design/tema/_tokens.scss` é a
+referência dos tokens; o `frontend/` roda `frontend/src/styles/tema/_tokens.scss`,
+que a espelha: mudar um token muda os dois. Componentes
 devem consumir tokens (`var(--surface)`, `var(--accent)`,
 `var(--font-mono)` etc.), sem hex, fontes ou raios hardcoded. Reutilize os
 padrões BEM de `_componentes.scss`; a identidade é dark-first com IBM Plex.
@@ -336,8 +340,9 @@ Antes de escrever no `backend/`, leia `backend/PADRAO.md`: é o padrão de escri
   `@Param`/`@Query` no DTO, propriedade por propriedade, sem spread (`service.alterar({ id: id, nome: dto.nome })`).
 - Services concentram validações, permissões, orquestração e emissão de eventos
   após mutações bem-sucedidas.
-- Repositories contêm somente SQL e estendem `BaseRepository`; use
-  `executarConsulta<T>()`, `executarComando()` e `executarSoftDelete(id)`.
+- Repositories contêm somente SQL. O repositório é um só, o genérico: `BaseRepository` ainda vai ser juntado
+  nele. Até lá, quem tem entidade declarada estende `GenericRepository`; o resto, `BaseRepository`
+  (`executarConsulta<T>()`, `executarComando()`, `executarSoftDelete(id)`).
 - Todo `SELECT` filtra `is_deleted = false`; nunca faça DELETE físico.
 - Use parâmetros nomeados (`:nomeParametro`), nunca `?` ou interpolação.
 - INSERTs usam `INSERT ... SELECT :campo ... RETURNING`, nunca `VALUES` nem

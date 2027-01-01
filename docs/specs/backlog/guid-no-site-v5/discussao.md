@@ -150,23 +150,10 @@ dava dois códigos de saída como dos dois scripts e não falava de várias mão
 está no PATH, então a revisão independente fica com o `revisor`. O ensaio achou que a consulta delegada ao Claude não era só
 leitura; corrigido no mesmo dia, a pedido do autor.
 
-Fora das skills, documentos que se contradizem (nada alterado):
-
-- o `PADRAO.md` lista `rolagem` como no padrão, e o repositório dela escreve SQL; o `SYSTEM.SPEC` §7.4 diz que só
-  `usuario` usa a genérica, e `calendario-evento` e `ficha-acesso` também usam;
-- o `CONVENTIONS.md`, "Migrations", ainda manda usar o número `0009`;
-- o `SYSTEM.SPEC` §10.2 proíbe `?`, e a genérica usa `?` por dentro;
-- o `CLAUDE.md`, "Fontes da verdade", só fala do livro que vem do banco; o da 5.0.0 é copiado de outra Oficina;
-
-- o `CLAUDE.md` diz que os tokens de `docs/design/tema/` são os de execução; o app importa `frontend/src/styles/tema/`;
-- o `VISUAL.md` diz que o celular começa abaixo de 820 px; a disposição da ficha 5.0.0 troca em 560 px;
-
-- um exemplo do `generics.md` grava com `VALUES`, que o `SYSTEM.SPEC.md` §10.2 proíbe;
-- `CLAUDE.md`, `SYSTEM.SPEC.md` §7.1 e a `sql-migrations` mandam estender `BaseRepository`; o `PADRAO.md` §5,
-  `GenericRepository`;
-- `SYSTEM.SPEC.md` fala em class-validator nas DTOs, que hoje são interfaces;
-- `CONVENTIONS.md` usa `usuarioRepositorio`, contra "o nome da classe" do `PADRAO.md`;
-- o `PADRAO.md` §4 proíbe método com `A | B`, e o `generics.md` diz que o `Custom` recebe qualquer um dos DTOs.
+Fora das skills, documentos que se contradizem. Oito pontos de texto atrasado foram corrigidos em 31/12, com o ok do
+autor (genérica, `?` e `VALUES`, class-validator, número da migration, `usuarioRepository`, livro da 5.0.0, tokens e
+celular). Os três que pediam decisão saíram em 01/01: o repositório é um só, o `Custom` da genérica é a exceção do
+`A | B` e a §9 da `SYSTEM.SPEC.md` foi completada (`P-162`).
 
 ## Questões em aberto
 

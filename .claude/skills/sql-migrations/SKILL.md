@@ -90,8 +90,8 @@ interno: com a ligação vazia, **a linha some do resultado**. Filtro em `princi
 e a lista inclui `"id"`, senão `criar` e `alterar` falham ao reler o que gravaram. Consulta própria é
 um método a mais no repositório.
 
-**`BaseRepository`**, com SQL escrito. A tradução `codigo ↔ id` está em
-`encontro.repository.ts`.
+**`BaseRepository`**, com SQL escrito, enquanto não é juntado na genérica (o repositório é para ser um só). A tradução
+`codigo ↔ id` está em `encontro.repository.ts`.
 
 Em todo SQL escrito à mão: `:nomeParametro`, nunca `?` nem valor interpolado; `INSERT ... SELECT ...
 RETURNING`, nunca `VALUES`; `is_deleted = false` em **cada** tabela lida; nunca `DELETE`.

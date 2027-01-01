@@ -33,6 +33,9 @@ no mesmo commit da mudança de código que ela motivar.
 | `docs/core/sistema-v4.1.5.md` | Regras de jogador: atributos, classes, progressão, equipamentos, patentes, descanso, compras |
 | `docs/core/guia_de_mestre-v4.2.0.md` | Criação de ameaças: identidade, atributos, modificadores, saúde, defesa, resistências, porte, ações |
 
+`docs/core/sistema-v5.0.0.md` é o livro de regras de jogador da 5.0.0. Até o lançamento, o texto dela muda na Oficina
+do Contratados 5, fora deste banco, e a cópia vem de lá, com o próprio cabeçalho e hash. Também não se edita à mão.
+
 O número no nome do arquivo segue a versão publicada (o comando remove o arquivo da versão
 anterior). Consulte-os antes de alterar qualquer fórmula, tabela de progressão ou regra de
 domínio. **Em conflito entre código e documento, o documento vence.** A importação inicial dos
@@ -50,7 +53,7 @@ importador (`npm run regras:importar`) e aos testes do normalizador; não é fon
 - **Query layer:** Knex.js — SQL bruto, sem ORM. O repositório genérico (§7.4) monta as consultas com o Knex
 - **Autenticação:** JWT via Passport.js
 - **Tempo real:** Socket.IO (`@nestjs/websockets` + `@nestjs/platform-socket.io`) — broadcast-only
-- **Validação:** class-validator + class-transformer
+- **Validação:** sem biblioteca; o formato e as regras são conferidos no código (§11)
 - **Encriptação:** bcrypt
 
 ### Frontend
@@ -330,7 +333,8 @@ sem try/catch, sem lógica. Única microinteligência: montar o DTO
 ficha, e **emissão dos eventos WebSocket após mutação bem-sucedida**. Lança
 `BusinessException`, `ResourceNotFoundException` ou `UnauthorizedAccessException`.
 
-**Repository — só SQL.** Estende `BaseRepository`; usa `executarConsulta<T>()` /
+**Repository — só SQL.** O repositório é um só, o genérico (§7.4); o `BaseRepository` ainda vai ser juntado nele.
+Até lá, quem tem entidade declarada estende `GenericRepository`, e o resto, `BaseRepository`, com `executarConsulta<T>()` /
 `executarComando()` / `executarSoftDelete(id)`. Sem lógica, sem if de validação.
 Nunca recebe primitivo — sempre DTO (`alterar(dto: FichaInternoAlterarDto)`).
 
@@ -356,8 +360,8 @@ Quando dois módulos precisam um do outro:
 ### 7.4 Service e repositório genéricos
 
 Listar, recuperar, criar, alterar, excluir e reativar ficam prontos em `backend/src/core/generics/`, e o que cada um faz está
-no [`generics.md`](../backend/src/core/generics/generics.md). O teste ao lado confere se o código segue o texto. Hoje só a
-feature `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
+no [`generics.md`](../backend/src/core/generics/generics.md). O teste ao lado confere se o código segue o texto. Hoje usam
+ela o `usuario`, o `calendario-evento` e, só no repositório, o `ficha-acesso`. Os outros seguem o §7.1 até a vez deles, na
 [spec](specs/active/api-generica.spec.md).
 
 ---
@@ -374,7 +378,8 @@ feature `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
 - **Identidade visual:** **definida** — tema "Terminal de Contenção" (dark-first, IBM Plex),
   com handoff completo em `docs/design/` (tokens, base, componentes, exemplos).
   **Leia `docs/design/DESIGN.md` antes de qualquer trabalho de UI**; estilos de componente
-  consomem os tokens de `docs/design/tema/_tokens.scss` (nunca hex solto). A spec de M1 cobre
+  consomem os tokens do tema (nunca hex solto): a referência é `docs/design/tema/_tokens.scss`, que o `frontend/`
+  espelha em `frontend/src/styles/tema/`; o `frontend-v5/` tem os seus. A spec de M1 cobre
   a troca de tema em **runtime** (presets + color picker com trava de contraste), não a
   definição da identidade — essa já está feita.
 - **Qualidade visual acima de velocidade:** toda criação ou alteração de UI exige escolher um
@@ -390,27 +395,47 @@ feature `usuario` usa. Os outros seguem o §7.1 até a vez deles, na
 - **Broadcast-only.** Toda mutação entra por REST (guards + validação + motor de regras).
   O gateway **nunca** recebe escrita no v1. A service emite eventos após salvar.
 - **Handshake autenticado:** JWT validado na conexão com o mesmo mecanismo do Passport.
-- **Salas:**
-  - `ficha:<id>` — entrar exige a mesma permissão de visualização do REST (§14).
-    Eventos: `ficha:alterada`, `ficha:acesso-revogado`. Quem perde a leitura (revogação, ou
-    ocultação de ficha de jogador que suspende a concessão) recebe `ficha:acesso-revogado` e é
-    retirado da sala **antes** de o documento alterado ser emitido.
-  - `campanha:<id>` — mestre/jogador. Eventos: `ficha:criada`, `ficha:removida-da-campanha`, `membro:entrou`,
-    `campanha:membro-papel-alterado`, `campanha:inventario-alterado`, `caderno-esquadrao:*`.
-    A sala mistura quem não lê a ficha: nenhum evento de ficha nela identifica ficha oculta ou
-    criatura/NPC. `ficha:criada` (resumo) só sai para ficha de jogador visível; entrada de ficha
-    oculta/criatura, saída e mudança de visibilidade vão como invalidadores só com `campanhaId`
-    (`ficha:recortes-alterados`, `ficha:removida-da-campanha`, `ficha:visibilidade-alterada`) e
-    cada cliente refaz o GET no próprio recorte.
-  - `campanha:<id>:espectador` (m8-02) — só `ESPECTADOR`, sala própria e separada da de
-    mestre/jogador. Recebe só o que é explicitamente encaminhado às duas salas (hoje, só
-    `rolagem:registrada` pública) — nunca os eventos de ficha/inventário/caderno/gestão de membro
-    acima, fechado por construção (a sala nunca é alvo desses `emit()`).
-  - `campanha:<id>:mestre` — só quem entrou como `MESTRE`, além da sala cheia. Recebe o que é
-    exclusivo do mestre: `rolagem:registrada` `PRIVADA`, `cena:alterada` de cena `PLANEJADA`,
-    `documento:alterado` de documento oculto, `documento:leitores` e
-    `documento:organizacao-alterada` da organização `MESTRE`, `calendario:alterado` de
-    acontecimento oculto (e de anexo preso a ele).
+- **Salas** — quem entra em cada uma, com `ficha:entrar`, `ficha-agente:entrar` ou `campanha:entrar` (e sai com o
+  `:sair` de cada uma):
+  - `ficha:<id>` (ficha 4.1.x) — exige a mesma permissão de visualização do REST (§14).
+  - `ficha-agente:<id>` e `ficha-agente:<id>:leitura` (ficha 5.0.0) — a mesma permissão. Quem pode editar entra na
+    primeira; quem só visualiza, na segunda, que recebe a revisão sem as partes privadas. Uma conexão fica numa só.
+  - Quem perde a leitura de uma ficha (revogação, ou ocultação de ficha de jogador que suspende a concessão) recebe
+    `ficha:acesso-revogado` e é retirado das salas dela **antes** de o documento alterado ser emitido.
+  - `campanha:<id>` — mestre e jogadores. A sala mistura quem não lê a ficha: nenhum aviso de ficha nela identifica
+    ficha oculta ou criatura/NPC. `ficha:criada` (resumo) só sai para ficha de jogador visível; entrada de ficha
+    oculta/criatura, saída e mudança de visibilidade vão como invalidadores só com `campanhaId` e cada cliente refaz
+    o GET no próprio recorte.
+  - `campanha:<id>:espectador` (m8-02) — só `ESPECTADOR`, sala separada da de mestre/jogador. Recebe só o que é
+    mandado expressamente a ela: nunca aviso de ficha, inventário, página do caderno ou gestão de membro.
+  - `campanha:<id>:mestre` — só quem entrou como `MESTRE`, além da sala cheia. Recebe o que é exclusivo dele.
+  - `campanha:<id>:usuario:<usuarioId>` — as conexões de um jogador ou do mestre, para o item "Só eu vejo" do quadro.
+    O espectador nunca entra.
+- **Avisos** — todo aviso que a API manda, e quem o recebe. "Mesa" é `campanha:<id>` mais
+  `campanha:<id>:espectador`. Aviso novo entra aqui na mesma tarefa que o cria.
+
+  | Aviso | Quem recebe |
+  |---|---|
+  | `ficha:alterada` | `ficha:<id>`, sem os campos privados |
+  | `ficha:acesso-revogado` | as três salas da ficha |
+  | `ficha-agente:mudou` | `ficha-agente:<id>` inteiro; `:leitura` sem o privado |
+  | `ficha:criada`, `ficha:recortes-alterados`, `ficha:removida-da-campanha`, `ficha:visibilidade-alterada` | `campanha:<id>` |
+  | `membro:entrou`, `campanha:membro-papel-alterado`, `campanha:estado-alterado`, `campanha:inventario-alterado` | `campanha:<id>` |
+  | `campanha:acesso-alterado` | só as conexões da pessoa cujo papel mudou ou foi retirado |
+  | `rolagem:registrada`, `rolagem:excluida` | pública: a mesa, com o recorte de cada pessoa; privada: o mestre; pública de ficha sem campanha: `ficha:<id>` |
+  | `rolagem:recortes-alterados` | a mesa |
+  | `encontro:alterado` | a mesa, com o recorte de cada pessoa |
+  | `encontro:iniciativa-pedido` | `campanha:<id>` |
+  | `cena:alterada` | cena `PLANEJADA`: o mestre; `ATIVA` ou `ENCERRADA`: a mesa |
+  | `cena:documento-alterado` | a mesa e o mestre |
+  | `documento:alterado`, `calendario:alterado` | o que a mesa vê ou via: a mesa; o que está oculto: o mestre |
+  | `documento:organizacao-alterada` | a do mestre: o mestre; a dos jogadores: a mesa sem o mestre |
+  | `documento:leitores` | o mestre |
+  | `caderno-esquadrao:pagina-criada`, `caderno-esquadrao:alterado`, `caderno-esquadrao:pagina-excluida` | `campanha:<id>` |
+  | `caderno-esquadrao:presenca` | os outros da mesma sala de quem mandou |
+  | `quadro:lugar-alterado`, `quadro:item-alterado`, `quadro:fio-alterado`, `quadro:zona-alterada`, `quadro:categoria-alterada`, `quadro:removido` | conforme o quadro, abaixo |
+  | `quadro:presenca` | a mesa; com a mão num item "Só eu vejo", o conteúdo só ao mestre |
+  | `quadro:presenca-pedida` | `campanha:<id>` |
 - **Presença de leitura da Biblioteca (m9-09):** o cliente envia `documento:leitura`
   (`{ campanhaId, documentoId | null }`). É presença efêmera, sem persistência nem REST, como a do
   Caderno, e não é a mutação que a proibição #25 veda. O `DocumentoGateway` só delega: a `DocumentoService`
@@ -493,6 +518,8 @@ Sem DEFAULT — todos os valores fornecidos explicitamente no INSERT.
 9. Soft delete via `executarSoftDelete()` — nunca DELETE físico
 10. Objetos genéricos de banco (functions/triggers de infra) em inglês
     (`fn_set_updated_date`); negócio em português
+
+Os itens 7 e 8 não valem para o SQL que o repositório genérico (§7.4) monta pelo Knex (§16, proibições 3, 5 e 6).
 11. Constraints/índices/triggers sempre nomeados explicitamente com prefixo:
     `pk_`, `fk_`, `uix_`, `ix_`, `chk_`, `trg_`, `fn_`
 12. **Enums de coluna** são tabelas de referência `tipo_<tabela>_<complemento?>`
@@ -613,9 +640,10 @@ Todas as demais regras SQL (§10.2 / §16) valem sem afrouxamento.
 
 ## 11. Validações
 
-**Camada 1 — estrutural (class-validator no DTO):** `ValidationPipe` global com
-`whitelist`, `forbidNonWhitelisted`, `transform`. Os DTOs de `dados` de ficha validam a
-forma do documento (`@IsEnum`, `@IsInt`, ranges).
+**Camada 1 — estrutural:** as DTOs são interfaces, sem class-validator nem `ValidationPipe`. Onde a genérica (§7.4)
+vale, o `validarEstrutura` (`backend/src/core/generics/structure.ts`) confere o formato, e um método específico que
+grava começa por ele. Nas outras features não há conferência geral de formato: os ids do endereço passam pelo
+`ParseIntPipe`, e a service confere o que precisa, com os validadores do `shared` e os motores de regras.
 
 **Camada 2 — negócio (service):** regras que exigem banco ou domínio:
 - Login duplicado → `BusinessException('Login já está em uso')`
@@ -875,7 +903,7 @@ Inegociáveis independente do contexto:
 | 26 | **Nunca colocar I/O, estado ou dependências** em `shared/src/motores/` — só funções puras e dados tipados |
 | 27 | **Nunca alterar fórmula de jogo** sem consultar `docs/core/sistema-v4.1.5.md` / `docs/core/guia_de_mestre-v4.2.0.md` e atualizar os testes — o documento vence o código |
 | 28 | **Nunca duplicar regra de permissão** — a service do módulo dono é o único árbitro; REST e WS consomem a mesma verificação |
-| 29 | **Nunca hardcodar** cor, fonte ou raio em SCSS/template — todo estilo consome os tokens do tema em `docs/design/tema/` (`var(--surface)`, `var(--accent)`, `var(--font-mono)`…); leia `docs/design/DESIGN.md` antes de qualquer UI |
+| 29 | **Nunca hardcodar** cor, fonte ou raio em SCSS/template — todo estilo consome os tokens do tema do site (`frontend/src/styles/tema/`, espelho de `docs/design/tema/`; no `frontend-v5/`, `src/styles/tema/`) (`var(--surface)`, `var(--accent)`, `var(--font-mono)`…); leia `docs/design/DESIGN.md` antes de qualquer UI |
 | 30 | **Nunca usar o atributo `title` nativo do HTML** para tooltip — sempre a diretiva `appTooltip` (`frontend/src/app/shared/tooltip/tooltip.directive.ts`), que já resolve hover/toque/teclado e usa os tokens do tema |
 | 31 | **Nunca declarar UI pronta sem verificação visual ao vivo** — comparar pessoalmente com um componente análogo aprovado em `1920×1080` e `360×800` (mais os cenários da spec) usando `verify`; build, testes, tokens, pressa ou relato de subagente não substituem esse gate |
 | 32 | **Nunca copiar bloco BEM de um primitivo** em `frontend/src/app/shared/ui/` — consumir o componente/diretiva canônico; o consumidor define apenas tamanho e layout locais |
