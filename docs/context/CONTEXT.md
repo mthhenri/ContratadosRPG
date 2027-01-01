@@ -44,7 +44,8 @@ O que a `master` ganhou depois da 1.14.0 (30/11 a 02/12: calendário, quadro, ex
   existem, ainda sem uso em tela.
 
 **API:** o [padrão de escrita](../../backend/PADRAO.md) está aprovado e vale em `usuario`, `impersonacao`, `patchnote`,
-`rolagem`, `campanha-projecao`, `autenticacao` e `ficha-agente`; falta nas outras
+`rolagem`, `campanha-projecao`, `autenticacao`, `ficha-agente`, `calendario`, `pagina-caderno`, `cena`,
+`quadro-propagacao` e `quadro`; faltam `campanha`, `documento`, `encontro`, `livro` e `ficha`
 ([spec](../specs/active/api-generica.spec.md)).
 
 **Skills:** todas revisadas uma a uma com o autor em 31/12 ([registro](../specs/backlog/guid-no-site-v5/discussao.md)).

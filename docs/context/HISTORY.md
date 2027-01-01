@@ -1,5 +1,22 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2026-12-31 — API no padrão de escrita: calendário, caderno, cena e os dois do quadro
+
+- **O que passou:** `calendario`, `pagina-caderno`, `cena`, `quadro-propagacao` e `quadro` seguem o
+  [`PADRAO.md`](../../backend/PADRAO.md) e entraram no `eslint.config.mjs`. Todas continuam com repositório escrito à
+  mão (junções e uniões não cabem na genérica), que agora recebe DTO. Os nomes de método que já existiam ficaram.
+- **Corpo sem JSON:** sem o `content-type` de JSON o `req.body` chega indefinido, e montar o DTO campo a campo daria
+  500. O decorator `@BodyOrEmpty()` mantém o 400 de antes; vale também em `ficha-agente` e `rolagem`. O gerador do
+  OpenAPI passou a reconhecê-lo: sem isso, as rotas que o usam perdiam o corpo na documentação.
+- **Como foi conferido:** o código antigo e o novo, cada um numa cópia do banco local, com os mesmos pedidos,
+  comparando respostas, avisos em tempo real e tabelas. Cena: 287 respostas, nenhuma diferença. Caderno (283) e
+  quadro (347 respostas, 353 avisos, já com a propagação): só os ids aleatórios do Yjs. Calendário (166): 12
+  diferenças — em 10 erros de formato a mensagem virou "Dados inválidos" com a lista dos campos, quem não é autor e
+  manda sem título recebe 400 em vez de 403, uma é o Yjs; no banco, excluir não mexe mais no `updated_date` do
+  evento já apagado. As cinco comparações anteriores seguem sem diferença.
+- **Testes:** backend 1693 passando (78 pulados), lint sem erros, tipos limpos; no PostgreSQL local, cena (10) e
+  quadro (1). Sem conferência na tela: nenhum site mudou. Os 500 que já existiam ficaram no P-164.
+
 ## 2026-12-31 — API: revisão das cinco features passadas para o padrão, nomes e DTOs
 
 Revisão de `patchnote`, `rolagem`, `campanha-projecao`, `autenticacao` e `ficha-agente` com as skills revisadas.

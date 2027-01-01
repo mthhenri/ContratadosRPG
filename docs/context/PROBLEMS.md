@@ -289,3 +289,15 @@
   de Civil levantadas na mesma investigação (passo // Recursos, progressão pós-criação) ficaram
   fora do escopo escolhido pelo dono, registradas em "Fora de Escopo" da spec.
 - **Desde:** reportado pelo dono em 2026-08-11.
+
+### P-164 — Pedido incompleto recebe 500 em vez de 400 · `ABERTO` · backend
+
+- **Sintoma:** erro interno em: login sem senha ou sem corpo; `POST` de rolagem sem corpo; criar página do Caderno
+  (ou "+ Página" do quadro) sem título ou sem texto; `PUT /pagina-caderno/:id` sem corpo; `POST /cena/:id/documento`
+  sem `documentoId`; `POST` de fio do quadro sem corpo.
+- **Causa:** o campo que falta chega indefinido à regra ou ao SQL sem ser conferido. Já era assim antes do padrão de
+  escrita, que manteve as respostas.
+- **Contorno:** nenhum; os dois sites mandam os campos.
+- **Correção:** conferir o campo na service e responder 400.
+- **Desde:** achado em 31/12, na comparação das respostas.
+
