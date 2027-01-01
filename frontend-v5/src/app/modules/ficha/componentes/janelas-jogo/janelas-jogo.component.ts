@@ -94,7 +94,7 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
       </div>
     </app-modal>
     @if (noCartao()) {
-      <aside class="visor" role="dialog" [attr.aria-label]="titulo()">
+      <aside class="visor" animate.leave="visor--saindo" role="dialog" [attr.aria-label]="titulo()">
         <app-cartao>
           <button
             app-botao-icone
@@ -164,6 +164,19 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
       }
     }
 
+    // Sai pelo mesmo caminho por onde entrou, sem segurar o clique no que está atrás.
+    .visor--saindo {
+      animation: visor-desce 0.18s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes visor-desce {
+      to {
+        opacity: 0;
+        translate: 0 12px;
+      }
+    }
+
     // No celular, encostado nas bordas e acima da barra de baixo.
     @media (max-width: 767px) {
       .visor {
@@ -175,7 +188,8 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .visor {
+      .visor,
+      .visor--saindo {
         animation: none;
       }
     }

@@ -11,6 +11,7 @@ import {
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { Opcao } from "../../../../shared/ui/opcao/opcao.component";
 import { Segmentado } from "../../../../shared/ui/segmentado/segmentado.component";
 import { SegmentadoItem } from "../../../../shared/ui/segmentado/segmentado-item.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
@@ -30,8 +31,8 @@ const NOVA: Omit<MarcaSanidadeDto, "id"> = {
 @Component({
   selector: "app-sanidade",
   imports: [
-    AvisoFicha, Botao, Campo, Escolha, ItemLista, Modal, NumeroFicha, PainelLista, Segmentado,
-    SegmentadoItem,
+    AvisoFicha, Botao, Campo, Escolha, ItemLista, Modal, NumeroFicha, Opcao, PainelLista,
+    Segmentado, SegmentadoItem,
   ],
   templateUrl: "./sanidade.component.html",
   styleUrl: "../formulario-ficha.scss",
@@ -42,11 +43,16 @@ export class Sanidade {
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly LIMITE = { numero: NumeroAgenteEnum.LIMITE_TRAUMAS };
   protected readonly TIPOS = [
-    { valor: "MEDO", rotulo: "Medo" }, { valor: "TRAUMA", rotulo: "Trauma" },
+    { valor: "MEDO", rotulo: "Medo", nota: "some ao voltar à Base" },
+    { valor: "TRAUMA", rotulo: "Trauma", nota: "fica até ser tratado" },
   ];
   protected readonly PESOS = Object.values(PesoCenaEnum).map((peso) => ({
     valor: peso, rotulo: `${PESOS_CENA[peso].nome} (DT ${PESOS_CENA[peso].dt})`,
   }));
+  protected readonly CARTOES_PESO = Object.values(PesoCenaEnum).map((valor) => {
+    const { nome, dt, corte } = PESOS_CENA[valor];
+    return { valor, nome, nota: corte > 0 ? `DT ${dt}, corte −${corte}` : `DT ${dt}` };
+  });
   protected readonly REMEDIOS = [
     { valor: VALE, rotulo: "Nenhum" },
     { valor: "DADO", rotulo: "Tira só o dado (Inalador)" },
@@ -155,6 +161,11 @@ export class Sanidade {
 
   protected tirar({ id }: MarcaSanidadeDto): void {
     this.store.mudar({ tipo: "TIRAR", parte: "estado.marcasSanidade", id });
+  }
+
+  /** O que a marca nova vai tirar, antes de adicionar. */
+  protected previa(marca: MarcaSanidadeDto): string {
+    return this.descreverEfeito(marca);
   }
 
   /** O que esta marca tira sozinha. Com outras presentes, vale a conta de cada número. */

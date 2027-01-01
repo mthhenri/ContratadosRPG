@@ -20,6 +20,26 @@ describe("Sanidade", () => {
     }]);
   });
 
+  it("escolhe o tipo e o peso em cartões, e mostra o que a marca vai tirar", () => {
+    const { clicar, digitar, ficha, ler, raiz, salvar, tela } = montarParte(Sanidade);
+    clicar("Adicionar medo");
+    const tocar = (texto: string) => {
+      [...raiz.querySelectorAll<HTMLButtonElement>("form [aria-pressed]")]
+        .find((botao) => botao.textContent.trim().startsWith(texto))!.click();
+      tela.detectChanges();
+    };
+    tocar("Trauma");
+    tocar("Devastadora");
+    expect(ler(".antes-depois"))
+      .toBe("Diante do gatilho: −1 dado em todos os testes e −2 no limite de gasto.");
+    expect(ler("form [type=submit]")).toBe("Adicionar trauma");
+    digitar("textarea", "Fogo");
+    salvar();
+    expect(ficha().estado.marcasSanidade).toEqual([{
+      id: expect.any(String), tipo: "TRAUMA", gatilho: "Fogo", peso: PesoCenaEnum.DEVASTADORA,
+    }]);
+  });
+
   it("diante do gatilho, corta o limite de gasto; longe dele, devolve", () => {
     const { clicar, ficha, store } = montarParte(Sanidade, {
       escolhas: { nivel: 7 }, estado: { marcasSanidade: [trauma("1")] },

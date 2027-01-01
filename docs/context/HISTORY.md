@@ -1,5 +1,22 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2027-01-01 — Ficha 5.0.0: lesão e medo em cartões (desenho A)
+
+O autor escolheu o desenho A entre os três. Em "Adicionar lesão", o grau virou três cartões com o golpe que o causa e
+os atributos viraram dois grupos de cartões (físicos e mentais). Em "Adicionar Medo ou Trauma", tipo e peso viraram
+cartões e a janela mostra o que a marca vai tirar antes de adicionar. Usa o `app-opcao` como está; os dados gravados
+são os mesmos e a janela de mudar um Medo não mudou. 1924 testes e build ok, lint sem erro; conferido em
+`1920×1080` e `360×800`. Spec em `docs/specs/done/caixas-lesao-medo.spec.md`.
+
+## 2027-01-01 — Ficha 5.0.0: dano geral, saída dos cards e janelas, desenhos de lesão e medo
+
+- **Levei dano:** ganhou o botão "Geral", marcado de saída, que soma com os tipos como outra parte do golpe.
+- **Animações:** o card de resultado passou a sair animado, e as janelas flutuantes (montador, caderno, biblioteca e
+  ficha) a entrar e sair. O autor escolheu que valesse para as quatro.
+- **Lesão e medo:** [três desenhos](../specs/done/caixas-lesao-medo.spec.md) das janelas de adicionar; o autor escolheu
+  o A (entrada acima).
+- **Conferido:** 1918 testes do site; telas em 1920×1080 e 360×800 numa ficha de teste, sem gravar nada.
+
 ## 2027-01-01 — API: o padrão de escrita em todas as features
 
 - **Origem:** o autor aprovou o padrão e pediu para espalhar ([api-generica](../specs/active/api-generica.spec.md)).

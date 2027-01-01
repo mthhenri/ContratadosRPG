@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from "@angular/core";
-import { ATRIBUTOS, NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
+import {
+  ATRIBUTOS, ATRIBUTOS_FISICOS, ATRIBUTOS_MENTAIS, NOME_ATRIBUTO,
+} from "@contratados-rpg/shared/motores/v5/atributos";
 import {
   type AtributoEnum,
   DesvantagemProteseEnum,
@@ -25,6 +27,7 @@ import {
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { Opcao } from "../../../../shared/ui/opcao/opcao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarNumero } from "../../formatar-numero";
 import { listarMudancasLesao } from "../../lesoes-agente";
@@ -34,11 +37,19 @@ import { ItemLista } from "../item-lista/item-lista.component";
 import { PainelLista } from "../painel-lista/painel-lista.component";
 
 const SEM_PROTESE = "SEM_PROTESE";
+/** O nome curto do cartão de cada grau e o limiar de golpe dele. */
+const CARTAO_GRAU = {
+  [GrauLesaoEnum.LEVE]: { curto: "Leve", golpe: "leve" },
+  [GrauLesaoEnum.GRAVE]: { curto: "Grave", golpe: "grave" },
+  [GrauLesaoEnum.MORTAL]: { curto: "Mortal", golpe: "mortal" },
+} as const;
+const opcoesAtributo = (atributos: readonly AtributoEnum[]) =>
+  atributos.map((valor) => ({ valor, rotulo: NOME_ATRIBUTO[valor] }));
 
 /** As lesões do agente, com a prótese de cada uma e a evolução de grau. */
 @Component({
   selector: "app-lesoes",
-  imports: [AvisoFicha, Botao, Escolha, ItemLista, Modal, PainelLista],
+  imports: [AvisoFicha, Botao, Escolha, ItemLista, Modal, Opcao, PainelLista],
   templateUrl: "./lesoes.component.html",
   styleUrl: "../formulario-ficha.scss",
 })
@@ -53,9 +64,11 @@ export class Lesoes {
   protected readonly DESVANTAGENS = DESVANTAGENS_PROTESE;
   protected readonly LIMITE_MORTAIS = LIMITE_LESOES_MORTAIS;
   protected readonly GRAUS = GRAUS_LESAO
-    .map((grau) => ({ valor: grau, rotulo: NOME_LESAO[grau] }));
-  protected readonly ATRIBUTOS = ATRIBUTOS
-    .map((atributo) => ({ valor: atributo, rotulo: NOME_ATRIBUTO[atributo] }));
+    .map((grau) => ({ valor: grau, ...CARTAO_GRAU[grau] }));
+  protected readonly GRUPOS_ATRIBUTOS = [
+    { rotulo: "Atributo físico (dano comum)", opcoes: opcoesAtributo(ATRIBUTOS_FISICOS) },
+    { rotulo: "Atributo mental (dano Mental)", opcoes: opcoesAtributo(ATRIBUTOS_MENTAIS) },
+  ];
   protected readonly OPCOES_DESVANTAGEM = Object.values(DesvantagemProteseEnum)
     .map((valor) => ({ valor, rotulo: DESVANTAGENS_PROTESE[valor].nome }));
 
@@ -124,12 +137,12 @@ export class Lesoes {
     this.nova.set({ atributo: ATRIBUTOS[0], grau: GrauLesaoEnum.LEVE });
   }
 
-  protected escolherAtributo(atributo: string): void {
-    this.nova.update((nova) => nova && { ...nova, atributo: atributo as AtributoEnum });
+  protected escolherAtributo(atributo: AtributoEnum): void {
+    this.nova.update((nova) => nova && { ...nova, atributo });
   }
 
-  protected escolherGrau(grau: string): void {
-    this.nova.update((nova) => nova && { ...nova, grau: grau as GrauLesaoEnum });
+  protected escolherGrau(grau: GrauLesaoEnum): void {
+    this.nova.update((nova) => nova && { ...nova, grau });
   }
 
   protected adicionar(evento: Event): void {

@@ -1,7 +1,13 @@
+@use "tema/breakpoints" as bp;
+
 .tipos {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-4);
+
+    @media (max-width: bp.$bp-mobile) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 // Com a diretiva do botão no seletor, para a coluna vencer a fila dele.
@@ -41,6 +47,9 @@
 }
 
 .tipos button[app-botao] {
+    &.tipos__um--geral {
+        --cor: var(--text-dim);
+    }
     &.tipos__um--fisico {
         --cor: var(--dano-fisico);
     }

@@ -2,6 +2,8 @@
     <section
         #janela
         class="painel-flutuante__janela"
+        animate.enter="painel-flutuante__janela--entrando"
+        animate.leave="painel-flutuante__janela--saindo"
         [class.painel-flutuante__janela--compacta]="compacta()"
         [class.painel-flutuante__janela--mobile]="mobile()"
         [class.painel-flutuante__janela--maximizada]="maximizada()"

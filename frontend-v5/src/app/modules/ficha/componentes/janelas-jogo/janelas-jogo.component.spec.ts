@@ -311,6 +311,25 @@ describe("Golpe recebido", () => {
       .toBe(50 - 30 + 2 * dano.total + tipos.FISICO.total + tipos.QUIMICO.total);
   });
 
+  it("o dano geral vem marcado e soma com um tipo, sem perder o que foi digitado", () => {
+    const { clicar, digitarEm, estado, raiz, store, tela } = abrir(GOLPE);
+    const botao = (tipo: string) =>
+      raiz.querySelector<HTMLButtonElement>(`[aria-label^="${tipo},"]`)!;
+    const tocar = (tipo: string) => {
+      botao(tipo).click();
+      tela.detectChanges();
+    };
+    expect(botao("Geral").getAttribute("aria-pressed")).toBe("true");
+    tocar("Físico");
+    expect(botao("Geral").getAttribute("aria-pressed")).toBe("false");
+    tocar("Geral");
+    digitarEm("Dano Físico", 20);
+    digitarEm("Dano Geral", 10);
+    clicar("Aplicar");
+    const { dano, tipos } = store.agente().resistencias;
+    expect(estado().vidaAtual).toBe(50 - 30 + 2 * dano.total + tipos.FISICO.total);
+  });
+
   it("Não Vou Cair deixa com 1 e cobra a Energia dela", () => {
     const { clicar, estado, digitarEm } = abrir(GOLPE, { habilidades: [H.NAO_VOU_CAIR] });
     digitarEm("Quanto veio", 300);

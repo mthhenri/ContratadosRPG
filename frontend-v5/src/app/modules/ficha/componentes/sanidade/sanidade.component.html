@@ -80,7 +80,7 @@
 </app-painel-lista>
 
 <app-modal
-    largura="min(92vw, 460px)"
+    largura="min(92vw, 520px)"
     posicao="inferior"
     [titulo]="rascunho()?.id ? 'Mudar Medo ou Trauma' : 'Adicionar Medo ou Trauma'"
     [aberto]="rascunho() !== null"
@@ -88,26 +88,61 @@
 >
     @if (rascunho(); as atual) {
         <form class="formulario" novalidate (submit)="salvar($event)">
-            <div class="formulario__dupla">
-                <app-escolha
-                    rotulo="Tipo"
-                    [opcoes]="TIPOS"
-                    [valor]="atual.tipo"
-                    (escolheu)="escolherTipo($event)"
-                />
-                <app-escolha
-                    rotulo="Peso da cena"
-                    [opcoes]="PESOS"
-                    [valor]="atual.peso"
-                    (escolheu)="escolherPeso($event)"
-                />
-            </div>
+            @if (atual.id) {
+                <div class="formulario__dupla">
+                    <app-escolha
+                        rotulo="Tipo"
+                        [opcoes]="TIPOS"
+                        [valor]="atual.tipo"
+                        (escolheu)="escolherTipo($event)"
+                    />
+                    <app-escolha
+                        rotulo="Peso da cena"
+                        [opcoes]="PESOS"
+                        [valor]="atual.peso"
+                        (escolheu)="escolherPeso($event)"
+                    />
+                </div>
+            } @else {
+                <div class="formulario__opcoes formulario__opcoes--duas" role="group" aria-label="Tipo">
+                    @for (tipo of TIPOS; track tipo.valor) {
+                        <button
+                            app-opcao
+                            type="button"
+                            class="formulario__opcao"
+                            [marcada]="atual.tipo === tipo.valor"
+                            (click)="escolherTipo(tipo.valor)"
+                        >
+                            <span>{{ tipo.rotulo }}</span>
+                            <small>{{ tipo.nota }}</small>
+                        </button>
+                    }
+                </div>
+                <div class="formulario__grupo" role="group" aria-label="Peso da cena">
+                    <span class="formulario__rotulo" aria-hidden="true">Peso da cena</span>
+                    <div class="formulario__opcoes formulario__opcoes--tres">
+                        @for (peso of CARTOES_PESO; track peso.valor) {
+                            <button
+                                app-opcao
+                                type="button"
+                                class="formulario__opcao"
+                                [marcada]="atual.peso === peso.valor"
+                                (click)="escolherPeso(peso.valor)"
+                            >
+                                <span>{{ peso.nome }}</span>
+                                <small>{{ peso.nota }}</small>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
             <app-campo rotulo="Gatilho" dica="O que traz a cena de volta.">
                 <textarea
                     class="campo__controle"
                     rows="2"
                     maxlength="400"
                     [value]="atual.gatilho"
+                    placeholder="Água escura, portas fechadas..."
                     (input)="lerGatilho($event)"
                 ></textarea>
             </app-campo>
@@ -145,6 +180,8 @@
                     [valor]="atual.suprimido ?? 'VALE'"
                     (escolheu)="escolherRemedio($event)"
                 />
+            } @else {
+                <p class="antes-depois">{{ previa(atual) }}</p>
             }
             <button
                 app-botao
@@ -154,7 +191,7 @@
                 class="formulario__salvar"
                 [disabled]="!atual.gatilho.trim()"
             >
-                {{ atual.id ? "Salvar" : "Adicionar" }}
+                {{ atual.id ? "Salvar" : atual.tipo === "MEDO" ? "Adicionar medo" : "Adicionar trauma" }}
             </button>
         </form>
     }

@@ -55,9 +55,9 @@
                         type="button"
                         class="tipos__um"
                         [class]="'tipos__um--' + tipo.cor"
-                        [attr.aria-pressed]="marcados().has(tipo.nome)"
+                        [attr.aria-pressed]="marcados().has(tipo.valor)"
                         [attr.aria-label]="tipo.nome + ', ' + tipo.resiste"
-                        (click)="alternarTipo(tipo.nome)"
+                        (click)="alternarTipo(tipo.valor)"
                     >
                         <app-icone [nome]="tipo.icone" />
                         <span>{{ tipo.nome }}</span>
@@ -92,7 +92,7 @@
             <div class="formulario__dupla">
                 @for (parte of partes(); track parte.tipo; let indice = $index) {
                     <app-passo
-                        [rotulo]="'Dano ' + parte.tipo"
+                        [rotulo]="'Dano ' + (parte.tipo || 'Geral')"
                         [max]="9999"
                         [valor]="parte.dano"
                         (mudou)="mudarDano(indice, $event)"

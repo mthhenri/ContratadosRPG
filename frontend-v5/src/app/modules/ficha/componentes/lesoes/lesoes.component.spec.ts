@@ -9,14 +9,24 @@ const { FORCA, LUTA, VIGOR } = AtributoEnum;
 const { GRAVE, LEVE, MORTAL } = GrauLesaoEnum;
 const { CONVERSAO, REPARO } = TipoProteseEnum;
 
+/** Toca num cartão do formulário, pelo começo do texto dele. */
+function marcar(
+  { raiz, tela }: ReturnType<typeof montarParte<Lesoes>>, grupo: string, texto: string,
+) {
+  [...raiz.querySelectorAll<HTMLButtonElement>(`[aria-label^="${grupo}"] button`)]
+    .find((botao) => botao.textContent.trim().startsWith(texto))!.click();
+  tela.detectChanges();
+}
+
 describe("Lesoes", () => {
   it("avisa a evolução e troca as duas iguais pela do grau seguinte", () => {
-    const { clicar, escolher, ficha, ler, salvar } = montarParte(Lesoes, {
+    const parte = montarParte(Lesoes, {
       estado: { lesoes: [{ id: "a", atributo: FORCA, grau: LEVE }] },
     });
+    const { clicar, ficha, ler, salvar } = parte;
     clicar("Adicionar lesão");
     expect(ler("form app-aviso-ficha")).toBe("");
-    escolher("Atributo", FORCA);
+    marcar(parte, "Atributo físico", "Força");
     expect(ler("form app-aviso-ficha"))
       .toBe("Força já tem uma Lesão Leve: as duas viram uma Lesão Grave.");
     salvar();
@@ -26,12 +36,13 @@ describe("Lesoes", () => {
   });
 
   it("avisa quando a evolução leva a prótese junto", () => {
-    const { clicar, escolher, ler } = montarParte(Lesoes, {
+    const parte = montarParte(Lesoes, {
       estado: { lesoes: [{ id: "a", atributo: FORCA, grau: GRAVE, protese: { tipo: REPARO } }] },
     });
+    const { clicar, ler } = parte;
     clicar("Adicionar lesão");
-    escolher("Atributo", FORCA);
-    escolher("Grau", GRAVE);
+    marcar(parte, "Atributo físico", "Força");
+    marcar(parte, "Grau", "Grave");
     expect(ler("form app-aviso-ficha")).toContain("e a prótese da antiga se perde");
   });
 
@@ -68,14 +79,15 @@ describe("Lesoes", () => {
   });
 
   it("avisa com 3 Mortais e aceita outra mesmo assim", () => {
-    const { clicar, escolher, ficha, ler, salvar } = montarParte(Lesoes, {
+    const parte = montarParte(Lesoes, {
       estado: {
         lesoes: [FORCA, LUTA, VIGOR].map((atributo) => ({ id: atributo, atributo, grau: MORTAL })),
       },
     });
+    const { clicar, ficha, ler, salvar } = parte;
     expect(ler("app-aviso-ficha")).toContain("Incapacitado");
     clicar("Adicionar lesão");
-    escolher("Grau", MORTAL);
+    marcar(parte, "Grau", "Mortal");
     salvar();
     expect(ficha().estado.lesoes).toHaveLength(4);
   });

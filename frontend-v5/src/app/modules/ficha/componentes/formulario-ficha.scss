@@ -53,6 +53,51 @@
         }
     }
 
+    // As escolhas à vista em cartões, no lugar de uma lista que abre.
+    &__opcoes {
+        display: grid;
+        gap: 6px;
+
+        &--duas {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        &--tres {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        &--cinco {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+
+            @include bp.mobile {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    }
+
+    // Com o pai no seletor, para vencer a disposição do `app-opcao`.
+    &__opcoes &__opcao {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        min-height: 44px;
+        padding: var(--space-8) var(--space-4);
+        text-align: center;
+
+        small {
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.25;
+            color: var(--text-mute);
+        }
+    }
+
+    &__grau {
+        font: 900 26px/1 var(--font-titulo);
+        text-transform: uppercase;
+    }
+
     &__salvar {
         align-self: flex-end;
 

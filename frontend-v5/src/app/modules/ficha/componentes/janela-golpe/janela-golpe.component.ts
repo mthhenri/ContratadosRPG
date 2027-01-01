@@ -49,7 +49,7 @@ interface GolpeSofrido {
   readonly lesao: GrauLesaoEnum | null;
 }
 
-/** Sem tipo marcado, o golpe é um dano só, que as resistências por tipo não seguram. */
+/** O tipo vazio é o dano geral, que as resistências por tipo não seguram. */
 const SEM_TIPO: readonly ParteGolpe[] = [{ dano: 0, tipo: "" }];
 
 /**
@@ -93,9 +93,9 @@ export class JanelaGolpe {
     ["AMPLIFICADOR_VIDA", "Amplificador de Vida: fica com 1",
       this.jogo.obterAmplificador(AmplificadorEnum.VIDA) !== null],
   ]) : []));
-  /** Os tipos marcados. Vazio é o dano sem tipo. */
+  /** Os tipos marcados. O dano geral é o vazio. */
   protected readonly marcados = computed<ReadonlySet<string>>(
-    () => new Set(this.partes().map(({ tipo }) => tipo).filter(Boolean)));
+    () => new Set(this.partes().map(({ tipo }) => tipo)));
   /** O golpe só ignora resistência de quem tem alguma. */
   protected readonly temResistencia = computed(() => {
     const resistencias = this.store.agente()?.resistencias;
@@ -122,7 +122,7 @@ export class JanelaGolpe {
     });
   });
   protected readonly passa = computed(() => this.recebido().total);
-  /** Os cinco tipos, cada um com o que a resistência do agente tira dele. */
+  /** O dano geral e os cinco tipos, cada um com o que a resistência do agente tira dele. */
   protected readonly tipos = computed(() => {
     const agente = this.store.agente();
     if (!agente) return [];
@@ -130,18 +130,23 @@ export class JanelaGolpe {
     const resistencias = Object.fromEntries(
       Object.values(TipoDanoEnum).map((tipo) => [tipo, tipos[tipo].total]),
     );
-    return Object.values(TipoDanoEnum).map((tipo) => {
+    const geral = {
+      valor: "", nome: "Geral", icone: "dano-geral" as IconeNome, cor: "geral",
+      resiste: `resiste ${dano.total}`,
+    };
+    return [geral, ...Object.values(TipoDanoEnum).map((tipo) => {
       const tira = DANO_DE_SONDA - calcularDanoRecebido({
         partes: [{ dano: DANO_DE_SONDA, tipo }], resistenciaDano: dano.total, resistencias,
         fraquezas: agente.fraquezas, resistenciaIgnorada: 0, metades: 0, reducoes: 0,
       }).total;
       return {
+        valor: NOME_TIPO_DANO[tipo],
         nome: NOME_TIPO_DANO[tipo],
         icone: `dano-${tipo.toLowerCase()}` as IconeNome,
         cor: tipo.toLowerCase(),
         resiste: tira > 0 ? `resiste ${tira}` : tira < 0 ? `fraco ${-tira}` : "resiste 0",
       };
-    });
+    })];
   });
   private readonly golpe = computed(() => this.jogo.preverGolpe(this.passa()));
   private readonly cairia = computed(() => {
@@ -179,7 +184,7 @@ export class JanelaGolpe {
   /** Cada toque marca ou desmarca um tipo; o que já foi digitado fica. */
   protected alternarTipo(tipo: string): void {
     this.partes.update((partes) => {
-      if (!partes[0].tipo) return [{ tipo, dano: partes[0].dano }];
+      if (partes.length === 1 && !partes[0].tipo) return [{ tipo, dano: partes[0].dano }];
       if (!partes.some((parte) => parte.tipo === tipo)) return [...partes, { tipo, dano: 0 }];
       return partes.length > 1
         ? partes.filter((parte) => parte.tipo !== tipo) : [{ tipo: "", dano: partes[0].dano }];

@@ -65,28 +65,51 @@
 
 <app-modal
     titulo="Adicionar lesão"
-    largura="min(92vw, 460px)"
+    largura="min(92vw, 520px)"
     posicao="inferior"
     [aberto]="nova() !== null"
     (fechou)="nova.set(null)"
 >
     @if (nova(); as nova) {
         <form class="formulario" novalidate (submit)="adicionar($event)">
-            <div class="formulario__dupla">
-                <app-escolha
-                    rotulo="Atributo"
-                    [opcoes]="ATRIBUTOS"
-                    [valor]="nova.atributo"
-                    (escolheu)="escolherAtributo($event)"
-                />
-                <app-escolha
-                    rotulo="Grau"
-                    [opcoes]="GRAUS"
-                    [valor]="nova.grau"
-                    (escolheu)="escolherGrau($event)"
-                />
+            <div class="formulario__grupo" role="group" aria-label="Grau">
+                <span class="formulario__rotulo" aria-hidden="true">Grau</span>
+                <div class="formulario__opcoes formulario__opcoes--tres">
+                    @for (grau of GRAUS; track grau.valor) {
+                        <button
+                            app-opcao
+                            type="button"
+                            class="formulario__opcao"
+                            [marcada]="nova.grau === grau.valor"
+                            (click)="escolherGrau(grau.valor)"
+                        >
+                            <span class="formulario__grau">{{ grau.curto }}</span>
+                            @if (golpes(); as golpes) {
+                                <small>golpe de {{ golpes[grau.golpe] }}+</small>
+                            }
+                        </button>
+                    }
+                </div>
             </div>
-            <p class="formulario__nota">{{ EFEITO_LESAO[nova.grau] }}</p>
+            <p class="antes-depois">{{ EFEITO_LESAO[nova.grau] }}</p>
+            @for (grupo of GRUPOS_ATRIBUTOS; track grupo.rotulo) {
+                <div class="formulario__grupo" role="group" [attr.aria-label]="grupo.rotulo">
+                    <span class="formulario__rotulo" aria-hidden="true">{{ grupo.rotulo }}</span>
+                    <div class="formulario__opcoes formulario__opcoes--cinco">
+                        @for (atributo of grupo.opcoes; track atributo.valor) {
+                            <button
+                                app-opcao
+                                type="button"
+                                class="formulario__opcao"
+                                [marcada]="nova.atributo === atributo.valor"
+                                (click)="escolherAtributo(atributo.valor)"
+                            >
+                                {{ atributo.rotulo }}
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
             @if (evolucao(); as evolucao) {
                 <app-aviso-ficha>{{ evolucao }}</app-aviso-ficha>
             }
