@@ -164,3 +164,21 @@ Uma por vez. A ordem pode mudar conforme as respostas.
 3. O código de 8 caracteres é só para ler, ou alguém vai citar ou procurar por ele? Ele pode repetir.
 3. Quais coisas mostram o código na tela (ficha, campanha, rolagem...).
 4. O botão que abre a campanha no site da 4.1.4, que só entende o ID.
+
+## A parte da tela (01/01/2027)
+
+Pedida pelo autor. Conferido lendo o `frontend-v5/`, sem mudar nada.
+
+- **Nenhuma tela do site da 5.0.0 mostra ID hoje.** Os 8 caracteres seriam um elemento novo. O `app-chip` sutil já
+  foi desenhado para um código de ficha.
+- **Onde o ID aparece para quem usa:** só no endereço (`:id`, `:campanhaId`, `:cenaId`, `:usuarioAlvoId`).
+- **O que o site precisa trocar por dentro:** 6 páginas e mais 5 leituras convertem o endereço em número; 55
+  navegações e 102 endereços de pedido montam ID; 17 comparações usam o ID do usuário logado.
+- **A tela não vai antes da API:** na conversão, os tipos passam de número para texto junto com as respostas. A API
+  ainda recusa um GUID no endereço (191 `ParseIntPipe`).
+- **O que dá para fazer antes, se o autor quiser:** a API mandar o `identificador` na ficha e na campanha, e a tela
+  mostrar o código. O resto fica como está.
+- **Sobre a genérica:** o padrão de escrita já vale em todas as features, mas só 3 repositórios usam a genérica
+  ([análise da junção](../../active/api-generica/juntar-repositorios.md)).
+
+Recomendação para a questão 3: o código é só para ler e pode repetir; o link leva o GUID inteiro.
