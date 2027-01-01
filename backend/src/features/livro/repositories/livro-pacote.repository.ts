@@ -6,14 +6,20 @@ import { KNEX_CONNECTION } from "../../../database/database.provider";
 
 @Injectable()
 export class LivroPacoteRepository extends BaseRepository {
-  constructor(@Inject(KNEX_CONNECTION) conexao: Knex) {
-    super(conexao, "livro_versao");
-  }
+    constructor(@Inject(KNEX_CONNECTION) conexao: Knex) {
+        super(conexao, "livro_versao");
+    }
 
-  /** Um único statement compartilha snapshot MVCC entre as duas publicações. */
-  async listarPublicacoesAtuais(): Promise<LivroPacoteItemDto[]> {
-    return this.executarConsulta<LivroPacoteItemDto>(
-      `SELECT livro.codigo, publicacao.conteudo->>'titulo' AS titulo, livro.ordem,
+    /** Um único statement compartilha snapshot MVCC entre as duas publicações. */
+    async listarPublicacoesAtuais(): Promise<LivroPacoteItemDto[]> {
+        const parametros = {
+            situacao: "PUBLICADA",
+            sistema: "sistema",
+            guia: "guia",
+        };
+
+        const publicacoes = await this.executarConsulta<LivroPacoteItemDto>(
+            `SELECT livro.codigo, publicacao.conteudo->>'titulo' AS titulo, livro.ordem,
               publicacao.numero, publicacao.formato,
               to_char(publicacao.publicacao_data AT TIME ZONE 'UTC',
                       'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "publicacaoData",
@@ -34,7 +40,9 @@ export class LivroPacoteRepository extends BaseRepository {
        ) AS publicacao
        WHERE livro.is_deleted = false AND livro.codigo IN (:sistema, :guia)
        ORDER BY livro.ordem, livro.codigo`,
-      { situacao: "PUBLICADA", sistema: "sistema", guia: "guia" },
-    );
-  }
+            parametros,
+        );
+
+        return publicacoes;
+    }
 }

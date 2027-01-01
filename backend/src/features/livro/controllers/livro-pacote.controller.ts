@@ -9,12 +9,14 @@ import { LivroPacoteService } from "../services/livro-pacote.service";
 @Controller("livros/pacotes")
 @DocumentarController("Livros de regras")
 export class LivroPacoteController {
-  constructor(private readonly livroPacoteService: LivroPacoteService) {}
+    constructor(private readonly livroPacoteService: LivroPacoteService) {}
 
-  @TiposPermitidos(TipoUsuarioEnum.ADMIN)
-  @Header("Cache-Control", "no-store")
-  @Get("publicados")
-  exportarPublicados(@ActiveUser() usuarioAtivo: JwtPayload): Promise<LivroPacoteDto> {
-    return this.livroPacoteService.exportarPublicados(usuarioAtivo);
-  }
+    @TiposPermitidos(TipoUsuarioEnum.ADMIN)
+    @Header("Cache-Control", "no-store")
+    @Get("publicados")
+    async exportarPublicados(@ActiveUser() usuarioAtivo: JwtPayload): Promise<LivroPacoteDto> {
+        const resposta = await this.livroPacoteService.exportarPublicados(usuarioAtivo);
+
+        return resposta;
+    }
 }

@@ -18,6 +18,8 @@ import type {
   NormalizadoIdentidade,
   NormalizadoLista,
 } from "@contratados-rpg/shared/livro";
+import { BookToolException } from "../exceptions/book-tool.exception";
+import { copyWith } from "../../../core/utils/copy-with.util";
 
 export interface ConverterRegrasOpcoes {
   /** Gera o `identificador` de cada peça; o padrão é um UUID aleatório (gravado uma única vez). */
@@ -48,31 +50,103 @@ export function converterRegrasEmPecas(
   documento: NormalizadoDocumento,
   opcoes: ConverterRegrasOpcoes = {},
 ): LivroVersaoConteudoDto {
+  // O gerador de identificador, e o selo que a capa traz.
   const gerar = opcoes.gerarIdentificador ?? randomUUID;
-  const capa = documento.filhos.find((filho) => filho.tipo === "capa");
-  const conversor = new ConversorDeRegras(gerar, capa?.tipo === "capa" ? capa.versao : undefined);
+  const capa = documento.filhos.find(ehCapa);
+  const selo = capa?.tipo === "capa" ? capa.versao : undefined;
+
+  // A árvore de peças.
+  const conversor = new ConversorDeRegras(gerar, selo);
   const pecas = conversor.converterLista(documento.filhos);
-  return {
+
+  // O envelope do livro, com os links já resolvidos.
+  const subtitulo = capa?.tipo === "capa" ? capa.subtitulo : "";
+
+  const livroVersaoConteudoDto: LivroVersaoConteudoDto = {
     formato: LIVRO_FORMATO_ATUAL,
     codigo: documento.id,
     titulo: documento.titulo,
-    subtitulo: capa?.tipo === "capa" ? capa.subtitulo : "",
+    subtitulo: subtitulo,
     numero: documento.versao,
     pecas: conversor.resolverLinks(pecas),
   };
+
+  return livroVersaoConteudoDto;
 }
 
-const igual = (primeiro: unknown, segundo: unknown): boolean =>
-  JSON.stringify(primeiro) === JSON.stringify(segundo);
+function ehCapa(filho: NormalizadoConteudo): boolean {
+  const capa = filho.tipo === "capa";
 
+  return capa;
+}
+
+function igual(primeiro: unknown, segundo: unknown): boolean {
+  const iguais = JSON.stringify(primeiro) === JSON.stringify(segundo);
+
+  return iguais;
+}
+
+/** O bloco repete o que a ficha já guarda? */
 function repeteAFicha(
-  bloco: NormalizadoIdentidade | NormalizadoAtributos | NormalizadoHabilidadeCriatura,
+  bloco:
+    | NormalizadoIdentidade
+    | NormalizadoAtributos
+    | NormalizadoHabilidadeCriatura,
   ficha: NormalizadoFichaCriatura,
 ): boolean {
-  if (bloco.tipo === "identidade") return igual(bloco.campos, ficha.identidade.campos);
-  if (bloco.tipo === "atributos") return igual(bloco.atributos, ficha.atributos.atributos);
-  return ficha.habilidades.some((habilidade) => igual(habilidade, bloco));
+  let repetido = false;
+
+  if (bloco.tipo === "identidade") {
+    repetido = igual(bloco.campos, ficha.identidade.campos);
+  } else if (bloco.tipo === "atributos") {
+    repetido = igual(bloco.atributos, ficha.atributos.atributos);
+  } else {
+    for (const habilidade of ficha.habilidades) {
+      if (igual(habilidade, bloco)) {
+        repetido = true;
+      }
+    }
+  }
+
+  return repetido;
 }
+
+/** Numera os irmãos a partir de 0, na ordem em que estão. */
+function numerar(pecas: readonly PecaEmConstrucao[]): PecaEmConstrucao[] {
+  const numeradas: PecaEmConstrucao[] = [];
+
+  for (const [ordem, peca] of pecas.entries()) {
+    const alteracoes: Partial<PecaEmConstrucao> = {
+      ordem: ordem,
+    };
+
+    const numerada = copyWith(peca, alteracoes);
+
+    numeradas.push(numerada);
+  }
+
+  return numeradas;
+}
+
+interface Contexto {
+  readonly ficha?: NormalizadoFichaCriatura;
+}
+
+/** Marca o lugar de uma habilidade dentro do arquétipo ou da subclasse. */
+interface MarcaDeHabilidade {
+  readonly inicial?: true;
+  readonly melhorada?: true;
+}
+
+const MARCA_INICIAL: MarcaDeHabilidade = {
+  inicial: true,
+};
+
+const MARCA_MELHORADA: MarcaDeHabilidade = {
+  melhorada: true,
+};
+
+const SEM_MARCA: MarcaDeHabilidade = {};
 
 class ConversorDeRegras {
   private readonly identificadorPorAncora = new Map<string, string>();
@@ -86,10 +160,19 @@ class ConversorDeRegras {
   /** Converte irmãos, numerando `ordem` a partir de 0 na ordem em que ficam. */
   converterLista(
     conteudo: readonly NormalizadoConteudo[],
-    contexto: { readonly ficha?: NormalizadoFichaCriatura } = {},
+    contexto: Contexto = {},
   ): PecaEmConstrucao[] {
-    const pecas = conteudo.flatMap((item) => this.converter(item, contexto));
-    return pecas.map((peca, ordem) => ({ ...peca, ordem }));
+    const pecas: PecaEmConstrucao[] = [];
+
+    for (const item of conteudo) {
+      for (const peca of this.converter(item, contexto)) {
+        pecas.push(peca);
+      }
+    }
+
+    const numeradas = numerar(pecas);
+
+    return numeradas;
   }
 
   private criar(
@@ -98,327 +181,691 @@ class ConversorDeRegras {
     filhos: readonly PecaEmConstrucao[] = [],
     ancora: string | null = null,
   ): PecaEmConstrucao {
+    // Quem tem âncora pode ser destino de link.
     const identificador = this.gerar();
-    if (ancora !== null) this.identificadorPorAncora.set(ancora, identificador);
-    return {
-      identificador,
-      ancora,
-      tipo,
+
+    if (ancora !== null) {
+      this.identificadorPorAncora.set(ancora, identificador);
+    }
+
+    // A peça, com as filhas numeradas.
+    const peca: PecaEmConstrucao = {
+      identificador: identificador,
+      ancora: ancora,
+      tipo: tipo,
       ordem: 0,
-      dados,
-      filhos: filhos.map((filho, ordem) => ({ ...filho, ordem })),
+      dados: dados,
+      filhos: numerar(filhos),
     };
+
+    return peca;
   }
 
   private habilidade(
     habilidade: NormalizadoHabilidade,
-    marca: { readonly inicial?: true; readonly melhorada?: true } = {},
+    marca: MarcaDeHabilidade = SEM_MARCA,
   ): PecaEmConstrucao {
+    // Os campos da habilidade e a marca do lugar dela.
     const { nome, custo, reacao, glifo, trechos } = habilidade;
-    return this.criar(Tipo.HABILIDADE, { nome, custo, reacao, glifo, trechos, ...marca });
+
+    const dados = {
+      nome: nome,
+      custo: custo,
+      reacao: reacao,
+      glifo: glifo,
+      trechos: trechos,
+    };
+
+    Object.assign(dados, marca);
+
+    const peca = this.criar(Tipo.HABILIDADE, dados);
+
+    return peca;
   }
 
-  private arquetipos(bloco: NormalizadoArquetipos, classeNome: string, iniciais: ReadonlyMap<string, NormalizadoHabilidade>): PecaEmConstrucao[] {
-    return bloco.arquetipos.map((arquetipo) => {
+  private habilidades(
+    habilidades: readonly NormalizadoHabilidade[],
+    marca: MarcaDeHabilidade = SEM_MARCA,
+  ): PecaEmConstrucao[] {
+    const pecas: PecaEmConstrucao[] = [];
+
+    for (const habilidade of habilidades) {
+      const peca = this.habilidade(habilidade, marca);
+
+      pecas.push(peca);
+    }
+
+    return pecas;
+  }
+
+  /** Uma peça de um só bloco, em lista, que é o que a conversão devolve. */
+  private sozinha(
+    tipo: Tipo,
+    dados: unknown,
+    filhos: readonly PecaEmConstrucao[] = [],
+    ancora: string | null = null,
+  ): PecaEmConstrucao[] {
+    const peca = this.criar(tipo, dados, filhos, ancora);
+    const pecas = [peca];
+
+    return pecas;
+  }
+
+  /** Uma peça por item de uma grade de referência, com o item inteiro como `dados`. */
+  private itens(tipo: Tipo, itens: readonly object[]): PecaEmConstrucao[] {
+    // Um texto também se percorre, letra por letra, e viraria uma peça por letra.
+    if (!Array.isArray(itens)) {
+      throw new BookToolException(`Os itens de ${tipo} não são uma lista.`);
+    }
+
+    const pecas: PecaEmConstrucao[] = [];
+
+    for (const item of itens as readonly object[]) {
+      const peca = this.criar(tipo, copyWith(item));
+
+      pecas.push(peca);
+    }
+
+    return pecas;
+  }
+
+  private arquetipos(
+    bloco: NormalizadoArquetipos,
+    classeNome: string,
+    iniciais: ReadonlyMap<string, NormalizadoHabilidade>,
+  ): PecaEmConstrucao[] {
+    const pecas: PecaEmConstrucao[] = [];
+
+    for (const arquetipo of bloco.arquetipos) {
       const inicial = iniciais.get(arquetipo.nome);
+
       if (!inicial) {
-        throw new Error(`Arquétipo "${arquetipo.nome}" de ${classeNome} sem habilidade inicial.`);
+        throw new BookToolException(
+          `Arquétipo "${arquetipo.nome}" de ${classeNome} sem habilidade inicial.`,
+        );
       }
-      return this.criar(
-        Tipo.ARQUETIPO,
-        { nome: arquetipo.nome, citacao: arquetipo.citacao, atributosBonus: arquetipo.atributosBonus },
-        [
-          this.habilidade(inicial, { inicial: true }),
-          ...arquetipo.habilidades.map((habilidade) => this.habilidade(habilidade)),
-          ...arquetipo.habilidadesGeraisMelhoradas.map((habilidade) =>
-            this.habilidade(habilidade, { melhorada: true }),
-          ),
-        ],
+
+      const dados = {
+        nome: arquetipo.nome,
+        citacao: arquetipo.citacao,
+        atributosBonus: arquetipo.atributosBonus,
+      };
+
+      const filhos = [this.habilidade(inicial, MARCA_INICIAL)].concat(
+        this.habilidades(arquetipo.habilidades),
+        this.habilidades(
+          arquetipo.habilidadesGeraisMelhoradas,
+          MARCA_MELHORADA,
+        ),
       );
-    });
+
+      const peca = this.criar(Tipo.ARQUETIPO, dados, filhos);
+
+      pecas.push(peca);
+    }
+
+    return pecas;
   }
 
   private itemDeLista(item: NormalizadoConteudo): LivroListaItemBlocoDto {
-    if (item.tipo === "paragrafo") return { tipo: "paragrafo", trechos: item.trechos };
-    if (item.tipo === "lista") return this.lista(item);
-    throw new Error(`Bloco "${item.tipo}" dentro de item de lista não é modelado pelo contrato.`);
+    if (item.tipo === "paragrafo") {
+      const paragrafo: LivroListaItemBlocoDto = {
+        tipo: "paragrafo",
+        trechos: item.trechos,
+      };
+
+      return paragrafo;
+    }
+
+    if (item.tipo === "lista") {
+      const sublista = this.lista(item);
+
+      return sublista;
+    }
+
+    throw new BookToolException(
+      `Bloco "${item.tipo}" dentro de item de lista não é modelado pelo contrato.`,
+    );
   }
 
-  private lista(lista: NormalizadoLista): Extract<LivroListaItemBlocoDto, { tipo: "lista" }> {
-    return {
+  private lista(
+    lista: NormalizadoLista,
+  ): Extract<LivroListaItemBlocoDto, { tipo: "lista" }> {
+    const itens: LivroListaItemBlocoDto[][] = [];
+
+    for (const item of lista.itens) {
+      const blocos: LivroListaItemBlocoDto[] = [];
+
+      for (const bloco of item) {
+        const convertido = this.itemDeLista(bloco);
+
+        blocos.push(convertido);
+      }
+
+      itens.push(blocos);
+    }
+
+    const convertida: Extract<LivroListaItemBlocoDto, { tipo: "lista" }> = {
       tipo: "lista",
       ordenada: lista.ordenada,
       inicio: lista.inicio,
-      itens: lista.itens.map((item) => item.map((bloco) => this.itemDeLista(bloco))),
+      itens: itens,
     };
+
+    return convertida;
   }
 
-  private converter(item: NormalizadoConteudo, contexto: { readonly ficha?: NormalizadoFichaCriatura }): PecaEmConstrucao[] {
+  private classe(
+    item: Extract<NormalizadoConteudo, { tipo: "classe" }>,
+  ): PecaEmConstrucao[] {
+    // A habilidade inicial de cada arquétipo.
+    const iniciais = new Map<string, NormalizadoHabilidade>();
+
+    for (const resumo of item.arquetipos) {
+      iniciais.set(resumo.nome, resumo.habilidadeInicial);
+    }
+
+    // As habilidades da classe e, depois, os arquétipos.
+    let filhos = this.habilidades(item.habilidades);
+
+    for (const bloco of item.filhos ?? []) {
+      filhos = filhos.concat(this.arquetipos(bloco, item.nome, iniciais));
+    }
+
+    // A peça da classe.
+    const dados = {
+      nome: item.nome,
+      citacao: item.citacao,
+      saude: item.saude,
+      progressao: item.progressao,
+      cabecalho: item.cabecalho,
+      linhas: item.linhas,
+    };
+
+    const pecas = this.sozinha(Tipo.CLASSE, dados, filhos, item.ancora ?? null);
+
+    return pecas;
+  }
+
+  private subclasse(
+    item: Extract<NormalizadoConteudo, { tipo: "subclasse" }>,
+  ): PecaEmConstrucao[] {
+    const dados = {
+      nome: item.nome,
+      classe: item.classe,
+      citacao: item.citacao,
+      custos: item.custos,
+      saude: item.saude,
+      progressao: item.progressao,
+      atributosBonus: item.atributosBonus,
+    };
+
+    const filhos = [
+      this.habilidade(item.habilidadeInicial, MARCA_INICIAL),
+    ].concat(this.habilidades(item.habilidades));
+
+    const pecas = this.sozinha(
+      Tipo.SUBCLASSE,
+      dados,
+      filhos,
+      item.ancora ?? null,
+    );
+
+    return pecas;
+  }
+
+  private grade(
+    item: Extract<NormalizadoConteudo, { tipo: "grade" }>,
+  ): PecaEmConstrucao[] {
+    const dados: Record<string, unknown> = {};
+
+    if (item.referencia) {
+      dados.apresentacao = item.referencia.tipo;
+      dados.colunas = item.colunas;
+
+      if (item.referencia.titulo) {
+        dados.titulo = item.referencia.titulo;
+      }
+
+      dados.itens = item.referencia.itens;
+    } else {
+      dados.apresentacao = "generica";
+      dados.colunas = item.colunas;
+      dados.cabecalho = item.cabecalho;
+      dados.linhas = item.linhas;
+    }
+
+    const pecas = this.sozinha(Tipo.GRADE, dados);
+
+    return pecas;
+  }
+
+  private abertura(
+    item: Extract<NormalizadoConteudo, { tipo: "abertura" }>,
+  ): PecaEmConstrucao[] {
+    // O selo é usado uma vez só.
+    const selo = this.selo;
+
+    this.selo = undefined;
+
+    const dados: Record<string, unknown> = {
+      titulo: item.titulo,
+      trechos: item.trechos,
+    };
+
+    if (selo) {
+      dados.selo = selo;
+    }
+
+    const pecas = this.sozinha(Tipo.ABERTURA, dados);
+
+    return pecas;
+  }
+
+  private roteiro(
+    item: Extract<NormalizadoConteudo, { tipo: "roteiro" }>,
+    contexto: Contexto,
+  ): PecaEmConstrucao[] {
+    const introducao = this.converterLista(item.introducao ?? [], contexto);
+    const corpo = this.converterLista(item.filhos, contexto);
+    const conclusao = this.converterLista(item.conclusao ?? [], contexto);
+
+    const dados = {
+      etapas: item.etapas,
+      introducaoQuantidade: introducao.length,
+      conclusaoQuantidade: conclusao.length,
+    };
+
+    const pecas = this.sozinha(
+      Tipo.ROTEIRO,
+      dados,
+      introducao.concat(corpo, conclusao),
+    );
+
+    return pecas;
+  }
+
+  private fichaDeCriatura(item: NormalizadoFichaCriatura): PecaEmConstrucao[] {
+    const dados = {
+      nome: item.nome,
+      identidade: item.identidade.campos,
+      atributos: item.atributos.atributos,
+      vidaMaxima: item.vidaMaxima,
+      defesaBase: item.defesaBase,
+      resistencias: item.resistencias,
+      fraquezas: item.fraquezas,
+      regeneracao: item.regeneracao,
+      porte: item.porte,
+      deslocamento: item.deslocamento,
+      cadencia: item.cadencia,
+      ataques: item.ataques,
+    };
+
+    // Os blocos soltos dentro da ficha.
+    const contexto: Contexto = {
+      ficha: item,
+    };
+
+    const filhos = this.converterLista(item.filhos, contexto);
+
+    // Depois deles, as habilidades da criatura.
+    for (const habilidade of item.habilidades) {
+      const dadosDaHabilidade = {
+        nome: habilidade.nome,
+        categoria: habilidade.categoria,
+        trechos: habilidade.trechos,
+        rotulo: habilidade.rotulo,
+      };
+
+      const peca = this.criar(Tipo.HABILIDADE_CRIATURA, dadosDaHabilidade);
+
+      filhos.push(peca);
+    }
+
+    // A ficha com as filhas.
+    const pecas = this.sozinha(Tipo.FICHA_CRIATURA, dados, filhos);
+
+    return pecas;
+  }
+
+  /** Os blocos de texto, que viram uma peça só com os trechos. */
+  private texto(tipo: Tipo, trechos: unknown): PecaEmConstrucao[] {
+    const dados = {
+      trechos: trechos,
+    };
+
+    const pecas = this.sozinha(tipo, dados);
+
+    return pecas;
+  }
+
+  private converter(
+    item: NormalizadoConteudo,
+    contexto: Contexto,
+  ): PecaEmConstrucao[] {
+    const nenhuma: PecaEmConstrucao[] = [];
+
+    let pecas = nenhuma;
+
     switch (item.tipo) {
       case "capa":
-        return [];
-      case "secao":
-        return [
-          this.criar(
-            Tipo.SECAO,
-            {
-              titulo: item.titulo,
-              nivel: item.nivel,
-              glifo: item.glifo,
-              ...(item.origemTabela ? { origemTabela: true } : {}),
-            },
-            this.converterLista(item.filhos, contexto),
-            item.ancora,
-          ),
-        ];
+        break;
+      case "secao": {
+        const dados: Record<string, unknown> = {
+          titulo: item.titulo,
+          nivel: item.nivel,
+          glifo: item.glifo,
+        };
+
+        if (item.origemTabela) {
+          dados.origemTabela = true;
+        }
+
+        pecas = this.sozinha(
+          Tipo.SECAO,
+          dados,
+          this.converterLista(item.filhos, contexto),
+          item.ancora,
+        );
+        break;
+      }
       case "paragrafo":
-        return [this.criar(Tipo.PARAGRAFO, { trechos: item.trechos })];
+        pecas = this.texto(Tipo.PARAGRAFO, item.trechos);
+        break;
       case "exemplo":
-        return [this.criar(Tipo.EXEMPLO, { trechos: item.trechos })];
+        pecas = this.texto(Tipo.EXEMPLO, item.trechos);
+        break;
       case "formula":
-        return [this.criar(Tipo.FORMULA, { trechos: item.trechos })];
+        pecas = this.texto(Tipo.FORMULA, item.trechos);
+        break;
       case "nota":
-        return [this.criar(Tipo.NOTA, { trechos: item.trechos })];
+        pecas = this.texto(Tipo.NOTA, item.trechos);
+        break;
       case "lista": {
         const { ordenada, inicio, itens } = this.lista(item);
-        return [this.criar(Tipo.LISTA, { ordenada, inicio, itens })];
+
+        const dados = {
+          ordenada: ordenada,
+          inicio: inicio,
+          itens: itens,
+        };
+
+        pecas = this.sozinha(Tipo.LISTA, dados);
+        break;
       }
-      case "tabela":
-        return [
-          this.criar(Tipo.TABELA, {
-            cabecalho: item.cabecalho,
-            linhas: item.linhas,
-            ...(item.pares ? { emPares: true } : {}),
-          }),
-        ];
+      case "tabela": {
+        const dados: Record<string, unknown> = {
+          cabecalho: item.cabecalho,
+          linhas: item.linhas,
+        };
+
+        if (item.pares) {
+          dados.emPares = true;
+        }
+
+        pecas = this.sozinha(Tipo.TABELA, dados);
+        break;
+      }
       case "habilidade":
-        return [this.habilidade(item)];
-      case "classe": {
-        const iniciais = new Map(item.arquetipos.map((resumo) => [resumo.nome, resumo.habilidadeInicial]));
-        const blocos = item.filhos ?? [];
-        return [
-          this.criar(
-            Tipo.CLASSE,
-            {
-              nome: item.nome,
-              citacao: item.citacao,
-              saude: item.saude,
-              progressao: item.progressao,
-              cabecalho: item.cabecalho,
-              linhas: item.linhas,
-            },
-            [
-              ...item.habilidades.map((habilidade) => this.habilidade(habilidade)),
-              ...blocos.flatMap((bloco) => this.arquetipos(bloco, item.nome, iniciais)),
-            ],
-            item.ancora ?? null,
-          ),
-        ];
-      }
+        pecas = [this.habilidade(item)];
+        break;
+      case "classe":
+        pecas = this.classe(item);
+        break;
       case "arquetipos":
-        throw new Error(`Arquétipos de ${item.classe} fora de uma classe.`);
+        throw new BookToolException(
+          `Arquétipos de ${item.classe} fora de uma classe.`,
+        );
       case "subclasse":
-        return [
-          this.criar(
-            Tipo.SUBCLASSE,
-            {
-              nome: item.nome,
-              classe: item.classe,
-              citacao: item.citacao,
-              custos: item.custos,
-              saude: item.saude,
-              progressao: item.progressao,
-              atributosBonus: item.atributosBonus,
-            },
-            [
-              this.habilidade(item.habilidadeInicial, { inicial: true }),
-              ...item.habilidades.map((habilidade) => this.habilidade(habilidade)),
-            ],
-            item.ancora ?? null,
-          ),
-        ];
-      case "origens":
-        return [
-          this.criar(
-            Tipo.ORIGENS,
-            { cabecalho: item.cabecalho, linhas: item.linhas },
-            item.origens.map((origem) => this.criar(Tipo.ORIGEM, { ...origem })),
-          ),
-        ];
-      case "termos":
-        return [
-          this.criar(
-            Tipo.TERMOS,
-            { variante: item.variante },
-            item.itens.map((termo) => this.criar(Tipo.TERMO, { ...termo })),
-          ),
-        ];
-      case "equipamentos":
-        return [
-          this.criar(
-            Tipo.EQUIPAMENTOS,
-            { categoria: item.categoria },
-            item.itens.map((equipamento) => this.criar(Tipo.EQUIPAMENTO, { ...equipamento })),
-          ),
-        ];
-      case "modificacoes":
-        return [
-          this.criar(
-            Tipo.MODIFICACOES,
-            { categoria: item.categoria, ...(item.nota ? { nota: item.nota } : {}) },
-            item.itens.map((modificacao) => this.criar(Tipo.MODIFICACAO, { ...modificacao })),
-          ),
-        ];
-      case "amplificadores":
-        return [
-          this.criar(
-            Tipo.AMPLIFICADORES,
-            {},
-            item.itens.map((amplificador) => this.criar(Tipo.AMPLIFICADOR, { ...amplificador })),
-          ),
-        ];
-      case "modulos":
-        return [this.criar(Tipo.MODULOS, { modulos: item.modulos })];
-      case "niveis-ameaca":
-        return [this.criar(Tipo.NIVEIS_AMEACA, { niveis: item.niveis })];
-      case "faixas":
-        return [this.criar(Tipo.FAIXAS, { itens: item.itens })];
+        pecas = this.subclasse(item);
+        break;
+      case "origens": {
+        const dados = {
+          cabecalho: item.cabecalho,
+          linhas: item.linhas,
+        };
+
+        pecas = this.sozinha(
+          Tipo.ORIGENS,
+          dados,
+          this.itens(Tipo.ORIGEM, item.origens),
+        );
+        break;
+      }
+      case "termos": {
+        const dados = {
+          variante: item.variante,
+        };
+
+        pecas = this.sozinha(
+          Tipo.TERMOS,
+          dados,
+          this.itens(Tipo.TERMO, item.itens),
+        );
+        break;
+      }
+      case "equipamentos": {
+        const dados = {
+          categoria: item.categoria,
+        };
+
+        pecas = this.sozinha(
+          Tipo.EQUIPAMENTOS,
+          dados,
+          this.itens(Tipo.EQUIPAMENTO, item.itens),
+        );
+        break;
+      }
+      case "modificacoes": {
+        const dados: Record<string, unknown> = {
+          categoria: item.categoria,
+        };
+
+        if (item.nota) {
+          dados.nota = item.nota;
+        }
+
+        pecas = this.sozinha(
+          Tipo.MODIFICACOES,
+          dados,
+          this.itens(Tipo.MODIFICACAO, item.itens),
+        );
+        break;
+      }
+      case "amplificadores": {
+        const dados = {};
+
+        pecas = this.sozinha(
+          Tipo.AMPLIFICADORES,
+          dados,
+          this.itens(Tipo.AMPLIFICADOR, item.itens),
+        );
+        break;
+      }
+      case "modulos": {
+        const dados = {
+          modulos: item.modulos,
+        };
+
+        pecas = this.sozinha(Tipo.MODULOS, dados);
+        break;
+      }
+      case "niveis-ameaca": {
+        const dados = {
+          niveis: item.niveis,
+        };
+
+        pecas = this.sozinha(Tipo.NIVEIS_AMEACA, dados);
+        break;
+      }
+      case "faixas": {
+        const dados = {
+          itens: item.itens,
+        };
+
+        pecas = this.sozinha(Tipo.FAIXAS, dados);
+        break;
+      }
       case "grade":
-        return [
-          this.criar(
-            Tipo.GRADE,
-            item.referencia
-              ? {
-                  apresentacao: item.referencia.tipo,
-                  colunas: item.colunas,
-                  ...(item.referencia.titulo ? { titulo: item.referencia.titulo } : {}),
-                  itens: item.referencia.itens,
-                }
-              : {
-                  apresentacao: "generica",
-                  colunas: item.colunas,
-                  cabecalho: item.cabecalho,
-                  linhas: item.linhas,
-                },
-          ),
-        ];
-      case "abertura": {
-        const selo = this.selo;
-        this.selo = undefined;
-        return [
-          this.criar(Tipo.ABERTURA, {
-            titulo: item.titulo,
-            trechos: item.trechos,
-            ...(selo ? { selo } : {}),
-          }),
-        ];
-      }
-      case "roteiro": {
-        const introducao = this.converterLista(item.introducao ?? [], contexto);
-        const corpo = this.converterLista(item.filhos, contexto);
-        const conclusao = this.converterLista(item.conclusao ?? [], contexto);
-        return [
-          this.criar(
-            Tipo.ROTEIRO,
-            {
-              etapas: item.etapas,
-              introducaoQuantidade: introducao.length,
-              conclusaoQuantidade: conclusao.length,
-            },
-            [...introducao, ...corpo, ...conclusao],
-          ),
-        ];
-      }
-      case "ficha-criatura": {
-        return [
-          this.criar(
-            Tipo.FICHA_CRIATURA,
-            {
-              nome: item.nome,
-              identidade: item.identidade.campos,
-              atributos: item.atributos.atributos,
-              vidaMaxima: item.vidaMaxima,
-              defesaBase: item.defesaBase,
-              resistencias: item.resistencias,
-              fraquezas: item.fraquezas,
-              regeneracao: item.regeneracao,
-              porte: item.porte,
-              deslocamento: item.deslocamento,
-              cadencia: item.cadencia,
-              ataques: item.ataques,
-            },
-            [
-              ...this.converterLista(item.filhos, { ficha: item }),
-              ...item.habilidades.map((habilidade) =>
-                this.criar(Tipo.HABILIDADE_CRIATURA, {
-                  nome: habilidade.nome,
-                  categoria: habilidade.categoria,
-                  trechos: habilidade.trechos,
-                  rotulo: habilidade.rotulo,
-                }),
-              ),
-            ],
-          ),
-        ];
-      }
+        pecas = this.grade(item);
+        break;
+      case "abertura":
+        pecas = this.abertura(item);
+        break;
+      case "roteiro":
+        pecas = this.roteiro(item, contexto);
+        break;
+      case "ficha-criatura":
+        pecas = this.fichaDeCriatura(item);
+        break;
       case "identidade":
       case "atributos":
       case "habilidade-criatura":
-        // Dentro das seções da ficha estes blocos repetem o que `FICHA_CRIATURA` já guarda; só se
-        // descartam quando são idênticos ao que ela guarda (senão haveria perda silenciosa).
-        if (!contexto.ficha) throw new Error(`Bloco "${item.tipo}" fora de uma ficha de criatura.`);
+        if (!contexto.ficha) {
+          throw new BookToolException(
+            `Bloco "${item.tipo}" fora de uma ficha de criatura.`,
+          );
+        }
+
         if (!repeteAFicha(item, contexto.ficha)) {
-          throw new Error(
+          throw new BookToolException(
             `Bloco "${item.tipo}" dentro da ficha "${contexto.ficha.nome}" difere do que a ficha guarda.`,
           );
         }
-        return [];
-      case "generico":
-        if (item.filhos?.length || (!item.trechos.length && item.origemMarkdown.trim())) {
-          throw new Error(
+
+        break;
+      case "generico": {
+        if (
+          item.filhos?.length ||
+          (!item.trechos.length && item.origemMarkdown.trim())
+        ) {
+          throw new BookToolException(
             `Bloco genérico (${item.motivo}) não pode ser importado sem perder conteúdo; ` +
               "ajuste o .md para o normalizador reconhecê-lo.",
           );
         }
-        return [this.criar(Tipo.GENERICO, { motivo: item.motivo, trechos: item.trechos })];
+
+        const dados = {
+          motivo: item.motivo,
+          trechos: item.trechos,
+        };
+
+        pecas = this.sozinha(Tipo.GENERICO, dados);
+        break;
+      }
+      default: {
+        const desconhecido = item as { readonly tipo: string };
+
+        throw new BookToolException(
+          `Bloco "${desconhecido.tipo}" não é conhecido pelo conversor.`,
+        );
+      }
     }
+
+    return pecas;
   }
 
   /** Acrescenta `identificador` a cada link interno, a partir da âncora que o normalizador resolveu. */
   resolverLinks(pecas: readonly PecaEmConstrucao[]): LivroPecaDto[] {
+    // Monta as peças, juntando os links sem destino.
     const erros: string[] = [];
-    const resolver = (valor: unknown): unknown => {
-      if (Array.isArray(valor)) return valor.map(resolver);
-      if (typeof valor !== "object" || valor === null) return valor;
-      const registro = valor as Record<string, unknown>;
-      if (registro["tipo"] === "link-interno") {
-        const ancora = registro["ancora"] as string;
-        const identificador = this.identificadorPorAncora.get(ancora);
-        if (!identificador) {
-          erros.push(`"${String(registro["texto"])}" → #${ancora}`);
-          return registro;
-        }
-        return { ...registro, identificador };
-      }
-      return Object.fromEntries(
-        Object.entries(registro)
-          .filter(([, conteudo]) => conteudo !== undefined)
-          .map(([chave, conteudo]) => [chave, resolver(conteudo)]),
+
+    const resolvidas = this.montarPecas(pecas, erros);
+
+    // Selo que sobrou ou link sem destino é erro.
+    if (this.selo) {
+      throw new BookToolException(
+        `Selo "${this.selo}" da capa sem abertura para recebê-lo.`,
       );
-    };
-    const montar = (peca: PecaEmConstrucao): LivroPecaDto => ({
-      identificador: peca.identificador,
-      ancora: peca.ancora,
-      tipo: peca.tipo,
-      ordem: peca.ordem,
-      dados: resolver(peca.dados) as LivroPecaDadosPorTipo[Tipo],
-      filhos: peca.filhos.map(montar),
-    });
-    const resolvidas = pecas.map(montar);
-    if (this.selo) throw new Error(`Selo "${this.selo}" da capa sem abertura para recebê-lo.`);
-    if (erros.length) {
-      throw new Error(`Links internos sem peça de destino: ${erros.join("; ")}`);
     }
+
+    if (erros.length) {
+      throw new BookToolException(
+        `Links internos sem peça de destino: ${erros.join("; ")}`,
+      );
+    }
+
     return resolvidas;
+  }
+
+  private montarPecas(
+    pecas: readonly PecaEmConstrucao[],
+    erros: string[],
+  ): LivroPecaDto[] {
+    const montadas: LivroPecaDto[] = [];
+
+    for (const peca of pecas) {
+      const dados = this.resolverValor(
+        peca.dados,
+        erros,
+      ) as LivroPecaDadosPorTipo[Tipo];
+      const filhos = this.montarPecas(peca.filhos, erros);
+
+      const livroPecaDto: LivroPecaDto = {
+        identificador: peca.identificador,
+        ancora: peca.ancora,
+        tipo: peca.tipo,
+        ordem: peca.ordem,
+        dados: dados,
+        filhos: filhos,
+      };
+
+      montadas.push(livroPecaDto);
+    }
+
+    return montadas;
+  }
+
+  private resolverValor(valor: unknown, erros: string[]): unknown {
+    if (Array.isArray(valor)) {
+      const itens: unknown[] = [];
+
+      for (const item of valor) {
+        const resolvido = this.resolverValor(item, erros);
+
+        itens.push(resolvido);
+      }
+
+      return itens;
+    }
+
+    if (typeof valor !== "object" || valor === null) {
+      return valor;
+    }
+
+    const registro = valor as Record<string, unknown>;
+
+    if (registro["tipo"] === "link-interno") {
+      const ancora = registro["ancora"] as string;
+      const identificador = this.identificadorPorAncora.get(ancora);
+
+      if (!identificador) {
+        erros.push(`"${String(registro["texto"])}" → #${ancora}`);
+
+        return registro;
+      }
+
+      const alteracoes: Record<string, unknown> = {
+        identificador: identificador,
+      };
+
+      const link = copyWith(registro, alteracoes);
+
+      return link;
+    }
+
+    const entradas: [string, unknown][] = [];
+
+    for (const [chave, conteudo] of Object.entries(registro)) {
+      if (conteudo !== undefined) {
+        const resolvido = this.resolverValor(conteudo, erros);
+
+        entradas.push([chave, resolvido]);
+      }
+    }
+
+    const resultado: Record<string, unknown> = Object.fromEntries(entradas);
+
+    return resultado;
   }
 }

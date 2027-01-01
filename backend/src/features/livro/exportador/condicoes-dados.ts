@@ -19,17 +19,21 @@ const importarModuloNativo = new Function("especificador", "return import(especi
  * extrator é o mesmo que o normalizador usava (`regras-condicoes.mjs`), agora sobre a fotografia.
  */
 export async function montarCondicoesDados(
-  sistema: LivroVersaoConteudoDto,
-  raiz = RAIZ_DO_REPOSITORIO,
-  importarModulo: ImportadorDeModulo = importarModuloNativo,
+    sistema: LivroVersaoConteudoDto,
+    raiz = RAIZ_DO_REPOSITORIO,
+    importarModulo: ImportadorDeModulo = importarModuloNativo,
 ): Promise<string> {
-  const modulo = (await importarModulo(
-    pathToFileURL(resolve(raiz, "frontend", "scripts", "regras-condicoes.mjs")).href,
-  )) as { extrairDescricoesCondicoes: ExtratorDeCondicoes };
-  const condicoes = modulo.extrairDescricoesCondicoes(projetarPecasEmRegras(sistema));
-  return (
-    "// Gerado por `npm run regras:exportar` a partir do livro publicado. Não editar manualmente.\n" +
-    `// Fonte: livro sistema v${sistema.numero} — Condições.\n` +
-    `export const DESCRICOES_CONDICOES = ${JSON.stringify(condicoes, null, 4)} as const;\n`
-  );
+    // O extrator do frontend, sobre o livro publicado.
+    const modulo = (await importarModulo(
+        pathToFileURL(resolve(raiz, "frontend", "scripts", "regras-condicoes.mjs")).href,
+    )) as { extrairDescricoesCondicoes: ExtratorDeCondicoes };
+    const condicoes = modulo.extrairDescricoesCondicoes(projetarPecasEmRegras(sistema));
+
+    // O arquivo gerado, com a origem no cabeçalho.
+    const texto =
+        "// Gerado por `npm run regras:exportar` a partir do livro publicado. Não editar manualmente.\n" +
+        `// Fonte: livro sistema v${sistema.numero} — Condições.\n` +
+        `export const DESCRICOES_CONDICOES = ${JSON.stringify(condicoes, null, 4)} as const;\n`;
+
+    return texto;
 }

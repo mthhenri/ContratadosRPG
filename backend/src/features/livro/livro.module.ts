@@ -15,8 +15,16 @@ import { LivroPacoteService } from "./services/livro-pacote.service";
  * fotografias (`livro_versao`), publicação e leitura por papel.
  */
 @Module({
-  controllers: [LivroPacoteController, LivroController, RegraPecaController],
-  providers: [LivroPacoteRepository, LivroPacoteService, LivroRepository, RegraPecaRepository, LivroVersaoRepository, LivroService, RegraPecaService],
-  exports: [LivroRepository, RegraPecaRepository, LivroVersaoRepository, LivroService, RegraPecaService],
+    controllers: [LivroPacoteController, LivroController, RegraPecaController],
+    providers: [
+        LivroPacoteRepository,
+        LivroPacoteService,
+        LivroRepository,
+        RegraPecaRepository,
+        LivroVersaoRepository,
+        LivroService,
+        RegraPecaService,
+    ],
+    exports: [LivroRepository, RegraPecaRepository, LivroVersaoRepository, LivroService, RegraPecaService],
 })
 export class LivroModule {}

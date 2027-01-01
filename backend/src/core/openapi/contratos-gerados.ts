@@ -10594,6 +10594,232 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "A peça renomeada (já com a âncora nova e a revisão seguinte)."
     },
+    "RegraPecaPorCodigoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string"
+            },
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "codigo",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma peça de um livro, pelo código dele."
+    },
+    "LivroBloquearDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "O livro segurado até o fim da transação."
+    },
+    "LivroFotografiaVisivelRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "tipoUsuario": {
+                "type": "string",
+                "enum": [
+                    "NORMAL",
+                    "ADMIN",
+                    "TESTER"
+                ]
+            }
+        },
+        "required": [
+            "livroId",
+            "tipoUsuario"
+        ],
+        "additionalProperties": false,
+        "description": "A fotografia de um livro que o papel de quem lê pode ver."
+    },
+    "LivroFotografiaMontarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "codigo": {
+                "type": "string"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "numero": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "livroId",
+            "codigo",
+            "titulo",
+            "numero"
+        ],
+        "additionalProperties": false,
+        "description": "A fotografia montada da cópia de trabalho."
+    },
+    "RegraPecaDoLivroRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "Uma peça que precisa ser deste livro."
+    },
+    "RegraPecaAncoraDerivarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "pecaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "livroId",
+            "pecaId",
+            "nome"
+        ],
+        "additionalProperties": false,
+        "description": "A âncora derivada de um nome, sem colidir com as das outras peças do livro."
+    },
+    "RegraPecaAncoraInicialAtribuirDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "peca": {
+                "$ref": "#/components/schemas/RegraPecaRecuperadaDto"
+            }
+        },
+        "required": [
+            "livroId",
+            "peca"
+        ],
+        "additionalProperties": false,
+        "description": "A primeira âncora de uma peça que acabou de ganhar nome."
+    },
+    "LivroPublicacaoDoLivroRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "Uma publicação que precisa ser deste livro."
+    },
+    "RegraPecaAncoraInicialGravarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "pecaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "livroId",
+            "pecaId",
+            "nome"
+        ],
+        "additionalProperties": false,
+        "description": "A primeira âncora de uma peça, já com o nome de onde ela sai."
+    },
+    "RegraPecaFilhasCriarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "pecaPaiId": {
+                "type": "number"
+            },
+            "filhos": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/RegraPecaEsqueletoDto"
+                }
+            }
+        },
+        "required": [
+            "livroId",
+            "pecaPaiId",
+            "filhos"
+        ],
+        "additionalProperties": false,
+        "description": "As filhas do esqueleto de uma peça que acabou de ser criada."
+    },
+    "RegraPecaCopiarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "arvore": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/RegraPecaArvoreItemDto"
+                }
+            },
+            "modelo": {
+                "$ref": "#/components/schemas/RegraPecaArvoreItemDto"
+            },
+            "pecaPaiId": {
+                "type": "number"
+            },
+            "ordem": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId",
+            "arvore",
+            "modelo",
+            "pecaPaiId",
+            "ordem"
+        ],
+        "additionalProperties": false,
+        "description": "A cópia de uma peça, com as descendentes."
+    },
     "LivroPacoteItemDto": {
         "type": "object",
         "properties": {
@@ -13187,6 +13413,173 @@ export const schemasContratosPublicos = {
             "sha256"
         ],
         "additionalProperties": false
+    },
+    "LivroAdministradorRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem vai constar como autor, conferido como administrador."
+    },
+    "LivroRecuperacaoEstadoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "codigo"
+        ],
+        "additionalProperties": false,
+        "description": "O estado lógico de um livro antes de ser trocado."
+    },
+    "LivroAncorasDesativarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "As âncoras antigas de um livro, que saem antes da troca."
+    },
+    "LivroPecasDesativarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "As peças de um livro, que saem antes da troca."
+    },
+    "LivroVersoesDesativarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId"
+        ],
+        "additionalProperties": false,
+        "description": "As fotografias de um livro, que saem antes da troca."
+    },
+    "LivroDesativarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O livro que a recuperação tira por não existir antes."
+    },
+    "LivroTituloOrdemAlterarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "ordem": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "titulo",
+            "ordem"
+        ],
+        "additionalProperties": false,
+        "description": "O título e a posição de um livro."
+    },
+    "LivroReviverDto": {
+        "type": "object",
+        "properties": {
+            "codigo": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "codigo"
+        ],
+        "additionalProperties": false,
+        "description": "O livro excluído que o pacote traz de volta."
+    },
+    "LivroPecaIdentificadorConferirDto": {
+        "type": "object",
+        "properties": {
+            "identificador": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "identificador"
+        ],
+        "additionalProperties": false,
+        "description": "Em que livro um identificador de peça já está."
+    },
+    "LivroPecaGravarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "pecaPaiId": {
+                "type": "number"
+            },
+            "peca": {
+                "$ref": "#/components/schemas/LivroPecaDto"
+            }
+        },
+        "required": [
+            "livroId",
+            "pecaPaiId",
+            "peca"
+        ],
+        "additionalProperties": false,
+        "description": "Uma peça do pacote, no lugar que ela ocupa."
+    },
+    "LivroPublicacaoGravarDto": {
+        "type": "object",
+        "properties": {
+            "livroId": {
+                "type": "number"
+            },
+            "item": {
+                "$ref": "#/components/schemas/LivroPacoteItemDto"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "livroId",
+            "item",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "A publicação do pacote, gravada como veio."
     },
     "PaginaCadernoSemLugarCriarDto": {
         "type": "object",

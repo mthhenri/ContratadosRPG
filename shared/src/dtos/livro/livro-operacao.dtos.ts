@@ -342,3 +342,76 @@ export interface RegraPecaNomeAlteradaDto {
   /** Âncora que a peça deixou de usar e que continua levando a ela; `null` se não tinha ou não mudou. */
   readonly ancoraAntiga: string | null;
 }
+
+/** Uma peça de um livro, pelo código dele. */
+export interface RegraPecaPorCodigoRecuperarDto {
+  readonly codigo: string;
+  readonly id: number;
+}
+
+/** O livro segurado até o fim da transação. */
+export interface LivroBloquearDto {
+  readonly livroId: number;
+}
+
+/** A fotografia de um livro que o papel de quem lê pode ver. */
+export interface LivroFotografiaVisivelRecuperarDto {
+  readonly livroId: number;
+  readonly tipoUsuario: TipoUsuarioEnum | null;
+}
+
+/** A fotografia montada da cópia de trabalho. */
+export interface LivroFotografiaMontarDto {
+  readonly livroId: number;
+  readonly codigo: string;
+  readonly titulo: string;
+  readonly numero: string;
+}
+
+/** Uma peça que precisa ser deste livro. */
+export interface RegraPecaDoLivroRecuperarDto {
+  readonly id: number;
+  readonly livroId: number;
+}
+
+/** A âncora derivada de um nome, sem colidir com as das outras peças do livro. */
+export interface RegraPecaAncoraDerivarDto {
+  readonly livroId: number;
+  readonly pecaId: number;
+  readonly nome: string;
+}
+
+/** A primeira âncora de uma peça que acabou de ganhar nome. */
+export interface RegraPecaAncoraInicialAtribuirDto {
+  readonly livroId: number;
+  readonly peca: RegraPecaRecuperadaDto;
+}
+
+/** Uma publicação que precisa ser deste livro. */
+export interface LivroPublicacaoDoLivroRecuperarDto {
+  readonly id: number;
+  readonly livroId: number;
+}
+
+/** A primeira âncora de uma peça, já com o nome de onde ela sai. */
+export interface RegraPecaAncoraInicialGravarDto {
+  readonly livroId: number;
+  readonly pecaId: number;
+  readonly nome: string;
+}
+
+/** As filhas do esqueleto de uma peça que acabou de ser criada. */
+export interface RegraPecaFilhasCriarDto {
+  readonly livroId: number;
+  readonly pecaPaiId: number;
+  readonly filhos: readonly RegraPecaEsqueletoDto[];
+}
+
+/** A cópia de uma peça, com as descendentes. */
+export interface RegraPecaCopiarDto {
+  readonly livroId: number;
+  readonly arvore: readonly RegraPecaArvoreItemDto[];
+  readonly modelo: RegraPecaArvoreItemDto;
+  readonly pecaPaiId: number | null;
+  readonly ordem: number;
+}
