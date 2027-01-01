@@ -5,7 +5,7 @@
             cartaoFim
             app-botao
             variante="secundario"
-            estilo="texto"
+            estilo="contorno"
             tamanho="pequeno"
             type="button"
             aria-haspopup="dialog"
@@ -140,6 +140,7 @@
             @for (rolagem of jogo.livres(); track $index) {
                 <app-dados-rolados
                     [dados]="rolagem.dados"
+                    [danos]="rolagem.danos"
                     [fixo]="rolagem.fixo"
                     [total]="rolagem.total"
                     [critico]="rolagem.critico"

@@ -21,7 +21,7 @@ import type { PedidoAFicha } from "../../../ficha/combate-da-ficha";
 import { AvisoFicha } from "../../../ficha/componentes/aviso-ficha/aviso-ficha.component";
 import { guardarFormula } from "../../../ficha/resultado-guardado";
 import { RolagemService } from "../../../ficha/rolagem.service";
-import { criarTelaEstreita } from "../../../ficha/tela-estreita";
+import { criarPainelEstreito, criarTelaEstreita } from "../../../ficha/tela-estreita";
 import type { AgenteDaCampanha } from "../../agentes-da-campanha";
 import { CombateDaCampanha } from "../../combate-da-campanha";
 import { CombateService } from "../../combate.service";
@@ -49,6 +49,8 @@ import { TrilhaTurnos } from "../trilha-turnos/trilha-turnos.component";
 
 /** O lugar que o menu pede no celular, onde cada ação é mais alta. */
 const ALTURA_DO_MENU = 250;
+/** A coluna da ordem (220px), o vão, um cartão de 300px e o respiro do painel. */
+const LARGURA_EM_PE = 576;
 
 type Janela = "AGENTES" | "AVULSO" | "CONDICOES" | "DANO" | "INICIATIVA" | "MUDAR" | "ROLAR";
 
@@ -78,7 +80,10 @@ export class CombateMestre {
   /** Uma janela que só a ficha de um agente abre. */
   readonly pediu = output<PedidoAFicha>();
 
-  protected readonly estreita = criarTelaEstreita();
+  private readonly telaEstreita = criarTelaEstreita();
+  private readonly painelEstreito = criarPainelEstreito(LARGURA_EM_PE);
+  /** A ordem dos turnos deitada, em cima dos cartões, em vez de numa coluna ao lado deles. */
+  protected readonly emFaixa = computed(() => this.telaEstreita() || this.painelEstreito());
   protected readonly esperando = this.estado.emOperacao;
   protected readonly janela = signal<Janela | null>(null);
   protected readonly escreverFormula = escreverFormula;

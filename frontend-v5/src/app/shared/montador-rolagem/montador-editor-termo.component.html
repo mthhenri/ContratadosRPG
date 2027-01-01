@@ -1,12 +1,71 @@
-<div class="termo__cabecalho">
-    <span class="editor__rotulo">Editando o termo {{ indice() + 1 }}</span>
-    <strong>{{ rotulo() }}</strong>
-    <span class="editor__nota">{{ detalhe() }}</span>
+<div class="termo__acoes">
+    <span class="termo__nome">
+        <strong>{{ rotulo() }}</strong>
+        @if (!dado()) {
+            <span class="editor__nota">{{ detalhe() }}</span>
+        }
+    </span>
+    @if (!temConta() && valor() !== null) {
+        <app-step-input
+            tamanho="compacto"
+            [ariaRotulo]="nomeValor() + ' da peça'"
+            [min]="limites().min"
+            [max]="limites().max"
+            [valorExterno]="valor()"
+            (valorAlterado)="definirValor($event)"
+        />
+    }
+    <app-segmentado rotulo="Sinal da peça">
+        <button
+            app-segmentado-item
+            type="button"
+            [ativo]="peca().sinal === 1"
+            (click)="definirSinal(1)"
+        >
+            Somar
+        </button>
+        <button
+            app-segmentado-item
+            type="button"
+            [ativo]="peca().sinal === -1"
+            (click)="definirSinal(-1)"
+        >
+            Subtrair
+        </button>
+    </app-segmentado>
+    @if (dado(); as atual) {
+        <button
+            app-botao
+            [variante]="atual.explode ? 'primario' : 'secundario'"
+            [estilo]="atual.explode ? 'preenchido' : 'contorno'"
+            tamanho="pequeno"
+            type="button"
+            [attr.aria-pressed]="!!atual.explode"
+            appTooltip="No máximo, rolar mais um"
+            (click)="definirExplosao(atual, !atual.explode)"
+        >
+            Explode
+        </button>
+    }
+    <button
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        tamanho="pequeno"
+        posicaoIcone="esquerda"
+        type="button"
+        class="termo__remover"
+        [attr.aria-label]="'Remover ' + rotulo()"
+        (click)="remover.emit()"
+    >
+        <app-icone nome="excluir" />
+        <span class="termo__remover-texto">Remover</span>
+    </button>
 </div>
 
-<div class="editor__grupo">
-    @if (temConta()) {
-        <app-campo [rotulo]="teste() ? 'Atributo e dados a mais' : 'Conta deste termo'">
+@if (temConta()) {
+    <div class="editor__grupo">
+        <app-campo [rotulo]="teste() ? 'Atributo e dados a mais' : 'Conta desta peça'">
             <input
                 class="campo__controle"
                 type="text"
@@ -31,91 +90,56 @@
                 Aplicar
             </button>
         </div>
-    } @else if (valor() !== null) {
-        <div class="editor__linha">
-            <span class="editor__nota">{{ nomeValor() }}</span>
-            <app-step-input
-                tamanho="compacto"
-                ariaRotulo="Valor do termo"
-                [min]="limites().min"
-                [max]="limites().max"
-                [valorExterno]="valor()"
-                (valorAlterado)="definirValor($event)"
-            />
-        </div>
-    }
-    <app-segmentado rotulo="Sinal do termo" [fluido]="true">
-        <button
-            app-segmentado-item
-            type="button"
-            [ativo]="peca().sinal === 1"
-            (click)="definirSinal(1)"
-        >
-            Somar
-        </button>
-        <button
-            app-segmentado-item
-            type="button"
-            [ativo]="peca().sinal === -1"
-            (click)="definirSinal(-1)"
-        >
-            Subtrair
-        </button>
-    </app-segmentado>
-</div>
+    </div>
+}
 
-<div class="editor__grupo editor__divisor">
-    <span class="editor__rotulo">Tipo de dano</span>
-    <app-segmentado rotulo="Tipo de dano do termo" class="editor__opcoes">
+<app-segmentado rotulo="Tipo de dano da peça" class="termo__tipos">
+    <button app-segmentado-item type="button" [ativo]="!peca().dano" (click)="definirTipo(null)">
+        Sem tipo
+    </button>
+    @for (opcao of tipos; track opcao.tipo) {
         <button
             app-segmentado-item
             type="button"
-            [ativo]="!peca().dano"
-            (click)="definirTipo(null)"
+            [ativo]="peca().dano?.tipo === opcao.tipo"
+            (click)="definirTipo(opcao.tipo)"
         >
-            Sem tipo
+            <span
+                class="termo__cor"
+                [style.background]="'var(--dano-' + opcao.tipo.toLowerCase() + ')'"
+                aria-hidden="true"
+            ></span>
+            {{ opcao.nome }}
         </button>
-        @for (opcao of tipos; track opcao.tipo) {
+    }
+</app-segmentado>
+@if (subtipos().length) {
+    <app-segmentado rotulo="Subtipo de dano da peça" class="termo__tipos">
+        <button
+            app-segmentado-item
+            type="button"
+            [ativo]="!peca().dano?.subtipo"
+            (click)="definirSubtipo(null)"
+        >
+            Sem subtipo
+        </button>
+        @for (opcao of subtipos(); track opcao.subtipo) {
             <button
                 app-segmentado-item
                 type="button"
-                [ativo]="peca().dano?.tipo === opcao.tipo"
-                (click)="definirTipo(opcao.tipo)"
+                [ativo]="peca().dano?.subtipo === opcao.subtipo"
+                (click)="definirSubtipo(opcao.subtipo)"
             >
                 {{ opcao.nome }}
             </button>
         }
     </app-segmentado>
-    @if (subtipos().length) {
-        <span class="editor__rotulo">Subtipo</span>
-        <app-segmentado rotulo="Subtipo de dano do termo" class="editor__opcoes">
-            <button
-                app-segmentado-item
-                type="button"
-                [ativo]="!peca().dano?.subtipo"
-                (click)="definirSubtipo(null)"
-            >
-                Nenhum
-            </button>
-            @for (opcao of subtipos(); track opcao.subtipo) {
-                <button
-                    app-segmentado-item
-                    type="button"
-                    [ativo]="peca().dano?.subtipo === opcao.subtipo"
-                    (click)="definirSubtipo(opcao.subtipo)"
-                >
-                    {{ opcao.nome }}
-                </button>
-            }
-        </app-segmentado>
-    }
-</div>
+}
 
 @if (dado(); as dado) {
-    <div class="editor__grupo editor__divisor">
-        <span class="editor__rotulo">Opções dos dados</span>
+    <div class="editor__grupo">
         <div class="editor__linha">
-            <span class="editor__nota">Ficam</span>
+            <span class="editor__nota">Dados que ficam</span>
             <app-segmentado rotulo="Quais dados ficam">
                 <button
                     app-segmentado-item
@@ -156,35 +180,14 @@
                 />
             </div>
         }
-        <div class="editor__linha">
-            <span class="editor__nota">No máximo, rolar mais um</span>
-            <app-segmentado rotulo="Dado que explode">
-                <button
-                    app-segmentado-item
-                    type="button"
-                    [ativo]="!dado.explode"
-                    (click)="definirExplosao(dado, false)"
-                >
-                    Não
-                </button>
-                <button
-                    app-segmentado-item
-                    type="button"
-                    [ativo]="!!dado.explode"
-                    (click)="definirExplosao(dado, true)"
-                >
-                    Sim
-                </button>
-            </app-segmentado>
-        </div>
     </div>
 }
 
 @if (teste(); as teste) {
-    <div class="editor__grupo editor__divisor">
+    <div class="editor__grupo">
         <div class="editor__linha">
             <span class="editor__nota">Crítico</span>
-            <app-segmentado rotulo="Margem de crítico do termo">
+            <app-segmentado rotulo="Margem de crítico da peça">
                 @for (opcao of margens; track opcao.margem) {
                     <button
                         app-segmentado-item

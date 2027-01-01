@@ -442,6 +442,10 @@ compõem corretamente entre contas (nenhum bug de backend achado) e corrigindo d
 verificação visual integrada: o botão "Ver Iniciativa" sem receita de estilo nas duas páginas
 (m8-05) e `contratos-gerados.ts` desatualizado desde que a `m8-05` acrescentou `encontroAtivo`.
 
+**Histórico de rolagens.** `GET /campanha/:id/rolagem` devolve as mais recentes que a pessoa pode ver: 50 sem
+`limite`, até 500 com ele. No site da 5.0.0, a janela do histórico e os painéis da campanha e da cena têm "Carregar
+mais", de 50 em 50 (`RolagensDaCampanha`); o espectador pagina pela projeção dele.
+
 ## Ficha de jogador — `backend/ficha`, `frontend/ficha`
 
 CRUD completo com a matriz de permissões §14 arbitrada **só no service**, validação do documento

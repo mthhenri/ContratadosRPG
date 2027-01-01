@@ -24,7 +24,7 @@ import { DadosRolados } from "../dados-rolados/dados-rolados.component";
   template: `
     <div class="formulario">
       @if (rolada(); as rolada) {
-        <app-dados-rolados [dados]="rolada.dados" [total]="rolada.total" rotulo="Dano" />
+        <app-dados-rolados [dados]="dados()" [total]="rolada.total" rotulo="Dano" />
         <p class="formulario__nota" role="status">{{ conta() }}</p>
         @if (recebido(); as recebido) {
           <app-conta-dano [conta]="recebido" />
@@ -66,6 +66,8 @@ export class JanelaCondicao implements OnInit {
       fraquezas: agente.fraquezas,
     });
   });
+  protected readonly dados = computed(() =>
+    (this.rolada()?.dados ?? []).map((dado) => ({ ...dado, dano: this.tipo() })));
   protected readonly passa = computed(() => this.recebido()?.total ?? 0);
   protected readonly conta = computed(() => {
     const total = this.rolada()?.total ?? 0;
@@ -83,7 +85,7 @@ export class JanelaCondicao implements OnInit {
     this.rolada.set(rolada);
     this.jogo.registrar({
       titulo: CONDICOES[condicao.condicao].nome, detalhe: `${acumulos}D${faces} no turno`,
-      total: String(rolada.total), resultado: guardarFormula(rolada),
+      total: String(rolada.total), resultado: guardarFormula({ ...rolada, dano: this.tipo() }),
     });
   }
 

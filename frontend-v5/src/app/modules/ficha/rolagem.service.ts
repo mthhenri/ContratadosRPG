@@ -102,10 +102,15 @@ export class RolagemService {
       .pipe(map((resposta) => resposta.dados as PaginatedResult<RolagemResumoDto>));
   }
 
-  /** Feed de uma campanha (rolagens recentes, mais recente primeiro; privadas já filtradas pelo backend). */
-  listarPorCampanha(campanhaId: number): Observable<RolagemResumoDto[]> {
+  /**
+   * Feed de uma campanha (mais recente primeiro; privadas já filtradas pelo backend). Sem `limite`, a API
+   * traz as 50 últimas.
+   */
+  listarPorCampanha(campanhaId: number, limite?: number): Observable<RolagemResumoDto[]> {
     return this.httpClient
-      .get<StandardResponse<RolagemResumoDto[]>>(`${this.baseCampanha}/${campanhaId}/rolagem`)
+      .get<StandardResponse<RolagemResumoDto[]>>(`${this.baseCampanha}/${campanhaId}/rolagem`, {
+        params: limite === undefined ? {} : { limite },
+      })
       .pipe(map((resposta) => resposta.dados as RolagemResumoDto[]));
   }
 

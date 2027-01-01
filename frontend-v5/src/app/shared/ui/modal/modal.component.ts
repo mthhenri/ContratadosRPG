@@ -1,8 +1,12 @@
-import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import {
+  Component, ElementRef, OnChanges, OnDestroy, SimpleChanges, effect, input, output, viewChild,
+} from '@angular/core';
 
 import { Icone } from '../../icone/icone.component';
 
 import { BotaoIcone } from '../botao-icone/botao-icone.component';
+
+import { colherCores, deixarSombra, sairAntesDeFechar, type CoresHerdadas } from './saida-modal';
 
 /** Sequência para o `id` do título — alvo do `aria-labelledby` do `<dialog>`. */
 let sequenciaModal = 0;
@@ -42,6 +46,8 @@ function destravarRolagemDoBody(): void {
  * tipicamente voltar o próprio `[aberto]` para `false`. O componente não lê o próprio fechamento
  * de volta; é controlado, como o resto da biblioteca (`Botao`, `Campo`).
  *
+ * Toda janela sai animada (`saida-modal.ts`), feche como fechar.
+ *
  * O corpo (`<ng-content>`) não define `overflow` — só o `<dialog>` raiz limita altura e rola, se
  * precisar (`max-height` no SCSS). Colocar `overflow-y: auto` num wrapper interno era exatamente
  * o defeito que forçava um seletor de encapsulamento vazado sobre o wrapper de conteúdo do
@@ -58,7 +64,7 @@ function destravarRolagemDoBody(): void {
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss',
 })
-export class Modal {
+export class Modal implements OnChanges, OnDestroy {
   readonly aberto = input.required<boolean>();
   readonly titulo = input.required<string>();
   /** Largura CSS (ex.: `'640px'`, `'50vw'`). Sem valor, usa o padrão do primitivo. */
@@ -78,6 +84,9 @@ export class Modal {
 
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
+  private elemento: HTMLDialogElement | null = null;
+  private cores: CoresHerdadas = [];
+
   constructor() {
     effect((aoLimpar) => {
       const elemento = this.dialogo().nativeElement;
@@ -91,6 +100,8 @@ export class Modal {
           // em vez disso pousa o foco num alvo neutro, mesmo padrão que `PainelFlutuante` já usa
           // pra focar a própria janela ao abrir.
           elemento.focus();
+          this.elemento = elemento;
+          this.cores = colherCores(elemento);
         }
         travarRolagemDoBody();
         aoLimpar(() => destravarRolagemDoBody());
@@ -100,11 +111,33 @@ export class Modal {
     });
   }
 
+  /** Roda antes de o conteúdo mudar, com a janela ainda inteira na tela. */
+  ngOnChanges(mudancas: SimpleChanges): void {
+    const aberto = mudancas['aberto'];
+    if (aberto?.previousValue && !aberto.currentValue) this.deixarSombra();
+  }
+
+  /** Quem some com a janela por um `@if` também a vê sair. */
+  ngOnDestroy(): void {
+    this.deixarSombra();
+  }
+
   /** Fecha o `<dialog>` nativo — dispara `close`, que emite `(fechou)`. Usado pelo "×", pelo
    *  clique no fundo e pelo `cancel` do Escape (fechamos explicitamente em vez de confiar no fechar
    *  automático do navegador, que não dispara em todo ambiente de teste). */
   protected fechar(): void {
-    this.dialogo().nativeElement.close();
+    sairAntesDeFechar(this.dialogo().nativeElement);
+  }
+
+  /** O `cancel` de um seletor de arquivo de dentro sobe até aqui, e não é o Escape da janela. */
+  protected aoCancelar(evento: Event): void {
+    if (evento.target !== this.dialogo().nativeElement) return;
+    evento.preventDefault();
+    this.fechar();
+  }
+
+  private deixarSombra(): void {
+    if (this.elemento) deixarSombra(this.elemento, this.cores);
   }
 
   protected onFechado(): void {

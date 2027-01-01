@@ -16,7 +16,7 @@
     tabindex="-1"
     [attr.aria-labelledby]="tituloId"
     [style.--modal-largura]="largura()"
-    (cancel)="fechar()"
+    (cancel)="aoCancelar($event)"
     (close)="onFechado()"
     (click)="onCliqueNoFundo($event)"
 >

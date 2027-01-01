@@ -1,16 +1,21 @@
 import type { Atributos } from "@contratados-rpg/shared/motores/v5/atributos";
+import type { TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   LeitorExpressao, RoladorDados, type ExpressaoRolada, type SorteioDado, type Valor,
 } from "@contratados-rpg/shared/motores/v5/rolagem";
 
+import type { DanoRolado } from "../../shared/danos-rolados/danos-rolados.component";
 import type { DadoNaMesa } from "./componentes/dados-rolados/dados-rolados.component";
 import type { ResultadoGuardado } from "./resultado-guardado";
+import { juntarDanos } from "./tipos-dano";
 
 /** O que saiu de uma fórmula escrita, montada nos dados ou salva. */
 export interface RolagemLivre {
   readonly total: number;
   readonly critico: boolean;
   readonly dados: readonly DadoNaMesa[];
+  /** Quanto saiu de cada tipo de dano; vazio quando a fórmula não diz o tipo. */
+  readonly danos: readonly DanoRolado[];
   /** O que entrou na conta além dos dados. */
   readonly fixo: number;
   /** A fórmula e o que saiu nos dados: "3D20 + 10 (18, 7, 3)". */
@@ -18,65 +23,73 @@ export interface RolagemLivre {
   readonly resultado: ResultadoGuardado;
 }
 
-type Sinal = 1 | -1;
+/** Como um passo com dados entra na conta: somando ou tirando, e de que dano é. */
+interface Entrada {
+  readonly sinal: 1 | -1;
+  readonly tipo?: TipoDanoEnum;
+}
 
 /** Rola a fórmula com os números do agente: um resultado por repetição. Lança o que não entender. */
 export function rolarLivre(
   texto: string, atributos: Atributos, nivel: number, sortear?: SorteioDado,
 ): readonly RolagemLivre[] {
   const expressao = new LeitorExpressao(texto);
-  const sinais = listarSinais(expressao);
+  const entradas = listarEntradas(expressao);
   return new RoladorDados(sortear).rolarExpressao({ expressao, atributos, nivel })
-    .map((rolada) => resumir(texto.trim(), expressao, sinais, rolada));
+    .map((rolada) => resumir(texto.trim(), expressao, entradas, rolada));
 }
 
-/** Os passos com dados que entram no total, cada um somando ou tirando. */
-function listarSinais({ partes, passos }: LeitorExpressao): ReadonlyMap<number, Sinal> {
-  const sinais = new Map<number, Sinal>();
-  const visitar = (valor: Valor, sinal: Sinal): void => {
+/** Os passos com dados que entram no total. */
+function listarEntradas({ partes, passos }: LeitorExpressao): ReadonlyMap<number, Entrada> {
+  const entradas = new Map<number, Entrada>();
+  const visitar = (valor: Valor, sinal: 1 | -1, tipo?: TipoDanoEnum): void => {
     if ("numero" in valor) return;
     const indice = valor.passo - 1;
     const { acao, usa } = passos[indice];
-    if (acao === "rolar" || acao === "testar") sinais.set(indice, sinal);
-    else usa.forEach((outro, posicao) =>
-      visitar(outro, acao === "subtrair" && posicao === 1 ? (sinal === 1 ? -1 : 1) : sinal));
+    if (acao === "rolar" || acao === "testar") entradas.set(indice, { sinal, tipo });
+    else usa.forEach((outro, posicao) => visitar(
+      outro, acao === "subtrair" && posicao === 1 ? (sinal === 1 ? -1 : 1) : sinal, tipo,
+    ));
   };
-  partes.forEach(({ valor }) => visitar(valor, 1));
-  return sinais;
+  partes.forEach(({ valor, tipo }) => visitar(valor, 1, tipo));
+  return entradas;
 }
 
 function resumir(
-  texto: string, { passos }: LeitorExpressao, sinais: ReadonlyMap<number, Sinal>,
+  texto: string, { passos }: LeitorExpressao, entradas: ReadonlyMap<number, Entrada>,
   rolada: ExpressaoRolada,
 ): RolagemLivre {
-  const grupos = [...sinais].sort(([primeiro], [segundo]) => primeiro - segundo)
-    .map(([indice, sinal]) => {
+  const grupos = [...entradas].sort(([primeiro], [segundo]) => primeiro - segundo)
+    .map(([indice, { sinal, tipo }]) => {
       const { rolados = [], validos = [] } = rolada.passos[indice];
       return {
-        sinal, faces: passos[indice].faces ?? 20, rolados, validos,
+        sinal, tipo, faces: passos[indice].faces ?? 20, rolados, validos,
         subtotal: validos.reduce((soma, valor) => soma + valor, 0),
       };
     });
-  const dados = grupos.flatMap(({ faces, rolados, validos }) => {
+  const dados = grupos.flatMap(({ faces, tipo, rolados, validos }) => {
     const valem = [...validos];
     return rolados.map((valor): DadoNaMesa => {
       const posicao = valem.indexOf(valor);
       if (posicao >= 0) valem.splice(posicao, 1);
-      return { faces, valor, descartado: posicao < 0 };
+      return { faces, valor, descartado: posicao < 0, ...(tipo && { dano: tipo }) };
     });
   });
   const { total } = rolada;
   const fixo = total - grupos.reduce((soma, { sinal, subtotal }) => soma + sinal * subtotal, 0);
   const critico = rolada.passos.some((passo) => passo.critico);
+  const danos = juntarDanos(rolada.partes.map(({ valor, tipo, subtipo }) =>
+    ({ dano: valor, tipo: tipo ? { tipo, ...(subtipo && { subtipo }) } : null })));
   const saiu = dados.map(({ valor }) => valor).join(", ");
   return {
-    total, critico, dados, fixo, detalhe: saiu ? `${texto} (${saiu})` : texto,
+    total, critico, dados, danos, fixo, detalhe: saiu ? `${texto} (${saiu})` : texto,
     resultado: {
-      dados: grupos.map(({ sinal, faces, rolados, validos, subtotal }) => ({
-        sinal, faces, valores: [...rolados], subtotal,
+      dados: grupos.map(({ sinal, faces, tipo, rolados, validos, subtotal }) => ({
+        sinal, faces, valores: [...rolados], subtotal, ...(tipo && { codigoDano: tipo }),
         ...(validos.length < rolados.length && { mantidos: [...validos] }),
       })),
       atributos: [], constante: fixo, total, ...(critico && { critico }),
+      ...(danos.length > 0 && { danos }),
     },
   };
 }

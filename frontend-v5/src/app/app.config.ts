@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { Title } from '@angular/platform-browser';
+import { REMOVE_STYLES_ON_COMPONENT_DESTROY, Title } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
@@ -30,6 +30,9 @@ export const appConfig: ApplicationConfig = {
         errorHandlerInterceptor,
       ]),
     ),
+    // A cópia que sai de cena depois de uma janela ser destruída ainda precisa do estilo dela
+    // (`shared/ui/modal/saida-modal.ts`).
+    { provide: REMOVE_STYLES_ON_COMPONENT_DESTROY, useValue: false },
     // Restaura e aplica a escolha de tema persistida antes da primeira renderização (sem flash).
     provideAppInitializer(() => inject(TemaService).iniciar()),
     // Em desenvolvimento, marca a aba do navegador com sufixo "- DEV" (produção mantém o

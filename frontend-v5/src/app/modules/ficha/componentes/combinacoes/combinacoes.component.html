@@ -1,0 +1,52 @@
+<app-cartao titulo="Combinações salvas" [cabecalhoQuebravel]="true">
+    <span cartaoIndice>//</span>
+    @if (podeEditar() && !rascunho() && !combinacoes.cheio()) {
+        <button
+            cartaoFim
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            (click)="nova()"
+        >
+            Nova combinação
+        </button>
+    }
+
+    @if (rascunho(); as rascunho) {
+        <app-editar-combinacao [inicial]="rascunho" (fechou)="this.rascunho.set(null)" />
+    }
+
+    @if (linhas().length > 0) {
+        <ul class="combinacoes">
+            @for (linha of linhas(); track linha.combinacao.id) {
+                <li class="combinacoes__uma">
+                    <div class="combinacoes__topo">
+                        <strong class="combinacoes__nome">{{ linha.combinacao.nome }}</strong>
+                        @if (linha.custo) {
+                            <span class="combinacoes__custo">
+                                {{ linha.custo }} <app-icone nome="energia" />
+                            </span>
+                        }
+                        @if (podeEditar()) {
+                            <app-menu-acoes
+                                icone="opcoes"
+                                [rotulo]="'Ações de ' + linha.combinacao.nome"
+                                [itens]="ACOES"
+                                (escolheu)="agir($event, linha.combinacao)"
+                            />
+                        }
+                    </div>
+                    <app-passos-combinacao [combinacao]="linha.combinacao" />
+                </li>
+            }
+        </ul>
+    } @else if (!rascunho()) {
+        <app-estado-vazio
+            tamanho="compacto"
+            icone="dados"
+            titulo="Guarde aqui o que você faz sempre."
+        />
+    }
+</app-cartao>

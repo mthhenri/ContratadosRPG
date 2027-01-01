@@ -39,6 +39,20 @@
         animation: modal-sobe 0.2s ease-out;
     }
 
+    // A saída desce pelo mesmo caminho (`saida-modal.ts`). Vale também para a cópia parada, que não
+    // tem `[open]`.
+    &.modal--saindo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        pointer-events: none;
+        animation: modal-desce 0.18s ease-in forwards;
+
+        &::backdrop {
+            animation: modal-fundo-some 0.18s ease-in forwards;
+        }
+    }
+
     // O fundo é o `::backdrop` nativo (top layer) — mesma opacidade dos overlays hand-rolled do
     // projeto (`guia-modal-fundo`), sem depender de `z-index` para ficar acima do conteúdo.
     &::backdrop {
@@ -149,6 +163,19 @@
 @keyframes modal-sobe {
     from {
         transform: translateY(14px);
+        opacity: 0;
+    }
+}
+
+@keyframes modal-desce {
+    to {
+        transform: translateY(14px);
+        opacity: 0;
+    }
+}
+
+@keyframes modal-fundo-some {
+    to {
         opacity: 0;
     }
 }

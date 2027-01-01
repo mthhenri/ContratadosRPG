@@ -181,6 +181,46 @@ export interface AgenteRolagemSalvaDto extends ComCodigoDto {
     readonly expressao: string;
 }
 
+/** Um ataque dentro de uma combinação. Sem item, é o soco. */
+export interface AgentePassoAtaqueDto extends ComCodigoDto {
+    readonly tipo: "ATAQUE";
+    readonly itemId?: string;
+    readonly arremesso?: boolean;
+    readonly habilidades: readonly UsoHabilidadeDto[];
+}
+
+export interface AgentePassoTesteDto extends ComCodigoDto {
+    readonly tipo: "TESTE";
+    readonly atributo: AtributoEnum;
+    readonly nome?: string;
+    readonly dt?: number;
+}
+
+export interface AgentePassoRolagemDto extends ComCodigoDto {
+    readonly tipo: "ROLAGEM";
+    readonly expressao: string;
+    readonly nome?: string;
+}
+
+/** Uma habilidade usada sozinha, só pelo custo e pelo efeito dela. */
+export interface AgentePassoHabilidadeDto extends ComCodigoDto {
+    readonly tipo: "HABILIDADE";
+    /** O do livro, o da ficha ou o da Personalidade. */
+    readonly codigo: string;
+}
+
+export type AgentePassoDto =
+    | AgentePassoAtaqueDto
+    | AgentePassoTesteDto
+    | AgentePassoRolagemDto
+    | AgentePassoHabilidadeDto;
+
+/** O que o agente faz sempre, na ordem. */
+export interface AgenteCombinacaoDto extends ComCodigoDto {
+    readonly nome: string;
+    readonly passos: readonly AgentePassoDto[];
+}
+
 /** O que o jogador decidiu. */
 export interface AgenteEscolhasDto {
     readonly formacao: AgenteFormacaoDto;
@@ -201,6 +241,11 @@ export interface AgenteEscolhasDto {
     readonly combos: readonly AgenteComboDto[];
     /** As combinações salvas. A ficha guardada antes delas não tem o campo. */
     readonly rolagensSalvas?: readonly AgenteRolagemSalvaDto[];
+    /**
+     * As combinações com passos. `combos` e `rolagensSalvas` são o jeito de antes: continuam sendo
+     * lidos, e passam para cá na primeira mudança.
+     */
+    readonly combinacoes?: readonly AgenteCombinacaoDto[];
 }
 
 /** O que muda no jogo. */

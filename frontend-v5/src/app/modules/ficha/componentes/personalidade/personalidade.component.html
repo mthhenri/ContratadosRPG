@@ -1,8 +1,42 @@
 <app-cartao titulo="Personalidade">
+    @if (exposta()) {
+        <span cartaoIndice>//</span>
+    }
+    @if (exposta() && podeEditar() && atual()) {
+        <button
+            cartaoFim
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            aria-label="Editar Personalidade"
+            (click)="abrir()"
+        >
+            <app-icone nome="editar" />
+        </button>
+    }
     @if (avisos()) {
         <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
     }
     @if (atual(); as atual) {
+        @if (exposta()) {
+            <p class="personalidade__palavra">{{ atual.palavra }}</p>
+            @if (atual.significado) {
+                <p class="personalidade__significado">“{{ atual.significado }}”</p>
+            }
+            @if (atual.texto) {
+                <app-texto-regra [texto]="atual.texto" [nome]="atual.palavra" />
+            }
+            @if (atual.custo) {
+                <div class="personalidade__pe">
+                    <span class="custo" [attr.aria-label]="'gasta ' + atual.custo">
+                        {{ atual.custo.slice(0, -2) }} <app-icone nome="energia" />
+                    </span>
+                    @if (atual.etiqueta) {
+                        <span class="personalidade__estagio-nome">{{ atual.etiqueta }}</span>
+                    }
+                </div>
+            }
+        } @else {
         <app-carta-habilidade
             [nome]="atual.palavra"
             [custo]="atual.custo"
@@ -34,6 +68,7 @@
                 </div>
             }
         </app-carta-habilidade>
+        }
     } @else {
         <p class="resumo convite">
             Nenhuma ainda.

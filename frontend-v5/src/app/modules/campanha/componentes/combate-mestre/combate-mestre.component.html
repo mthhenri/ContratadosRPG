@@ -25,13 +25,9 @@
         </button>
     </div>
 
-    <div class="combate" [class.combate--em-pe]="!estreita() && posicoes().length > 0">
+    <div class="combate" [class.combate--em-pe]="!emFaixa() && posicoes().length > 0">
         @if (posicoes().length > 0) {
-            <app-trilha-turnos
-                class="combate__trilha"
-                [combate]="combate()"
-                [faixa]="estreita()"
-            />
+            <app-trilha-turnos class="combate__trilha" [combate]="combate()" [faixa]="emFaixa()" />
         }
         <div class="combate__palco">
             <app-conducao-turno

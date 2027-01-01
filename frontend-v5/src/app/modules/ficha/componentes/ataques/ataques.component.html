@@ -8,7 +8,7 @@
             estilo="contorno"
             tamanho="pequeno"
             type="button"
-            (click)="rascunho.set({ id: null, nome: '', golpes: [] })"
+            (click)="novoCombo()"
         >
             + Combo
         </button>
@@ -89,14 +89,14 @@
         }
         @if (combos().length > 0) {
             <app-grupo-lista titulo="Combos" marca="energia" [contagem]="'' + combos().length">
-                @for (linha of combos(); track linha.combo.id) {
+                @for (linha of combos(); track linha.combinacao.id) {
                     <li
                         app-item-lista
-                        [nome]="linha.combo.nome"
+                        [nome]="linha.combinacao.nome"
                         [descricao]="linha.texto"
                         [podeEditar]="podeEditar()"
-                        (editar)="rascunho.set(linha.combo)"
-                        (tirar)="tirar(linha.combo)"
+                        (editar)="rascunho.set(linha.combinacao)"
+                        (tirar)="tirar(linha.combinacao)"
                     >
                         <button
                             itemAcao
@@ -105,17 +105,26 @@
                             tamanho="pequeno"
                             type="button"
                             [disabled]="!linha.pode"
-                            [attr.aria-label]="'Começar o combo ' + linha.combo.nome"
-                            (click)="usar(linha.combo)"
+                            [attr.aria-label]="'Começar o combo ' + linha.combinacao.nome"
+                            [attr.aria-expanded]="
+                                linha.soAtaques ? null : aberta() === linha.combinacao.id
+                            "
+                            (click)="usar(linha.combinacao)"
                         >
                             Começar
                         </button>
                         @if (linha.falta) {
                             <app-aviso-ficha>{{ linha.falta }}</app-aviso-ficha>
                         }
+                        @if (aberta() === linha.combinacao.id) {
+                            <app-passos-combinacao [combinacao]="linha.combinacao" />
+                        }
                     </li>
                 }
             </app-grupo-lista>
+        }
+        @if (rascunho(); as rascunho) {
+            <app-editar-combinacao [inicial]="rascunho" (fechou)="this.rascunho.set(null)" />
         }
     </div>
 
@@ -187,9 +196,6 @@
     }
     </div>
 </app-cartao>
-@if (podeEditar()) {
-    <app-editar-combo [inicial]="rascunho()" (fechou)="rascunho.set(null)" />
-}
 <app-modal
     largura="min(92vw, 480px)"
     posicao="inferior"

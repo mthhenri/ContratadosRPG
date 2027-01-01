@@ -19,6 +19,7 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { FragmentosAgente } from "../../fragmentos-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
+import { CombinacoesAgente } from "../../combinacoes-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { OriginalAgente } from "../../original-agente";
@@ -59,7 +60,7 @@ describe("AgentePage", () => {
     TestBed.overrideComponent(AgentePage, {
       set: {
         providers: [
-          ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente,
+          CombinacoesAgente, ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente,
           MarcasHabilidade, OriginalAgente, AmplificadoresAgente, FragmentosAgente, { provide: RegistroRolagens, useValue: {} },
           { provide: FichaAgenteStore, useValue: store },
         ],
@@ -97,7 +98,7 @@ describe("AgentePage", () => {
     abrir("MOCHILA");
     tem(["inventario", "fragmentos", "amplificadores"]);
     abrir("ROLAGENS");
-    tem(["turno", "testes", "rolar", "rolagens-salvas", "ultimas-rolagens"]);
+    tem(["turno", "testes", "rolar", "combinacoes", "ultimas-rolagens"]);
     expect(TestBed.inject(TopbarContextoService).ficha()).toBe("Agente");
     tela.destroy();
     expect(TestBed.inject(TopbarContextoService).ficha()).toBeNull();

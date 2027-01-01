@@ -62,6 +62,18 @@
             border-radius: var(--radius-control);
         }
 
+        &--critico {
+            color: var(--cor-ficha, var(--accent));
+        }
+
+        &--dano {
+            color: var(--cor-dano);
+
+            .resultado-rolagem__dado-icone {
+                color: var(--cor-dano);
+            }
+        }
+
         &--descartado {
             opacity: 0.45;
 
@@ -95,6 +107,10 @@
         text-shadow:
             0 0 3px rgb(0 0 0 / 70%),
             0 0 3px rgb(0 0 0 / 70%);
+    }
+
+    &__danos {
+        flex-basis: 100%;
     }
 
     &__fixo {

@@ -1,41 +1,38 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
-import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
-import type { AgenteComboDto, AgenteGolpeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+import type { AgenteCombinacaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
-import {
-  CondicaoEnum, CriterioRolagemEnum, NumeroAgenteEnum,
-} from "@contratados-rpg/shared/motores/v5/enums";
+import { CondicaoEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { NOME_ALCANCE, obterContaNumero } from "@contratados-rpg/shared/motores/v5/ficha";
-import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
 import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
-import { listarAtaques, montarAtaque, type OpcaoAtaque } from "../../ataques-agente";
+import {
+  escreverTeste, listarAtaques, montarAtaque, type OpcaoAtaque,
+} from "../../ataques-agente";
+import { CombinacoesAgente } from "../../combinacoes-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
-import { JogoAgente } from "../../jogo-agente";
+import { criarCodigo, JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { escreverTipoDano } from "../../tipos-dano";
 import { entraNoAtaque, entraNoDano, type AlvoDoUso } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
-import { EditarCombo } from "../editar-combo/editar-combo.component";
+import { EditarCombinacao, type RascunhoCombinacao } from "../editar-combinacao/editar-combinacao.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
+import { PassosCombinacao } from "../passos-combinacao/passos-combinacao.component";
 
-/** Um combo novo ainda não tem código. */
-export type RascunhoCombo = Omit<AgenteComboDto, "id"> & { readonly id: string | null };
-
-/** Com o que o agente ataca agora e as sequências de golpes que ele guardou. */
+/** Com o que o agente ataca agora e as combinações dele que atacam. */
 @Component({
   selector: "app-ataques",
   imports: [
-    AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
-    Tooltip,
+    AvisoFicha, Botao, Cartao, EditarCombinacao, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
+    PassosCombinacao, Tooltip,
   ],
   templateUrl: "./ataques.component.html",
   styleUrls: ["../formulario-ficha.scss", "../rolagens.scss", "./ataques.component.scss"],
@@ -45,9 +42,10 @@ export class Ataques {
   private readonly inventario = inject(InventarioAgente);
   private readonly jogo = inject(JogoAgente);
   private readonly marcas = inject(MarcasHabilidade);
+  private readonly combinacoes = inject(CombinacoesAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
-  protected readonly rascunho = signal<RascunhoCombo | null>(null);
+  protected readonly rascunho = signal<RascunhoCombinacao | null>(null);
 
   private readonly opcoes = computed(() => listarAtaques(this.inventario.itens()));
   protected readonly impedido = computed(() =>
@@ -61,27 +59,21 @@ export class Ataques {
       .map((opcao) => ({ opcao, ...this.descrever(opcao) })),
   })).filter(({ linhas }) => linhas.length > 0));
 
-  protected readonly combos = computed(() => {
-    const conhecidas = this.jogo.conhecidas();
-    return (this.store.ficha()?.escolhas.combos ?? []).map((combo) => {
-      const golpes = combo.golpes.map((golpe) => ({ golpe, opcao: this.achar(golpe) }));
-      const esquecidas = [...new Set(combo.golpes.flatMap(({ habilidades }) => habilidades)
-        .map(({ habilidade }) => habilidade))].filter((codigo) => !conhecidas.has(codigo))
-        .map((codigo) => HABILIDADES[codigo].nome);
+  /** As combinações que atacam. */
+  protected readonly combos = computed(() => this.combinacoes.lista()
+    .filter(({ passos }) => passos.some(({ tipo }) => tipo === "ATAQUE"))
+    .map((combinacao) => {
+      const linhas = combinacao.passos.map((passo) => this.combinacoes.descrever(passo));
       return {
-        combo,
-        texto: golpes.map(({ golpe, opcao }) => [
-          opcao?.nome ?? "Item que não está em mãos",
-          ...golpe.habilidades.map(({ habilidade }) => HABILIDADES[habilidade].nome),
-        ].join(" + ")).join(", depois "),
-        falta: [
-          golpes.some(({ opcao }) => !opcao) && "Uma arma deste combo não está em mãos.",
-          esquecidas.length > 0 && `O agente não tem mais: ${esquecidas.join(", ")}.`,
-        ].filter(Boolean).join(" "),
-        pode: golpes.every(({ opcao }) => opcao),
+        combinacao,
+        texto: linhas.map(({ nome }) => nome).join(", depois "),
+        falta: [...new Set(linhas.map(({ falta }) => falta).filter(Boolean))].join(" "),
+        pode: linhas.every(({ pode }) => pode),
+        soAtaques: combinacao.passos.every(({ tipo }) => tipo === "ATAQUE"),
       };
-    });
-  });
+    }));
+  /** A combinação mista aberta aqui, para fazer passo a passo. */
+  protected readonly aberta = signal("");
 
   /** Na aba Ficha, o pé com a última rolagem, a Iniciativa, o Deslocamento e a Percepção. */
   readonly comResumo = input(false);
@@ -128,17 +120,26 @@ export class Ataques {
     this.jogo.abrir({ janela: "INICIATIVA" });
   }
 
-  protected usar({ golpes: [primeiro, ...depois] }: AgenteComboDto): void {
+  /** Só de ataques, a janela conduz um atrás do outro; com outros passos, eles abrem aqui. */
+  protected usar({ id, passos }: AgenteCombinacaoDto): void {
+    const ataques = passos.filter((passo) => passo.tipo === "ATAQUE");
+    if (ataques.length < passos.length) {
+      this.aberta.update((aberta) => (aberta === id ? "" : id));
+      return;
+    }
+    const [primeiro, ...depois] = ataques.map(({ id, itemId, arremesso, habilidades }) =>
+      ({ id, itemId, arremesso, habilidades }));
     this.jogo.abrir({ janela: "ATAQUE", ...primeiro, depois });
   }
 
-  protected tirar({ id }: AgenteComboDto): void {
-    this.store.mudar({ tipo: "TIRAR", parte: "escolhas.combos", id });
+  protected novoCombo(): void {
+    this.rascunho.set({
+      id: null, nome: "", passos: [{ id: criarCodigo(), tipo: "ATAQUE", habilidades: [] }],
+    });
   }
 
-  private achar({ arremesso, itemId }: AgenteGolpeDto): OpcaoAtaque | null {
-    return this.opcoes().find((opcao) => opcao.itemId === itemId
-      && Boolean(opcao.arremesso) === Boolean(arremesso)) ?? null;
+  protected tirar({ id }: AgenteCombinacaoDto): void {
+    this.combinacoes.tirar(id);
   }
 
   private descrever({ arremesso, itemId }: OpcaoAtaque) {
@@ -167,11 +168,4 @@ export class Ataques {
       etiqueta: ataque?.notas.map((nota) => nota.replace(/^Alcance /, "")).join(", ") ?? "",
     };
   }
-}
-
-/** `4D20 +11`; sem nenhum dado, os que se rolam para ficar com o pior. */
-function escreverTeste(dados: number, valor: number): string {
-  const { quantidade, criterio } = montarRolagemTeste(dados);
-  const pior = criterio === CriterioRolagemEnum.PIOR ? " (pior)" : "";
-  return `${quantidade}D20${pior} ${valor < 0 ? "-" : "+"}${Math.abs(valor)}`;
 }

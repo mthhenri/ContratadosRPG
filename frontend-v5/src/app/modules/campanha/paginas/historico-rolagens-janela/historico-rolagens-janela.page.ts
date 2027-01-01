@@ -41,7 +41,9 @@ export class HistoricoRolagensJanelaPage implements OnInit {
   protected readonly falha = this.projecao.falha;
   protected readonly itens = computed(() =>
     (this.doEspectador() ? this.projecao.rolagens() : this.rolagens.itens()));
-  protected readonly temMais = this.projecao.temMais;
+  protected readonly temMais = computed(() =>
+    (this.doEspectador() ? this.projecao.temMais() : this.rolagens.temMais()));
+  protected readonly carregandoMais = computed(() => !this.doEspectador() && this.rolagens.carregandoMais());
   protected readonly carregando = computed(() =>
     (this.doEspectador() ? !this.projecao.campanha() : this.rolagens.carregando()));
 
@@ -62,6 +64,10 @@ export class HistoricoRolagensJanelaPage implements OnInit {
   }
 
   protected carregarMais(): void {
-    this.projecao.carregarMais();
+    if (this.doEspectador()) {
+      this.projecao.carregarMais();
+      return;
+    }
+    this.rolagens.carregarMais();
   }
 }

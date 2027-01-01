@@ -74,6 +74,7 @@ function criarEscolhasVazias(): Escolhas {
         amplificadores: [],
         combos: [],
         rolagensSalvas: [],
+        combinacoes: [],
     };
 }
 

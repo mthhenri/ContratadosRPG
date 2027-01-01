@@ -1,5 +1,6 @@
 import { Component, inject } from "@angular/core";
 
+import { DanosRolados } from "../../../../shared/danos-rolados/danos-rolados.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
 import { JogoAgente } from "../../jogo-agente";
@@ -8,7 +9,7 @@ import { ItemLista } from "../item-lista/item-lista.component";
 /** O que já saiu nos dados desde que a ficha abriu. */
 @Component({
   selector: "app-ultimas-rolagens",
-  imports: [Cartao, EstadoVazio, ItemLista],
+  imports: [Cartao, DanosRolados, EstadoVazio, ItemLista],
   template: `
     <app-cartao titulo="Histórico">
       <span cartaoIndice>//</span>
@@ -22,7 +23,11 @@ import { ItemLista } from "../item-lista/item-lista.component";
               [etiqueta]="rolagem.detalhe + (rolagem.critico ? ', crítico' : '')
                 + (rolagem.privada ? ', privada' : '')"
               [valor]="rolagem.total"
-            ></li>
+            >
+              @if (rolagem.resultado?.danos; as danos) {
+                <app-danos-rolados [danos]="danos" />
+              }
+            </li>
           }
         </ul>
       } @else {

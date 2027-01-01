@@ -181,14 +181,15 @@ export class RolagemRepository extends BaseRepository {
     /**
      * Feed de uma campanha, mais recente primeiro, filtrado por visibilidade (§14 — a matriz da
      * rolagem): `PUBLICA` para todos os membros; `PRIVADA` só para o próprio autor ou o mestre
-     * (`ehMestre`, resolvido pela service a partir do papel do solicitante). Teto de 50 linhas —
-     * feed de atividade recente, não histórico completo (esse é o da ficha, paginado).
+     * (`ehMestre`, resolvido pela service a partir do papel do solicitante). Traz as mais recentes
+     * até o `limite`, que a service já conferiu.
      */
     async listarFeedMembro(dto: RolagemFeedMembroListarDto): Promise<RolagemResumoDto[]> {
         const parametros = {
             campanhaId: dto.campanhaId,
             usuarioId: dto.usuarioId,
             ehMestre: dto.ehMestre,
+            limite: dto.limite,
             visibilidadePublica: RolagemVisibilidadeEnum.PUBLICA,
         };
 
@@ -203,7 +204,7 @@ export class RolagemRepository extends BaseRepository {
                  OR :ehMestre
                )
              ORDER BY rolagem.created_date DESC
-             LIMIT 50`,
+             LIMIT :limite`,
             parametros,
         );
 
@@ -213,7 +214,7 @@ export class RolagemRepository extends BaseRepository {
     /**
      * Feed **paginado** de rolagens `PUBLICA` de uma campanha (m8-02) — alimenta o painel de
      * espectador e a prévia de jogador (`CampanhaProjecaoService`). Diferente de `listarFeedMembro`
-     * (teto de 50, inclui `PRIVADA` do autor/mestre): aqui o filtro é sempre `PUBLICA`, sem depender
+     * (sem página, inclui `PRIVADA` do autor/mestre): aqui o filtro é sempre `PUBLICA`, sem depender
      * de quem pede — por isso não recebe `usuarioId`/`ehMestre`.
      */
     async listarFeedPublico(dto: RolagemFeedPublicoListarDto): Promise<PaginatedResult<RolagemResumoDto>> {

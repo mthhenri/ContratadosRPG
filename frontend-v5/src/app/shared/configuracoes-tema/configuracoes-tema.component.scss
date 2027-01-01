@@ -77,6 +77,24 @@
         right: -7px;
         background: var(--surface);
     }
+
+    // Abaixo de 820px o botão de remover tem 44px e, no canto, cobriria o cartão: os dois ficam lado a
+    // lado, na linha inteira para o nome da cor não apertar.
+    @include bp.celular {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        grid-column: 1 / -1;
+
+        .config-swatch {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .config-swatch-slot__remover {
+            position: static;
+        }
+    }
 }
 
 // === Cor personalizada (color picker) ===

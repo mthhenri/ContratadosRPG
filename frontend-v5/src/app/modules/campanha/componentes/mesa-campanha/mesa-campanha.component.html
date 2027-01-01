@@ -153,6 +153,9 @@
                         [fixo]="true"
                         [itens]="rolagens()"
                         [carregando]="carregandoRolagens()"
+                        [temMais]="temMais()"
+                        [carregandoMais]="carregandoMais()"
+                        (carregarMais)="carregarMais.emit()"
                         [campanhaIdJanela]="soLeitura() ? null : campanhaId()"
                     />
                 </div>

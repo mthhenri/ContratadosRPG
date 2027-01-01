@@ -77,6 +77,7 @@ export class CampanhaJogador {
   readonly cadernoAberto = input(false);
   readonly tituloRolagens = input("Histórico de rolagens");
   readonly temMais = input(false);
+  readonly carregandoMais = input(false);
   readonly origemJanela = input<"campanha" | "espectador">("campanha");
 
   readonly abriuFicha = output<number>();

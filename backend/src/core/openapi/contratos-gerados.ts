@@ -1681,7 +1681,7 @@ export const schemasContratosPublicos = {
             "usuarioAlvoId"
         ],
         "additionalProperties": false,
-        "description": "Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e\n`usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser\n`JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed reusa o mesmo teto\nde 50 linhas do feed normal de campanha (`RolagemFeedListarDto`) — a mesma janela que o\nalvo veria na própria sessão."
+        "description": "Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e\n`usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser\n`JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed traz a mesma quantidade\nque o feed normal de campanha sem pedido (`ROLAGEM_FEED_LIMITE_PADRAO`) — a mesma janela que o\nalvo veria na própria sessão."
     },
     "CampanhaPreviaJogadorDto": {
         "type": "object",
@@ -18840,10 +18840,15 @@ export const schemasContratosPublicos = {
         "properties": {
             "campanhaId": {
                 "type": "number"
+            },
+            "limite": {
+                "type": "number",
+                "description": "Quantas trazer, das mais recentes."
             }
         },
         "required": [
-            "campanhaId"
+            "campanhaId",
+            "limite"
         ],
         "additionalProperties": false,
         "description": "Entrada da listagem do feed de uma campanha — o `campanhaId` vem do `@Param`. Exige ser\n**membro** da campanha (mesmo gate de `FichaService.listarFichas`); o recorte de visibilidade\n(`PRIVADA` só para o autor ou o mestre) é resolvido na service/repository, nunca no frontend."
@@ -18859,12 +18864,16 @@ export const schemasContratosPublicos = {
             },
             "ehMestre": {
                 "type": "boolean"
+            },
+            "limite": {
+                "type": "number"
             }
         },
         "required": [
             "campanhaId",
             "usuarioId",
-            "ehMestre"
+            "ehMestre",
+            "limite"
         ],
         "additionalProperties": false,
         "description": "O feed que um membro vê — `ehMestre` já resolvido pela service (papel do solicitante)."
@@ -18888,7 +18897,7 @@ export const schemasContratosPublicos = {
             "itensPorPagina"
         ],
         "additionalProperties": false,
-        "description": "Listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —\nalimenta o painel de espectador e a prévia de jogador (`shared/dtos/campanha`). Diferente de\n`RolagemFeedMembroListarDto` (feed de atividade recente, teto de 50 linhas, inclui\n`PRIVADA` do autor/mestre): aqui o recorte é sempre e só `PUBLICA`, qualquer que seja quem\npede — por isso não carrega `usuarioId`/`ehMestre`."
+        "description": "Listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —\nalimenta o painel de espectador e a prévia de jogador (`shared/dtos/campanha`). Diferente de\n`RolagemFeedMembroListarDto` (feed sem página, com as mais recentes até o `limite`, inclui\n`PRIVADA` do autor/mestre): aqui o recorte é sempre e só `PUBLICA`, qualquer que seja quem\npede — por isso não carrega `usuarioId`/`ehMestre`."
     },
     "RolagemExcluirDto": {
         "type": "object",
@@ -21244,6 +21253,157 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Uma rolagem guardada para repetir: o nome dela e a expressão."
     },
+    "AgentePassoAtaqueDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "itemId": {
+                "type": "string"
+            },
+            "arremesso": {
+                "type": "boolean"
+            },
+            "habilidades": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "habilidades",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Um ataque dentro de uma combinação. Sem item, é o soco."
+    },
+    "AgentePassoTesteDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "atributo": {
+                "type": "string",
+                "enum": [
+                    "DESTREZA",
+                    "INTELECTO",
+                    "FORCA",
+                    "MEDICINA",
+                    "LUTA",
+                    "SENTIDOS",
+                    "PONTARIA",
+                    "SOCIAL",
+                    "VIGOR",
+                    "VONTADE"
+                ]
+            },
+            "nome": {
+                "type": "string"
+            },
+            "dt": {
+                "type": "number"
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "atributo",
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "AgentePassoRolagemDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "expressao": {
+                "type": "string"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "expressao",
+            "id"
+        ],
+        "additionalProperties": false
+    },
+    "AgentePassoHabilidadeDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string"
+            },
+            "codigo": {
+                "type": "string",
+                "description": "O do livro, o da ficha ou o da Personalidade."
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "tipo",
+            "codigo",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma habilidade usada sozinha, só pelo custo e pelo efeito dela."
+    },
+    "AgenteCombinacaoDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "passos": {
+                "type": "array",
+                "items": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/components/schemas/AgentePassoAtaqueDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/AgentePassoTesteDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/AgentePassoRolagemDto"
+                        },
+                        {
+                            "$ref": "#/components/schemas/AgentePassoHabilidadeDto"
+                        }
+                    ]
+                }
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "nome",
+            "passos",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O que o agente faz sempre, na ordem."
+    },
     "AgenteEscolhasDto": {
         "type": "object",
         "properties": {
@@ -21388,6 +21548,13 @@ export const schemasContratosPublicos = {
                     "$ref": "#/components/schemas/AgenteRolagemSalvaDto"
                 },
                 "description": "As combinações salvas. A ficha guardada antes delas não tem o campo."
+            },
+            "combinacoes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteCombinacaoDto"
+                },
+                "description": "As combinações com passos. `combos` e `rolagensSalvas` são o jeito de antes: continuam sendo\nlidos, e passam para cá na primeira mudança."
             }
         },
         "required": [

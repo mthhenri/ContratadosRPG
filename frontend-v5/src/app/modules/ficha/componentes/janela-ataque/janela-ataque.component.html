@@ -285,7 +285,7 @@
                     <div class="golpe">
                         <span class="formulario__rotulo">Dano: {{ parte.nome }}</span>
                         <app-dados-rolados
-                            [dados]="parte.rolada.dados"
+                            [dados]="parte.dados"
                             [fixo]="parte.rolada.fixo"
                             [total]="parte.rolada.total"
                             [critico]="critico()"
@@ -299,8 +299,9 @@
                 }
                 @if (rolados().length > 0) {
                     <p class="formulario__nota" role="status">
-                        <strong>Dano total: {{ total() }}</strong> ({{ porTipo().join(" + ") }})
+                        <strong>Dano total: {{ total() }}</strong>
                     </p>
+                    <app-danos-rolados [danos]="danos()" />
                 }
                 @if (acertou()) {
                     @if (condicoes().length > 0) {

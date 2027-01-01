@@ -1,6 +1,7 @@
 import { Component, computed, input } from "@angular/core";
 import type { RolagemResumoDto } from "@contratados-rpg/shared/dtos/rolagem";
 
+import { corDoDano, DanosRolados } from "../danos-rolados/danos-rolados.component";
 import { Icone, type IconeNome } from "../icone/icone.component";
 
 type Resultado = RolagemResumoDto["resultado"];
@@ -13,7 +14,7 @@ const ICONE_POR_FACES: Readonly<Record<number, IconeNome>> = {
 /** O total de uma rolagem, com cada dado que saiu. */
 @Component({
   selector: "app-resultado-rolagem",
-  imports: [Icone],
+  imports: [DanosRolados, Icone],
   templateUrl: "./resultado-rolagem.component.html",
   styleUrl: "./resultado-rolagem.component.scss",
 })
@@ -24,6 +25,7 @@ export class ResultadoRolagem {
 
   protected readonly grupos = computed(() => this.resultado().dados.map((dado) => ({
     icone: ICONE_POR_FACES[dado.faces] ?? null, dados: marcarQueValem(dado),
+    cor: corDoDano(dado.codigoDano),
   })));
   protected readonly fixo = computed(() => {
     const { constante } = this.resultado();

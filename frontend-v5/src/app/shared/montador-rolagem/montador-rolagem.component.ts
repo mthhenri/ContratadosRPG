@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output, signal, viewChild } from "@angular/core";
+import { Component, computed, input, linkedSignal, model, output, signal, viewChild } from "@angular/core";
 import { AtributoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 
 import { Icone } from "../icone/icone.component";
@@ -13,13 +13,14 @@ import {
 import { Segmentado } from "../ui/segmentado/segmentado.component";
 import { SegmentadoItem } from "../ui/segmentado/segmentado-item.component";
 import { GuiaFormula } from "./guia-formula.component";
-import { avisarTeste, escreverFaixa, lerFrase, resumirFormula } from "./montador-leitura";
+import { avisarTeste, escreverFaixa, resumirFormula } from "./montador-leitura";
 import {
   analisarFormula, escreverFormula, FORMULA_VAZIA, HISTORICO_LIMITE, RECEITAS_MONTADOR,
   type MontadorModo, type ReceitaMontador,
 } from "./montador-modelo";
 import { MontadorEditorTermos } from "./montador-editor-termos.component";
 import { MontadorEditorTeste } from "./montador-editor-teste.component";
+import { MontadorFita } from "./montador-fita.component";
 import {
   criarTesteInicial, escreverTesteMontador, lerTesteMontador, type AmbienteMontador,
 } from "./montador-teste";
@@ -33,7 +34,7 @@ interface Passo {
 }
 
 /**
- * O montador de rolagem: a janela com o visor, os três modelos, os editores, o Desfazer e o Rolar.
+ * O montador de rolagem: a janela com os três modelos, a fita de peças, os editores e o rodapé.
  * O texto da fórmula é a única fonte, e quem rola é quem o usa. Fica fora de cartões: eles isolam
  * a camada, e a janela passaria por baixo dos vizinhos.
  */
@@ -41,7 +42,7 @@ interface Passo {
   selector: "app-montador-rolagem",
   imports: [
     Botao, BotaoIcone, Campo, GuiaFormula, Icone, MontadorEditorTermos, MontadorEditorTeste,
-    PainelFlutuante, Segmentado, SegmentadoItem, Tooltip,
+    MontadorFita, PainelFlutuante, Segmentado, SegmentadoItem, Tooltip,
   ],
   templateUrl: "./montador-rolagem.component.html",
   styleUrl: "./montador-rolagem.component.scss",
@@ -57,6 +58,12 @@ export class MontadorRolagem {
   readonly ambiente = input.required<AmbienteMontador>();
   /** Por que a última rolagem não saiu. */
   readonly erro = input("");
+  /** O que foi projetado em `montadorResultado` toma o lugar da faixa. */
+  readonly resultadoVisivel = input(false);
+  /** A linha de `montadorNomear`, que o "Salvar" do rodapé abre e fecha. */
+  readonly nomeando = model(false);
+  /** Sem ele, a linha fica sempre aberta: quem pediu a fórmula já diz o que fazer com ela. */
+  readonly comSalvar = input(true);
   readonly rolar = output<void>();
 
   protected readonly receitas = RECEITAS_MONTADOR;
@@ -100,10 +107,20 @@ export class MontadorRolagem {
     return {
       faixa: faixa && escreverFaixa(faixa),
       repeticoes: analise.formula.repeticoes,
-      frase: lerFrase(analise.formula, this.ambiente()),
       aviso: avisarTeste(analise.formula, this.ambiente()),
     };
   });
+
+  /** A peça escolhida na fita, dentro do que a fórmula tem agora. */
+  protected readonly selecionado = linkedSignal<number, number>({
+    source: () => this.pecas().pecas.length,
+    computation: (total, antes) => Math.max(0, Math.min(antes?.value ?? 0, total - 1)),
+  });
+  /** Dano e Livre mostram a fita; a pedido, o texto toma o lugar dela. */
+  protected readonly escrevendo = signal(false);
+  /** Sem fita para mostrar: no teste, e numa fórmula que não se lê, é o texto que se edita. */
+  protected readonly soTexto = computed(
+    () => this.modoAtual() === "TESTE" || this.analise().estado === "INVALIDA");
 
   private readonly guardadas = new Map<MontadorModo, string>();
   private readonly historico = signal<readonly Passo[]>([]);
@@ -166,6 +183,8 @@ export class MontadorRolagem {
     this.historico.set([]);
     this.guardadas.clear();
     this.modo.set(null);
+    this.escrevendo.set(false);
+    this.selecionado.set(0);
     this.nota.set("");
   }
 

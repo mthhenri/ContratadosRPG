@@ -68,6 +68,27 @@ describe("CombateMestre", () => {
     vi.restoreAllMocks();
   });
 
+  it("com o painel apertado, a ordem dos turnos vira faixa", () => {
+    let medir: (largura: number) => void = () => undefined;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(aviso: (medidas: { contentRect: { width: number } }[]) => void) {
+        medir = (width) => aviso([{ contentRect: { width } }]);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    });
+    const { raiz, tela } = montar([zeca, guarda]);
+    const emFaixa = () => raiz.querySelector("app-trilha-turnos")!.classList
+      .contains("trilha--faixa");
+
+    medir(612);
+    tela.detectChanges();
+    expect(emFaixa()).toBe(false);
+    medir(452);
+    tela.detectChanges();
+    expect(emFaixa()).toBe(true);
+  });
+
   it("na montagem, só começa com a Iniciativa de todos", () => {
     const falta = montar([zeca, { ...guarda, iniciativa: null }], MONTANDO);
     expect(falta.achar("Iniciar combate")!.disabled).toBe(true);

@@ -17,7 +17,7 @@ import {
   type AgenteAmplificadorDto,
   type AgenteGolpeDto,
   type GolpeAplicadoDto,
-  type MudancaDto, type AgenteRolagemSalvaDto,
+  type MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
   avaliarUso,
@@ -58,9 +58,6 @@ export interface DesfechoTeste {
   readonly texto: string;
   readonly acoes?: readonly { readonly rotulo: string; readonly fazer: () => void }[];
 }
-
-/** Quantas combinações de rolagem uma ficha guarda. */
-export const MAXIMO_SALVAS = 40;
 
 /** Um teste pedido por qualquer parte da ficha. */
 export interface PedidoTeste {
@@ -183,6 +180,8 @@ export interface RolagemFeita {
   readonly resultado?: ResultadoGuardado;
   /** Só o Mestre e quem rolou veem no histórico. */
   readonly privada: boolean;
+  /** Veio de uma fórmula escrita ou salva, e não de uma janela. */
+  readonly livre?: boolean;
 }
 
 /**
@@ -250,17 +249,18 @@ export class JogoAgente {
   private readonly _pedidoMontador = signal({ vez: 0, abrir: false });
   readonly pedidoMontador = this._pedidoMontador.asReadonly();
 
-  /** A combinação que o montador está guardando: sem id, é nova. `null` quando não veio da lista. */
-  readonly combinacao = signal<{ readonly id: string | null; readonly nome: string } | null>(null);
+  /** Quem pediu a fórmula para um passo de combinação. `null` no uso comum do montador. */
+  readonly passoMontado = signal<((expressao: string) => void) | null>(null);
 
   alternarMontador(): void {
+    this.passoMontado.set(null);
     this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: false }));
   }
 
-  /** Abre o montador com uma combinação salva, ou vazio para fazer uma nova. */
-  montarCombinacao(salva?: AgenteRolagemSalvaDto): void {
-    this.combinacao.set({ id: salva?.id ?? null, nome: salva?.nome ?? "" });
-    this.alterarFormula(salva?.expressao ?? "");
+  /** Abre o montador para escrever a fórmula de um passo, que volta por `usar`. */
+  montarPasso(expressao: string, usar: (expressao: string) => void): void {
+    this.passoMontado.set(usar);
+    this.alterarFormula(expressao);
     this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: true }));
   }
 
@@ -289,7 +289,9 @@ export class JogoAgente {
     }
     // O histórico guarda a mais nova em cima: a primeira repetição entra por último.
     for (const { detalhe, total, critico, resultado } of [...livres].reverse()) {
-      this.registrar({ titulo, detalhe, total: String(total), critico, resultado });
+      this.registrar({
+        titulo, detalhe, total: String(total), critico, resultado, livre: true,
+      });
     }
     this._livres.set(livres);
     return "";

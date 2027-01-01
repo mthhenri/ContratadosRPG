@@ -28,7 +28,7 @@ describe("CampanhaPage", () => {
 
   function montar(
     papel: "MESTRE" | "JOGADOR", minhas: object[] = [ficha(10, "Zeca")],
-    cena: CenaRecuperadaDto | null = null,
+    cena: CenaRecuperadaDto | null = null, historico: object[] = [rolagem(1, 10)],
   ) {
     const tempoReal = criarTempoReal();
     TestBed.configureTestingModule({
@@ -70,7 +70,7 @@ describe("CampanhaPage", () => {
       membro(4, "Visita", "ESPECTADOR"),
     ]);
     pedir("/ficha").responder(minhas.length ? [resumo(10, "Zeca", EU)] : []);
-    pedir("/campanha/7/rolagem").responder([rolagem(1, 10)]);
+    pedir("/campanha/7/rolagem").responder(historico);
     responderCenas(cena ? [cena] : []);
     if (cena) pedir(`/cena/${cena.id}`).responder(cena);
     pedir("/campanha/7/documento").responder([]);
@@ -90,6 +90,21 @@ describe("CampanhaPage", () => {
   }
 
   beforeEach(() => vi.clearAllMocks());
+
+  it.each(["MESTRE", "JOGADOR"] as const)("o %s carrega o resto do histórico na própria tela", (papel) => {
+    const leva = (quantas: number) => Array.from({ length: quantas }, (_, i) => rolagem(i + 1, 10));
+    const { api, botao, raiz, tela, tocar } = montar(papel, undefined, null, leva(51));
+    const linhas = () => raiz.querySelectorAll("app-historico-rolagens-sidebar li[app-cartao-rolagem]");
+    expect(linhas()).toHaveLength(50);
+    tocar("Carregar mais");
+    expect(botao("Carregando…")!.disabled).toBe(true);
+    const pedido = api.expectOne(({ url }) => url.endsWith("/campanha/7/rolagem"));
+    expect(pedido.request.params.get("limite")).toBe("101");
+    pedido.flush({ sucesso: true, dados: leva(60) });
+    tela.detectChanges();
+    expect(linhas()).toHaveLength(60);
+    expect(botao("Carregar mais")).toBeNull();
+  });
 
   it("o jogador tem a própria ficha em destaque, as quatro partes e não vê a gestão", () => {
     const { botao, raiz, tocar } = montar("JOGADOR");

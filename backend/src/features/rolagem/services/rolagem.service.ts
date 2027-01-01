@@ -29,7 +29,8 @@ import {
     TipoUsuarioEnum,
 } from "@contratados-rpg/shared/enums";
 import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
-import { ResourceNotFoundException, UnauthorizedAccessException } from "../../../core/exceptions";
+import { ROLAGEM_FEED_LIMITE_MAXIMO } from "@contratados-rpg/shared/validators";
+import { BusinessException, ResourceNotFoundException, UnauthorizedAccessException } from "../../../core/exceptions";
 import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
@@ -295,11 +296,17 @@ export class RolagemService {
         const membro = await this.campanhaRepository.recuperarMembro(campanhaMembroInternoRecuperarDto);
         if (!membro) throw new UnauthorizedAccessException();
 
+        // Quantas foram pedidas, dentro do que se pode pedir.
+        if (!Number.isInteger(dto.limite) || dto.limite < 1 || dto.limite > ROLAGEM_FEED_LIMITE_MAXIMO) {
+            throw new BusinessException(`Limite do histórico deve estar entre 1 e ${ROLAGEM_FEED_LIMITE_MAXIMO}`);
+        }
+
         // O feed que o papel permite.
         const rolagemFeedMembroListarDto: RolagemFeedMembroListarDto = {
             campanhaId: dto.campanhaId,
             usuarioId: usuarioAtivo.sub,
             ehMestre: membro.papel === TipoCampanhaMembroPapelEnum.MESTRE,
+            limite: dto.limite,
         };
 
         const rolagens = await this.rolagemRepository.listarFeedMembro(rolagemFeedMembroListarDto);

@@ -18,6 +18,7 @@ const NOMES: Readonly<Record<string, string>> = {
   "escolhas.amplificadores": "Amplificadores",
   "escolhas.combos": "combos",
   "escolhas.rolagensSalvas": "combinações salvas",
+  "escolhas.combinacoes": "combinações salvas",
   "estado.vidaAtual": "Vida",
   "estado.vidaExtra": "Vida extra",
   "estado.energiaAtual": "Energia",

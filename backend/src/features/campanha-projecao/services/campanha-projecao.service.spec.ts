@@ -286,6 +286,7 @@ describe('CampanhaProjecaoService', () => {
         campanhaId: 3,
         usuarioId: usuarioJogador.sub,
         ehMestre: false,
+        limite: 50,
       });
       expect(resultado).toEqual({
         campanha: { id: 3, nome: 'Contenção Alfa', descricao: 'Missão inaugural', naBase: true },

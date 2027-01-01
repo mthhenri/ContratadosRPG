@@ -1,0 +1,65 @@
+<ol class="passos">
+    @for (linha of linhas(); track linha.passo.id; let indice = $index) {
+        <li class="passo" [class.passo--feito]="linha.feito" [class.passo--vez]="linha.vez">
+            <span class="passo__bola" aria-hidden="true">{{ indice + 1 }}</span>
+            <div class="passo__textos">
+                <span class="passo__tipo">{{ linha.tipo }}</span>
+                <span class="passo__nome">{{ linha.nome }}</span>
+                <span class="passo__formula">{{ linha.formula }}</span>
+                @if (linha.falta) {
+                    <app-aviso-ficha>{{ linha.falta }}</app-aviso-ficha>
+                }
+            </div>
+            @if (podeEditar()) {
+                <button
+                    app-botao
+                    class="passo__acao"
+                    tamanho="pequeno"
+                    type="button"
+                    [variante]="linha.vez ? 'primario' : 'secundario'"
+                    [estilo]="linha.vez ? undefined : 'contorno'"
+                    [disabled]="!linha.pode"
+                    [attr.aria-label]="
+                        (linha.passo.tipo === 'HABILIDADE' ? 'Usar' : 'Rolar') +
+                        ' passo ' +
+                        (indice + 1) +
+                        ' de ' +
+                        combinacao().nome
+                    "
+                    (click)="rodar(linha)"
+                >
+                    {{ linha.passo.tipo === "HABILIDADE" ? "Usar" : "Rolar" }}
+                </button>
+            }
+            @if (linha.resultados; as feitas) {
+                <div class="passo__resultados" role="status">
+                    @for (feita of feitas; track feita.id) {
+                        @if (feita.resultado) {
+                            <span class="passo__rotulo">{{ feita.titulo }}</span>
+                            <app-resultado-rolagem [resultado]="feita.resultado" />
+                        } @else {
+                            <span class="passo__rotulo">{{ feita.titulo }} · {{ feita.total }}</span>
+                        }
+                    } @empty {
+                        <span class="passo__rotulo">Feito</span>
+                    }
+                </div>
+            }
+        </li>
+    }
+</ol>
+@if (falha()) {
+    <p class="formulario__nota" role="alert">{{ falha() }}</p>
+}
+@if (podeEditar() && acabou()) {
+    <button
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        tamanho="pequeno"
+        type="button"
+        (click)="recomecar()"
+    >
+        Recomeçar
+    </button>
+}

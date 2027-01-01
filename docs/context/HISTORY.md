@@ -1,5 +1,19 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2027-01-01 — Site 5.0.0: toda janela sai animada; botões do guia
+
+- **Saída das janelas:** o `app-modal` só animava na abertura. Agora o "×", o fundo e o Escape esperam a descida para
+  fechar, e quem fecha por código (ou some com a janela por um `@if`) deixa uma cópia parada que desce sozinha
+  (`shared/ui/modal/saida-modal.ts`). Vale para todas as janelas do site, sem mexer em quem as usa.
+- **De quebra:** os estilos de componente passaram a ficar na página depois de destruído o componente
+  (`REMOVE_STYLES_ON_COMPONENT_DESTROY`), porque a cópia precisa deles; e o `cancel` de um seletor de arquivo de dentro
+  de uma janela não a fecha mais.
+- **Botões:** "Como escrever" (cartão Rolar) e "Guia" (montador) passaram de texto solto a contorno, como os outros
+  botões de cabeçalho.
+
+Testes do site e build ok, lint sem erro. Conferido na aplicação em `1366×768` e `360×800`: Levei dano, Curar, Como
+escrever e o guia. Gastar e Ganhar Energia e uma janela destruída ao voltar de página, só em `1366×768`. Sem commit.
+
 ## 2027-01-01 — Ficha 5.0.0: lesão e medo em cartões (desenho A)
 
 O autor escolheu o desenho A entre os três. Em "Adicionar lesão", o grau virou três cartões com o golpe que o causa e
@@ -17,6 +31,42 @@ são os mesmos e a janela de mudar um Medo não mudou. 1924 testes e build ok, l
   o A (entrada acima).
 - **Conferido:** 1918 testes do site; telas em 1920×1080 e 360×800 numa ficha de teste, sem gravar nada.
 
+## 2027-01-01 — Histórico de rolagens: "Carregar mais" para Mestre e jogador (P-165)
+
+- **Pedido:** a janela do histórico parava nas 50 últimas. O autor liberou mudar a API.
+- **API:** `GET /campanha/:id/rolagem` aceita `limite` (de 1 a 500; fora disso, 400). Sem ele, continuam as 50, então o
+  site da 4.1.4 e a prévia de jogador não mudam. A resposta segue sendo a lista. O teto de 500 é escolha do agente.
+- **Site 5.0.0:** a janela e os painéis da tela da campanha e da cena (combate e Investigação) mostram de 50 em 50,
+  para Mestre e jogador. Pede uma a mais do que mostra, para saber se há mais. O painel da tela do espectador já
+  paginava.
+- **Conferido** rodando, com 160 rolagens, nos temas claro e escuro, de 360×800 a 1920×1080 (também 1920×890), e com
+  uma rolagem chegando ao vivo na janela; testes e build do site e da API.
+- **Achado:** P-172 (rolagem excluída durante uma queda).
+
+## 2027-01-01 — Ficha 5.0.0: combinações salvas em passos
+
+- **Pedido:** as combinações não encadeavam nem incluíam ataques. O autor escolheu a forma A, passos à vista
+  ([combinacoes-v5](../specs/done/combinacoes-v5.spec.md)).
+- **Como é:** cada combinação é uma lista de passos (ataque, teste, rolagem ou habilidade), cada um com o resultado
+  ali e podendo ser refeito. A edição é no próprio cartão; "Abrir o montador" devolve a fórmula ao passo. As que
+  atacam aparecem também no cartão Ataques: só de ataques, a janela conduz a sequência; mistas, os passos abrem ali.
+- **Dado:** entrou `escolhas.combinacoes` (até 70). `combos` e `rolagensSalvas` continuam lidos como combinações e
+  mudam para a lista nova na primeira gravação. Não subiu a versão do formato, porque a API não converte na leitura.
+- **Achado na tela:** com a janela de um passo aberta, uma fórmula rolada por fora entrava no passo.
+- **Testes e tela:** site 1912, shared 3366, backend 1698; conferido rodando de 360 a 1920px
+  ([relatório](../specs/done/combinacoes-v5/verificacao.md)).
+
+## 2027-01-01 — Site 5.0.0: três defeitos de tela (P-167, P-168, P-171)
+
+- **Combate do Mestre:** entre 1101 e perto de 1400px o painel dividia o lugar com o histórico e o cartão ficava
+  com 147 a 262px. Agora quem decide é a largura do painel, não a da janela: abaixo de 576px a ordem dos turnos deita
+  em cima dos cartões (`criarPainelEstreito`, em `ficha/tela-estreita.ts`). Cartão medido depois: 383 a 498px.
+- **Caderno:** abaixo de 820px a coluna das páginas passa a ter 260px no mínimo, e os três botões de 44px cabem.
+- **Tema:** abaixo de 820px a cor salva ocupa a linha inteira, com a lixeira ao lado em vez de sobre o cartão.
+- **Conferido** rodando, nos temas claro e escuro, de 360 a 1920px; 231 arquivos de teste do site e o build.
+- **Fica:** o P-165 (histórico de rolagens) pede mudança na API e espera o autor. Em 1920×890, a cena com cinco na
+  ordem rola 141px por causa do Esquadrão embaixo; o desenho nessa largura não mudou.
+
 ## 2027-01-01 — API: o padrão de escrita em todas as features
 
 - **Origem:** o autor aprovou o padrão e pediu para espalhar ([api-generica](../specs/active/api-generica.spec.md)).
@@ -31,10 +81,34 @@ são os mesmos e a janela de mudar um Medo não mudou. 1924 testes e build ok, l
 - **Testes:** backend 1693, lint sem erros. Comparação: `campanha` 178 respostas, `documento` 215, `encontro` 385,
   `livro` 105 e `ficha` 381, sem diferença. Os 500 que já existiam ficaram no P-164, no P-169 e no P-170.
 
+## 2027-01-01 — Ficha 5.0.0: dano na cor do tipo, Ações numa coluna e dois consertos
+
+- **Dados:** cada dado de dano sai na cor do tipo, com o total por tipo embaixo, na ficha, na janela de ataque,
+  no dano de condição e no histórico da mesa. O resultado gravado ganhou `codigoDano` em cada grupo de dados e
+  `danos` no total (`ResultadoRolagemDto`, campos opcionais); rolagem antiga continua sem cor. No teste, o número
+  fica branco, e no crítico, na cor da ficha.
+- **Rolagens:** as Ações viraram uma coluna fina entre as Combinações e o Rolar.
+- **Barra das abas:** duas causas de fundo preso, vistas no código: lia o primeiro aviso de um lote em vez do
+  último, e ficha escondida contava como barra presa. O defeito relatado pelo autor não foi reproduzido.
+- **Quem é:** a Personalidade aparece por inteiro, sem "Usar"; o uso fica em Habilidades.
+- **Combinações:** [três desenhos](../specs/done/combinacoes-v5.spec.md) com passos; o autor vai escolher.
+- **Conferido:** testes, lint e build do site; telas em 360, 960, 1366 e 1920, numa campanha de teste. Sem commit.
+
+## 2027-01-01 — Ficha 5.0.0: o montador em Fita
+
+- **Origem:** o autor escolheu o desenho A entre os três
+  ([spec](../specs/done/montador-rolagem-v5-melhorias.spec.md)).
+- **O que mudou:** a fórmula vira uma fita de peças; embaixo aparece só a peça escolhida; dados e atributos ficam
+  presos na bandeja; o Teste escolhe o atributo numa grade; o resultado toma o lugar da faixa; "Salvar" foi para o
+  rodapé e abre a linha do nome. A frase por extenso da fórmula saiu.
+- **Além do desenho:** o texto da fórmula continua atrás de um lápis ao lado da fita.
+- **Conferido:** 1904 testes do site, build e telas nos cinco tamanhos
+  ([relatório](../specs/done/montador-rolagem-v5-melhorias/verificacao.md)). Sem commit.
+
 ## 2027-01-01 — Ficha 5.0.0: desenhos de um montador melhor
 
 Três desenhos clicáveis, publicados como artifact e guardados em
-[montador-rolagem-v5-melhorias](../specs/backlog/montador-rolagem-v5-melhorias.spec.md): Fita, Lista e bandeja e
+[montador-rolagem-v5-melhorias](../specs/done/montador-rolagem-v5-melhorias.spec.md): Fita, Lista e bandeja e
 Calculadora. O site não mudou; falta o autor escolher.
 
 ## 2027-01-01 — Ficha 5.0.0: cartão Ações e combinações pelo montador

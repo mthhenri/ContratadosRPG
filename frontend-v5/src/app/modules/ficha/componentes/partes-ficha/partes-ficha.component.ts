@@ -13,6 +13,7 @@ import { RegistroRolagens } from "../../registro-rolagens";
 import { criarTelaEstreita } from "../../tela-estreita";
 import { Amplificadores } from "../amplificadores/amplificadores.component";
 import { Ataques } from "../ataques/ataques.component";
+import { Combinacoes } from "../combinacoes/combinacoes.component";
 import { Atributos } from "../atributos/atributos.component";
 import { Condicoes } from "../condicoes/condicoes.component";
 import { ContaAberta } from "../conta-aberta/conta-aberta.component";
@@ -33,7 +34,6 @@ import { Lesoes } from "../lesoes/lesoes.component";
 import { MochilaRapida } from "../mochila-rapida/mochila-rapida.component";
 import { NiveisHabilidades } from "../niveis-habilidades/niveis-habilidades.component";
 import { Rolar } from "../rolar/rolar.component";
-import { RolagensSalvas } from "../rolagens-salvas/rolagens-salvas.component";
 import { Origem } from "../origem/origem.component";
 import { Personalidade } from "../personalidade/personalidade.component";
 import { Sanidade } from "../sanidade/sanidade.component";
@@ -67,10 +67,11 @@ const ABAS: readonly OpcaoAba[] = [
 @Component({
   selector: "app-partes-ficha",
   imports: [
+    Combinacoes,
     Aba, AbaPainel, Abas, Amplificadores, Ataques, Atributos, Condicoes, ContaAberta, Defesas, Dinheiro,
     Anotacoes, Fragmentos, Habilidades, Historia, Icone, Identidade, Inventario, JanelasJogo, Lesoes,
     MontadorFicha,
-    NiveisHabilidades, Origem, Rolar, RolagensSalvas, Sanidade, Testes, TopoFicha, Turno,
+    NiveisHabilidades, Origem, Rolar, Sanidade, Testes, TopoFicha, Turno,
     UltimasRolagens, EnergiaTurno, MochilaRapida, Personalidade, Descanso,
   ],
   templateUrl: "./partes-ficha.component.html",
@@ -132,9 +133,13 @@ export class PartesFicha {
     afterNextRender(() => {
       const marca = this.sentinela()?.nativeElement;
       if (!marca || typeof IntersectionObserver === "undefined") return;
-      const observador = new IntersectionObserver(([entrada]) => this.presa.set(
-        !entrada.isIntersecting && entrada.boundingClientRect.top < window.innerHeight,
-      ));
+      // Com a tela ocupada os avisos chegam em lote, e vale o último. Sem altura, a ficha está
+      // escondida, e a barra não está presa em nada.
+      const observador = new IntersectionObserver((entradas) => {
+        const { isIntersecting, boundingClientRect } = entradas.at(-1)!;
+        const { height, top } = boundingClientRect;
+        this.presa.set(!isIntersecting && height > 0 && top < window.innerHeight);
+      });
       observador.observe(marca);
       destruir.onDestroy(() => observador.disconnect());
     });

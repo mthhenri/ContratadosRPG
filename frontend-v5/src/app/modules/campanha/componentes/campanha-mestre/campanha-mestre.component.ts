@@ -59,11 +59,14 @@ export class CampanhaMestre {
   readonly agentes = input.required<readonly AgenteDaCampanha[]>();
   readonly rolagens = input.required<readonly RolagemResumoDto[]>();
   readonly carregandoRolagens = input(false);
+  readonly temMais = input(false);
+  readonly carregandoMais = input(false);
   readonly comMenu = input<((agente: AgenteDaCampanha) => boolean) | null>(null);
   readonly fichaAberta = input<number | null>(null);
   readonly cadernoAberto = input(false);
 
   readonly abriuFicha = output<number>();
+  readonly carregarMais = output<void>();
   readonly menu = output<MenuDoAgente>();
   readonly mudou = output<void>();
   readonly ligar = output<void>();

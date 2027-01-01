@@ -4,8 +4,6 @@ import { JogoAgente } from "../../jogo-agente";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
 import { MontadorFicha } from "./montador-ficha.component";
 
-const SALVA = { id: "s", nome: "Facada", expressao: "1d6 + FOR" };
-
 async function montar(dados: FichaDeTeste = {}) {
   const parte = montarParte(MontadorFicha, dados);
   const jogo = TestBed.inject(JogoAgente);
@@ -20,7 +18,9 @@ async function montar(dados: FichaDeTeste = {}) {
   };
   return {
     ...parte, jogo, assentar, nomear,
-    salvas: () => parte.ficha().escolhas.rolagensSalvas ?? [],
+    salvas: () => (parte.ficha().escolhas.combinacoes ?? []).map(({ nome, passos }) => ({
+      nome, expressao: passos[0].tipo === "ROLAGEM" ? passos[0].expressao : "",
+    })),
     janela: () => parte.raiz.querySelector(".painel-flutuante__janela"),
   };
 }
@@ -28,35 +28,21 @@ async function montar(dados: FichaDeTeste = {}) {
 describe("MontadorFicha", () => {
   afterEach(() => localStorage.clear());
 
-  it("faz uma combinação nova a partir do zero e fecha ao guardar", async () => {
-    const { assentar, clicar, janela, jogo, nomear, salvas } = await montar();
-    jogo.alterarFormula("3d20");
+  it("escreve a fórmula de um passo e a devolve, sem guardar nada", async () => {
+    const { assentar, clicar, janela, jogo, salvas } = await montar();
+    let devolvida = "";
 
-    jogo.montarCombinacao();
+    jogo.montarPasso("1d4", (expressao) => { devolvida = expressao; });
     await assentar();
-    expect(jogo.formula()).toBe("");
+    expect(jogo.formula()).toBe("1d4");
     jogo.alterarFormula("2d6 + 1");
-    await nomear("Soco");
-    clicar("Salvar");
+    await assentar();
+    clicar("Usar no passo");
     await assentar();
 
-    expect(salvas()).toMatchObject([{ nome: "Soco", expressao: "2d6 + 1" }]);
+    expect(devolvida).toBe("2d6 + 1");
+    expect(salvas()).toEqual([]);
     expect(janela()).toBeNull();
-  });
-
-  it("muda uma salva no lugar, com o nome dela já escrito", async () => {
-    const { assentar, clicar, jogo, raiz, salvas } = await montar({
-      escolhas: { rolagensSalvas: [SALVA] },
-    });
-
-    jogo.montarCombinacao(SALVA);
-    await assentar();
-    expect(raiz.querySelector<HTMLInputElement>("input[placeholder='Nome para guardar']")!.value)
-      .toBe("Facada");
-    jogo.alterarFormula("2d6 + FOR");
-    clicar("Salvar");
-
-    expect(salvas()).toEqual([{ id: "s", nome: "Facada", expressao: "2d6 + FOR" }]);
   });
 
   it("pelo cartão Rolar guarda e segue aberto, e recusa sem nome ou sem fórmula", async () => {
@@ -64,16 +50,19 @@ describe("MontadorFicha", () => {
 
     jogo.alternarMontador();
     await assentar();
+    // O "Salvar" do rodapé abre a linha do nome.
     clicar("Salvar");
+    await assentar();
+    clicar("Guardar");
     await assentar();
     expect(ler(".extra__guardar")).toContain("Dê um nome");
     await nomear("Soco");
-    clicar("Salvar");
+    clicar("Guardar");
     await assentar();
     expect(ler(".extra__guardar")).toContain("Monte a fórmula");
 
     jogo.alterarFormula("1d4");
-    clicar("Salvar");
+    clicar("Guardar");
     await assentar();
 
     expect(salvas()).toMatchObject([{ nome: "Soco", expressao: "1d4" }]);

@@ -1,21 +1,18 @@
-// O resultado e o nome para guardar, entre o editor e o rodapé da janela.
+// O resultado, no lugar da faixa, e a linha do nome para guardar, acima do rodapé.
 @use "tema/breakpoints" as bp;
 
 .extra {
-    flex: none;
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
-    max-height: 40%;
-    overflow-y: auto;
 
-    // O resultado fica à vista sem empurrar o rodapé.
-    &__resultado:empty {
+    &:empty {
         display: none;
     }
 
     &__guardar {
         display: flex;
+        flex: none;
         align-items: flex-start;
         gap: var(--space-8);
 

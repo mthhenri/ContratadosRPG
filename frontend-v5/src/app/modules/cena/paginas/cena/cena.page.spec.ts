@@ -1,6 +1,7 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { CenaStatusEnum, CenaTipoEnum, EncontroStatusEnum } from "@contratados-rpg/shared/enums";
 
@@ -14,7 +15,7 @@ import {
   MesaCampanha,
 } from "../../../campanha/componentes/mesa-campanha/mesa-campanha.component";
 import {
-  CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo,
+  CAMPANHA, criarTempoReal, ESPERA, EU, ficha, membro, resumo, rolagem,
 } from "../../../campanha/testing/campanha-de-teste";
 import {
   agenteEmCombate, cenaDeTeste, combateDeTeste,
@@ -27,7 +28,9 @@ describe("CenaPage", () => {
   const COMBATE = combateDeTeste([agenteEmCombate(1, "Zeca", 12)]);
   const dorme = () => new Promise((resolver) => setTimeout(resolver, ESPERA));
 
-  function montar(papel: string, cena: object | null) {
+  const leva = (quantas: number) => Array.from({ length: quantas }, (_, i) => rolagem(i + 1, 10));
+
+  function montar(papel: string, cena: object | null, historico: object[] = []) {
     const tempoReal = criarTempoReal();
     const confirmar = vi.fn(async ({ aoConfirmar }: { aoConfirmar?: () => Promise<void> }) => {
       await aoConfirmar?.();
@@ -65,7 +68,7 @@ describe("CenaPage", () => {
     pedir("/campanha/7").responder(CAMPANHA);
     pedir("/campanha/7/membros").responder([membro(EU, "Eu", papel, [ficha(10, "Zeca")])]);
     pedir("/ficha").responder([resumo(10, "Zeca", EU)]);
-    pedir("/campanha/7/rolagem").responder([]);
+    pedir("/campanha/7/rolagem").responder(historico);
     pedir("/campanha/7/cena").responder(cena ? [cena] : []);
     if (cena) pedir("/cena/3").responder(cena);
     const raiz = tela.nativeElement as HTMLElement;
@@ -76,8 +79,32 @@ describe("CenaPage", () => {
       tela.detectChanges();
     };
     const titulo = () => raiz.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim();
-    return { botao, confirmar, navegar, pedir, raiz, tela, tempoReal, titulo, tocar };
+    return { api, botao, confirmar, navegar, pedir, raiz, tela, tempoReal, titulo, tocar };
   }
+
+  it("na mesa da cena, o histórico carrega o resto", () => {
+    const { api, botao, raiz, tela, tocar } = montar("MESTRE", cenaDeTeste(COMBATE), leva(51));
+    const linhas = () => raiz.querySelectorAll("app-historico-rolagens-sidebar li[app-cartao-rolagem]");
+    expect(linhas()).toHaveLength(50);
+    tocar("Carregar mais");
+    const pedido = api.expectOne(({ url }) => url.endsWith("/campanha/7/rolagem"));
+    expect(pedido.request.params.get("limite")).toBe("101");
+    pedido.flush({ sucesso: true, dados: leva(60) });
+    tela.detectChanges();
+    expect(linhas()).toHaveLength(60);
+    expect(botao("Carregar mais")).toBeUndefined();
+  });
+
+  it("na Investigação, o pedido de mais rolagens chega à leitura", () => {
+    const investigacao = cenaDeTeste(null, { tipo: CenaTipoEnum.INVESTIGACAO });
+    const { api, tela } = montar("JOGADOR", investigacao, leva(51));
+    const falsa = tela.debugElement.query(By.css("app-investigacao")).componentInstance;
+    expect(falsa.temMais()).toBe(true);
+    falsa.carregarMais.emit();
+    tela.detectChanges();
+    expect(falsa.carregandoMais()).toBe(true);
+    api.expectOne(({ url }) => url.endsWith("/campanha/7/rolagem"));
+  });
 
   it("o Mestre conduz a cena aberta e a encerra; depois ela fica só para ler", async () => {
     const cena = cenaDeTeste(COMBATE, { tipo: CenaTipoEnum.RESISTENCIA });

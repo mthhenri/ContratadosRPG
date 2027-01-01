@@ -191,6 +191,11 @@ $largura-caderno-sobreposicao: 640px;
         display: grid;
         grid-template-columns: minmax(220px, 28%) minmax(0, 1fr);
         flex: 1;
+
+        // Abaixo de 820px os botões do cabeçalho têm 44px: os três e o rótulo não cabem em 220px.
+        @include bp.celular {
+            grid-template-columns: minmax(260px, 28%) minmax(0, 1fr);
+        }
     }
     &__corpo--lista-recolhida {
         grid-template-columns: minmax(0, 1fr);

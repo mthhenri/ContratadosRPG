@@ -12,6 +12,7 @@ import type {
 } from "@contratados-rpg/shared/dtos/rolagem";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
+import { ROLAGEM_FEED_LIMITE_PADRAO } from "@contratados-rpg/shared/validators";
 import { ActiveUser, BodyOrEmpty, TiposPermitidos } from "../../../core/decorators";
 import { DocumentarController } from "../../../core/openapi";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
@@ -111,10 +112,12 @@ export class RolagemController {
     @Get("campanha/:id/rolagem")
     async listarFeed(
         @Param("id", ParseIntPipe) id: number,
+        @Query("limite", new DefaultValuePipe(ROLAGEM_FEED_LIMITE_PADRAO), ParseIntPipe) limite: number,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto[]> {
         const rolagemFeedListarDto: RolagemFeedListarDto = {
             campanhaId: id,
+            limite: limite,
         };
 
         const rolagens = await this.rolagemService.listarFeed(rolagemFeedListarDto, usuarioAtivo);

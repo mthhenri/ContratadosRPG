@@ -1,0 +1,58 @@
+// A fita: as peças em linha, quebrando, com o sinal entre elas.
+:host {
+    container: montador-fita / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    min-width: 0;
+    min-height: 64px;
+    max-height: 132px;
+    overflow-y: auto;
+    padding: var(--space-8);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+}
+
+.fita {
+    &__sinal,
+    &__vazia {
+        font: 600 15px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__vazia {
+        font: 13px var(--font-sans);
+        padding-inline: var(--space-4);
+    }
+
+    &__peca {
+        flex: none;
+        max-width: 100%;
+        border-radius: var(--radius-control);
+
+        &--escolhida {
+            box-shadow:
+                0 0 0 1px var(--accent),
+                0 0 12px var(--accent-dim);
+        }
+    }
+
+    &__botao {
+        min-width: 44px;
+    }
+
+    // A letra é do texto, não do botão.
+    &__texto {
+        font: 700 16px var(--font-mono);
+        overflow-wrap: anywhere;
+    }
+}
+
+@container montador-fita (max-width: 420px) {
+    .fita__botao {
+        padding-inline: var(--space-4);
+    }
+}

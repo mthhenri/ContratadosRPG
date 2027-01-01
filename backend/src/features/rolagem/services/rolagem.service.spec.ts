@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RolagemResumoDto } from '@contratados-rpg/shared/dtos/rolagem';
 import { RolagemVisibilidadeEnum, TipoCampanhaMembroPapelEnum, TipoUsuarioEnum, TipoFichaEnum } from '@contratados-rpg/shared/enums';
 import type { ResultadoRolagemDto } from '@contratados-rpg/shared/regras/rolagem';
-import { ResourceNotFoundException, UnauthorizedAccessException } from '../../../core/exceptions';
+import { ResourceNotFoundException, BusinessException, UnauthorizedAccessException } from '../../../core/exceptions';
 import type { CampanhaGateway } from '../../../core/gateway/campanha.gateway';
 import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
 import type { CampanhaRepository } from '../../campanha/repositories/campanha.repository';
@@ -140,7 +140,7 @@ describe('RolagemService', () => {
     fichaService.avaliarIdentidadeRolagem.mockResolvedValue(true);
     const original = criarResumo({ encontroCombatenteId: 33, corFicha: '#123456' });
     rolagemRepositorio.listarFeedMembro.mockResolvedValue([original, { ...original, id: 2 }]);
-    const resposta = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
+    const resposta = await service.listarFeed({ campanhaId: 5, limite: 50 }, usuarioAtivo);
     expect(resposta).toEqual([1, 2].map(id => ({ ...original, id, fichaId: null,
       encontroCombatenteId: null, nomeFicha: null, corFicha: null, identidadeReservada: true })));
     expect(fichaService.avaliarIdentidadeRolagem).toHaveBeenCalledTimes(1);
@@ -420,10 +420,26 @@ describe('RolagemService', () => {
   });
 
   describe('listarFeed', () => {
+    it('traz quantas rolagens a pessoa pediu', async () => {
+      campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
+      rolagemRepositorio.listarFeedMembro.mockResolvedValue([]);
+
+      await service.listarFeed({ campanhaId: 5, limite: 101 }, usuarioAtivo);
+
+      expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith(expect.objectContaining({ limite: 101 }));
+    });
+
+    it.each([0, -1, 1.5, 501])('recusa o limite %s sem consultar o banco', async (limite) => {
+      campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
+
+      await expect(service.listarFeed({ campanhaId: 5, limite }, usuarioAtivo)).rejects.toThrow(BusinessException);
+      expect(rolagemRepositorio.listarFeedMembro).not.toHaveBeenCalled();
+    });
+
     it('barra quem não é membro da campanha', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue(null);
 
-      await expect(service.listarFeed({ campanhaId: 5 }, usuarioAtivo)).rejects.toThrow(
+      await expect(service.listarFeed({ campanhaId: 5, limite: 50 }, usuarioAtivo)).rejects.toThrow(
         UnauthorizedAccessException,
       );
       expect(rolagemRepositorio.listarFeedMembro).not.toHaveBeenCalled();
@@ -433,12 +449,13 @@ describe('RolagemService', () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.MESTRE });
       rolagemRepositorio.listarFeedMembro.mockResolvedValue([criarResumo()]);
 
-      await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
+      await service.listarFeed({ campanhaId: 5, limite: 50 }, usuarioAtivo);
 
       expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: true,
+        limite: 50,
       });
     });
 
@@ -446,12 +463,13 @@ describe('RolagemService', () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
       rolagemRepositorio.listarFeedMembro.mockResolvedValue([]);
 
-      await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
+      await service.listarFeed({ campanhaId: 5, limite: 50 }, usuarioAtivo);
 
       expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,
+        limite: 50,
       });
     });
 
@@ -462,12 +480,13 @@ describe('RolagemService', () => {
       const resumoRolagem = criarResumo();
       rolagemRepositorio.listarFeedMembro.mockResolvedValue([resumoRolagem]);
 
-      const resultado = await service.listarFeed({ campanhaId: 5 }, usuarioAtivo);
+      const resultado = await service.listarFeed({ campanhaId: 5, limite: 50 }, usuarioAtivo);
 
       expect(rolagemRepositorio.listarFeedMembro).toHaveBeenCalledWith({
         campanhaId: 5,
         usuarioId: usuarioAtivo.sub,
         ehMestre: false,
+        limite: 50,
       });
       expect(resultado).toEqual([resumoRolagem]);
     });

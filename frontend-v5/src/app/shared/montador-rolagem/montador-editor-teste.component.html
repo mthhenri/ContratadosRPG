@@ -3,12 +3,22 @@
 }
 <div class="editor__grupo">
     <span class="editor__rotulo" aria-hidden="true">Atributo</span>
-    <app-seletor
-        rotulo="Atributo do teste"
-        [opcoes]="atributos()"
-        [ngModel]="teste().atributo"
-        (ngModelChange)="escolherAtributo($event)"
-    />
+    <div class="editor__atributos" role="group" aria-label="Atributo do teste">
+        @for (atributo of atributos(); track atributo.valor) {
+            <button
+                app-botao
+                [variante]="teste().atributo === atributo.valor ? 'primario' : 'secundario'"
+                [estilo]="teste().atributo === atributo.valor ? 'preenchido' : 'contorno'"
+                tamanho="pequeno"
+                type="button"
+                [attr.aria-label]="atributo.nome"
+                [attr.aria-pressed]="teste().atributo === atributo.valor"
+                (click)="escolherAtributo(atributo.valor)"
+            >
+                {{ atributo.sigla }} <small>{{ atributo.total }}</small>
+            </button>
+        }
+    </div>
     <div class="editor__linha" aria-live="polite">
         <span class="editor__nota">{{ leitura() }}</span>
         <strong class="teste__pool">{{ pool() }}</strong>

@@ -63,8 +63,11 @@ export class Investigacao {
   readonly agentes = input.required<readonly AgenteDaCampanha[]>();
   readonly rolagens = input.required<readonly RolagemResumoDto[]>();
   readonly carregandoRolagens = input(false);
+  readonly temMais = input(false);
+  readonly carregandoMais = input(false);
   readonly fichaAberta = input<number | null>(null);
   readonly abriuFicha = output<number>();
+  readonly carregarMais = output<void>();
 
   protected readonly ehMestre = computed(() =>
     this.papel() === TipoCampanhaMembroPapelEnum.MESTRE);

@@ -33,6 +33,20 @@ describe("rolarLivre", () => {
       .toEqual([[1, 17], [-1, 2]]);
   });
 
+  it("guarda de que dano é cada dado e quanto saiu de cada tipo", () => {
+    const [rolagem] = rolarLivre(
+      "2d6 + 3 [Físico] + 1d4 [Balístico] + 1d8", ATRIBUTOS, 1, sortear(5, 2, 3, 7),
+    );
+
+    expect(rolagem.dados.map(({ dano }) => dano))
+      .toEqual(["FISICO", "FISICO", "BALISTICO", undefined]);
+    expect(rolagem.danos.map(({ codigo, total }) => [codigo, total]))
+      .toEqual([["FISICO", 10], ["BALISTICO", 3], [undefined, 7]]);
+    expect(rolagem.resultado.dados.map(({ codigoDano }) => codigoDano))
+      .toEqual(["FISICO", "BALISTICO", undefined]);
+    expect(rolagem.resultado.danos).toEqual(rolagem.danos);
+  });
+
   it("repete a fórmula inteira e recusa o que não entende", () => {
     expect(rolarLivre("(1d6)#3", ATRIBUTOS, 1, sortear(1, 2, 3))).toHaveLength(3);
     expect(() => rolarLivre("2d6 + abc", ATRIBUTOS, 1)).toThrow("Não entendi");

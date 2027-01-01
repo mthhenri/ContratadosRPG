@@ -13,7 +13,12 @@
             @for (dado of grupo.dados; track $index) {
                 <span
                     class="resultado-rolagem__dado"
+                    [class.resultado-rolagem__dado--dano]="grupo.cor"
+                    [class.resultado-rolagem__dado--critico]="
+                        resultado().critico && dado.vale && !grupo.cor
+                    "
                     [class.resultado-rolagem__dado--descartado]="!dado.vale"
+                    [style.--cor-dano]="grupo.cor"
                     [attr.aria-label]="dado.vale ? null : dado.valor + ' (não valeu)'"
                 >
                     @if (grupo.icone; as icone) {
@@ -25,6 +30,9 @@
         }
         @if (fixo(); as fixo) {
             <span class="resultado-rolagem__fixo">{{ fixo }}</span>
+        }
+        @if (resultado().danos; as danos) {
+            <app-danos-rolados class="resultado-rolagem__danos" [danos]="danos" />
         }
     </div>
 </div>

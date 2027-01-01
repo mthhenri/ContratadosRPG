@@ -23,8 +23,11 @@
             >
                 <span
                     class="rolados__dado"
+                    [class.rolados__dado--dano]="dado.cor"
+                    [class.rolados__dado--critico]="dado.critico"
                     [class.rolados__dado--descartado]="dado.descartado"
                     [class.rolados__dado--rerolado]="dado.rerolado"
+                    [style.--cor-dano]="dado.cor"
                 >
                     @if (dado.icone) {
                         <app-icone class="rolados__silhueta" [nome]="dado.icone" />
@@ -35,8 +38,11 @@
         } @else {
             <span
                 class="rolados__dado"
+                [class.rolados__dado--dano]="dado.cor"
+                [class.rolados__dado--critico]="dado.critico"
                 [class.rolados__dado--descartado]="dado.descartado"
                 [class.rolados__dado--rerolado]="dado.rerolado"
+                [style.--cor-dano]="dado.cor"
             >
                 @if (dado.icone) {
                     <app-icone class="rolados__silhueta" [nome]="dado.icone" />
@@ -54,3 +60,6 @@
         <span class="rolados__fixo">{{ textoFixo() }}</span>
     }
 </div>
+@if (danos().length > 0) {
+    <app-danos-rolados class="rolados__danos" [danos]="danos()" />
+}

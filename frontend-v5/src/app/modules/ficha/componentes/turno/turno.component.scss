@@ -1,3 +1,22 @@
+:host {
+    display: block;
+    container: acoes / inline-size;
+}
+
+// Na coluna fina, um botão por linha.
+@container acoes (max-width: 340px) {
+    .acoes-turno {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    // Os testes vêm de fora, pelo `ng-content`.
+    :host ::ng-deep app-testes .convite {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
 // O "Fim da cena" é mais um botão da mesma fileira.
 .acoes-turno {
     display: flex;

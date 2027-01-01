@@ -754,8 +754,8 @@ export interface CampanhaAcessoAlteradoDto {
 /**
  * Entrada da prévia de jogador (complemento `PreviaJogador` antes do verbo) — `campanhaId` e
  * `usuarioAlvoId` vêm do `@Param`. Só o mestre da campanha pode requisitar; o alvo precisa ser
- * `JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed reusa o mesmo teto
- * de 50 linhas do feed normal de campanha (`RolagemFeedListarDto`) — a mesma janela que o
+ * `JOGADOR` ativo (a service valida, nunca o cliente). Sem paginação: o feed traz a mesma quantidade
+ * que o feed normal de campanha sem pedido (`ROLAGEM_FEED_LIMITE_PADRAO`) — a mesma janela que o
  * alvo veria na própria sessão.
  */
 export interface CampanhaPreviaJogadorRecuperarDto {

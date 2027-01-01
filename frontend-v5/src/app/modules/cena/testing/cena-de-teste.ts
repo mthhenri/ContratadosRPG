@@ -1,4 +1,4 @@
-import { Component, input, type Type } from "@angular/core";
+import { Component, input, output, type Type } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import type { CenaDocumentoResumoDto, CenaResumoDto } from "@contratados-rpg/shared/dtos/cena";
 import {
@@ -36,7 +36,10 @@ class InvestigacaoFalsa {
   readonly agentes = input<unknown>();
   readonly rolagens = input<unknown>();
   readonly carregandoRolagens = input<boolean>();
+  readonly temMais = input<boolean>();
+  readonly carregandoMais = input<boolean>();
   readonly fichaAberta = input<number | null>();
+  readonly carregarMais = output<void>();
 }
 
 export function usarInvestigacaoFalsa(pagina: Type<unknown>): void {

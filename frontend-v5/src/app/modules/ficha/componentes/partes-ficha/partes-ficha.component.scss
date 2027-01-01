@@ -70,10 +70,11 @@
         gap: 10px;
     }
 
-    // As combinações ficam no lugar grande; o Rolar, com o histórico embaixo, ao lado.
+    // As combinações ficam no lugar grande, as Ações numa coluna fina e o Rolar, com o histórico
+    // embaixo, ao lado.
     &__rolagens {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 250px) minmax(0, 440px);
         align-items: start;
         gap: 10px;
     }
@@ -148,11 +149,27 @@
     }
 }
 
+// Sem largura para três, as Ações voltam para baixo das combinações.
+@container ficha (max-width: 1000px) {
+    .partes__rolagens {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+        grid-template-rows: auto 1fr;
+
+        > .partes__coluna--rolar {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+    }
+}
+
 @container ficha (max-width: 760px) {
     .partes__rolagens {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
 
         > .partes__coluna--rolar {
+            grid-column: auto;
+            grid-row: auto;
             order: -1;
         }
     }

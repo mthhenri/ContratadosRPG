@@ -6,6 +6,7 @@ import type { AgenteCriacaoDto } from "@contratados-rpg/shared/motores/v5/criaca
 
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
 import { FichaAgenteStore } from "../ficha-agente.store";
+import { CombinacoesAgente } from "../combinacoes-agente";
 import { HabilidadesAgente } from "../habilidades-agente";
 import { InventarioAgente } from "../inventario-agente";
 import { JogoAgente } from "../jogo-agente";
@@ -19,7 +20,7 @@ export function montarPasso<T>(passo: Type<T>, criacao: Partial<AgenteCriacaoDto
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(), provideHttpClientTesting(),
-      ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
+      CombinacoesAgente, ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
       { provide: FichaAgenteStore, useExisting: RascunhoAgenteStore },
     ],
   });

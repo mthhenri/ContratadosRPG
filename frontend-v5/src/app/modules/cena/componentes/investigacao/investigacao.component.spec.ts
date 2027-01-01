@@ -1,4 +1,5 @@
-import { Component, input, model, signal } from "@angular/core";
+import { Component, input, model, output, signal } from "@angular/core";
+import { By } from "@angular/platform-browser";
 import { TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
 
@@ -29,7 +30,10 @@ class MesaFalsa {
   readonly rolagens = input<unknown>();
   readonly carregandoRolagens = input<boolean>();
   readonly soLeitura = input<boolean>();
+  readonly temMais = input<boolean>();
+  readonly carregandoMais = input<boolean>();
   readonly fichaAberta = model<number | null>();
+  readonly carregarMais = output<void>();
 }
 
 describe("Investigacao", () => {
@@ -96,6 +100,16 @@ describe("Investigacao", () => {
   afterEach(() => {
     localStorage.removeItem(chaveNavegador("investigacao"));
     vi.unstubAllGlobals();
+  });
+
+  it("repassa às rolagens o que falta carregar, e devolve o pedido", () => {
+    const { tela } = montar("MESTRE", { entradas: { temMais: true, carregandoMais: true } });
+    const pedidos = vi.fn();
+    tela.componentInstance.carregarMais.subscribe(pedidos);
+    const mesa = tela.debugElement.query(By.css("app-mesa-investigacao")).componentInstance as MesaFalsa;
+    expect([mesa.temMais(), mesa.carregandoMais()]).toEqual([true, true]);
+    mesa.carregarMais.emit();
+    expect(pedidos).toHaveBeenCalledOnce();
   });
 
   it("o Mestre revela no palco, tira de lá e o documento continua revelado", () => {

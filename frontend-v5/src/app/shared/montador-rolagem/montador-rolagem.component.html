@@ -28,7 +28,7 @@
         painelAcoesExtras
         app-botao
         variante="secundario"
-        estilo="texto"
+        estilo="contorno"
         tamanho="pequeno"
         type="button"
         class="montador__guia"
@@ -54,23 +54,47 @@
             }
         </app-segmentado>
 
-        <app-campo rotulo="Fórmula em edição" [rotuloOculto]="true" [erro]="erro()">
-            <input
-                class="campo__controle montador__visor"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                maxlength="200"
-                placeholder="Sua fórmula aparece aqui"
-                [value]="formula()"
-                (input)="escrever($event)"
-                (keydown.enter)="rolar.emit()"
-            />
-        </app-campo>
+        <div class="montador__formula">
+            @if (soTexto() || escrevendo()) {
+                <app-campo rotulo="Fórmula em edição" [rotuloOculto]="true" [erro]="erro()">
+                    <input
+                        class="campo__controle montador__visor"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        maxlength="200"
+                        placeholder="Sua fórmula aparece aqui"
+                        [value]="formula()"
+                        (input)="escrever($event)"
+                        (keydown.enter)="rolar.emit()"
+                    />
+                </app-campo>
+            } @else {
+                <app-montador-fita
+                    [formula]="pecas()"
+                    [selecionado]="selecionado()"
+                    (escolher)="selecionado.set($event)"
+                />
+            }
+            @if (!soTexto()) {
+                <button
+                    app-botao-icone
+                    type="button"
+                    class="montador__escrever"
+                    [attr.aria-label]="escrevendo() ? 'Voltar às peças' : 'Escrever a fórmula'"
+                    [attr.aria-pressed]="escrevendo()"
+                    [appTooltip]="escrevendo() ? 'Voltar às peças' : 'Escrever a fórmula'"
+                    (click)="escrevendo.set(!escrevendo())"
+                >
+                    <app-icone nome="editar" />
+                </button>
+            }
+        </div>
 
-        @if (leitura(); as linha) {
-            <div class="montador__leitura" aria-live="polite">
-                @if (linha.faixa) {
+        <div class="montador__leitura" aria-live="polite">
+            <ng-content select="[montadorResultado]" />
+            @if (leitura(); as linha) {
+                @if (linha.faixa && !resultadoVisivel()) {
                     <span class="montador__faixa">
                         {{ linha.faixa }}
                         @if (linha.repeticoes > 1) {
@@ -78,15 +102,17 @@
                         }
                     </span>
                 }
-                <span class="montador__frase">{{ linha.frase }}</span>
                 @if (linha.aviso) {
                     <span class="montador__frase montador__frase--aviso">{{ linha.aviso }}</span>
                 }
-            </div>
-        }
-        @if (nota()) {
-            <p class="montador__frase" role="status">{{ nota() }}</p>
-        }
+            }
+            @if (erro() && !soTexto() && !escrevendo()) {
+                <span class="montador__frase montador__frase--aviso">{{ erro() }}</span>
+            }
+            @if (nota()) {
+                <span class="montador__frase" role="status">{{ nota() }}</span>
+            }
+        </div>
 
         <div class="montador__corpo">
             @if (analise(); as atual) {
@@ -119,13 +145,16 @@
                         [formula]="pecas()"
                         [modo]="modoAtual()"
                         [ambiente]="ambiente()"
+                        [(selecionado)]="selecionado"
                         (editar)="editar($event)"
                     />
                 }
             }
         </div>
 
-        <ng-content select="[montadorResultado]" />
+        @if (nomeando()) {
+            <ng-content select="[montadorNomear]" />
+        }
 
         <div class="montador__rodape">
             <button
@@ -133,12 +162,10 @@
                 variante="secundario"
                 estilo="texto"
                 tamanho="medio"
-                posicaoIcone="esquerda"
                 type="button"
                 [disabled]="!podeDesfazer()"
                 (click)="desfazer()"
             >
-                <app-icone nome="desfazer" />
                 Desfazer
             </button>
             <button
@@ -152,6 +179,19 @@
             >
                 Limpar
             </button>
+            @if (comSalvar()) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="texto"
+                    tamanho="medio"
+                    type="button"
+                    [attr.aria-pressed]="nomeando()"
+                    (click)="nomeando.set(!nomeando())"
+                >
+                    Salvar
+                </button>
+            }
             <button
                 app-botao
                 variante="primario"

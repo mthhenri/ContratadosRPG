@@ -3,22 +3,78 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: var(--space-16);
+    gap: var(--space-8);
     min-width: 0;
 }
 
 @include editor.comum;
 
-.termo__cabecalho {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-8) var(--space-12);
-    background: var(--accent-dim);
-    border-left: 2px solid var(--accent-border);
-    overflow-wrap: anywhere;
+.termo {
+    &__nome {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow-wrap: anywhere;
 
-    strong {
-        font: 600 15px var(--font-mono);
+        strong {
+            font: 700 16px var(--font-mono);
+        }
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &__remover {
+        margin-left: auto;
+    }
+
+    // Uma linha na janela larga; quebra em linhas na estreita, sem cortar nome.
+    &__tipos {
+        flex-wrap: wrap;
+        align-self: flex-start;
+    }
+
+    // Na janela estreita, uma grade: nomes alinhados em vez de linhas soltas.
+    @container montador (max-width: 560px) {
+        &__acoes {
+            gap: var(--space-4);
+        }
+
+        // A lixeira fica na linha do nome; sinal e "Explode" descem juntos.
+        &__acoes app-segmentado,
+        &__acoes > button:not(.termo__remover) {
+            order: 1;
+        }
+
+        &__remover {
+            min-width: 44px;
+            padding-inline: var(--space-4);
+        }
+
+        &__remover-texto {
+            display: none;
+        }
+
+        &__tipos {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-self: stretch;
+
+            button {
+                min-width: 0;
+                padding-inline: var(--space-4);
+            }
+        }
+    }
+
+    &__cor {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-control);
     }
 }

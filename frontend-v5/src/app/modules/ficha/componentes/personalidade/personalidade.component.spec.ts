@@ -57,6 +57,18 @@ describe("Personalidade", () => {
     expect(ler("app-aviso-ficha")).toContain("custa até 6 E");
   });
 
+  it("exposta, mostra tudo sem o botão de usar", () => {
+    const { raiz, tela } = montarParte(Personalidade, { escolhas: { personalidade: {
+      palavra: "Valente", significado: "Não recua.", estagios: [estagio(2, "Avança.")],
+    } } });
+    tela.componentRef.setInput("exposta", true);
+    tela.detectChanges();
+    expect(raiz.textContent).toContain("Avança.");
+    expect(raiz.querySelector(".custo")!.getAttribute("aria-label")).toBe("gasta 2 E");
+    expect(raiz.querySelector('[aria-label="Usar Valente"]')).toBeNull();
+    expect(raiz.querySelector('[aria-label="Editar Personalidade"]')).not.toBeNull();
+  });
+
   it("usar abre a janela que cobra o estágio", () => {
     montarParte(Personalidade, { escolhas: { personalidade: {
       palavra: "Valente", significado: "", estagios: [estagio(2, "Avança.")],

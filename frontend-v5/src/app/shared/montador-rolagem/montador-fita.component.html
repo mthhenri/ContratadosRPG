@@ -1,0 +1,33 @@
+@for (peca of formula().pecas; track $index; let indice = $index) {
+    @if (indice) {
+        <span class="fita__sinal" aria-hidden="true">{{ peca.sinal === -1 ? "−" : "+" }}</span>
+    }
+    <app-ficha-termo
+        class="fita__peca"
+        [class.fita__peca--escolhida]="selecionado() === indice"
+        [compacta]="true"
+        [removivel]="false"
+        [cor]="cor(peca)"
+        rotuloRemover="Remover"
+    >
+        <button
+            fichaTermoRotulo
+            app-botao
+            variante="secundario"
+            estilo="texto"
+            tamanho="pequeno"
+            type="button"
+            class="fita__botao"
+            [attr.aria-label]="nomear(peca)"
+            [attr.aria-pressed]="selecionado() === indice"
+            [appTooltip]="tipo(peca)"
+            (click)="escolher.emit(indice)"
+        >
+            <span class="fita__texto">{{
+                (indice === 0 && peca.sinal === -1 ? "−" : "") + escrever(peca)
+            }}</span>
+        </button>
+    </app-ficha-termo>
+} @empty {
+    <span class="fita__vazia">Toque num dado para começar</span>
+}

@@ -63,6 +63,18 @@
             grid-area: 1 / 1;
         }
 
+        &--critico {
+            color: var(--accent);
+        }
+
+        &--dano {
+            color: var(--cor-dano);
+
+            .rolados__silhueta {
+                color: var(--cor-dano);
+            }
+        }
+
         &--descartado {
             color: var(--text-mute);
             opacity: 0.6;
@@ -121,6 +133,10 @@
             min-width: bp.$alvo-toque;
             min-height: bp.$alvo-toque;
         }
+    }
+
+    &__danos {
+        flex-basis: 100%;
     }
 
     &__fixo {

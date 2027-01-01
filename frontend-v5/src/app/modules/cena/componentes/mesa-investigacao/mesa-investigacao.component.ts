@@ -34,10 +34,13 @@ export class MesaInvestigacao {
   readonly agentes = input.required<readonly AgenteDaCampanha[]>();
   readonly rolagens = input.required<readonly RolagemResumoDto[]>();
   readonly carregandoRolagens = input(false);
+  readonly temMais = input(false);
+  readonly carregandoMais = input(false);
   /** Quem assiste, ou o Mestre numa prévia: nada se abre daqui. */
   readonly soLeitura = input(false);
   readonly fichaAberta = input<number | null>(null);
   readonly abriuFicha = output<number>();
+  readonly carregarMais = output<void>();
 
   protected readonly emJanela = computed(() => this.janela.estaAbertaCampanha(this.campanhaId()));
 }

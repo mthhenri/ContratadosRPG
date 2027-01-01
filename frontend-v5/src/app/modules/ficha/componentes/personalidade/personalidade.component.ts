@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, input, signal } from "@angular/core";
 import type { AgentePersonalidadeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
   CUSTO_MAXIMO_PERSONALIDADE,
@@ -6,7 +6,9 @@ import {
   nomearEstagio,
 } from "@contratados-rpg/shared/motores/v5/identidade";
 
+import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
@@ -25,15 +27,21 @@ const ESTAGIO_VAZIO: AgentePersonalidadeDto["estagios"][number] = { custo: 0, te
 @Component({
   selector: "app-personalidade",
   imports: [
-    AvisoFicha, Botao, Campo, CartaHabilidade, Cartao, Modal, StepInput, TextoRegra,
+    AvisoFicha, Botao, BotaoIcone, Campo, CartaHabilidade, Cartao, Icone, Modal, StepInput,
+    TextoRegra,
   ],
   templateUrl: "./personalidade.component.html",
-  styleUrls: ["../formulario-ficha.scss", "./personalidade.component.scss"],
+  styleUrls: [
+    "../formulario-ficha.scss", "../_custo.scss", "./personalidade.component.scss",
+  ],
 })
 export class Personalidade {
   private readonly store = inject(FichaAgenteStore);
   private readonly habilidades = inject(HabilidadesAgente);
   private readonly jogo = inject(JogoAgente);
+
+  /** Em "Quem é" ela só se mostra, por inteiro; quem usa é o cartão de Habilidades. */
+  readonly exposta = input(false);
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly CUSTO_MAXIMO = CUSTO_MAXIMO_PERSONALIDADE;

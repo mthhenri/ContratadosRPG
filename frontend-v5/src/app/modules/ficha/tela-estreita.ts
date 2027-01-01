@@ -1,4 +1,4 @@
-import { DestroyRef, inject, signal, type Signal } from "@angular/core";
+import { DestroyRef, ElementRef, inject, signal, type Signal } from "@angular/core";
 
 /** O mesmo corte do `bp.tablet`: dali para baixo a ficha tem uma coluna só. */
 const ESTREITA = "(max-width: 1080px)";
@@ -16,4 +16,21 @@ export function criarTelaEstreita(corte = ESTREITA): Signal<boolean> {
   consulta?.addEventListener("change", mudou);
   inject(DestroyRef).onDestroy(() => consulta?.removeEventListener("change", mudou));
   return estreita;
+}
+
+/**
+ * Se quem chamou está mais estreito que `minimo`, em px. Para o que depende do painel, e não da janela:
+ * com uma coluna ao lado, sobra pouco mesmo em tela larga. Sem largura, como quando escondido, mantém.
+ */
+export function criarPainelEstreito(minimo: number): Signal<boolean> {
+  const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const estreito = signal(false);
+  // Fora do navegador, como nos testes, `ResizeObserver` não existe.
+  if (typeof ResizeObserver === "undefined") return estreito;
+  const observador = new ResizeObserver(([{ contentRect }]) => {
+    if (contentRect.width > 0) estreito.set(contentRect.width < minimo);
+  });
+  observador.observe(elemento);
+  inject(DestroyRef).onDestroy(() => observador.disconnect());
+  return estreito;
 }

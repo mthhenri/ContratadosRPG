@@ -108,6 +108,8 @@ export class CenaPage {
 
   protected readonly historico = this.rolagens.itens;
   protected readonly historicoCarregando = this.rolagens.carregando;
+  protected readonly historicoCarregandoMais = this.rolagens.carregandoMais;
+  protected readonly historicoTemMais = this.rolagens.temMais;
   private readonly mesa = viewChild(MesaCampanha);
   protected readonly historicoAVista = computed(() => this.mesa()?.rolagensAVista() ?? false);
   protected readonly janelas = viewChild(JanelasMesa);
@@ -151,6 +153,10 @@ export class CenaPage {
     });
     avisarIniciativaPedida("Role a do seu agente aqui na cena.");
     inject(DestroyRef).onDestroy(() => topbar.limpar());
+  }
+
+  protected carregarMaisRolagens(): void {
+    this.rolagens.carregarMais();
   }
 
   protected tentarDeNovo(): void {

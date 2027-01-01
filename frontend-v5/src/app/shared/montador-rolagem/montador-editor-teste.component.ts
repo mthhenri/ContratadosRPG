@@ -1,14 +1,13 @@
 import { Component, computed, input, output } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import type { AtributoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   escreverSigla, REPETICOES_MAXIMAS, type ExpressaoPecasDto,
 } from "@contratados-rpg/shared/motores/v5/rolagem";
 
+import { Botao } from "../ui/botao/botao.component";
 import { Segmentado } from "../ui/segmentado/segmentado.component";
 import { SegmentadoItem } from "../ui/segmentado/segmentado-item.component";
-import { Seletor } from "../ui/seletor/seletor.component";
 import { StepInput } from "../ui/stepper/step-input.component";
 import { contarDadosTeste, escreverPool } from "./montador-leitura";
 import { escreverFormula } from "./montador-modelo";
@@ -20,7 +19,7 @@ import {
 /** O teste de atributo em controles próprios. Devolve só o texto novo. */
 @Component({
   selector: "app-montador-editor-teste",
-  imports: [FormsModule, Segmentado, SegmentadoItem, Seletor, StepInput],
+  imports: [Botao, Segmentado, SegmentadoItem, StepInput],
   templateUrl: "./montador-editor-teste.component.html",
   styleUrl: "./montador-editor-teste.component.scss",
 })
@@ -39,7 +38,9 @@ export class MontadorEditorTeste {
   ];
   protected readonly atributos = computed(() => ATRIBUTOS_MONTADOR.map((atributo) => ({
     valor: atributo,
-    rotulo: `${NOME_ATRIBUTO[atributo]} (${this.ambiente().atributos[atributo]})`,
+    nome: NOME_ATRIBUTO[atributo],
+    sigla: escreverSigla(atributo),
+    total: this.ambiente().atributos[atributo],
   })));
   protected readonly ajuste = computed(() => {
     const { atributo } = this.teste();

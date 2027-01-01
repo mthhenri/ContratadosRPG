@@ -1,5 +1,5 @@
 import {
-  AlcanceEnum, CategoriaItemEnum, ItemEnum, type AtributoEnum,
+  AlcanceEnum, CategoriaItemEnum, CriterioRolagemEnum, ItemEnum, type AtributoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { ContaDto } from "@contratados-rpg/shared/motores/v5/comum";
 import {
@@ -17,8 +17,16 @@ import {
   type SituacaoAtaqueDto,
 } from "@contratados-rpg/shared/motores/v5/ficha";
 import type { AgenteGolpeDto, AgenteItemDto } from "@contratados-rpg/shared/motores/v5/gravacao";
+import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
 import { chamarItem, ehItemDoLivro } from "./inventario-agente";
+
+/** `4D20 +11`; sem nenhum dado, os que se rolam para ficar com o pior. */
+export function escreverTeste(dados: number, valor: number): string {
+  const { quantidade, criterio } = montarRolagemTeste(dados);
+  const pior = criterio === CriterioRolagemEnum.PIOR ? " (pior)" : "";
+  return `${quantidade}D20${pior} ${valor < 0 ? "-" : "+"}${Math.abs(valor)}`;
+}
 
 /** Com o que se pode atacar agora. Sem `itemId`, é o soco. */
 export interface OpcaoAtaque extends Pick<AgenteGolpeDto, "itemId" | "arremesso"> {

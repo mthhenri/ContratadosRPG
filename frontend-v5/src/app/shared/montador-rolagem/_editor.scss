@@ -66,6 +66,30 @@
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
+        // Os dez atributos: sigla e valor, os físicos numa linha e os mentais na outra quando não cabem.
+        &__atributos {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: var(--space-4);
+
+            > button {
+                justify-content: center;
+                gap: var(--space-4);
+                min-width: 0;
+                padding-inline: 0;
+                font-family: var(--font-mono);
+
+                small {
+                    font-size: 13px;
+                    opacity: 0.7;
+                }
+            }
+
+            @container montador (max-width: 560px) {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
         @include bp.mobile {
             button,
             input {

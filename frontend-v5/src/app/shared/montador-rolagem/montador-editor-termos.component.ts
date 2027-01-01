@@ -1,23 +1,19 @@
-import { Component, computed, input, linkedSignal, output, signal } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { Component, computed, input, linkedSignal, model, output, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import {
-  REPETICOES_MAXIMAS, type ExpressaoPecasDto, type FontePeca, type PecaExpressaoDto,
+  escreverSigla, REPETICOES_MAXIMAS, type ExpressaoPecasDto, type FontePeca, type PecaExpressaoDto,
 } from "@contratados-rpg/shared/motores/v5/rolagem";
 
 import { Icone } from "../icone/icone.component";
 import { Botao } from "../ui/botao/botao.component";
 import { Campo } from "../ui/campo/campo.component";
-import { EstadoVazio } from "../ui/estado-vazio/estado-vazio.component";
-import { FichaTermo } from "../ui/ficha-termo/ficha-termo.component";
 import { Segmentado } from "../ui/segmentado/segmentado.component";
 import { SegmentadoItem } from "../ui/segmentado/segmentado-item.component";
 import { Seletor } from "../ui/seletor/seletor.component";
 import { StepInput } from "../ui/stepper/step-input.component";
-import {
-  corDaPeca, definirValorDaPeca, iconeDoDado, lerContaDaPeca, lerValorDaPeca, limitarValorDaPeca,
-  nomearValorDaPeca, rotularPeca,
-} from "./montador-apresentacao";
+import { iconeDoDado } from "./montador-apresentacao";
 import { avaliarConta, escreverValorConta, nomearDano, resumirFormula } from "./montador-leitura";
 import {
   adicionarDado, adicionarPeca, danoDoModo, escreverFormula, escreverPeca, FACES_MONTADOR,
@@ -28,11 +24,11 @@ import { ATRIBUTOS_MONTADOR, type AmbienteMontador } from "./montador-teste";
 
 type UsoConta = "BONUS" | "QUANTIDADE";
 
-/** A lista de termos, o que se acrescenta a ela e o termo escolhido. */
+/** A peça escolhida e a bandeja do que se soma à fórmula. */
 @Component({
   selector: "app-montador-editor-termos",
   imports: [
-    Botao, Campo, EstadoVazio, FichaTermo, FormsModule, Icone, MontadorEditorTermo, Segmentado,
+    Botao, Campo, FormsModule, Icone, MontadorEditorTermo, NgTemplateOutlet, Segmentado,
     SegmentadoItem, Seletor, StepInput,
   ],
   templateUrl: "./montador-editor-termos.component.html",
@@ -47,22 +43,23 @@ export class MontadorEditorTermos {
   protected readonly faces = FACES_MONTADOR;
   protected readonly icone = iconeDoDado;
   protected readonly repeticoesMaximas = REPETICOES_MAXIMAS;
-  protected readonly rotular = rotularPeca;
-  protected readonly cor = corDaPeca;
-  protected readonly conta = lerContaDaPeca;
-  protected readonly valor = lerValorDaPeca;
-  protected readonly limites = limitarValorDaPeca;
-  protected readonly nomeValor = nomearValorDaPeca;
-
-  protected readonly selecionado = linkedSignal<number, number>({
-    source: () => this.formula().pecas.length,
-    computation: (total, antes) => Math.max(0, Math.min(antes?.value ?? 0, total - 1)),
-  });
+  /** A peça escolhida. Quem a guarda é o montador, que a mostra na fita. */
+  readonly selecionado = model.required<number>();
   protected readonly peca = computed(() => this.formula().pecas[this.selecionado()] ?? null);
 
-  protected readonly atributos = ATRIBUTOS_MONTADOR
-    .map((atributo) => ({ valor: atributo as string, rotulo: NOME_ATRIBUTO[atributo] }));
-  protected readonly atributo = signal<string>(ATRIBUTOS_MONTADOR[0]);
+  protected readonly atributos = computed(() => ATRIBUTOS_MONTADOR.map((atributo) => ({
+    valor: atributo,
+    nome: NOME_ATRIBUTO[atributo],
+    sigla: escreverSigla(atributo),
+    total: this.ambiente().atributos[atributo],
+  })));
+  /** Só vale na janela estreita, onde eles ficam recolhidos. */
+  protected readonly atributosAbertos = signal(false);
+  /** A conta toma o lugar da gaveta, até outra peça ser escolhida. */
+  protected readonly contaAberta = linkedSignal({
+    source: () => this.selecionado(),
+    computation: () => false,
+  });
   protected readonly opcoesFaces = FACES_MONTADOR
     .map((faces) => ({ valor: String(faces), rotulo: `d${faces}` }));
   protected readonly escrita = signal("");
@@ -84,13 +81,8 @@ export class MontadorEditorTermos {
     return faixa ? `${dano} · vale ${faixa.minimo}` : dano;
   }
 
-  /** O toque no "×" não muda o termo escolhido. */
-  protected aoFocar(indice: number, evento: Event): void {
-    const alvo = evento.target as HTMLElement;
-    if (!alvo.closest(".ficha-termo__remover")) this.selecionado.set(indice);
-  }
-
   protected adicionarDado(faces: number): void {
+    this.contaAberta.set(false);
     const { formula, indice } = adicionarDado(this.formula(), faces, danoDoModo(this.modo()));
     this.publicar(formula, indice);
   }
@@ -118,14 +110,11 @@ export class MontadorEditorTermos {
     this.escrita.set((evento.target as HTMLInputElement).value);
   }
 
-  protected remover(indice: number): void {
-    const antes = this.selecionado();
-    this.publicar(removerPeca(this.formula(), indice), Math.max(0, antes > indice ? antes - 1 : antes));
-  }
-
-  protected alterarValor(indice: number, valor: number): void {
-    const peca = definirValorDaPeca(this.formula().pecas[indice], valor);
-    this.publicar(substituirPeca(this.formula(), indice, peca), indice);
+  /** Quem fica escolhida é a que veio para o lugar, ou a última. */
+  protected remover(): void {
+    const indice = this.selecionado();
+    const proxima = Math.max(0, Math.min(indice, this.formula().pecas.length - 2));
+    this.publicar(removerPeca(this.formula(), indice), proxima);
   }
 
   protected substituir(peca: PecaExpressaoDto): void {
@@ -137,6 +126,8 @@ export class MontadorEditorTermos {
   }
 
   private acrescentar(peca: PecaExpressaoDto): void {
+    this.contaAberta.set(false);
+    this.atributosAbertos.set(false);
     this.publicar(adicionarPeca(this.formula(), peca), this.formula().pecas.length);
   }
 

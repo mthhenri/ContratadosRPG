@@ -217,4 +217,70 @@ describe('Modal', () => {
     b.detectChanges();
     expect(document.body.style.overflow).toBe('');
   });
+
+  describe('saída animada (com o navegador sabendo animar)', () => {
+    const originais = {
+      showPopover: HTMLElement.prototype.showPopover,
+      matchMedia: window.matchMedia,
+    };
+
+    beforeEach(() => {
+      HTMLElement.prototype.showPopover = () => undefined;
+      window.matchMedia = () => ({ matches: false }) as MediaQueryList;
+    });
+
+    afterEach(() => {
+      HTMLElement.prototype.showPopover = originais.showPopover;
+      window.matchMedia = originais.matchMedia;
+      document.body.querySelectorAll('[popover]').forEach((copia) => copia.remove());
+    });
+
+    function abrir() {
+      const fixture = montar();
+      document.body.append(fixture.nativeElement);
+      fixture.componentInstance.aberto.set(true);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    function copias(): HTMLElement[] {
+      return [...document.querySelectorAll<HTMLElement>('dialog[popover]')];
+    }
+
+    it('o "×" só fecha quando a animação acaba', () => {
+      const fixture = abrir();
+
+      dialogo(fixture).querySelector<HTMLButtonElement>('.modal__fechar')?.click();
+      expect(dialogo(fixture).open).toBe(true);
+      expect(fixture.componentInstance.fechamentos()).toBe(0);
+
+      dialogo(fixture).dispatchEvent(new Event('animationend'));
+      expect(dialogo(fixture).open).toBe(false);
+      expect(fixture.componentInstance.fechamentos()).toBe(1);
+      fixture.nativeElement.remove();
+    });
+
+    it('fechada pelo input, deixa uma cópia que sai e some', () => {
+      const fixture = abrir();
+
+      fixture.componentInstance.aberto.set(false);
+      fixture.detectChanges();
+
+      expect(dialogo(fixture).open).toBe(false);
+      expect(copias()).toHaveLength(1);
+      expect(copias()[0].textContent).toContain('Conteúdo do formulário');
+      copias()[0].dispatchEvent(new Event('animationend'));
+      expect(copias()).toHaveLength(0);
+      fixture.nativeElement.remove();
+    });
+
+    it('destruída aberta, a cópia também sai de cena', () => {
+      const fixture = abrir();
+
+      fixture.destroy();
+
+      expect(copias()).toHaveLength(1);
+      fixture.nativeElement.remove();
+    });
+  });
 });

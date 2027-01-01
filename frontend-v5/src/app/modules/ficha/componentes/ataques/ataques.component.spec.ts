@@ -18,7 +18,7 @@ function montar(escolhas: FichaDeTeste["escolhas"] = {}, dados: FichaDeTeste = {
   const parte = montarParte(Ataques, { ...dados, escolhas });
   return {
     ...parte, jogo: TestBed.inject(JogoAgente),
-    combos: () => parte.ficha().escolhas.combos,
+    combos: () => parte.ficha().escolhas.combinacoes,
     texto: () => parte.raiz.textContent!.replace(/\s+/g, " "),
   };
 }
@@ -46,13 +46,13 @@ describe("Ataques", () => {
     });
     clicar("+ Combo");
     digitar("form input", "Abre e fecha");
-    escolher("Golpe 1", "a");
+    escolher("Arma do passo 1", "a");
     clicar("Força Bruta (2 E)");
-    clicar("+ Golpe");
-    escolher("Golpe 2", "SOCO");
+    clicar("+ Ataque");
+    escolher("Arma do passo 2", "SOCO");
     expect(texto()).toContain("Custa 2 E ao todo.");
     salvar();
-    expect(combos()).toMatchObject([{ nome: "Abre e fecha", golpes: [
+    expect(combos()).toMatchObject([{ nome: "Abre e fecha", passos: [
       { itemId: "a", habilidades: [{ habilidade: H.FORCA_BRUTA }] }, { habilidades: [] },
     ] }]);
     expect(texto()).toContain("Leve + Força Bruta, depois Soco");
@@ -67,7 +67,7 @@ describe("Ataques", () => {
     const { achar, texto } = montar({ combos: [{ id: "k", nome: "Velho", golpes: [
       { id: "g", itemId: "sumiu", habilidades: [{ habilidade: H.EMENDAR }] },
     ] }] });
-    expect(texto()).toContain("Uma arma deste combo não está em mãos.");
+    expect(texto()).toContain("Esta arma não está em mãos.");
     expect(texto()).toContain("O agente não tem mais: Emendar.");
     expect(achar("Começar o combo Velho")!.disabled).toBe(true);
   });

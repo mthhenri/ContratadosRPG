@@ -4,47 +4,65 @@
         [ambiente]="numeros"
         [erro]="jogo.erroFormula()"
         [aberto]="jogo.montadorAberto()"
+        [resultadoVisivel]="resultados().length > 0"
+        [nomeando]="nomeando()"
+        [comSalvar]="!jogo.passoMontado()"
+        (nomeandoChange)="mudarNomeando($event)"
         (abertoChange)="mudarAberto($event)"
         (formulaChange)="jogo.alterarFormula($event)"
-        (rolar)="jogo.rolarFormulaEscrita()"
+        (rolar)="rolar()"
     >
         <div montadorResultado class="extra">
-            <div class="extra__resultado">
-                @for (rolagem of resultados(); track $index) {
-                    <app-dados-rolados
-                        [dados]="rolagem.dados"
-                        [fixo]="rolagem.fixo"
-                        [total]="rolagem.total"
-                        [critico]="rolagem.critico"
-                    />
-                }
-            </div>
-            <div class="extra__guardar">
-                <app-campo rotulo="Nome da combinação" [rotuloOculto]="true" [erro]="erroNome()">
-                    <input
-                        class="campo__controle"
-                        type="text"
-                        autocomplete="off"
-                        maxlength="80"
-                        placeholder="Nome para guardar"
-                        [value]="nome()"
-                        (input)="escreverNome($event)"
-                        (keydown.enter)="guardar()"
-                    />
-                </app-campo>
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="contorno"
-                    tamanho="medio"
-                    type="button"
-                    (click)="guardar()"
-                >
-                    Salvar
-                </button>
-            </div>
+            @for (rolagem of resultados(); track $index) {
+                <app-dados-rolados
+                    [dados]="rolagem.dados"
+                    [danos]="rolagem.danos"
+                    [fixo]="rolagem.fixo"
+                    [total]="rolagem.total"
+                    [critico]="rolagem.critico"
+                />
+            }
             @if (guardada()) {
                 <p class="extra__nota" role="status">{{ guardada() }}</p>
+            }
+        </div>
+        <div montadorNomear class="extra__guardar">
+            @if (jogo.passoMontado()) {
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="usarNoPasso()"
+                >
+                    Usar no passo
+                </button>
+                @if (erroNome()) {
+                    <p class="extra__nota" role="alert">{{ erroNome() }}</p>
+                }
+            } @else {
+            <app-campo rotulo="Nome da combinação" [rotuloOculto]="true" [erro]="erroNome()">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    autocomplete="off"
+                    maxlength="80"
+                    placeholder="Nome para guardar"
+                    [value]="nome()"
+                    (input)="escreverNome($event)"
+                    (keydown.enter)="guardar()"
+                />
+            </app-campo>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                (click)="guardar()"
+            >
+                Guardar
+            </button>
             }
         </div>
     </app-montador-rolagem>

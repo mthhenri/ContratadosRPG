@@ -77,4 +77,27 @@ describe("MontadorRolagem", () => {
     expect(raiz.querySelector<HTMLButtonElement>(".montador__rolar")!.disabled).toBe(true);
     expect(hospedeiro.rolagens).toBe(0);
   });
+
+  it("ajusta e remove a peça escolhida na fita", async () => {
+    const { tocar, hospedeiro } = await montar();
+
+    await tocar("Dano de arma");
+    await tocar("Editar Força, Físico");
+    await tocar("Subtrair");
+    expect(hospedeiro.formula()).toBe("2D6 - FOR [Físico]");
+
+    await tocar("Remover Força");
+    expect(hospedeiro.formula()).toBe("2D6 [Físico]");
+  });
+
+  it("troca a fita pelo texto a pedido, e volta", async () => {
+    const { tocar, raiz } = await montar();
+
+    await tocar("Dados livres");
+    expect(raiz.querySelector(".montador__visor")).toBeNull();
+    await tocar("Escrever a fórmula");
+    expect(raiz.querySelector(".montador__visor")).not.toBeNull();
+    await tocar("Voltar às peças");
+    expect(raiz.querySelector("app-montador-fita")).not.toBeNull();
+  });
 });

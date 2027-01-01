@@ -10,6 +10,25 @@
         overflow-wrap: anywhere;
     }
 
+    &__palavra {
+        margin: 0;
+        font: 600 21px/1.2 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__pe {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        margin-top: var(--space-8);
+    }
+
+    &__estagio-nome {
+        font: 13px var(--font-sans);
+        color: var(--text-mute);
+    }
+
     &__limite {
         margin-top: var(--space-4);
         color: var(--text-mute);

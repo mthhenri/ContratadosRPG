@@ -1,6 +1,10 @@
 import { Component, computed, input, output } from "@angular/core";
+import type { TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import type { TesteRoladoDto } from "@contratados-rpg/shared/motores/v5/rolagem";
 
+import {
+  corDoDano, DanosRolados, type DanoRolado,
+} from "../../../../shared/danos-rolados/danos-rolados.component";
 import { Icone, type IconeNome } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { formatarNumero } from "../../formatar-numero";
@@ -13,6 +17,8 @@ export interface DadoNaMesa {
   readonly descartado?: boolean;
   /** Já foi trocado por outro resultado. */
   readonly rerolado?: boolean;
+  /** De que dano é; pinta o dado. */
+  readonly dano?: TipoDanoEnum;
 }
 
 const COM_SILHUETA: ReadonlySet<number> = new Set([2, 3, 4, 6, 8, 10, 12, 20, 100]);
@@ -26,7 +32,7 @@ export function listarDadosTeste(teste: TesteRoladoDto): readonly DadoNaMesa[] {
 /** O resultado de uma rolagem: o total, os dados e o valor fixo. Um dado pode ser tocado. */
 @Component({
   selector: "app-dados-rolados",
-  imports: [Botao, Icone],
+  imports: [Botao, DanosRolados, Icone],
   templateUrl: "./dados-rolados.component.html",
   styleUrl: "./dados-rolados.component.scss",
   host: { role: "status" },
@@ -38,6 +44,8 @@ export class DadosRolados {
   readonly total = input<number | null>(null);
   readonly critico = input(false);
   readonly rotulo = input("Total");
+  /** Quanto saiu de cada tipo de dano. */
+  readonly danos = input<readonly DanoRolado[]>([]);
   /** Os que respondem ao toque; `null` quando a rolagem é só para ler. */
   readonly tocaveis = input<ReadonlySet<number> | null>(null);
   readonly marcados = input<ReadonlySet<number>>(new Set());
@@ -48,6 +56,9 @@ export class DadosRolados {
   protected readonly linhas = computed(() => this.dados().map((dado, indice) => ({
     ...dado,
     indice,
+    cor: corDoDano(dado.dano),
+    // O dado que vale num crítico sem tipo de dano fica na cor da ficha.
+    critico: this.critico() && !dado.descartado && !dado.dano,
     icone: COM_SILHUETA.has(dado.faces) ? `d${dado.faces}` as IconeNome : null,
     tocavel: this.tocaveis()?.has(indice) ?? false,
     marcado: this.marcados().has(indice),

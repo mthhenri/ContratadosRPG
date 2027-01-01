@@ -88,6 +88,8 @@ export class CampanhaPage {
 
   protected readonly historico = this.rolagens.itens;
   protected readonly historicoCarregando = this.rolagens.carregando;
+  protected readonly historicoCarregandoMais = this.rolagens.carregandoMais;
+  protected readonly historicoTemMais = this.rolagens.temMais;
   protected readonly cenaNoAr = computed((): CenaNoAr | null => {
     const cena = this.cenas.ativa();
     return cena && {
@@ -135,6 +137,10 @@ export class CampanhaPage {
     });
     avisarIniciativaPedida("Role a do seu agente na ficha ou na cena ao vivo.");
     inject(DestroyRef).onDestroy(() => topbar.limpar());
+  }
+
+  protected carregarMaisRolagens(): void {
+    this.rolagens.carregarMais();
   }
 
   protected tentarDeNovo(): void {

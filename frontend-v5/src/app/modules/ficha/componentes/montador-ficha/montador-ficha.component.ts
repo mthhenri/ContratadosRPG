@@ -8,13 +8,14 @@ import { MontadorRolagem } from "../../../../shared/montador-rolagem/montador-ro
 import type { AmbienteMontador } from "../../../../shared/montador-rolagem/montador-teste";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
+import { CombinacoesAgente } from "../../combinacoes-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
-import { criarCodigo, JogoAgente, MAXIMO_SALVAS } from "../../jogo-agente";
+import { criarCodigo, JogoAgente } from "../../jogo-agente";
 import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 
 /**
  * O montador da ficha. Fica junto das outras janelas, fora do painel das abas, edita a mesma
- * fórmula do cartão Rolar e guarda as combinações salvas.
+ * fórmula do cartão Rolar, guarda combinações e escreve a fórmula de um passo delas.
  */
 @Component({
   selector: "app-montador-ficha",
@@ -25,18 +26,28 @@ import { DadosRolados } from "../dados-rolados/dados-rolados.component";
 export class MontadorFicha {
   protected readonly jogo = inject(JogoAgente);
   private readonly store = inject(FichaAgenteStore);
+  private readonly combinacoes = inject(CombinacoesAgente);
   private readonly montador = viewChild(MontadorRolagem);
   private vezVista = this.jogo.pedidoMontador().vez;
 
   /** A janela mostra o que rolou desde que abriu, não a rolagem de antes. */
   private readonly anteriores = signal(this.jogo.livres());
-  protected readonly resultados = computed(
-    () => (this.jogo.livres() === this.anteriores() ? [] : this.jogo.livres()));
+  private readonly formulaRolada = linkedSignal({
+    source: () => this.jogo.livres(),
+    computation: () => untracked(() => this.jogo.formula()),
+  });
+  /** Mudou a fórmula, o resultado sai e a faixa dela volta. */
+  protected readonly resultados = computed(() => {
+    const livres = this.jogo.livres();
+    const rolada = this.formulaRolada();
+    return livres === this.anteriores() || this.jogo.formula() !== rolada ? [] : livres;
+  });
+  /** A linha de guardar. Pedida por um passo de combinação, já vem aberta. */
+  protected readonly nomeando = signal(false);
 
-  protected readonly nome = linkedSignal(() => this.jogo.combinacao()?.nome ?? "");
+  protected readonly nome = signal("");
   protected readonly erroNome = signal("");
   protected readonly guardada = signal("");
-  private readonly salvas = computed(() => this.store.ficha()?.escolhas.rolagensSalvas ?? []);
 
   /** Os números da ficha que o montador usa, com o que ela soma a cada teste. */
   protected readonly ambiente = computed<AmbienteMontador | null>(() => {
@@ -63,6 +74,7 @@ export class MontadorFicha {
         if (!this.jogo.montadorAberto()) this.anteriores.set(this.jogo.livres());
         this.erroNome.set("");
         this.guardada.set("");
+        this.nomeando.set(abrir && this.jogo.passoMontado() !== null);
         if (!abrir) {
           montador.alternar();
           return;
@@ -76,10 +88,22 @@ export class MontadorFicha {
   protected mudarAberto(aberto: boolean): void {
     this.jogo.montadorAberto.set(aberto);
     if (aberto) return;
-    this.jogo.combinacao.set(null);
+    this.jogo.passoMontado.set(null);
+    this.nomeando.set(false);
     this.nome.set("");
     this.erroNome.set("");
     this.guardada.set("");
+  }
+
+  protected mudarNomeando(nomeando: boolean): void {
+    this.nomeando.set(nomeando);
+    this.erroNome.set("");
+    this.guardada.set("");
+  }
+
+  protected rolar(): void {
+    this.guardada.set("");
+    this.jogo.rolarFormulaEscrita();
   }
 
   protected escreverNome(evento: Event): void {
@@ -88,29 +112,39 @@ export class MontadorFicha {
     this.guardada.set("");
   }
 
-  /** Guarda a fórmula com o nome. Vinda da lista, a janela fecha e a lista mostra o que ficou. */
-  protected guardar(): void {
-    const [nome, expressao] = [this.nome().trim(), this.jogo.formula().trim()];
-    const daLista = this.jogo.combinacao() !== null;
-    const id = this.jogo.combinacao()?.id ?? null;
-    const motivo = this.recusar(nome, expressao, id);
+  /** Devolve a fórmula ao passo que a pediu, e a janela fecha. */
+  protected usarNoPasso(): void {
+    const expressao = this.jogo.formula().trim();
+    const motivo = this.recusarFormula(expressao);
     this.erroNome.set(motivo);
     if (motivo) return;
-    const elemento = { id: id ?? criarCodigo(), nome, expressao };
-    this.store.mudar({ tipo: "POR", parte: "escolhas.rolagensSalvas", elemento });
-    if (daLista) {
-      this.montador()!.fechar();
-      return;
-    }
-    this.guardada.set(`"${nome}" está nas combinações salvas.`);
-    this.nome.set("");
+    this.jogo.passoMontado()?.(expressao);
+    this.montador()!.fechar();
   }
 
-  private recusar(nome: string, expressao: string, id: string | null): string {
+  /** Guarda a fórmula com o nome, como uma combinação de um passo. */
+  protected guardar(): void {
+    const [nome, expressao] = [this.nome().trim(), this.jogo.formula().trim()];
+    const motivo = this.recusar(nome, expressao);
+    this.erroNome.set(motivo);
+    if (motivo) return;
+    this.combinacoes.guardar({
+      id: criarCodigo(), nome, passos: [{ id: criarCodigo(), tipo: "ROLAGEM", expressao }],
+    });
+    this.guardada.set(`"${nome}" está nas combinações salvas.`);
+    this.nome.set("");
+    this.nomeando.set(false);
+  }
+
+  private recusar(nome: string, expressao: string): string {
     if (!nome) return "Dê um nome para a combinação.";
-    if (!id && this.salvas().length >= MAXIMO_SALVAS) {
-      return `São no máximo ${MAXIMO_SALVAS} combinações: remova uma para guardar outra.`;
+    if (this.combinacoes.cheio()) {
+      return "Não cabem mais combinações: remova uma para guardar outra.";
     }
+    return this.recusarFormula(expressao);
+  }
+
+  private recusarFormula(expressao: string): string {
     const analise = analisarFormula(expressao);
     if (analise.estado === "VAZIA") return "Monte a fórmula antes de guardar.";
     return analise.estado === "INVALIDA" ? analise.erro : "";

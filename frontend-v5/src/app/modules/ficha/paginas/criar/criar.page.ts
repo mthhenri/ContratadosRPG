@@ -29,6 +29,7 @@ import { PassoEquipamento } from "../../componentes/passo-equipamento/passo-equi
 import { PassoRevisao } from "../../componentes/passo-revisao/passo-revisao.component";
 import { ResumoCriacao } from "../../componentes/resumo-criacao/resumo-criacao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { CombinacoesAgente } from "../../combinacoes-agente";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
@@ -47,7 +48,7 @@ const PASSO = PassoCriacaoEnum;
     ResumoCriacao, RouterLink, Tooltip,
   ],
   providers: [
-    ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
+    CombinacoesAgente, ContasAbertasService, HabilidadesAgente, InventarioAgente, JogoAgente, MarcasHabilidade, RascunhoAgenteStore,
     { provide: FichaAgenteStore, useExisting: RascunhoAgenteStore },
   ],
   templateUrl: "./criar.page.html",

@@ -77,7 +77,7 @@
                             </div>
                             <div class="partes__coluna">
                                 <app-origem />
-                                <app-personalidade />
+                                <app-personalidade [exposta]="true" />
                             </div>
                             <div class="partes__coluna">
                                 @if (podeEditar()) {
@@ -100,12 +100,10 @@
                     }
                     @case ("ROLAGENS") {
                         <div class="partes__rolagens">
-                            <div class="partes__coluna">
-                                <app-rolagens-salvas />
-                                <app-turno>
-                                    <app-testes />
-                                </app-turno>
-                            </div>
+                            <app-combinacoes />
+                            <app-turno>
+                                <app-testes />
+                            </app-turno>
                             <div class="partes__coluna partes__coluna--rolar">
                                 <app-rolar />
                                 <app-ultimas-rolagens />

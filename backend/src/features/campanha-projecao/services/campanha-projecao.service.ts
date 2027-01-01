@@ -35,6 +35,7 @@ import type {
     RolagemResumoDto,
 } from "@contratados-rpg/shared/dtos/rolagem";
 import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
+import { ROLAGEM_FEED_LIMITE_PADRAO } from "@contratados-rpg/shared/validators";
 import { ResourceNotFoundException, UnauthorizedAccessException } from "../../../core/exceptions";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
@@ -238,6 +239,7 @@ export class CampanhaProjecaoService {
             campanhaId: dto.campanhaId,
             usuarioId: dto.usuarioAlvoId,
             ehMestre: false,
+            limite: ROLAGEM_FEED_LIMITE_PADRAO,
         };
 
         // As três leituras de uma vez.

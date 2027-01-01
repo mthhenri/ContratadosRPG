@@ -2,6 +2,8 @@ import { Component, computed, input, linkedSignal, output } from "@angular/core"
 import type { SubtipoDanoEnum, TipoDanoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import type { PecaDadoDto, PecaExpressaoDto } from "@contratados-rpg/shared/motores/v5/rolagem";
 
+import { Icone } from "../icone/icone.component";
+import { Tooltip } from "../tooltip/tooltip.directive";
 import { Botao } from "../ui/botao/botao.component";
 import { Campo } from "../ui/campo/campo.component";
 import { Segmentado } from "../ui/segmentado/segmentado.component";
@@ -20,16 +22,16 @@ import type { AmbienteMontador } from "./montador-teste";
 /** Os controles de uma peça. Só devolve a peça nova; não guarda outra fórmula. */
 @Component({
   selector: "app-montador-editor-termo",
-  imports: [Botao, Campo, Segmentado, SegmentadoItem, StepInput],
+  imports: [Botao, Campo, Icone, Segmentado, SegmentadoItem, StepInput, Tooltip],
   templateUrl: "./montador-editor-termo.component.html",
   styleUrl: "./montador-editor-termo.component.scss",
 })
 export class MontadorEditorTermo {
   readonly peca = input.required<PecaExpressaoDto>();
-  readonly indice = input(0);
   readonly ambiente = input.required<AmbienteMontador>();
   readonly detalhe = input("");
   readonly alterar = output<PecaExpressaoDto>();
+  readonly remover = output<void>();
 
   protected readonly tipos = TIPOS_MONTADOR;
   protected readonly quantidadeMaxima = QUANTIDADE_MAXIMA;

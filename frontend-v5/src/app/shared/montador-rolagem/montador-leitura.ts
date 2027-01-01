@@ -1,16 +1,15 @@
-import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import { CriterioRolagemEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { NOME_TIPO_DANO } from "@contratados-rpg/shared/motores/v5/defesa";
 import { NOME_SUBTIPO_DANO } from "@contratados-rpg/shared/motores/v5/ficha";
 import {
   CalculadorFaixa, LeitorExpressao, RoladorDados, type DanoPecaDto, type ExpressaoFaixaDto,
-  type ExpressaoPecasDto, type PecaDadoDto, type PecaExpressaoDto,
+  type ExpressaoPecasDto,
 } from "@contratados-rpg/shared/motores/v5/rolagem";
 import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
 import type { AmbienteMontador } from "./montador-teste";
 
-// O que o montador diz sobre a fórmula: a faixa, a frase e os avisos. As contas são do motor.
+// O que o montador diz sobre a fórmula: a faixa e os avisos. As contas são do motor.
 
 /** Menor, maior e média de uma rolagem, ou `null` quando o motor não consegue dizer. */
 export function resumirFormula(
@@ -109,62 +108,4 @@ export function escreverValorConta(
 
 export function nomearDano({ tipo, subtipo }: DanoPecaDto): string {
   return subtipo ? NOME_SUBTIPO_DANO[subtipo] : NOME_TIPO_DANO[tipo];
-}
-
-function lerDado(peca: PecaDadoDto, ambiente: AmbienteMontador): string {
-  const { quantidade, faces, manter, explode } = peca;
-  let base = `${quantidade}d${faces}`;
-  if (typeof quantidade === "string") {
-    const avaliada = avaliarConta(quantidade, "QUANTIDADE", ambiente);
-    if (avaliada.valida && avaliada.minimo === avaliada.maximo) {
-      base = `${avaliada.minimo}d${faces} (${quantidade})`;
-    } else {
-      base = `d${faces} × (${quantidade})`;
-    }
-  }
-  const opcoes: string[] = [];
-  if (manter) {
-    const qual = manter.quais === "maiores" ? "maior" : "menor";
-    opcoes.push(manter.quantos === 1
-      ? `fica com o ${qual}` : `fica com os ${manter.quantos} ${manter.quais}`);
-  }
-  if (explode) opcoes.push("explode no máximo");
-  return [base, ...opcoes].join(", ");
-}
-
-function lerPeca(peca: PecaExpressaoDto, ambiente: AmbienteMontador): string {
-  switch (peca.forma) {
-    case "DADO":
-      return lerDado(peca, ambiente);
-    case "FONTE": {
-      const { fonte, multiplicador, divisor } = peca;
-      const nome = fonte === "NIVEL" ? "Nível" : NOME_ATRIBUTO[fonte];
-      const valor = fonte === "NIVEL" ? ambiente.nivel : ambiente.atributos[fonte];
-      let escala = "";
-      if (multiplicador !== undefined) escala = ` × ${multiplicador}`;
-      if (divisor !== undefined) escala = ` ÷ ${divisor}`;
-      return `${nome}${escala} (${valor})`;
-    }
-    case "NUMERO":
-      return String(peca.valor);
-    case "CONTA":
-      return peca.texto;
-    case "TESTE": {
-      const dados = contarDadosTeste(peca.dados, ambiente);
-      const pool = dados === null ? "" : ` (${escreverPool(dados)})`;
-      const critico = peca.margem > 1 ? `, crítico de ${21 - peca.margem} a 20` : "";
-      return `teste de ${peca.dados}${pool}${critico}`;
-    }
-  }
-}
-
-/** A fórmula em português, na ordem das peças. */
-export function lerFrase(formula: ExpressaoPecasDto, ambiente: AmbienteMontador): string {
-  const frase = formula.pecas.map((peca, indice) => {
-    const dano = peca.dano ? ` de ${nomearDano(peca.dano)}` : "";
-    const texto = `${lerPeca(peca, ambiente)}${dano}`;
-    if (indice === 0) return peca.sinal === -1 ? `− ${texto}` : texto;
-    return `${peca.sinal === -1 ? "−" : "+"} ${texto}`;
-  }).join(" ");
-  return formula.repeticoes > 1 ? `${formula.repeticoes} rolagens de: ${frase}` : frase;
 }

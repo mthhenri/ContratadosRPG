@@ -1,0 +1,49 @@
+// O cartão isola o que está dentro dele: sem isto, o menu de uma linha abre por baixo do cartão
+// seguinte.
+:host {
+    position: relative;
+    z-index: 2;
+    display: block;
+    min-width: 0;
+}
+
+.combinacoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    align-items: start;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__uma {
+        min-width: 0;
+        padding: var(--space-8) var(--space-12);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-peca);
+        // A bola do passo é da cor do cartão em que ela está.
+        --surface: var(--surface-2);
+    }
+
+    &__topo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        min-height: 36px;
+    }
+
+    &__nome {
+        flex: 1;
+        min-width: 0;
+        font: 600 15px var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__custo {
+        flex: none;
+        font: 700 12px var(--font-mono);
+        color: var(--energy-texto);
+    }
+}

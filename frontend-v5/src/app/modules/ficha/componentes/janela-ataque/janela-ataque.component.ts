@@ -33,7 +33,7 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { ehItemDoLivro, InventarioAgente } from "../../inventario-agente";
 import { JogoAgente, type PedidoAtaque } from "../../jogo-agente";
 import { guardarFormula, guardarTeste } from "../../resultado-guardado";
-import { escreverTipoDano } from "../../tipos-dano";
+import { escreverTipoDano, juntarDanos } from "../../tipos-dano";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import {
   entraNoAtaque, entraNoDano, listarUsadas, podeNoGolpe, type AlvoDoUso, type HabilidadeUsavel,
@@ -43,6 +43,7 @@ import { descreverGasto } from "../../descrever-gasto";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosRolados, listarDadosTeste } from "../dados-rolados/dados-rolados.component";
+import { DanosRolados } from "../../../../shared/danos-rolados/danos-rolados.component";
 import { alternarCodigo, Marcas, type OpcaoMarca } from "../marcas/marcas.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { Passo } from "../passo/passo.component";
@@ -75,11 +76,22 @@ interface ParteRolada {
   readonly repartir: (total: number) => readonly DanoTipadoDto[];
 }
 
+/** O tipo de uma parte inteira; `undefined` quando ela se divide em mais de um, ou não tem. */
+function tipoUnico(rolada: FormulaRoladaDto, repartir: ParteRolada["repartir"]) {
+  const tipos = new Set(repartir(rolada.total).map(({ tipo }) => tipo?.tipo));
+  return tipos.size === 1 ? [...tipos][0] : undefined;
+}
+
+function pintar(rolada: FormulaRoladaDto, repartir: ParteRolada["repartir"]) {
+  const dano = tipoUnico(rolada, repartir);
+  return rolada.dados.map((dado) => ({ ...dado, dano }));
+}
+
 /** Um ataque, passo a passo: o que entra antes, o teste, o dano e o que ainda mexe nos dados. */
 @Component({
   selector: "app-janela-ataque",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, DadosRolados, Marcas, NumeroAvulso, Passo, ResultadoRolado,
+    AcoesJogo, AvisoFicha, Botao, DadosRolados, DanosRolados, Marcas, NumeroAvulso, Passo, ResultadoRolado,
     UsosHabilidade,
   ],
   templateUrl: "./janela-ataque.component.html",
@@ -250,8 +262,8 @@ export class JanelaAtaque implements OnInit {
   protected readonly rolados = computed(() => {
     const limite = this.limiteCerteiro();
     const modo = this.modo();
-    return this.partes().map(({ nome, rolada }) => ({
-      nome, rolada,
+    return this.partes().map(({ nome, rolada, repartir }) => ({
+      nome, rolada, dados: pintar(rolada, repartir),
       tocaveis: modo === null ? null : new Set(rolada.dados.flatMap(({ rerolado, valor }, indice) =>
         (modo === "MIMADO" || (!rerolado && valor <= limite) ? [indice] : []))),
     }));
@@ -266,16 +278,10 @@ export class JanelaAtaque implements OnInit {
   protected readonly total = computed(() =>
     this.partes().reduce((soma, { rolada }) => soma + rolada.total, 0));
   /** O que dizer ao Mestre: quanto de cada tipo. */
-  protected readonly porTipo = computed(() => {
-    const somas = new Map<string, number>();
-    for (const { rolada, repartir } of this.partes()) {
-      for (const { dano, tipo } of repartir(rolada.total)) {
-        const nome = escreverTipoDano(tipo);
-        somas.set(nome, (somas.get(nome) ?? 0) + dano);
-      }
-    }
-    return [...somas].filter(([, dano]) => dano > 0).map(([tipo, dano]) => `${dano} ${tipo}`);
-  });
+  protected readonly danos = computed(() => juntarDanos(
+    this.partes().flatMap(({ rolada, repartir }) => repartir(rolada.total))));
+  protected readonly porTipo = computed(() =>
+    this.danos().map(({ nome, total }) => `${total} ${nome}`));
   protected readonly condicoes = computed(() => (this.ataque()?.condicoes ?? []).map((condicao) => {
     const { nome, resiste } = CONDICOES[condicao.condicao];
     const semTeste = condicao.dt === null || this.critico();
@@ -686,7 +692,11 @@ export class JanelaAtaque implements OnInit {
     this.jogo.registrar({
       titulo: `Dano: ${this.ataque()?.nome ?? ""}`, detalhe: this.porTipo().join(" + "),
       total: String(this.total()), critico: this.critico(),
-      resultado: guardarFormula(...this.partes().map(({ rolada }) => rolada)),
+      resultado: {
+        ...guardarFormula(...this.partes().map(({ rolada, repartir }) =>
+          ({ ...rolada, dano: tipoUnico(rolada, repartir) }))),
+        ...(this.danos().length > 0 && { danos: [...this.danos()] }),
+      },
     });
   }
 }

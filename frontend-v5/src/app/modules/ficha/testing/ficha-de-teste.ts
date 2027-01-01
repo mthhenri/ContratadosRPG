@@ -13,6 +13,7 @@ import {
 import { vi } from "vitest";
 
 import { ContasAbertasService } from "../componentes/conta-aberta/contas-abertas.service";
+import { CombinacoesAgente } from "../combinacoes-agente";
 import { AmplificadoresAgente } from "../amplificadores-agente";
 import { COMBATE_DA_FICHA, type LugarNoCombate } from "../combate-da-ficha";
 import { FichaAgenteStore } from "../ficha-agente.store";
@@ -97,7 +98,7 @@ export function montarParte<T>(
   TestBed.configureTestingModule({
     providers: [
       AmplificadoresAgente, ContasAbertasService, FragmentosAgente, HabilidadesAgente,
-      InventarioAgente, JogoAgente, MarcasHabilidade,
+      CombinacoesAgente, InventarioAgente, JogoAgente, MarcasHabilidade,
       { provide: FichaAgenteStore, useValue: store },
       ...(lugar ? [{ provide: COMBATE_DA_FICHA, useValue: combate }] : []),
     ],

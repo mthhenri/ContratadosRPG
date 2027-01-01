@@ -9,7 +9,10 @@ import {
 } from "../enums";
 import type { Dom } from "../fragmentos";
 import type {
-    AgenteAmplificadorDto as Amplificador, AgenteComboDto as Combo, AgenteEscolhasDto as Escolhas,
+    AgenteAmplificadorDto as Amplificador, AgenteCombinacaoDto as Combinacao,
+    AgenteComboDto as Combo, AgenteEscolhasDto as Escolhas, AgentePassoDto as Passo,
+    AgentePassoAtaqueDto as PassoAtaque, AgentePassoHabilidadeDto as PassoHabilidade,
+    AgentePassoRolagemDto as PassoRolagem, AgentePassoTesteDto as PassoTeste,
     AgenteRolagemSalvaDto as RolagemSalva,
     AgenteFormacaoDto as FormacaoGuardada, AgenteFragmentoDto as Fragmento,
     AgenteGolpeDto as Golpe, AgenteHabilidadeDto as Habilidade, AgenteItemDto as Item,
@@ -213,15 +216,17 @@ const AMPLIFICADOR = objeto<Amplificador>({
     usosCena: opcional(inteiro(0, 99)),
 });
 
+const USO_HABILIDADE = objeto<UsoHabilidade>({
+    habilidade: umDe(Object.values(HabilidadeEnum)),
+    escolha: opcional(umDe(["DADO", "VALOR"])),
+    pontos: opcional(inteiro(0, 99)),
+});
+
 const GOLPE = objeto<Golpe>({
     id: CODIGO,
     itemId: opcional(CODIGO),
     arremesso: opcional(booleano),
-    habilidades: lista(objeto<UsoHabilidade>({
-        habilidade: umDe(Object.values(HabilidadeEnum)),
-        escolha: opcional(umDe(["DADO", "VALOR"])),
-        pontos: opcional(inteiro(0, 99)),
-    }), 30),
+    habilidades: lista(USO_HABILIDADE, 30),
 });
 
 const COMBO = objeto<Combo>({
@@ -234,6 +239,40 @@ const ROLAGEM_SALVA = objeto<RolagemSalva>({
     id: CODIGO,
     nome: NOME_OBRIGATORIO,
     expressao: texto(TAMANHO_MAXIMO_EXPRESSAO, 1),
+});
+
+const PASSO = conforme<Passo>("tipo", {
+    ATAQUE: objeto<PassoAtaque>({
+        id: CODIGO,
+        tipo: umDe(["ATAQUE"]),
+        itemId: opcional(CODIGO),
+        arremesso: opcional(booleano),
+        habilidades: lista(USO_HABILIDADE, 30),
+    }),
+    TESTE: objeto<PassoTeste>({
+        id: CODIGO,
+        tipo: umDe(["TESTE"]),
+        atributo: ATRIBUTO,
+        nome: opcional(NOME),
+        dt: opcional(inteiro(0, 999)),
+    }),
+    ROLAGEM: objeto<PassoRolagem>({
+        id: CODIGO,
+        tipo: umDe(["ROLAGEM"]),
+        expressao: texto(TAMANHO_MAXIMO_EXPRESSAO, 1),
+        nome: opcional(NOME),
+    }),
+    HABILIDADE: objeto<PassoHabilidade>({
+        id: CODIGO,
+        tipo: umDe(["HABILIDADE"]),
+        codigo: CODIGO,
+    }),
+});
+
+const COMBINACAO = objeto<Combinacao>({
+    id: CODIGO,
+    nome: NOME_OBRIGATORIO,
+    passos: lista(PASSO, 10, 1),
 });
 
 export const ESCOLHAS = objeto<Escolhas>({
@@ -252,6 +291,8 @@ export const ESCOLHAS = objeto<Escolhas>({
     amplificadores: lista(AMPLIFICADOR, 40),
     combos: lista(COMBO, 30),
     rolagensSalvas: opcional(lista(ROLAGEM_SALVA, 40)),
+    // Cabem os 30 combos e as 40 rolagens de antes.
+    combinacoes: opcional(lista(COMBINACAO, 70)),
 });
 
 /** O conteúdo é do livro ou inventado na mesa: um dos dois, e só um. */

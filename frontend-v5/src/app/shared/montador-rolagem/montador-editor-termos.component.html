@@ -1,207 +1,171 @@
-<div class="termos__montagem">
-    <div class="editor__grupo">
-        <span class="editor__rotulo">Termos da fórmula</span>
-        @for (termo of formula().pecas; track $index; let indice = $index) {
-            <div
-                class="termos__termo"
-                role="group"
-                [class.termos__termo--escolhido]="selecionado() === indice"
-                [attr.aria-label]="'Termo ' + (indice + 1) + ': ' + rotular(termo)"
-                (pointerdown)="aoFocar(indice, $event)"
-                (focusin)="aoFocar(indice, $event)"
-            >
-                <app-ficha-termo
-                    [compacta]="true"
-                    [cor]="cor(termo)"
-                    [rotuloRemover]="'Remover ' + rotular(termo)"
-                    (remover)="remover(indice)"
+<div class="termos__gaveta">
+    @if (contaAberta()) {
+        <div class="editor__grupo">
+            <span class="editor__rotulo">Adicionar uma conta</span>
+            <app-segmentado rotulo="Para que serve a conta" [fluido]="true">
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="uso() === 'BONUS'"
+                    (click)="uso.set('BONUS')"
                 >
-                    <button
-                        fichaTermoRotulo
-                        app-botao
-                        variante="secundario"
-                        estilo="texto"
-                        tamanho="pequeno"
-                        type="button"
-                        class="termos__escolher"
-                        [attr.aria-label]="'Editar ' + rotular(termo)"
-                        [attr.aria-pressed]="selecionado() === indice"
-                        (click)="selecionado.set(indice)"
-                    >
-                        <span class="termos__identidade">
-                            <strong
-                                >{{ termo.sinal === -1 ? "− " : ""
-                                }}{{ rotular(termo, true) }}</strong
-                            >
-                            <small>{{ detalhe(termo) }}</small>
-                        </span>
-                    </button>
-                    @if (valor(termo) !== null && !conta(termo)) {
-                        <app-step-input
-                            fichaTermoControles
-                            tamanho="compacto"
-                            [min]="limites(termo).min"
-                            [max]="limites(termo).max"
-                            [valorExterno]="valor(termo)"
-                            [ariaRotulo]="nomeValor(termo) + ' do termo ' + (indice + 1)"
-                            (valorAlterado)="alterarValor(indice, $event)"
-                        />
-                    }
-                </app-ficha-termo>
-            </div>
-        } @empty {
-            <app-estado-vazio
-                tamanho="compacto"
-                titulo="Monte sua rolagem"
-                linhaApoio="Adicione dados, atributos, números ou uma conta pelos controles abaixo."
-            />
-        }
-    </div>
-
-    <div class="editor__grupo">
-        <span class="editor__rotulo">Adicionar dados</span>
-        <div class="editor__grade">
-            @for (face of faces; track face) {
+                    Bônus fixo
+                </button>
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="uso() === 'QUANTIDADE'"
+                    (click)="uso.set('QUANTIDADE')"
+                >
+                    Quantidade de dados
+                </button>
+            </app-segmentado>
+            <app-campo rotulo="Conta">
+                <input
+                    class="campo__controle"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="(FOR+VIG)*2"
+                    [value]="escrita()"
+                    (input)="escrever($event)"
+                    (keydown.enter)="adicionarConta()"
+                />
+            </app-campo>
+            @if (uso() === "QUANTIDADE") {
+                <app-seletor
+                    rotulo="Dado da conta"
+                    [opcoes]="opcoesFaces"
+                    [ngModel]="facesConta()"
+                    (ngModelChange)="facesConta.set($event)"
+                />
+            }
+            <div class="editor__linha">
+                <span class="editor__nota" aria-live="polite">{{ leituraConta() }}</span>
                 <button
                     app-botao
                     variante="secundario"
                     estilo="contorno"
                     tamanho="pequeno"
-                    posicaoIcone="esquerda"
                     type="button"
-                    [attr.aria-label]="'Adicionar d' + face"
-                    (click)="adicionarDado(face)"
+                    [disabled]="!podeAdicionarConta()"
+                    (click)="adicionarConta()"
                 >
-                    <app-icone [nome]="icone(face)" />d{{ face }}
+                    Adicionar conta
                 </button>
-            }
+            </div>
         </div>
-    </div>
-
-    <div class="editor__grupo">
-        <span class="editor__rotulo">Adicionar atributo ou bônus</span>
-        <div class="termos__atributo">
-            <app-seletor
-                rotulo="Atributo para adicionar"
-                [opcoes]="atributos"
-                [ngModel]="atributo()"
-                (ngModelChange)="atributo.set($event)"
-            />
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                aria-label="Adicionar atributo"
-                (click)="adicionarFonte(atributo())"
-            >
-                Adicionar
-            </button>
-        </div>
-        <div class="editor__grade">
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                (click)="adicionarFonte('NIVEL')"
-            >
-                Nível
-            </button>
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                (click)="adicionarNumero()"
-            >
-                Número
-            </button>
-        </div>
-    </div>
-
-    <div class="editor__grupo editor__divisor">
-        <span class="editor__rotulo">Adicionar uma conta</span>
-        <app-segmentado rotulo="Para que serve a conta" [fluido]="true">
-            <button
-                app-segmentado-item
-                type="button"
-                [ativo]="uso() === 'BONUS'"
-                (click)="uso.set('BONUS')"
-            >
-                Bônus fixo
-            </button>
-            <button
-                app-segmentado-item
-                type="button"
-                [ativo]="uso() === 'QUANTIDADE'"
-                (click)="uso.set('QUANTIDADE')"
-            >
-                Quantidade de dados
-            </button>
-        </app-segmentado>
-        <app-campo rotulo="Conta">
-            <input
-                class="campo__controle"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="(FOR+VIG)*2"
-                [value]="escrita()"
-                (input)="escrever($event)"
-                (keydown.enter)="adicionarConta()"
-            />
-        </app-campo>
-        @if (uso() === "QUANTIDADE") {
-            <app-seletor
-                rotulo="Dado da conta"
-                [opcoes]="opcoesFaces"
-                [ngModel]="facesConta()"
-                (ngModelChange)="facesConta.set($event)"
-            />
-        }
-        <div class="editor__linha">
-            <span class="editor__nota" aria-live="polite">{{ leituraConta() }}</span>
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                [disabled]="!podeAdicionarConta()"
-                (click)="adicionarConta()"
-            >
-                Adicionar conta
-            </button>
-        </div>
-    </div>
-
-    <div class="editor__linha editor__divisor">
-        <span class="editor__nota">Repetir a rolagem</span>
-        <app-step-input
-            tamanho="compacto"
-            ariaRotulo="Número de rolagens"
-            [min]="1"
-            [max]="repeticoesMaximas"
-            [valorExterno]="formula().repeticoes"
-            (valorAlterado)="repetir($event)"
-        />
-    </div>
-</div>
-
-<div class="termos__inspecao">
-    @if (peca(); as escolhida) {
+    } @else if (peca(); as escolhida) {
         <app-montador-editor-termo
             [peca]="escolhida"
-            [indice]="selecionado()"
             [ambiente]="ambiente()"
             [detalhe]="detalhe(escolhida)"
             (alterar)="substituir($event)"
+            (remover)="remover()"
         />
     } @else {
-        <p class="editor__nota">Escolha um termo para mudar o sinal, o tipo de dano e as opções.</p>
+        <p class="editor__nota">Escolha um dado ou um atributo abaixo.</p>
     }
+
+    <ng-container *ngTemplateOutlet="repetirBloco; context: { $implicit: 'na-gaveta' }" />
 </div>
+
+<div class="termos__bandeja">
+    <div class="termos__dados">
+        @for (face of faces; track face) {
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                posicaoIcone="acima"
+                type="button"
+                [attr.aria-label]="'Adicionar d' + face"
+                (click)="adicionarDado(face)"
+            >
+                <app-icone [nome]="icone(face)" />d{{ face }}
+            </button>
+        }
+        <button
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            class="termos__abrir-atributos"
+            [attr.aria-expanded]="atributosAbertos()"
+            (click)="atributosAbertos.set(!atributosAbertos())"
+        >
+            + Atributo
+        </button>
+    </div>
+
+    <div class="editor__atributos" [class.editor__atributos--recolhidos]="!atributosAbertos()">
+        @for (atributo of atributos(); track atributo.valor) {
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="pequeno"
+                type="button"
+                [attr.aria-label]="'Adicionar ' + atributo.nome"
+                (click)="adicionarFonte(atributo.valor)"
+            >
+                {{ atributo.sigla }} <small>{{ atributo.total }}</small>
+            </button>
+        }
+    </div>
+
+    <div class="termos__outros">
+        <button
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            aria-label="Adicionar Nível"
+            (click)="adicionarFonte('NIVEL')"
+        >
+            + Nível
+        </button>
+        <button
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="pequeno"
+            type="button"
+            aria-label="Adicionar número"
+            (click)="adicionarNumero()"
+        >
+            + Número
+        </button>
+        <button
+            app-botao
+            variante="secundario"
+            estilo="texto"
+            tamanho="pequeno"
+            type="button"
+            [attr.aria-pressed]="contaAberta()"
+            (click)="contaAberta.set(!contaAberta())"
+        >
+            + Conta
+        </button>
+        <ng-container *ngTemplateOutlet="repetirBloco; context: { $implicit: 'na-bandeja' }" />
+    </div>
+</div>
+
+<ng-template #repetirBloco let-lugar>
+    @if (formula().pecas.length) {
+        <span class="termos__repetir" [class]="'termos__repetir--' + lugar">
+            <span class="editor__nota">Repetir</span>
+            <app-step-input
+                tamanho="compacto"
+                ariaRotulo="Número de rolagens"
+                [min]="1"
+                [max]="repeticoesMaximas"
+                [valorExterno]="formula().repeticoes"
+                (valorAlterado)="repetir($event)"
+            />
+        </span>
+    }
+</ng-template>

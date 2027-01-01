@@ -286,6 +286,8 @@ export interface DadosRoladosDto {
   readonly tipoDano?: TipoDanoEnum;
   /** Composto (m3-18): o subtotal entra no par 50/50. */
   readonly composto?: ParTipoDano;
+  /** O tipo de dano do dado na 5.0.0, pelo código do motor dela. */
+  readonly codigoDano?: string;
 }
 
 /** Contribuição de um atributo na rolagem (valor já com sinal). */
@@ -305,6 +307,13 @@ export interface GrupoDanoDto {
   readonly composto?: boolean;
 }
 
+/** O total de um tipo de dano da 5.0.0, pelo código do motor dela. Sem `codigo`, é o dano sem tipo. */
+export interface DanoRoladoDto {
+  readonly codigo?: string;
+  readonly nome: string;
+  readonly total: number;
+}
+
 /** Resultado de uma rolagem: dados rolados, atributos aplicados, constante, grupos por tipo e o total. */
 export interface ResultadoRolagemDto {
   readonly dados: readonly DadosRoladosDto[];
@@ -322,6 +331,8 @@ export interface ResultadoRolagemDto {
    * resultado deve iterar `subResultados` para mostrar as N rolagens separadamente.
    */
   readonly subResultados?: readonly ResultadoRolagemDto[];
+  /** Quanto saiu de cada tipo de dano, na 5.0.0. */
+  readonly danos?: readonly DanoRoladoDto[];
 }
 
 // ── Runner de preset encadeado (m3-21) ───────────────────────────────────────

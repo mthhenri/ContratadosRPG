@@ -1,85 +1,102 @@
 @use "./editor" as editor;
-@use "tema/breakpoints" as bp;
 
-// Uma coluna na janela estreita; montagem e termo escolhido lado a lado quando cabem.
+// A gaveta da peça escolhida rola sozinha; a bandeja do que se soma fica presa embaixo.
 :host {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-16);
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    gap: var(--space-8);
     min-width: 0;
+    min-height: 0;
 }
 
 @include editor.comum;
 
 .termos {
-    &__montagem,
-    &__inspecao {
+    &__gaveta {
         display: flex;
         flex-direction: column;
-        gap: var(--space-16);
-        min-width: 0;
-    }
-
-    &__inspecao {
-        padding-top: var(--space-12);
-        border-top: 1px solid var(--border);
-    }
-
-    &__termo {
+        flex: 1 1 0;
+        gap: var(--space-8);
+        min-height: 112px;
+        overflow-y: auto;
+        padding: var(--space-8);
+        border: 1px solid var(--border);
         border-radius: var(--radius-control);
 
-        &--escolhido {
-            box-shadow:
-                0 0 0 1px var(--accent-border),
-                0 0 12px var(--accent-dim);
+        > * {
+            flex: none;
         }
     }
 
-    &__escolher {
-        justify-content: flex-start;
-        text-align: left;
-        min-width: 44px;
-        min-height: 44px;
-        padding: var(--space-4);
-    }
-
-    &__identidade {
+    &__bandeja {
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
-        white-space: normal;
-        text-transform: none;
-        overflow-wrap: anywhere;
+        flex: none;
+        gap: var(--space-8);
+    }
 
-        strong {
-            font: 600 13px var(--font-mono);
-        }
+    &__dados {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: var(--space-8);
 
-        small {
-            font: 13px/1.2 var(--font-sans);
-            color: var(--text-dim);
+        > button {
+            justify-content: center;
+            min-width: 0;
+            padding: var(--space-4);
         }
     }
 
-    &__atributo {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+    &__abrir-atributos {
+        display: none !important;
+    }
+
+    &__outros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+
+        > button {
+            flex: 1;
+        }
+    }
+
+    &__repetir {
+        display: flex;
         align-items: center;
         gap: var(--space-8);
+
+        &--na-bandeja {
+            margin-left: auto;
+        }
+
+        &--na-gaveta {
+            display: none;
+        }
     }
 }
 
-@container montador (min-width: 640px) {
-    :host {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+// Na janela estreita os atributos abrem pelo botão, e o repetir sobe para a gaveta.
+@container montador (max-width: 560px) {
+    .termos__dados {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .termos__inspecao {
-        position: sticky;
-        top: 0;
-        padding: 0 0 0 var(--space-16);
-        border-top: 0;
-        border-left: 1px solid var(--border);
+    .termos__dados > .termos__abrir-atributos {
+        display: inline-flex !important;
+    }
+
+    .termos__repetir--na-bandeja {
+        display: none;
+    }
+
+    .termos__repetir--na-gaveta {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .editor__atributos.editor__atributos--recolhidos {
+        display: none;
     }
 }

@@ -154,6 +154,8 @@ export interface RolagemHistoricoListarDto {
  */
 export interface RolagemFeedListarDto {
   readonly campanhaId: number;
+  /** Quantas trazer, das mais recentes. */
+  readonly limite: number;
 }
 
 /** O feed que um membro vê — `ehMestre` já resolvido pela service (papel do solicitante). */
@@ -161,12 +163,13 @@ export interface RolagemFeedMembroListarDto {
   readonly campanhaId: number;
   readonly usuarioId: number;
   readonly ehMestre: boolean;
+  readonly limite: number;
 }
 
 /**
  * Listagem **paginada** de rolagens `PUBLICA` de uma campanha (m8-02) —
  * alimenta o painel de espectador e a prévia de jogador (`shared/dtos/campanha`). Diferente de
- * `RolagemFeedMembroListarDto` (feed de atividade recente, teto de 50 linhas, inclui
+ * `RolagemFeedMembroListarDto` (feed sem página, com as mais recentes até o `limite`, inclui
  * `PRIVADA` do autor/mestre): aqui o recorte é sempre e só `PUBLICA`, qualquer que seja quem
  * pede — por isso não carrega `usuarioId`/`ehMestre`.
  */

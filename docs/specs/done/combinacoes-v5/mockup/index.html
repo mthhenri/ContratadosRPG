@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratados 5: combinações</title>
+<style>
+:root {
+  --bg: #101112; --surface: #17191b; --surface-2: #232527;
+  --border: rgba(255,255,255,.1); --border-forte: rgba(255,255,255,.18);
+  --text: #f1f2f3; --dim: #c3c8cf; --mute: #9aa1a9;
+  --accent: #17a34a; --accent-texto: #06140b;
+  --accent-dim: color-mix(in srgb, var(--accent) 14%, transparent);
+  --fisico: #ef4444; --balistico: #3b82f6; --explosao: #f97316; --quimico: #22c55e; --mental: #8c95a2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Geist, system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pagina { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+.sub { color: var(--mute); margin: 0 0 16px; }
+.troca { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
+.grupo { display: flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
+.grupo button { border: 0; background: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; color: var(--dim); min-height: 36px; }
+.grupo button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texto); }
+.ideia { margin: 0 0 16px; color: var(--dim); min-height: 44px; }
+
+
+.cartao { background: var(--surface); border: 1px solid var(--border-forte); padding: 0 16px 16px; margin: 0 auto; max-width: 950px; }
+.cartao.fone { max-width: 360px; padding: 0 10px 12px; }
+.titulo { display: flex; align-items: center; gap: 10px; }
+.titulo h2 { margin: 0 auto 0 -16px; background: var(--text); color: var(--bg); font-size: 14px; padding: 8px 28px 8px 16px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.fone .titulo h2 { margin-left: -10px; }
+.tecla { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; min-height: 36px; padding: 0 12px; font-weight: 600; }
+.fone .tecla { min-height: 44px; }
+.tecla:hover { border-color: var(--accent); }
+.tecla.forte { background: var(--accent); border-color: var(--accent); color: var(--accent-texto); }
+.tecla.leve { background: none; }
+.lista { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; margin-top: 12px; }
+.fone .grade { grid-template-columns: 1fr; }
+.combo { background: var(--surface-2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.topo { display: flex; align-items: center; gap: 8px; }
+.topo b { margin-right: auto; font-size: 15px; }
+.energia { font: 600 12px ui-monospace, Consolas, monospace; color: var(--balistico); }
+.icone { font: 700 10px ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+.formula { font: 600 13px ui-monospace, Consolas, monospace; color: var(--dim); overflow-wrap: anywhere; }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 600 13px ui-monospace, Consolas, monospace; }
+.res .total { font-size: 22px; color: var(--accent); font-weight: 800; }
+.d { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--cor, var(--mute)) 60%, transparent); color: var(--cor, var(--text)); }
+
+/* A: passos empilhados */
+.passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.passos li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; position: relative; padding: 6px 0; }
+.passos li::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--border-forte); }
+.passos li:first-child::before { top: 16px; }
+.passos li:last-child::before { bottom: calc(100% - 16px); }
+.bola { z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border-forte); display: grid; place-items: center; font: 700 11px ui-monospace, Consolas, monospace; }
+li.feito .bola { background: var(--accent); border-color: var(--accent); color: var(--accent-texto); }
+li.vez .bola { border-color: var(--accent); }
+.passos .res { margin-top: 4px; }
+
+/* B: trilho */
+.trilho { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.elo { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; min-width: 130px; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.elo.vez { border-color: var(--accent); background: var(--accent-dim); }
+.seta { align-self: center; color: var(--mute); }
+.fone .trilho { flex-direction: column; }
+.fone .seta { transform: rotate(90deg); }
+
+/* C: cartelas e janela de execução */
+.cartela { text-align: left; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 12px; display: flex; flex-direction: column; gap: 6px; min-height: 92px; }
+.cartela:hover { border-color: var(--accent); }
+.pontos { display: flex; gap: 4px; flex-wrap: wrap; }
+.pontos span { font: 600 11px ui-monospace, Consolas, monospace; border: 1px solid var(--border-forte); border-radius: 99px; padding: 1px 8px; color: var(--dim); }
+.janela { margin: 14px auto 0; max-width: 460px; border: 1px solid var(--accent); border-radius: 12px; padding: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+
+/* Montar uma combinação: igual nas três */
+.editor { margin-top: 12px; border: 1px dashed var(--border-forte); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.editor input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; min-height: 40px; padding: 0 12px; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linha.passo-ed { background: var(--surface-2); border-radius: 8px; padding: 6px 10px; flex-wrap: nowrap; }
+.linha.passo-ed .formula { margin-right: auto; }
+.nota { color: var(--mute); font-size: 13px; max-width: 950px; margin: 14px auto 0; }
+</style>
+</head>
+<body>
+<div class="pagina">
+<h1>Combinações salvas, com passos</h1>
+<p class="sub">Toque em Rolar para ver o encadeamento acontecer. Os números são sorteados.</p>
+<div class="troca">
+  <div class="grupo" id="opcao"></div>
+  <div class="grupo" id="tela"></div>
+</div>
+<p class="ideia" id="ideia"></p>
+<div class="cartao" id="cartao"></div>
+<p class="nota"><b>Vale para as três:</b> um passo pode ser um <b>ataque</b> (arma ou soco, com as habilidades dele; já traz o teste e o dano), um <b>teste</b>, uma <b>rolagem</b> escrita no montador ou uma <b>habilidade</b> que só gasta Energia. O ataque acompanha a arma: se ela mudar, a combinação muda junto. Os combos do cartão Ataques passam a ser combinações e continuam aparecendo lá.</p>
+</div>
+<script>
+const COMBOS = [
+  { nome: "Facada dupla", e: 2, passos: [
+    { tipo: "Ataque", nome: "Faca tática", f: "LUTA 2d20 +2", r: [20] },
+    { tipo: "Dano", nome: "Faca tática", f: "1d6 + FOR [Físico]", r: [6, "fisico"] },
+    { tipo: "Ataque", nome: "Segunda facada, 2 E", f: "LUTA 2d20 +2", r: [20] } ] },
+  { nome: "Frasco ácido", e: 0, passos: [
+    { tipo: "Teste", nome: "Pontaria", f: "1d20 + 2", r: [20] },
+    { tipo: "Rolagem", nome: "Dano do frasco", f: "2d6 [Químico] + 1d4 [Físico]", r: [6, "quimico", 6, "quimico", 4, "fisico"] } ] },
+  { nome: "Primeiros socorros", e: 1, passos: [
+    { tipo: "Habilidade", nome: "Socorro rápido, 1 E", f: "gasta Energia", r: [] },
+    { tipo: "Teste", nome: "Medicina, DT 15", f: "3d20 + 2", r: [20] },
+    { tipo: "Rolagem", nome: "Cura", f: "2d4 + MED", r: [4, "", 4, ""] } ] },
+];
+const OPCOES = {
+  A: ["A · Passos à vista", "Cada combinação mostra os passos um embaixo do outro, com o resultado de cada um ali mesmo. Dá para rolar qualquer passo de novo."],
+  B: ["B · Trilho", "Os passos viram uma linha, e um botão só faz sempre o próximo. É a mais baixa: cabem mais combinações na tela."],
+  C: ["C · Cartelas", "Só o nome e os passos em etiquetas. Tocar abre uma janela que conduz um passo por vez, como a de ataque. É a melhor no telefone."],
+};
+let opcao = "A", fone = false, aberta = null, editando = false;
+const feitos = COMBOS.map(() => []);
+const sortear = (faces) => 1 + Math.floor(Math.random() * faces);
+function rolarPasso(i, j) {
+  const p = COMBOS[i].passos[j];
+  if (!p.r.length) { feitos[i][j] = { dados: [], total: null }; return; }
+  const dados = [];
+  for (let k = 0; k < p.r.length; k += 2) dados.push([sortear(p.r[k]), p.r[k + 1] || ""]);
+  const bonus = /\+ ?2/.test(p.f) ? 2 : /FOR/.test(p.f) ? 1 : /MED/.test(p.f) ? 5 : 0;
+  feitos[i][j] = { dados, total: dados.reduce((s, d) => s + d[0], bonus) };
+}
+const proximo = (i) => { const n = COMBOS[i].passos.findIndex((_, j) => !feitos[i][j]); return n; };
+function resultado(r) {
+  if (!r) return "";
+  if (r.total === null) return '<div class="res">Energia gasta</div>';
+  return '<div class="res"><span class="total">' + r.total + "</span>" + r.dados.map(([v, t]) => '<span class="d"' + (t ? ' style="--cor:var(--' + t + ')"' : "") + ">" + v + "</span>").join("") + "</div>";
+}
+const cab = (c) => '<div class="topo"><b>' + c.nome + "</b>" + (c.e ? '<span class="energia">' + c.e + " E</span>" : "") + '<button class="tecla leve" data-editar aria-label="Editar ' + c.nome + '">Editar</button></div>';
+const verbo = (p) => (p.tipo === "Habilidade" ? "Usar" : "Rolar");
+const desenhos = {
+  A: () => '<div class="grade">' + COMBOS.map((c, i) => '<div class="combo">' + cab(c) + '<ol class="passos">' + c.passos.map((p, j) => {
+    const vez = proximo(i) === j;
+    return '<li class="' + (feitos[i][j] ? "feito" : vez ? "vez" : "") + '"><span class="bola">' + (j + 1) + '</span><div><div class="icone">' + p.tipo + "</div><div>" + p.nome + '</div><div class="formula">' + p.f + "</div>" + resultado(feitos[i][j]) + '</div><button class="tecla' + (vez ? " forte" : "") + '" data-rolar="' + i + "," + j + '">' + verbo(p) + "</button></li>";
+  }).join("") + "</ol>" + (proximo(i) < 0 ? '<button class="tecla leve" data-zerar="' + i + '">Recomeçar</button>' : "") + "</div>").join("") + "</div>",
+  B: () => '<div class="lista">' + COMBOS.map((c, i) => {
+    const n = proximo(i);
+    return '<div class="combo">' + cab(c) + '<div class="trilho">' + c.passos.map((p, j) => (j ? '<span class="seta">→</span>' : "") + '<button class="elo' + (n === j ? " vez" : "") + '" data-rolar="' + i + "," + j + '"><span class="icone">' + p.tipo + "</span><span>" + p.nome + "</span>" + (feitos[i][j] ? resultado(feitos[i][j]) : '<span class="formula">' + p.f + "</span>") + "</button>").join("") + "</div>" + (n < 0 ? '<button class="tecla leve" data-zerar="' + i + '">Recomeçar</button>' : '<button class="tecla forte" data-rolar="' + i + "," + n + '">' + verbo(c.passos[n]) + ": " + c.passos[n].nome + "</button>") + "</div>";
+  }).join("") + "</div>",
+  C: () => '<div class="grade">' + COMBOS.map((c, i) => '<button class="cartela" data-abrir="' + i + '"><span class="topo"><b>' + c.nome + "</b>" + (c.e ? '<span class="energia">' + c.e + ' E</span>' : "") + '</span><span class="pontos">' + c.passos.map((p) => "<span>" + p.tipo + "</span>").join("") + "</span></button>").join("") + "</div>" + (aberta === null ? "" : janela(aberta)),
+};
+function janela(i) {
+  const c = COMBOS[i], n = proximo(i), p = c.passos[n < 0 ? c.passos.length - 1 : n];
+  return '<div class="janela">' + cab(c) + '<div class="pontos">' + c.passos.map((_, j) => "<span>" + (feitos[i][j] ? "✓ " : "") + (j + 1) + "</span>").join("") + "</div>" + c.passos.map((q, j) => (feitos[i][j] ? '<div><div class="icone">' + q.tipo + ", " + q.nome + "</div>" + resultado(feitos[i][j]) + "</div>" : "")).join("") + (n < 0 ? '<button class="tecla forte" data-zerar="' + i + '">Recomeçar</button>' : '<div><div class="icone">' + p.tipo + "</div><div>" + p.nome + '</div><div class="formula">' + p.f + '</div></div><button class="tecla forte" data-rolar="' + i + "," + n + '">' + verbo(p) + "</button>") + '<button class="tecla leve" data-fechar>Fechar</button></div>';
+}
+const editor = () => '<div class="editor"><div class="icone">Montar combinação</div><input value="Facada dupla" aria-label="Nome">' + COMBOS[0].passos.filter((p) => p.tipo !== "Dano").map((p, j) => '<div class="linha passo-ed"><b>' + (j + 1) + "</b><span>" + p.tipo + '</span><span class="formula">' + p.nome + (p.tipo === "Ataque" ? " · teste e dano" : "") + '</span><button class="tecla leve" aria-label="Subir">↑</button><button class="tecla leve" aria-label="Tirar">×</button></div>').join("") + '<div class="linha"><span class="icone">Juntar passo</span><button class="tecla">+ Ataque</button><button class="tecla">+ Teste</button><button class="tecla">+ Rolagem</button><button class="tecla">+ Habilidade</button></div><div class="linha"><button class="tecla forte" data-guardar>Guardar</button><button class="tecla leve" data-guardar>Cancelar</button></div><div class="formula">"+ Rolagem" abre o montador (a Fita) e devolve a fórmula para o passo.</div></div>';
+function pintar() {
+  document.getElementById("opcao").innerHTML = Object.entries(OPCOES).map(([k, [n]]) => '<button data-opcao="' + k + '" aria-pressed="' + (k === opcao) + '">' + n + "</button>").join("");
+  document.getElementById("tela").innerHTML = [["Computador", false], ["Telefone", true]].map(([n, v]) => '<button data-fone="' + v + '" aria-pressed="' + (v === fone) + '">' + n + "</button>").join("");
+  document.getElementById("ideia").textContent = OPCOES[opcao][1];
+  const cartao = document.getElementById("cartao");
+  cartao.classList.toggle("fone", fone);
+  cartao.innerHTML = '<div class="titulo"><h2>Combinações salvas</h2><button class="tecla" data-editar>Nova combinação</button></div>' + (editando ? editor() : "") + desenhos[opcao]();
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.opcao) { opcao = d.opcao; aberta = null; }
+  if (d.fone) fone = d.fone === "true";
+  if (d.rolar) rolarPasso(...d.rolar.split(",").map(Number));
+  if (d.zerar) feitos[d.zerar].length = 0;
+  if (d.abrir) aberta = Number(d.abrir);
+  if ("fechar" in d) aberta = null;
+  if ("editar" in d) editando = true;
+  if ("guardar" in d) editando = false;
+  pintar();
+});
+pintar();
+</script>
+</body>
+</html>

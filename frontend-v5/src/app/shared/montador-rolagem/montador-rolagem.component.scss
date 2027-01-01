@@ -15,16 +15,28 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    gap: var(--space-12);
-    padding: var(--space-12) var(--space-16) var(--space-16);
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
 
     &__guia {
         flex: none;
     }
 
     &__modelos,
-    app-campo {
+    &__formula {
         flex: none;
+    }
+
+    &__formula {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+
+        > app-campo,
+        > app-montador-fita {
+            flex: 1;
+            min-width: 0;
+        }
     }
 
     &__visor {
@@ -36,6 +48,12 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
+        max-height: 30%;
+        overflow-y: auto;
+
+        &:empty {
+            display: none;
+        }
     }
 
     &__faixa {
@@ -54,8 +72,11 @@
         }
     }
 
+    // O editor ocupa o que sobra; só numa janela muito baixa ele inteiro rola.
     &__corpo {
         container: montador / inline-size;
+        display: flex;
+        flex-direction: column;
         flex: 1;
         min-height: 0;
         overflow-y: auto;
@@ -86,18 +107,16 @@
 
     &__rodape {
         flex: none;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
         gap: var(--space-8);
-        padding-top: var(--space-12);
+        padding-top: var(--space-8);
         border-top: 1px solid var(--border);
 
         > button {
-            flex: 1;
             justify-content: center;
-        }
-
-        > .montador__rolar {
-            flex: 1.4;
+            min-width: 0;
+            padding-inline: var(--space-4);
         }
     }
 
@@ -125,6 +144,7 @@
     @include bp.mobile {
         &__guia,
         &__modelos button,
+        &__escrever,
         &__visor,
         &__rodape button {
             min-height: bp.$alvo-toque;
