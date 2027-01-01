@@ -1,158 +1,261 @@
 import {
-  Body,
-  Controller,
-  DefaultValuePipe,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+    Controller,
+    DefaultValuePipe,
+    Delete,
+    Get,
+    Param,
+    ParseIntPipe,
+    Post,
+    Put,
+    Query,
+} from "@nestjs/common";
 import type {
-  BuscaCampanhaResultadoDto,
-  PaginaCadernoAlterarDto,
-  PaginaCadernoCriarDto,
-  PaginaCadernoDto,
-  PaginaCadernoEsquadraoAlteradaDto,
-  PaginaCadernoEsquadraoAlterarDto,
-  PaginaCadernoEsquadraoCriarDto,
-  PaginaCadernoEsquadraoEstadoDto,
-  PaginaCadernoPrivacidadeAlteradaDto,
-  PaginaCadernoPrivacidadeAlterarDto,
-  PaginaCadernoResumoDto,
-} from '@contratados-rpg/shared/dtos/pagina-caderno';
-import { BuscaCampanhaFonteEnum } from '@contratados-rpg/shared/enums';
-import type { PaginatedResult } from '@contratados-rpg/shared/interfaces';
+    BuscaCampanhaDto,
+    BuscaCampanhaResultadoDto,
+    PaginaCadernoAlterarDto,
+    PaginaCadernoCriarDto,
+    PaginaCadernoDto,
+    PaginaCadernoEsquadraoAlteradaDto,
+    PaginaCadernoEsquadraoAlterarDto,
+    PaginaCadernoEsquadraoCriarDto,
+    PaginaCadernoEsquadraoEstadoDto,
+    PaginaCadernoExcluirDto,
+    PaginaCadernoListarDto,
+    PaginaCadernoMembroListarDto,
+    PaginaCadernoPrivacidadeAlteradaDto,
+    PaginaCadernoPrivacidadeAlterarDto,
+    PaginaCadernoRecuperarDto,
+    PaginaCadernoResumoDto,
+} from "@contratados-rpg/shared/dtos/pagina-caderno";
+import type { BuscaCampanhaFonteEnum } from "@contratados-rpg/shared/enums";
+import type { PaginatedResult } from "@contratados-rpg/shared/interfaces";
+import { ActiveUser, BodyOrEmpty } from "../../../core/decorators";
+import { DocumentarController } from "../../../core/openapi";
+import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { BuscaCampanhaFontesPipe } from "../pipes/busca-campanha-fontes.pipe";
+import { PaginaCadernoService } from "../services/pagina-caderno.service";
 
-import { ActiveUser } from '../../../core/decorators';
-import { DocumentarController } from '../../../core/openapi';
-import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
-import { BuscaCampanhaFontesPipe } from '../pipes/busca-campanha-fontes.pipe';
-import { PaginaCadernoService } from '../services/pagina-caderno.service';
-
-/** Endpoints protegidos do caderno; ids de rota são apenas mesclados aos DTOs. */
+/** HTTP fino do caderno; a service é o único árbitro de papéis e autoria. */
 @Controller()
-@DocumentarController('Caderno')
+@DocumentarController("Caderno")
 export class PaginaCadernoController {
-  constructor(private readonly service: PaginaCadernoService) {}
+    constructor(private readonly paginaCadernoService: PaginaCadernoService) {}
 
-  @Get('campanha/:campanhaId/caderno/paginas')
-  listar(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoResumoDto[]> {
-    return this.service.listarPaginas({ campanhaId }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/caderno/paginas")
+    async listar(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoResumoDto[]> {
+        const paginaCadernoListarDto: PaginaCadernoListarDto = {
+            campanhaId: campanhaId,
+        };
 
-  @Get('campanha/:campanhaId/caderno/esquadrao/paginas')
-  listarEsquadrao(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoResumoDto[]> {
-    return this.service.listarPaginasEsquadrao({ campanhaId }, usuarioAtivo);
-  }
+        const paginas = await this.paginaCadernoService.listarPaginas(paginaCadernoListarDto, usuarioAtivo);
 
-  @Get('campanha/:campanhaId/caderno/membros/:usuarioId/paginas')
-  listarMembro(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Param('usuarioId', ParseIntPipe) usuarioId: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoResumoDto[]> {
-    return this.service.listarPaginasMembro({ campanhaId, usuarioId }, usuarioAtivo);
-  }
+        return paginas;
+    }
 
-  @Get('pagina-caderno/:id')
-  recuperar(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoDto> {
-    return this.service.recuperarPagina({ id }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/caderno/esquadrao/paginas")
+    async listarEsquadrao(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoResumoDto[]> {
+        const paginaCadernoListarDto: PaginaCadernoListarDto = {
+            campanhaId: campanhaId,
+        };
 
-  @Post('campanha/:campanhaId/caderno/paginas')
-  criar(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: PaginaCadernoCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoDto> {
-    return this.service.criarPagina({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        const paginas = await this.paginaCadernoService.listarPaginasEsquadrao(paginaCadernoListarDto, usuarioAtivo);
 
-  @Post('campanha/:campanhaId/caderno/esquadrao/paginas')
-  criarEsquadrao(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Body() dto: PaginaCadernoEsquadraoCriarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoEsquadraoEstadoDto> {
-    return this.service.criarPaginaEsquadrao({ ...dto, campanhaId }, usuarioAtivo);
-  }
+        return paginas;
+    }
 
-  @Get('pagina-caderno/:id/esquadrao/estado')
-  recuperarEstadoEsquadrao(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoEsquadraoEstadoDto> {
-    return this.service.recuperarEstadoPaginaEsquadrao({ id }, usuarioAtivo);
-  }
+    @Get("campanha/:campanhaId/caderno/membros/:usuarioId/paginas")
+    async listarMembro(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @Param("usuarioId", ParseIntPipe) usuarioId: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoResumoDto[]> {
+        const paginaCadernoMembroListarDto: PaginaCadernoMembroListarDto = {
+            campanhaId: campanhaId,
+            usuarioId: usuarioId,
+        };
 
-  @Put('pagina-caderno/:id/esquadrao/alteracoes')
-  alterarEsquadrao(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: PaginaCadernoEsquadraoAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoEsquadraoAlteradaDto> {
-    return this.service.alterarPaginaEsquadrao({ ...dto, id }, usuarioAtivo);
-  }
+        const paginas = await this.paginaCadernoService.listarPaginasMembro(paginaCadernoMembroListarDto, usuarioAtivo);
 
-  @Delete('pagina-caderno/:id/esquadrao')
-  excluirEsquadrao(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.service.excluirPaginaEsquadrao({ id }, usuarioAtivo);
-  }
+        return paginas;
+    }
 
-  @Put('pagina-caderno/:id/privacidade')
-  alterarPrivacidade(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: PaginaCadernoPrivacidadeAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoPrivacidadeAlteradaDto> {
-    return this.service.alterarPrivacidade({ ...dto, id }, usuarioAtivo);
-  }
+    @Get("pagina-caderno/:id")
+    async recuperar(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoDto> {
+        const paginaCadernoRecuperarDto: PaginaCadernoRecuperarDto = {
+            id: id,
+        };
 
-  @Put('pagina-caderno/:id')
-  alterar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: PaginaCadernoAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginaCadernoDto> {
-    return this.service.alterarPagina({ ...dto, id }, usuarioAtivo);
-  }
+        const pagina = await this.paginaCadernoService.recuperarPagina(paginaCadernoRecuperarDto, usuarioAtivo);
 
-  @Delete('pagina-caderno/:id')
-  excluir(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<void> {
-    return this.service.excluirPagina({ id }, usuarioAtivo);
-  }
+        return pagina;
+    }
 
-  @Get('campanha/:campanhaId/busca')
-  buscar(
-    @Param('campanhaId', ParseIntPipe) campanhaId: number,
-    @Query('termo') termo: string,
-    @Query('fontes', new BuscaCampanhaFontesPipe())
-    fontes: BuscaCampanhaFonteEnum[] | undefined,
-    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina: number,
-    @Query('limite', new DefaultValuePipe(20), ParseIntPipe) limite: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<PaginatedResult<BuscaCampanhaResultadoDto>> {
-    return this.service.buscarCampanha(
-      { campanhaId, termo, fontes, pagina, limite },
-      usuarioAtivo,
-    );
-  }
+    @Post("campanha/:campanhaId/caderno/paginas")
+    async criar(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: PaginaCadernoCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoDto> {
+        const paginaCadernoCriarDto: PaginaCadernoCriarDto = {
+            campanhaId: campanhaId,
+            titulo: dto.titulo,
+            conteudoMarkdown: dto.conteudoMarkdown,
+        };
+
+        const pagina = await this.paginaCadernoService.criarPagina(paginaCadernoCriarDto, usuarioAtivo);
+
+        return pagina;
+    }
+
+    @Post("campanha/:campanhaId/caderno/esquadrao/paginas")
+    async criarEsquadrao(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @BodyOrEmpty() dto: PaginaCadernoEsquadraoCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoEsquadraoEstadoDto> {
+        const paginaCadernoEsquadraoCriarDto: PaginaCadernoEsquadraoCriarDto = {
+            campanhaId: campanhaId,
+            titulo: dto.titulo,
+        };
+
+        const criada = await this.paginaCadernoService.criarPaginaEsquadrao(
+            paginaCadernoEsquadraoCriarDto,
+            usuarioAtivo,
+        );
+
+        return criada;
+    }
+
+    @Get("pagina-caderno/:id/esquadrao/estado")
+    async recuperarEstadoEsquadrao(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoEsquadraoEstadoDto> {
+        const paginaCadernoRecuperarDto: PaginaCadernoRecuperarDto = {
+            id: id,
+        };
+
+        const estado = await this.paginaCadernoService.recuperarEstadoPaginaEsquadrao(
+            paginaCadernoRecuperarDto,
+            usuarioAtivo,
+        );
+
+        return estado;
+    }
+
+    @Put("pagina-caderno/:id/esquadrao/alteracoes")
+    async alterarEsquadrao(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: PaginaCadernoEsquadraoAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoEsquadraoAlteradaDto> {
+        const paginaCadernoEsquadraoAlterarDto: PaginaCadernoEsquadraoAlterarDto = {
+            id: id,
+            atualizacao: dto.atualizacao,
+            titulo: dto.titulo,
+            conteudoMarkdown: dto.conteudoMarkdown,
+        };
+
+        const alterada = await this.paginaCadernoService.alterarPaginaEsquadrao(
+            paginaCadernoEsquadraoAlterarDto,
+            usuarioAtivo,
+        );
+
+        return alterada;
+    }
+
+    @Delete("pagina-caderno/:id/esquadrao")
+    async excluirEsquadrao(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const paginaCadernoExcluirDto: PaginaCadernoExcluirDto = {
+            id: id,
+        };
+
+        await this.paginaCadernoService.excluirPaginaEsquadrao(paginaCadernoExcluirDto, usuarioAtivo);
+    }
+
+    @Put("pagina-caderno/:id/privacidade")
+    async alterarPrivacidade(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: PaginaCadernoPrivacidadeAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoPrivacidadeAlteradaDto> {
+        const paginaCadernoPrivacidadeAlterarDto: PaginaCadernoPrivacidadeAlterarDto = {
+            id: id,
+            privado: dto.privado,
+            estado: dto.estado,
+            updatedDate: dto.updatedDate,
+        };
+
+        const alterada = await this.paginaCadernoService.alterarPrivacidade(
+            paginaCadernoPrivacidadeAlterarDto,
+            usuarioAtivo,
+        );
+
+        return alterada;
+    }
+
+    @Put("pagina-caderno/:id")
+    async alterar(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: PaginaCadernoAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginaCadernoDto> {
+        const paginaCadernoAlterarDto: PaginaCadernoAlterarDto = {
+            id: id,
+            titulo: dto.titulo,
+            conteudoMarkdown: dto.conteudoMarkdown,
+            updatedDate: dto.updatedDate,
+        };
+
+        const pagina = await this.paginaCadernoService.alterarPagina(paginaCadernoAlterarDto, usuarioAtivo);
+
+        return pagina;
+    }
+
+    @Delete("pagina-caderno/:id")
+    async excluir(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<void> {
+        const paginaCadernoExcluirDto: PaginaCadernoExcluirDto = {
+            id: id,
+        };
+
+        await this.paginaCadernoService.excluirPagina(paginaCadernoExcluirDto, usuarioAtivo);
+    }
+
+    @Get("campanha/:campanhaId/busca")
+    async buscar(
+        @Param("campanhaId", ParseIntPipe) campanhaId: number,
+        @Query("termo") termo: string,
+        @Query("fontes", new BuscaCampanhaFontesPipe())
+        fontes: BuscaCampanhaFonteEnum[] | undefined,
+        @Query("pagina", new DefaultValuePipe(1), ParseIntPipe) pagina: number,
+        @Query("limite", new DefaultValuePipe(20), ParseIntPipe) limite: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<PaginatedResult<BuscaCampanhaResultadoDto>> {
+        const buscaCampanhaDto: BuscaCampanhaDto = {
+            campanhaId: campanhaId,
+            termo: termo,
+            fontes: fontes,
+            pagina: pagina,
+            limite: limite,
+        };
+
+        const resultados = await this.paginaCadernoService.buscarCampanha(buscaCampanhaDto, usuarioAtivo);
+
+        return resultados;
+    }
 }

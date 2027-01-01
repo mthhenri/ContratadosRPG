@@ -12591,6 +12591,219 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false
     },
+    "PaginaCadernoSemLugarCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "compartilhada": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "titulo",
+            "compartilhada"
+        ],
+        "additionalProperties": false,
+        "description": "O \"+ Página\" do quadro: a página nasce sem lugar; `compartilhada` a faz do esquadrão."
+    },
+    "PaginaCadernoEsquadraoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da recuperação de uma página do esquadrão."
+    },
+    "PaginaCadernoConteudoValidarDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "conteudoMarkdown"
+        ],
+        "additionalProperties": false,
+        "description": "Título e texto como chegaram."
+    },
+    "PaginaCadernoConteudoValidadoDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "conteudoMarkdown"
+        ],
+        "additionalProperties": false,
+        "description": "Título e texto prontos para gravar."
+    },
+    "PaginaCadernoVersaoValidarDto": {
+        "type": "object",
+        "properties": {
+            "updatedDate": {
+                "type": "string"
+            }
+        },
+        "additionalProperties": false,
+        "description": "A versão que o cliente diz ter editado."
+    },
+    "BuscaCampanhaFontesListarDto": {
+        "type": "object",
+        "properties": {
+            "papel": {
+                "type": "string",
+                "enum": [
+                    "MESTRE",
+                    "JOGADOR",
+                    "ESPECTADOR"
+                ]
+            }
+        },
+        "required": [
+            "papel"
+        ],
+        "additionalProperties": false,
+        "description": "O papel de quem busca, que decide as fontes liberadas."
+    },
+    "PaginaCadernoEstadoMontarDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "estado": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "conteudoMarkdown"
+        ],
+        "additionalProperties": false,
+        "description": "O que monta o documento colaborativo de uma privada que vai ao esquadrão."
+    },
+    "PaginaCadernoAtualizacaoDecodificarDto": {
+        "type": "object",
+        "properties": {
+            "atualizacao": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "atualizacao"
+        ],
+        "additionalProperties": false,
+        "description": "Uma atualização colaborativa em base64."
+    },
+    "PaginaCadernoAutoriaValidarDto": {
+        "type": "object",
+        "properties": {
+            "usuarioAutorId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "usuarioAutorId"
+        ],
+        "additionalProperties": false,
+        "description": "O autor gravado, para conferir contra quem pede."
+    },
+    "PaginaCadernoMapearDto": {
+        "type": "object",
+        "properties": {
+            "pagina": {
+                "type": "object",
+                "additionalProperties": true
+            },
+            "somenteLeitura": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "pagina",
+            "somenteLeitura"
+        ],
+        "additionalProperties": false,
+        "description": "A página gravada e se quem a recebe só a lê."
+    },
+    "PaginaCadernoCompartilharDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "titulo": {
+                "type": "string"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "estado": {
+                "type": "string"
+            },
+            "updatedDate": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "id",
+            "titulo",
+            "conteudoMarkdown"
+        ],
+        "additionalProperties": false,
+        "description": "O que é preciso para uma privada passar ao esquadrão."
+    },
+    "PaginaCadernoCompartilhamentoGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "conteudoMarkdown": {
+                "type": "string"
+            },
+            "updatedDate": {
+                "type": "string"
+            },
+            "estadoColaborativo": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "id",
+            "conteudoMarkdown",
+            "updatedDate",
+            "estadoColaborativo"
+        ],
+        "additionalProperties": false,
+        "description": "O compartilhamento já conferido, pronto para gravar."
+    },
     "PaginaCadernoEsquadraoCriarDto": {
         "type": "object",
         "properties": {
