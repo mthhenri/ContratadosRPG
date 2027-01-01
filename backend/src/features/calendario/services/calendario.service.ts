@@ -1,452 +1,444 @@
+import { Injectable } from "@nestjs/common";
 import type {
-  CalendarioAlteradoDto,
-  CalendarioAnexoCriadoDto,
-  CalendarioAnexoCriarDto,
-  CalendarioAnexoExcluirDto,
-  CalendarioPaginaInternoAnunciarDto,
-  CalendarioEventoAlteradoDto,
-  CalendarioEventoAlterarDto,
-  CalendarioEventoCriadoDto,
-  CalendarioEventoCriarDto,
-  CalendarioEventoDto,
-  CalendarioEventoExcluirDto,
-  CalendarioEventoInternoRecuperadoDto,
-  CalendarioEventoOcultoAlteradoDto,
-  CalendarioEventoOcultoAlterarDto,
-  CalendarioHojeAlteradoDto,
-  CalendarioHojeAlterarDto,
-  CalendarioRecuperadoDto,
-  CalendarioRecuperarDto,
-} from '@contratados-rpg/shared/dtos/calendario';
-import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
+    CalendarioAlteradoDto,
+    CalendarioAlvoInternoRecuperarDto,
+    CalendarioAnexoCriadoDto,
+    CalendarioAnexoCriarDto,
+    CalendarioAnexoDto,
+    CalendarioAnexoExcluirDto,
+    CalendarioAnexoInternoContarDto,
+    CalendarioAnexoInternoCriarDto,
+    CalendarioAnexoInternoExistirDto,
+    CalendarioAnexoInternoListarDto,
+    CalendarioAnexoInternoPaginaDto,
+    CalendarioAnexoInternoRecuperarDto,
+    CalendarioAnexoValidarDto,
+    CalendarioEventoDto,
+    CalendarioEventoInternoListarDto,
+    CalendarioEventoInternoRecuperarDto,
+    CalendarioHojeAlteradoDto,
+    CalendarioHojeAlterarDto,
+    CalendarioHojeInternoAlterarDto,
+    CalendarioHojeInternoRecuperarDto,
+    CalendarioJanelaValidarDto,
+    CalendarioMembroRecuperarDto,
+    CalendarioPaginaInternoAnunciarDto,
+    CalendarioRecuperadoDto,
+    CalendarioRecuperarDto,
+} from "@contratados-rpg/shared/dtos/calendario";
+import type { CampanhaMembroInternoRecuperarDto } from "@contratados-rpg/shared/dtos/campanha";
+import { TipoCalendarioAnexoEnum } from "@contratados-rpg/shared/enums";
 import {
-  CALENDARIO_JANELA_MAXIMA_DIAS,
-  CALENDARIO_TITULO_MAXIMO,
-  CALENDARIO_DESCRICAO_MAXIMA,
-  CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR,
-  duracaoCalendarioDias,
-  normalizarCalendarioCor,
-  validarCalendarioData,
-  validarCalendarioIntervalo,
-} from '@contratados-rpg/shared/validators';
-import { Injectable } from '@nestjs/common';
-import { CampanhaGateway } from '../../../core/gateway/campanha.gateway';
+    CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR,
+    CALENDARIO_JANELA_MAXIMA_DIAS,
+    duracaoCalendarioDias,
+    validarCalendarioData,
+    validarCalendarioIntervalo,
+} from "@contratados-rpg/shared/validators";
 import {
-  BusinessException,
-  ResourceNotFoundException,
-  UnauthorizedAccessException,
-} from '../../../core/exceptions';
-import { TransactionService } from '../../../database/transaction.service';
-import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
-import { CampanhaRepository } from '../../campanha/repositories/campanha.repository';
-import { CalendarioAnexoRepository } from '../repositories/calendario-anexo.repository';
+    BusinessException, ResourceNotFoundException, UnauthorizedAccessException,
+} from "../../../core/exceptions";
+import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
+import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
 import {
-  type ContextoCalendario,
-  ehMestre,
-  podeAbrirAlvo,
-  podeEscrever,
-  projetarAnexo,
-} from '../calendario-visibilidade';
-import { CalendarioRepository } from '../repositories/calendario.repository';
+    type ContextoCalendario, ehMestre, podeAbrirAlvo, podeEditarEvento, podeEscrever, projetarAnexo,
+} from "../calendario-visibilidade";
+import { CalendarioAnexoRepository } from "../repositories/calendario-anexo.repository";
+import { CalendarioEventoRepository } from "../repositories/calendario-evento.repository";
+
+/** Como cada recusa de "não encontrado" chama o que não achou. */
+const NOME_ACONTECIMENTO = "Acontecimento";
+const NOME_ANEXO = "Anexo";
+const NOME_DOCUMENTO = "Documento";
+const NOME_PAGINA = "Página do caderno";
 
 /**
- * Calendário do mundo do jogo. Permissão e visibilidade vivem aqui (valem para REST e socket):
- * mestre mexe em tudo e muda o "hoje"; jogador cria e mexe só no que é seu; espectador só lê.
- * Acontecimento oculto e seus anexos nunca chegam a jogador ou espectador — nem na resposta, nem
- * como "existe algo aqui", nem por evento (vai só para a sala do mestre). O que o usuário não pode
- * ver responde 404, como um id inexistente; o que vê e não pode alterar responde 403.
- *
- * Emissão sempre depois de persistir, fora de transação. Edição concorrente: vence a última gravação.
+ * O calendário do mundo do jogo: a leitura, o "hoje" e os anexos. Permissão e visibilidade valem para REST e
+ * socket: o mestre mexe em tudo, o jogador só no que é seu e o espectador só lê. Acontecimento oculto e os anexos
+ * dele nunca chegam a quem não é mestre, nem como "existe algo aqui". Os acontecimentos são da
+ * `CalendarioEventoService`.
  */
 @Injectable()
 export class CalendarioService {
-  constructor(
-    private readonly calendarioRepositorio: CalendarioRepository,
-    private readonly calendarioAnexoRepositorio: CalendarioAnexoRepository,
-    private readonly campanhaRepositorio: CampanhaRepository,
-    private readonly transactionService: TransactionService,
-    private readonly campanhaGateway: CampanhaGateway,
-  ) {}
+    constructor(
+        private readonly calendarioEventoRepository: CalendarioEventoRepository,
+        private readonly calendarioAnexoRepository: CalendarioAnexoRepository,
+        private readonly campanhaRepository: CampanhaRepository,
+        private readonly campanhaGateway: CampanhaGateway,
+    ) {}
 
-  // ── Leitura ────────────────────────────────────────────────────────────────
+    // ── Leitura ─────────────────────────────────────────────────────────
 
-  async recuperarCalendario(
-    dto: CalendarioRecuperarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioRecuperadoDto> {
-    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
-    this.validarJanela(dto.inicioData, dto.fimData);
+    async recuperarCalendario(
+        dto: CalendarioRecuperarDto, usuarioAtivo: JwtPayload,
+    ): Promise<CalendarioRecuperadoDto> {
+        // Quem pede é da campanha.
+        const calendarioMembroRecuperarDto: CalendarioMembroRecuperarDto = {
+            campanhaId: dto.campanhaId,
+        };
 
-    const [hojeData, eventosPersistidos] = await Promise.all([
-      this.campanhaRepositorio.recuperarCalendarioHoje({ campanhaId: dto.campanhaId }),
-      this.calendarioRepositorio.listarEventos({
-        campanhaId: dto.campanhaId,
-        inicioData: dto.inicioData,
-        fimData: dto.fimData,
-        incluiOcultos: ehMestre(contexto),
-      }),
-    ]);
-    // Só os acontecimentos já filtrados pelo papel entram aqui: o anexo de um oculto nunca é lido
-    // para quem não o vê.
-    const anexos = (
-      await this.calendarioAnexoRepositorio.listarAnexos({
-        campanhaId: dto.campanhaId,
-        eventoIds: eventosPersistidos.map((evento) => evento.id),
-        inicioData: dto.inicioData,
-        fimData: dto.fimData,
-      })
-    ).map((anexo) => projetarAnexo(anexo, contexto));
+        const membro = await this.recuperarMembro(calendarioMembroRecuperarDto, usuarioAtivo);
 
-    const eventos: CalendarioEventoDto[] = eventosPersistidos.map((evento) => ({
-      id: evento.id,
-      campanhaId: evento.campanhaId,
-      usuarioAutorId: evento.usuarioAutorId,
-      titulo: evento.titulo,
-      descricao: evento.descricao,
-      inicioData: evento.inicioData,
-      fimData: evento.fimData,
-      cor: evento.cor,
-      oculto: evento.oculto,
-      editavel: this.podeEditarEvento(contexto, evento),
-      anexos: anexos.filter((anexo) => anexo.eventoId === evento.id),
-    }));
+        // A janela pedida é um período válido e curto.
+        const calendarioJanelaValidarDto: CalendarioJanelaValidarDto = {
+            inicioData: dto.inicioData,
+            fimData: dto.fimData,
+        };
 
-    return {
-      campanhaId: dto.campanhaId,
-      hojeData,
-      inicioData: dto.inicioData,
-      fimData: dto.fimData,
-      eventos,
-      anexosDoDia: anexos.filter((anexo) => anexo.anexoData !== null),
-      podeAlterarHoje: ehMestre(contexto),
-      podeCriar: podeEscrever(contexto),
-    };
-  }
+        this.validarJanela(calendarioJanelaValidarDto);
 
-  // ── Hoje ───────────────────────────────────────────────────────────────────
+        // O "hoje" do jogo e os acontecimentos que este papel vê, buscados juntos.
+        const calendarioHojeInternoRecuperarDto: CalendarioHojeInternoRecuperarDto = {
+            campanhaId: dto.campanhaId,
+        };
 
-  async alterarHoje(
-    dto: CalendarioHojeAlterarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioHojeAlteradoDto> {
-    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
-    if (!ehMestre(contexto)) {
-      throw new UnauthorizedAccessException('Só o mestre muda o dia de hoje no jogo');
-    }
-    if (dto.hojeData !== null && !validarCalendarioData(dto.hojeData)) {
-      throw new BusinessException('Data de hoje inválida');
-    }
-    await this.campanhaRepositorio.alterarCalendarioHoje({
-      campanhaId: dto.campanhaId,
-      hojeData: dto.hojeData,
-    });
-    this.emitir(dto.campanhaId, true);
-    return { campanhaId: dto.campanhaId, hojeData: dto.hojeData };
-  }
+        const calendarioEventoInternoListarDto: CalendarioEventoInternoListarDto = {
+            campanhaId: dto.campanhaId,
+            inicioData: dto.inicioData,
+            fimData: dto.fimData,
+            incluiOcultos: ehMestre(membro),
+        };
 
-  // ── Acontecimentos ─────────────────────────────────────────────────────────
+        const leituraHoje = this.campanhaRepository.recuperarCalendarioHoje(calendarioHojeInternoRecuperarDto);
+        const leituraEventos = this.calendarioEventoRepository.listar(calendarioEventoInternoListarDto);
+        const [hojeData, eventosGravados] = await Promise.all([leituraHoje, leituraEventos]);
 
-  async criarEvento(
-    dto: CalendarioEventoCriarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioEventoCriadoDto> {
-    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
-    this.exigirEscrita(contexto);
-    if (typeof dto.oculto !== 'boolean') {
-      throw new BusinessException('Informe se o acontecimento é oculto (verdadeiro ou falso)');
-    }
-    if (dto.oculto && !ehMestre(contexto)) {
-      throw new UnauthorizedAccessException('Só o mestre oculta um acontecimento');
-    }
-    const campos = this.validarCamposEvento(dto);
-    const id = await this.calendarioRepositorio.criarEvento({
-      campanhaId: dto.campanhaId,
-      usuarioAutorId: usuarioAtivo.sub,
-      ...campos,
-      oculto: dto.oculto,
-    });
-    this.emitir(dto.campanhaId, !dto.oculto);
-    return { id, campanhaId: dto.campanhaId };
-  }
+        // Só os acontecimentos já filtrados entram: o anexo de um oculto nunca é lido para quem não o vê.
+        const eventoIds: number[] = [];
+        for (const evento of eventosGravados) eventoIds.push(evento.id);
 
-  async alterarEvento(
-    dto: CalendarioEventoAlterarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioEventoAlteradoDto> {
-    const { evento } = await this.recuperarEventoParaEdicao(dto.id, usuarioAtivo);
-    const campos = this.validarCamposEvento(dto);
-    await this.calendarioRepositorio.alterarEvento({ id: dto.id, ...campos });
-    this.emitir(evento.campanhaId, !evento.oculto);
-    return { id: dto.id, campanhaId: evento.campanhaId };
-  }
+        const calendarioAnexoInternoListarDto: CalendarioAnexoInternoListarDto = {
+            campanhaId: dto.campanhaId,
+            eventoIds: eventoIds,
+            inicioData: dto.inicioData,
+            fimData: dto.fimData,
+        };
 
-  async alterarOcultoEvento(
-    dto: CalendarioEventoOcultoAlterarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioEventoOcultoAlteradoDto> {
-    const evento = await this.recuperarEventoPersistido(dto.id);
-    const contexto = await this.resolverContexto(evento.campanhaId, usuarioAtivo);
-    if (!ehMestre(contexto)) {
-      // Quem não é mestre nem sabe se o oculto existe.
-      if (evento.oculto) {
-        throw new ResourceNotFoundException('Acontecimento');
-      }
-      throw new UnauthorizedAccessException('Só o mestre oculta ou revela um acontecimento');
-    }
-    if (typeof dto.oculto !== 'boolean') {
-      throw new BusinessException('Informe se o acontecimento é oculto (verdadeiro ou falso)');
-    }
-    if (evento.oculto === dto.oculto) {
-      return { id: dto.id, campanhaId: evento.campanhaId, oculto: dto.oculto };
-    }
-    await this.calendarioRepositorio.alterarOculto({ id: dto.id, oculto: dto.oculto });
-    // Ocultar e revelar mudam o que a mesa vê: vai à sala cheia.
-    this.emitir(evento.campanhaId, true);
-    return { id: dto.id, campanhaId: evento.campanhaId, oculto: dto.oculto };
-  }
+        const anexosGravados = await this.calendarioAnexoRepository.listarAnexos(calendarioAnexoInternoListarDto);
 
-  async excluirEvento(dto: CalendarioEventoExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
-    const { evento } = await this.recuperarEventoParaEdicao(dto.id, usuarioAtivo);
-    await this.transactionService.execute(async () => {
-      await this.calendarioAnexoRepositorio.excluirAnexosDoEvento({ eventoId: dto.id });
-      await this.calendarioRepositorio.excluirEvento({ id: dto.id });
-    });
-    this.emitir(evento.campanhaId, !evento.oculto);
-  }
+        // Cada anexo no recorte de quem pede, e os que estão presos a um dia.
+        const anexos: CalendarioAnexoDto[] = [];
+        const anexosDoDia: CalendarioAnexoDto[] = [];
+        for (const gravado of anexosGravados) {
+            const anexo = projetarAnexo(gravado, membro);
+            anexos.push(anexo);
+            if (anexo.anexoData !== null) anexosDoDia.push(anexo);
+        }
 
-  // ── Anexos ─────────────────────────────────────────────────────────────────
+        // Cada acontecimento com os anexos dele.
+        const eventos: CalendarioEventoDto[] = [];
+        for (const evento of eventosGravados) {
+            const anexosEvento: CalendarioAnexoDto[] = [];
+            for (const anexo of anexos) {
+                if (anexo.eventoId === evento.id) anexosEvento.push(anexo);
+            }
 
-  async criarAnexo(
-    dto: CalendarioAnexoCriarDto,
-    usuarioAtivo: JwtPayload,
-  ): Promise<CalendarioAnexoCriadoDto> {
-    const contexto = await this.resolverContexto(dto.campanhaId, usuarioAtivo);
-    this.exigirEscrita(contexto);
-    dto = {
-      ...dto,
-      eventoId: dto.eventoId ?? null,
-      anexoData: dto.anexoData ?? null,
-      documentoId: dto.documentoId ?? null,
-      paginaCadernoId: dto.paginaCadernoId ?? null,
-    };
-    this.validarFormaDoAnexo(dto);
+            const calendarioEventoDto: CalendarioEventoDto = {
+                id: evento.id,
+                campanhaId: evento.campanhaId,
+                usuarioAutorId: evento.usuarioAutorId,
+                titulo: evento.titulo,
+                descricao: evento.descricao,
+                inicioData: evento.inicioData,
+                fimData: evento.fimData,
+                cor: evento.cor,
+                oculto: evento.oculto,
+                editavel: podeEditarEvento(membro, evento),
+                anexos: anexosEvento,
+            };
 
-    // Lugar: um acontecimento visível a quem atrela, ou um dia válido.
-    let eventoOculto = false;
-    if (dto.eventoId !== null) {
-      const evento = await this.calendarioRepositorio.recuperarEvento({ id: dto.eventoId });
-      if (
-        !evento ||
-        evento.campanhaId !== dto.campanhaId ||
-        (evento.oculto && !ehMestre(contexto))
-      ) {
-        throw new ResourceNotFoundException('Acontecimento');
-      }
-      eventoOculto = evento.oculto;
-    } else if (dto.anexoData === null || !validarCalendarioData(dto.anexoData)) {
-      throw new BusinessException('Dia do anexo inválido');
+            eventos.push(calendarioEventoDto);
+        }
+
+        const calendarioRecuperadoDto: CalendarioRecuperadoDto = {
+            campanhaId: dto.campanhaId,
+            hojeData: hojeData,
+            inicioData: dto.inicioData,
+            fimData: dto.fimData,
+            eventos: eventos,
+            anexosDoDia: anexosDoDia,
+            podeAlterarHoje: ehMestre(membro),
+            podeCriar: podeEscrever(membro),
+        };
+
+        return calendarioRecuperadoDto;
     }
 
-    // Alvo: só se pode atrelar o que quem atrela pode abrir; o resto responde como inexistente.
-    const alvo = await this.calendarioAnexoRepositorio.recuperarAlvo({
-      campanhaId: dto.campanhaId,
-      documentoId: dto.documentoId,
-      paginaCadernoId: dto.paginaCadernoId,
-    });
-    if (!alvo || !podeAbrirAlvo(contexto, alvo)) {
-      throw new ResourceNotFoundException(
-        dto.tipo === TipoCalendarioAnexoEnum.DOCUMENTO ? 'Documento' : 'Página do caderno',
-      );
+    // ── Hoje ────────────────────────────────────────────────────────────
+
+    async alterarHoje(dto: CalendarioHojeAlterarDto, usuarioAtivo: JwtPayload): Promise<CalendarioHojeAlteradoDto> {
+        // Só o Mestre muda o "hoje".
+        const calendarioMembroRecuperarDto: CalendarioMembroRecuperarDto = {
+            campanhaId: dto.campanhaId,
+        };
+
+        const membro = await this.recuperarMembro(calendarioMembroRecuperarDto, usuarioAtivo);
+        if (!ehMestre(membro)) {
+            throw new UnauthorizedAccessException("Só o mestre muda o dia de hoje no jogo");
+        }
+
+        // Vazio limpa; o resto tem de ser uma data.
+        if (dto.hojeData !== null && !validarCalendarioData(dto.hojeData)) {
+            throw new BusinessException("Data de hoje inválida");
+        }
+
+        // A gravação.
+        const calendarioHojeInternoAlterarDto: CalendarioHojeInternoAlterarDto = {
+            campanhaId: dto.campanhaId,
+            hojeData: dto.hojeData,
+        };
+
+        await this.campanhaRepository.alterarCalendarioHoje(calendarioHojeInternoAlterarDto);
+
+        // A mesa inteira vê o "hoje".
+        const calendarioAlteradoDto: CalendarioAlteradoDto = {
+            campanhaId: dto.campanhaId,
+        };
+
+        this.emitir(calendarioAlteradoDto, true);
+
+        const calendarioHojeAlteradoDto: CalendarioHojeAlteradoDto = {
+            campanhaId: dto.campanhaId,
+            hojeData: dto.hojeData,
+        };
+
+        return calendarioHojeAlteradoDto;
     }
 
-    const lugar = {
-      campanhaId: dto.campanhaId,
-      eventoId: dto.eventoId,
-      anexoData: dto.anexoData,
-    };
-    if (
-      await this.calendarioAnexoRepositorio.existeAnexoDoLugar({
-        ...lugar,
-        documentoId: dto.documentoId,
-        paginaCadernoId: dto.paginaCadernoId,
-      })
-    ) {
-      throw new BusinessException('Este item já está atrelado aqui');
-    }
-    if (
-      (await this.calendarioAnexoRepositorio.contarAnexosDoLugar(lugar)) >=
-      CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR
-    ) {
-      throw new BusinessException(
-        `Cada dia ou acontecimento aceita no máximo ${CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR} anexos`,
-      );
+    // ── Anexos ──────────────────────────────────────────────────────────
+
+    async criarAnexo(dto: CalendarioAnexoCriarDto, usuarioAtivo: JwtPayload): Promise<CalendarioAnexoCriadoDto> {
+        // Quem pede é da campanha e pode escrever.
+        const calendarioMembroRecuperarDto: CalendarioMembroRecuperarDto = {
+            campanhaId: dto.campanhaId,
+        };
+
+        const membro = await this.recuperarMembro(calendarioMembroRecuperarDto, usuarioAtivo);
+        this.exigirEscrita(membro);
+
+        // O que não veio é vazio, e o pedido tem de dizer um lugar e um alvo.
+        const calendarioAnexoValidarDto: CalendarioAnexoValidarDto = {
+            tipo: dto.tipo,
+            eventoId: dto.eventoId ?? null,
+            anexoData: dto.anexoData ?? null,
+            documentoId: dto.documentoId ?? null,
+            paginaCadernoId: dto.paginaCadernoId ?? null,
+        };
+
+        this.validarFormaDoAnexo(calendarioAnexoValidarDto);
+
+        const { tipo, eventoId, anexoData, documentoId, paginaCadernoId } = calendarioAnexoValidarDto;
+
+        // O lugar: um acontecimento que quem anexa vê, ou um dia válido.
+        let eventoOculto = false;
+        if (eventoId !== null) {
+            const calendarioEventoInternoRecuperarDto: CalendarioEventoInternoRecuperarDto = {
+                id: eventoId,
+            };
+
+            const evento = await this.calendarioEventoRepository.recuperar(calendarioEventoInternoRecuperarDto);
+            if (!evento || evento.campanhaId !== dto.campanhaId || (evento.oculto && !ehMestre(membro))) {
+                throw new ResourceNotFoundException(NOME_ACONTECIMENTO);
+            }
+            eventoOculto = evento.oculto;
+        } else if (anexoData === null || !validarCalendarioData(anexoData)) {
+            throw new BusinessException("Dia do anexo inválido");
+        }
+
+        // O alvo: só se anexa o que se pode abrir; o resto responde como inexistente.
+        const calendarioAlvoInternoRecuperarDto: CalendarioAlvoInternoRecuperarDto = {
+            campanhaId: dto.campanhaId,
+            documentoId: documentoId,
+            paginaCadernoId: paginaCadernoId,
+        };
+
+        const alvo = await this.calendarioAnexoRepository.recuperarAlvo(calendarioAlvoInternoRecuperarDto);
+        if (!alvo || !podeAbrirAlvo(membro, alvo)) {
+            const nomeAlvo = tipo === TipoCalendarioAnexoEnum.DOCUMENTO ? NOME_DOCUMENTO : NOME_PAGINA;
+            throw new ResourceNotFoundException(nomeAlvo);
+        }
+
+        // O mesmo item não se anexa duas vezes no mesmo lugar.
+        const calendarioAnexoInternoExistirDto: CalendarioAnexoInternoExistirDto = {
+            campanhaId: dto.campanhaId,
+            eventoId: eventoId,
+            anexoData: anexoData,
+            documentoId: documentoId,
+            paginaCadernoId: paginaCadernoId,
+        };
+
+        const repetido = await this.calendarioAnexoRepository.existeAnexoDoLugar(calendarioAnexoInternoExistirDto);
+        if (repetido) throw new BusinessException("Este item já está atrelado aqui");
+
+        // Cada lugar tem um teto de anexos.
+        const calendarioAnexoInternoContarDto: CalendarioAnexoInternoContarDto = {
+            campanhaId: dto.campanhaId,
+            eventoId: eventoId,
+            anexoData: anexoData,
+        };
+
+        const total = await this.calendarioAnexoRepository.contarAnexosDoLugar(calendarioAnexoInternoContarDto);
+        if (total >= CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR) {
+            throw new BusinessException(
+                `Cada dia ou acontecimento aceita no máximo ${CALENDARIO_ANEXOS_MAXIMO_POR_LUGAR} anexos`,
+            );
+        }
+
+        // A gravação.
+        const calendarioAnexoInternoCriarDto: CalendarioAnexoInternoCriarDto = {
+            campanhaId: dto.campanhaId,
+            usuarioAutorId: usuarioAtivo.sub,
+            tipo: tipo,
+            eventoId: eventoId,
+            anexoData: anexoData,
+            documentoId: documentoId,
+            paginaCadernoId: paginaCadernoId,
+        };
+
+        const id = await this.calendarioAnexoRepository.criarAnexo(calendarioAnexoInternoCriarDto);
+
+        // O anexo de um acontecimento oculto só avisa o mestre.
+        const calendarioAlteradoDto: CalendarioAlteradoDto = {
+            campanhaId: dto.campanhaId,
+        };
+
+        this.emitir(calendarioAlteradoDto, !eventoOculto);
+
+        const calendarioAnexoCriadoDto: CalendarioAnexoCriadoDto = {
+            id: id,
+            campanhaId: dto.campanhaId,
+        };
+
+        return calendarioAnexoCriadoDto;
     }
 
-    const id = await this.calendarioAnexoRepositorio.criarAnexo({
-      campanhaId: dto.campanhaId,
-      usuarioAutorId: usuarioAtivo.sub,
-      tipo: dto.tipo,
-      eventoId: dto.eventoId,
-      anexoData: dto.anexoData,
-      documentoId: dto.documentoId,
-      paginaCadernoId: dto.paginaCadernoId,
-    });
-    this.emitir(dto.campanhaId, !eventoOculto);
-    return { id, campanhaId: dto.campanhaId };
-  }
+    async excluirAnexo(dto: CalendarioAnexoExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
+        // O anexo tem de existir.
+        const calendarioAnexoInternoRecuperarDto: CalendarioAnexoInternoRecuperarDto = {
+            id: dto.id,
+        };
 
-  async excluirAnexo(dto: CalendarioAnexoExcluirDto, usuarioAtivo: JwtPayload): Promise<void> {
-    const anexo = await this.calendarioAnexoRepositorio.recuperarAnexo({ id: dto.id });
-    if (!anexo) {
-      throw new ResourceNotFoundException('Anexo');
-    }
-    const contexto = await this.resolverContexto(anexo.campanhaId, usuarioAtivo);
-    this.exigirEscrita(contexto);
-    let eventoOculto = false;
-    if (anexo.eventoId !== null) {
-      const evento = await this.calendarioRepositorio.recuperarEvento({ id: anexo.eventoId });
-      eventoOculto = evento?.oculto ?? false;
-      if (eventoOculto && !ehMestre(contexto)) {
-        throw new ResourceNotFoundException('Anexo');
-      }
-    }
-    if (!ehMestre(contexto) && anexo.usuarioAutorId !== usuarioAtivo.sub) {
-      throw new UnauthorizedAccessException('Só o autor do anexo ou o mestre o remove');
-    }
-    await this.calendarioAnexoRepositorio.excluirAnexo({ id: dto.id });
-    this.emitir(anexo.campanhaId, !eventoOculto);
-  }
+        const anexo = await this.calendarioAnexoRepository.recuperarAnexo(calendarioAnexoInternoRecuperarDto);
+        if (!anexo) throw new ResourceNotFoundException(NOME_ANEXO);
 
-  /**
-   * Chamada pelo Caderno quando uma página muda de privacidade ou é apagada: o que um anexo dela mostra
-   * (título, bloqueado, ausente) muda para a mesa inteira. Só avisa se há anexo ativo e só a quem pode
-   * ver o lugar dele — anexo de acontecimento oculto avisa só o mestre. O evento segue sem dados.
-   */
-  async anunciarMudancaDePagina(dto: CalendarioPaginaInternoAnunciarDto): Promise<void> {
-    const onde = await this.calendarioAnexoRepositorio.recuperarVisibilidadeDaPagina({
-      paginaCadernoId: dto.paginaCadernoId,
-    });
-    if (onde.publico) {
-      this.emitir(dto.campanhaId, true);
-    } else if (onde.oculto) {
-      this.emitir(dto.campanhaId, false);
-    }
-  }
+        // Quem pede é da campanha e pode escrever.
+        const calendarioMembroRecuperarDto: CalendarioMembroRecuperarDto = {
+            campanhaId: anexo.campanhaId,
+        };
 
-  // ── Apoio ──────────────────────────────────────────────────────────────────
+        const membro = await this.recuperarMembro(calendarioMembroRecuperarDto, usuarioAtivo);
+        this.exigirEscrita(membro);
 
-  private async resolverContexto(
-    campanhaId: number,
-    usuarioAtivo: JwtPayload,
-  ): Promise<ContextoCalendario> {
-    const membro = await this.campanhaRepositorio.recuperarMembro({
-      campanhaId,
-      usuarioId: usuarioAtivo.sub,
-    });
-    if (!membro) {
-      throw new UnauthorizedAccessException();
-    }
-    return { usuarioId: usuarioAtivo.sub, papel: membro.papel };
-  }
+        // O anexo de um acontecimento oculto não existe para quem não é Mestre.
+        let eventoOculto = false;
+        if (anexo.eventoId !== null) {
+            const calendarioEventoInternoRecuperarDto: CalendarioEventoInternoRecuperarDto = {
+                id: anexo.eventoId,
+            };
 
-  private exigirEscrita(contexto: ContextoCalendario): void {
-    if (!podeEscrever(contexto)) {
-      throw new UnauthorizedAccessException('O espectador só lê o calendário');
-    }
-  }
+            const evento = await this.calendarioEventoRepository.recuperar(calendarioEventoInternoRecuperarDto);
+            eventoOculto = evento?.oculto ?? false;
+            if (eventoOculto && !ehMestre(membro)) throw new ResourceNotFoundException(NOME_ANEXO);
+        }
 
-  private podeEditarEvento(
-    contexto: ContextoCalendario,
-    evento: CalendarioEventoInternoRecuperadoDto,
-  ): boolean {
-    return ehMestre(contexto) || (podeEscrever(contexto) && evento.usuarioAutorId === contexto.usuarioId);
-  }
+        // Só quem anexou ou o Mestre.
+        if (!ehMestre(membro) && anexo.usuarioAutorId !== usuarioAtivo.sub) {
+            throw new UnauthorizedAccessException("Só o autor do anexo ou o mestre o remove");
+        }
 
-  private async recuperarEventoPersistido(id: number): Promise<CalendarioEventoInternoRecuperadoDto> {
-    const evento = await this.calendarioRepositorio.recuperarEvento({ id });
-    if (!evento) {
-      throw new ResourceNotFoundException('Acontecimento');
-    }
-    return evento;
-  }
+        await this.calendarioAnexoRepository.excluirAnexo(dto);
 
-  /** Visível ao usuário e editável por ele; oculto de outro responde 404, alheio visível 403. */
-  private async recuperarEventoParaEdicao(
-    id: number,
-    usuarioAtivo: JwtPayload,
-  ): Promise<{ evento: CalendarioEventoInternoRecuperadoDto; contexto: ContextoCalendario }> {
-    const evento = await this.recuperarEventoPersistido(id);
-    const contexto = await this.resolverContexto(evento.campanhaId, usuarioAtivo);
-    if (evento.oculto && !ehMestre(contexto)) {
-      throw new ResourceNotFoundException('Acontecimento');
-    }
-    if (!this.podeEditarEvento(contexto, evento)) {
-      throw new UnauthorizedAccessException('Só o autor do acontecimento ou o mestre o altera');
-    }
-    return { evento, contexto };
-  }
+        const calendarioAlteradoDto: CalendarioAlteradoDto = {
+            campanhaId: anexo.campanhaId,
+        };
 
-  private validarCamposEvento(
-    dto: Pick<CalendarioEventoCriarDto, 'titulo' | 'descricao' | 'inicioData' | 'fimData' | 'cor'>,
-  ): {
-    titulo: string;
-    descricao: string | null;
-    inicioData: string;
-    fimData: string | null;
-    cor: string;
-  } {
-    if (typeof dto.titulo !== 'string' || (dto.descricao != null && typeof dto.descricao !== 'string')) {
-      throw new BusinessException('Título e descrição devem ser texto');
+        this.emitir(calendarioAlteradoDto, !eventoOculto);
     }
-    const fimData = dto.fimData ?? null;
-    const titulo = dto.titulo.trim();
-    if (titulo.length < 1 || titulo.length > CALENDARIO_TITULO_MAXIMO) {
-      throw new BusinessException(`O título tem de 1 a ${CALENDARIO_TITULO_MAXIMO} caracteres`);
-    }
-    const descricao = dto.descricao?.trim() ? dto.descricao.trim() : null;
-    if (descricao !== null && descricao.length > CALENDARIO_DESCRICAO_MAXIMA) {
-      throw new BusinessException(
-        `A descrição tem no máximo ${CALENDARIO_DESCRICAO_MAXIMA} caracteres`,
-      );
-    }
-    const motivo = validarCalendarioIntervalo(dto.inicioData, fimData);
-    if (motivo) {
-      throw new BusinessException(motivo);
-    }
-    const cor = normalizarCalendarioCor(dto.cor);
-    if (cor === null) {
-      throw new BusinessException('Cor inválida: use o formato #rrggbb');
-    }
-    return { titulo, descricao, inicioData: dto.inicioData, fimData, cor };
-  }
 
-  private validarFormaDoAnexo(dto: CalendarioAnexoCriarDto): void {
-    if ((dto.eventoId !== null) === (dto.anexoData !== null)) {
-      throw new BusinessException('Atrele a um dia ou a um acontecimento, não aos dois');
-    }
-    const ehDocumento = dto.tipo === TipoCalendarioAnexoEnum.DOCUMENTO;
-    const ehPagina = dto.tipo === TipoCalendarioAnexoEnum.PAGINA_CADERNO;
-    if (
-      (!ehDocumento && !ehPagina) ||
-      (ehDocumento && (dto.documentoId === null || dto.paginaCadernoId !== null)) ||
-      (ehPagina && (dto.paginaCadernoId === null || dto.documentoId !== null))
-    ) {
-      throw new BusinessException('O alvo do anexo não confere com o tipo');
-    }
-  }
+    /**
+     * Chamada pelo Caderno quando uma página muda de privacidade ou é apagada: o que um anexo dela mostra muda
+     * para a mesa. Só avisa se há anexo ativo, e o de acontecimento oculto avisa só o mestre.
+     */
+    async anunciarMudancaDePagina(dto: CalendarioPaginaInternoAnunciarDto): Promise<void> {
+        // Onde os anexos desta página aparecem.
+        const calendarioAnexoInternoPaginaDto: CalendarioAnexoInternoPaginaDto = {
+            paginaCadernoId: dto.paginaCadernoId,
+        };
 
-  private validarJanela(inicioData: string, fimData: string): void {
-    if (typeof inicioData !== 'string' || typeof fimData !== 'string') {
-      throw new BusinessException('Janela do calendário inválida');
-    }
-    const motivo = validarCalendarioIntervalo(inicioData, fimData);
-    if (motivo || duracaoCalendarioDias(inicioData, fimData) > CALENDARIO_JANELA_MAXIMA_DIAS) {
-      throw new BusinessException('Janela do calendário inválida');
-    }
-  }
+        const onde = await this.calendarioAnexoRepository.recuperarVisibilidadeDaPagina(
+            calendarioAnexoInternoPaginaDto,
+        );
 
-  private emitir(campanhaId: number, visivelParaMesa: boolean): void {
-    const evento: CalendarioAlteradoDto = { campanhaId };
-    this.campanhaGateway.emitirCalendarioAlterado(evento, visivelParaMesa);
-  }
+        // Sem anexo, ninguém precisa saber.
+        const calendarioAlteradoDto: CalendarioAlteradoDto = {
+            campanhaId: dto.campanhaId,
+        };
+
+        if (onde.publico) this.emitir(calendarioAlteradoDto, true);
+        else if (onde.oculto) this.emitir(calendarioAlteradoDto, false);
+    }
+
+    // ── Validações ──────────────────────────────────────────────────────
+
+    /** Só quem é da campanha chega ao calendário dela. */
+    async recuperarMembro(dto: CalendarioMembroRecuperarDto, usuarioAtivo: JwtPayload): Promise<ContextoCalendario> {
+        // A participação de quem pede.
+        const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
+            campanhaId: dto.campanhaId,
+            usuarioId: usuarioAtivo.sub,
+        };
+
+        const membro = await this.campanhaRepository.recuperarMembro(campanhaMembroInternoRecuperarDto);
+        if (!membro) throw new UnauthorizedAccessException();
+
+        const contexto: ContextoCalendario = {
+            usuarioId: usuarioAtivo.sub,
+            papel: membro.papel,
+        };
+
+        return contexto;
+    }
+
+    private exigirEscrita(contexto: ContextoCalendario): void {
+        if (!podeEscrever(contexto)) {
+            throw new UnauthorizedAccessException("O espectador só lê o calendário");
+        }
+    }
+
+    private validarFormaDoAnexo(dto: CalendarioAnexoValidarDto): void {
+        // Um lugar só: o dia ou o acontecimento.
+        if ((dto.eventoId !== null) === (dto.anexoData !== null)) {
+            throw new BusinessException("Atrele a um dia ou a um acontecimento, não aos dois");
+        }
+
+        // Um alvo só, e do tipo que o pedido diz.
+        const ehDocumento = dto.tipo === TipoCalendarioAnexoEnum.DOCUMENTO;
+        const ehPagina = dto.tipo === TipoCalendarioAnexoEnum.PAGINA_CADERNO;
+        if (
+            (!ehDocumento && !ehPagina) ||
+            (ehDocumento && (dto.documentoId === null || dto.paginaCadernoId !== null)) ||
+            (ehPagina && (dto.paginaCadernoId === null || dto.documentoId !== null))
+        ) {
+            throw new BusinessException("O alvo do anexo não confere com o tipo");
+        }
+    }
+
+    private validarJanela(dto: CalendarioJanelaValidarDto): void {
+        // As duas datas vieram.
+        if (typeof dto.inicioData !== "string" || typeof dto.fimData !== "string") {
+            throw new BusinessException("Janela do calendário inválida");
+        }
+
+        // O período é válido e não passa do máximo.
+        const motivo = validarCalendarioIntervalo(dto.inicioData, dto.fimData);
+        const dias = motivo ? 0 : duracaoCalendarioDias(dto.inicioData, dto.fimData);
+        if (motivo || dias > CALENDARIO_JANELA_MAXIMA_DIAS) {
+            throw new BusinessException("Janela do calendário inválida");
+        }
+    }
+
+    private emitir(dto: CalendarioAlteradoDto, visivelMesa: boolean): void {
+        this.campanhaGateway.emitirCalendarioAlterado(dto, visivelMesa);
+    }
 }

@@ -158,3 +158,46 @@ export interface CalendarioPaginaInternoAnunciarDto {
   readonly campanhaId: number;
   readonly paginaCadernoId: number;
 }
+
+/** De qual campanha é o membro que está pedindo. */
+export interface CalendarioMembroRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** O período que a tela pede para ler. */
+export interface CalendarioJanelaValidarDto {
+  readonly inicioData: string;
+  readonly fimData: string;
+}
+
+/** Quem criou o acontecimento, para saber quem pode alterá-lo. */
+export interface CalendarioEventoAutorValidarDto {
+  readonly campanhaId: number;
+  readonly usuarioAutorId: number;
+}
+
+/** Os textos, o período e a cor de um acontecimento, como vieram. */
+export interface CalendarioEventoTextoValidarDto {
+  readonly titulo: string;
+  readonly descricao?: string | null;
+  readonly inicioData: string;
+  readonly fimData?: string | null;
+  readonly cor: string;
+}
+
+/** Os mesmos campos, já do jeito que se gravam. */
+export interface CalendarioEventoTextoValidadoDto {
+  readonly titulo: string;
+  readonly descricao: string | null;
+  readonly fimData: string | null;
+  readonly cor: string;
+}
+
+/** Onde e o que se quer anexar: um dia ou um acontecimento, um documento ou uma página. */
+export interface CalendarioAnexoValidarDto {
+  readonly tipo: TipoCalendarioAnexoEnum;
+  readonly eventoId: number | null;
+  readonly anexoData: string | null;
+  readonly documentoId: number | null;
+  readonly paginaCadernoId: number | null;
+}

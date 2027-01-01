@@ -19,6 +19,138 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Onde os anexos de uma página aparecem: `publico` (preso a um dia ou a acontecimento visível) e/ou\n`oculto` (preso a acontecimento oculto, que só o mestre vê). Sem nenhum, ninguém precisa ser avisado."
     },
+    "CalendarioMembroRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "De qual campanha é o membro que está pedindo."
+    },
+    "CalendarioJanelaValidarDto": {
+        "type": "object",
+        "properties": {
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "inicioData",
+            "fimData"
+        ],
+        "additionalProperties": false,
+        "description": "O período que a tela pede para ler."
+    },
+    "CalendarioEventoAutorValidarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAutorId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioAutorId"
+        ],
+        "additionalProperties": false,
+        "description": "Quem criou o acontecimento, para saber quem pode alterá-lo."
+    },
+    "CalendarioEventoTextoValidarDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "descricao": {
+                "type": "string"
+            },
+            "inicioData": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "inicioData",
+            "cor"
+        ],
+        "additionalProperties": false,
+        "description": "Os textos, o período e a cor de um acontecimento, como vieram."
+    },
+    "CalendarioEventoTextoValidadoDto": {
+        "type": "object",
+        "properties": {
+            "titulo": {
+                "type": "string"
+            },
+            "descricao": {
+                "type": "string"
+            },
+            "fimData": {
+                "type": "string"
+            },
+            "cor": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "titulo",
+            "descricao",
+            "fimData",
+            "cor"
+        ],
+        "additionalProperties": false,
+        "description": "Os mesmos campos, já do jeito que se gravam."
+    },
+    "CalendarioAnexoValidarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "DOCUMENTO",
+                    "PAGINA_CADERNO"
+                ]
+            },
+            "eventoId": {
+                "type": "number"
+            },
+            "anexoData": {
+                "type": "string"
+            },
+            "documentoId": {
+                "type": "number"
+            },
+            "paginaCadernoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "tipo",
+            "eventoId",
+            "anexoData",
+            "documentoId",
+            "paginaCadernoId"
+        ],
+        "additionalProperties": false,
+        "description": "Onde e o que se quer anexar: um dia ou um acontecimento, um documento ou uma página."
+    },
     "CalendarioAnexoDto": {
         "type": "object",
         "properties": {
@@ -281,9 +413,7 @@ export const schemasContratosPublicos = {
         "required": [
             "campanhaId",
             "titulo",
-            "descricao",
             "inicioData",
-            "fimData",
             "cor",
             "oculto"
         ],
@@ -330,9 +460,7 @@ export const schemasContratosPublicos = {
         "required": [
             "id",
             "titulo",
-            "descricao",
             "inicioData",
-            "fimData",
             "cor"
         ],
         "additionalProperties": false

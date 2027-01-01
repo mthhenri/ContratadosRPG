@@ -1,30 +1,43 @@
 import type {
-  CalendarioAnexoDto,
-  CalendarioAnexoInternoRecuperadoDto,
+    CalendarioAnexoDto,
+    CalendarioAnexoInternoRecuperadoDto,
+    CalendarioEventoAutorValidarDto,
 } from '@contratados-rpg/shared/dtos/calendario';
 import {
-  TipoCalendarioAnexoEnum,
-  TipoCampanhaMembroPapelEnum,
-  TipoPaginaCadernoEnum,
+    TipoCalendarioAnexoEnum,
+    TipoCampanhaMembroPapelEnum,
+    TipoPaginaCadernoEnum,
 } from '@contratados-rpg/shared/enums';
 
 /** Quem pede, no recorte do calendário. */
 export interface ContextoCalendario {
-  readonly usuarioId: number;
-  readonly papel: TipoCampanhaMembroPapelEnum;
+    readonly usuarioId: number;
+    readonly papel: TipoCampanhaMembroPapelEnum;
 }
 
 type AlvoDoAnexo = Pick<
-  CalendarioAnexoInternoRecuperadoDto,
-  'documentoRevelado' | 'paginaTipo' | 'paginaAutorId' | 'documentoId' | 'paginaCadernoId'
+    CalendarioAnexoInternoRecuperadoDto,
+    'documentoRevelado' | 'paginaTipo' | 'paginaAutorId' | 'documentoId' | 'paginaCadernoId'
 >;
 
 export function ehMestre(contexto: ContextoCalendario): boolean {
-  return contexto.papel === TipoCampanhaMembroPapelEnum.MESTRE;
+    const mestre = contexto.papel === TipoCampanhaMembroPapelEnum.MESTRE;
+
+    return mestre;
 }
 
 export function podeEscrever(contexto: ContextoCalendario): boolean {
-  return contexto.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR;
+    const escreve = contexto.papel !== TipoCampanhaMembroPapelEnum.ESPECTADOR;
+
+    return escreve;
+}
+
+/** O Mestre altera qualquer acontecimento; quem escreve, só o que criou. */
+export function podeEditarEvento(contexto: ContextoCalendario, evento: CalendarioEventoAutorValidarDto): boolean {
+    const autor = podeEscrever(contexto) && evento.usuarioAutorId === contexto.usuarioId;
+    const edita = ehMestre(contexto) || autor;
+
+    return edita;
 }
 
 /**
@@ -32,20 +45,22 @@ export function podeEscrever(contexto: ContextoCalendario): boolean {
  * esquadrão: mestre ou jogador membro, nunca o espectador. Página privada: só o autor.
  */
 export function podeAbrirAlvo(contexto: ContextoCalendario, alvo: AlvoDoAnexo): boolean {
-  if (alvo.documentoId !== null) {
-    return ehMestre(contexto) || alvo.documentoRevelado === true;
-  }
-  if (alvo.paginaCadernoId !== null) {
+    // Documento: o Mestre, ou um documento revelado.
+    if (alvo.documentoId !== null) {
+        const revelado = ehMestre(contexto) || alvo.documentoRevelado === true;
+        return revelado;
+    }
+
+    // Nem documento nem página: não há o que abrir.
+    if (alvo.paginaCadernoId === null) return false;
+
     // O espectador não acessa o Caderno (SYSTEM.SPEC §14), nem a própria página de antes.
-    if (contexto.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR) {
-      return false;
-    }
-    if (alvo.paginaTipo === TipoPaginaCadernoEnum.ESQUADRAO) {
-      return true;
-    }
-    return alvo.paginaAutorId === contexto.usuarioId;
-  }
-  return false;
+    if (contexto.papel === TipoCampanhaMembroPapelEnum.ESPECTADOR) return false;
+
+    // A página do esquadrão é de todos; a privada, só do autor.
+    const abre = alvo.paginaTipo === TipoPaginaCadernoEnum.ESQUADRAO || alvo.paginaAutorId === contexto.usuarioId;
+
+    return abre;
 }
 
 /**
@@ -53,41 +68,35 @@ export function podeAbrirAlvo(contexto: ContextoCalendario, alvo: AlvoDoAnexo): 
  * `bloqueado`, sem título e sem id do alvo; na página privada alheia sai só o nome do autor.
  */
 export function projetarAnexo(
-  anexo: CalendarioAnexoInternoRecuperadoDto,
-  contexto: ContextoCalendario,
+    anexo: CalendarioAnexoInternoRecuperadoDto,
+    contexto: ContextoCalendario,
 ): CalendarioAnexoDto {
-  const abre = podeAbrirAlvo(contexto, anexo);
-  const removivel =
-    ehMestre(contexto) || (podeEscrever(contexto) && anexo.usuarioAutorId === contexto.usuarioId);
-  const base = {
-    id: anexo.id,
-    tipo: anexo.tipo,
-    eventoId: anexo.eventoId,
-    anexoData: anexo.anexoData,
-    usuarioAutorId: anexo.usuarioAutorId,
-    removivel,
-  };
-  if (!abre) {
+    // Quem pede abre o alvo? Pode remover o anexo?
+    const abre = podeAbrirAlvo(contexto, anexo);
+    const autor = podeEscrever(contexto) && anexo.usuarioAutorId === contexto.usuarioId;
+    const removivel = ehMestre(contexto) || autor;
+
+    // Na página privada de outra pessoa, o que se mostra é de quem ela é.
     const paginaPrivadaAlheia =
-      anexo.tipo === TipoCalendarioAnexoEnum.PAGINA_CADERNO &&
-      anexo.paginaTipo === TipoPaginaCadernoEnum.PRIVADA;
-    return {
-      ...base,
-      bloqueado: true,
-      titulo: null,
-      documentoId: null,
-      paginaCadernoId: null,
-      paginaTipo: null,
-      autorNome: paginaPrivadaAlheia ? anexo.paginaAutorNome : null,
+        !abre &&
+        anexo.tipo === TipoCalendarioAnexoEnum.PAGINA_CADERNO &&
+        anexo.paginaTipo === TipoPaginaCadernoEnum.PRIVADA;
+
+    // O anexo, sem nada do alvo quando quem pede não o abre.
+    const calendarioAnexoDto: CalendarioAnexoDto = {
+        id: anexo.id,
+        tipo: anexo.tipo,
+        eventoId: anexo.eventoId,
+        anexoData: anexo.anexoData,
+        usuarioAutorId: anexo.usuarioAutorId,
+        removivel: removivel,
+        bloqueado: !abre,
+        titulo: abre ? anexo.alvoTitulo : null,
+        documentoId: abre ? anexo.documentoId : null,
+        paginaCadernoId: abre ? anexo.paginaCadernoId : null,
+        paginaTipo: abre ? anexo.paginaTipo : null,
+        autorNome: paginaPrivadaAlheia ? anexo.paginaAutorNome : null,
     };
-  }
-  return {
-    ...base,
-    bloqueado: false,
-    titulo: anexo.alvoTitulo,
-    documentoId: anexo.documentoId,
-    paginaCadernoId: anexo.paginaCadernoId,
-    paginaTipo: anexo.paginaTipo,
-    autorNome: null,
-  };
+
+    return calendarioAnexoDto;
 }

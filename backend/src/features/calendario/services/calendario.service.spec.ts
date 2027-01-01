@@ -7,6 +7,8 @@ import {
   UnauthorizedAccessException,
 } from '../../../core/exceptions';
 import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
+import { CALENDARIO_EVENTO } from '../entities/calendario-evento.entidade';
+import { CalendarioEventoService } from './calendario-evento.service';
 import { CalendarioService } from './calendario.service';
 
 const campanhaId = 10;
@@ -55,15 +57,18 @@ describe('CalendarioService', () => {
   let campanha: Record<string, ReturnType<typeof vi.fn>>;
   let gateway: { emitirCalendarioAlterado: ReturnType<typeof vi.fn> };
   let service: CalendarioService;
+  let eventos: CalendarioEventoService;
 
   beforeEach(() => {
+    const lerGravado = () => (calendario.recuperar as () => Promise<object>)();
+
+    // O repositório de mentira dos acontecimentos, com o que a genérica usa dele.
     calendario = {
-      listarEventos: vi.fn().mockResolvedValue([]),
-      recuperarEvento: vi.fn().mockResolvedValue(evento()),
-      criarEvento: vi.fn().mockResolvedValue(5),
-      alterarEvento: vi.fn().mockResolvedValue(undefined),
-      alterarOculto: vi.fn().mockResolvedValue(undefined),
-      excluirEvento: vi.fn().mockResolvedValue(undefined),
+      listar: vi.fn().mockResolvedValue([]),
+      recuperar: vi.fn().mockResolvedValue(evento()),
+      criar: vi.fn((dados: object) => Promise.resolve({ id: 5, ...dados })),
+      alterar: vi.fn(async (dados: object) => ({ ...(await lerGravado()), ...dados })),
+      excluir: vi.fn().mockResolvedValue(undefined),
     };
     anexos = {
       excluirAnexosDoEvento: vi.fn().mockResolvedValue(undefined),
@@ -93,13 +98,20 @@ describe('CalendarioService', () => {
       ),
     };
     gateway = { emitirCalendarioAlterado: vi.fn() };
+    const repositorioEventos = Object.assign(calendario, {
+      entidade: CALENDARIO_EVENTO,
+      transactionService: {
+        execute: (acao: () => unknown) => acao(),
+        afterCommit: (acao: () => void) => acao(),
+      },
+    });
     service = new CalendarioService(
-      calendario as never,
+      repositorioEventos as never,
       anexos as never,
       campanha as never,
-      { execute: (funcao: () => Promise<unknown>) => funcao() } as never,
       gateway as never,
     );
+    eventos = new CalendarioEventoService(repositorioEventos as never, anexos as never, service, gateway as never);
   });
 
   describe('leitura', () => {
@@ -113,21 +125,21 @@ describe('CalendarioService', () => {
 
     it('só o mestre pede os ocultos ao repositório; o anexo de oculto nunca é lido para outros', async () => {
       await service.recuperarCalendario(janela, OUTRO);
-      expect(calendario.listarEventos).toHaveBeenLastCalledWith(
+      expect(calendario.listar).toHaveBeenLastCalledWith(
         expect.objectContaining({ incluiOcultos: false }),
       );
       await service.recuperarCalendario(janela, ESPECTADOR);
-      expect(calendario.listarEventos).toHaveBeenLastCalledWith(
+      expect(calendario.listar).toHaveBeenLastCalledWith(
         expect.objectContaining({ incluiOcultos: false }),
       );
       await service.recuperarCalendario(janela, MESTRE);
-      expect(calendario.listarEventos).toHaveBeenLastCalledWith(
+      expect(calendario.listar).toHaveBeenLastCalledWith(
         expect.objectContaining({ incluiOcultos: true }),
       );
     });
 
     it('anexos só são pedidos para os acontecimentos que o usuário pode ver', async () => {
-      calendario.listarEventos.mockResolvedValue([evento({ id: 5 }), evento({ id: 6 })]);
+      calendario.listar.mockResolvedValue([evento({ id: 5 }), evento({ id: 6 })]);
       await service.recuperarCalendario(janela, OUTRO);
       expect(anexos.listarAnexos).toHaveBeenCalledWith(
         expect.objectContaining({ eventoIds: [5, 6] }),
@@ -135,7 +147,7 @@ describe('CalendarioService', () => {
     });
 
     it('marca editável só para autor e mestre, e flags por papel', async () => {
-      calendario.listarEventos.mockResolvedValue([evento({ usuarioAutorId: 2 })]);
+      calendario.listar.mockResolvedValue([evento({ usuarioAutorId: 2 })]);
       const doAutor = await service.recuperarCalendario(janela, AUTOR);
       const doOutro = await service.recuperarCalendario(janela, OUTRO);
       const doMestre = await service.recuperarCalendario(janela, MESTRE);
@@ -153,7 +165,7 @@ describe('CalendarioService', () => {
       await expect(
         service.recuperarCalendario({ campanhaId, inicioData: '2026-03-01' } as never, MESTRE),
       ).rejects.toBeInstanceOf(BusinessException);
-      expect(calendario.listarEventos).not.toHaveBeenCalled();
+      expect(calendario.listar).not.toHaveBeenCalled();
     });
 
     it('recusa janela inválida ou maior que o limite', async () => {
@@ -191,21 +203,22 @@ describe('CalendarioService', () => {
 
   describe('acontecimentos', () => {
     it('jogador cria; espectador e não membro não', async () => {
-      await expect(service.criarEvento(CAMPOS, AUTOR)).resolves.toEqual({ id: 5, campanhaId });
-      expect(calendario.criarEvento).toHaveBeenCalledWith(
+      await expect(eventos.criar(CAMPOS, AUTOR)).resolves.toEqual({ id: 5, campanhaId });
+      expect(calendario.criar).toHaveBeenCalledWith(
         expect.objectContaining({ titulo: 'Missão', cor: '#aabbcc', usuarioAutorId: 2 }),
+        expect.anything(),
       );
-      await expect(service.criarEvento(CAMPOS, ESPECTADOR)).rejects.toBeInstanceOf(UnauthorizedAccessException);
-      await expect(service.criarEvento(CAMPOS, NAO_MEMBRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      await expect(eventos.criar(CAMPOS, ESPECTADOR)).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      await expect(eventos.criar(CAMPOS, NAO_MEMBRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
     });
 
     it('só o mestre cria oculto, e o oculto emite só para a sala do mestre', async () => {
-      await expect(service.criarEvento({ ...CAMPOS, oculto: true }, AUTOR)).rejects.toBeInstanceOf(
+      await expect(eventos.criar({ ...CAMPOS, oculto: true }, AUTOR)).rejects.toBeInstanceOf(
         UnauthorizedAccessException,
       );
-      await service.criarEvento({ ...CAMPOS, oculto: true }, MESTRE);
+      await eventos.criar({ ...CAMPOS, oculto: true }, MESTRE);
       expect(gateway.emitirCalendarioAlterado).toHaveBeenLastCalledWith({ campanhaId }, false);
-      await service.criarEvento(CAMPOS, AUTOR);
+      await eventos.criar(CAMPOS, AUTOR);
       expect(gateway.emitirCalendarioAlterado).toHaveBeenLastCalledWith({ campanhaId }, true);
     });
 
@@ -217,73 +230,76 @@ describe('CalendarioService', () => {
       ['fim antes do início', { fimData: '2026-03-01' }],
       ['data inexistente', { inicioData: '2026-02-30' }],
     ])('recusa %s e não grava', async (_nome, parcial) => {
-      await expect(service.criarEvento({ ...CAMPOS, ...parcial }, MESTRE)).rejects.toBeInstanceOf(
+      await expect(eventos.criar({ ...CAMPOS, ...parcial }, MESTRE)).rejects.toBeInstanceOf(
         BusinessException,
       );
-      expect(calendario.criarEvento).not.toHaveBeenCalled();
+      expect(calendario.criar).not.toHaveBeenCalled();
     });
 
     it('jogador altera e remove só o próprio; mestre mexe em qualquer um', async () => {
       const alteracao = { id: 5, ...CAMPOS };
-      await expect(service.alterarEvento(alteracao, AUTOR)).resolves.toBeDefined();
-      await expect(service.alterarEvento(alteracao, OUTRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
-      await expect(service.alterarEvento(alteracao, ESPECTADOR)).rejects.toBeInstanceOf(
+      await expect(eventos.alterar(alteracao, AUTOR)).resolves.toBeDefined();
+      await expect(eventos.alterar(alteracao, OUTRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      await expect(eventos.alterar(alteracao, ESPECTADOR)).rejects.toBeInstanceOf(
         UnauthorizedAccessException,
       );
-      await expect(service.alterarEvento(alteracao, MESTRE)).resolves.toBeDefined();
-      await expect(service.excluirEvento({ id: 5 }, OUTRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
-      await expect(service.excluirEvento({ id: 5 }, AUTOR)).resolves.toBeUndefined();
+      await expect(eventos.alterar(alteracao, MESTRE)).resolves.toBeDefined();
+      await expect(eventos.excluir({ id: 5 }, OUTRO)).rejects.toBeInstanceOf(UnauthorizedAccessException);
+      await expect(eventos.excluir({ id: 5 }, AUTOR)).resolves.toBeUndefined();
       expect(anexos.excluirAnexosDoEvento).toHaveBeenCalledWith({ eventoId: 5 });
     });
 
     it('acontecimento oculto responde 404 a quem não é mestre, até para o autor', async () => {
-      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
-      await expect(service.alterarEvento({ id: 5, ...CAMPOS }, AUTOR)).rejects.toBeInstanceOf(
+      calendario.recuperar.mockResolvedValue(evento({ oculto: true }));
+      await expect(eventos.alterar({ id: 5, ...CAMPOS }, AUTOR)).rejects.toBeInstanceOf(
         ResourceNotFoundException,
       );
-      await expect(service.excluirEvento({ id: 5 }, AUTOR)).rejects.toBeInstanceOf(ResourceNotFoundException);
+      await expect(eventos.excluir({ id: 5 }, AUTOR)).rejects.toBeInstanceOf(ResourceNotFoundException);
       await expect(
-        service.alterarOcultoEvento({ id: 5, oculto: false }, AUTOR),
+        eventos.alterarOculto({ id: 5, oculto: false }, AUTOR),
       ).rejects.toBeInstanceOf(ResourceNotFoundException);
-      expect(calendario.alterarEvento).not.toHaveBeenCalled();
+      expect(calendario.alterar).not.toHaveBeenCalled();
     });
 
     it('oculto fora do formato booleano é recusado, na criação e no ocultar/revelar', async () => {
       await expect(
-        service.criarEvento({ ...CAMPOS, oculto: 'false' as never }, MESTRE),
+        eventos.criar({ ...CAMPOS, oculto: 'false' as never }, MESTRE),
       ).rejects.toBeInstanceOf(BusinessException);
       const semOculto: Partial<typeof CAMPOS> = { ...CAMPOS };
       delete semOculto.oculto;
-      await expect(service.criarEvento(semOculto as never, AUTOR)).rejects.toBeInstanceOf(BusinessException);
-      await expect(service.alterarOcultoEvento({ id: 5 } as never, MESTRE)).rejects.toBeInstanceOf(
+      await expect(eventos.criar(semOculto as never, AUTOR)).rejects.toBeInstanceOf(BusinessException);
+      await expect(eventos.alterarOculto({ id: 5 } as never, MESTRE)).rejects.toBeInstanceOf(
         BusinessException,
       );
-      expect(calendario.criarEvento).not.toHaveBeenCalled();
-      expect(calendario.alterarOculto).not.toHaveBeenCalled();
+      expect(calendario.criar).not.toHaveBeenCalled();
+      expect(calendario.alterar).not.toHaveBeenCalled();
     });
 
     it('ocultar quem já está oculto (ou revelar quem já é público) não grava nem emite', async () => {
-      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
-      await service.alterarOcultoEvento({ id: 5, oculto: true }, MESTRE);
-      expect(calendario.alterarOculto).not.toHaveBeenCalled();
+      calendario.recuperar.mockResolvedValue(evento({ oculto: true }));
+      await eventos.alterarOculto({ id: 5, oculto: true }, MESTRE);
+      expect(calendario.alterar).not.toHaveBeenCalled();
       expect(gateway.emitirCalendarioAlterado).not.toHaveBeenCalled();
     });
 
     it('fim omitido vale só o dia de início, e título fora de texto é recusado', async () => {
       const semFim: Partial<typeof CAMPOS> = { ...CAMPOS };
       delete semFim.fimData;
-      await expect(service.criarEvento(semFim as never, AUTOR)).resolves.toBeDefined();
-      expect(calendario.criarEvento).toHaveBeenCalledWith(expect.objectContaining({ fimData: null }));
+      await expect(eventos.criar(semFim as never, AUTOR)).resolves.toBeDefined();
+      expect(calendario.criar).toHaveBeenCalledWith(
+        expect.objectContaining({ fimData: null }),
+        expect.anything(),
+      );
       await expect(
-        service.criarEvento({ ...CAMPOS, titulo: 42 as never }, AUTOR),
+        eventos.criar({ ...CAMPOS, titulo: 42 as never }, AUTOR),
       ).rejects.toBeInstanceOf(BusinessException);
     });
 
     it('só o mestre oculta ou revela, e a mudança vai para a sala cheia', async () => {
       await expect(
-        service.alterarOcultoEvento({ id: 5, oculto: true }, AUTOR),
+        eventos.alterarOculto({ id: 5, oculto: true }, AUTOR),
       ).rejects.toBeInstanceOf(UnauthorizedAccessException);
-      await expect(service.alterarOcultoEvento({ id: 5, oculto: true }, MESTRE)).resolves.toEqual({
+      await expect(eventos.alterarOculto({ id: 5, oculto: true }, MESTRE)).resolves.toEqual({
         id: 5,
         campanhaId,
         oculto: true,
@@ -292,15 +308,15 @@ describe('CalendarioService', () => {
     });
 
     it('alterar ou excluir um oculto emite só para a sala do mestre', async () => {
-      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
-      await service.alterarEvento({ id: 5, ...CAMPOS }, MESTRE);
+      calendario.recuperar.mockResolvedValue(evento({ oculto: true }));
+      await eventos.alterar({ id: 5, ...CAMPOS }, MESTRE);
       expect(gateway.emitirCalendarioAlterado).toHaveBeenLastCalledWith({ campanhaId }, false);
-      await service.excluirEvento({ id: 5 }, MESTRE);
+      await eventos.excluir({ id: 5 }, MESTRE);
       expect(gateway.emitirCalendarioAlterado).toHaveBeenLastCalledWith({ campanhaId }, false);
     });
 
     it('não emite quando a validação recusa', async () => {
-      await expect(service.criarEvento({ ...CAMPOS, titulo: '' }, MESTRE)).rejects.toBeDefined();
+      await expect(eventos.criar({ ...CAMPOS, titulo: '' }, MESTRE)).rejects.toBeDefined();
       expect(gateway.emitirCalendarioAlterado).not.toHaveBeenCalled();
     });
   });
@@ -355,11 +371,11 @@ describe('CalendarioService', () => {
     });
 
     it('não atrela a acontecimento oculto nem de outra campanha para quem não o vê', async () => {
-      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
+      calendario.recuperar.mockResolvedValue(evento({ oculto: true }));
       await expect(service.criarAnexo(NO_EVENTO, AUTOR)).rejects.toBeInstanceOf(ResourceNotFoundException);
       await expect(service.criarAnexo(NO_EVENTO, MESTRE)).resolves.toBeDefined();
       expect(gateway.emitirCalendarioAlterado).toHaveBeenLastCalledWith({ campanhaId }, false);
-      calendario.recuperarEvento.mockResolvedValue(evento({ campanhaId: 11 }));
+      calendario.recuperar.mockResolvedValue(evento({ campanhaId: 11 }));
       await expect(service.criarAnexo(NO_EVENTO, MESTRE)).rejects.toBeInstanceOf(ResourceNotFoundException);
     });
 
@@ -401,7 +417,7 @@ describe('CalendarioService', () => {
       await expect(service.excluirAnexo({ id: 8 }, MESTRE)).resolves.toBeUndefined();
 
       anexos.recuperarAnexo.mockResolvedValue({ id: 8, campanhaId, usuarioAutorId: 2, eventoId: 5 });
-      calendario.recuperarEvento.mockResolvedValue(evento({ oculto: true }));
+      calendario.recuperar.mockResolvedValue(evento({ oculto: true }));
       await expect(service.excluirAnexo({ id: 8 }, AUTOR)).rejects.toBeInstanceOf(ResourceNotFoundException);
       anexos.recuperarAnexo.mockResolvedValue(null);
       await expect(service.excluirAnexo({ id: 8 }, MESTRE)).rejects.toBeInstanceOf(ResourceNotFoundException);

@@ -81,9 +81,9 @@ export interface CalendarioHojeAlteradoDto {
 export interface CalendarioEventoCriarDto {
   readonly campanhaId: number;
   readonly titulo: string;
-  readonly descricao: string | null;
+  readonly descricao?: string | null;
   readonly inicioData: string;
-  readonly fimData: string | null;
+  readonly fimData?: string | null;
   readonly cor: string;
   /** Só o mestre pode criar oculto. */
   readonly oculto: boolean;
@@ -97,9 +97,9 @@ export interface CalendarioEventoCriadoDto {
 export interface CalendarioEventoAlterarDto {
   readonly id: number;
   readonly titulo: string;
-  readonly descricao: string | null;
+  readonly descricao?: string | null;
   readonly inicioData: string;
-  readonly fimData: string | null;
+  readonly fimData?: string | null;
   readonly cor: string;
 }
 

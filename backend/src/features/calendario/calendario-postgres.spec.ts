@@ -1,3 +1,4 @@
+import type { CalendarioEventoInternoListarDto } from '@contratados-rpg/shared/dtos/calendario';
 import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
 import knex, { type Knex } from 'knex';
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import configuracao from '../../../knexfile';
 import { transactionContext } from '../../database/transaction.service';
 import { CalendarioAnexoRepository } from './repositories/calendario-anexo.repository';
 import { CampanhaRepository } from '../campanha/repositories/campanha.repository';
-import { CalendarioRepository } from './repositories/calendario.repository';
+import { CalendarioEventoRepository } from './repositories/calendario-evento.repository';
 
 /**
  * Travas do schema e do SQL do calendário (migration 0047) no PostgreSQL local, que os repositórios
@@ -17,10 +18,11 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
     const parametros = configuracao.connection as Knex.PgConnectionConfig;
     expect(['localhost', '127.0.0.1', '::1']).toContain(parametros.host);
     const conexao = knex(configuracao);
-    const eventos = new CalendarioRepository(conexao);
+    const eventos = new CalendarioEventoRepository(conexao);
     const anexos = new CalendarioAnexoRepository(conexao);
     const campanhas = new CampanhaRepository(conexao);
     const desfazer = new Error('desfazer');
+    const listarEventos = (filtro: CalendarioEventoInternoListarDto) => eventos.listar(filtro);
 
     try {
       await expect(
@@ -47,40 +49,40 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
             expect(await campanhas.recuperarCalendarioHoje({ campanhaId })).toBeNull();
 
             const base = { campanhaId, usuarioAutorId: usuarioId, descricao: null, cor: '#aabbcc' };
-            const umDia = await eventos.criarEvento({
+            const { id: umDia } = await eventos.criar({
               ...base, titulo: 'Um dia', inicioData: '2026-03-10', fimData: null, oculto: false,
             });
-            const faixa = await eventos.criarEvento({
+            const { id: faixa } = await eventos.criar({
               ...base, titulo: 'Faixa', inicioData: '2026-02-27', fimData: '2026-03-03', oculto: false,
             });
-            const oculto = await eventos.criarEvento({
+            const { id: oculto } = await eventos.criar({
               ...base, titulo: 'Oculto', inicioData: '2026-03-10', fimData: '2026-03-12', oculto: true,
             });
 
             const janela = { campanhaId, inicioData: '2026-03-01', fimData: '2026-03-31' };
-            const publicos = await eventos.listarEventos({ ...janela, incluiOcultos: false });
+            const publicos = await listarEventos({ ...janela, incluiOcultos: false });
             expect(publicos.map((evento) => evento.id)).toEqual([faixa, umDia]);
             expect(publicos[0]).toMatchObject({
               inicioData: '2026-02-27', fimData: '2026-03-03', cor: '#aabbcc',
             });
             expect(publicos[1].fimData).toBeNull();
-            const todos = await eventos.listarEventos({ ...janela, incluiOcultos: true });
+            const todos = await listarEventos({ ...janela, incluiOcultos: true });
             expect(todos.map((evento) => evento.id)).toContain(oculto);
             // Janela que só encosta no último dia da faixa (inclusivo) e fora dela.
-            const encosta = await eventos.listarEventos({
+            const encosta = await listarEventos({
               campanhaId, inicioData: '2026-03-03', fimData: '2026-03-03', incluiOcultos: false,
             });
             expect(encosta.map((evento) => evento.id)).toEqual([faixa]);
             expect(
-              await eventos.listarEventos({
+              await listarEventos({
                 campanhaId, inicioData: '2026-03-04', fimData: '2026-03-09', incluiOcultos: true,
               }),
             ).toEqual([]);
 
-            await eventos.alterarEvento({
+            await eventos.alterar({
               id: umDia, titulo: 'Novo', descricao: 'd', inicioData: '2026-03-11', fimData: '2026-03-11', cor: '#112233',
             });
-            expect(await eventos.recuperarEvento({ id: umDia })).toMatchObject({
+            expect(await eventos.recuperar({ id: umDia })).toMatchObject({
               titulo: 'Novo', inicioData: '2026-03-11', fimData: '2026-03-11', cor: '#112233',
             });
 
@@ -211,8 +213,8 @@ describe.runIf(process.env.TESTAR_POSTGRES_CALENDARIO === '1')('calendário no P
 
             // Excluir o acontecimento leva os anexos presos a ele; o do dia fica.
             await anexos.excluirAnexosDoEvento({ eventoId: faixa });
-            await eventos.excluirEvento({ id: faixa });
-            expect(await eventos.recuperarEvento({ id: faixa })).toBeNull();
+            await eventos.excluir({ id: faixa });
+            expect(await eventos.recuperar({ id: faixa })).toBeNull();
             const restantes = (await anexos.listarAnexos({ ...janela, eventoIds: [] })).map((anexo) => anexo.id);
             expect(restantes).toContain(noDia);
             expect(restantes).not.toContain(noEvento);
