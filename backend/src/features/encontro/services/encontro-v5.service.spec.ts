@@ -155,7 +155,7 @@ describe("EncontroV5Service", () => {
         await service.iniciar(encontro, mestre);
         await avancar();
         expect(linha(3).condicoes).toMatchObject([{ rodadasRestantes: 1 }]);
-        await service.voltar(50, mestre);
+        await service.voltar({ id: 50 }, mestre);
         await avancar();
         expect(linha(3).condicoes).toMatchObject([{ rodadasRestantes: 1 }]);
         for (let passo = 0; passo < 4; passo += 1) await avancar();
@@ -181,14 +181,14 @@ describe("EncontroV5Service", () => {
         await avancar();
         agentes.passarTurno.mockClear();
         agentes.limparTurno.mockClear();
-        await service.voltar(50, mestre);
+        await service.voltar({ id: 50 }, mestre);
         expect(daVez()).toBe(1);
         expect(agentes.limparTurno).toHaveBeenCalledTimes(2);
         expect(agentes.passarTurno).toHaveBeenCalledWith(
             { id: 10, momento: "COMECO", codigo: "combate:50:1:1:COMECO" }, mestre,
         );
-        await service.voltar(50, mestre);
-        await expect(service.voltar(50, mestre)).rejects.toThrow(BusinessException);
+        await service.voltar({ id: 50 }, mestre);
+        await expect(service.voltar({ id: 50 }, mestre)).rejects.toThrow(BusinessException);
     });
 
     it("mudar a Iniciativa no meio não tira a vez de quem está agindo", async () => {
@@ -264,11 +264,11 @@ describe("EncontroV5Service", () => {
 
     it("confere Destreza, Sentidos e Nível de Ameaça do inimigo", () => {
         const dados = { destreza: 4, sentidos: 2, nivelAmeaca: NivelAmeacaEnum.MEDIA };
-        expect(service.conferirDados(dados)).toEqual(dados);
-        expect(service.conferirDados(null))
+        expect(service.conferirDados({ dados })).toEqual(dados);
+        expect(service.conferirDados({ dados: null }))
             .toEqual({ destreza: 0, sentidos: 0, nivelAmeaca: null });
         for (const errado of [{ destreza: 1.5 }, { sentidos: "2" }, { nivelAmeaca: "ENORME" }]) {
-            expect(() => service.conferirDados({ ...dados, ...errado } as never))
+            expect(() => service.conferirDados({ dados: { ...dados, ...errado } } as never))
                 .toThrow(BusinessException);
         }
     });
@@ -276,7 +276,7 @@ describe("EncontroV5Service", () => {
     it("guarda as resistências e as Fraquezas do inimigo, sem as zeradas", () => {
         const dados = { destreza: 4, sentidos: 2, nivelAmeaca: null };
         const conferir = (dano: unknown, tipos: unknown) =>
-            service.conferirDados({ ...dados, resistencias: { dano, tipos } } as never);
+            service.conferirDados({ dados: { ...dados, resistencias: { dano, tipos } } } as never);
         expect(conferir(3, { FISICO: 2, QUIMICO: -5, MENTAL: 0 }))
             .toEqual({ ...dados, resistencias: { dano: 3, tipos: { FISICO: 2, QUIMICO: -5 } } });
         for (const [dano, tipos] of [[-1, {}], [1.5, {}], [0, { GERAL: 2 }], [0, { FISICO: "2" }]]) {

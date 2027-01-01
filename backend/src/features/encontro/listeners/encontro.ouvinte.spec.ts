@@ -9,6 +9,6 @@ describe("EncontroOuvinte", () => {
         new EncontroOuvinte({ sincronizarFichaAlterada } as never, avisos).onModuleInit();
 
         await expect(avisos.avisar("fichaMudou", { id: 5, campanhaId: 3 })).resolves.toBeUndefined();
-        expect(sincronizarFichaAlterada).toHaveBeenCalledExactlyOnceWith(5, 3);
+        expect(sincronizarFichaAlterada).toHaveBeenCalledExactlyOnceWith({ fichaId: 5, campanhaId: 3 });
     });
 });

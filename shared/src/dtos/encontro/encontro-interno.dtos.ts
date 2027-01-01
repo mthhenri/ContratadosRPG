@@ -10,7 +10,13 @@ import type {
   TipoFichaEnum,
   TipoMotorEnum,
 } from '../../enums';
-import type { CondicaoCombatenteDto, EncontroAvulsoDadosDto } from './encontro.dtos';
+import type { MomentoTurnoEnum } from '../../motores/v5/enums';
+import type {
+  CondicaoCombatenteDto,
+  EncontroAvulsoDadosDto,
+  EncontroCombatenteResumoDto,
+  OrdemTurnoDto,
+} from './encontro.dtos';
 
 /**
  * DTOs **internos** do módulo `encontro` — trafegam só entre `EncontroService` e
@@ -181,4 +187,139 @@ export interface EncontroCampanhaCriarDto {
 /** Exclusão lógica da montagem que a mesa nunca viu. */
 export interface EncontroExcluirDto {
     readonly id: number;
+}
+
+/** Os encontros de uma campanha. */
+export interface EncontroListarDto {
+  readonly campanhaId: number;
+}
+
+/** Os encontros de uma campanha, no recorte do papel de quem pede. */
+export interface EncontroCampanhaListarDto {
+  readonly campanhaId: number;
+  readonly incluirCenaPlanejada: boolean;
+  readonly incluirCenaEncerrada: boolean;
+  readonly usuarioId: number;
+  readonly omitirAgentesOcultosDeTerceiro: boolean;
+}
+
+/** O encontro segurado até o fim da transação. */
+export interface EncontroAlteracaoRecuperarDto {
+  readonly id: number;
+}
+
+/** O encontro em andamento da cena ativa de uma campanha. */
+export interface EncontroAbertoRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** Os encontros ainda abertos de uma campanha. */
+export interface EncontroAbertosListarDto {
+  readonly campanhaId: number;
+}
+
+/** O encontro em andamento, visto por quem enxerga só estas fichas. */
+export interface EncontroAbertoRedigirDto {
+  readonly campanhaId: number;
+  readonly fichaIdsVisiveis: ReadonlySet<number>;
+}
+
+/** O encontro em andamento, como o espectador o vê. */
+export interface EncontroEspectadorRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** O encontro em andamento, como um jogador o vê. */
+export interface EncontroAlvoRecuperarDto {
+  readonly campanhaId: number;
+  readonly usuarioAlvoId: number;
+}
+
+/** A ficha que mudou fora do encontro. */
+export interface EncontroFichaSincronizarDto {
+  readonly fichaId: number;
+  readonly campanhaId: number | null;
+}
+
+/** O combate cuja ordem vai ser refeita. */
+export interface EncontroOrdemRefazerDto {
+  readonly id: number;
+}
+
+/** Os combatentes de um encontro. */
+export interface EncontroCombatentesListarDto {
+  readonly encontroId: number;
+}
+
+/** O log de um encontro. */
+export interface EncontroEventosListarDto {
+  readonly encontroId: number;
+}
+
+/** A maior posição já usada num encontro. */
+export interface EncontroMaiorOrdemRecuperarDto {
+  readonly encontroId: number;
+}
+
+/** Se a ficha do combatente é daquele usuário. */
+export interface EncontroCombatentePosseConferirDto {
+  readonly id: number;
+  readonly usuarioId: number;
+}
+
+/** Um combatente novo, com o encontro em que entra. */
+export interface EncontroMontagemCombatenteAdicionarDto {
+  readonly encontroId: number;
+  readonly fichaId: number | null;
+  readonly nomeAvulso: string | null;
+  readonly vidaMaximaAvulso: number | null;
+  readonly cadencia: CadenciaEnum | null;
+  readonly turnosPorRodada?: number | null;
+  readonly corAvulso?: string | null;
+  readonly dadosAvulso?: EncontroAvulsoDadosDto | null;
+}
+
+/** Os números de um avulso, ainda por conferir. */
+export interface EncontroCombatenteDadosConferirDto {
+  readonly dados?: EncontroAvulsoDadosDto | null;
+}
+
+/** Quem está no combate e o que foi rolado para cada um. */
+export interface EncontroIniciativasPreencherDto {
+  readonly combatentes: readonly EncontroCombatenteLinhaDto[];
+  readonly iniciativaPorCombatente: Readonly<Record<number, number>>;
+}
+
+/** Uma entrada do log na posição corrente do encontro. */
+export interface EncontroEventoDoTurnoRegistrarDto {
+  readonly encontro: EncontroLinhaDto;
+  readonly combatenteId: number | null;
+  readonly tipo: EncontroEventoTipoEnum;
+  readonly texto: string;
+}
+
+/** O combate e a ordem de quem quer passar a vez. */
+export interface EncontroAvancoValidarDto {
+  readonly encontro: EncontroLinhaDto;
+  readonly ordemRodada: readonly OrdemTurnoDto[];
+}
+
+/** O turno a abrir; depois do último, começa a rodada seguinte. */
+export interface EncontroTurnoAbrirDto {
+  readonly encontro: EncontroLinhaDto;
+  readonly indice: number;
+}
+
+/** O começo ou o fim do turno de quem está na vez. */
+export interface EncontroTempoPassarDto {
+  readonly momento: MomentoTurnoEnum;
+  readonly encontro: EncontroLinhaDto;
+  readonly combatentes: readonly EncontroCombatenteResumoDto[];
+}
+
+/** O começo ou o fim do turno de um combatente. */
+export interface EncontroCombatenteTempoPassarDto {
+  readonly momento: MomentoTurnoEnum;
+  readonly encontro: EncontroLinhaDto;
+  readonly combatente: EncontroCombatenteResumoDto;
 }

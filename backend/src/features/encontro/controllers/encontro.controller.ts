@@ -1,26 +1,35 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Delete, Get, Param, ParseIntPipe, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import type {
-  EncontroCombatenteAdicionarDto,
-  EncontroCombatenteCondicaoAtribuirDto,
-  EncontroCombatenteCondicaoRemoverDto,
-  EncontroCombatenteDadosAlterarDto,
-  EncontroCombatenteEnergiaAjustarDto,
-  EncontroCombatenteIniciativaAtribuirDto,
-  EncontroCombatenteIniciativaFormulaAlterarDto,
-  EncontroCombatenteIdentidadeAlterarDto,
-  EncontroCombatenteVidaAjustarDto,
-  EncontroEmpateOrdenarDto,
-  EncontroIniciativaRolarDto,
-  EncontroRecuperadoDto,
-  EncontroResumoDto,
-  EncontroTurnoAvancarDto,
-} from '@contratados-rpg/shared/dtos/encontro';
-import { montarArquivoImagem } from '../../../core/storage';
-import { ActiveUser } from '../../../core/decorators';
-import { DocumentarController } from '../../../core/openapi';
-import type { JwtPayload } from '../../../core/session/jwt-payload.interface';
-import { EncontroService } from '../services/encontro.service';
+    EncontroCombatenteAdicionarDto,
+    EncontroCombatenteCondicaoAtribuirDto,
+    EncontroCombatenteCondicaoRemoverDto,
+    EncontroCombatenteDadosAlterarDto,
+    EncontroCombatenteEnergiaAjustarDto,
+    EncontroCombatenteIdentidadeAlterarDto,
+    EncontroCombatenteImagemAlterarDto,
+    EncontroCombatenteImagemExcluirDto,
+    EncontroCombatenteIniciativaAtribuirDto,
+    EncontroCombatenteIniciativaFormulaAlterarDto,
+    EncontroCombatenteRemoverDto,
+    EncontroCombatenteVidaAjustarDto,
+    EncontroEmpateOrdenarDto,
+    EncontroIniciarDto,
+    EncontroIniciativaPedidoDto,
+    EncontroIniciativaRolarDto,
+    EncontroListarDto,
+    EncontroMontagemCombatenteAdicionarDto,
+    EncontroRecuperadoDto,
+    EncontroRecuperarDto,
+    EncontroResumoDto,
+    EncontroTurnoAvancarDto,
+    EncontroTurnoVoltarDto,
+} from "@contratados-rpg/shared/dtos/encontro";
+import { montarArquivoImagem } from "../../../core/storage";
+import { ActiveUser, BodyOrEmpty } from "../../../core/decorators";
+import { DocumentarController } from "../../../core/openapi";
+import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { EncontroService } from "../services/encontro.service";
 
 /**
  * Endpoints do Encontro de Combate (m7-03) — rotas **protegidas**, sem prefixo comum:
@@ -31,181 +40,349 @@ import { EncontroService } from '../services/encontro.service';
  * repassa à service. Permissões vivem na service.
  */
 @Controller()
-@DocumentarController('Encontros')
+@DocumentarController("Encontros")
 export class EncontroController {
-  constructor(private readonly encontroService: EncontroService) {}
+    constructor(private readonly encontroService: EncontroService) {}
 
-  @Get('campanha/:id/encontro')
-  listarPorCampanha(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroResumoDto[]> {
-    return this.encontroService.listarPorCampanha({ campanhaId: id }, usuarioAtivo);
-  }
+    @Get("campanha/:id/encontro")
+    async listarPorCampanha(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroResumoDto[]> {
+        const encontroListarDto: EncontroListarDto = {
+            campanhaId: id,
+        };
 
-  @Get('encontro/:id')
-  recuperar(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.recuperarEncontro({ id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.listarPorCampanha(encontroListarDto, usuarioAtivo);
 
-  @Post('encontro/:id/combatente')
-  adicionarCombatente(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteAdicionarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.adicionarCombatente({ ...dto, encontroId: id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Delete('encontro/combatente/:id')
-  removerCombatente(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.removerCombatente({ id }, usuarioAtivo);
-  }
+    @Get("encontro/:id")
+    async recuperar(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroRecuperarDto: EncontroRecuperarDto = {
+            id: id,
+        };
 
-  @Put('encontro/combatente/:id/identidade')
-  alterarIdentidadeAvulso(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteIdentidadeAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.alterarIdentidadeAvulso({ ...dto, id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.recuperarEncontro(encontroRecuperarDto, usuarioAtivo);
 
-  @Put('encontro/combatente/:id/dados')
-  alterarDadosAvulso(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteDadosAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.alterarDadosAvulso({ ...dto, id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('encontro/:id/empate')
-  ordenarEmpate(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroEmpateOrdenarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.ordenarEmpate({ ...dto, encontroId: id }, usuarioAtivo);
-  }
+    @Post("encontro/:id/combatente")
+    async adicionarCombatente(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteAdicionarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroMontagemCombatenteAdicionarDto: EncontroMontagemCombatenteAdicionarDto = {
+            encontroId: id,
+            fichaId: dto.fichaId,
+            nomeAvulso: dto.nomeAvulso,
+            vidaMaximaAvulso: dto.vidaMaximaAvulso,
+            cadencia: dto.cadencia,
+            turnosPorRodada: dto.turnosPorRodada,
+            corAvulso: dto.corAvulso,
+            dadosAvulso: dto.dadosAvulso,
+        };
 
-  @Post('encontro/combatente/:id/imagem')
-  @UseInterceptors(FileInterceptor('arquivo'))
-  alterarImagemAvulso(
-    @Param('id', ParseIntPipe) id: number,
-    @UploadedFile() arquivo: Express.Multer.File | undefined,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.alterarImagemAvulso({ id, arquivo: montarArquivoImagem(arquivo) }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.adicionarCombatente(
+            encontroMontagemCombatenteAdicionarDto,
+            usuarioAtivo,
+        );
 
-  @Delete('encontro/combatente/:id/imagem')
-  excluirImagemAvulso(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.excluirImagemAvulso({ id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('encontro/combatente/:id/iniciativa')
-  atribuirIniciativa(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteIniciativaAtribuirDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.atribuirIniciativa({ ...dto, id }, usuarioAtivo);
-  }
+    @Delete("encontro/combatente/:id")
+    async removerCombatente(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteRemoverDto: EncontroCombatenteRemoverDto = {
+            id: id,
+        };
 
-  @Put('encontro/combatente/:id/iniciativa/formula')
-  alterarFormulaIniciativa(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteIniciativaFormulaAlterarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.alterarFormulaIniciativa({ ...dto, id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.removerCombatente(encontroCombatenteRemoverDto, usuarioAtivo);
 
-  @Post('encontro/:id/iniciar')
-  iniciar(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.iniciarEncontro({ id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Post('encontro/:id/turno/avancar')
-  avancarTurno(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroTurnoAvancarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.avancarTurno({ ...dto, id }, usuarioAtivo);
-  }
+    @Put("encontro/combatente/:id/identidade")
+    async alterarIdentidadeAvulso(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteIdentidadeAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteIdentidadeAlterarDto: EncontroCombatenteIdentidadeAlterarDto = {
+            id: id,
+            cor: dto.cor,
+        };
 
-  @Post('encontro/:id/turno/voltar')
-  voltarTurno(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.voltarTurno({ id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.alterarIdentidadeAvulso(
+            encontroCombatenteIdentidadeAlterarDto,
+            usuarioAtivo,
+        );
 
-  @Post('encontro/:id/iniciativa/pedido')
-  pedirIniciativa(
-    @Param('id', ParseIntPipe) id: number,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.pedirIniciativa({ id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Put('encontro/combatente/:id/vida')
-  ajustarVida(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteVidaAjustarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.ajustarVida({ ...dto, id }, usuarioAtivo);
-  }
+    @Put("encontro/combatente/:id/dados")
+    async alterarDadosAvulso(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteDadosAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteDadosAlterarDto: EncontroCombatenteDadosAlterarDto = {
+            id: id,
+            dados: dto.dados,
+        };
 
-  @Put('encontro/combatente/:id/energia')
-  ajustarEnergia(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteEnergiaAjustarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.ajustarEnergia({ ...dto, id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.alterarDadosAvulso(encontroCombatenteDadosAlterarDto, usuarioAtivo);
 
-  @Post('encontro/combatente/:id/condicao')
-  aplicarCondicao(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteCondicaoAtribuirDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.aplicarCondicao({ ...dto, id }, usuarioAtivo);
-  }
+        return resposta;
+    }
 
-  @Delete('encontro/combatente/:id/condicao')
-  removerCondicao(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroCombatenteCondicaoRemoverDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.removerCondicao({ ...dto, id }, usuarioAtivo);
-  }
+    @Put("encontro/:id/empate")
+    async ordenarEmpate(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroEmpateOrdenarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroEmpateOrdenarDto: EncontroEmpateOrdenarDto = {
+            encontroId: id,
+            combatenteIds: dto.combatenteIds,
+        };
 
-  @Put('encontro/:id/iniciativa')
-  rolarIniciativasFaltantes(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: EncontroIniciativaRolarDto,
-    @ActiveUser() usuarioAtivo: JwtPayload,
-  ): Promise<EncontroRecuperadoDto> {
-    return this.encontroService.rolarIniciativasFaltantes({ ...dto, encontroId: id }, usuarioAtivo);
-  }
+        const resposta = await this.encontroService.ordenarEmpate(encontroEmpateOrdenarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("encontro/combatente/:id/imagem")
+    @UseInterceptors(FileInterceptor("arquivo"))
+    async alterarImagemAvulso(
+        @Param("id", ParseIntPipe) id: number,
+        @UploadedFile() arquivo: Express.Multer.File | undefined,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteImagemAlterarDto: EncontroCombatenteImagemAlterarDto = {
+            id: id,
+            arquivo: montarArquivoImagem(arquivo),
+        };
+
+        const resposta = await this.encontroService.alterarImagemAvulso(
+            encontroCombatenteImagemAlterarDto,
+            usuarioAtivo,
+        );
+
+        return resposta;
+    }
+
+    @Delete("encontro/combatente/:id/imagem")
+    async excluirImagemAvulso(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteImagemExcluirDto: EncontroCombatenteImagemExcluirDto = {
+            id: id,
+        };
+
+        const resposta = await this.encontroService.excluirImagemAvulso(
+            encontroCombatenteImagemExcluirDto,
+            usuarioAtivo,
+        );
+
+        return resposta;
+    }
+
+    @Put("encontro/combatente/:id/iniciativa")
+    async atribuirIniciativa(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteIniciativaAtribuirDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteIniciativaAtribuirDto: EncontroCombatenteIniciativaAtribuirDto = {
+            id: id,
+            iniciativa: dto.iniciativa,
+        };
+
+        const resposta = await this.encontroService.atribuirIniciativa(
+            encontroCombatenteIniciativaAtribuirDto,
+            usuarioAtivo,
+        );
+
+        return resposta;
+    }
+
+    @Put("encontro/combatente/:id/iniciativa/formula")
+    async alterarFormulaIniciativa(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteIniciativaFormulaAlterarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteIniciativaFormulaAlterarDto: EncontroCombatenteIniciativaFormulaAlterarDto = {
+            id: id,
+            formula: dto.formula,
+        };
+
+        const resposta = await this.encontroService.alterarFormulaIniciativa(
+            encontroCombatenteIniciativaFormulaAlterarDto,
+            usuarioAtivo,
+        );
+
+        return resposta;
+    }
+
+    @Post("encontro/:id/iniciar")
+    async iniciar(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroIniciarDto: EncontroIniciarDto = {
+            id: id,
+        };
+
+        const resposta = await this.encontroService.iniciarEncontro(encontroIniciarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("encontro/:id/turno/avancar")
+    async avancarTurno(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroTurnoAvancarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroTurnoAvancarDto: EncontroTurnoAvancarDto = {
+            id: id,
+            turnoDe: dto.turnoDe,
+        };
+
+        const resposta = await this.encontroService.avancarTurno(encontroTurnoAvancarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("encontro/:id/turno/voltar")
+    async voltarTurno(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroTurnoVoltarDto: EncontroTurnoVoltarDto = {
+            id: id,
+        };
+
+        const resposta = await this.encontroService.voltarTurno(encontroTurnoVoltarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("encontro/:id/iniciativa/pedido")
+    async pedirIniciativa(
+        @Param("id", ParseIntPipe) id: number,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroIniciativaPedidoDto: EncontroIniciativaPedidoDto = {
+            id: id,
+        };
+
+        const resposta = await this.encontroService.pedirIniciativa(encontroIniciativaPedidoDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("encontro/combatente/:id/vida")
+    async ajustarVida(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteVidaAjustarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteVidaAjustarDto: EncontroCombatenteVidaAjustarDto = {
+            id: id,
+            delta: dto.delta,
+            origemTexto: dto.origemTexto,
+            condicaoDoDano: dto.condicaoDoDano,
+        };
+
+        const resposta = await this.encontroService.ajustarVida(encontroCombatenteVidaAjustarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("encontro/combatente/:id/energia")
+    async ajustarEnergia(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteEnergiaAjustarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteEnergiaAjustarDto: EncontroCombatenteEnergiaAjustarDto = {
+            id: id,
+            delta: dto.delta,
+            origemTexto: dto.origemTexto,
+        };
+
+        const resposta = await this.encontroService.ajustarEnergia(encontroCombatenteEnergiaAjustarDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Post("encontro/combatente/:id/condicao")
+    async aplicarCondicao(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteCondicaoAtribuirDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteCondicaoAtribuirDto: EncontroCombatenteCondicaoAtribuirDto = {
+            id: id,
+            nome: dto.nome,
+            rodadasRestantes: dto.rodadasRestantes,
+            perdeTurno: dto.perdeTurno,
+            condicao: dto.condicao,
+            acumulos: dto.acumulos,
+            faces: dto.faces,
+        };
+
+        const resposta = await this.encontroService.aplicarCondicao(
+            encontroCombatenteCondicaoAtribuirDto,
+            usuarioAtivo,
+        );
+
+        return resposta;
+    }
+
+    @Delete("encontro/combatente/:id/condicao")
+    async removerCondicao(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroCombatenteCondicaoRemoverDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroCombatenteCondicaoRemoverDto: EncontroCombatenteCondicaoRemoverDto = {
+            id: id,
+            nome: dto.nome,
+        };
+
+        const resposta = await this.encontroService.removerCondicao(encontroCombatenteCondicaoRemoverDto, usuarioAtivo);
+
+        return resposta;
+    }
+
+    @Put("encontro/:id/iniciativa")
+    async rolarIniciativasFaltantes(
+        @Param("id", ParseIntPipe) id: number,
+        @BodyOrEmpty() dto: EncontroIniciativaRolarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<EncontroRecuperadoDto> {
+        const encontroIniciativaRolarDto: EncontroIniciativaRolarDto = {
+            encontroId: id,
+            iniciativaPorCombatente: dto.iniciativaPorCombatente,
+        };
+
+        const resposta = await this.encontroService.rolarIniciativasFaltantes(encontroIniciativaRolarDto, usuarioAtivo);
+
+        return resposta;
+    }
 }

@@ -1,8 +1,10 @@
 import type {
-  EncontroCombatenteResumoDto,
-  EncontroRecuperadoDto,
-} from '@contratados-rpg/shared/dtos/encontro';
-import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
+    EncontroCombatenteResumoDto,
+    EncontroEventoDto,
+    EncontroRecuperadoDto,
+    OrdemTurnoDto,
+} from "@contratados-rpg/shared/dtos/encontro";
+import { TipoFichaEnum } from "@contratados-rpg/shared/enums";
 
 /**
  * Recorte de **revelação** do Encontro (m7-06, ajustado em m7-16): o que um jogador pode ver do
@@ -49,59 +51,70 @@ import { TipoFichaEnum } from '@contratados-rpg/shared/enums';
  * combatente, não uma segunda consulta de permissão.
  */
 
+/** O combatente enquanto o recorte é montado: o Nível de Ameaça só existe no avulso da 5.0.0. */
+type CombatenteRecortado = {
+    -readonly [Campo in keyof EncontroCombatenteResumoDto]: EncontroCombatenteResumoDto[Campo];
+};
+
 /**
  * Zera os números e mantém a identidade da ordem de turno — mais a "carteirinha" do agente
  * (avatar, dono, classe) quando `identidadeVisivel`.
  */
 function ocultarCombatente(
-  combatente: EncontroCombatenteResumoDto,
-  identidadeVisivel: boolean,
+    combatente: EncontroCombatenteResumoDto,
+    identidadeVisivel: boolean,
 ): EncontroCombatenteResumoDto {
-  const carteirinhaVisivel = identidadeVisivel && combatente.tipoFicha === TipoFichaEnum.JOGADOR;
-  const { nivelAmeaca } = combatente;
-  const fotoVisivel = carteirinhaVisivel || nivelAmeaca !== undefined;
-  return {
-    id: combatente.id,
-    encontroId: combatente.encontroId,
-    origem: combatente.origem,
-    fichaId: combatente.fichaId,
-    tipoFicha: combatente.tipoFicha,
-    nome: combatente.nome,
-    iniciativa: combatente.iniciativa,
-    cadencia: combatente.cadencia,
-    ordem: combatente.ordem,
-    vidaAtual: 0,
-    vidaMaxima: 0,
-    energiaAtual: null,
-    energiaMaxima: null,
-    defesa: null,
-    esquiva: null,
-    bloqueio: null,
-    contraAtaque: null,
-    resistencias: null,
-    condicoes: [],
-    morrendo: null,
-    machucado: null,
-    inconsciente: null,
-    // A Destreza só serve ao desempate da ordenação (feita no servidor) e ao `Rolar tudo` do
-    // mestre — o jogador não precisa dela, e ela é um dado de ficha como qualquer outro.
-    destreza: 0,
-    iniciativaBonus: 0,
-    dadoExtraIniciativa: 0,
-    // Mestre-only para editar; some junto dos demais números de quem não tem revelação (m7-19).
-    iniciativaFormulaCustom: null,
-    // A cor é identidade visual, não informação de jogo: sobrevive junto com o nome.
-    corFicha: combatente.corFicha,
-    // Avatar e "carteirinha": só sobrevivem pro agente de ficha não oculta (m7-16) — criatura/NPC
-    // seguem sem nada disso (o agente oculto de terceiro nem chega aqui: sai do estado inteiro).
-    imagemUrl: fotoVisivel ? combatente.imagemUrl : null,
-    imagemFoco: fotoVisivel ? combatente.imagemFoco : null,
-    donoNome: carteirinhaVisivel ? combatente.donoNome : null,
-    classe: carteirinhaVisivel ? combatente.classe : null,
-    arquetipo: carteirinhaVisivel ? combatente.arquetipo : null,
-    ...(nivelAmeaca === undefined ? {} : { nivelAmeaca }),
-    revelado: false,
-  };
+    // A carteirinha é só do agente; a foto vale também para o avulso da 5.0.0.
+    const carteirinhaVisivel = identidadeVisivel && combatente.tipoFicha === TipoFichaEnum.JOGADOR;
+    const nivelAmeaca = combatente.nivelAmeaca;
+    const fotoVisivel = carteirinhaVisivel || nivelAmeaca !== undefined;
+    const recortado: CombatenteRecortado = {
+        id: combatente.id,
+        encontroId: combatente.encontroId,
+        origem: combatente.origem,
+        fichaId: combatente.fichaId,
+        tipoFicha: combatente.tipoFicha,
+        nome: combatente.nome,
+        iniciativa: combatente.iniciativa,
+        cadencia: combatente.cadencia,
+        ordem: combatente.ordem,
+        vidaAtual: 0,
+        vidaMaxima: 0,
+        energiaAtual: null,
+        energiaMaxima: null,
+        defesa: null,
+        esquiva: null,
+        bloqueio: null,
+        contraAtaque: null,
+        resistencias: null,
+        condicoes: [],
+        morrendo: null,
+        machucado: null,
+        inconsciente: null,
+        // A Destreza só serve ao desempate da ordenação (feita no servidor) e ao `Rolar tudo` do
+        // mestre — o jogador não precisa dela, e ela é um dado de ficha como qualquer outro.
+        destreza: 0,
+        iniciativaBonus: 0,
+        dadoExtraIniciativa: 0,
+        // Mestre-only para editar; some junto dos demais números de quem não tem revelação (m7-19).
+        iniciativaFormulaCustom: null,
+        // A cor é identidade visual, não informação de jogo: sobrevive junto com o nome.
+        corFicha: combatente.corFicha,
+        // Avatar e "carteirinha": só sobrevivem pro agente de ficha não oculta (m7-16) — criatura/NPC
+        // seguem sem nada disso (o agente oculto de terceiro nem chega aqui: sai do estado inteiro).
+        imagemUrl: fotoVisivel ? combatente.imagemUrl : null,
+        imagemFoco: fotoVisivel ? combatente.imagemFoco : null,
+        donoNome: carteirinhaVisivel ? combatente.donoNome : null,
+        classe: carteirinhaVisivel ? combatente.classe : null,
+        arquetipo: carteirinhaVisivel ? combatente.arquetipo : null,
+        revelado: false,
+    };
+
+    if (nivelAmeaca !== undefined) {
+        recortado.nivelAmeaca = nivelAmeaca;
+    }
+
+    return recortado;
 }
 
 /**
@@ -109,16 +122,33 @@ function ocultarCombatente(
  * abrir — o dono e o mestre (ou o alvo dono, na prévia) têm a ficha em `fichaIdsVisiveis`.
  */
 function agenteOcultoDeTerceiro(
-  combatente: EncontroCombatenteResumoDto,
-  fichaIdsVisiveis: ReadonlySet<number>,
-  fichaIdsIdentidadeVisivel: ReadonlySet<number>,
+    combatente: EncontroCombatenteResumoDto,
+    fichaIdsVisiveis: ReadonlySet<number>,
+    fichaIdsIdentidadeVisivel: ReadonlySet<number>,
 ): boolean {
-  return (
-    combatente.tipoFicha === TipoFichaEnum.JOGADOR &&
-    combatente.fichaId !== null &&
-    !fichaIdsVisiveis.has(combatente.fichaId) &&
-    !fichaIdsIdentidadeVisivel.has(combatente.fichaId)
-  );
+    const oculto =
+        combatente.tipoFicha === TipoFichaEnum.JOGADOR &&
+        combatente.fichaId !== null &&
+        !fichaIdsVisiveis.has(combatente.fichaId) &&
+        !fichaIdsIdentidadeVisivel.has(combatente.fichaId);
+
+    return oculto;
+}
+
+/** Os turnos da ordem que não são de quem foi removido. */
+function semOsRemovidos(
+    ordemRodada: EncontroRecuperadoDto["ordemRodada"],
+    removidos: ReadonlySet<number>,
+): OrdemTurnoDto[] {
+    const visiveis: OrdemTurnoDto[] = [];
+
+    for (const turno of ordemRodada) {
+        if (!removidos.has(turno.combatenteId)) {
+            visiveis.push(turno);
+        }
+    }
+
+    return visiveis;
 }
 
 /**
@@ -126,15 +156,17 @@ function agenteOcultoDeTerceiro(
  * próximo visível quando é a vez de um removido; o último visível quando nenhum resta depois.
  */
 function reposicionarTurno(
-  ordemRodada: EncontroRecuperadoDto['ordemRodada'],
-  turnoIndice: number,
-  removidos: ReadonlySet<number>,
+    ordemRodada: EncontroRecuperadoDto["ordemRodada"],
+    turnoIndice: number,
+    removidos: ReadonlySet<number>,
 ): number {
-  const visiveisAntes = ordemRodada
-    .slice(0, turnoIndice)
-    .filter((slot) => !removidos.has(slot.combatenteId)).length;
-  const totalVisiveis = ordemRodada.filter((slot) => !removidos.has(slot.combatenteId)).length;
-  return Math.max(Math.min(visiveisAntes, totalVisiveis - 1), 0);
+    // Quantos turnos visíveis vêm antes do atual é a posição nova, sem passar do último.
+    const anteriores = ordemRodada.slice(0, turnoIndice);
+    const visiveisAntes = semOsRemovidos(anteriores, removidos).length;
+    const totalVisiveis = semOsRemovidos(ordemRodada, removidos).length;
+    const posicao = Math.max(Math.min(visiveisAntes, totalVisiveis - 1), 0);
+
+    return posicao;
 }
 
 /**
@@ -153,45 +185,60 @@ function reposicionarTurno(
  * (ver o cabeçalho do módulo).
  */
 export function ocultarNaoRevelados(
-  estado: EncontroRecuperadoDto,
-  fichaIdsVisiveis: ReadonlySet<number>,
-  fichaIdsIdentidadeVisivel: ReadonlySet<number>,
+    estado: EncontroRecuperadoDto,
+    fichaIdsVisiveis: ReadonlySet<number>,
+    fichaIdsIdentidadeVisivel: ReadonlySet<number>,
 ): EncontroRecuperadoDto {
-  const removidos = new Set(
-    estado.combatentes
-      .filter((combatente) =>
-        agenteOcultoDeTerceiro(combatente, fichaIdsVisiveis, fichaIdsIdentidadeVisivel),
-      )
-      .map((combatente) => combatente.id),
-  );
-  const combatentes = estado.combatentes
-    .filter((combatente) => !removidos.has(combatente.id))
-    .map((combatente) =>
-      combatente.fichaId !== null && fichaIdsVisiveis.has(combatente.fichaId)
-        ? combatente
-        : ocultarCombatente(
-            combatente,
-            combatente.fichaId !== null && fichaIdsIdentidadeVisivel.has(combatente.fichaId),
-          ),
-    );
-  const ocultos = new Set(
-    combatentes.filter((combatente) => !combatente.revelado).map((combatente) => combatente.id),
-  );
-  return {
-    ...estado,
-    combatentes,
-    ordemRodada:
-      removidos.size === 0
-        ? estado.ordemRodada
-        : estado.ordemRodada.filter((slot) => !removidos.has(slot.combatenteId)),
-    turnoIndice:
-      removidos.size === 0
-        ? estado.turnoIndice
-        : reposicionarTurno(estado.ordemRodada, estado.turnoIndice, removidos),
-    eventos: estado.eventos.filter(
-      (evento) =>
-        evento.combatenteId === null ||
-        (!ocultos.has(evento.combatenteId) && !removidos.has(evento.combatenteId)),
-    ),
-  };
+    // Quem some por inteiro, quem fica sem números e quem fica como está.
+    const removidos = new Set<number>();
+    const ocultos = new Set<number>();
+    const combatentes: EncontroCombatenteResumoDto[] = [];
+
+    for (const combatente of estado.combatentes) {
+        if (agenteOcultoDeTerceiro(combatente, fichaIdsVisiveis, fichaIdsIdentidadeVisivel)) {
+            removidos.add(combatente.id);
+            continue;
+        }
+
+        const aberto = combatente.fichaId !== null && fichaIdsVisiveis.has(combatente.fichaId);
+        const identidadeVisivel = combatente.fichaId !== null && fichaIdsIdentidadeVisivel.has(combatente.fichaId);
+        const recortado = aberto ? combatente : ocultarCombatente(combatente, identidadeVisivel);
+
+        if (!recortado.revelado) {
+            ocultos.add(recortado.id);
+        }
+
+        combatentes.push(recortado);
+    }
+
+    // O log só conta o que este observador pode saber.
+    const eventos: EncontroEventoDto[] = [];
+
+    for (const evento of estado.eventos) {
+        const visivel =
+            evento.combatenteId === null ||
+            (!ocultos.has(evento.combatenteId) && !removidos.has(evento.combatenteId));
+
+        if (visivel) {
+            eventos.push(evento);
+        }
+    }
+
+    const semRemocao = removidos.size === 0;
+    const estadoRecortado: EncontroRecuperadoDto = {
+        id: estado.id,
+        campanhaId: estado.campanhaId,
+        cenaId: estado.cenaId,
+        nome: estado.nome,
+        status: estado.status,
+        rodadaAtual: estado.rodadaAtual,
+        turnoIndice: semRemocao
+            ? estado.turnoIndice
+            : reposicionarTurno(estado.ordemRodada, estado.turnoIndice, removidos),
+        combatentes: combatentes,
+        ordemRodada: semRemocao ? estado.ordemRodada : semOsRemovidos(estado.ordemRodada, removidos),
+        eventos: eventos,
+    };
+
+    return estadoRecortado;
 }

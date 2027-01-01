@@ -1,14 +1,14 @@
-import { Module } from '@nestjs/common';
-import { GatewayModule } from '../../core/gateway/gateway.module';
-import { StorageModule } from '../../core/storage';
-import { CampanhaModule } from '../campanha/campanha.module';
-import { FichaModule } from '../ficha/ficha.module';
-import { FichaAgenteModule } from '../ficha-agente/ficha-agente.module';
-import { EncontroController } from './controllers/encontro.controller';
-import { EncontroOuvinte } from './listeners/encontro.ouvinte';
-import { EncontroRepository } from './repositories/encontro.repository';
-import { EncontroService } from './services/encontro.service';
-import { EncontroV5Service } from './services/encontro-v5.service';
+import { Module } from "@nestjs/common";
+import { GatewayModule } from "../../core/gateway/gateway.module";
+import { StorageModule } from "../../core/storage";
+import { CampanhaModule } from "../campanha/campanha.module";
+import { FichaModule } from "../ficha/ficha.module";
+import { FichaAgenteModule } from "../ficha-agente/ficha-agente.module";
+import { EncontroController } from "./controllers/encontro.controller";
+import { EncontroOuvinte } from "./listeners/encontro.ouvinte";
+import { EncontroRepository } from "./repositories/encontro.repository";
+import { EncontroService } from "./services/encontro.service";
+import { EncontroV5Service } from "./services/encontro-v5.service";
 
 /**
  * Módulo `encontro` (m7) — o Encontro de Combate; dono das queries de `encontro`,
@@ -18,12 +18,9 @@ import { EncontroV5Service } from './services/encontro-v5.service';
  * dona dessa regra, em vez de serem reimplementadas aqui (proibição #28).
  */
 @Module({
-  imports: [
-    StorageModule, CampanhaModule, FichaModule, FichaAgenteModule,
-    GatewayModule,
-  ],
-  controllers: [EncontroController],
-  providers: [EncontroRepository, EncontroService, EncontroV5Service, EncontroOuvinte],
-  exports: [EncontroRepository, EncontroService],
+    imports: [StorageModule, CampanhaModule, FichaModule, FichaAgenteModule, GatewayModule],
+    controllers: [EncontroController],
+    providers: [EncontroRepository, EncontroService, EncontroV5Service, EncontroOuvinte],
+    exports: [EncontroRepository, EncontroService],
 })
 export class EncontroModule {}

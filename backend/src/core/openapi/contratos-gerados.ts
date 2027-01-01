@@ -4395,6 +4395,422 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Exclusão lógica da montagem que a mesa nunca viu."
     },
+    "EncontroListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Os encontros de uma campanha."
+    },
+    "EncontroCampanhaListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "incluirCenaPlanejada": {
+                "type": "boolean"
+            },
+            "incluirCenaEncerrada": {
+                "type": "boolean"
+            },
+            "usuarioId": {
+                "type": "number"
+            },
+            "omitirAgentesOcultosDeTerceiro": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "incluirCenaPlanejada",
+            "incluirCenaEncerrada",
+            "usuarioId",
+            "omitirAgentesOcultosDeTerceiro"
+        ],
+        "additionalProperties": false,
+        "description": "Os encontros de uma campanha, no recorte do papel de quem pede."
+    },
+    "EncontroAlteracaoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro segurado até o fim da transação."
+    },
+    "EncontroAbertoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro em andamento da cena ativa de uma campanha."
+    },
+    "EncontroAbertosListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "Os encontros ainda abertos de uma campanha."
+    },
+    "EncontroAbertoRedigirDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "fichaIdsVisiveis": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "campanhaId",
+            "fichaIdsVisiveis"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro em andamento, visto por quem enxerga só estas fichas."
+    },
+    "EncontroEspectadorRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro em andamento, como o espectador o vê."
+    },
+    "EncontroAlvoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "usuarioAlvoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "usuarioAlvoId"
+        ],
+        "additionalProperties": false,
+        "description": "O encontro em andamento, como um jogador o vê."
+    },
+    "EncontroFichaSincronizarDto": {
+        "type": "object",
+        "properties": {
+            "fichaId": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "fichaId",
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A ficha que mudou fora do encontro."
+    },
+    "EncontroOrdemRefazerDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O combate cuja ordem vai ser refeita."
+    },
+    "EncontroCombatentesListarDto": {
+        "type": "object",
+        "properties": {
+            "encontroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "encontroId"
+        ],
+        "additionalProperties": false,
+        "description": "Os combatentes de um encontro."
+    },
+    "EncontroEventosListarDto": {
+        "type": "object",
+        "properties": {
+            "encontroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "encontroId"
+        ],
+        "additionalProperties": false,
+        "description": "O log de um encontro."
+    },
+    "EncontroMaiorOrdemRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "encontroId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "encontroId"
+        ],
+        "additionalProperties": false,
+        "description": "A maior posição já usada num encontro."
+    },
+    "EncontroCombatentePosseConferirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "usuarioId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "usuarioId"
+        ],
+        "additionalProperties": false,
+        "description": "Se a ficha do combatente é daquele usuário."
+    },
+    "EncontroMontagemCombatenteAdicionarDto": {
+        "type": "object",
+        "properties": {
+            "encontroId": {
+                "type": "number"
+            },
+            "fichaId": {
+                "type": "number"
+            },
+            "nomeAvulso": {
+                "type": "string"
+            },
+            "vidaMaximaAvulso": {
+                "type": "number"
+            },
+            "cadencia": {
+                "type": "string",
+                "enum": [
+                    "SINGULAR",
+                    "DUPLA",
+                    "TRIPLICE",
+                    "FRENETICA"
+                ]
+            },
+            "turnosPorRodada": {
+                "type": "number"
+            },
+            "corAvulso": {
+                "type": "string"
+            },
+            "dadosAvulso": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto"
+            }
+        },
+        "required": [
+            "encontroId",
+            "fichaId",
+            "nomeAvulso",
+            "vidaMaximaAvulso",
+            "cadencia"
+        ],
+        "additionalProperties": false,
+        "description": "Um combatente novo, com o encontro em que entra."
+    },
+    "EncontroCombatenteDadosConferirDto": {
+        "type": "object",
+        "properties": {
+            "dados": {
+                "$ref": "#/components/schemas/EncontroAvulsoDadosDto"
+            }
+        },
+        "additionalProperties": false,
+        "description": "Os números de um avulso, ainda por conferir."
+    },
+    "EncontroIniciativasPreencherDto": {
+        "type": "object",
+        "properties": {
+            "combatentes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/EncontroCombatenteLinhaDto"
+                }
+            },
+            "iniciativaPorCombatente": {
+                "type": "object",
+                "additionalProperties": true
+            }
+        },
+        "required": [
+            "combatentes",
+            "iniciativaPorCombatente"
+        ],
+        "additionalProperties": false,
+        "description": "Quem está no combate e o que foi rolado para cada um."
+    },
+    "EncontroEventoDoTurnoRegistrarDto": {
+        "type": "object",
+        "properties": {
+            "encontro": {
+                "$ref": "#/components/schemas/EncontroLinhaDto"
+            },
+            "combatenteId": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "RODADA_INICIADA",
+                    "DANO",
+                    "CURA",
+                    "ENERGIA",
+                    "CONDICAO_APLICADA",
+                    "CONDICAO_EXPIRADA",
+                    "ESTADO_ALTERADO",
+                    "COMBATENTE_ADICIONADO",
+                    "COMBATENTE_REMOVIDO"
+                ]
+            },
+            "texto": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "encontro",
+            "combatenteId",
+            "tipo",
+            "texto"
+        ],
+        "additionalProperties": false,
+        "description": "Uma entrada do log na posição corrente do encontro."
+    },
+    "EncontroAvancoValidarDto": {
+        "type": "object",
+        "properties": {
+            "encontro": {
+                "$ref": "#/components/schemas/EncontroLinhaDto"
+            },
+            "ordemRodada": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/OrdemTurnoDto"
+                }
+            }
+        },
+        "required": [
+            "encontro",
+            "ordemRodada"
+        ],
+        "additionalProperties": false,
+        "description": "O combate e a ordem de quem quer passar a vez."
+    },
+    "EncontroTurnoAbrirDto": {
+        "type": "object",
+        "properties": {
+            "encontro": {
+                "$ref": "#/components/schemas/EncontroLinhaDto"
+            },
+            "indice": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "encontro",
+            "indice"
+        ],
+        "additionalProperties": false,
+        "description": "O turno a abrir; depois do último, começa a rodada seguinte."
+    },
+    "EncontroTempoPassarDto": {
+        "type": "object",
+        "properties": {
+            "momento": {
+                "type": "string",
+                "enum": [
+                    "COMECO",
+                    "FIM"
+                ]
+            },
+            "encontro": {
+                "$ref": "#/components/schemas/EncontroLinhaDto"
+            },
+            "combatentes": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/EncontroCombatenteResumoDto"
+                }
+            }
+        },
+        "required": [
+            "momento",
+            "encontro",
+            "combatentes"
+        ],
+        "additionalProperties": false,
+        "description": "O começo ou o fim do turno de quem está na vez."
+    },
+    "EncontroCombatenteTempoPassarDto": {
+        "type": "object",
+        "properties": {
+            "momento": {
+                "type": "string",
+                "enum": [
+                    "COMECO",
+                    "FIM"
+                ]
+            },
+            "encontro": {
+                "$ref": "#/components/schemas/EncontroLinhaDto"
+            },
+            "combatente": {
+                "$ref": "#/components/schemas/EncontroCombatenteResumoDto"
+            }
+        },
+        "required": [
+            "momento",
+            "encontro",
+            "combatente"
+        ],
+        "additionalProperties": false,
+        "description": "O começo ou o fim do turno de um combatente."
+    },
     "OrdemTurnoDto": {
         "type": "object",
         "properties": {

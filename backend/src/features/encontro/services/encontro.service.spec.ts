@@ -1093,7 +1093,7 @@ describe('EncontroService', () => {
 
   describe('sincronizarFichaAlterada', () => {
     it('não faz nada quando a ficha não pertence a nenhuma campanha', async () => {
-      await service.sincronizarFichaAlterada(30, null);
+      await service.sincronizarFichaAlterada({ fichaId: 30, campanhaId: null });
 
       expect(encontroRepositorio.listarAbertosPorCampanha).not.toHaveBeenCalled();
       expect(campanhaGateway.emitirEncontroAlterado).not.toHaveBeenCalled();
@@ -1102,7 +1102,7 @@ describe('EncontroService', () => {
     it('não faz nada quando a campanha não tem encontro aberto', async () => {
       encontroRepositorio.listarAbertosPorCampanha.mockResolvedValue([]);
 
-      await service.sincronizarFichaAlterada(30, 5);
+      await service.sincronizarFichaAlterada({ fichaId: 30, campanhaId: 5 });
 
       expect(encontroRepositorio.listarAbertosPorCampanha).toHaveBeenCalledWith({ campanhaId: 5 });
       expect(encontroRepositorio.listarCombatentes).not.toHaveBeenCalled();
@@ -1115,7 +1115,7 @@ describe('EncontroService', () => {
         criarCombatenteLinha({ fichaId: 99 }),
       ]);
 
-      await service.sincronizarFichaAlterada(30, 5);
+      await service.sincronizarFichaAlterada({ fichaId: 30, campanhaId: 5 });
 
       expect(campanhaGateway.emitirEncontroAlterado).not.toHaveBeenCalled();
     });
@@ -1128,7 +1128,7 @@ describe('EncontroService', () => {
         criarCombatenteLinha({ fichaId: 30 }),
       ]);
 
-      await service.sincronizarFichaAlterada(30, 5);
+      await service.sincronizarFichaAlterada({ fichaId: 30, campanhaId: 5 });
 
       expect(campanhaGateway.emitirEncontroAlterado).toHaveBeenCalledWith(5, expect.any(Function));
     });
@@ -1142,7 +1142,7 @@ describe('EncontroService', () => {
         criarCombatenteLinha({ fichaId: 30 }),
       ]);
 
-      await service.sincronizarFichaAlterada(30, 5);
+      await service.sincronizarFichaAlterada({ fichaId: 30, campanhaId: 5 });
 
       expect(campanhaGateway.emitirEncontroAlterado).toHaveBeenCalledTimes(2);
     });
