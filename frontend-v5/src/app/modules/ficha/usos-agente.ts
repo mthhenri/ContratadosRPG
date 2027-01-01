@@ -24,6 +24,20 @@ export interface UsoMarcado extends Pick<UsoHabilidadeDto, "escolha" | "pontos">
   readonly usavel: HabilidadeUsavel;
 }
 
+/** As de um passo de combinação que o agente ainda tem, já marcadas. */
+export function marcarDoPasso(
+  usaveis: readonly HabilidadeUsavel[], habilidades: readonly UsoHabilidadeDto[] = [],
+  daMesa: readonly string[] = [],
+): readonly UsoMarcado[] {
+  return [
+    ...habilidades.flatMap(({ escolha, habilidade, pontos }): readonly UsoMarcado[] => {
+      const usavel = usaveis.find((candidata) => candidata.habilidade === habilidade);
+      return usavel ? [{ usavel, ...(escolha && { escolha }), ...(pontos && { pontos }) }] : [];
+    }),
+    ...usaveis.filter(({ codigo }) => daMesa.includes(codigo)).map((usavel) => ({ usavel })),
+  ];
+}
+
 /** As do livro entre as marcadas, no formato das contas. */
 export function listarUsadas(usos: readonly UsoMarcado[]): readonly UsoHabilidadeDto[] {
   return usos.flatMap(({ escolha, pontos, usavel: { habilidade } }) =>

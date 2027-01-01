@@ -187,6 +187,10 @@ export interface AgentePassoAtaqueDto extends ComCodigoDto {
     readonly itemId?: string;
     readonly arremesso?: boolean;
     readonly habilidades: readonly UsoHabilidadeDto[];
+    /** Os códigos das da mesa e da Personalidade, que não são do livro. */
+    readonly daMesa?: readonly string[];
+    /** Dados a mais ou a menos no teste. */
+    readonly dados?: number;
 }
 
 export interface AgentePassoTesteDto extends ComCodigoDto {
@@ -194,12 +198,18 @@ export interface AgentePassoTesteDto extends ComCodigoDto {
     readonly atributo: AtributoEnum;
     readonly nome?: string;
     readonly dt?: number;
+    readonly dados?: number;
+    readonly bonus?: number;
+    readonly habilidades?: readonly UsoHabilidadeDto[];
+    readonly daMesa?: readonly string[];
 }
 
 export interface AgentePassoRolagemDto extends ComCodigoDto {
     readonly tipo: "ROLAGEM";
     readonly expressao: string;
     readonly nome?: string;
+    readonly habilidades?: readonly UsoHabilidadeDto[];
+    readonly daMesa?: readonly string[];
 }
 
 /** Uma habilidade usada sozinha, só pelo custo e pelo efeito dela. */

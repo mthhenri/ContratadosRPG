@@ -1,6 +1,6 @@
 <app-cartao titulo="Combinações salvas" [cabecalhoQuebravel]="true">
     <span cartaoIndice>//</span>
-    @if (podeEditar() && !rascunho() && !combinacoes.cheio()) {
+    @if (podeEditar() && !combinacoes.cheio()) {
         <button
             cartaoFim
             app-botao
@@ -12,10 +12,6 @@
         >
             Nova combinação
         </button>
-    }
-
-    @if (rascunho(); as rascunho) {
-        <app-editar-combinacao [inicial]="rascunho" (fechou)="this.rascunho.set(null)" />
     }
 
     @if (linhas().length > 0) {
@@ -42,7 +38,7 @@
                 </li>
             }
         </ul>
-    } @else if (!rascunho()) {
+    } @else {
         <app-estado-vazio
             tamanho="compacto"
             icone="dados"

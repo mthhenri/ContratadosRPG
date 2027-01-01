@@ -43,7 +43,9 @@ O que a `master` ganhou depois da 1.14.0 (30/11 a 02/12: calendário, quadro, ex
   cartões em colunas por quando entram. **O autor vai rever primeiro essa aba, depois o resto.** A Maestria
   se escolhe numa roda de atributos em volta do emblema. A aba Rolagens tem as
   [combinações salvas em passos](../specs/done/combinacoes-v5.spec.md) (ataque, teste, rolagem ou habilidade), o
-  cartão Ações e o cartão Rolar, com o [montador de rolagem](../specs/done/montador-rolagem-v5.spec.md). O montador agora é
+  cartão Ações e o cartão Rolar, com o [montador de rolagem](../specs/done/montador-rolagem-v5.spec.md). A
+  combinação se [monta numa janela do montador](../specs/done/combinacoes-no-montador-v5.spec.md), com os passos ao
+  lado e habilidade em qualquer tipo de passo; **o autor ainda vai experimentar.** O montador agora é
   a [Fita](../specs/done/montador-rolagem-v5-melhorias.spec.md), escolhida entre três desenhos; **o autor ainda vai
   experimentar.**
 - [Ícones](../specs/active/icones-v5.spec.md): troca pela Lucide e refino prontos; os de condições, lesão e ficha

@@ -18,26 +18,43 @@ function montar(dados: FichaDeTeste = {}, opcoes: { readonly podeEditar?: boolea
 }
 
 describe("Combinações salvas", () => {
-  it("guarda uma combinação com os passos na ordem escolhida", () => {
-    const { clicar, digitar, escolher, guardadas, salvar, texto } = montar();
+  it("abre o montador numa combinação nova ou na que se quer editar", () => {
+    const { clicar, raiz, tela } = montar({ escolhas: { combinacoes: [{
+      id: "c", nome: "Frasco", passos: [{ id: "a", tipo: "ROLAGEM", expressao: "2d6" }],
+    }] } });
+    const combinacoes = TestBed.inject(CombinacoesAgente);
     clicar("Nova combinação");
-    salvar();
-    expect(texto()).toContain("Dê um nome para a combinação.");
-    digitar(".editor__nome", "Socorro");
-    clicar("+ Rolagem");
-    salvar();
-    expect(texto()).toContain("Passo 1: escreva ou monte a fórmula.");
-    digitar(".editor__formula", "2d4");
-    clicar("+ Teste");
-    escolher("Atributo do passo 2", "MEDICINA");
-    clicar("Subir o passo 2");
-    salvar();
+    expect(combinacoes.editando()).toMatchObject({ id: null, passos: [{ tipo: "TESTE" }] });
+    clicar("Ações de Frasco");
+    [...raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+      .find((item) => item.textContent!.trim() === "Editar")!.click();
+    tela.detectChanges();
+    expect(combinacoes.editando()).toMatchObject({ id: "c", nome: "Frasco" });
+  });
 
-    expect(guardadas()).toMatchObject([{
-      nome: "Socorro",
-      passos: [{ tipo: "TESTE", atributo: "MEDICINA" }, { tipo: "ROLAGEM", expressao: "2d4" }],
-    }]);
-    expect(texto()).toContain("Teste de Medicina");
+  it("o passo leva as habilidades guardadas: a rolagem livre cobra por elas", () => {
+    const { clicar, ficha, texto } = montar({ escolhas: {
+      nivel: 5, habilidades: [{ id: "h", habilidade: HabilidadeEnum.FORCA_BRUTA }],
+      combinacoes: [{ id: "c", nome: "Frasco", passos: [{
+        id: "a", tipo: "ROLAGEM", expressao: "2d6",
+        habilidades: [{ habilidade: HabilidadeEnum.FORCA_BRUTA }],
+      }] }],
+    } });
+    expect(texto()).toContain("Rolagem + Força Bruta");
+    clicar("Rolar passo 1 de Frasco");
+    expect(ficha().estado.energiaAtual).toBe(8);
+  });
+
+  it("o teste leva para a janela as habilidades e o que o passo soma", () => {
+    const { clicar, jogo } = montar({ escolhas: { combinacoes: [{ id: "c", nome: "Olhar", passos: [{
+      id: "a", tipo: "TESTE", atributo: AtributoEnum.SENTIDOS, dados: 1, bonus: 2,
+      habilidades: [{ habilidade: HabilidadeEnum.ENGENHOSIDADE }],
+    }] }] } });
+    clicar("Rolar passo 1 de Olhar");
+    expect(jogo.pedido()).toMatchObject({
+      dados: [{ valor: 1 }], valor: [{ valor: 2 }],
+      habilidades: [{ habilidade: HabilidadeEnum.ENGENHOSIDADE }],
+    });
   });
 
   it("rola um passo de cada vez, mostra o resultado ali e recomeça", () => {

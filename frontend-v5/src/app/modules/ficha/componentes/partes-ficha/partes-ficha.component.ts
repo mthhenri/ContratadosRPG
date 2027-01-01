@@ -29,6 +29,7 @@ import { Historia } from "../historia/historia.component";
 import { Identidade } from "../identidade/identidade.component";
 import { Inventario } from "../inventario/inventario.component";
 import { JanelasJogo } from "../janelas-jogo/janelas-jogo.component";
+import { MontadorCombinacao } from "../montador-combinacao/montador-combinacao.component";
 import { MontadorFicha } from "../montador-ficha/montador-ficha.component";
 import { Lesoes } from "../lesoes/lesoes.component";
 import { MochilaRapida } from "../mochila-rapida/mochila-rapida.component";
@@ -70,6 +71,7 @@ const ABAS: readonly OpcaoAba[] = [
     Combinacoes,
     Aba, AbaPainel, Abas, Amplificadores, Ataques, Atributos, Condicoes, ContaAberta, Defesas, Dinheiro,
     Anotacoes, Fragmentos, Habilidades, Historia, Icone, Identidade, Inventario, JanelasJogo, Lesoes,
+    MontadorCombinacao,
     MontadorFicha,
     NiveisHabilidades, Origem, Rolar, Sanidade, Testes, TopoFicha, Turno,
     UltimasRolagens, EnergiaTurno, MochilaRapida, Personalidade, Descanso,

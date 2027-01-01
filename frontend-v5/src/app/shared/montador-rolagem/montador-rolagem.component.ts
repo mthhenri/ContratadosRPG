@@ -62,8 +62,6 @@ export class MontadorRolagem {
   readonly resultadoVisivel = input(false);
   /** A linha de `montadorNomear`, que o "Salvar" do rodapé abre e fecha. */
   readonly nomeando = model(false);
-  /** Sem ele, a linha fica sempre aberta: quem pediu a fórmula já diz o que fazer com ela. */
-  readonly comSalvar = input(true);
   readonly rolar = output<void>();
 
   protected readonly receitas = RECEITAS_MONTADOR;

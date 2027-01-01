@@ -28,23 +28,6 @@ async function montar(dados: FichaDeTeste = {}) {
 describe("MontadorFicha", () => {
   afterEach(() => localStorage.clear());
 
-  it("escreve a fórmula de um passo e a devolve, sem guardar nada", async () => {
-    const { assentar, clicar, janela, jogo, salvas } = await montar();
-    let devolvida = "";
-
-    jogo.montarPasso("1d4", (expressao) => { devolvida = expressao; });
-    await assentar();
-    expect(jogo.formula()).toBe("1d4");
-    jogo.alterarFormula("2d6 + 1");
-    await assentar();
-    clicar("Usar no passo");
-    await assentar();
-
-    expect(devolvida).toBe("2d6 + 1");
-    expect(salvas()).toEqual([]);
-    expect(janela()).toBeNull();
-  });
-
   it("pelo cartão Rolar guarda e segue aberto, e recusa sem nome ou sem fórmula", async () => {
     const { assentar, clicar, janela, jogo, ler, nomear, salvas } = await montar();
 

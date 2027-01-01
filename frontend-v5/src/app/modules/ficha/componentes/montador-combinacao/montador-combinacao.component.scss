@@ -1,0 +1,255 @@
+// A janela de montar a combinação: a lista dos passos ao lado do editor, e o rodapé fixo. Estreita,
+// a lista vai para cima e as duas rolam juntas.
+@use "tema/breakpoints" as bp;
+@use "../../../../shared/montador-rolagem/editor" as editor;
+
+:host {
+    display: contents;
+}
+
+:host ::ng-deep .painel-flutuante__janela--mobile {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+}
+
+@include editor.comum;
+
+.combinar {
+    container: combinar / inline-size;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    &__colunas {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__lado,
+    &__editor {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--space-12);
+
+        > * {
+            flex: none;
+        }
+    }
+
+    &__lado {
+        border-right: 1px solid var(--border);
+    }
+
+    &__editor {
+        container: montador / inline-size;
+        padding-inline: var(--space-16);
+    }
+
+    &__passos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__passo {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+
+        // O fio que liga um passo ao outro, como no cartão das prontas.
+        &::before {
+            content: "";
+            position: absolute;
+            left: 18px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-strong);
+        }
+
+        &:first-child::before {
+            top: 20px;
+        }
+
+        &:last-child::before {
+            bottom: calc(100% - 20px);
+        }
+    }
+
+    &__escolher {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-8);
+        width: 100%;
+        padding: var(--space-8);
+        text-align: left;
+    }
+
+    &__bola {
+        z-index: 1;
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--border-strong);
+        border-radius: 50%;
+        background: var(--surface);
+        font: 700 11px var(--font-mono);
+        color: var(--text);
+    }
+
+    &__escolher[aria-pressed="true"] &__bola {
+        border-color: var(--accent);
+    }
+
+    &__textos {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    &__titulo {
+        font: 600 14px var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    &__formula {
+        font: 600 12px var(--font-mono);
+        color: var(--text-dim);
+        overflow-wrap: anywhere;
+    }
+
+    // Os botões do passo, embaixo do nome: o nome fica com a largura toda da coluna.
+    &__manejo {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-4);
+    }
+
+    &__visor {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: var(--space-12);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--bg);
+
+        strong {
+            font: 600 14px var(--font-sans);
+            overflow-wrap: anywhere;
+        }
+
+        > span {
+            font: 600 13px var(--font-mono);
+            color: var(--text-dim);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__teste {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    &__livre {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+
+        > app-campo,
+        > app-montador-fita {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    &__expressao {
+        font: 600 14px var(--font-mono);
+    }
+
+    &__erro {
+        margin: 0;
+        padding: var(--space-4) var(--space-16) 0;
+        color: var(--warning-texto);
+    }
+
+    &__rodape {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-8);
+        padding: var(--space-12) var(--space-16);
+        border-top: 1px solid var(--border);
+    }
+
+    &__limpar {
+        margin-right: auto;
+    }
+
+    &__redimensionar {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 20px;
+        height: 20px;
+        cursor: nwse-resize;
+        touch-action: none;
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: var(--space-4);
+            bottom: var(--space-4);
+            width: 8px;
+            height: 8px;
+            border-right: 1px solid var(--accent);
+            border-bottom: 1px solid var(--accent);
+        }
+    }
+
+    @container combinar (max-width: 640px) {
+        &__colunas {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        &__lado,
+        &__editor {
+            flex: none;
+            overflow-y: visible;
+        }
+
+        &__lado {
+            border-right: 0;
+            border-bottom: 1px solid var(--border);
+        }
+    }
+
+    @include bp.mobile {
+        &__nome,
+        &__dt,
+        &__expressao,
+        &__rodape button {
+            min-height: bp.$alvo-toque;
+        }
+
+        // Os três cabem numa linha só.
+        &__rodape {
+            flex-wrap: nowrap;
+            padding-inline: var(--space-8);
+        }
+    }
+}

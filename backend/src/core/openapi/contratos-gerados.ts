@@ -21272,6 +21272,17 @@ export const schemasContratosPublicos = {
                     "additionalProperties": true
                 }
             },
+            "daMesa": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Os códigos das da mesa e da Personalidade, que não são do livro."
+            },
+            "dados": {
+                "type": "number",
+                "description": "Dados a mais ou a menos no teste."
+            },
             "id": {
                 "type": "string"
             }
@@ -21311,6 +21322,25 @@ export const schemasContratosPublicos = {
             "dt": {
                 "type": "number"
             },
+            "dados": {
+                "type": "number"
+            },
+            "bonus": {
+                "type": "number"
+            },
+            "habilidades": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "daMesa": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
             "id": {
                 "type": "string"
             }
@@ -21333,6 +21363,19 @@ export const schemasContratosPublicos = {
             },
             "nome": {
                 "type": "string"
+            },
+            "habilidades": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "daMesa": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
             },
             "id": {
                 "type": "string"

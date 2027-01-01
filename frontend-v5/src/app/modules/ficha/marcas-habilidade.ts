@@ -54,9 +54,15 @@ export class MarcasHabilidade {
   gastar(): void {
     if (!this.store.podeEditar()) return;
     const usos = this.usos();
+    this.marcadas.set(new Set());
+    this.usar(usos);
+  }
+
+  /** Gasta estas, marcadas na ficha ou não. */
+  usar(usos: readonly UsoMarcado[]): void {
+    if (!this.store.podeEditar()) return;
     const diretos = usos.filter(({ usavel }) => !this.precisaDaJanela(usavel));
     const comJanela = usos.filter((uso) => !diretos.includes(uso));
-    this.marcadas.set(new Set());
     if (diretos.length > 0) {
       this.jogo.cobrar(diretos);
       for (const { usavel } of diretos) {

@@ -179,19 +179,17 @@
             >
                 Limpar
             </button>
-            @if (comSalvar()) {
-                <button
-                    app-botao
-                    variante="secundario"
-                    estilo="texto"
-                    tamanho="medio"
-                    type="button"
-                    [attr.aria-pressed]="nomeando()"
-                    (click)="nomeando.set(!nomeando())"
-                >
-                    Salvar
-                </button>
-            }
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                tamanho="medio"
+                type="button"
+                [attr.aria-pressed]="nomeando()"
+                (click)="nomeando.set(!nomeando())"
+            >
+                Salvar
+            </button>
             <button
                 app-botao
                 variante="primario"

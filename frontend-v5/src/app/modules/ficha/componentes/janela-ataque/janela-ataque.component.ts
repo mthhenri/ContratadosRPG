@@ -36,8 +36,8 @@ import { guardarFormula, guardarTeste } from "../../resultado-guardado";
 import { escreverTipoDano, juntarDanos } from "../../tipos-dano";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import {
-  entraNoAtaque, entraNoDano, listarUsadas, podeNoGolpe, type AlvoDoUso, type HabilidadeUsavel,
-  type UsoMarcado,
+  entraNoAtaque, entraNoDano, listarUsadas, marcarDoPasso, podeNoGolpe, type AlvoDoUso,
+  type HabilidadeUsavel, type UsoMarcado,
 } from "../../usos-agente";
 import { descreverGasto } from "../../descrever-gasto";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
@@ -128,7 +128,7 @@ export class JanelaAtaque implements OnInit {
     return untracked(() => (this.store.ficha()?.escolhas.maestria === MaestriaEnum.PONTO_FRACO
       ? Math.max(0, this.store.agente()?.atributos.INTELECTO ?? 0) : 0));
   });
-  protected readonly maisDados = signal(0);
+  protected readonly maisDados = linkedSignal(() => this.pedido().dados ?? 0);
   protected readonly maisValor = signal(0);
   protected readonly teste = signal<TesteRoladoDto | null>(null);
   protected readonly recado = signal("");
@@ -400,7 +400,9 @@ export class JanelaAtaque implements OnInit {
 
   /** O que está marcado na ficha já entra; no toque direto, o dado rola junto. */
   ngOnInit(): void {
-    const marcadas = this.marcas.usos();
+    const marcadas = [
+      ...marcarDoPasso(this.jogo.usaveis(), [], this.pedido().daMesa), ...this.marcas.usos(),
+    ];
     this.antes.update((atual) => juntarUsos(atual, marcadas, this.opcoesAntes()));
     this.intensificacao.update(
       (atual) => juntarUsos(atual, marcadas, this.opcoesIntensificacao()),

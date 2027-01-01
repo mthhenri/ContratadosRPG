@@ -12,6 +12,16 @@
 
 @include editor.comum;
 
+// Dentro de uma coluna que já rola, o editor cresce com o que tem, sem rolagem própria.
+:host(.solto) {
+    flex: none;
+
+    .termos__gaveta {
+        flex: none;
+        overflow: visible;
+    }
+}
+
 .termos {
     &__gaveta {
         display: flex;

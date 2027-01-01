@@ -22,7 +22,7 @@ import { JogoAgente, type PedidoTeste, type TesteFeito } from "../../jogo-agente
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { guardarTeste } from "../../resultado-guardado";
 import {
-  entraNoTeste, listarUsadas, type HabilidadeUsavel, type UsoMarcado,
+  entraNoTeste, listarUsadas, marcarDoPasso, type HabilidadeUsavel, type UsoMarcado,
 } from "../../usos-agente";
 import { descreverGasto } from "../../descrever-gasto";
 import { AcoesJogo } from "../acoes-jogo/acoes-jogo.component";
@@ -188,8 +188,13 @@ export class JanelaTeste implements OnInit {
   /** O que está marcado na ficha já entra; no toque direto, o dado rola junto. */
   ngOnInit(): void {
     const cabem = new Set(this.opcoes().map(({ codigo }) => codigo));
-    this.marcados.set(this.marcas.usos().filter(({ usavel }) => cabem.has(usavel.codigo)));
-    if (this.pedido().direto) this.rolar();
+    const { daMesa, direto, habilidades } = this.pedido();
+    const doPasso = marcarDoPasso(this.jogo.usaveis(), habilidades, daMesa);
+    const jaNoPasso = new Set(doPasso.map(({ usavel }) => usavel.codigo));
+    this.marcados.set([
+      ...doPasso, ...this.marcas.usos().filter(({ usavel }) => !jaNoPasso.has(usavel.codigo)),
+    ].filter(({ usavel }) => cabem.has(usavel.codigo)));
+    if (direto) this.rolar();
   }
 
   protected rolar(): void {

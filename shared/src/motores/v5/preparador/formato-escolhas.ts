@@ -248,6 +248,8 @@ const PASSO = conforme<Passo>("tipo", {
         itemId: opcional(CODIGO),
         arremesso: opcional(booleano),
         habilidades: lista(USO_HABILIDADE, 30),
+        daMesa: opcional(lista(CODIGO, 30)),
+        dados: opcional(inteiro(-10, 10)),
     }),
     TESTE: objeto<PassoTeste>({
         id: CODIGO,
@@ -255,12 +257,18 @@ const PASSO = conforme<Passo>("tipo", {
         atributo: ATRIBUTO,
         nome: opcional(NOME),
         dt: opcional(inteiro(0, 999)),
+        dados: opcional(inteiro(-10, 10)),
+        bonus: opcional(inteiro(-999, 999)),
+        habilidades: opcional(lista(USO_HABILIDADE, 30)),
+        daMesa: opcional(lista(CODIGO, 30)),
     }),
     ROLAGEM: objeto<PassoRolagem>({
         id: CODIGO,
         tipo: umDe(["ROLAGEM"]),
         expressao: texto(TAMANHO_MAXIMO_EXPRESSAO, 1),
         nome: opcional(NOME),
+        habilidades: opcional(lista(USO_HABILIDADE, 30)),
+        daMesa: opcional(lista(CODIGO, 30)),
     }),
     HABILIDADE: objeto<PassoHabilidade>({
         id: CODIGO,

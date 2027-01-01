@@ -1293,6 +1293,8 @@ escolhas.combinacoes[].passos[]<ATAQUE>.habilidades[].escolha
 escolhas.combinacoes[].passos[]<ATAQUE>.habilidades[].escolha = DADO
 escolhas.combinacoes[].passos[]<ATAQUE>.habilidades[].escolha = VALOR
 escolhas.combinacoes[].passos[]<ATAQUE>.habilidades[].pontos
+escolhas.combinacoes[].passos[]<ATAQUE>.daMesa
+escolhas.combinacoes[].passos[]<ATAQUE>.dados
 escolhas.combinacoes[].passos[]<TESTE>
 escolhas.combinacoes[].passos[]<TESTE>.id (obrigatório)
 escolhas.combinacoes[].passos[]<TESTE>.tipo (obrigatório)
@@ -1310,12 +1312,260 @@ escolhas.combinacoes[].passos[]<TESTE>.atributo = VIGOR
 escolhas.combinacoes[].passos[]<TESTE>.atributo = VONTADE
 escolhas.combinacoes[].passos[]<TESTE>.nome
 escolhas.combinacoes[].passos[]<TESTE>.dt
+escolhas.combinacoes[].passos[]<TESTE>.dados
+escolhas.combinacoes[].passos[]<TESTE>.bonus
+escolhas.combinacoes[].passos[]<TESTE>.habilidades
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade (obrigatório)
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ABRIR_CABECAS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COURO_GROSSO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ESCUDO_HUMANO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ESTILO_LIVRE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GOLPE_ESMAGADOR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = NA_BASE_DO_ODIO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = RUPTURA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SACUDIR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = VEM_PRA_CIMA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = FORCA_BRUTA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COLADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CONTRA_ATAQUE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = EMENDAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GOLPE_CERTEIRO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MUNICAO_EFICIENTE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PISTOLEIRO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = RICOCHETE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TREINAMENTO_AVANCADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = VIGILIA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TANQUE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = JOGO_DE_CORPO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MURALHA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = NAO_VOU_CAIR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PELE_DE_FERRO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ANALISE_DE_CAMPO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CAMUFLAGEM_RAPIDA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = DEDUCAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ECLETICO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ENGENHOSIDADE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = FISICA_APLICADA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INTERFERENCIA_CALCULADA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INVESTIGADOR_NATO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SEGUNDA_CHANCE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MODIFICACAO_IMPROVISADA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = EXPLOSIVO_CASEIRO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PAIOL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = REFORCO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SOBRECARREGAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INSTINTO_ASSASSINO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GATUNO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PREDADOR_INVISIVEL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PRESSENTIMENTO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SOMBRA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MENTE_AFIADA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CLASSIFICACAO_DE_CAMPO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CONTROLE_DE_VARIAVEIS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ENCICLOPEDIA_VIVA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = OLHO_CLINICO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COMPETENTE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ELOQUENCIA_PERSUASIVA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INCENTIVO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INSPIRADOR_NATO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MARCAR_ALVO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MOTIVACAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PLANEJAMENTO_TATICO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SEMPRE_PREPARADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SOCORRO_IMEDIATO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CURANDEIRO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = AUTOPRESERVACAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ESTANCAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = RESPOSTA_RAPIDA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TECNICO_DE_EMERGENCIA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TOM_CERTO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ACESSO_PRIVILEGIADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CARTA_NA_MESA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INTERVENCAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = QUEBRAR_A_VONTADE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COMANDO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ANALISE_TATICA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = EXTRAIR_POTENCIAL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = FORMACAO_TATICA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = RECUAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MUSCULATURA_DE_IMPACTO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ARREMESSO_BRUTAL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CARAPACA_EXCESSIVA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = DILACERAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = REGENERACAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SALTO_BESTIAL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MEMORIA_PERFEITA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ANOMALIA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COLAPSO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = DESCARGA_ELETRICA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PANE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ESTATICA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TRANSFUSAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CONEXAO_BIZARRA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ENXERTO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = EXOESQUELETO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = FLUIDO_MEDICINAL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MUTAVEL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ADAPTAR_SE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ATAQUE_CALCULADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ATAQUE_DUPLO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = CARREGAR_FERIDO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = COMBATER_COM_DUAS_ARMAS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = DESENGAJAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ESFORCO_EXTRA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = EVASAO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = FINTAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GOLPE_CRITICO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GOLPE_DE_OPORTUNIDADE
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = GUARDA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = INABALAVEL
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = LABIA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MAOS_RAPIDAS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MIRA_RELAMPAGO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = MIMADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PASSOS_FURTIVOS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = PRIMEIROS_SOCORROS
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = QUEIMA_ROUPA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = REDE_DE_CONEXOES
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = REPOSICIONAR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = RESISTIR_A_DOR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = SANGUE_FRIO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = TOMAR_INICIATIVA
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].habilidade = ULTIMO_ESFORCO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].escolha
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].escolha = DADO
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].escolha = VALOR
+escolhas.combinacoes[].passos[]<TESTE>.habilidades[].pontos
+escolhas.combinacoes[].passos[]<TESTE>.daMesa
 escolhas.combinacoes[].passos[]<ROLAGEM>
 escolhas.combinacoes[].passos[]<ROLAGEM>.id (obrigatório)
 escolhas.combinacoes[].passos[]<ROLAGEM>.tipo (obrigatório)
 escolhas.combinacoes[].passos[]<ROLAGEM>.tipo = ROLAGEM
 escolhas.combinacoes[].passos[]<ROLAGEM>.expressao (obrigatório)
 escolhas.combinacoes[].passos[]<ROLAGEM>.nome
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade (obrigatório)
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ABRIR_CABECAS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COURO_GROSSO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ESCUDO_HUMANO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ESTILO_LIVRE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GOLPE_ESMAGADOR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = NA_BASE_DO_ODIO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = RUPTURA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SACUDIR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = VEM_PRA_CIMA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = FORCA_BRUTA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COLADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CONTRA_ATAQUE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = EMENDAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GOLPE_CERTEIRO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MUNICAO_EFICIENTE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PISTOLEIRO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = RICOCHETE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TREINAMENTO_AVANCADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = VIGILIA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TANQUE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = JOGO_DE_CORPO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MURALHA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = NAO_VOU_CAIR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PELE_DE_FERRO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ANALISE_DE_CAMPO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CAMUFLAGEM_RAPIDA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = DEDUCAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ECLETICO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ENGENHOSIDADE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = FISICA_APLICADA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INTERFERENCIA_CALCULADA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INVESTIGADOR_NATO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SEGUNDA_CHANCE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MODIFICACAO_IMPROVISADA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = EXPLOSIVO_CASEIRO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PAIOL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = REFORCO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SOBRECARREGAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INSTINTO_ASSASSINO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GATUNO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PREDADOR_INVISIVEL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PRESSENTIMENTO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SOMBRA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MENTE_AFIADA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CLASSIFICACAO_DE_CAMPO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CONTROLE_DE_VARIAVEIS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ENCICLOPEDIA_VIVA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = OLHO_CLINICO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COMPETENTE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ELOQUENCIA_PERSUASIVA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INCENTIVO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INSPIRADOR_NATO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MARCAR_ALVO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MOTIVACAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PLANEJAMENTO_TATICO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SEMPRE_PREPARADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SOCORRO_IMEDIATO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CURANDEIRO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = AUTOPRESERVACAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ESTANCAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = RESPOSTA_RAPIDA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TECNICO_DE_EMERGENCIA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TOM_CERTO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ACESSO_PRIVILEGIADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CARTA_NA_MESA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INTERVENCAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = QUEBRAR_A_VONTADE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COMANDO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ANALISE_TATICA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = EXTRAIR_POTENCIAL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = FORMACAO_TATICA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = RECUAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MUSCULATURA_DE_IMPACTO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ARREMESSO_BRUTAL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CARAPACA_EXCESSIVA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = DILACERAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = REGENERACAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SALTO_BESTIAL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MEMORIA_PERFEITA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ANOMALIA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COLAPSO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = DESCARGA_ELETRICA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PANE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ESTATICA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TRANSFUSAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CONEXAO_BIZARRA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ENXERTO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = EXOESQUELETO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = FLUIDO_MEDICINAL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MUTAVEL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ADAPTAR_SE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ATAQUE_CALCULADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ATAQUE_DUPLO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = CARREGAR_FERIDO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = COMBATER_COM_DUAS_ARMAS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = DESENGAJAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ESFORCO_EXTRA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = EVASAO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = FINTAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GOLPE_CRITICO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GOLPE_DE_OPORTUNIDADE
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = GUARDA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = INABALAVEL
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = LABIA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MAOS_RAPIDAS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MIRA_RELAMPAGO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = MIMADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PASSOS_FURTIVOS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = PRIMEIROS_SOCORROS
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = QUEIMA_ROUPA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = REDE_DE_CONEXOES
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = REPOSICIONAR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = RESISTIR_A_DOR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = SANGUE_FRIO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = TOMAR_INICIATIVA
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].habilidade = ULTIMO_ESFORCO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].escolha
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].escolha = DADO
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].escolha = VALOR
+escolhas.combinacoes[].passos[]<ROLAGEM>.habilidades[].pontos
+escolhas.combinacoes[].passos[]<ROLAGEM>.daMesa
 escolhas.combinacoes[].passos[]<HABILIDADE>
 escolhas.combinacoes[].passos[]<HABILIDADE>.id (obrigatório)
 escolhas.combinacoes[].passos[]<HABILIDADE>.tipo (obrigatório)

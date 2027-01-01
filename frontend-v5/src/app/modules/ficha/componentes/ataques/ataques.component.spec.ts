@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { HabilidadeEnum, ItemEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteItemDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { CombinacoesAgente } from "../../combinacoes-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { montarParte, type FichaDeTeste } from "../../testing/ficha-de-teste";
 import { Ataques } from "./ataques.component";
@@ -39,28 +40,31 @@ describe("Ataques", () => {
     expect(jogo.pedido()).toMatchObject({ janela: "ATAQUE", itemId: "a", habilidades: [] });
   });
 
-  it("monta um combo com as habilidades de cada golpe e o usa na ordem", () => {
-    const { clicar, combos, digitar, escolher, jogo, salvar, texto } = montar({
+  it("usa um combo na ordem, com as habilidades de cada golpe", () => {
+    const { clicar, combos, jogo, texto } = montar({
       nivel: 5, itens: [criarItem("a", ItemEnum.ARMA_LEVE, { emUso: true })],
       habilidades: [{ id: "h", habilidade: H.FORCA_BRUTA }],
+      combinacoes: [{ id: "c", nome: "Abre e fecha", passos: [
+        {
+          id: "p", tipo: "ATAQUE", itemId: "a", dados: 1,
+          habilidades: [{ habilidade: H.FORCA_BRUTA }],
+        },
+        { id: "q", tipo: "ATAQUE", habilidades: [] },
+      ] }],
     });
-    clicar("+ Combo");
-    digitar("form input", "Abre e fecha");
-    escolher("Arma do passo 1", "a");
-    clicar("Força Bruta (2 E)");
-    clicar("+ Ataque");
-    escolher("Arma do passo 2", "SOCO");
-    expect(texto()).toContain("Custa 2 E ao todo.");
-    salvar();
-    expect(combos()).toMatchObject([{ nome: "Abre e fecha", passos: [
-      { itemId: "a", habilidades: [{ habilidade: H.FORCA_BRUTA }] }, { habilidades: [] },
-    ] }]);
     expect(texto()).toContain("Leve + Força Bruta, depois Soco");
     clicar("Começar o combo Abre e fecha");
-    expect(jogo.pedido()).toMatchObject({ itemId: "a", depois: [{ habilidades: [] }] });
+    expect(jogo.pedido()).toMatchObject({ itemId: "a", dados: 1, depois: [{ habilidades: [] }] });
     clicar("Tirar Abre e fecha");
     clicar("Tem certeza? Tirar Abre e fecha");
     expect(combos()).toEqual([]);
+  });
+
+  it("\"+ Combo\" abre o montador já num passo de ataque", () => {
+    const { clicar } = montar();
+    clicar("+ Combo");
+    expect(TestBed.inject(CombinacoesAgente).editando())
+      .toMatchObject({ id: null, passos: [{ tipo: "ATAQUE" }] });
   });
 
   it("diz o que falta num combo e não o começa sem a arma", () => {

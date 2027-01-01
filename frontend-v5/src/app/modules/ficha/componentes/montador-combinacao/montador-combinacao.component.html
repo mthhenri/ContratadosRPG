@@ -1,0 +1,413 @@
+<app-painel-flutuante
+    #painel="appPainelFlutuante"
+    id="montador-combinacao"
+    [titulo]="mobile() ? 'Combinação' : 'Montador · combinação'"
+    [aberto]="!!rascunho()"
+    [largura]="mobile() ? null : janela.tamanho().largura"
+    [altura]="mobile() ? null : janela.tamanho().altura"
+    [mobile]="mobile()"
+    [maximizada]="janela.maximizada()"
+    [posicaoInicial]="posicaoInicial"
+    [ignorarMinimizadoPersistido]="true"
+    (fechar)="fechar()"
+>
+    @if (!mobile()) {
+        <button
+            painelAcoesExtras
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            [attr.aria-label]="janela.maximizada() ? 'Restaurar o tamanho' : 'Maximizar'"
+            [appTooltip]="janela.maximizada() ? 'Restaurar o tamanho' : 'Maximizar'"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="alternarMaximizar()"
+        >
+            <app-icone [nome]="janela.maximizada() ? 'janela-restaurar' : 'janela-maximizar'" />
+        </button>
+    }
+
+    <div class="combinar">
+        <div class="combinar__colunas">
+            <div class="combinar__lado">
+                <app-campo rotulo="Nome da combinação">
+                    <input
+                        class="campo__controle combinar__nome"
+                        type="text"
+                        maxlength="80"
+                        autocomplete="off"
+                        [value]="nome()"
+                        (input)="lerNome($event)"
+                    />
+                </app-campo>
+
+                <ol class="combinar__passos" aria-label="Passos da combinação">
+                    @for (
+                        item of linhas();
+                        track item.passo.id;
+                        let indice = $index;
+                        let ultimo = $last
+                    ) {
+                        <li class="combinar__passo">
+                            <button
+                                app-opcao
+                                formato="item"
+                                type="button"
+                                class="combinar__escolher"
+                                [marcada]="item.passo.id === atual()?.id"
+                                (click)="escolher(item.passo.id)"
+                            >
+                                <span class="combinar__bola" aria-hidden="true">
+                                    {{ indice + 1 }}
+                                </span>
+                                <span class="combinar__textos">
+                                    <span class="combinar__titulo">{{ item.nome }}</span>
+                                    <span class="combinar__formula">{{ item.formula }}</span>
+                                </span>
+                            </button>
+                            <div class="combinar__manejo">
+                                <button
+                                    app-botao-icone
+                                    tamanho="compacto"
+                                    type="button"
+                                    [attr.aria-label]="'Subir o passo ' + (indice + 1)"
+                                    [disabled]="indice === 0"
+                                    (click)="mover(indice, -1)"
+                                >
+                                    <app-icone nome="mover-acima" />
+                                </button>
+                                <button
+                                    app-botao-icone
+                                    tamanho="compacto"
+                                    type="button"
+                                    [attr.aria-label]="'Descer o passo ' + (indice + 1)"
+                                    [disabled]="ultimo"
+                                    (click)="mover(indice, 1)"
+                                >
+                                    <app-icone nome="mover-abaixo" />
+                                </button>
+                                <button
+                                    app-botao-icone
+                                    tamanho="compacto"
+                                    type="button"
+                                    [attr.aria-label]="'Tirar o passo ' + (indice + 1)"
+                                    (click)="tirar(item.passo.id)"
+                                >
+                                    <app-icone nome="excluir" />
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ol>
+
+                @if (cabeMais()) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="pequeno"
+                        type="button"
+                        (click)="juntar()"
+                    >
+                        + Passo
+                    </button>
+                }
+                @if (custo()) {
+                    <p class="formulario__nota">Custa {{ custo() }} E ao todo.</p>
+                }
+                @if (aviso()) {
+                    <app-aviso-ficha>{{ aviso() }}</app-aviso-ficha>
+                }
+            </div>
+
+            <div class="combinar__editor">
+                @if (atual(); as passo) {
+                    <app-segmentado rotulo="Tipo do passo" [fluido]="true">
+                        @for (opcao of TIPOS; track opcao.tipo) {
+                            <button
+                                app-segmentado-item
+                                type="button"
+                                [ativo]="passo.tipo === opcao.tipo"
+                                [attr.aria-label]="opcao.rotulo"
+                                (click)="trocarTipo(opcao.tipo)"
+                            >
+                                {{ mobile() ? opcao.curto : opcao.rotulo }}
+                            </button>
+                        }
+                    </app-segmentado>
+
+                    @if (linha(); as visor) {
+                        <div class="combinar__visor" role="status">
+                            <strong>{{ visor.nome }}</strong>
+                            <span>{{ visor.formula }}</span>
+                            @if (visor.falta) {
+                                <app-aviso-ficha>{{ visor.falta }}</app-aviso-ficha>
+                            }
+                        </div>
+                    }
+                    @for (feita of testes(); track feita.id) {
+                        @if (feita.resultado) {
+                            <div class="combinar__teste">
+                                <span class="formulario__rotulo">{{ feita.detalhe }}</span>
+                                <app-resultado-rolagem [resultado]="feita.resultado" />
+                            </div>
+                        }
+                    }
+
+                    @switch (passo.tipo) {
+                        @case ("TESTE") {
+                            <div class="editor__grupo">
+                                <span class="editor__rotulo" aria-hidden="true">Atributo</span>
+                                <div
+                                    class="editor__atributos"
+                                    role="group"
+                                    aria-label="Atributo do teste"
+                                >
+                                    @for (atributo of atributos(); track atributo.valor) {
+                                        <button
+                                            app-botao
+                                            tamanho="pequeno"
+                                            type="button"
+                                            [variante]="
+                                                passo.atributo === atributo.valor
+                                                    ? 'primario'
+                                                    : 'secundario'
+                                            "
+                                            [estilo]="
+                                                passo.atributo === atributo.valor
+                                                    ? 'preenchido'
+                                                    : 'contorno'
+                                            "
+                                            [attr.aria-label]="atributo.nome"
+                                            [attr.aria-pressed]="passo.atributo === atributo.valor"
+                                            (click)="escolherAtributo(atributo.valor)"
+                                        >
+                                            {{ atributo.sigla }} <small>{{ atributo.total }}</small>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="editor__grupo editor__divisor">
+                                <div class="editor__linha">
+                                    <span class="editor__nota">Dados a mais ou a menos</span>
+                                    <app-step-input
+                                        tamanho="compacto"
+                                        ariaRotulo="Dados a mais ou a menos"
+                                        [min]="-10"
+                                        [max]="10"
+                                        [valorExterno]="passo.dados ?? 0"
+                                        (valorAlterado)="alterarDados($event)"
+                                    />
+                                </div>
+                                <div class="editor__linha">
+                                    <span class="editor__nota">Bônus fixo</span>
+                                    <app-step-input
+                                        tamanho="compacto"
+                                        ariaRotulo="Bônus fixo do teste"
+                                        [min]="-999"
+                                        [max]="999"
+                                        [valorExterno]="passo.bonus ?? 0"
+                                        (valorAlterado)="alterarBonus($event)"
+                                    />
+                                </div>
+                                <div class="formulario__dupla">
+                                    <app-campo rotulo="Nome do teste">
+                                        <input
+                                            class="campo__controle"
+                                            type="text"
+                                            maxlength="80"
+                                            placeholder="Opcional"
+                                            [value]="passo.nome ?? ''"
+                                            (input)="ler('nome', $event)"
+                                        />
+                                    </app-campo>
+                                    <app-campo rotulo="DT">
+                                        <input
+                                            class="campo__controle combinar__dt"
+                                            type="number"
+                                            inputmode="numeric"
+                                            min="0"
+                                            max="999"
+                                            placeholder="Opcional"
+                                            [value]="passo.dt ?? ''"
+                                            (input)="ler('dt', $event)"
+                                        />
+                                    </app-campo>
+                                </div>
+                            </div>
+                            <app-usos-habilidade
+                                rotulo="Habilidades neste teste"
+                                [opcoes]="opcoes()"
+                                [marcados]="marcados()"
+                                (mudou)="marcar($event)"
+                            />
+                        }
+                        @case ("ATAQUE") {
+                            <app-marcas
+                                rotulo="Da mochila"
+                                [opcoes]="armas()"
+                                (alternou)="escolherArma($event)"
+                            />
+                            <app-usos-habilidade
+                                rotulo="Habilidades neste ataque"
+                                [opcoes]="opcoes()"
+                                [marcados]="marcados()"
+                                (mudou)="marcar($event)"
+                            />
+                            <div class="editor__grupo editor__divisor">
+                                <div class="editor__linha">
+                                    <span class="editor__nota">Dados a mais ou a menos</span>
+                                    <app-step-input
+                                        tamanho="compacto"
+                                        ariaRotulo="Dados a mais ou a menos"
+                                        [min]="-10"
+                                        [max]="10"
+                                        [valorExterno]="passo.dados ?? 0"
+                                        (valorAlterado)="alterarDados($event)"
+                                    />
+                                </div>
+                                <p class="editor__nota">
+                                    Teste e dano vêm da arma: se ela mudar, o passo muda junto.
+                                </p>
+                            </div>
+                        }
+                        @case ("ROLAGEM") {
+                            <div class="combinar__livre">
+                                @if (escrevendo() || recusada()) {
+                                    <app-campo
+                                        rotulo="Fórmula"
+                                        [rotuloOculto]="true"
+                                        [erro]="recusada()"
+                                    >
+                                        <input
+                                            class="campo__controle combinar__expressao"
+                                            type="text"
+                                            autocomplete="off"
+                                            spellcheck="false"
+                                            maxlength="200"
+                                            placeholder="2d6 [Químico] + 3"
+                                            [value]="passo.expressao"
+                                            (input)="escrever($event)"
+                                        />
+                                    </app-campo>
+                                } @else {
+                                    <app-montador-fita
+                                        [formula]="pecas()"
+                                        [selecionado]="peca()"
+                                        (escolher)="peca.set($event)"
+                                    />
+                                }
+                                <button
+                                    app-botao-icone
+                                    type="button"
+                                    [attr.aria-label]="
+                                        escrevendo() ? 'Voltar às peças' : 'Escrever a fórmula'
+                                    "
+                                    [attr.aria-pressed]="escrevendo()"
+                                    [appTooltip]="
+                                        escrevendo() ? 'Voltar às peças' : 'Escrever a fórmula'
+                                    "
+                                    (click)="escrevendo.set(!escrevendo())"
+                                >
+                                    <app-icone nome="editar" />
+                                </button>
+                            </div>
+                            @if (!recusada() && ambiente(); as numeros) {
+                                <app-montador-editor-termos
+                                    class="solto"
+                                    modo="LIVRE"
+                                    [formula]="pecas()"
+                                    [ambiente]="numeros"
+                                    [(selecionado)]="peca"
+                                    (editar)="escreverFormula($event)"
+                                />
+                            }
+                            <app-campo rotulo="Nome da rolagem">
+                                <input
+                                    class="campo__controle"
+                                    type="text"
+                                    maxlength="80"
+                                    placeholder="Opcional"
+                                    [value]="passo.nome ?? ''"
+                                    (input)="ler('nome', $event)"
+                                />
+                            </app-campo>
+                            <app-usos-habilidade
+                                rotulo="Habilidades nesta rolagem"
+                                [opcoes]="opcoes()"
+                                [marcados]="marcados()"
+                                (mudou)="marcar($event)"
+                            />
+                            @if (marcados().length > 0) {
+                                <p class="editor__nota">
+                                    Numa rolagem livre a habilidade só gasta a Energia: o dado dela
+                                    entra na fórmula.
+                                </p>
+                            }
+                        }
+                        @case ("HABILIDADE") {
+                            <app-marcas
+                                rotulo="Qual habilidade"
+                                [opcoes]="soltas()"
+                                (alternou)="escolherSolta($event)"
+                            />
+                            <p class="editor__nota">
+                                @if (soltas().length > 0) {
+                                    O passo abre o uso dela na hora.
+                                } @else {
+                                    O agente não tem habilidade que se gaste.
+                                }
+                            </p>
+                        }
+                    }
+                }
+            </div>
+        </div>
+
+        @if (erro()) {
+            <p class="formulario__nota combinar__erro" role="alert">{{ erro() }}</p>
+        }
+        <div class="combinar__rodape">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                tamanho="medio"
+                type="button"
+                class="combinar__limpar"
+                [disabled]="!atual()"
+                (click)="limpar()"
+            >
+                Limpar
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="contorno"
+                tamanho="medio"
+                type="button"
+                [disabled]="!atual() || atual()!.tipo === 'HABILIDADE'"
+                (click)="testar()"
+            >
+                {{ mobile() ? "Testar" : "Testar passo" }}
+            </button>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                (click)="guardar()"
+            >
+                {{ mobile() ? "Guardar" : "Guardar combinação" }}
+            </button>
+        </div>
+    </div>
+
+    @if (!mobile() && !janela.maximizada()) {
+        <span
+            painelRedimensionar
+            class="combinar__redimensionar"
+            aria-hidden="true"
+            (pointerdown)="janela.iniciarRedimensionamento($event)"
+        ></span>
+    }
+</app-painel-flutuante>

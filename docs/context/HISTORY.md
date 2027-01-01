@@ -1,5 +1,27 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2027-01-01 — Site 5.0.0: a combinação se monta no montador, com habilidade em todo passo
+
+O autor achou estranho montar a combinação num formulário dentro do cartão e escolheu, entre três desenhos, a
+**coluna de passos**: uma janela com o nome e os passos de um lado e o montador editando o passo escolhido do outro
+([spec](../specs/done/combinacoes-no-montador-v5.spec.md)). Pediu ainda habilidade em **todo** tipo de passo.
+
+- `app-montador-combinacao` é a janela nova; o formulário (`app-editar-combinacao`) e o "Usar no passo" do montador
+  saíram. "Nova combinação" e "Editar" a abrem pelos cartões Combinações e Ataques.
+- O passo guardado ganhou campos **opcionais**: `habilidades` no teste e na rolagem, `daMesa` (as da mesa e da
+  Personalidade, que não têm código de livro) e `dados`/`bonus`. O retrato do formato foi regravado.
+- Rodar o passo entra com as habilidades marcadas e cobra por elas. Na rolagem livre a habilidade só gasta a
+  Energia: o dado dela se escreve na fórmula. A fórmula mostrada no passo já conta o que as habilidades mudam.
+- "Testar passo" rola sem gastar nada, e a rolagem entra no histórico como "Teste do passo".
+- Trocar o atributo ou a arma tira a habilidade que já não cabe: escondida, ela seguiria contando.
+
+Testes do site 1937, das regras 3366 e da API 1731, build e lint do site sem erro (o aviso de tamanho do pacote já
+existia; o lint das regras acusa um import em `encontro-interno.dtos.ts`, que não é desta tarefa). Conferido no
+site rodando em 360×800, 960×1080, 1366×768, 1920×890 e 1920×1080: montar os três tipos, guardar, recarregar e rodar.
+
+**Achado na tela:** o editor de dados do montador enche a caixa que recebe e, numa coluna que rola, cortava o tipo de
+dano no telefone; ganhou a classe `solto`, que o deixa crescer.
+
 ## 2027-01-01 — Site 5.0.0: menus da barra lateral com título, ícones e respiro
 
 Pedido do autor. O desenho aprovado (`docs/design/examples/site-v5/copia/`) não tem ícone nos itens nem etiqueta no

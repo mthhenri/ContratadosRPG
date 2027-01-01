@@ -16,6 +16,7 @@ import {
   terminarTurno,
   type AgenteAmplificadorDto,
   type AgenteGolpeDto,
+  type AgentePassoAtaqueDto,
   type GolpeAplicadoDto,
   type MudancaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -24,6 +25,7 @@ import {
   calcularCustoHabilidade,
   HABILIDADES,
   podeUsarHabilidade,
+  type UsoHabilidadeDto,
 } from "@contratados-rpg/shared/motores/v5/habilidades";
 import type {
   DescansoMultiplicadoresCalcularDto,
@@ -78,7 +80,13 @@ export interface PedidoTeste {
   readonly desfecho?: (feito: TesteFeito) => DesfechoTeste;
   /** Rola ao abrir, com o que estiver marcado nas habilidades. */
   readonly direto?: boolean;
+  /** As que um passo de combinação guardou: entram marcadas. */
+  readonly habilidades?: readonly UsoHabilidadeDto[];
+  readonly daMesa?: readonly string[];
 }
+
+/** Um golpe guardado, com o que a combinação soma a ele. */
+export type GolpeGuardado = AgenteGolpeDto & Pick<AgentePassoAtaqueDto, "daMesa" | "dados">;
 
 /** O teste de ataque que saiu e ainda espera o dano. */
 export interface GolpeDado extends Pick<AgenteGolpeDto, "itemId" | "arremesso"> {
@@ -87,10 +95,10 @@ export interface GolpeDado extends Pick<AgenteGolpeDto, "itemId" | "arremesso"> 
 }
 
 /** Um ataque: com o item, com o soco ou com uma sequência guardada. */
-export interface PedidoAtaque extends Omit<AgenteGolpeDto, "id"> {
+export interface PedidoAtaque extends Omit<GolpeGuardado, "id"> {
   readonly janela: "ATAQUE";
   /** O que falta do combo depois deste golpe. */
-  readonly depois?: readonly AgenteGolpeDto[];
+  readonly depois?: readonly GolpeGuardado[];
   /** Só aceita as Passivas. */
   readonly simples?: boolean;
   /** Vai direto ao dano: o teste já foi feito. */
@@ -246,22 +254,11 @@ export class JogoAgente {
 
   /** Os botões que abrem o montador moram nos cartões e a janela, fora deles. */
   readonly montadorAberto = signal(false);
-  private readonly _pedidoMontador = signal({ vez: 0, abrir: false });
+  private readonly _pedidoMontador = signal({ vez: 0 });
   readonly pedidoMontador = this._pedidoMontador.asReadonly();
 
-  /** Quem pediu a fórmula para um passo de combinação. `null` no uso comum do montador. */
-  readonly passoMontado = signal<((expressao: string) => void) | null>(null);
-
   alternarMontador(): void {
-    this.passoMontado.set(null);
-    this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: false }));
-  }
-
-  /** Abre o montador para escrever a fórmula de um passo, que volta por `usar`. */
-  montarPasso(expressao: string, usar: (expressao: string) => void): void {
-    this.passoMontado.set(usar);
-    this.alterarFormula(expressao);
-    this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: true }));
+    this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1 }));
   }
 
   alterarFormula(texto: string): void {

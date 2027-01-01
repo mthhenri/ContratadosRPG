@@ -13,15 +13,14 @@ import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import {
   escreverTeste, listarAtaques, montarAtaque, type OpcaoAtaque,
 } from "../../ataques-agente";
-import { CombinacoesAgente } from "../../combinacoes-agente";
+import { CombinacoesAgente, criarPasso } from "../../combinacoes-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
-import { criarCodigo, JogoAgente } from "../../jogo-agente";
+import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { escreverTipoDano } from "../../tipos-dano";
 import { entraNoAtaque, entraNoDano, type AlvoDoUso } from "../../usos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
-import { EditarCombinacao, type RascunhoCombinacao } from "../editar-combinacao/editar-combinacao.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
@@ -31,7 +30,7 @@ import { PassosCombinacao } from "../passos-combinacao/passos-combinacao.compone
 @Component({
   selector: "app-ataques",
   imports: [
-    AvisoFicha, Botao, Cartao, EditarCombinacao, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
+    AvisoFicha, Botao, Cartao, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
     PassosCombinacao, Tooltip,
   ],
   templateUrl: "./ataques.component.html",
@@ -45,7 +44,6 @@ export class Ataques {
   private readonly combinacoes = inject(CombinacoesAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
-  protected readonly rascunho = signal<RascunhoCombinacao | null>(null);
 
   private readonly opcoes = computed(() => listarAtaques(this.inventario.itens()));
   protected readonly impedido = computed(() =>
@@ -127,15 +125,20 @@ export class Ataques {
       this.aberta.update((aberta) => (aberta === id ? "" : id));
       return;
     }
-    const [primeiro, ...depois] = ataques.map(({ id, itemId, arremesso, habilidades }) =>
-      ({ id, itemId, arremesso, habilidades }));
+    const [primeiro, ...depois] = ataques.map((
+      { id, itemId, arremesso, habilidades, daMesa, dados },
+    ) => ({ id, itemId, arremesso, habilidades, daMesa, dados }));
     this.jogo.abrir({ janela: "ATAQUE", ...primeiro, depois });
   }
 
   protected novoCombo(): void {
-    this.rascunho.set({
-      id: null, nome: "", passos: [{ id: criarCodigo(), tipo: "ATAQUE", habilidades: [] }],
+    this.combinacoes.editar({
+      id: null, nome: "", passos: [criarPasso("ATAQUE")],
     });
+  }
+
+  protected editar(combinacao: AgenteCombinacaoDto): void {
+    this.combinacoes.editar(combinacao);
   }
 
   protected tirar({ id }: AgenteCombinacaoDto): void {

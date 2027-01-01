@@ -95,7 +95,7 @@
                         [nome]="linha.combinacao.nome"
                         [descricao]="linha.texto"
                         [podeEditar]="podeEditar()"
-                        (editar)="rascunho.set(linha.combinacao)"
+                        (editar)="editar(linha.combinacao)"
                         (tirar)="tirar(linha.combinacao)"
                     >
                         <button
@@ -122,9 +122,6 @@
                     </li>
                 }
             </app-grupo-lista>
-        }
-        @if (rascunho(); as rascunho) {
-            <app-editar-combinacao [inicial]="rascunho" (fechou)="this.rascunho.set(null)" />
         }
     </div>
 

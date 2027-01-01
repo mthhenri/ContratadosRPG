@@ -6,7 +6,6 @@
         [aberto]="jogo.montadorAberto()"
         [resultadoVisivel]="resultados().length > 0"
         [nomeando]="nomeando()"
-        [comSalvar]="!jogo.passoMontado()"
         (nomeandoChange)="mudarNomeando($event)"
         (abertoChange)="mudarAberto($event)"
         (formulaChange)="jogo.alterarFormula($event)"
@@ -27,20 +26,6 @@
             }
         </div>
         <div montadorNomear class="extra__guardar">
-            @if (jogo.passoMontado()) {
-                <button
-                    app-botao
-                    variante="primario"
-                    tamanho="medio"
-                    type="button"
-                    (click)="usarNoPasso()"
-                >
-                    Usar no passo
-                </button>
-                @if (erroNome()) {
-                    <p class="extra__nota" role="alert">{{ erroNome() }}</p>
-                }
-            } @else {
             <app-campo rotulo="Nome da combinação" [rotuloOculto]="true" [erro]="erroNome()">
                 <input
                     class="campo__controle"
@@ -63,7 +48,6 @@
             >
                 Guardar
             </button>
-            }
         </div>
     </app-montador-rolagem>
 }
