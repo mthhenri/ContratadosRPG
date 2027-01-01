@@ -53,7 +53,8 @@ function trocarParte(ficha: AgenteFichaDto, parte: string, valor: unknown): Agen
 }
 
 function lerLista(ficha: AgenteFichaDto, parte: string): readonly ComCodigoDto[] {
-    return lerParte(ficha, parte) as readonly ComCodigoDto[];
+    // A lista que entrou depois não existe na ficha guardada antes dela.
+    return (lerParte(ficha, parte) ?? []) as readonly ComCodigoDto[];
 }
 
 function limitar(valor: number, { limites }: Conferencia<never>): number {

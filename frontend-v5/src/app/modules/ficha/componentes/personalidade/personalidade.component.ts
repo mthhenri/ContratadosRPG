@@ -8,14 +8,14 @@ import {
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
+import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { JogoAgente, PERSONALIDADE } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
-import { GrupoLista } from "../grupo-lista/grupo-lista.component";
-import { ItemLista } from "../item-lista/item-lista.component";
+import { CartaHabilidade } from "../carta-habilidade/carta-habilidade.component";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
 
 const PARTE = "escolhas.personalidade";
@@ -24,7 +24,9 @@ const ESTAGIO_VAZIO: AgentePersonalidadeDto["estagios"][number] = { custo: 0, te
 /** A palavra, o que ela significa e a habilidade dela, no estágio das Fortificações do agente. */
 @Component({
   selector: "app-personalidade",
-  imports: [AvisoFicha, Botao, Campo, GrupoLista, ItemLista, Modal, StepInput, TextoRegra],
+  imports: [
+    AvisoFicha, Botao, Campo, CartaHabilidade, Cartao, Modal, StepInput, TextoRegra,
+  ],
   templateUrl: "./personalidade.component.html",
   styleUrls: ["../formulario-ficha.scss", "./personalidade.component.scss"],
 })

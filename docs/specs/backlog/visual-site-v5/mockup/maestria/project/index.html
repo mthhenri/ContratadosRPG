@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratados 5: Seletor de Maestria</title>
+<meta name="claude:search" content="Três desenhos clicáveis para escolher a Maestria de um agente de RPG: um anel de dez emblemas, duas fileiras de cinco e uma roda em volta de um emblema. Tocar num atributo abre as três Maestrias dele.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Big+Shoulders+Stencil:wght@800;900&display=swap">
+<style>
+  :root {
+    --bg: #101112; --surface: #17191b; --surface-2: #232527; --border: rgba(255,255,255,.1);
+    --border-strong: rgba(255,255,255,.18); --text: #f1f2f3; --text-mute: #9aa1a9;
+    --cor: #4a9d6b; --tinta: #0b0c0d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.45 Geist, system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--cor); outline-offset: 2px; }
+  .pagina { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; }
+  .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .abas, .cores { display: flex; flex-wrap: wrap; gap: 6px; }
+  .abas button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--surface-2); font-weight: 600; }
+  .abas button[aria-pressed="true"] { background: var(--cor); color: var(--tinta); }
+  .cores { align-items: center; color: var(--text-mute); }
+  .cores button { width: 28px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0; }
+  .cores button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+  .nota { margin: 0 0 16px; color: var(--text-mute); }
+
+  .janela { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px; }
+  .janela__topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .janela h1 { margin: 0; font-size: 20px; }
+  .janela__regra { color: var(--text-mute); font-size: 14px; }
+  .palco { position: relative; margin-top: 12px; overflow: hidden; transition: height .45s ease; }
+
+  /* O emblema de um atributo */
+  .emblema { position: absolute; left: 0; top: 0; width: var(--lado); height: var(--lado); padding: 0; border: 0; background: none;
+             transition: transform .5s cubic-bezier(.3,.8,.3,1), opacity .35s ease; color: #5d636a; }
+  .emblema svg { width: 100%; height: 100%; display: block; fill: currentColor; opacity: .55; transition: opacity .2s; }
+  .emblema--pode { color: var(--cor); }
+  .emblema--pode svg { opacity: .9; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cor) 45%, transparent)); }
+  .emblema:hover svg { opacity: 1; }
+  .emblema__sigla { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); min-width: 58%; padding: 2px 4px;
+                    background: color-mix(in srgb, var(--surface) 92%, transparent); border-radius: 6px; color: var(--text);
+                    font: 900 calc(var(--lado) * .24)/1.1 "Big Shoulders Stencil", Geist, sans-serif; letter-spacing: .04em; text-align: center; }
+  .emblema__valor { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 0 8px; border-radius: 99px;
+                    background: var(--surface-2); color: var(--text-mute); font-size: 13px; font-weight: 700; }
+  .emblema--pode .emblema__valor { background: var(--cor); color: var(--tinta); }
+  .emblema--escolhido .emblema__sigla { background: var(--cor); color: var(--tinta); }
+
+  .miolo { position: absolute; left: 50%; transform: translate(-50%,-50%); width: 46%; text-align: center; pointer-events: none; transition: opacity .25s; }
+  .miolo strong { display: block; font-size: 18px; }
+  .miolo span { color: var(--text-mute); font-size: 14px; }
+
+  .titulo-aberto { position: absolute; left: 0; right: 0; top: 0; text-align: center; transition: opacity .3s .15s; }
+  .titulo-aberto strong { font: 800 26px/1.1 "Big Shoulders Stencil", Geist, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .titulo-aberto span { display: block; color: var(--text-mute); font-size: 14px; }
+
+  /* Os três cartões */
+  .carta { position: absolute; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--surface-2);
+           border: 1px solid var(--border); border-radius: 12px; opacity: 0; transform: translateY(14px) scale(.96);
+           transition: opacity .3s ease, transform .35s ease; }
+  .carta--visivel { opacity: 1; transform: none; }
+  .carta--na-ficha { border-color: var(--cor); box-shadow: inset 0 0 0 1px var(--cor); }
+  .carta h3 { margin: 0; font-size: 16px; }
+  .carta p { margin: 0; flex: 1; color: var(--text-mute); font-size: 14px; }
+  .carta button { align-self: flex-start; min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--cor); color: var(--tinta); font-weight: 700; }
+  .carta button:disabled { background: transparent; border: 1px solid var(--border-strong); color: var(--text-mute); cursor: default; }
+  .carta button.tirar { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+  .carta button.certeza { border-color: #e5484d; color: #ff8b8e; background: rgba(229,72,77,.16); }
+
+  /* Roda */
+  .pino { position: absolute; left: 0; top: 0; width: var(--lado); height: 40px; margin: -20px 0 0 calc(var(--lado) / -2); border: 1px solid var(--border-strong);
+          border-radius: 99px; background: var(--surface-2); color: var(--text-mute); transition: transform .6s cubic-bezier(.3,.8,.3,1), opacity .3s;
+          font: 900 18px/1 "Big Shoulders Stencil", Geist, sans-serif; letter-spacing: .04em; }
+  .pino--pode { border-color: var(--cor); color: var(--text); }
+  .pino--escolhido, .pino[aria-expanded="true"] { background: var(--cor); color: var(--tinta); border-color: var(--cor); }
+  .coracao { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: var(--cor); border-radius: 50%;
+             transition: transform .6s cubic-bezier(.3,.8,.3,1), width .5s, height .5s; }
+  .coracao svg { width: 100%; height: 100%; display: block; fill: currentColor; opacity: .3; }
+  .coracao__texto { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); }
+  .coracao__texto strong { font: 900 calc(var(--lado-coracao) * .13)/1 "Big Shoulders Stencil", Geist, sans-serif; text-transform: uppercase; }
+  .coracao__texto span { color: var(--text-mute); font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="topo">
+    <div class="abas" role="group" aria-label="Desenho">
+      <button data-desenho="anel">A · Anel</button>
+      <button data-desenho="fileiras">B · Duas fileiras</button>
+      <button data-desenho="roda">C · Roda</button>
+    </div>
+    <div class="cores" role="group" aria-label="Cor da ficha">Cor da ficha</div>
+  </div>
+  <p class="nota" id="nota"></p>
+  <div class="janela">
+    <div class="janela__topo">
+      <h1>Escolher Maestria</h1>
+      <span class="janela__regra">Uma só. Pede 6 no atributo e custa 2 pontos.</span>
+    </div>
+    <div class="palco" id="palco"></div>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="emblema" viewBox="-385 -385 770 730"><path fill-rule="evenodd" d="M-161 -278.9L-178.9 -267.7L-196 -255.5L-212.3 -242.1L-227.7 -227.7L-242.1 -212.3L-255.5 -196L-261.7 -187.6L-273.4 -170L-284 -151.8L-288.8 -142.4L-297.5 -123.2L-304.9 -103.5L-311 -83.34L-315.8 -62.82L-317.7 -52.45L-319.2 -42.03L-321.3 -21.06L-322 0L-321.3 21.06L-320.4 31.56L-318.5 47.16L-367.1 94.17L-265.1 270.8L-200.1 252.2L-187.6 261.7L-178.9 267.7L-161 278.9L-151.8 284L-142.4 288.8L-123.2 297.5L-103.5 304.9L-83.34 311L-73.12 313.6L-52.45 317.7L-42.03 319.2L-21.06 321.3L0 322L21.06 321.3L42.03 319.2L52.45 317.7L73.12 313.6L83.34 311L103.5 304.9L113.4 301.4L132.9 293.3L151.8 284L170 273.4L178.9 267.7L187.6 261.7L200.1 252.2L265.1 270.8L367.1 94.17L318.5 47.16L320.4 31.56L321.8 10.54L321.8 -10.54L321.3 -21.06L320.4 -31.56L317.7 -52.45L315.8 -62.82L311 -83.34L304.9 -103.5L301.4 -113.4L297.5 -123.2L288.8 -142.4L278.9 -161L273.4 -170L267.7 -178.9L255.5 -196L242.1 -212.3L227.7 -227.7L212.3 -242.1L196 -255.5L178.9 -267.7L161 -278.9L142.4 -288.8L132.9 -293.3L118.4 -299.4L102 -365L-102 -365L-118.4 -299.4L-132.9 -293.3L-142.4 -288.8ZM140.5 -262.8L157.4 -253.1L173.6 -242.2L189 -230.4L203.7 -217.5L210.7 -210.7L217.5 -203.7L230.4 -189L242.2 -173.6L253.1 -157.4L262.8 -140.5L267.3 -131.8L275.3 -114L282.2 -95.79L287.8 -77.13L290.2 -67.67L294 -48.54L296.6 -29.21L297.8 -9.75L298 5.226e-15L297.8 9.75L296.6 29.21L292.9 55.84L336.9 98.39L253.7 242.6L194.8 225.8L173.6 242.2L165.6 247.8L149 258.1L140.5 262.8L123 271.4L105 278.9L86.5 285.2L77.13 287.8L58.14 292.3L38.9 295.4L29.21 296.6L9.75 297.8L0 298L-19.49 297.4L-38.9 295.4L-48.54 294L-67.67 290.2L-77.13 287.8L-95.79 282.2L-105 278.9L-114 275.3L-131.8 267.3L-149 258.1L-165.6 247.8L-173.6 242.2L-194.8 225.8L-253.7 242.6L-336.9 98.39L-292.9 55.84L-295.4 38.9L-297.4 19.49L-297.8 9.75L-297.8 -9.75L-297.4 -19.49L-295.4 -38.9L-292.3 -58.14L-290.2 -67.67L-287.8 -77.13L-282.2 -95.79L-275.3 -114L-267.3 -131.8L-262.8 -140.5L-253.1 -157.4L-242.2 -173.6L-236.4 -181.4L-224 -196.5L-210.7 -210.7L-203.7 -217.5L-189 -230.4L-173.6 -242.2L-157.4 -253.1L-140.5 -262.8L-123 -271.4L-98.11 -281.6L-83.26 -341L83.26 -341L98.11 -281.6L123 -271.4ZM204 -76.79L208.6 -63.28L212.3 -49.5L215.1 -35.51L217 -21.37L217.9 -7.133L217.9 7.133L217 21.37L215.7 31.54L252.9 108.6L252.9 -140.2L191.2 -104.6L198.6 -89.97ZM102.8 -192.3L115.1 -185.1L127 -177.2L138.3 -168.5L149 -159.1L159.1 -149L168.5 -138.3L177.2 -127L186.2 -113.3L247.9 -148.9L32.38 -273.3L80.52 -202.6L89.97 -198.6ZM206.4 70.07L201.4 83.42L198 91.21L247 119.5L212.6 48.16L210.6 56.42ZM154.1 154.1L148 160L227 154.2L178 125.9L168.5 138.3ZM109 188.8L96.42 195.5L83.42 201.4L70.07 206.4L56.42 210.6L42.53 213.8L28.45 216.1L14.26 217.5L5 217.9L5 289.1L220.5 164.7L135.2 171L121.1 181.3ZM176.5 -35.12L173.9 -46.59L170.4 -57.86L166.3 -68.88L160.3 -81.73L94.87 31.68L164.9 72.11L170.4 57.86L173.9 46.59L177.6 29.32L179.1 17.64L179.9 5.889L179.9 -5.889L179.1 -17.64ZM-66.21 61.32L0 176L152.4 -88L-152.4 -88ZM131.4 -123L123 -131.4L109.6 -142.8L95.05 -152.9L79.61 -161.4L63.41 -168.5L52.25 -172.2L35.12 -176.5L20 -178.9L20 -98L151 -98L142.8 -109.6ZM40.87 175.3L57.86 170.4L74.29 164L90 155.9L100 149.7L114.2 139.1L123 131.4L135.3 118.7L144.9 106.8L74.87 66.32L9.393 179.7L23.49 178.5ZM49.5 -212.3L64.59 -208.2L20 -273.7L20 -217.1L35.51 -215.1ZM-35.51 215.1L-49.5 212.3L-63.28 208.6L-76.79 204L-89.97 198.6L-102.8 192.3L-115.1 185.1L-127 177.2L-135.2 171L-220.5 164.7L-5 289.1L-5 217.9L-21.37 217ZM-123 131.4L-114.2 139.1L-100 149.7L-84.85 158.7L-68.88 166.3L-57.86 170.4L-40.87 175.3L-23.49 178.5L-9.393 179.7L-74.87 66.32L-144.9 106.8L-135.3 118.7ZM-42.53 -213.8L-28.45 -216.1L-20 -217.1L-20 -273.7L-64.59 -208.2L-56.42 -210.6ZM-52.25 -172.2L-68.88 -166.3L-84.85 -158.7L-100 -149.7L-109.6 -142.8L-123 -131.4L-131.4 -123L-142.8 -109.6L-151 -98L-20 -98L-20 -178.9L-35.12 -176.5ZM-173 -132.7L-163.9 -143.7L-154.1 -154.1L-143.7 -163.9L-132.7 -173L-121.1 -181.3L-109 -188.8L-96.42 -195.5L-80.52 -202.6L-32.38 -273.3L-247.9 -148.9L-186.2 -113.3L-181.3 -121.1ZM-173.9 -46.59L-176.5 -35.12L-179.1 -17.64L-180 0L-179.6 11.77L-178.5 23.49L-175.3 40.87L-170.4 57.86L-164.9 72.11L-94.87 31.68L-160.3 -81.73L-164 -74.29L-168.5 -63.41ZM-168.5 138.3L-178 125.9L-227 154.2L-148 160L-159.1 149ZM-218 0L-217.5 -14.26L-216.1 -28.45L-213.8 -42.53L-210.6 -56.42L-206.4 -70.07L-201.4 -83.42L-195.5 -96.42L-191.2 -104.6L-252.9 -140.2L-252.9 108.6L-215.7 31.54L-217.5 14.26ZM-208.6 63.28L-212.6 48.16L-247 119.5L-198 91.21L-204 76.79Z"/></symbol>
+</svg>
+<script>
+const ATRIBUTOS = [{"codigo": "DESTREZA", "nome": "Destreza", "maestrias": [{"codigo": "LIGEIRO", "nome": "Ligeiro", "texto": "Você tem uma ação de movimento a mais em cada um dos seus turnos."}, {"codigo": "REFLEXO", "nome": "Reflexo", "texto": "Quando você Esquiva e o ataque acerta por menos de 5, você sofre só metade do dano, calculada antes das resistências."}, {"codigo": "MAOS_VELOZES", "nome": "Mãos Velozes", "texto": "Usar um Item Medicinal ou Operacional que gastaria a sua ação padrão gasta a de movimento. Sacar, guardar e pegar itens ou armas é ação livre. Não soma com outro efeito que mude a ação do item."}], "sigla": "DES", "valor": 3}, {"codigo": "FORCA", "nome": "Força", "maestrias": [{"codigo": "PESO_DO_CORPO", "nome": "Peso do Corpo", "texto": "Seus ataques corpo a corpo somam o dano do seu Corpo (soco)."}, {"codigo": "MAO_PESADA", "nome": "Mão Pesada", "texto": "Você usa armas Corpo a Corpo de Duas Mãos com uma mão só. Elas continuam sem aceitar Akimbo."}, {"codigo": "QUEBRA_GUARDA", "nome": "Quebra-Guarda", "texto": "Seus ataques corpo a corpo não podem ser Bloqueados. Se o alvo não tiver reações, ele fica Exposto contra esse ataque."}], "sigla": "FOR", "valor": 2}, {"codigo": "LUTA", "nome": "Luta", "maestrias": [{"codigo": "INSISTENCIA", "nome": "Insistência", "texto": "Uma vez por turno, ao errar um ataque corpo a corpo, você rola o ataque de novo com −1 dado e fica com o segundo resultado."}, {"codigo": "APARAR", "nome": "Aparar", "texto": "Contra ataques corpo a corpo, você pode reagir com Defesa + Luta."}, {"codigo": "MARCACAO_CERRADA", "nome": "Marcação Cerrada", "texto": "Quando você acerta um inimigo em corpo a corpo, ele tem −1 dado nos ataques contra qualquer um que não seja você, até o início do seu próximo turno."}], "sigla": "LUT", "valor": 1}, {"codigo": "PONTARIA", "nome": "Pontaria", "maestrias": [{"codigo": "OLHO_FIXO", "nome": "Olho Fixo", "texto": "Seus ataques à distância são sempre feitos com o alvo na mira, sem gastar ação, e não sofrem −1 dado por passar um nível do alcance da arma."}, {"codigo": "TIRO_LIMPO", "nome": "Tiro Limpo", "texto": "Seus ataques à distância ignoram resistência igual à sua Pontaria."}, {"codigo": "FOGO_DE_COBERTURA", "nome": "Fogo de Cobertura", "texto": "Quando você ataca à distância, acertando ou não, escolha um aliado que você enxergue: ele tem +2 de Defesa até o início do seu próximo turno."}], "sigla": "PON", "valor": 6}, {"codigo": "VIGOR", "nome": "Vigor", "maestrias": [{"codigo": "CASCA_GROSSA", "nome": "Casca Grossa", "texto": "Você tem resistência a dano igual ao seu Vigor."}, {"codigo": "DE_PE", "nome": "De Pé", "texto": "Em Morrendo, você não fica Inconsciente, Exposto nem Lento: age e reage normalmente. Os testes de Morrendo continuam."}, {"codigo": "ORGANISMO_TEIMOSO", "nome": "Organismo Teimoso", "texto": "Ao pegar esta Maestria, escolha Sangramento, Envenenado, Atordoado ou Eletrificado: você é imune a essa condição e tem +1 dado para resistir às outras três."}], "sigla": "VIG", "valor": 6}, {"codigo": "INTELECTO", "nome": "Intelecto", "maestrias": [{"codigo": "PONTO_FRACO", "nome": "Ponto Fraco", "texto": "No início do seu turno, escolha um ser que você enxergue. Até o início do seu próximo turno, os ataques seus e dos seus aliados contra ele causam mais dano, igual à metade do seu Intelecto."}, {"codigo": "DOSE_CERTA", "nome": "Dose Certa", "texto": "As condições de dano que você causa com equipamento (Sangramento, Em Chamas, Envenenado e Corroído) entram sem teste e duram 1 turno a mais."}, {"codigo": "CALCULO_PERFEITO", "nome": "Cálculo Perfeito", "texto": "Uma vez por rodada, quando você ou um aliado que você enxergue falha num teste por até 3, o teste passa. Fora de combate, uma vez por cena."}], "sigla": "INT", "valor": 4}, {"codigo": "MEDICINA", "nome": "Medicina", "maestrias": [{"codigo": "MAOS_FIRMES", "nome": "Mãos Firmes", "texto": "Você nunca falha ao usar um Item Medicinal, e a margem de crítico desses testes aumenta em 1."}, {"codigo": "CURATIVO_REFORCADO", "nome": "Curativo Reforçado", "texto": "Quando você cura um aliado com um Item Medicinal, ele também ganha resistência a dano igual à sua Medicina até o início do seu próximo turno."}, {"codigo": "NADA_SE_PERDE", "nome": "Nada se Perde", "texto": "O primeiro Item Medicinal que você usa em cada cena não é gasto."}], "sigla": "MED", "valor": 6}, {"codigo": "SENTIDOS", "nome": "Sentidos", "maestrias": [{"codigo": "SEXTO_SENTIDO", "nome": "Sexto Sentido", "texto": "Você nunca fica Vulnerável por ataque surpresa ou furtivo."}, {"codigo": "ANTECIPAR", "nome": "Antecipar", "texto": "Uma vez por rodada, antes de um ataque contra você ou contra um aliado que você enxergue ser rolado, você pode dar −1 dado a ele."}, {"codigo": "VER_SEM_OLHOS", "nome": "Ver Sem Olhos", "texto": "Em até alcance curto, Breu e Surdo não afetam você, e Escuridão e Cego contam como Breu."}], "sigla": "SEN", "valor": 3}, {"codigo": "SOCIAL", "nome": "Social", "maestrias": [{"codigo": "PALAVRA_CERTA", "nome": "Palavra Certa", "texto": "No início do seu turno, escolha um aliado que possa ouvir você: ele tem +1 dado em um teste, à escolha dele, até o início do seu próximo turno."}, {"codigo": "PRESENCA", "nome": "Presença", "texto": "No início de cada combate, escolha um inimigo que enxergue você: ele age por último na primeira rodada."}, {"codigo": "BOA_IMPRESSAO", "nome": "Boa Impressão", "texto": "A Cooperação inicial das pessoas com você é 2 maior, e uma falha sua nunca a reduz em mais de 1."}], "sigla": "SOC", "valor": 2}, {"codigo": "VONTADE", "nome": "Vontade", "maestrias": [{"codigo": "MENTE_BLINDADA", "nome": "Mente Blindada", "texto": "Diante do gatilho, você pode testar para superar um Medo no início de cada turno seu, e não só uma vez por cena. Falhar nesse teste não cria Trauma. Contra um Trauma, passar suspende os efeitos dele até o fim da cena."}, {"codigo": "FORCA_INTERIOR", "nome": "Força Interior", "texto": "Seu limite de gasto aumenta em metade da sua Vontade. A recuperação no descanso não muda."}, {"codigo": "VONTADE_DE_FERRO", "nome": "Vontade de Ferro", "texto": "Duas vezes por cena, quando uma condição de dano ou de controle entraria em você, ela não entra."}], "sigla": "VON", "valor": 4}];
+const NOTAS = {
+  anel: "O seu desenho: dez emblemas em círculo. O tocado vem para o meio e as três Maestrias dele abrem em volta. Toque no emblema do meio para voltar.",
+  fileiras: "Cinco em cima (físicos) e cinco embaixo (mentais). O tocado vai para o lado e as três Maestrias abrem em linha. Toque nele para voltar.",
+  roda: "Um emblema só, grande, com as siglas em volta. A roda gira até o atributo tocado e as três Maestrias abrem embaixo. Toque no emblema para voltar.",
+};
+const CORES = ["#4a9d6b", "#d53030", "#4c8dd0", "#d9a441", "#9a6dd7", "#d95a9d", "#3bb9b3", "#ffffff"];
+const palco = document.getElementById("palco");
+let desenho = "anel", aberto = null, naFicha = null, certeza = null;
+
+const criar = (marca, classe, html) => {
+  const no = document.createElement(marca);
+  if (classe) no.className = classe;
+  if (html !== undefined) no.innerHTML = html;
+  return no;
+};
+const simbolo = '<svg aria-hidden="true"><use href="#emblema"></use></svg>';
+const pode = (atributo) => atributo.valor >= 6;
+const temNaFicha = (atributo) => atributo.maestrias.some((m) => m.codigo === naFicha);
+
+let pecas = [], miolo, titulo, cartas = [], coracao;
+
+function montar() {
+  palco.innerHTML = "";
+  cartas = [];
+  pecas = ATRIBUTOS.map((atributo, i) => {
+    const roda = desenho === "roda";
+    const botao = criar("button", roda ? "pino" : "emblema");
+    botao.type = "button";
+    botao.setAttribute("aria-label", `${atributo.nome} ${atributo.valor}`);
+    botao.innerHTML = roda
+      ? atributo.sigla
+      : `${simbolo}<span class="emblema__sigla">${atributo.sigla}</span><span class="emblema__valor">${atributo.valor}</span>`;
+    botao.onclick = () => { aberto = aberto === i ? null : i; certeza = null; desenhar(); };
+    palco.append(botao);
+    return botao;
+  });
+  coracao = null;
+  if (desenho === "roda") {
+    coracao = criar("button", "coracao");
+    coracao.type = "button";
+    coracao.innerHTML = `${simbolo}<span class="coracao__texto"></span>`;
+    coracao.onclick = () => { aberto = null; certeza = null; desenhar(); };
+    palco.append(coracao);
+  }
+  miolo = criar("div", "miolo", "<strong>Toque num atributo</strong><span>Acesos: os que já têm 6.</span>");
+  titulo = criar("div", "titulo-aberto");
+  palco.append(miolo, titulo);
+  desenhar(false);
+}
+
+function desenharCartas() {
+  const atributo = ATRIBUTOS[aberto];
+  cartas.forEach((carta) => carta.remove());
+  cartas = atributo.maestrias.map((maestria) => {
+    const minha = maestria.codigo === naFicha;
+    const carta = criar("article", "carta" + (minha ? " carta--na-ficha" : ""));
+    carta.innerHTML = `<h3>${maestria.nome}</h3><p>${maestria.texto}</p>`;
+    const botao = criar("button");
+    botao.type = "button";
+    if (minha) {
+      botao.className = certeza === maestria.codigo ? "tirar certeza" : "tirar";
+      botao.textContent = certeza === maestria.codigo ? "Tem certeza?" : "Tirar da ficha";
+      botao.onclick = () => {
+        if (certeza === maestria.codigo) { naFicha = null; certeza = null; }
+        else certeza = maestria.codigo;
+        desenhar();
+      };
+    } else if (!pode(atributo)) {
+      botao.disabled = true;
+      botao.textContent = `Pede 6 em ${atributo.nome}`;
+    } else {
+      botao.textContent = naFicha ? "Trocar por esta" : "Escolher";
+      botao.onclick = () => { naFicha = maestria.codigo; certeza = null; desenhar(); };
+    }
+    carta.append(botao);
+    palco.append(carta);
+    return carta;
+  });
+}
+
+function pousar(no, x, y, escala = 1, opacidade = 1) {
+  no.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
+  no.style.opacity = opacidade;
+  no.style.pointerEvents = opacidade < 0.05 ? "none" : "";
+  no.tabIndex = opacidade < 0.05 ? -1 : 0;
+}
+
+// Põe os cartões em coluna a partir de `topo` e devolve onde ela acaba.
+function empilhar(topo, largura) {
+  let y = topo;
+  for (const carta of cartas) {
+    carta.style.cssText = `left:0;top:${y}px;width:${largura}px`;
+    y += carta.offsetHeight + 10;
+  }
+  return y;
+}
+
+function linha(topo, esquerda, largura) {
+  const vao = 12, cada = (largura - 2 * vao) / 3;
+  cartas.forEach((carta, i) => { carta.style.cssText = `left:${esquerda + i * (cada + vao)}px;top:${topo}px;width:${cada}px`; });
+  const altura = Math.max(...cartas.map((carta) => carta.offsetHeight));
+  cartas.forEach((carta) => { carta.style.height = `${altura}px`; });
+  return topo + altura;
+}
+
+function desenhar(anima = true) {
+  const W = palco.clientWidth, estreito = W < 640, atributo = aberto === null ? null : ATRIBUTOS[aberto];
+  const lado = desenho === "roda" ? (estreito ? 56 : 72) : estreito ? 60 : 108;
+  palco.style.setProperty("--lado", `${lado}px`);
+  pecas.forEach((peca, i) => {
+    peca.classList.toggle(desenho === "roda" ? "pino--pode" : "emblema--pode", pode(ATRIBUTOS[i]));
+    peca.classList.toggle(desenho === "roda" ? "pino--escolhido" : "emblema--escolhido", temNaFicha(ATRIBUTOS[i]));
+    peca.setAttribute("aria-expanded", String(aberto === i));
+  });
+  if (atributo) desenharCartas();
+  else { cartas.forEach((carta) => carta.remove()); cartas = []; }
+
+  titulo.style.opacity = atributo && desenho !== "roda" ? 1 : 0;
+  titulo.innerHTML = atributo
+    ? `<strong>${atributo.nome}</strong><span>${pode(atributo) ? "Você tem 6: pode escolher." : `Você tem ${atributo.valor}. Dá para ler, e escolher quando chegar a 6.`}</span>`
+    : "";
+  miolo.style.opacity = !atributo && desenho === "anel" ? 1 : 0;
+
+  let altura;
+  if (desenho === "anel") altura = anel(W, estreito, lado);
+  else if (desenho === "fileiras") altura = fileiras(W, estreito, lado);
+  else altura = roda(W, estreito, lado);
+  palco.style.height = `${altura}px`;
+  requestAnimationFrame(() => cartas.forEach((carta, i) => {
+    carta.style.transitionDelay = anima ? `${0.12 + i * 0.06}s` : "0s";
+    carta.classList.add("carta--visivel");
+  }));
+}
+
+function anel(W, estreito, lado) {
+  const H = estreito ? W + 16 : 620;
+  const raio = Math.min(W, H) / 2 - lado * 0.6 - 6;
+  const grande = estreito ? 1.6 : 1.7;
+  const centro = estreito ? { x: W / 2, y: 58 + lado * grande / 2 } : { x: W / 2, y: 255 };
+  pecas.forEach((peca, i) => {
+    const angulo = (-90 + 18 + i * 36) * Math.PI / 180;
+    if (aberto === i) pousar(peca, centro.x - lado / 2, centro.y - lado / 2, grande);
+    else {
+      const r = aberto === null ? raio : raio * 1.9;
+      const meio = aberto === null ? { x: W / 2, y: H / 2 } : centro;
+      pousar(peca, meio.x + r * Math.cos(angulo) - lado / 2, meio.y + r * Math.sin(angulo) - lado / 2, aberto === null ? 1 : .5, aberto === null ? 1 : 0);
+    }
+  });
+  miolo.style.top = `${H / 2}px`;
+  if (aberto === null) return H;
+  if (estreito) return empilhar(centro.y + lado * grande / 2 + 18, W);
+  const cada = Math.min(290, (W - lado * grande - 60) / 2);
+  cartas[0].style.cssText = `left:0;top:96px;width:${cada}px`;
+  cartas[1].style.cssText = `left:${W - cada}px;top:96px;width:${cada}px`;
+  const embaixo = Math.min(420, W);
+  const topo = Math.max(centro.y + lado * grande / 2 + 24, 96 + Math.max(cartas[0].offsetHeight, cartas[1].offsetHeight) - 40);
+  cartas[2].style.cssText = `left:${(W - embaixo) / 2}px;top:${topo}px;width:${embaixo}px`;
+  return topo + cartas[2].offsetHeight + 12;
+}
+
+function fileiras(W, estreito, lado) {
+  const passo = lado + (estreito ? 34 : 56);
+  const grande = estreito ? 1.5 : 1.5;
+  const destino = estreito ? { x: W / 2, y: 58 + lado * grande / 2 } : { x: lado * grande / 2 + 8, y: 70 + lado * grande / 2 };
+  pecas.forEach((peca, i) => {
+    const x = W * ((i % 5) + 0.5) / 5 - lado / 2, y = 16 + Math.floor(i / 5) * passo;
+    if (aberto === i) pousar(peca, destino.x - lado / 2, destino.y - lado / 2, grande);
+    else pousar(peca, x, aberto === null ? y : y + 40, aberto === null ? 1 : .7, aberto === null ? 1 : 0);
+  });
+  if (aberto === null) return 16 + 2 * passo;
+  if (estreito) return empilhar(destino.y + lado * grande / 2 + 18, W);
+  const esquerda = lado * grande + 32;
+  return linha(70, esquerda, W - esquerda) + 14;
+}
+
+function roda(W, estreito, lado) {
+  const raio = estreito ? W / 2 - lado / 2 - 4 : 230;
+  const diametro = estreito ? raio * 2 - 66 : 340;
+  const aberta = aberto !== null;
+  const raioUsado = aberta && !estreito ? 150 : raio;
+  const coracaoLado = aberta && !estreito ? 220 : diametro;
+  const meio = { x: W / 2, y: raioUsado + 30 };
+  const giro = aberta ? -aberto * 36 : 0;
+  pecas.forEach((peca, i) => {
+    const angulo = i * 36 + giro;
+    peca.style.transform = `translate(${meio.x}px, ${meio.y}px) rotate(${angulo}deg) translateY(${-raioUsado}px) rotate(${-angulo}deg)`;
+  });
+  coracao.style.setProperty("--lado-coracao", `${coracaoLado}px`);
+  coracao.style.width = coracao.style.height = `${coracaoLado}px`;
+  coracao.style.transform = `translate(${meio.x - coracaoLado / 2}px, ${meio.y - coracaoLado / 2}px)`;
+  const atributo = aberta ? ATRIBUTOS[aberto] : null;
+  coracao.setAttribute("aria-label", aberta ? "Voltar aos atributos" : "Emblema");
+  coracao.tabIndex = aberta ? 0 : -1;
+  coracao.querySelector(".coracao__texto").innerHTML = aberta
+    ? `<strong>${atributo.nome}</strong><span>${pode(atributo) ? "tem 6: pode escolher" : `tem ${atributo.valor} de 6`}</span>`
+    : "<strong>Maestria</strong><span>toque num atributo</span>";
+  const fim = meio.y + raioUsado + 34;
+  if (!aberta) return fim;
+  return estreito ? empilhar(fim, W) : linha(fim, 0, W) + 8;
+}
+
+document.querySelectorAll("[data-desenho]").forEach((botao) => {
+  botao.onclick = () => {
+    desenho = botao.dataset.desenho;
+    aberto = null;
+    certeza = null;
+    document.querySelectorAll("[data-desenho]").forEach((outro) => outro.setAttribute("aria-pressed", String(outro === botao)));
+    document.getElementById("nota").textContent = NOTAS[desenho];
+    montar();
+  };
+});
+const cores = document.querySelector(".cores");
+CORES.forEach((cor, i) => {
+  const botao = criar("button");
+  botao.type = "button";
+  botao.style.background = cor;
+  botao.setAttribute("aria-label", `Cor ${cor}`);
+  botao.setAttribute("aria-pressed", String(i === 0));
+  botao.onclick = () => {
+    document.documentElement.style.setProperty("--cor", cor);
+    cores.querySelectorAll("button").forEach((outro) => outro.setAttribute("aria-pressed", String(outro === botao)));
+  };
+  cores.append(botao);
+});
+addEventListener("keydown", (evento) => { if (evento.key === "Escape" && aberto !== null) { aberto = null; desenhar(); } });
+addEventListener("resize", () => desenhar(false));
+document.querySelector("[data-desenho]").click();
+document.fonts?.ready.then(() => desenhar(false));
+</script>
+</body>
+</html>

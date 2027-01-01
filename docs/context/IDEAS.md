@@ -259,6 +259,12 @@
 
 ## Abertas
 
+### I-067 — Registro do Civil no site da 5.0.0 · frontend-v5/ficha
+- **Ideia:** a versão do Civil para a credencial do Registro, sem "Fundação SCP" e com o visual próprio.
+- **Origem:** o autor, em 2026-12-31, ao aprovar a credencial de agente e Experimento.
+- **Por quê:** o Civil não é contratado pela Fundação. Espera o Suplemento de Civil, que o autor ainda vai escrever.
+- **Custo aparente:** um desenho e, depois, um estado a mais do mesmo quadro.
+
 ### I-065 — Decidir o destino das specs antigas · processo/documentação
 
 - **Ideia:** rever `docs/specs/` (principalmente `done/` e o que está parado no `backlog/`) e decidir o que fica, o que

@@ -11,6 +11,7 @@
     [class.campo--compacto]="tamanho() === 'compacto'"
     [class.campo--amplo]="tamanho() === 'amplo'"
     [class.campo--com-icone]="!!icone()"
+    [class.campo--rotulo-oculto]="rotuloOculto()"
 >
     <span class="campo__rotulo">{{ rotulo() }}</span>
     @if (icone(); as nome) {

@@ -1,0 +1,30 @@
+// A caixa de marcar uma habilidade. O botão é só a área do toque: o quadrado que se vê é a caixa
+// dentro dele.
+.marcar,
+.marcar[aria-checked],
+.marcar:hover:not(:disabled) {
+    background: transparent;
+}
+
+.marcar__caixa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 1.5px var(--text-mute);
+    opacity: 0.75;
+    font-size: 17px;
+}
+
+.marcar:hover .marcar__caixa {
+    opacity: 1;
+}
+
+.marcar[aria-checked="true"] .marcar__caixa {
+    background: var(--accent);
+    box-shadow: none;
+    color: var(--accent-text);
+    opacity: 1;
+}

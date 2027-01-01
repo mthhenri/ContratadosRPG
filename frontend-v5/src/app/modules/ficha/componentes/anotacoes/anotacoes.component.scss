@@ -1,0 +1,22 @@
+:host {
+    display: block;
+}
+
+.anotacoes {
+    &__nota {
+        font: 12px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__campo {
+        display: block;
+        width: 100%;
+        min-height: max(320px, 60dvh);
+        font: 14px/1.6 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+    }
+}

@@ -24,6 +24,9 @@
     }
     @if (vista(); as conta) {
         <div class="conta" [class]="'conta--' + conta.cor">
+            @if (explicacao(); as texto) {
+                <p class="conta__explicacao">{{ texto }}</p>
+            }
             <p class="conta__total">
                 <span class="conta__rotulo">{{ conta.rotuloTotal }}</span>
                 <strong class="conta__numero">{{ formatarNumero(conta.total) }}</strong>

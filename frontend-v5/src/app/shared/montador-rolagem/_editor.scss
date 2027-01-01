@@ -1,0 +1,80 @@
+// A receita comum dos três editores do montador: grupos, rótulos, linhas e alvos de toque.
+@use "tema/breakpoints" as bp;
+
+@mixin comum {
+    .editor {
+        &__grupo {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        &__divisor {
+            padding-top: var(--space-12);
+            border-top: 1px solid var(--border);
+        }
+
+        &__rotulo {
+            margin: 0;
+            font: 10px var(--font-mono);
+            letter-spacing: var(--tracking-label);
+            text-transform: uppercase;
+            color: var(--text-mute);
+        }
+
+        &__nota {
+            margin: 0;
+            font: 13px/1.45 var(--font-sans);
+            color: var(--text-dim);
+            overflow-wrap: anywhere;
+        }
+
+        &__linha {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-8);
+
+            // O rótulo quebra para o controle ficar na mesma linha, no telefone.
+            > .editor__nota {
+                flex: 1 1 96px;
+                min-width: 0;
+            }
+        }
+
+        // Vários botões numa grade que quebra sozinha.
+        &__grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: var(--space-8);
+
+            > button {
+                justify-content: center;
+                min-width: 0;
+                padding-inline: var(--space-4);
+            }
+        }
+
+        // O segmentado com muitas opções vira uma grade de três colunas.
+        &__opcoes {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @include bp.mobile {
+            button,
+            input {
+                min-height: bp.$alvo-toque;
+            }
+
+            &__linha button {
+                min-width: bp.$alvo-toque;
+            }
+        }
+    }
+}

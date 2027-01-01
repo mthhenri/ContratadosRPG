@@ -25,6 +25,7 @@ import { escreverEscolha } from "../../melhorias-nivel";
 import { normalizar } from "../../normalizar-texto";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
 import { TipoHabilidade } from "../tipo-habilidade/tipo-habilidade.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 const TODAS = "TODAS";
 /** As listas de outras classes e arquétipos ficam juntas numa aba. */
@@ -64,7 +65,7 @@ const ORDEM = [
   imports: [
     Aba, Abas, Botao, BotaoIcone, Campo, EstadoVazio, Icone, Modal, TextoRegra,
     TipoHabilidade,
-  ],
+   ConfirmarClique],
   templateUrl: "./catalogo-habilidades.component.html",
   styleUrls: ["../_custo.scss", "./catalogo-habilidades.component.scss"],
 })

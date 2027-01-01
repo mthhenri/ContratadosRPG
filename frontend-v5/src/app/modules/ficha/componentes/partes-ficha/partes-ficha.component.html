@@ -1,23 +1,30 @@
 <div class="partes" [class.partes--uma]="umaColuna()">
-    <div class="partes__barra">
-    <ng-content select="[fichaAntes]" />
-    <app-abas class="partes__abas" rotulo="Partes da ficha" forma="pasta" (navegou)="abrirAba($event)">
-        @for (opcao of abas(); track opcao.valor) {
-            <button
-                app-aba
-                type="button"
-                [valor]="opcao.valor"
-                [ativa]="aba() === opcao.valor"
-                [id]="'aba-' + opcao.valor"
-                [attr.aria-controls]="'painel-' + opcao.valor"
-                (click)="abrirAba(opcao.valor)"
-            >
-                <app-icone [nome]="opcao.icone" />
-                <span class="abas__rotulo">{{ opcao.rotulo }}</span>
-            </button>
-        }
-    </app-abas>
-    <ng-content select="[fichaDepois]" />
+    <!-- Sai da tela junto com o que há acima da barra: é assim que ela sabe que ficou presa. -->
+    <span #sentinela class="partes__sentinela" aria-hidden="true"></span>
+    <div class="partes__barra" [class.partes__barra--presa]="presa()">
+        <ng-content select="[fichaAntes]" />
+        <app-abas
+            class="partes__abas"
+            rotulo="Partes da ficha"
+            forma="pasta"
+            (navegou)="abrirAba($event)"
+        >
+            @for (opcao of abas(); track opcao.valor) {
+                <button
+                    app-aba
+                    type="button"
+                    [valor]="opcao.valor"
+                    [ativa]="aba() === opcao.valor"
+                    [id]="'aba-' + opcao.valor"
+                    [attr.aria-controls]="'painel-' + opcao.valor"
+                    (click)="abrirAba(opcao.valor)"
+                >
+                    <app-icone [nome]="opcao.icone" />
+                    <span class="abas__rotulo">{{ opcao.rotulo }}</span>
+                </button>
+            }
+        </app-abas>
+        <ng-content select="[fichaDepois]" />
     </div>
 
     <app-topo-ficha class="partes__topo" [semAtributos]="celular()" />
@@ -52,50 +59,61 @@
                     }
                     @case ("HABILIDADES") {
                         <app-habilidades />
-                        <app-niveis-habilidades />
                     }
                     @case ("MOCHILA") {
-                        <app-inventario />
-                        <app-fragmentos />
-                        <app-amplificadores />
+                        <div class="partes__equipamento">
+                            <app-inventario />
+                            <div class="partes__coluna">
+                                <app-dinheiro />
+                                <app-fragmentos />
+                                <app-amplificadores />
+                            </div>
+                        </div>
                     }
                     @case ("QUEM") {
-                        <app-identidade />
-                        <app-origem />
-                        <app-historia campo="aparencia" />
-                        @if (podeEditar()) {
-                            <app-historia campo="historia" />
-                        }
+                        <div class="partes__tres partes__tres--quem">
+                            <div class="partes__coluna">
+                                <app-identidade />
+                            </div>
+                            <div class="partes__coluna">
+                                <app-origem />
+                                <app-personalidade />
+                            </div>
+                            <div class="partes__coluna">
+                                @if (podeEditar()) {
+                                    <app-historia campo="historia" />
+                                }
+                                <app-historia campo="aparencia" />
+                            </div>
+                        </div>
+                        <app-niveis-habilidades />
                     }
                     @case ("LESOES") {
-                        @if (podeEditar()) {
-                            <button
-                                app-botao
-                                variante="secundario"
-                                estilo="contorno"
-                                tamanho="medio"
-                                type="button"
-                                class="partes__descansar"
-                                (click)="descansar()"
-                            >
-                                <app-icone nome="descanso" />
-                                Descansar
-                            </button>
-                        }
-                        <div class="partes__listas">
-                            <app-condicoes />
+                        <div class="partes__tres">
+                            <div class="partes__coluna">
+                                <app-descanso />
+                                <app-condicoes />
+                            </div>
                             <app-lesoes />
                             <app-sanidade />
                         </div>
                     }
                     @case ("ROLAGENS") {
-                        <app-turno />
-                        <app-testes />
-                        <app-numeros-jogo />
-                        <app-ultimas-rolagens />
+                        <div class="partes__rolagens">
+                            <div class="partes__coluna">
+                                <app-rolagens-salvas />
+                                <app-turno>
+                                    <app-testes />
+                                </app-turno>
+                            </div>
+                            <div class="partes__coluna partes__coluna--rolar">
+                                <app-rolar />
+                                <app-ultimas-rolagens />
+                            </div>
+                        </div>
                     }
                     @case ("ANOTACOES") {
-                        <app-historia campo="anotacoes" />
+                        <app-anotacoes />
                     }
                 }
             }
@@ -105,4 +123,5 @@
 <app-conta-aberta />
 @if (podeEditar()) {
     <app-janelas-jogo />
+    <app-montador-ficha />
 }

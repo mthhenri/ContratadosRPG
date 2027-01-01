@@ -2,8 +2,9 @@ import {
   Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, output, signal, viewChild,
 } from '@angular/core';
 
-import { Icone } from '../../icone/icone.component';
+import { Icone, type IconeNome } from '../../icone/icone.component';
 import { Botao, type BotaoEstilo, type BotaoTamanho, type BotaoVariante } from '../botao/botao.component';
+import { BotaoIcone } from '../botao-icone/botao-icone.component';
 
 /** Uma ação do menu. `desabilitado` a mostra apagada e a pula na navegação. */
 export interface MenuAcoesItem {
@@ -13,6 +14,8 @@ export interface MenuAcoesItem {
   readonly desabilitado?: boolean;
   /** Ação destrutiva (ui-47): cor de erro e um traço acima, separada das outras — vai por último. */
   readonly perigo?: boolean;
+  /** Pede o segundo clique: o item vira "Tem certeza?" antes de valer. */
+  readonly confirmar?: boolean;
 }
 
 /** Sequência para os `id` de `aria-controls` de cada menu. */
@@ -40,12 +43,14 @@ interface PosicaoMenuAcoes {
  */
 @Component({
   selector: 'app-menu-acoes',
-  imports: [Botao, Icone],
+  imports: [Botao, BotaoIcone, Icone],
   templateUrl: './menu-acoes.component.html',
   styleUrl: './menu-acoes.component.scss',
 })
 export class MenuAcoes {
   readonly rotulo = input.required<string>();
+  /** Com ele, o gatilho é só o ícone, e o rótulo vira o nome que o leitor de tela diz. */
+  readonly icone = input<IconeNome | null>(null);
   readonly itens = input.required<readonly MenuAcoesItem[]>();
   readonly variante = input<BotaoVariante>('primario');
   readonly estilo = input<BotaoEstilo | undefined>(undefined);
@@ -67,6 +72,8 @@ export class MenuAcoes {
 
   protected readonly aberto = signal(false);
   protected readonly indiceAtivo = signal(-1);
+  /** O item que espera o segundo clique. */
+  protected readonly armado = signal<string | null>(null);
   protected readonly posicao = signal<PosicaoMenuAcoes>({ direita: MARGEM, largura: LARGURA_MINIMA, topo: MARGEM, base: null });
   protected readonly menuId = `menu-acoes-${(sequenciaMenuAcoes += 1)}`;
   protected readonly habilitados = computed(() => this.itens()
@@ -124,6 +131,7 @@ export class MenuAcoes {
 
   private fechar(devolverFoco: boolean): void {
     this.aberto.set(false);
+    this.armado.set(null);
     this.fechou.emit();
     if (devolverFoco && this.contextual()) this.focoAnterior?.focus();
     if (devolverFoco) this.gatilho()?.nativeElement.querySelector('button')?.focus();
@@ -201,6 +209,10 @@ export class MenuAcoes {
 
   protected escolher(item: MenuAcoesItem | undefined): void {
     if (!item || item.desabilitado) return;
+    if (item.confirmar && this.armado() !== item.id) {
+      this.armado.set(item.id);
+      return;
+    }
     if (this.contextual()) {
       this.escolheu.emit(item.id);
       this.fechar(false);

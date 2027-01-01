@@ -8,11 +8,12 @@ import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { formatarDinheiro } from "../../formatar-numero";
 import { FragmentosAgente, nomearFragmento } from "../../fragmentos-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 /** Tira um fragmento da ficha, vendendo ao LDA ou não. */
 @Component({
   selector: "app-tirar-fragmento",
-  imports: [AvisoFicha, Botao, Modal],
+  imports: [AvisoFicha, Botao, Modal, ConfirmarClique],
   template: `
     <app-modal
       largura="min(92vw, 420px)"
@@ -42,9 +43,11 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
               estilo="contorno"
               tamanho="medio"
               type="button"
-              (click)="tirar(dados.fragmento, false)"
+              appConfirmarClique
+              #certeza="confirmarClique"
+              (confirmado)="tirar(dados.fragmento, false)"
             >
-              Só tirar
+              {{ certeza.armado() ? "Tem certeza?" : "Só tirar" }}
             </button>
             @if (dados.venda) {
               <button

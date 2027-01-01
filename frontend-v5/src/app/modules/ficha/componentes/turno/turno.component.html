@@ -1,4 +1,4 @@
-<app-cartao titulo="Turno" [cabecalhoQuebravel]="true">
+<app-cartao titulo="Ações" [cabecalhoQuebravel]="true">
     <span cartaoIndice>//</span>
     @if (podeEditar() && botao(); as botao) {
         <button
@@ -14,29 +14,18 @@
     }
 
     <div class="rolagens">
-        <p class="resumo">
-            {{ resumo() }} Deslocamento de&ngsp;<app-numero-ficha
-                [alvo]="DESLOCAMENTO"
-                unidade=" m"
-            />.
-        </p>
-        <app-linha-vital
-            rotulo="Gasto no turno"
-            icone="energia"
-            cor="turno"
-            [atual]="gasto()"
-            [alvo]="LIMITE"
-            [maximo]="limite()"
-            [parar]="false"
-            [podeEditar]="podeEditar()"
-            rotuloMenos="Devolver 1 de Energia gasta no turno"
-            rotuloMais="Gastar 1 de Energia no turno"
-            (somou)="gastar($event)"
-        />
         @if (podeEditar()) {
-            <p class="resumo">
-                O que entra no turno sai da Energia. O limite volta no início do seu turno.
-            </p>
+            <div class="formulario__grupo">
+                <span class="formulario__rotulo" aria-hidden="true">No turno</span>
+                <div class="acoes-turno">
+                    <app-acoes-jogo rotulo="No turno" [acoes]="acoes()" />
+                    <app-fim-da-cena />
+                </div>
+            </div>
+            <ng-content />
+        }
+        @if (restricoes(); as restricoes) {
+            <app-aviso-ficha>{{ restricoes }}</app-aviso-ficha>
         }
         @if (acaoPerdida()) {
             <app-aviso-ficha>{{ acaoPerdida() }}</app-aviso-ficha>
@@ -59,9 +48,6 @@
                     </button>
                 }
             </app-aviso-ficha>
-        }
-        @if (podeEditar()) {
-            <app-acoes-jogo rotulo="Em jogo" [acoes]="acoes()" />
         }
         @if (recado()) {
             <p class="resumo" role="status">{{ recado() }}</p>
@@ -106,6 +92,5 @@
                 }
             </app-grupo-lista>
         }
-        <app-fim-da-cena />
     </div>
 </app-cartao>

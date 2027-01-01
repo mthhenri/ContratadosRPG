@@ -1,0 +1,95 @@
+<button
+    app-botao
+    variante="secundario"
+    estilo="contorno"
+    tamanho="pequeno"
+    type="button"
+    class="tipo__gatilho"
+    [attr.aria-label]="'O que é ' + nome()"
+    (click)="aberto.set(true)"
+>
+    {{ nome() }}
+</button>
+<app-modal
+    largura="min(92vw, 520px)"
+    posicao="inferior"
+    [titulo]="tipo().nome"
+    [aberto]="aberto()"
+    (fechou)="aberto.set(false)"
+>
+    @if (aberto()) {
+        <div class="tipo">
+            @for (atual of [tipo()]; track atual.nome) {
+                <p class="tipo__texto">{{ atual.explicacao }}</p>
+            }
+            @if (fases().length) {
+                <ol class="tipo__fases">
+                    @for (fase of fases(); track $index) {
+                        @if (fase.tipo; as dele) {
+                            <li class="tipo__fase">
+                                <button
+                                    app-botao
+                                    [variante]="
+                                        dele.momento === escolhido() ? 'primario' : 'secundario'
+                                    "
+                                    type="button"
+                                    [attr.aria-pressed]="dele.momento === escolhido()"
+                                    (click)="escolhido.set(dele.momento)"
+                                >
+                                    {{ dele.nome }}
+                                </button>
+                            </li>
+                        } @else {
+                            <li class="tipo__rolagem">
+                                <app-icone nome="d20" />
+                                {{ fase.rolagem }}
+                            </li>
+                        }
+                    }
+                </ol>
+            }
+            @if (daqui().length) {
+                <div>
+                    <p class="tipo__nota">Na ficha de {{ dono() }}</p>
+                    <ul class="tipo__lista">
+                        @for (habilidade of daqui(); track habilidade.nome) {
+                            <li class="tipo__habilidade">
+                                <strong>{{ habilidade.nome }}</strong>
+                                @if (habilidade.custo) {
+                                    <span
+                                        class="custo"
+                                        [attr.aria-label]="'gasta ' + habilidade.custo"
+                                    >
+                                        @if (habilidade.custo.endsWith(" E")) {
+                                            {{ habilidade.custo.slice(0, -2) }}
+                                            <app-icone nome="energia" />
+                                        } @else {
+                                            {{ habilidade.custo }}
+                                        }
+                                    </span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            <div>
+                <p class="tipo__nota">Todos os tipos</p>
+                <div class="tipo__tipos">
+                    @for (opcao of tipos; track opcao.nome) {
+                        <button
+                            app-botao
+                            [variante]="opcao.momento === escolhido() ? 'primario' : 'secundario'"
+                            tamanho="pequeno"
+                            type="button"
+                            [attr.aria-pressed]="opcao.momento === escolhido()"
+                            (click)="escolhido.set(opcao.momento)"
+                        >
+                            {{ opcao.nome }}
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</app-modal>

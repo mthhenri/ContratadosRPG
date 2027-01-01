@@ -34,6 +34,7 @@
     z-index: 1;
     top: 0;
     display: grid;
+    container-type: inline-size;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
         "historico formatacao"
@@ -58,15 +59,15 @@
     display: none;
 }
 
+// Uma linha só em qualquer largura: o que não cabe rola de lado. Quebrando, a barra de uma coluna
+// estreita chegava a quatro linhas e tomava o campo.
 .editor-markdown__faixa {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    // Grupos separados só por espaço: um separador de borda sobrava no começo da linha quando o
-    // grupo quebrava (campo compacto estreito).
-    gap: var(--space-4) var(--space-20);
+    gap: var(--space-20);
     min-width: 0;
     padding: 5px var(--space-8);
+    overflow-x: auto;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -107,6 +108,31 @@
     align-items: center;
     flex: 0 0 auto;
     gap: var(--space-4);
+}
+
+// Coluna estreita com mouse: os botões encolhem para a barra caber inteira antes de rolar. No
+// celular eles mantêm o alvo de toque.
+@media (min-width: (bp.$bp-mobile + 1px)) {
+    @container (max-width: 519px) {
+        .editor-markdown__historico {
+            gap: 1px;
+            padding-left: var(--space-4);
+        }
+
+        .editor-markdown__faixa--formatacao {
+            gap: 6px;
+            padding-inline: var(--space-4);
+
+            .editor-markdown__grupo {
+                gap: 1px;
+            }
+        }
+
+        .editor-markdown__barra .editor-markdown__botao {
+            width: 28px;
+            height: 28px;
+        }
+    }
 }
 
 .editor-markdown__glifo {
@@ -428,11 +454,6 @@
         scroll-margin-bottom: 32px;
     }
 
-    .editor-markdown__faixa {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-    }
-
     // Só fora do mobile: lá, com foco, a barra continua presa acima do teclado (`position: fixed`
     // no fim do arquivo) — esta regra, mais específica, a venceria.
     @media (min-width: (bp.$bp-mobile + 1px)) {
@@ -513,14 +534,7 @@
     }
 }
 
-// Mobile: cada faixa é uma linha só com rolagem lateral e degradê de continuação — quebrar em
-// várias linhas levava a barra a ~150px de altura numa tela de 360px.
 @include bp.mobile {
-    .editor-markdown__faixa {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-    }
-
     // Dentro de tabela, uma faixa por vez ao lado do histórico: a de tabela por padrão, a de
     // formatação pelo botão "Texto". Duas faixas empilhadas somavam 110px acima do teclado.
     .editor-markdown__historico .editor-markdown__alternar-faixa {

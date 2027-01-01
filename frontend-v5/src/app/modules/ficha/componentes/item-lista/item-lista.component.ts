@@ -2,11 +2,12 @@ import { Component, input, output } from "@angular/core";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 /** Uma linha de `app-painel-lista`: etiqueta, nome, o que faz e as ações. */
 @Component({
   selector: "li[app-item-lista]",
-  imports: [BotaoIcone, Icone],
+  imports: [BotaoIcone, Icone, ConfirmarClique],
   template: `
     <div class="item__linha">
       <div class="item__textos">
@@ -37,10 +38,17 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
               app-botao-icone
               tamanho="compacto"
               type="button"
-              [attr.aria-label]="'Tirar ' + nome()"
-              (click)="tirar.emit()"
+              appConfirmarClique
+              #certeza="confirmarClique"
+              [direto]="!confirmar()"
+              [attr.aria-label]="(certeza.armado() ? 'Tem certeza? ' : '') + 'Tirar ' + nome()"
+              (confirmado)="tirar.emit()"
             >
-              <app-icone nome="excluir" />
+              @if (certeza.armado()) {
+                Tem certeza?
+              } @else {
+                <app-icone nome="excluir" />
+              }
             </button>
           }
         </div>
@@ -64,6 +72,8 @@ export class ItemLista {
   readonly editavel = input(true);
   /** O que a ficha põe sozinha não sai por aqui. */
   readonly tiravel = input(true);
+  /** Falso quando tirar abre uma janela que já pergunta. */
+  readonly confirmar = input(true);
   /** Não vale agora: coberto por remédio, prótese ou longe do gatilho. */
   readonly apagado = input(false);
   readonly editar = output<void>();

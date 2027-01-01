@@ -24,26 +24,43 @@ function montar(habilidades: readonly AgenteHabilidadeDto[] = [], dados: FichaDe
   });
   return {
     ...parte,
-    grupos: () => [...parte.raiz.querySelectorAll("app-grupo-lista")].map((grupo) => ({
-      titulo: grupo.querySelector(".grupo__titulo")!.textContent,
-      nomes: [...grupo.querySelectorAll(".item__nome")].map(({ textContent }) => textContent),
-    })).filter(({ titulo }) => titulo !== "Maestria" && titulo !== "Personalidade"),
+    grupos: () => [...parte.raiz.querySelectorAll(".colunas__coluna")].map((coluna) => ({
+      titulo: coluna.querySelector(":scope > app-cartao h2")?.textContent?.trim() ?? "",
+      nomes: [...coluna.querySelectorAll(".colunas__cartas app-carta-habilidade .carta__nome")]
+        .map(({ textContent }) => textContent),
+    })),
+    /** Abre o menu do cartão e toca na ação. */
+    acionar: (nome: string, acao: "Editar" | "Excluir") => {
+      parte.raiz.querySelector<HTMLButtonElement>(`[aria-label="Ações de ${nome}"]`)!.click();
+      parte.tela.detectChanges();
+      [...parte.raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+        .find(({ textContent }) => textContent!.trim() === acao)!.click();
+      parte.tela.detectChanges();
+      // Excluir pede o segundo clique.
+      [...parte.raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+        .find(({ textContent }) => textContent!.trim() === "Tem certeza?")?.click();
+      parte.tela.detectChanges();
+    },
   };
 }
 
 describe("Habilidades", () => {
-  it("separa por origem, com a inicial, e avisa a que a formação não dá", () => {
-    const { grupos, ler } = montar([
+  it("separa por quando entra, marca a origem e avisa a que a formação não dá", () => {
+    const { grupos, ler, raiz } = montar([
       { id: "1", habilidade: HabilidadeEnum.GOLPE_ESMAGADOR, nivel: 0 },
       { id: "2", habilidade: HabilidadeEnum.COURO_GROSSO, nivel: 0 },
       daMesa,
       { id: "3", habilidade: HabilidadeEnum.MUTAVEL },
     ]);
-    expect(grupos().map(({ titulo }) => titulo)).toContain("Inicial");
-    expect(grupos().find(({ titulo }) => titulo === "Da mesa")!.nomes).toEqual(["Sexto Sentido"]);
-    expect(grupos().find(({ titulo }) => titulo === "Fora da formação")!.nomes)
-      .toEqual(["Mutável"]);
-    expect(ler("app-aviso-ficha")).toContain("não dão acesso");
+    expect(grupos().find(({ titulo }) => titulo === "No seu turno")!.nomes)
+      .toContain("Sexto Sentido");
+    expect(grupos().find(({ titulo }) => titulo === "Sempre valem")!.nomes).toContain("Mutável");
+    const origens = [...raiz.querySelectorAll(".carta__origem")]
+      .map(({ textContent }) => textContent!.trim());
+    expect(origens).toContain("Da mesa, Nível 0");
+    expect(origens).toContain("Fora da formação");
+    expect(origens.some((origem) => origem.startsWith("Inicial, "))).toBe(true);
+    expect(ler("app-aviso-ficha")).toContain("não dão acesso a Mutável");
   });
 
   it("mostra o custo com o Fora de Ritmo e os números do agente, que abrem a conta", () => {
@@ -54,14 +71,14 @@ describe("Habilidades", () => {
         penalidadesEnergia: [{ id: "p", penalidade: PenalidadeEnergiaEnum.FORA_DE_RITMO }],
       },
     });
-    const custos = [...raiz.querySelectorAll(".item__valor")].map(({ textContent }) => textContent);
-    expect(custos).toContain("3 E");
+    const custos = [...raiz.querySelectorAll(".custo")].map((custo) => custo.getAttribute("aria-label"));
+    expect(custos).toContain("gasta 3 E");
     const { VIGOR } = store.agente().atributos;
     expect(achar(`Couro Grosso: Reduz o dano em: ${VIGOR}. Abrir a conta`)).toBeDefined();
   });
 
-  it("filtra por momento e tira o filtro no segundo toque", () => {
-    const { clicar, grupos } = montar([
+  it("a busca acha pelo nome, pelo texto e pelo momento", () => {
+    const { grupos, raiz, tela } = montar([
       { id: "2", habilidade: HabilidadeEnum.COURO_GROSSO, nivel: 0 }, daMesa,
       {
         id: "4", personalizado: {
@@ -70,16 +87,27 @@ describe("Habilidades", () => {
         },
       },
     ]);
-    const todas = grupos().flatMap(({ nomes }) => nomes);
-    clicar("Preparação");
-    expect(grupos().flatMap(({ nomes }) => nomes)).toContain("Preparo");
-    expect(grupos().flatMap(({ nomes }) => nomes)).not.toContain("Sexto Sentido");
-    clicar("Preparação");
-    expect(grupos().flatMap(({ nomes }) => nomes)).toEqual(todas);
+    const nomes = () => grupos().flatMap((grupo) => grupo.nomes);
+    const buscar = (texto: string) => {
+      const campo = raiz.querySelector<HTMLInputElement>("input[type=search]")!;
+      campo.value = texto;
+      campo.dispatchEvent(new Event("input"));
+      tela.detectChanges();
+    };
+    const todas = nomes();
+    buscar("preparacao");
+    expect(nomes()).toContain("Preparo");
+    expect(nomes()).not.toContain("Sexto Sentido");
+    buscar("percebe o perigo");
+    expect(nomes()).toEqual(["Sexto Sentido"]);
+    buscar("zzz");
+    expect(raiz.textContent).toContain("Nenhuma habilidade com esse nome.");
+    buscar("");
+    expect(nomes()).toEqual(todas);
   });
 
   it("a da mesa entra pelo formulário, muda os números e sai", () => {
-    const { clicar, digitar, escolher, ficha, salvar, store } = montar();
+    const { acionar, clicar, digitar, escolher, ficha, salvar, store } = montar();
     const defesa = store.agente().defesa.total;
     clicar("+ Da mesa");
     digitar("form input[type=text]", " Pele de Pedra ");
@@ -96,18 +124,18 @@ describe("Habilidades", () => {
     }]);
     expect(store.agente().defesa.total).toBe(defesa + 1);
     expect(store.agente().defesa.parcelas.map(({ origem }) => origem)).toContain("Pele de Pedra");
-    clicar("Tirar Pele de Pedra");
+    acionar("Pele de Pedra", "Excluir");
     expect(ficha().escolhas.habilidades).toEqual([]);
   });
 
   it("na do livro, editar muda só o Nível", () => {
-    const { clicar, escolher, ficha } = montar([
+    const { acionar, escolher, ficha } = montar([
       { id: "2", habilidade: HabilidadeEnum.COURO_GROSSO, nivel: 0 },
     ], { escolhas: { nivel: 3 } });
-    clicar("Editar Couro Grosso");
+    acionar("Couro Grosso", "Editar");
     escolher("Veio de qual Nível", "2");
     expect(ficha().escolhas.habilidades[0]).toMatchObject({ nivel: 2 });
-    clicar("Editar Couro Grosso");
+    acionar("Couro Grosso", "Editar");
     escolher("Veio de qual Nível", "SEM_NIVEL");
     expect(ficha().escolhas.habilidades[0].nivel).toBeUndefined();
   });
@@ -127,7 +155,7 @@ describe("Habilidades", () => {
   it("quem só visualiza vê e não muda", () => {
     const { achar, raiz } = montar([daMesa], { podeEditar: false });
     expect(raiz.textContent).toContain("Percebe o perigo.");
-    for (const nome of ["+ Do livro", "+ Da mesa", "Editar Sexto Sentido", "Tirar Sexto Sentido"]) {
+    for (const nome of ["+ Do livro", "+ Da mesa", "Ações de Sexto Sentido"]) {
       expect(achar(nome), nome).toBeUndefined();
     }
   });
@@ -145,7 +173,8 @@ describe("Habilidades", () => {
     expect(ficha().estado.energiaAtual).toBe(energia - 2);
     expect(jogo.pedido()).toBeNull();
     clicar("Marcar Vigília");
-    raiz.querySelector<HTMLButtonElement>("app-energia-turno button")!.click();
+    raiz.querySelector<HTMLButtonElement>("app-energia-turno button:not(.turno-energia__conta)")!
+      .click();
     TestBed.tick();
     expect(jogo.pedido())
       .toEqual({ janela: "HABILIDADE", codigo: HabilidadeEnum.VIGILIA });

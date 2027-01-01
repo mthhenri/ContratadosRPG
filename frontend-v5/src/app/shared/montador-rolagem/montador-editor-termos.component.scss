@@ -1,0 +1,85 @@
+@use "./editor" as editor;
+@use "tema/breakpoints" as bp;
+
+// Uma coluna na janela estreita; montagem e termo escolhido lado a lado quando cabem.
+:host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+    min-width: 0;
+}
+
+@include editor.comum;
+
+.termos {
+    &__montagem,
+    &__inspecao {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-16);
+        min-width: 0;
+    }
+
+    &__inspecao {
+        padding-top: var(--space-12);
+        border-top: 1px solid var(--border);
+    }
+
+    &__termo {
+        border-radius: var(--radius-control);
+
+        &--escolhido {
+            box-shadow:
+                0 0 0 1px var(--accent-border),
+                0 0 12px var(--accent-dim);
+        }
+    }
+
+    &__escolher {
+        justify-content: flex-start;
+        text-align: left;
+        min-width: 44px;
+        min-height: 44px;
+        padding: var(--space-4);
+    }
+
+    &__identidade {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        white-space: normal;
+        text-transform: none;
+        overflow-wrap: anywhere;
+
+        strong {
+            font: 600 13px var(--font-mono);
+        }
+
+        small {
+            font: 13px/1.2 var(--font-sans);
+            color: var(--text-dim);
+        }
+    }
+
+    &__atributo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-8);
+    }
+}
+
+@container montador (min-width: 640px) {
+    :host {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .termos__inspecao {
+        position: sticky;
+        top: 0;
+        padding: 0 0 0 var(--space-16);
+        border-top: 0;
+        border-left: 1px solid var(--border);
+    }
+}

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { lerSecao, lerTabelas } from "../_livro/livro";
-import { PatenteEnum } from "../enums";
+import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
+import { LimiteCreditoEnum, PatenteEnum } from "../enums";
 import { obterOrdemPatente, obterPatente, obterPatentePorPrestigio } from "./patentes";
-import { PATENTES } from "./patentes.dados";
+import {
+    DEFINICAO_CREDITO, FAIXAS_CREDITO, PATENTES, REGRAS_CREDITO,
+} from "./patentes.dados";
 
 const { AGENTE, LIDER_OPERACIONAL, OPERADOR, VETERANO } = PatenteEnum;
 
@@ -49,6 +51,22 @@ describe("PATENTES — livro, Salário e Limite de Crédito", () => {
 
         expect(PATENTES.map(({ nome, limiteCredito }) => [limiteCredito, nome]))
             .toEqual(creditos.slice(1).map(([limite, nome]) => [semAcento(limite), nome]));
+    });
+
+    it("tem o que cada faixa de crédito paga, da mais baixa para a mais alta", () => {
+        expect(FAIXAS_CREDITO.map(({ limite }) => limite)).toEqual(Object.values(LimiteCreditoEnum));
+        expect(FAIXAS_CREDITO.map(({ nome, vidaCivil, emMissao, quemPaga }) =>
+            [nome, vidaCivil, emMissao, quemPaga]))
+            .toEqual(creditos.slice(1).map(([limite, , ...resto]) => [limite, ...resto]));
+    });
+
+    it("diz o que o livro diz sobre o crédito", () => {
+        const texto = lerTexto("Salário e Limite de Crédito");
+
+        expect(texto.toLowerCase()).toContain(DEFINICAO_CREDITO.toLowerCase());
+        for (const regra of REGRAS_CREDITO) {
+            expect(texto).toContain(`${regra.titulo} ${regra.texto}`);
+        }
     });
 });
 

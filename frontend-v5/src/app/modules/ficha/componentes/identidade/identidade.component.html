@@ -1,77 +1,390 @@
 @if (ficha(); as ficha) {
-    <app-cartao titulo="Identidade">
-        <span cartaoIndice>//</span>
-        @if (podeEditar()) {
-            <button
-                cartaoFim
-                app-botao-icone
-                tamanho="compacto"
-                type="button"
-                aria-label="Editar identidade"
-                (click)="abrir()"
-            >
-                <app-icone nome="editar" />
-            </button>
-        }
+    <app-cartao titulo="Registro">
+        <svg class="registro__filtro" aria-hidden="true" focusable="false">
+            <!-- A tinta do carimbo: borda tremida e falhas onde ele não pegou. -->
+            <filter id="tinta-carimbo" x="-6%" y="-12%" width="112%" height="124%">
+                <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.08"
+                    numOctaves="2"
+                    seed="7"
+                    result="tremor"
+                />
+                <feDisplacementMap in="SourceGraphic" in2="tremor" scale="2.5" result="torto" />
+                <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.65"
+                    numOctaves="3"
+                    seed="3"
+                    result="grao"
+                />
+                <feColorMatrix
+                    in="grao"
+                    values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 4.1"
+                    result="falhas"
+                />
+                <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.035"
+                    numOctaves="2"
+                    seed="11"
+                    result="pressao"
+                />
+                <feColorMatrix
+                    in="pressao"
+                    values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.95"
+                    result="manchas"
+                />
+                <feComposite in="torto" in2="falhas" operator="in" result="furado" />
+                <feComposite in="furado" in2="manchas" operator="in" />
+            </filter>
+        </svg>
 
-        <div class="identidade">
-            <app-retrato
-                class="identidade__retrato"
-                [imagemUrl]="imagemUrl()"
-                [cor]="ficha.cor"
-            />
-            <div class="identidade__textos">
-                <h2 class="identidade__nome">{{ ficha.nome }}</h2>
-                <app-chip variante="sutil" [quebravel]="true">{{ formacaoTexto() }}</app-chip>
+        <div class="registro" [class.registro--apaga]="faixaApaga()">
+            <div class="registro__faixa">
+                <span class="registro__fundacao">Fundação SCP</span>
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="texto"
+                    type="button"
+                    class="registro__carimbo"
+                    [class.registro__carimbo--longo]="patente().nome.length > 12"
+                    appTooltip="Ver as patentes"
+                    (click)="vendoPatentes.set(true)"
+                >
+                    <span class="registro__tinta">{{ patente().nome }}</span>
+                </button>
             </div>
-            <app-carreira class="identidade__carreira" />
+
+            <div class="registro__corpo">
+                @if (podeEditar()) {
+                    <app-campo-imagem naFoto class="registro__foto">
+                        <app-foto-reticula semFundo [imagemUrl]="imagemUrl()" [cor]="ficha.cor" />
+                    </app-campo-imagem>
+                } @else {
+                    <app-foto-reticula
+                        semFundo
+                        class="registro__foto registro__foto--so-vista"
+                        [imagemUrl]="imagemUrl()"
+                        [cor]="ficha.cor"
+                    />
+                }
+
+                <div class="registro__dados">
+                    <div class="registro__nome">
+                        @if (podeEditar()) {
+                            <app-valor-editavel
+                                variante="herdado"
+                                tooltip="Editar"
+                                [valor]="ficha.nome"
+                                [editando]="editando() === 'nome'"
+                                [rotuloAria]="'Nome, agora ' + ficha.nome"
+                                (editarSolicitado)="editando.set('nome')"
+                            >
+                                <input
+                                    #entrada
+                                    class="registro__entrada"
+                                    type="text"
+                                    maxlength="120"
+                                    autocomplete="off"
+                                    aria-label="Nome"
+                                    [value]="ficha.nome"
+                                    (focus)="entrada.value = ficha.nome; entrada.select()"
+                                    (keydown.enter)="gravarNome(entrada.value)"
+                                    (keydown.escape)="editando.set(null)"
+                                    (blur)="gravarNome(entrada.value)"
+                                />
+                            </app-valor-editavel>
+                        } @else {
+                            <span class="registro__escrito">{{ ficha.nome }}</span>
+                        }
+                    </div>
+
+                    @if (contrato(); as contrato) {
+                        <p class="registro__contrato">
+                            Sob contrato como
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    escrito;
+                                    context: {
+                                        $implicit: contrato.classe,
+                                        campo: 'classe',
+                                        depois:
+                                            contrato.arquetipo || contrato.experimento ? ',' : '.',
+                                    }
+                                "
+                            />
+                            @if (contrato.arquetipo) {
+                                na função de
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        escrito;
+                                        context: {
+                                            $implicit: contrato.arquetipo,
+                                            campo: 'arquetipo',
+                                            depois: '.',
+                                        }
+                                    "
+                                />
+                            }
+                            @if (contrato.experimento) {
+                                após reconstrução em
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        escrito;
+                                        context: {
+                                            $implicit: contrato.experimento,
+                                            campo: 'arquetipo',
+                                            depois: '.',
+                                        }
+                                    "
+                                />
+                            }
+                        </p>
+                    }
+
+                    <dl class="registro__campos">
+                        <div class="registro__campo">
+                            <dt>Nível</dt>
+                            <dd class="registro__nivel">
+                                <app-numero-digitado
+                                    rotulo="Nível"
+                                    [valor]="ficha.escolhas.nivel"
+                                    [max]="NIVEL_MAXIMO"
+                                    [podeEditar]="podeEditar()"
+                                    (mudou)="gravarNivel($event)"
+                                />
+                            </dd>
+                        </div>
+                        <div class="registro__campo">
+                            <dt>Prestígio</dt>
+                            <dd class="registro__prestigio">
+                                <app-numero-digitado
+                                    rotulo="Prestígio"
+                                    [valor]="ficha.estado.prestigio"
+                                    [min]="-999"
+                                    [podeEditar]="podeEditar()"
+                                    (mudou)="gravarPrestigio($event)"
+                                />
+                            </dd>
+                        </div>
+                        <div class="registro__campo">
+                            <dt>Crédito</dt>
+                            <dd class="registro__credito">{{ credito() }}</dd>
+                        </div>
+                        <div class="registro__campo registro__campo--largo">
+                            <dt>Salário</dt>
+                            <dd class="registro__salario">{{ salario() }}</dd>
+                        </div>
+                        <div class="registro__campo registro__campo--largo">
+                            <dt>Modificações</dt>
+                            <dd
+                                class="registro__modificacoes"
+                                [appTooltip]="
+                                    'Até ' +
+                                    patente().empilhamentos +
+                                    ' de empilhamento por modificação, ' +
+                                    patente().vagas +
+                                    ' vagas por item'
+                                "
+                            >
+                                {{ patente().empilhamentos }}, com {{ patente().vagas }} vagas
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <div class="registro__observacoes">
+                        <span class="registro__titulo">Observações</span>
+                        @if (passado(); as passado) {
+                            @if (passado.peculiaridade) {
+                                <p>
+                                    Peculiaridade: <em>{{ passado.peculiaridade }}</em>
+                                </p>
+                            }
+                            @if (passado.origem) {
+                                <p>
+                                    Antes da Fundação: <em>{{ passado.origem }}</em>
+                                </p>
+                            }
+                            @if (passado.cicatriz) {
+                                <p>
+                                    Cicatriz: <em>{{ passado.cicatriz }}</em>
+                                </p>
+                            }
+                        }
+                        @if (contrato()?.experimento) {
+                            <p>
+                                Diante do gatilho de um Medo ou Trauma: −2 dados. Limite de Traumas:
+                                Vontade − 1.
+                            </p>
+                        } @else if (proximaPatente(); as proxima) {
+                            <p>
+                                Próxima patente: {{ proxima.nome }}, com
+                                {{ proxima.prestigioMinimo }} de Prestígio.
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (diferenca(); as diferenca) {
+                <app-aviso-ficha icone="patente">
+                    O Prestígio é de {{ diferenca.nome }}.
+                    @if (diferenca.caiu) {
+                        Quem cai mantém a Patente por mais uma missão.
+                    }
+                    @if (podeEditar()) {
+                        <button
+                            avisoAcoes
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            type="button"
+                            (click)="definirPatente(diferenca.patente)"
+                        >
+                            Passar a {{ diferenca.nome }}
+                        </button>
+                    }
+                </app-aviso-ficha>
+            }
+
+            @if (podeEditar()) {
+                <div class="registro__pe">
+                    <app-cor-ficha class="registro__cor" />
+                    <div class="registro__acoes">
+                        <button
+                            app-botao
+                            variante="primario"
+                            tamanho="medio"
+                            type="button"
+                            [disabled]="ficha.escolhas.nivel >= NIVEL_MAXIMO"
+                            (click)="subindo.set(true)"
+                        >
+                            Subir de nível
+                        </button>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="abrir()"
+                        >
+                            Editar
+                        </button>
+                    </div>
+                </div>
+            }
         </div>
     </app-cartao>
 
-    <app-modal
-        titulo="Editar identidade"
-        largura="min(92vw, 520px)"
-        posicao="inferior"
-        [aberto]="editando()"
-        (fechou)="editando.set(false)"
-    >
-        @if (editando() && formacao(); as formacao) {
-            <form class="identidade__form" novalidate (submit)="salvar($event)">
-                <app-campo rotulo="Nome" [erro]="podeSalvar() ? '' : 'Escreva um nome.'">
-                    <input
-                        class="campo__controle"
-                        type="text"
-                        maxlength="120"
-                        autocomplete="off"
-                        [formControl]="nome"
+    <app-janela-patentes
+        [aberto]="vendoPatentes()"
+        [atual]="ficha.estado.patente"
+        (fechou)="vendoPatentes.set(false)"
+    />
+
+    @if (podeEditar()) {
+        <app-subir-nivel [aberto]="subindo()" (fechou)="subindo.set(false)" />
+
+        <app-modal
+            titulo="Editar agente"
+            largura="min(92vw, 520px)"
+            posicao="inferior"
+            [aberto]="rascunho() !== null"
+            (fechou)="rascunho.set(null)"
+        >
+            @if (rascunho(); as rascunho) {
+                <form class="registro__form" novalidate (submit)="salvar($event)">
+                    <app-campo-imagem comPrevia dica="A imagem muda na hora. Até 2 MB.">
+                        <app-foto-reticula semFundo [imagemUrl]="imagemUrl()" [cor]="ficha.cor" />
+                    </app-campo-imagem>
+                    <app-campo rotulo="Nome" [erro]="podeSalvar() ? '' : 'Escreva um nome.'">
+                        <input
+                            class="campo__controle"
+                            type="text"
+                            maxlength="120"
+                            autocomplete="off"
+                            [formControl]="nome"
+                        />
+                    </app-campo>
+                    <app-escolha
+                        rotulo="Patente"
+                        [opcoes]="patentes"
+                        [valor]="rascunho.patente"
+                        (escolheu)="escolherPatente($event)"
                     />
-                </app-campo>
-                <app-campos-formacao [formacao]="formacao" (mudou)="this.formacao.set($event)" />
-                <div class="identidade__linha">
-                    <app-seletor-cor rotulo="Cor da ficha" [formControl]="cor" />
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="texto"
-                        tamanho="pequeno"
-                        type="button"
-                        (click)="cor.setValue(null)"
-                    >
-                        Tirar a cor
-                    </button>
-                </div>
-                <app-campo-imagem dica="A imagem muda na hora. Até 2 MB." />
-                <button
-                    app-botao
-                    variante="primario"
-                    tamanho="medio"
-                    type="submit"
-                    class="identidade__salvar"
-                    [disabled]="!podeSalvar()"
-                >
-                    Salvar
-                </button>
-            </form>
-        }
-    </app-modal>
+                    <app-campos-formacao
+                        [formacao]="rascunho.formacao"
+                        (mudou)="mudarRascunho({ formacao: $event })"
+                    />
+                    <div class="registro__numeros">
+                        <app-passo
+                            rotulo="Nível"
+                            [max]="NIVEL_MAXIMO"
+                            [valor]="rascunho.nivel"
+                            (mudou)="mudarRascunho({ nivel: $event })"
+                        />
+                        <app-passo
+                            rotulo="Prestígio"
+                            [min]="-999"
+                            [valor]="rascunho.prestigio"
+                            (mudou)="mudarRascunho({ prestigio: $event })"
+                        />
+                    </div>
+                    <div class="registro__rodape">
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            (click)="fecharEdicao()"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            app-botao
+                            variante="primario"
+                            tamanho="medio"
+                            type="submit"
+                            [disabled]="!podeSalvar()"
+                        >
+                            Salvar
+                        </button>
+                    </div>
+                </form>
+            }
+        </app-modal>
+    }
 }
+
+<!-- A pontuação vai colada no que foi escrito: um espaço aqui apareceria na frase. -->
+<!-- prettier-ignore -->
+<ng-template #escrito let-texto let-campo="campo" let-depois="depois">
+    @if (!podeEditar()) {
+        <span class="registro__escrito">{{ texto }}</span>
+    } @else if (editando() === campo) {
+        <app-seletor
+            abrirAoNascer
+            class="registro__seletor"
+            [rotulo]="campo === 'classe' ? 'Classe' : 'Arquétipo ou subclasse'"
+            [opcoes]="campo === 'classe' ? classes : arquetipos()"
+            [formControl]="campo === 'classe' ? classeNoLugar : arquetipoNoLugar"
+            (fechou)="editando.set(null)"
+        />
+    } @else {
+        <button
+            app-botao
+            variante="secundario"
+            estilo="texto"
+            type="button"
+            class="registro__escrito"
+            appTooltip="Trocar"
+            (click)="escolherNoLugar(campo)"
+            >{{ texto }}</button
+        >
+    }{{ depois }}
+</ng-template>

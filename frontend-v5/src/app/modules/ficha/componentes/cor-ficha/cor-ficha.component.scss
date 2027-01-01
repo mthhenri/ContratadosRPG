@@ -1,0 +1,19 @@
+.cor-ficha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+
+    &__rotulo {
+        font: 600 11px var(--font-sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-mute);
+    }
+
+    &__nota {
+        font: 12px var(--font-sans);
+        letter-spacing: normal;
+        text-transform: none;
+    }
+}

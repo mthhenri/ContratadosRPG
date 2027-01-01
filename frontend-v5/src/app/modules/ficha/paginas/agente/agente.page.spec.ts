@@ -1,6 +1,6 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { provideRouter, Router } from "@angular/router";
 import { calcularAgente } from "@contratados-rpg/shared/motores/v5/ficha";
 import {
   criarFichaVazia, montarAgente, type AgenteFichaDto, type FichaCopiaOrigemDto,
@@ -97,7 +97,7 @@ describe("AgentePage", () => {
     abrir("MOCHILA");
     tem(["inventario", "fragmentos", "amplificadores"]);
     abrir("ROLAGENS");
-    tem(["turno", "testes", "numeros-jogo", "ultimas-rolagens"]);
+    tem(["turno", "testes", "rolar", "rolagens-salvas", "ultimas-rolagens"]);
     expect(TestBed.inject(TopbarContextoService).ficha()).toBe("Agente");
     tela.destroy();
     expect(TestBed.inject(TopbarContextoService).ficha()).toBeNull();
@@ -109,7 +109,7 @@ describe("AgentePage", () => {
     tela.detectChanges();
     const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     expect(abas.map(({ textContent }) => textContent!.trim())).toEqual(
-      ["Ficha", "Habilidades", "Mochila", "Quem é", "Lesões", "Rolagens", "Anotações"],
+      ["Ficha", "Habilidades", "Equipamento", "Quem é", "Lesões", "Rolagens", "Anotações"],
     );
     expect(raiz.querySelector("app-inventario")).toBeNull();
     abas[2].click();
@@ -121,6 +121,20 @@ describe("AgentePage", () => {
     tela.detectChanges();
     expect(raiz.querySelector("app-identidade")).not.toBeNull();
     expect(raiz.querySelector("app-inventario")).not.toBeNull();
+  });
+
+  it("abre a aba do endereço e guarda nele a que for escolhida", () => {
+    const { raiz, store, tela } = montar();
+    const navegar = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+    tela.componentRef.setInput("aba", "lesoes");
+    store.ficha.set(criarFichaVazia("Agente"));
+    tela.detectChanges();
+    expect(raiz.querySelector("#painel-LESOES")!.hasAttribute("hidden")).toBe(false);
+
+    raiz.querySelector<HTMLButtonElement>("#aba-MOCHILA")!.click();
+    raiz.querySelector<HTMLButtonElement>("#aba-FICHA")!.click();
+    expect(navegar.mock.calls.map(([, extras]) => extras!.queryParams))
+      .toEqual([{ aba: "equipamento" }, { aba: null }]);
   });
 
   describe("cópia de uma ficha da 4.1.4", () => {
@@ -163,6 +177,16 @@ describe("AgentePage", () => {
       pedir();
       expect(raiz.querySelector("aside")).not.toBeNull();
       expect(aba()).toBe("Habilidades");
+    });
+
+    it("o botão de uma pendência abre a aba onde ela se resolve", () => {
+      const { raiz, tocar } = abrirCopia(1920);
+      tocar(raiz.querySelector<HTMLElement>("app-faixa-copia button"));
+      tocar([...raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+        .find(({ textContent }) => textContent!.includes("Origem")));
+      expect(raiz.querySelector("app-abas [aria-selected=true]")!.textContent!.trim())
+        .toBe("Quem é");
+      expect(raiz.querySelector("#painel-QUEM app-origem")).not.toBeNull();
     });
 
     it("na tela larga, a ficha segue em duas colunas", () => {

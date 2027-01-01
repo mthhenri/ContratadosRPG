@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { AtributoEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { criarFichaVazia } from "@contratados-rpg/shared/motores/v5/gravacao";
 
-import { JogoAgente } from "../../jogo-agente";
+import { JogoAgente, type PedidoTeste, type TesteFeito } from "../../jogo-agente";
 import { montarParte } from "../../testing/ficha-de-teste";
 import { Atributos } from "./atributos.component";
 
@@ -35,11 +35,22 @@ describe("Atributos", () => {
     const { clicar, ficha, ler, raiz, tela } = montarParte(Atributos);
     expect(ler("app-aviso-ficha")).toMatch(/^Faltam \d+ pontos para distribuir\.$/);
     clicar("Mudar os pontos");
-    expect(raiz.querySelectorAll("app-step-input")).toHaveLength(12);
+    expect(raiz.querySelectorAll("app-step-input")).toHaveLength(22);
     tela.componentInstance["definir"](AtributoEnum.LUTA, 20);
     tela.detectChanges();
     expect(ficha().escolhas.atributos).toEqual({ ...atributos, LUTA: 20 });
     expect(ler("app-aviso-ficha")).toMatch(/a mais do que o agente tem\. Acima de 6: Luta\./);
+  });
+
+  it("soma um bônus extra ao teste e o tira quando volta a zero", () => {
+    const { clicar, digitar, ficha } = montarParte(Atributos);
+    clicar("Mudar os pontos");
+    digitar('[aria-label="Bônus extra de Luta"]', "3");
+    expect(ficha().ajustes).toMatchObject([
+      { numero: "VALOR_TESTE", atributo: AtributoEnum.LUTA, diferenca: 3 },
+    ]);
+    digitar('[aria-label="Bônus extra de Luta"]', "0");
+    expect(ficha().ajustes).toEqual([]);
   });
 
   it("conta os pontos do Treinamento e do Instrutor, e diz de onde vieram", () => {
@@ -64,6 +75,13 @@ describe("Atributos", () => {
       .toMatchObject({
         janela: "TESTE", titulo: "Teste de Vigor", atributo: AtributoEnum.VIGOR, direto: true,
       });
+  });
+
+  it("o teste do atributo diz quanto ajudaria um aliado", () => {
+    montarParte(Atributos).clicar("Rolar Vigor");
+    const pedido = TestBed.inject(JogoAgente).pedido() as PedidoTeste;
+    const feito = { dt: null, passou: null, teste: { dado: 14 } as TesteFeito["teste"] };
+    expect(pedido.desfecho!(feito).texto).toContain("ele soma +2 no teste dele");
   });
 
 });

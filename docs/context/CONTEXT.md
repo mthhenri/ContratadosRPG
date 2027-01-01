@@ -39,7 +39,12 @@ O que a `master` ganhou depois da 1.14.0 (30/11 a 02/12: calendário, quadro, ex
 - Login, barra, lista de fichas, ficha do agente, criação e campanhas (Mestre, jogador, espectador, prévia) já estão no
   visual novo. As outras telas seguem com a disposição antiga. Só tester e admin alcançam a 5.0.0.
 - A ficha recebeu os [ajustes do autor](../specs/done/ficha-ajustes-v5.spec.md): um toque rola (inclusive a
-  Iniciativa), o resultado sai num cartão no canto e a aba Ficha segue o desenho da cópia. **O autor vai rever primeiro essa aba, depois o resto.**
+  Iniciativa), o resultado sai num cartão no canto, a aba Ficha segue o desenho da cópia e a aba Habilidades mostra os
+  cartões em colunas por quando entram. **O autor vai rever primeiro essa aba, depois o resto.** A Maestria
+  se escolhe numa roda de atributos em volta do emblema. A aba Rolagens tem as combinações salvas (montadas no
+  [montador de rolagem](../specs/done/montador-rolagem-v5.spec.md)), o cartão Ações e o cartão Rolar. O autor ainda vai
+  escolher um dos três
+  [desenhos de um montador melhor](../specs/backlog/montador-rolagem-v5-melhorias.spec.md).
 - [Ícones](../specs/active/icones-v5.spec.md): troca pela Lucide e refino prontos; os de condições, lesão e ficha
   existem, ainda sem uso em tela.
 
@@ -111,8 +116,8 @@ Em [`docs/specs/backlog/`](../specs/backlog/), além dos milestones da tabela ac
 ### Sem conferência, ou com limite conhecido fora do PROBLEMS.md
 
 - Ficha 5.0.0: cartão do combatente, cartão da mesa e revisão da criação com o escudo novo; ficha flutuante da campanha;
-  animações em movimento. A barra amarela (ficha trazida da 4.1.4) só foi conferida em teste.
-- Ficha 5.0.0, diferenças para a cópia: o cartão do resultado não some sozinho; item da Mochila não abre ações.
+  animações em movimento. O ícone de aviso da ficha trazida da 4.1.4 só foi visto com a resposta adulterada no navegador.
+- Ficha 5.0.0, diferenças para a cópia: o cartão do resultado não some sozinho; na aba Equipamento o item abre no próprio lugar, e não numa janela. Em "Quem é", o Registro é a credencial do [mockup](../specs/backlog/visual-site-v5/mockup/registro/), que vale no lugar da cópia, com nome, formação, Nível e Prestígio escritos no próprio lugar; o Experimento é uma subclasse na lista de arquétipos, nunca uma classe; ele não tem o código de contrato nem o nome do jogador (a ficha aberta só recebe o id do dono), e "Subir de nível" é uma janela, não a tela inteira da cópia.
 - m15-07: falta derrubar a API no meio de uma Investigação e conferir a volta; no site novo as colunas recolhem também
   para o jogador (no atual, só Mestre e espectador).
 - Biblioteca no celular: a barra do editor sobre o `Título` com o teclado virtual só se confere em aparelho real.

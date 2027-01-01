@@ -1,78 +1,51 @@
-import { Component, computed, input, signal } from "@angular/core";
-import { MomentoHabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
-import { NOME_MOMENTO } from "@contratados-rpg/shared/motores/v5/habilidades";
+import { Component, computed, input, linkedSignal, signal } from "@angular/core";
+import type { MomentoHabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
 
+import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { FASES_DO_TESTE, TIPOS_DE_HABILIDADE } from "./tipo-habilidade.dados";
 
-/** O que cada tipo quer dizer, nas palavras da cópia aprovada, que resumem "Usando Habilidades". */
-const EXPLICACOES: Readonly<Record<string, string>> = {
-  Livre: "Você usa no seu turno, sem gastar ação, a menos que a descrição diga outra coisa.",
-  [NOME_MOMENTO.PREPARACAO]:
-    "Você usa antes do teste ou do ataque, sem saber o que vai cair nos dados.",
-  [NOME_MOMENTO.INTENSIFICACAO]:
-    "Você já viu o resultado do teste, mas ainda não rolou o efeito, que é o dano ou a cura.",
-  [NOME_MOMENTO.REFINAMENTO]:
-    "Você usa no fim, depois de rolar o efeito, para mexer nos dados que caíram.",
-  [NOME_MOMENTO.REACAO]:
-    "Você usa fora do seu turno, em resposta ao que acontece com você ou com o grupo.",
-  [NOME_MOMENTO.PASSIVA]:
-    "Vale sempre, sem gastar Energia. Se a descrição disser, também pode ser usada como ação.",
-};
+/** Uma habilidade da ficha, para a lista das que são do tipo aberto. */
+export interface HabilidadeDoTipo {
+  readonly nome: string;
+  readonly momento: MomentoHabilidadeEnum | null;
+  readonly custo: string;
+}
 
-/** O tipo da habilidade por extenso; tocar explica. */
+/** O tipo da habilidade por extenso. Tocar explica, e dá para passar pelos outros tipos. */
 @Component({
   selector: "app-tipo-habilidade",
-  imports: [Botao, Modal],
-  template: `
-    <button
-      app-botao
-      variante="secundario"
-      estilo="contorno"
-      tamanho="pequeno"
-      type="button"
-      [attr.aria-label]="'O que é ' + nome()"
-      (click)="aberto.set(true)"
-    >
-      {{ nome() }}
-    </button>
-    <app-modal
-      largura="min(92vw, 420px)"
-      posicao="inferior"
-      [titulo]="nome()"
-      [aberto]="aberto()"
-      (fechou)="aberto.set(false)"
-    >
-      @if (aberto()) {
-        <p class="tipo__texto">{{ explicacao() }}</p>
-      }
-    </app-modal>
-  `,
-  styles: `
-    :host {
-      display: inline-flex;
-      flex: none;
-    }
-
-    .tipo__texto {
-      margin: 0;
-      font: 15px/1.45 var(--font-sans);
-      color: var(--text);
-    }
-
-    @media (max-width: 560px) {
-      button[app-botao] {
-        min-height: 44px;
-      }
-    }
-  `,
+  imports: [Botao, Icone, Modal],
+  templateUrl: "./tipo-habilidade.component.html",
+  styleUrls: ["../_custo.scss", "./tipo-habilidade.component.scss"],
 })
 export class TipoHabilidade {
   readonly momento = input.required<MomentoHabilidadeEnum | null>();
+  /** As habilidades da ficha; sem elas, a janela só explica. */
+  readonly daFicha = input<readonly HabilidadeDoTipo[]>([]);
+  readonly dono = input("");
+
+  protected readonly tipos = TIPOS_DE_HABILIDADE;
   protected readonly aberto = signal(false);
-  protected readonly nome = computed(() => {
-    const momento = this.momento();
-    return momento ? NOME_MOMENTO[momento] : "Livre";
+  /** O tipo que a janela está mostrando: começa no desta habilidade e volta a ele ao reabrir. */
+  protected readonly escolhido = linkedSignal(() => {
+    this.aberto();
+    return this.momento();
   });
-  protected readonly explicacao = computed(() => EXPLICACOES[this.nome()]);
+  protected readonly tipo = computed(() => this.acharTipo(this.escolhido()));
+  protected readonly nome = computed(() => this.acharTipo(this.momento()).nome);
+  /** A fila do teste, só nos três momentos que fazem parte dela. */
+  protected readonly fases = computed(() => {
+    const escolhido = this.escolhido();
+    if (escolhido === null || !FASES_DO_TESTE.includes(escolhido)) return [];
+    return FASES_DO_TESTE.map((fase) => (fase === "teste" || fase === "efeito"
+      ? { rolagem: fase, tipo: null } : { rolagem: "", tipo: this.acharTipo(fase) }));
+  });
+  protected readonly daqui = computed(() =>
+    this.daFicha().filter(({ momento }) => momento === this.escolhido()));
+
+  private acharTipo(momento: MomentoHabilidadeEnum | null) {
+    return this.tipos.find((tipo) => tipo.momento === momento)!;
+  }
 }

@@ -1,13 +1,12 @@
-<app-grupo-lista titulo="Personalidade" marca="acento">
+<app-cartao titulo="Personalidade">
     @if (avisos()) {
         <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
     }
     @if (atual(); as atual) {
-        <li
-            app-item-lista
+        <app-carta-habilidade
             [nome]="atual.palavra"
-            [etiqueta]="atual.etiqueta"
-            [valor]="atual.custo"
+            [custo]="atual.custo"
+            [origem]="atual.etiqueta"
             [podeEditar]="podeEditar()"
             (editar)="abrir()"
             (tirar)="tirar()"
@@ -34,7 +33,7 @@
                     </button>
                 </div>
             }
-        </li>
+        </app-carta-habilidade>
     } @else {
         <p class="resumo convite">
             Nenhuma ainda.
@@ -52,7 +51,7 @@
             }
         </p>
     }
-</app-grupo-lista>
+</app-cartao>
 
 <app-modal
     titulo="Personalidade"

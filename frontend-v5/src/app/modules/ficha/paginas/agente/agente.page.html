@@ -19,6 +19,12 @@
                 <ng-container *ngTemplateOutlet="botaoVoltar" />
                 @if (ficha()) {
                     <span class="agente__regua"></span>
+                    @if (copia()) {
+                        <app-faixa-copia
+                            (pediuParte)="partes()?.irPara($event)"
+                            (pediuOriginal)="verOriginal()"
+                        />
+                    }
                     <app-situacao-ficha />
                 } @else {
                     @if (!falha()) {
@@ -30,17 +36,27 @@
         }
 
         @if (ficha()) {
-            @if (copia()) {
-                <app-faixa-copia (pediuParte)="partes()?.abrirAba($event)" />
-            }
-            <app-partes-ficha [umaColuna]="estreita()" preencher>
+            <app-partes-ficha
+                [umaColuna]="estreita()"
+                preencher
+                [abaPedida]="aba()"
+                (abriuAba)="guardarAba($event)"
+            >
                 @if (!celular()) {
                     <ng-container ngProjectAs="[fichaAntes]">
                         <ng-container *ngTemplateOutlet="botaoVoltar" />
                     </ng-container>
                 }
                 @if (!celular()) {
-                    <app-situacao-ficha fichaDepois />
+                    <ng-container ngProjectAs="[fichaDepois]">
+                        @if (copia()) {
+                            <app-faixa-copia
+                            (pediuParte)="partes()?.irPara($event)"
+                            (pediuOriginal)="verOriginal()"
+                        />
+                        }
+                        <app-situacao-ficha />
+                    </ng-container>
                 }
             </app-partes-ficha>
             @if (podeEditar()) {

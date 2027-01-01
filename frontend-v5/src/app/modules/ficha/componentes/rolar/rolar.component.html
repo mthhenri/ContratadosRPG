@@ -1,0 +1,152 @@
+@if (podeRolar()) {
+    <app-cartao titulo="Rolar">
+        <span cartaoIndice>//</span>
+        <button
+            cartaoFim
+            app-botao
+            variante="secundario"
+            estilo="texto"
+            tamanho="pequeno"
+            type="button"
+            aria-haspopup="dialog"
+            (click)="guia.set(true)"
+        >
+            Como escrever
+        </button>
+
+        <div class="rolar">
+            <div class="rolar__linha">
+                <app-segmentado rotulo="Quem vê a rolagem">
+                    <button
+                        app-segmentado-item
+                        class="rolar__visibilidade"
+                        type="button"
+                        [ativo]="!jogo.privadas()"
+                        (click)="jogo.privadas.set(false)"
+                    >
+                        Pública
+                    </button>
+                    <button
+                        app-segmentado-item
+                        class="rolar__visibilidade"
+                        type="button"
+                        [ativo]="jogo.privadas()"
+                        (click)="jogo.privadas.set(true)"
+                    >
+                        Oculta
+                    </button>
+                </app-segmentado>
+                <span class="rolar__nota">
+                    {{ jogo.privadas() ? "Só você e o Mestre veem." : "A mesa inteira vê." }}
+                </span>
+            </div>
+
+            <div class="rolar__formula">
+                <app-campo rotulo="Fórmula" [rotuloOculto]="true" [erro]="jogo.erroFormula()">
+                    <input
+                        class="campo__controle"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        maxlength="200"
+                        placeholder="3d20 + 10"
+                        [value]="jogo.formula()"
+                        (input)="escrever($event)"
+                        (keydown.enter)="jogo.rolarFormulaEscrita()"
+                    />
+                </app-campo>
+                <button
+                    app-botao-icone
+                    tamanho="padrao"
+                    variante="secundario"
+                    type="button"
+                    class="rolar__montar"
+                    aria-label="Montar a fórmula por botões"
+                    [ativo]="jogo.montadorAberto()"
+                    [attr.aria-pressed]="jogo.montadorAberto()"
+                    [appTooltip]="
+                        jogo.montadorAberto() ? 'Fechar o montador' : 'Montar a fórmula por botões'
+                    "
+                    (click)="jogo.alternarMontador()"
+                >
+                    <app-icone nome="dado-mais" />
+                </button>
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="button"
+                    (click)="jogo.rolarFormulaEscrita()"
+                >
+                    Rolar
+                </button>
+            </div>
+
+            <div>
+                <div class="rolar__linha">
+                    <span class="rolar__nota">Montar tocando nos dados</span>
+                    <span class="rolar__ajustes">
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="pequeno"
+                            type="button"
+                            aria-label="Somar 1 à fórmula"
+                            (click)="somar(1)"
+                        >
+                            +1
+                        </button>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="pequeno"
+                            type="button"
+                            aria-label="Tirar 1 da fórmula"
+                            (click)="somar(-1)"
+                        >
+                            −1
+                        </button>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="pequeno"
+                            type="button"
+                            (click)="jogo.alterarFormula('')"
+                        >
+                            Limpar
+                        </button>
+                    </span>
+                </div>
+                <div class="rolar__dados">
+                    @for (faces of FACES; track faces) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            [attr.aria-label]="'Somar um D' + faces"
+                            (click)="tocar(faces)"
+                        >
+                            D{{ faces }}
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @for (rolagem of jogo.livres(); track $index) {
+                <app-dados-rolados
+                    [dados]="rolagem.dados"
+                    [fixo]="rolagem.fixo"
+                    [total]="rolagem.total"
+                    [critico]="rolagem.critico"
+                />
+            }
+        </div>
+    </app-cartao>
+
+    <app-guia-formula [aberto]="guia()" (fechou)="guia.set(false)" />
+}

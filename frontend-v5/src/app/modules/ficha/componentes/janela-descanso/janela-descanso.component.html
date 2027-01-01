@@ -1,17 +1,37 @@
 <div class="formulario">
-    <div class="formulario__dupla">
-        <app-escolha
-            rotulo="Tipo de descanso"
-            [opcoes]="TIPOS"
-            [valor]="tipo()"
-            (escolheu)="tipo.set($event)"
-        />
-        <app-escolha
-            rotulo="Onde"
-            [opcoes]="LUGARES"
-            [valor]="lugar()"
-            (escolheu)="lugar.set($event)"
-        />
+    <div class="formulario__grupo">
+        <span class="formulario__rotulo" aria-hidden="true">Tipo de descanso</span>
+        <app-segmentado rotulo="Tipo de descanso" [fluido]="true">
+            @for (opcao of TIPOS; track opcao.tipo) {
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="tipo() === opcao.tipo"
+                    (click)="tipo.set(opcao.tipo)"
+                >
+                    {{ opcao.nome }}
+                </button>
+            }
+        </app-segmentado>
+        <p class="formulario__nota">{{ explicacao() }}</p>
+    </div>
+    <div class="formulario__grupo">
+        <span class="formulario__rotulo" aria-hidden="true">Onde</span>
+        <app-segmentado rotulo="Onde" [fluido]="true">
+            @for (opcao of LUGARES; track opcao.valor) {
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="lugar() === opcao.valor"
+                    (click)="lugar.set(opcao.valor)"
+                >
+                    {{ opcao.rotulo }}
+                </button>
+            }
+        </app-segmentado>
+        @if (naBase()) {
+            <p class="formulario__nota">Na Base, o lugar já conta como Confortável.</p>
+        }
     </div>
     <app-escolha
         rotulo="Refeição"
@@ -20,19 +40,29 @@
         (escolheu)="refeicao.set($event)"
     />
     <app-marcas
-        rotulo="Como foi"
+        rotulo="Marque o que aconteceu"
+        [caixas]="true"
         [opcoes]="situacoes()"
         (alternou)="alternarSituacao($event)"
     />
     @if (longo()) {
         <app-marcas
             rotulo="Pares Forjados que voltam a ser um item"
+            [caixas]="true"
             [opcoes]="pares()"
             (alternou)="alternarPar($event)"
         />
     }
-    <p class="formulario__nota" role="status">
-        <strong>{{ ganho() }}</strong>
+    <div class="antes-depois" role="status">
+        @if (ganho(); as ganho) {
+            Recupera até
+            <strong>
+                <span class="antes-depois__junto">{{ ganho.energia }} de Energia</span> e
+                <span class="antes-depois__junto">{{ ganho.vida }} de Vida</span>
+            </strong>
+        }
+    </div>
+    <p class="formulario__nota">
         Termina a cena e refaz o Forjado Quebrado.
         @if (longo()) {
             Os Energéticos do dia voltam a zero, e os fragmentos Despertos adormecem.

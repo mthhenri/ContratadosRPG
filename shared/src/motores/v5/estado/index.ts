@@ -2,7 +2,7 @@ export * from "./calculador-condicoes";
 export * from "./calculador-lesoes";
 export * from "./calculador-morrendo";
 export * from "./calculador-sanidade";
-export { CONDICOES, type Condicao } from "./condicoes.dados";
+export { CONDICOES, GRUPOS_CONDICOES, type Condicao } from "./condicoes.dados";
 export * from "./estado.dtos";
 export * from "./lesoes";
 export * from "./lesoes.dados";

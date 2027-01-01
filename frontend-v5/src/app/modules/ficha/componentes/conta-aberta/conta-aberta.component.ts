@@ -19,9 +19,11 @@ import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { MarcasHabilidade } from "../../marcas-habilidade";
 import { formatarComSinal, formatarNumero } from "../../formatar-numero";
 import { montarBarra } from "./barra-conta";
 import { ContasAbertasService } from "./contas-abertas.service";
+import { explicarResistencia } from "./explicacao-resistencia.dados";
 
 const COR: Partial<Record<NumeroAgenteEnum, "vida" | "energia">> = {
   [NumeroAgenteEnum.VIDA_MAXIMA]: "vida",
@@ -44,6 +46,7 @@ const TONS = 4;
 export class ContaAberta {
   private readonly store = inject(FichaAgenteStore);
   private readonly contas = inject(ContasAbertasService);
+  private readonly marcas = inject(MarcasHabilidade, { optional: true });
 
   /** O que a pessoa digitou e ainda não salvou. Sem isso, os campos seguem a ficha. */
   private readonly totalDigitado = signal<number | null>(null);
@@ -80,6 +83,13 @@ export class ContaAberta {
     if (!alvo) return null;
     const id = montarIdAjuste(alvo);
     return this.store.ficha()?.ajustes.find((ajuste) => ajuste.id === id) ?? null;
+  });
+
+  protected readonly explicacao = computed(() => {
+    const alvo = this.alvo();
+    if (!alvo) return "";
+    return alvo.numero === NumeroAgenteEnum.LIMITE_GASTO
+      ? this.explicarTurno() : explicarResistencia(alvo);
   });
 
   protected readonly podeAjustar = computed(() => {
@@ -174,6 +184,13 @@ export class ContaAberta {
 
   protected fechar(): void {
     this.contas.fechar();
+  }
+
+  private explicarTurno(): string {
+    const gasto = this.store.ficha()?.estado.gastoTurno ?? 0;
+    const marcado = this.marcas?.total() ?? 0;
+    return `É o máximo de Energia que dá para gastar num turno. Neste, você já gastou ${gasto}`
+      + `${marcado > 0 ? ` e marcou ${marcado}` : ""}. Abaixo, como o limite é calculado.`;
   }
 
   private escrever({ valor }: ParcelaDto, indice: number): string {

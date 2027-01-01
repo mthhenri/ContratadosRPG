@@ -1157,6 +1157,10 @@ escolhas.combos[].golpes[].habilidades[].escolha
 escolhas.combos[].golpes[].habilidades[].escolha = DADO
 escolhas.combos[].golpes[].habilidades[].escolha = VALOR
 escolhas.combos[].golpes[].habilidades[].pontos
+escolhas.rolagensSalvas
+escolhas.rolagensSalvas[].id (obrigatório)
+escolhas.rolagensSalvas[].nome (obrigatório)
+escolhas.rolagensSalvas[].expressao (obrigatório)
 estado
 estado.vidaAtual
 estado.energiaAtual
@@ -1630,6 +1634,7 @@ estado.legados[].resultado (obrigatório)
 ajustes
 ajustes[].numero (obrigatório)
 ajustes[].numero = ATRIBUTO
+ajustes[].numero = VALOR_TESTE
 ajustes[].numero = VIDA_MAXIMA
 ajustes[].numero = ENERGIA_MAXIMA
 ajustes[].numero = LIMITE_GASTO

@@ -53,8 +53,7 @@
     &.tipos__um--quimico {
         --cor: var(--dano-quimico);
     }
-    // O tema ainda não tem uma cor para o dano Mental: o violeta de ajuda é o que sobra livre.
     &.tipos__um--mental {
-        --cor: var(--help);
+        --cor: var(--dano-mental);
     }
 }

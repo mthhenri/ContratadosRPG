@@ -1,0 +1,16 @@
+<app-cartao titulo="Anotações">
+    <span cartaoIndice>//</span>
+    @if (podeEditar()) {
+        <span cartaoFim class="anotacoes__nota">salva sozinho</span>
+    }
+
+    <app-editor-markdown
+        class="anotacoes__campo"
+        rotulo="Anotações"
+        [valor]="texto()"
+        [somenteLeitura]="!podeEditar()"
+        [propagarImediatamente]="true"
+        (valorChange)="escrever($event)"
+        (focadoChange)="$event || gravar()"
+    />
+</app-cartao>

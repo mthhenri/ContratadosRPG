@@ -19802,6 +19802,27 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Uma sequência de golpes guardada para usar de novo."
     },
+    "AgenteRolagemSalvaDto": {
+        "type": "object",
+        "properties": {
+            "nome": {
+                "type": "string"
+            },
+            "expressao": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "nome",
+            "expressao",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Uma rolagem guardada para repetir: o nome dela e a expressão."
+    },
     "AgenteEscolhasDto": {
         "type": "object",
         "properties": {
@@ -19939,6 +19960,13 @@ export const schemasContratosPublicos = {
                 "items": {
                     "$ref": "#/components/schemas/AgenteComboDto"
                 }
+            },
+            "rolagensSalvas": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AgenteRolagemSalvaDto"
+                },
+                "description": "As combinações salvas. A ficha guardada antes delas não tem o campo."
             }
         },
         "required": [

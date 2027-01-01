@@ -124,3 +124,18 @@ label:has(+ textarea:required) {
         color: var(--vida);
     }
 }
+
+// O botão de remover depois do primeiro clique (`appConfirmarClique`): vira um botão cheio na cor de
+// perigo, com a pergunta no lugar do ícone ou do rótulo.
+button.confirmar--armado.confirmar--armado.confirmar--armado,
+button.confirmar--armado.confirmar--armado.confirmar--armado:hover:not(:disabled) {
+    width: auto;
+    padding-inline: var(--space-8);
+    font: 600 14px/1 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    color: var(--contrast);
+    background: var(--erro);
+    border: 1px solid var(--erro);
+}

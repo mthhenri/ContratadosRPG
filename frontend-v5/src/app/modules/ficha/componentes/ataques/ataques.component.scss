@@ -4,6 +4,9 @@
 .ataques__corpo {
     display: flex;
     flex-direction: column;
+    // Folga dos lados dentro da própria rolagem: o pé avança nela sem criar rolagem de lado.
+    margin-inline: calc(-1 * var(--space-8));
+    padding-inline: var(--space-8);
 
     > .rolagens {
         margin-bottom: var(--space-12);
@@ -105,23 +108,62 @@
     }
 }
 
-.tres {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+// Duas por linha no quadro estreito; as quatro lado a lado quando cabem.
+.tres-caixa {
+    container: tres / inline-size;
     margin-top: var(--space-12);
+    // Um pouco mais larga que os golpes, para os números não encostarem nas divisórias.
+    margin-inline: calc(-1 * var(--space-8));
     padding-top: var(--space-8);
     border-top: 1px solid var(--border);
+}
+
+.tres {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-8);
 
     &__item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2px;
+        min-width: 0;
+        padding-inline: var(--space-4);
+
+        &:nth-child(even) {
+            border-left: 1px solid var(--border);
+        }
+
+        &:nth-child(n + 3) {
+            padding-top: var(--space-8);
+            border-top: 1px solid var(--border);
+        }
+    }
+
+    // O dado fica ao lado, na altura do número e do nome: é nele que se toca para rolar.
+    &__item--iniciativa {
+        flex-direction: row;
+        justify-content: center;
+        gap: var(--space-8);
+        padding-inline: 0 var(--space-8);
+    }
+
+    &__texto {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 2px;
         min-width: 0;
+    }
 
-        & + & {
-            border-left: 1px solid var(--border);
-        }
+    &__dado {
+        flex: none;
+        align-self: stretch;
+        min-width: 44px;
+        padding-inline: var(--space-4);
+        font-size: 28px;
     }
 
     &__valor {
@@ -130,7 +172,7 @@
     }
 
     &__rotulo {
-        font: 14px/20px var(--font-sans);
+        font: 13px/20px var(--font-sans);
         color: var(--text-mute);
     }
 
@@ -143,6 +185,21 @@
         padding: 0;
         letter-spacing: normal;
         text-transform: none;
+    }
+}
+
+@container tres (min-width: 450px) {
+    .tres {
+        grid-template-columns: minmax(max-content, 1.2fr) repeat(3, minmax(max-content, 1fr));
+
+        &__item:nth-child(n + 3) {
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        &__item + &__item {
+            border-left: 1px solid var(--border);
+        }
     }
 }
 

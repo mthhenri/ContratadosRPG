@@ -3,13 +3,17 @@ import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
 import {
   CondicaoEnum, MaestriaEnum, TipoDanoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
-import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
+import { NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
+import { CONDICOES, GRUPOS_CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { NOME_TIPO_DANO } from "@contratados-rpg/shared/motores/v5/ficha";
 import type { AgenteCondicaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
+import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { SegmentadoItem } from "../../../../shared/ui/segmentado/segmentado-item.component";
+import { Segmentado } from "../../../../shared/ui/segmentado/segmentado.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
@@ -29,15 +33,23 @@ const FORA_DA_ESCOLHA: readonly CondicaoEnum[] = [
   CondicaoEnum.MACHUCADO, CondicaoEnum.SOBRECARREGADO, CondicaoEnum.MORRENDO,
 ];
 
+/** Os atributos do teste dela, ou vazio quando não há teste. */
+function nomearTeste(condicao: CondicaoEnum): string {
+  return CONDICOES[condicao].resiste.map((atributo) => NOME_ATRIBUTO[atributo]).join(" ou ");
+}
+
 /**
  * As condições do agente. As que o jogador pôs podem mudar e sair; as que vêm de outra, ou da
  * própria ficha, aparecem com a causa.
  */
 @Component({
   selector: "app-condicoes",
-  imports: [AvisoFicha, Botao, Campo, Escolha, ItemLista, Modal, PainelLista, StepInput],
+  imports: [
+    AvisoFicha, Botao, Campo, Escolha, Icone, ItemLista, Modal, PainelLista, Segmentado,
+    SegmentadoItem, StepInput,
+  ],
   templateUrl: "./condicoes.component.html",
-  styleUrl: "../formulario-ficha.scss",
+  styleUrls: ["../formulario-ficha.scss", "./condicoes.component.scss"],
 })
 export class Condicoes {
   private readonly store = inject(FichaAgenteStore);
@@ -95,20 +107,27 @@ export class Condicoes {
     if (!condicao) return null;
     return {
       ...CONDICOES[condicao],
+      resisteCom: nomearTeste(condicao),
       deDano: ehCondicaoDeDano(condicao),
       corroido: condicao === CondicaoEnum.CORROIDO,
       temTeste: CONDICOES[condicao].resiste.length > 0,
     };
   });
-  /** Só o Corroído se repete: um por tipo de dano. */
-  protected readonly opcoes = computed(() => {
-    const sofridas = this.sofridas();
-    return Object.values(CondicaoEnum)
-      .filter((condicao) => !FORA_DA_ESCOLHA.includes(condicao)
-        && (condicao === CondicaoEnum.CORROIDO
-          || !sofridas.some((sofrida) => sofrida.condicao === condicao)))
-      .map((condicao) => ({ valor: condicao, rotulo: CONDICOES[condicao].nome }))
-      .sort((uma, outra) => uma.rotulo.localeCompare(outra.rotulo, "pt-BR"));
+  /** As condições como o livro as separa; só o Corroído se repete, um por tipo de dano. */
+  protected readonly grupos = computed(() => {
+    const sofridas = new Set<CondicaoEnum>(this.sofridas().map(({ condicao }) => condicao));
+    return GRUPOS_CONDICOES.map(({ nome, condicoes }) => ({
+      nome,
+      opcoes: condicoes
+        .filter((condicao) => !FORA_DA_ESCOLHA.includes(condicao))
+        .map((condicao) => ({
+          valor: condicao,
+          rotulo: CONDICOES[condicao].nome,
+          efeito: CONDICOES[condicao].efeito,
+          resisteCom: nomearTeste(condicao),
+          naFicha: condicao !== CondicaoEnum.CORROIDO && sofridas.has(condicao),
+        })),
+    }));
   });
 
   protected abrirNova(): void {
@@ -120,6 +139,11 @@ export class Condicoes {
       condicao: condicao as CondicaoSofrida,
       ...(ehCondicaoDeDano(condicao as CondicaoEnum) && { acumulos: 1, faces: 6, turnos: 3 }),
     });
+  }
+
+  /** Volta à lista para trocar a condição escolhida. */
+  protected voltarALista(): void {
+    this.rascunho.set({});
   }
 
   protected preencher(campos: Partial<AgenteCondicaoDto>): void {

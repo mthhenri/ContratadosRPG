@@ -1,0 +1,49 @@
+<app-modal
+    titulo="Limite de Crédito"
+    largura="min(92vw, 560px)"
+    posicao="inferior"
+    [aberto]="aberto()"
+    (fechou)="fechou.emit()"
+>
+    @if (aberto()) {
+        <div class="credito">
+            <p class="credito__definicao">{{ DEFINICAO }}</p>
+
+            <section class="credito__sua">
+                <h3 class="credito__titulo">{{ sua().nome }}, o seu</h3>
+                <dl class="pares">
+                    <div class="pares__linha">
+                        <dt class="pares__rotulo">Vida civil</dt>
+                        <dd class="pares__valor">{{ sua().vidaCivil }}</dd>
+                    </div>
+                    <div class="pares__linha">
+                        <dt class="pares__rotulo">Em missão</dt>
+                        <dd class="pares__valor">{{ sua().emMissao }}</dd>
+                    </div>
+                    <div class="pares__linha">
+                        <dt class="pares__rotulo">Você paga</dt>
+                        <dd class="pares__valor">{{ sua().quemPaga }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <ul class="credito__regras">
+                @for (regra of REGRAS; track regra.titulo) {
+                    <li><strong>{{ regra.titulo }}</strong> {{ regra.texto }}</li>
+                }
+            </ul>
+
+            <section>
+                <h3 class="credito__titulo">Todas as faixas</h3>
+                <dl class="pares">
+                    @for (faixa of faixas(); track faixa.nome) {
+                        <div class="pares__linha" [class.credito__faixa--sua]="faixa.sua">
+                            <dt class="pares__rotulo">{{ faixa.nome }}</dt>
+                            <dd class="pares__valor">{{ faixa.patente }}</dd>
+                        </div>
+                    }
+                </dl>
+            </section>
+        </div>
+    }
+</app-modal>

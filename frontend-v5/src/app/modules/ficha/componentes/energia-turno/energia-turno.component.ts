@@ -1,10 +1,13 @@
 import { booleanAttribute, Component, computed, inject, input } from "@angular/core";
 
+import { NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { ContasAbertasService } from "../conta-aberta/contas-abertas.service";
 
 /** Quanto do limite do turno já foi, e o botão que gasta tudo o que está marcado. */
 @Component({
@@ -13,9 +16,23 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
   template: `
     <!-- Na criação não há turno para gastar. -->
     @if (!criando) {
-      <span class="turno-energia__conta">
-        <strong>{{ gasto() + marcas.total() }}</strong> de {{ limite() }} no turno
-      </span>
+      <button
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        tamanho="pequeno"
+        type="button"
+        class="turno-energia__conta"
+        aria-haspopup="dialog"
+        (click)="explicar()"
+      >
+        <span><strong>{{ gasto() + marcas.total() }}</strong> de {{ limite() }} no turno</span>
+      </button>
+      @if (podeEditar() && marcas.usos().length > 0) {
+        <button app-botao variante="primario" tamanho="pequeno" type="button" (click)="marcas.gastar()">
+          {{ marcas.total() > 0 ? "Gastar " + marcas.total() : "Usar" }}
+        </button>
+      }
       @if (comNovoTurno() && podeEditar() && jogo.temNovoTurno()) {
         <button
           app-botao
@@ -26,11 +43,6 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
           (click)="jogo.novoTurno()"
         >
           Novo turno
-        </button>
-      }
-      @if (podeEditar() && marcas.usos().length > 0) {
-        <button app-botao variante="primario" tamanho="pequeno" type="button" (click)="marcas.gastar()">
-          {{ marcas.total() > 0 ? "Gastar " + marcas.total() : "Usar" }}
         </button>
       }
       @if (marcas.avisos().length > 0) {
@@ -46,8 +58,14 @@ export class EnergiaTurno {
   /** Na barra do celular, o turno passa dali mesmo. */
   readonly comNovoTurno = input(false, { transform: booleanAttribute });
   protected readonly marcas = inject(MarcasHabilidade);
+  private readonly contas = inject(ContasAbertasService);
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly criando = this.store.criando;
   protected readonly gasto = computed(() => this.store.ficha()?.estado.gastoTurno ?? 0);
   protected readonly limite = computed(() => this.store.agente()?.limiteGasto.total ?? 0);
+
+  /** De onde vem o limite, e quanto dele já foi. */
+  protected explicar(): void {
+    this.contas.abrir({ numero: NumeroAgenteEnum.LIMITE_GASTO });
+  }
 }

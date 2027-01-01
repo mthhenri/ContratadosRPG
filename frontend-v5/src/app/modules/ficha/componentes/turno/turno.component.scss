@@ -1,0 +1,12 @@
+// O "Fim da cena" é mais um botão da mesma fileira.
+.acoes-turno {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+
+    app-acoes-jogo,
+    app-acoes-jogo ::ng-deep .convite,
+    app-fim-da-cena {
+        display: contents;
+    }
+}

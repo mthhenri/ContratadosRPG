@@ -29,6 +29,13 @@
 
 ## Ativos
 
+### P-166 — Menu de ações dentro de `app-cartao` abre por baixo do cartão seguinte · `CONTORNADO` · frontend-v5/ui
+- **Sintoma:** os itens do menu ficam cobertos pelo cartão de baixo e não respondem ao toque.
+- **Causa:** `.cartao` tem `isolation: isolate`, e o painel de `app-menu-acoes` não sai da camada do cartão.
+- **Contorno:** nas Combinações salvas, o cartão sobe de camada (`z-index` no host).
+- **Correção:** o menu abrir na camada de topo (`popover`), como já faz no modo contextual.
+- **Desde:** 2027-01-01.
+
 ### P-163 — Sair da campanha pode ultrapassar a entrada na sala · `ABERTO` · backend/gateway
 
 - **Sintoma:** quem abre e fecha a tela da campanha muito rápido pode continuar na sala e receber os avisos dela até

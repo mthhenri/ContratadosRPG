@@ -147,6 +147,46 @@ export const CONDICOES: Readonly<Record<CondicaoEnum, Condicao>> = {
     ),
 };
 
+// Como o livro separa as condições.
+//
+// Livro: "Condições de Dano", "Condições de Controle", "Defesa e Dano" e "Outras Condições".
+export const GRUPOS_CONDICOES: readonly {
+    readonly nome: string;
+    readonly condicoes: readonly CondicaoEnum[];
+}[] = [
+    {
+        nome: "De dano",
+        condicoes: [
+            CondicaoEnum.SANGRAMENTO, CondicaoEnum.EM_CHAMAS, CondicaoEnum.ENVENENADO,
+            CondicaoEnum.CORROIDO,
+        ],
+    },
+    {
+        nome: "De controle",
+        condicoes: [
+            CondicaoEnum.ATORDOADO, CondicaoEnum.ELETRIFICADO, CondicaoEnum.ENRIJECIDO,
+            CondicaoEnum.IMOBILIZADO,
+        ],
+    },
+    {
+        nome: "Defesa e dano",
+        condicoes: [
+            CondicaoEnum.VULNERAVEL, CondicaoEnum.EXPOSTO, CondicaoEnum.FLANQUEANDO,
+            CondicaoEnum.FRAGIL,
+        ],
+    },
+    {
+        nome: "Outras",
+        condicoes: [
+            CondicaoEnum.ABALADO, CondicaoEnum.AGARRADO, CondicaoEnum.BREU, CondicaoEnum.CAIDO,
+            CondicaoEnum.CANSADO, CondicaoEnum.CEGO, CondicaoEnum.ENLOUQUECIDO,
+            CondicaoEnum.ESCURIDAO, CondicaoEnum.FURTIVO, CondicaoEnum.HESITANTE,
+            CondicaoEnum.INCONSCIENTE, CondicaoEnum.LENTO, CondicaoEnum.SURDO,
+            CondicaoEnum.MACHUCADO, CondicaoEnum.SOBRECARREGADO, CondicaoEnum.MORRENDO,
+        ],
+    },
+];
+
 // Condições que vêm junto com outra.
 export const CONDICOES_JUNTO: Readonly<Partial<Record<CondicaoEnum, readonly CondicaoEnum[]>>> = {
     [CondicaoEnum.CAIDO]: [CondicaoEnum.EXPOSTO],

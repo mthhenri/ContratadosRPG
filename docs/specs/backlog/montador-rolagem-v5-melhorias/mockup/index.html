@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratados 5: montador de rolagem</title>
+<style>
+:root {
+  --bg: #101112; --surface: #17191b; --surface-2: #232527;
+  --border: rgba(255,255,255,.1); --border-forte: rgba(255,255,255,.18);
+  --text: #f1f2f3; --dim: #c3c8cf; --mute: #9aa1a9;
+  --accent: #17a34a; --accent-texto: #06140b;
+  --accent-dim: color-mix(in srgb, var(--accent) 14%, transparent);
+  --fisico: #ef4444; --balistico: #3b82f6; --explosao: #f97316; --quimico: #22c55e; --mental: #8c95a2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Geist, system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pagina { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+.sub { color: var(--mute); margin: 0 0 16px; }
+.troca { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
+.grupo { display: flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
+.grupo button { border: 0; background: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; color: var(--dim); min-height: 36px; }
+.grupo button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texto); }
+.ideia { margin: 0 0 16px; color: var(--dim); min-height: 44px; }
+
+/* A janela, no tamanho que ela tem num notebook e no telefone */
+.janela { width: 760px; max-width: 100%; height: 664px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border-forte); display: flex; flex-direction: column; }
+.janela.fone { width: 360px; height: 760px; }
+.cab { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.cab b { color: var(--accent); font-family: ui-monospace, monospace; }
+.cab h2 { font-size: 12px; margin: 0; flex: 1; }
+.corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+.modos { flex: none; }
+.modos button { flex: 1; }
+.rolo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+.rotulo { font: 10px ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.tecla { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; min-height: 44px; padding: 0 10px; font-weight: 600; }
+.tecla:hover { border-color: var(--accent); }
+.tecla.leve { background: none; }
+.tecla.forte { background: var(--accent); border-color: var(--accent); color: var(--accent-texto); }
+.tecla:disabled { opacity: .4; cursor: default; }
+.dado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 50px; position: relative; }
+.fone .dado { min-height: 48px; }
+.dado svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.dado i { position: absolute; top: 3px; right: 5px; font: 700 11px ui-monospace, monospace; font-style: normal; color: var(--accent); }
+.grade { display: grid; gap: 6px; grid-template-columns: repeat(7, 1fr); }
+.grade.atributos { grid-template-columns: repeat(10, 1fr); }
+.grade.atributos .tecla { min-height: 38px; font-size: 13px; padding: 0 2px; }
+.grade.atributos small { color: var(--mute); font-weight: 400; }
+.fone .grade { grid-template-columns: repeat(4, 1fr); }
+.fone .grade.atributos { grid-template-columns: repeat(5, 1fr); }
+.fone .grade.atributos .tecla { padding: 0 2px; font-size: 12px; min-height: 44px; }
+.fone .grade.atributos small { display: none; }
+
+.tipos { display: flex; flex-wrap: wrap; gap: 6px; }
+.tipos button { border: 1px solid var(--border); background: none; border-radius: 99px; min-height: 32px; padding: 0 12px; font-size: 13px; color: var(--dim); }
+.tipos button[aria-pressed="true"] { border-color: var(--cor, var(--accent)); background: color-mix(in srgb, var(--cor, var(--accent)) 18%, transparent); color: var(--text); font-weight: 600; }
+.fone .tipos button { min-height: 44px; }
+
+.passo { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; }
+.passo button { border: 0; background: none; width: 36px; height: 36px; font-size: 18px; }
+.passo span { min-width: 34px; text-align: center; font-weight: 700; font-size: 16px; }
+.fone .passo button { width: 44px; height: 44px; }
+
+.leitura { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.leitura .faixa { font: 600 13px ui-monospace, monospace; }
+.leitura .total { font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1; }
+.leitura .dados { color: var(--dim); font: 13px ui-monospace, monospace; }
+
+.visor { flex: none; background: var(--surface-2); border-radius: 8px; padding: 9px 12px; font: 600 15px ui-monospace, monospace; min-height: 40px; overflow-wrap: anywhere; }
+.visor.vazio { color: var(--mute); font-weight: 400; }
+
+/* A: a fórmula é uma fita de peças */
+.fita { flex: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 8px; min-height: 60px; max-height: 128px; overflow-y: auto; }
+.ficha { border: 1px solid var(--border-forte); border-bottom: 3px solid var(--cor, var(--border-forte)); background: var(--surface); border-radius: 8px; min-height: 42px; padding: 0 12px; font: 700 16px ui-monospace, monospace; }
+.ficha[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-dim); border-bottom-color: var(--cor, var(--accent)); }
+.mais { color: var(--mute); font-weight: 700; }
+.gaveta { flex: none; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linha .empurra { margin-left: auto; }
+
+/* B: linhas finas e bandeja presa embaixo */
+.termos { display: flex; flex-direction: column; gap: 6px; }
+.termo { border: 1px solid var(--border); border-left: 3px solid var(--cor, var(--border-forte)); border-radius: 8px; }
+.termo.aberto { border-color: var(--accent); border-left-color: var(--cor, var(--accent)); }
+.termo > .linha { flex-wrap: nowrap; padding: 4px 6px 4px 10px; }
+.termo .nome { flex: 1; min-width: 0; text-align: left; background: none; border: 0; min-height: 36px; padding: 0; font: 700 15px ui-monospace, monospace; }
+.termo .nome small { font: 400 12px Geist, sans-serif; color: var(--mute); margin-left: 8px; }
+.termo .extra { border-top: 1px solid var(--border); padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+.xis { border: 0; background: none; width: 36px; height: 36px; color: var(--mute); font-size: 18px; }
+.bandeja { flex: none; border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+/* C: calculadora */
+.tela { flex: none; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.tela .formula { font: 700 22px ui-monospace, monospace; min-height: 32px; overflow-wrap: anywhere; }
+.tela .formula.vazio { color: var(--mute); font-size: 15px; font-weight: 400; }
+.fone .tela .formula { font-size: 18px; }
+
+.pe { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--border); }
+.pe .tecla { background: none; border-color: transparent; }
+.pe .tecla.forte { background: var(--accent); }
+.nomear { flex: none; display: flex; gap: 8px; padding: 10px 16px 0; }
+.nomear input { flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; padding: 0 12px; min-height: 40px; }
+.vazio-lista { color: var(--mute); border: 1px dashed var(--border-forte); border-radius: 8px; padding: 18px; text-align: center; }
+.aviso { color: var(--mute); font-size: 12px; margin: 14px 0 0; text-align: center; }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <h1>Montador de rolagem: três jeitos</h1>
+  <p class="sub">Tudo aqui é clicável. A janela está no tamanho que ela tem num notebook, onde hoje falta altura.</p>
+  <div class="troca">
+    <div class="grupo" id="opcoes" role="group" aria-label="Desenho"></div>
+    <div class="grupo" id="telas" role="group" aria-label="Tamanho"></div>
+  </div>
+  <p class="ideia" id="ideia"></p>
+  <section class="janela" id="janela" aria-label="Montador de rolagem"></section>
+  <p class="aviso">É um rascunho: os dados rolam de verdade, mas nada é salvo.</p>
+</main>
+<script>
+const OPCOES = {
+  A: ["A · Fita", "A fórmula vira uma fita de peças. Toque numa peça e só as opções dela aparecem embaixo. Dados e atributos ficam sempre no mesmo lugar, sem rolar."],
+  B: ["B · Lista e bandeja", "O mais parecido com o de hoje: uma linha fina por termo, que abre no lugar para as opções. A bandeja de dados fica presa embaixo."],
+  C: ["C · Calculadora", "Sem lista de termos: a fórmula é a tela. Escolha o tipo de dano como um pincel e vá tocando nos dados; cada toque soma mais um."],
+};
+const DANO = { "": ["Sem tipo", ""], FISICO: ["Físico", "var(--fisico)"], BALISTICO: ["Balístico", "var(--balistico)"],
+  EXPLOSAO: ["Explosão", "var(--explosao)"], QUIMICO: ["Químico", "var(--quimico)"], MENTAL: ["Mental", "var(--mental)"] };
+const SUBTIPOS = { FISICO: ["Corte", "Impacto", "Perfuração"], QUIMICO: ["Fogo", "Frio", "Elétrico", "Ácido", "Tóxico"] };
+const ATRIBUTOS = [["DES", "Destreza", 1], ["FOR", "Força", 1], ["LUT", "Luta", 1], ["PON", "Pontaria", 1], ["VIG", "Vigor", 1],
+  ["INT", "Intelecto", 3], ["MED", "Medicina", 5], ["SEN", "Sentidos", 1], ["SOC", "Social", 3], ["VON", "Vontade", 2]];
+const FACES = [3, 4, 6, 8, 10, 12, 20];
+const NIVEL = 2;
+const FORMA = { 3: "M12 3 L21 19 Q12 23 3 19 Z", 4: "M12 3 L22 20 H2 Z M12 3 V20", 6: "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M3 7 L12 12 L21 7 M12 12 V22",
+  8: "M12 2 L21 12 L12 22 L3 12 Z M3 12 H21", 10: "M12 2 L22 11 L12 22 L2 11 Z M2 11 L12 15 L22 11 M12 2 V15", 12: "M12 2 L22 9 L18 21 H6 L2 9 Z M12 7 L16 11 L14 16 H10 L8 11 Z",
+  20: "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 6 L18 16 H6 Z" };
+
+const estado = {
+  opcao: "A", fone: false, modo: "DANO",
+  termos: [{ k: "dado", n: 2, f: 6, tipo: "FISICO", s: 1 }, { k: "attr", a: "FOR", tipo: "FISICO", s: 1 }],
+  teste: { a: "LUT", extra: 0, bonus: 2, margem: 1 },
+  sel: 0, pincel: "FISICO", rolado: null, nomeando: false, salvo: "", historico: [],
+};
+
+const el = (id) => document.getElementById(id);
+const valorDe = (a) => ATRIBUTOS.find(([sigla]) => sigla === a)[2];
+const nomeTermo = (t) => t.k === "dado" ? `${t.n}d${t.f}` : t.k === "attr" ? t.a : t.k === "nivel" ? "NIV" : `${t.v}`;
+const etiqueta = (t) => t.sub || (t.tipo ? DANO[t.tipo][0] : "");
+const cor = (t) => DANO[t.tipo || ""][1];
+
+function escrever() {
+  if (estado.modo === "TESTE") {
+    const { a, extra, bonus, margem } = estado.teste;
+    return `{${a}${extra ? (extra > 0 ? "+" : "") + extra : ""}}d20${margem > 1 ? "cm" + margem : ""}${bonus ? (bonus > 0 ? " + " : " - ") + Math.abs(bonus) : ""}`;
+  }
+  const ordem = [...estado.termos.filter((t) => t.tipo), ...estado.termos.filter((t) => !t.tipo)];
+  return ordem.map((t, i) => {
+    const sinal = i === 0 ? (t.s < 0 ? "-" : "") : t.s < 0 ? " - " : " + ";
+    const texto = t.k === "dado" ? `${t.n}D${t.f}${t.explode ? "!" : ""}` : nomeTermo(t);
+    const tag = t.tipo && etiqueta(ordem[i + 1] || {}) !== etiqueta(t) ? ` [${etiqueta(t)}]` : "";
+    return sinal + texto + tag;
+  }).join("");
+}
+
+function faixa() {
+  if (estado.modo === "TESTE") {
+    const dados = dadosDoTeste();
+    const b = estado.teste.bonus;
+    return `${dados}d20, vale o ${dados > 0 ? "maior" : "menor"} · ${1 + b} a ${20 + b}`;
+  }
+  let min = 0, max = 0, media = 0;
+  for (const t of estado.termos) {
+    const [a, b, m] = t.k === "dado" ? [t.n, t.n * t.f, t.n * (t.f + 1) / 2]
+      : [t.k === "attr" ? valorDe(t.a) : t.k === "nivel" ? NIVEL : t.v].flatMap((v) => [v, v, v]);
+    min += t.s > 0 ? a : -b; max += t.s > 0 ? b : -a; media += t.s * m;
+  }
+  return estado.termos.length ? `${min} a ${max} · média ${media.toLocaleString("pt-BR")}` : "";
+}
+
+function dadosDoTeste() { return 1 + Math.floor(valorDe(estado.teste.a) / 2) + estado.teste.extra; }
+
+function rolar() {
+  const d = (f) => 1 + Math.floor(Math.random() * f);
+  if (estado.modo === "TESTE") {
+    const n = dadosDoTeste();
+    const caidos = Array.from({ length: n > 0 ? n : 2 - n }, () => d(20));
+    const vale = n > 0 ? Math.max(...caidos) : Math.min(...caidos);
+    estado.rolado = { total: vale + estado.teste.bonus, texto: `${caidos.join(", ")}  ${estado.teste.bonus >= 0 ? "+" : ""}${estado.teste.bonus}` };
+    return;
+  }
+  let total = 0; const partes = [];
+  for (const t of estado.termos) {
+    if (t.k === "dado") {
+      const caidos = Array.from({ length: t.n }, () => d(t.f));
+      total += t.s * caidos.reduce((a, b) => a + b, 0); partes.push(`[${caidos.join(", ")}]`);
+    } else {
+      const v = t.k === "attr" ? valorDe(t.a) : t.k === "nivel" ? NIVEL : t.v;
+      total += t.s * v; partes.push(`${t.s > 0 ? "+" : "-"}${v}`);
+    }
+  }
+  estado.rolado = { total, texto: partes.join(" ") };
+}
+
+/* Tudo que muda a fórmula passa por aqui, para o Desfazer. */
+function mudar(fn) {
+  estado.historico.push(JSON.stringify([estado.termos, estado.teste, estado.sel]));
+  fn(); estado.rolado = null; estado.salvo = ""; desenhar();
+}
+
+function somarDado(f, tipo) {
+  mudar(() => {
+    const i = estado.termos.findIndex((t) => t.k === "dado" && t.f === f && (t.tipo || "") === tipo && !t.sub);
+    if (i >= 0) { estado.termos[i].n++; estado.sel = i; return; }
+    estado.termos.push({ k: "dado", n: 1, f, tipo, s: 1 }); estado.sel = estado.termos.length - 1;
+  });
+}
+
+function somar(termo) { mudar(() => { estado.termos.push(termo); estado.sel = estado.termos.length - 1; }); }
+function tipoNovo() { return estado.modo === "DANO" ? estado.pincel : ""; }
+
+/* ---------- peças de tela ---------- */
+const b = (rotulo, acao, classe = "tecla", extra = "") => `<button type="button" class="${classe}" data-acao="${acao}" ${extra}>${rotulo}</button>`;
+const passo = (valor, acao, nome) => `<span class="passo" role="group" aria-label="${nome}">${b("−", acao + ":-1", "")}<span>${valor}</span>${b("+", acao + ":1", "")}</span>`;
+const dadoSvg = (f) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FORMA[f]}"/></svg>`;
+
+function tipos(atual, acao) {
+  return `<div class="tipos">${Object.entries(DANO).map(([k, [nome, c]]) =>
+    b(nome, `${acao}:${k}`, "", `aria-pressed="${(atual || "") === k}" style="--cor:${c || "var(--accent)"}"`)).join("")}</div>`;
+}
+function subtipos(t, i) {
+  const lista = SUBTIPOS[t.tipo];
+  if (!lista) return "";
+  return `<div class="tipos">${lista.map((s) => b(s, `sub:${i}:${s}`, "", `aria-pressed="${t.sub === s}" style="--cor:${cor(t)}"`)).join("")}</div>`;
+}
+function gradeDados(contar) {
+  return `<div class="grade">${FACES.map((f) => {
+    const n = contar ? estado.termos.filter((t) => t.k === "dado" && t.f === f).reduce((s, t) => s + t.n, 0) : 0;
+    return b(`${dadoSvg(f)}d${f}${n ? `<i>${n}</i>` : ""}`, `dado:${f}`, "tecla dado", `aria-label="Somar um d${f}"`);
+  }).join("")}</div>`;
+}
+const gradeAtributos = () => `<div class="grade atributos">${ATRIBUTOS.map(([s, nome, v]) =>
+  b(`${s} <small>${v}</small>`, `attr:${s}`, "tecla", `aria-label="Somar ${nome}"`)).join("")}</div>`;
+
+function leitura() {
+  const r = estado.rolado;
+  if (r) return `<div class="leitura" role="status"><span class="total">${r.total}</span><span class="dados">${r.texto}</span></div>`;
+  return `<div class="leitura"><span class="faixa">${estado.salvo || faixa()}</span></div>`;
+}
+const visor = () => `<div class="visor ${escrever() ? "" : "vazio"}">${escrever() || "Sua fórmula aparece aqui"}</div>`;
+
+function opcoesDoTermo(t, i, comQuantidade) {
+  const qtd = comQuantidade && (t.k === "dado" ? passo(t.n, `qtd:${i}`, "Quantidade") : t.k === "num" ? passo(t.v, `num:${i}`, "Valor") : "");
+  const sinal = b(t.s > 0 ? "Somando" : "Subtraindo", `sinal:${i}`, "tecla leve");
+  const explode = t.k === "dado" ? b(t.explode ? "Explode: sim" : "Explode: não", `explode:${i}`, "tecla leve") : "";
+  return `<div class="linha">${qtd || ""}${sinal}${explode}<span class="empurra"></span>${b("Remover", `tirar:${i}`, "tecla leve")}</div>
+    ${estado.modo === "DANO" || t.tipo ? tipos(t.tipo, `tipo:${i}`) + subtipos(t, i) : ""}`;
+}
+
+function desenharTeste() {
+  const t = estado.teste;
+  return `${visor()}${leitura()}<div class="rolo">
+    <span class="rotulo">Atributo</span>
+    <div class="grade atributos">${ATRIBUTOS.map(([s, nome, v]) =>
+      b(`${s} <small>${v}</small>`, `teste:${s}`, t.a === s ? "tecla forte" : "tecla", `aria-label="${nome}" aria-pressed="${t.a === s}"`)).join("")}</div>
+    <div class="linha"><span>Dados a mais ou a menos</span><span class="empurra"></span>${passo(t.extra, "extra", "Dados a mais")}</div>
+    <div class="linha"><span>Bônus fixo</span><span class="empurra"></span>${passo(t.bonus, "bonus", "Bônus")}</div>
+    <div class="linha"><span>Crítico</span><span class="empurra"></span><div class="tipos">${[[1, "Só o 20"], [2, "19 e 20"], [3, "18 a 20"]].map(([m, n]) =>
+      b(n, `margem:${m}`, "", `aria-pressed="${t.margem === m}"`)).join("")}</div></div>
+  </div>`;
+}
+
+const DESENHOS = {
+  A() {
+    const t = estado.termos[estado.sel];
+    return `<div class="fita" aria-label="Peças da fórmula">${estado.termos.map((p, i) =>
+        `${i ? `<span class="mais">${p.s > 0 ? "+" : "−"}</span>` : ""}${b(nomeTermo(p), `sel:${i}`, "ficha", `aria-pressed="${estado.sel === i}" title="${etiqueta(p)}" style="--cor:${cor(p) || "var(--border-forte)"}"`)}`).join("")
+        || `<span class="rotulo">Toque num dado para começar</span>`}</div>
+      ${leitura()}
+      <div class="rolo">
+        <div class="gaveta">${t ? `<span class="rotulo">${nomeTermo(t)}${etiqueta(t) ? " · " + etiqueta(t) : ""}</span>${opcoesDoTermo(t, estado.sel, true)}`
+          : `<span class="rotulo">Nenhuma peça escolhida</span>`}</div>
+      </div>
+      <div class="bandeja">
+        ${gradeDados(false)}${estado.fone && !estado.atributos ? "" : gradeAtributos()}
+        <div class="linha">${estado.fone ? b("+ Atributo", "atributos", "tecla") : ""}${b("+ Nível", "nivel", "tecla")}${b("+ Número", "numero", "tecla")}${b("+ Conta", "nada", "tecla leve")}</div>
+      </div>`;
+  },
+  B() {
+    return `${visor()}${leitura()}
+      <div class="rolo"><div class="termos">${estado.termos.map((p, i) => `
+        <div class="termo ${estado.sel === i ? "aberto" : ""}" style="--cor:${cor(p) || "var(--border-forte)"}">
+          <div class="linha">
+            <button type="button" class="nome" data-acao="sel:${i}" aria-expanded="${estado.sel === i}">${p.s < 0 ? "− " : ""}${nomeTermo(p)}<small>${etiqueta(p) || "sem tipo"}</small></button>
+            ${p.k === "dado" ? passo(p.n, `qtd:${i}`, "Quantidade") : p.k === "num" ? passo(p.v, `num:${i}`, "Valor") : ""}
+            ${b("×", `tirar:${i}`, "xis", `aria-label="Remover ${nomeTermo(p)}"`)}
+          </div>
+          ${estado.sel === i ? `<div class="extra">${opcoesDoTermo(p, i, false)}</div>` : ""}
+        </div>`).join("") || `<div class="vazio-lista">Toque num dado para começar</div>`}</div></div>
+      <div class="bandeja">${gradeDados(false)}
+        <div class="linha">${b("+ Atributo", "atributos", "tecla")}${b("+ Nível", "nivel", "tecla")}${b("+ Número", "numero", "tecla")}${b("+ Conta", "nada", "tecla leve")}</div>
+        ${estado.atributos ? gradeAtributos() : ""}</div>`;
+  },
+  C() {
+    return `<div class="tela"><div class="formula ${escrever() ? "" : "vazio"}">${escrever() || "Toque nos dados"}</div>${leitura()}</div>
+      <div class="rolo">
+        ${estado.modo === "DANO" ? `<span class="rotulo">Tipo do próximo toque</span>${tipos(estado.pincel, "pincel")}` : ""}
+        ${gradeDados(true)}${gradeAtributos()}
+        <div class="linha">${b("+1", "mais:1")}${b("−1", "mais:-1")}${b("Nível", "nivel")}${b("Conta…", "nada", "tecla leve")}<span class="empurra"></span>${b("⌫ Apagar último", "apagar", "tecla leve")}</div>
+      </div>`;
+  },
+};
+
+function desenhar() {
+  el("opcoes").innerHTML = Object.entries(OPCOES).map(([k, [nome]]) => b(nome, `opcao:${k}`, "", `aria-pressed="${estado.opcao === k}"`)).join("");
+  el("telas").innerHTML = [[false, "Notebook"], [true, "Telefone"]].map(([v, n]) => b(n, `fone:${v ? 1 : 0}`, "", `aria-pressed="${estado.fone === v}"`)).join("");
+  el("ideia").textContent = OPCOES[estado.opcao][1];
+  const janela = el("janela");
+  const rolagem = janela.querySelector(".rolo")?.scrollTop ?? 0;
+  janela.className = estado.fone ? "janela fone" : "janela";
+  janela.innerHTML = `
+    <header class="cab"><b>//</b><h2>Montador de rolagem</h2>${b("Guia", "nada", "tecla leve")}${b("×", "nada", "xis", 'aria-label="Fechar"')}</header>
+    <div class="corpo">
+      <div class="grupo modos" role="group" aria-label="Modelo">${[["TESTE", "Teste"], ["DANO", "Dano"], ["LIVRE", "Livre"]].map(([k, n]) =>
+        b(n, `modo:${k}`, "", `aria-pressed="${estado.modo === k}"`)).join("")}</div>
+      ${estado.modo === "TESTE" ? desenharTeste() : DESENHOS[estado.opcao]()}
+    </div>
+    ${estado.nomeando ? `<div class="nomear"><input aria-label="Nome da combinação" placeholder="Nome da combinação" id="nome">${b("Guardar", "guardar", "tecla forte")}</div>` : ""}
+    <footer class="pe">${b("Desfazer", "desfazer", "tecla", estado.historico.length ? "" : "disabled")}${b("Limpar", "limpar")}${b("Salvar", "salvar", "tecla", `aria-pressed="${estado.nomeando}"`)}${b("Rolar", "rolar", "tecla forte")}</footer>`;
+  const rolo = janela.querySelector(".rolo");
+  if (rolo) rolo.scrollTop = rolagem;
+}
+
+document.addEventListener("click", (evento) => {
+  const alvo = evento.target.closest("[data-acao]");
+  if (!alvo) return;
+  const [acao, a, extra] = alvo.dataset.acao.split(":");
+  const i = Number(a);
+  const termo = estado.termos[i];
+  const acoes = {
+    opcao: () => { estado.opcao = a; estado.atributos = false; },
+    fone: () => { estado.fone = a === "1"; },
+    modo: () => { estado.modo = a; estado.rolado = null; },
+    sel: () => { estado.sel = estado.sel === i && estado.opcao === "B" ? -1 : i; },
+    pincel: () => { estado.pincel = a; },
+    atributos: () => { estado.atributos = !estado.atributos; },
+    salvar: () => { estado.nomeando = !estado.nomeando; },
+    guardar: () => { estado.salvo = `"${el("nome").value || "Sem nome"}" guardada`; estado.nomeando = false; estado.rolado = null; },
+    rolar, nada: () => {},
+    desfazer: () => { [estado.termos, estado.teste, estado.sel] = JSON.parse(estado.historico.pop()); estado.rolado = null; },
+  };
+  if (acoes[acao]) { acoes[acao](); desenhar(); return; }
+  if (acao === "dado") somarDado(i, tipoNovo());
+  if (acao === "attr") { estado.atributos = false; somar({ k: "attr", a, tipo: tipoNovo(), s: 1 }); }
+  if (acao === "nivel") somar({ k: "nivel", tipo: tipoNovo(), s: 1 });
+  if (acao === "numero") somar({ k: "num", v: 1, tipo: tipoNovo(), s: 1 });
+  if (acao === "mais") somar({ k: "num", v: 1, tipo: tipoNovo(), s: i });
+  if (acao === "apagar" && estado.termos.length) mudar(() => { estado.termos.pop(); estado.sel = estado.termos.length - 1; });
+  if (acao === "limpar") mudar(() => { estado.termos = []; estado.sel = -1; });
+  if (acao === "tirar") mudar(() => { estado.termos.splice(i, 1); estado.sel = Math.min(i, estado.termos.length - 1); });
+  if (acao === "qtd") mudar(() => { termo.n = Math.max(1, termo.n + Number(extra)); });
+  if (acao === "num") mudar(() => { termo.v = Math.max(1, termo.v + Number(extra)); });
+  if (acao === "sinal") mudar(() => { termo.s *= -1; });
+  if (acao === "explode") mudar(() => { termo.explode = !termo.explode; });
+  if (acao === "tipo") mudar(() => { termo.tipo = extra; delete termo.sub; });
+  if (acao === "sub") mudar(() => { termo.sub = termo.sub === extra ? undefined : extra; });
+  if (acao === "teste") mudar(() => { estado.teste.a = a; });
+  if (acao === "extra") mudar(() => { estado.teste.extra += i; });
+  if (acao === "bonus") mudar(() => { estado.teste.bonus += i; });
+  if (acao === "margem") mudar(() => { estado.teste.margem = i; });
+});
+
+desenhar();
+</script>
+</body>
+</html>

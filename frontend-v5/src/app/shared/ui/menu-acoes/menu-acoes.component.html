@@ -1,22 +1,39 @@
 @if (!contextual()) {
     <span #gatilho class="menu-acoes">
-        <button
-            app-botao
-            type="button"
-            posicaoIcone="direita"
-            aria-haspopup="menu"
-            [variante]="variante()"
-            [estilo]="estilo()"
-            [tamanho]="tamanho()"
-            [disabled]="desabilitado()"
-            [attr.aria-expanded]="aberto()"
-            [attr.aria-controls]="aberto() ? menuId : null"
-            (click)="alternar()"
-            (keydown)="aoTeclarNoGatilho($event)"
-        >
-            {{ rotulo() }}
-            <app-icone nome="chevron" />
-        </button>
+        @if (icone(); as nome) {
+            <button
+                app-botao-icone
+                tamanho="compacto"
+                type="button"
+                aria-haspopup="menu"
+                [disabled]="desabilitado()"
+                [attr.aria-label]="rotulo()"
+                [attr.aria-expanded]="aberto()"
+                [attr.aria-controls]="aberto() ? menuId : null"
+                (click)="alternar()"
+                (keydown)="aoTeclarNoGatilho($event)"
+            >
+                <app-icone [nome]="nome" />
+            </button>
+        } @else {
+            <button
+                app-botao
+                type="button"
+                posicaoIcone="direita"
+                aria-haspopup="menu"
+                [variante]="variante()"
+                [estilo]="estilo()"
+                [tamanho]="tamanho()"
+                [disabled]="desabilitado()"
+                [attr.aria-expanded]="aberto()"
+                [attr.aria-controls]="aberto() ? menuId : null"
+                (click)="alternar()"
+                (keydown)="aoTeclarNoGatilho($event)"
+            >
+                {{ rotulo() }}
+                <app-icone nome="chevron" />
+            </button>
+        }
     </span>
 }
 @if (aberto()) {
@@ -44,13 +61,16 @@
                 [class.menu-acoes__item--ativo]="i === indiceAtivo()"
                 [class.menu-acoes__item--desabilitado]="item.desabilitado"
                 [class.menu-acoes__item--perigo]="item.perigo"
+                [class.menu-acoes__item--armado]="armado() === item.id"
                 [attr.aria-disabled]="item.desabilitado ? 'true' : null"
                 (mousedown)="$event.preventDefault()"
-                (click)="escolher(item)"
+                (click)="$event.detail > 1 || escolher(item)"
                 (keydown.enter)="escolher(item)"
                 (mousemove)="item.desabilitado || indiceAtivo.set(i)"
             >
-                <strong class="menu-acoes__rotulo">{{ item.rotulo }}</strong>
+                <strong class="menu-acoes__rotulo">{{
+                    armado() === item.id ? "Tem certeza?" : item.rotulo
+                }}</strong>
                 @if (item.descricao) {
                     <span class="menu-acoes__descricao">{{ item.descricao }}</span>
                 }

@@ -1,8 +1,10 @@
 <app-painel-lista
     titulo="Condições"
     marca="aviso"
-    vazio="Nenhuma condição."
-    rotuloAdicionar="Pôr uma condição"
+    quadro
+    destaque
+    vazio=""
+    rotuloAdicionar="Adicionar condição"
     [contagem]="contagem()"
     [podeEditar]="podeEditar()"
     (adicionar)="abrirNova()"
@@ -53,46 +55,69 @@
 </app-painel-lista>
 
 <app-modal
-    largura="min(92vw, 460px)"
     posicao="inferior"
+    [largura]="rascunho() && !rascunho()?.condicao ? 'min(94vw, 920px)' : 'min(92vw, 460px)'"
     [titulo]="rascunho()?.id ? 'Mudar condição' : 'Pôr condição'"
     [aberto]="rascunho() !== null"
     (fechou)="rascunho.set(null)"
 >
     @if (rascunho(); as atual) {
-        <form class="formulario" novalidate (submit)="salvar($event)">
-            @if (atual.id) {
-                <strong>{{ escolhida()?.nome }}</strong>
-            } @else {
-                <app-escolha
-                    rotulo="Condição"
-                    [opcoes]="opcoes()"
-                    [valor]="atual.condicao ?? ''"
-                    (escolheu)="escolher($event)"
-                />
-            }
-            @if (escolhida(); as escolhida) {
+        @if (escolhida(); as escolhida) {
+            <form class="formulario" novalidate (submit)="salvar($event)">
+                @if (!atual.id) {
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="texto"
+                        tamanho="pequeno"
+                        type="button"
+                        class="condicao__voltar"
+                        (click)="voltarALista()"
+                    >
+                        <app-icone nome="voltar" />
+                        Todas as condições
+                    </button>
+                }
+                <div class="condicao__cabeca">
+                    <strong class="condicao__nome">{{ escolhida.nome }}</strong>
+                    @if (escolhida.resisteCom) {
+                        <span class="condicao__teste">Resiste com {{ escolhida.resisteCom }}</span>
+                    }
+                </div>
                 <p class="formulario__nota">{{ escolhida.efeito }}</p>
-                <div class="formulario__dupla">
-                    @if (escolhida.deDano) {
-                        <app-escolha
+                @if (escolhida.deDano) {
+                    <div class="formulario__grupo">
+                        <span class="formulario__rotulo" aria-hidden="true">Dado por acúmulo</span>
+                        <app-segmentado
+                            class="condicao__dados"
                             rotulo="Dado por acúmulo"
-                            [opcoes]="FACES"
-                            [valor]="'' + (atual.faces ?? '')"
-                            (escolheu)="preencher({ faces: comoFaces($event) })"
-                        />
-                        @if (!atual.id) {
-                            <div class="formulario__grupo">
-                                <span class="formulario__rotulo" aria-hidden="true">Acúmulos</span>
-                                <app-step-input
-                                    ariaRotulo="Acúmulos"
-                                    [min]="1"
-                                    [max]="99"
-                                    [valorExterno]="atual.acumulos ?? 1"
-                                    (valorAlterado)="preencher({ acumulos: $event })"
-                                />
-                            </div>
-                        }
+                            [fluido]="true"
+                        >
+                            @for (face of FACES; track face.valor) {
+                                <button
+                                    app-segmentado-item
+                                    type="button"
+                                    [ativo]="'' + atual.faces === face.valor"
+                                    (click)="preencher({ faces: comoFaces(face.valor) })"
+                                >
+                                    {{ face.rotulo }}
+                                </button>
+                            }
+                        </app-segmentado>
+                    </div>
+                }
+                <div class="formulario__dupla">
+                    @if (escolhida.deDano && !atual.id) {
+                        <div class="formulario__grupo">
+                            <span class="formulario__rotulo" aria-hidden="true">Acúmulos</span>
+                            <app-step-input
+                                ariaRotulo="Acúmulos"
+                                [min]="1"
+                                [max]="99"
+                                [valorExterno]="atual.acumulos ?? 1"
+                                (valorAlterado)="preencher({ acumulos: $event })"
+                            />
+                        </div>
                     }
                     @if (escolhida.corroido) {
                         <app-escolha
@@ -127,17 +152,51 @@
                         />
                     </app-campo>
                 </div>
-            }
-            <button
-                app-botao
-                variante="primario"
-                tamanho="medio"
-                type="submit"
-                class="formulario__salvar"
-                [disabled]="!atual.condicao"
-            >
-                {{ atual.id ? "Salvar" : "Pôr condição" }}
-            </button>
-        </form>
+                <button
+                    app-botao
+                    variante="primario"
+                    tamanho="medio"
+                    type="submit"
+                    class="formulario__salvar"
+                >
+                    {{ atual.id ? "Salvar" : "Pôr condição" }}
+                </button>
+            </form>
+        } @else {
+            <div class="condicao__grupos">
+                @for (grupo of grupos(); track grupo.nome) {
+                    <section>
+                        <h3 class="condicao__titulo">{{ grupo.nome }}</h3>
+                        <ul class="condicao__lista">
+                            @for (opcao of grupo.opcoes; track opcao.valor) {
+                                <li>
+                                    <button
+                                        app-botao
+                                        variante="secundario"
+                                        estilo="contorno"
+                                        tamanho="pequeno"
+                                        type="button"
+                                        class="condicao__opcao"
+                                        [attr.aria-label]="opcao.rotulo"
+                                        [disabled]="opcao.naFicha"
+                                        (click)="escolher(opcao.valor)"
+                                    >
+                                        <span class="condicao__opcao-topo">
+                                            <strong>{{ opcao.rotulo }}</strong>
+                                            @if (opcao.resisteCom) {
+                                                <span>{{ opcao.resisteCom }}</span>
+                                            }
+                                        </span>
+                                        <span class="condicao__opcao-efeito">
+                                            {{ opcao.naFicha ? "Já está na ficha" : opcao.efeito }}
+                                        </span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        }
     }
 </app-modal>

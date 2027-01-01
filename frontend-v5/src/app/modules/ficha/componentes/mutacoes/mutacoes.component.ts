@@ -15,6 +15,7 @@ import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 const PARTE = "escolhas.mutacoes";
 const NOVAS: Readonly<Record<MutacaoDto["tipo"], MutacaoDto>> = {
@@ -25,7 +26,7 @@ const NOVAS: Readonly<Record<MutacaoDto["tipo"], MutacaoDto>> = {
 /** As mutações do Mutável, que o Híbrido escolhe no início da missão. */
 @Component({
   selector: "app-mutacoes",
-  imports: [AvisoFicha, Botao, BotaoIcone, Escolha, Icone, Modal],
+  imports: [AvisoFicha, Botao, BotaoIcone, Escolha, Icone, Modal, ConfirmarClique],
   templateUrl: "./mutacoes.component.html",
   styleUrls: ["../formulario-ficha.scss", "./mutacoes.component.scss"],
 })

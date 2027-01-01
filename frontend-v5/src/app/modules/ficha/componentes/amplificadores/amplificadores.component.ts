@@ -25,6 +25,7 @@ import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { ItemLista } from "../item-lista/item-lista.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { RepetirAmplificador } from "../repetir-amplificador/repetir-amplificador.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 const PAGO = "PAGO";
 
@@ -34,7 +35,7 @@ const PAGO = "PAGO";
   imports: [
     AvisoFicha, Botao, BotaoIcone, Cartao, Escolha, EstadoVazio, FimDaCena, GrupoLista, Icone,
     ItemLista, Modal, NumeroFicha, RepetirAmplificador, Tooltip,
-  ],
+   ConfirmarClique],
   templateUrl: "./amplificadores.component.html",
   styleUrls: ["../formulario-ficha.scss", "./amplificadores.component.scss"],
 })

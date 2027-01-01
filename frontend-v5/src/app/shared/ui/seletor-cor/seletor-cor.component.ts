@@ -1,5 +1,10 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
+import {
+  booleanAttribute, Component, computed, forwardRef, input, signal,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { Icone } from '../../icone/icone.component';
+import { Tooltip } from '../../tooltip/tooltip.directive';
 
 /** Cor devolvida quando o formulário ainda não tem valor (o controle nativo exige um `#rrggbb`). */
 const COR_NEUTRA = '#000000';
@@ -11,6 +16,9 @@ const FORMATO_COR = /^#[0-9a-f]{6}$/;
  * `#rrggbb` ao lado. O valor é sempre minúsculo, no formato `#rrggbb`, que é o que o controle nativo
  * já devolve e o que o backend do calendário valida (`^#[0-9a-f]{6}$`).
  *
+ * Com `[amostras]`, vira uma fileira de cores prontas, com o "outra cor" no fim e, com
+ * `semCor`, o botão que volta à cor do site. Aí o rótulo é só o nome do grupo para o leitor.
+ *
  * Integra formulários reativos (`ControlValueAccessor`). Valor fora do formato escrito pelo
  * formulário é descartado (o controle mostra a cor neutra), nunca repassado ao `<input>`.
  * Os usos antigos de `<input type="color">` (cor da ficha, do combatente, do avatar da criatura) **não**
@@ -18,6 +26,7 @@ const FORMATO_COR = /^#[0-9a-f]{6}$/;
  */
 @Component({
   selector: 'app-seletor-cor',
+  imports: [Icone, Tooltip],
   templateUrl: './seletor-cor.component.html',
   styleUrl: './seletor-cor.component.scss',
   providers: [
@@ -33,6 +42,12 @@ export class SeletorCor implements ControlValueAccessor {
 
   readonly desabilitado = input(false);
 
+  readonly amostras = input<readonly string[]>([]);
+
+  readonly semCor = input(false, { transform: booleanAttribute });
+  /** Amostras menores, para dividir a linha com outros controles. No celular nada muda. */
+  readonly compacto = input(false, { transform: booleanAttribute });
+
   protected readonly cor = signal<string | null>(null);
   protected readonly desabilitadoPeloFormulario = signal(false);
   protected readonly indisponivel = computed(
@@ -42,6 +57,12 @@ export class SeletorCor implements ControlValueAccessor {
 
   private alterarValor: (valor: string | null) => void = () => {};
   private marcarTocado: () => void = () => {};
+
+  protected escolherAmostra(valor: string | null): void {
+    this.cor.set(valor);
+    this.alterarValor(valor);
+    this.marcarTocado();
+  }
 
   writeValue(valor: string | null): void {
     const minusculo = typeof valor === 'string' ? valor.toLowerCase() : null;

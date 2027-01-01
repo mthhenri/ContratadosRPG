@@ -45,6 +45,8 @@ export class AgentePage {
   readonly id = input.required({ transform: numberAttribute });
   /** A campanha de onde a ficha foi aberta (`?campanha=`). */
   readonly campanha = input<string>();
+  /** A aba aberta (`?aba=`), para o F5 voltar ao mesmo lugar. */
+  readonly aba = input<string>();
   protected readonly voltar = computed(() => (Number(this.campanha())
     ? { rota: ["/campanhas", Number(this.campanha())], rotulo: "Voltar à campanha" }
     : { rota: ["/fichas"], rotulo: "Voltar às fichas" }));
@@ -85,6 +87,18 @@ export class AgentePage {
     }
     this.partes()?.fixarAba();
     this.lateralAberta.update((aberta) => !aberta);
+  }
+
+  /** Abre a ficha da 4.1.4; se já estiver ao lado, fica como está. */
+  protected verOriginal(): void {
+    if (this.semLateral() || !this.lateralAberta()) this.alternarOriginal();
+  }
+
+  /** Troca o endereço sem criar um passo novo no histórico do navegador. */
+  protected guardarAba(aba: string | null): void {
+    void this.router.navigate([], {
+      queryParams: { aba }, queryParamsHandling: "merge", replaceUrl: true,
+    });
   }
 
   protected fecharLateral(): void {

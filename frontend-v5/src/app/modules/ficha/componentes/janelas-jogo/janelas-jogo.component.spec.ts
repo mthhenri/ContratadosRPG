@@ -396,15 +396,17 @@ describe("Condições", () => {
 });
 
 describe("Iniciativa e dados soltos", () => {
-  it("rerola um dado por ponto de Sentidos, e só registra o que ficou", () => {
-    const { clicar, jogo, raiz, store, tela, texto } = abrir({ janela: "INICIATIVA" });
-    expect(store.agente().rerolagensIniciativa).toBe(3);
+  it("rola no toque, num cartão, e só registra o que ficou depois das rerolagens", () => {
     marcarDados([1, 6], [2, 6], [6, 6], [5, 6]);
-    clicar("Rolar 3D6");
+    const { jogo, raiz, store, tela, texto } = abrir({ janela: "INICIATIVA" });
+    expect(store.agente().rerolagensIniciativa).toBe(3);
+    expect(raiz.querySelector(".visor app-janela-iniciativa")).not.toBeNull();
     raiz.querySelector<HTMLButtonElement>("app-dados-rolados button")!.click();
     tela.detectChanges();
     expect(texto()).toContain("Restam 2");
-    clicar("Pronto");
+    expect(jogo.rolagens()).toEqual([]);
+    jogo.fechar();
+    tela.detectChanges();
     expect(jogo.rolagens()).toMatchObject([{ titulo: "Iniciativa", total: "13" }]);
   });
 
@@ -572,5 +574,12 @@ describe("Descanso", () => {
     clicar("Descansar");
     expect(itens()).toEqual([]);
     expect(mudar).toHaveBeenCalledTimes(1);
+  });
+
+  it("não segura o Escape das outras janelas da ficha", () => {
+    abrir({ janela: "DESCANSO" });
+    const tecla = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+    document.dispatchEvent(tecla);
+    expect(tecla.defaultPrevented).toBe(false);
   });
 });

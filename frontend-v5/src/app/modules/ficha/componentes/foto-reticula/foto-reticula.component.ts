@@ -1,4 +1,4 @@
-import { Component, effect, input, signal } from "@angular/core";
+import { booleanAttribute, Component, effect, input, signal } from "@angular/core";
 
 import { Retrato } from "../retrato/retrato.component";
 import { gerarReticula } from "./reticula";
@@ -12,7 +12,11 @@ import { gerarReticula } from "./reticula";
   imports: [Retrato],
   template: `
     @if (imagemUrl(); as url) {
-      <span class="reticula" [class.reticula--pronta]="mascara()">
+      <span
+        class="reticula"
+        [class.reticula--pronta]="mascara()"
+        [class.reticula--vazada]="semFundo()"
+      >
         @if (mascara(); as mascara) {
           <span class="reticula__pontos" [style.--mascara]="'url(' + mascara + ')'"></span>
         }
@@ -28,6 +32,8 @@ import { gerarReticula } from "./reticula";
 export class FotoReticula {
   readonly imagemUrl = input.required<string | null>();
   readonly cor = input.required<string | null>();
+  /** Sem o fundo atrás dos pontos: a foto assenta direto no quadro que a segura. */
+  readonly semFundo = input(false, { transform: booleanAttribute });
 
   protected readonly mascara = signal("");
 

@@ -1,0 +1,24 @@
+@use "./editor" as editor;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    min-width: 0;
+}
+
+@include editor.comum;
+
+.termo__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-8) var(--space-12);
+    background: var(--accent-dim);
+    border-left: 2px solid var(--accent-border);
+    overflow-wrap: anywhere;
+
+    strong {
+        font: 600 15px var(--font-mono);
+    }
+}

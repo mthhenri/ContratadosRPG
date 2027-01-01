@@ -49,7 +49,7 @@
         gap: var(--space-12);
         // A etiqueta encosta no alto e na esquerda da placa. O que vem no fim do cabeçalho guarda um
         // respiro do alto e, quando quebra de linha, volta ao recuo do conteúdo.
-        margin: calc(var(--recuo) * -1) 0 var(--space-16);
+        margin: calc(var(--recuo) * -1) 0 var(--cartao-vao, var(--space-16));
         padding-top: var(--space-8);
 
         // Incondicional, não só `bp.mobile` (achado ao vivo num card `[titulo]` dinâmico — nome de

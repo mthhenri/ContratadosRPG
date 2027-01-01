@@ -1,0 +1,51 @@
+<div class="carta__linha">
+    @if (marcavel()) {
+        <button
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            class="marcar"
+            role="checkbox"
+            [ativo]="marcada()"
+            [attr.aria-checked]="marcada()"
+            [attr.aria-label]="'Marcar ' + nome()"
+            (click)="marcar.emit()"
+        >
+            <span class="marcar__caixa">
+                @if (marcada()) {
+                    <app-icone nome="check" />
+                }
+            </span>
+        </button>
+    }
+    <h4 class="carta__nome">{{ nome() }}</h4>
+    <span class="carta__fim">
+        @if (custo()) {
+            <span class="custo" [attr.aria-label]="'gasta ' + custo()">
+                @if (custo().endsWith(" E")) {
+                    {{ custo().slice(0, -2) }} <app-icone nome="energia" />
+                } @else {
+                    {{ custo() }}
+                }
+            </span>
+        }
+        @if (podeEditar()) {
+            <app-menu-acoes
+                icone="opcoes"
+                [rotulo]="'Ações de ' + nome()"
+                [itens]="ACOES"
+                (escolheu)="agir($event)"
+            />
+        }
+    </span>
+</div>
+<ng-content />
+<div class="carta__pe">
+    <ng-content select="[cartaPe]" />
+    @if (origem() || foraDaFormacao()) {
+        <span class="carta__origem" [class.carta__origem--fora]="foraDaFormacao()">
+            {{ foraDaFormacao() ? "Fora da formação" : origem() }}
+        </span>
+    }
+</div>
+<ng-content select="[cartaFim]" />

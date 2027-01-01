@@ -1,0 +1,94 @@
+@if (vazio()) {
+    <p class="editor__nota">Este é o ponto de partida. Mexa num controle para montar o teste.</p>
+}
+<div class="editor__grupo">
+    <span class="editor__rotulo" aria-hidden="true">Atributo</span>
+    <app-seletor
+        rotulo="Atributo do teste"
+        [opcoes]="atributos()"
+        [ngModel]="teste().atributo"
+        (ngModelChange)="escolherAtributo($event)"
+    />
+    <div class="editor__linha" aria-live="polite">
+        <span class="editor__nota">{{ leitura() }}</span>
+        <strong class="teste__pool">{{ pool() }}</strong>
+    </div>
+    @if (ajuste()) {
+        <p class="editor__nota" role="note">{{ ajuste() }}</p>
+    }
+</div>
+
+<div class="editor__grupo editor__divisor">
+    <div class="editor__linha">
+        <span class="editor__nota">Dados a mais ou a menos</span>
+        <app-step-input
+            tamanho="compacto"
+            ariaRotulo="Dados a mais ou a menos"
+            [min]="-10"
+            [max]="10"
+            [valorExterno]="teste().extra"
+            (valorAlterado)="alterar({ extra: $event })"
+        />
+    </div>
+    <div class="editor__linha">
+        <span class="editor__nota">Bônus fixo</span>
+        <app-step-input
+            tamanho="compacto"
+            ariaRotulo="Bônus fixo do teste"
+            [min]="-999"
+            [max]="999"
+            [valorExterno]="teste().bonus"
+            (valorAlterado)="alterar({ bonus: $event })"
+        />
+    </div>
+    <div class="editor__linha">
+        <span class="editor__nota">Somar o Nível ({{ nivel() }})</span>
+        <app-segmentado rotulo="Somar o Nível">
+            <button
+                app-segmentado-item
+                type="button"
+                [ativo]="!teste().nivel"
+                (click)="alterar({ nivel: false })"
+            >
+                Não
+            </button>
+            <button
+                app-segmentado-item
+                type="button"
+                [ativo]="teste().nivel"
+                (click)="alterar({ nivel: true })"
+            >
+                Sim
+            </button>
+        </app-segmentado>
+    </div>
+</div>
+
+<div class="editor__grupo editor__divisor">
+    <div class="editor__linha">
+        <span class="editor__nota">Crítico</span>
+        <app-segmentado rotulo="Margem de crítico">
+            @for (opcao of margens; track opcao.margem) {
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="teste().margem === opcao.margem"
+                    (click)="alterar({ margem: opcao.margem })"
+                >
+                    {{ opcao.rotulo }}
+                </button>
+            }
+        </app-segmentado>
+    </div>
+    <div class="editor__linha">
+        <span class="editor__nota">Repetir a rolagem</span>
+        <app-step-input
+            tamanho="compacto"
+            ariaRotulo="Número de rolagens"
+            [min]="1"
+            [max]="repeticoesMaximas"
+            [valorExterno]="teste().repeticoes"
+            (valorAlterado)="alterar({ repeticoes: $event })"
+        />
+    </div>
+</div>

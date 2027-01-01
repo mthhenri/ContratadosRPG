@@ -529,7 +529,16 @@ export class EditorMarkdown implements AfterViewInit, OnDestroy, ControlValueAcc
     this.atualizarIndicadoresRolagem();
   }
 
-  /** Degradê na borda da faixa que ainda tem botões fora da vista (rolagem lateral no mobile). */
+  /** A roda do mouse anda a faixa de lado; na ponta, a página volta a rolar. */
+  protected rolarFaixa(evento: WheelEvent): void {
+    if (Math.abs(evento.deltaX) >= Math.abs(evento.deltaY)) return;
+    const faixa = evento.currentTarget as HTMLElement;
+    const antes = faixa.scrollLeft;
+    faixa.scrollLeft += evento.deltaY;
+    if (faixa.scrollLeft !== antes) evento.preventDefault();
+  }
+
+  /** Degradê na borda da faixa que ainda tem botões fora da vista. */
   protected atualizarIndicadoresRolagem(): void {
     for (const { nativeElement: faixa } of this.faixas()) {
       const temMaisNoFim = faixa.scrollLeft + faixa.clientWidth < faixa.scrollWidth - 1;

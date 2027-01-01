@@ -29,13 +29,14 @@
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-janela);
     box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.6);
 
     &[open] {
         display: flex;
         flex-direction: column;
         gap: var(--space-16);
+        animation: modal-sobe 0.2s ease-out;
     }
 
     // O fundo é o `::backdrop` nativo (top layer) — mesma opacidade dos overlays hand-rolled do
@@ -55,12 +56,13 @@
             max-height: 82dvh;
             padding-bottom: calc(var(--pad-card) + env(safe-area-inset-bottom, 0px));
             border-bottom: 0;
-            border-radius: var(--radius-card) var(--radius-card) 0 0;
+            border-radius: var(--radius-janela) var(--radius-janela) 0 0;
         }
     }
 
     // O que se abre como pasta (`VISUAL.md`): faixa de perigo no topo, concreto e estêncil.
     &--pasta {
+        --radius-janela: var(--radius-card);
         padding-top: calc(var(--pad-card) + 14px);
         background: var(--bg) var(--textura-fundo) center / 768px;
 
@@ -87,6 +89,12 @@
             &.modal--inferior {
                 max-height: 94dvh;
             }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &[open] {
+            animation: none;
         }
     }
 
@@ -134,5 +142,13 @@
         &:empty {
             display: none;
         }
+    }
+}
+
+// A janela sobe um pouco ao abrir, como no desenho.
+@keyframes modal-sobe {
+    from {
+        transform: translateY(14px);
+        opacity: 0;
     }
 }

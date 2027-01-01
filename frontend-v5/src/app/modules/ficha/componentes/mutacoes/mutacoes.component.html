@@ -7,10 +7,18 @@
                     app-botao-icone
                     tamanho="compacto"
                     type="button"
-                    [attr.aria-label]="'Tirar ' + linha.texto"
-                    (click)="tirar(linha.id)"
+                    appConfirmarClique
+                    #certeza="confirmarClique"
+                    [attr.aria-label]="
+                        (certeza.armado() ? 'Tem certeza? ' : '') + 'Tirar ' + linha.texto
+                    "
+                    (confirmado)="tirar(linha.id)"
                 >
-                    <app-icone nome="excluir" />
+                    @if (certeza.armado()) {
+                        Tem certeza?
+                    } @else {
+                        <app-icone nome="excluir" />
+                    }
                 </button>
             }
         </li>

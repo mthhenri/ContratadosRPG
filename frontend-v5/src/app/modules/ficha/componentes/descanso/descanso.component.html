@@ -1,0 +1,37 @@
+@if (podeEditar()) {
+    <app-cartao titulo="Descanso">
+        <div class="descanso">
+            @for (opcao of tipos(); track opcao.tipo) {
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    type="button"
+                    class="descanso__tipo"
+                    [attr.aria-label]="
+                        'Descanso ' +
+                        opcao.nome +
+                        ': até ' +
+                        opcao.energia +
+                        ' de Energia e ' +
+                        opcao.vida +
+                        ' de Vida'
+                    "
+                    (click)="descansar(opcao.tipo)"
+                >
+                    <strong class="descanso__nome">{{ opcao.nome }}</strong>
+                    <span class="descanso__dura">{{ opcao.dura }}</span>
+                    <span class="descanso__ganho">
+                        <span class="descanso__energia"
+                            >+{{ opcao.energia }} <app-icone nome="energia"
+                        /></span>
+                        <span class="descanso__vida"
+                            >+{{ opcao.vida }} <app-icone nome="vida"
+                        /></span>
+                    </span>
+                </button>
+            }
+        </div>
+        <p class="descanso__nota">Toque em um para dizer onde, a refeição e como foi.</p>
+    </app-cartao>
+}

@@ -1,0 +1,38 @@
+.patentes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__linha {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-4) var(--space-12);
+        padding: var(--space-8) var(--space-12);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+
+        &--atual {
+            border-color: var(--accent);
+        }
+    }
+
+    &__nome {
+        font: 700 14px var(--font-sans);
+        color: var(--text);
+    }
+
+    &__faixa {
+        font: 12px var(--font-mono);
+        color: var(--text-mute);
+    }
+
+    &__libera {
+        grid-column: 1 / -1;
+        font: 13px/1.4 var(--font-sans);
+        color: var(--text-dim);
+    }
+}

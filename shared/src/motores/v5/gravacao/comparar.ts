@@ -54,7 +54,9 @@ export function compararFichas(de: AgenteFichaDto, para: AgenteFichaDto): readon
         const [antes, depois] = [lerParte(de, parte), lerParte(para, parte)];
         if (saoIguais(antes, depois)) return [];
         return obterConferencia(parte)!.elemento
-            ? compararListas(parte, antes as readonly ComCodigoDto[], depois as never)
+            ? compararListas(
+                parte, (antes ?? []) as readonly ComCodigoDto[], (depois ?? []) as never,
+            )
             : [{ tipo: "DEFINIR", parte, valor: depois }];
     });
 }

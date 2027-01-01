@@ -11,7 +11,7 @@ const trauma = (id: string, campos: Partial<MarcaSanidadeDto> = {}): MarcaSanida
 describe("Sanidade", () => {
   it("guarda um Medo com o gatilho, e só com ele", () => {
     const { clicar, digitar, ficha, raiz, salvar } = montarParte(Sanidade);
-    clicar("Adicionar um Medo ou Trauma");
+    clicar("Adicionar medo");
     expect(raiz.querySelector<HTMLButtonElement>("form [type=submit]")!.disabled).toBe(true);
     digitar("textarea", "  Fogo ");
     salvar();
@@ -59,6 +59,6 @@ describe("Sanidade", () => {
     clicar("Tratado");
     salvar();
     expect(ler("app-aviso-ficha")).toBe("");
-    expect(ler(".resumo")).toContain("2 de 2");
+    expect(ler(".painel__contagem")).toContain("2 de 2");
   });
 });

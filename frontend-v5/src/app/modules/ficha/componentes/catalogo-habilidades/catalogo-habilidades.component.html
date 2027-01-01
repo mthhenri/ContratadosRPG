@@ -73,15 +73,25 @@
                                                     [ativo]="linha.naFicha"
                                                     [disabled]="linha.semVaga"
                                                     [attr.aria-checked]="linha.naFicha"
+                                                    appConfirmarClique
+                                                    #certeza="confirmarClique"
+                                                    [direto]="!linha.naFicha"
                                                     [attr.aria-label]="
+                                                        (certeza.armado() ? 'Tem certeza? ' : '') +
                                                         (linha.naFicha ? 'Tirar ' : 'Adicionar ') +
                                                         linha.nome
                                                     "
-                                                    (click)="alternar(linha.habilidade)"
+                                                    (confirmado)="alternar(linha.habilidade)"
                                                 >
-                                                    <app-icone
-                                                        [nome]="linha.naFicha ? 'check' : 'mais'"
-                                                    />
+                                                    @if (certeza.armado()) {
+                                                        Tem certeza?
+                                                    } @else {
+                                                        <app-icone
+                                                            [nome]="
+                                                                linha.naFicha ? 'check' : 'mais'
+                                                            "
+                                                        />
+                                                    }
                                                 </button>
                                                 <h4 class="catalogo__nome">{{ linha.nome }}</h4>
                                                 @if (linha.custo) {
@@ -142,12 +152,21 @@
                                                 app-botao-icone
                                                 tamanho="compacto"
                                                 type="button"
+                                                appConfirmarClique
+                                                #certeza="confirmarClique"
                                                 [attr.aria-label]="
-                                                    'Tirar ' + item.nome + ' da ficha'
+                                                    (certeza.armado() ? 'Tem certeza? ' : '') +
+                                                    'Tirar ' +
+                                                    item.nome +
+                                                    ' da ficha'
                                                 "
-                                                (click)="tirar(item.id)"
+                                                (confirmado)="tirar(item.id)"
                                             >
-                                                <app-icone nome="fechar-painel" />
+                                                @if (certeza.armado()) {
+                                                    Tem certeza?
+                                                } @else {
+                                                    <app-icone nome="fechar-painel" />
+                                                }
                                             </button>
                                         }
                                     </li>

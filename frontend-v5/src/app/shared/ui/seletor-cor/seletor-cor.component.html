@@ -1,18 +1,63 @@
-<!-- O <input type="color"> nativo é filho direto do <label>: o clique no rótulo ou no valor o abre. -->
-<label class="seletor-cor" [class.seletor-cor--desabilitado]="indisponivel()">
-    <span class="seletor-cor__rotulo">{{ rotulo() }}</span>
-    <span class="seletor-cor__controle">
-        <input
-            class="seletor-cor__entrada"
-            type="color"
-            [value]="corExibida()"
-            [disabled]="indisponivel()"
-            (input)="aoEscolher($event)"
-            (blur)="aoSair()"
-        />
-        <span class="seletor-cor__valor">{{ cor() ?? "sem cor" }}</span>
-    </span>
-    @if (dica()) {
-        <span class="seletor-cor__dica">{{ dica() }}</span>
-    }
-</label>
+@if (amostras().length) {
+    <div
+        class="seletor-cor__amostras"
+        [class.seletor-cor__amostras--compacto]="compacto()"
+        role="group"
+        [attr.aria-label]="rotulo()"
+    >
+        @if (semCor()) {
+            <button
+                type="button"
+                class="seletor-cor__amostra seletor-cor__amostra--icone"
+                aria-label="Usar a cor do site"
+                appTooltip="Cor do site"
+                [attr.aria-pressed]="cor() === null"
+                [disabled]="indisponivel()"
+                (click)="escolherAmostra(null)"
+            >
+                <app-icone nome="cancelar-edicao" />
+            </button>
+        }
+        @for (amostra of amostras(); track amostra) {
+            <button
+                type="button"
+                class="seletor-cor__amostra"
+                [style.background-color]="amostra"
+                [attr.aria-label]="'Cor ' + amostra"
+                [attr.aria-pressed]="cor() === amostra"
+                [disabled]="indisponivel()"
+                (click)="escolherAmostra(amostra)"
+            ></button>
+        }
+        <label class="seletor-cor__amostra seletor-cor__amostra--icone" appTooltip="Outra cor">
+            <app-icone nome="mais" />
+            <input
+                class="seletor-cor__oculta"
+                type="color"
+                aria-label="Escolher outra cor"
+                [value]="corExibida()"
+                [disabled]="indisponivel()"
+                (change)="aoEscolher($event)"
+            />
+        </label>
+    </div>
+} @else {
+    <!-- O <input type="color"> nativo é filho direto do <label>: o clique no rótulo ou no valor o abre. -->
+    <label class="seletor-cor" [class.seletor-cor--desabilitado]="indisponivel()">
+        <span class="seletor-cor__rotulo">{{ rotulo() }}</span>
+        <span class="seletor-cor__controle">
+            <input
+                class="seletor-cor__entrada"
+                type="color"
+                [value]="corExibida()"
+                [disabled]="indisponivel()"
+                (input)="aoEscolher($event)"
+                (blur)="aoSair()"
+            />
+            <span class="seletor-cor__valor">{{ cor() ?? "sem cor" }}</span>
+        </span>
+        @if (dica()) {
+            <span class="seletor-cor__dica">{{ dica() }}</span>
+        }
+    </label>
+}

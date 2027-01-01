@@ -16,6 +16,10 @@ import {
   CriterioRolagemEnum,
   NumeroAgenteEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
+import {
+  montarIdAjuste,
+  type AgenteAjusteDto,
+} from "@contratados-rpg/shared/motores/v5/gravacao";
 import { montarRolagemTeste } from "@contratados-rpg/shared/motores/v5/testes";
 
 import { Icone } from "../../../../shared/icone/icone.component";
@@ -23,7 +27,9 @@ import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.compon
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { StepInput } from "../../../../shared/ui/stepper/step-input.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
-import { JogoAgente } from "../../jogo-agente";
+import {
+  JogoAgente, type DesfechoTeste, type TesteFeito,
+} from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
 import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
@@ -31,8 +37,18 @@ import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 const { ATRIBUTO, DADOS_TESTE, DT_ATRIBUTO, VALOR_TESTE } = NumeroAgenteEnum;
 const PONTOS_MINIMOS = -5;
 const PONTOS_MAXIMOS = 20;
+const BONUS_MAXIMO = 20;
 
-/** Os dez atributos com o teste e a DT de cada um, e a troca dos pontos. */
+/** Quem ajuda um aliado conta só o dado. Fonte: livro, "Ajudar um Aliado". */
+function contarAjuda({ passou, teste: { dado } }: TesteFeito): DesfechoTeste {
+  const ajuda = Math.floor(dado / 5);
+  return {
+    texto: passou === null && ajuda > 0
+      ? `Se foi para ajudar um aliado, ele soma +${ajuda} no teste dele.` : "",
+  };
+}
+
+/** Os dez atributos com o teste e a DT de cada um, e a troca dos pontos e do bônus extra. */
 @Component({
   selector: "app-atributos",
   imports: [AvisoFicha, BotaoIcone, Cartao, Icone, NumeroAvulso, NumeroFicha, StepInput],
@@ -52,6 +68,7 @@ export class Atributos {
   protected readonly rola = computed(() => this.podeEditar() && !this.editando());
   protected readonly PONTOS_MINIMOS = PONTOS_MINIMOS;
   protected readonly PONTOS_MAXIMOS = PONTOS_MAXIMOS;
+  protected readonly BONUS_MAXIMO = BONUS_MAXIMO;
   protected readonly TREINAMENTO_MAXIMO = TREINAMENTO_MAXIMO;
   protected readonly INSTRUTOR_MAXIMO = INSTRUTOR_MAXIMO;
 
@@ -105,8 +122,33 @@ export class Atributos {
     };
   });
 
+  /** O que a pessoa somou na mão ao bônus de cada teste, além da regra. */
+  protected readonly extras = computed(() => {
+    const ajustes = this.store.ficha()?.ajustes ?? [];
+    return Object.fromEntries(ATRIBUTOS.map((atributo) => {
+      const id = montarIdAjuste({ numero: VALOR_TESTE, atributo });
+      return [atributo, ajustes.find((ajuste) => ajuste.id === id)?.diferenca ?? 0];
+    }));
+  });
+
+  protected ajustarBonus(atributo: AtributoEnum, diferenca: number): void {
+    if (diferenca === this.extras()[atributo]) return;
+    const alvo = { numero: VALOR_TESTE, atributo };
+    const id = montarIdAjuste(alvo);
+    if (diferenca === 0) {
+      this.store.mudar({ tipo: "TIRAR", parte: "ajustes", id });
+      return;
+    }
+    // O motivo escrito na conta do número continua.
+    const motivo = this.store.ficha()?.ajustes.find((ajuste) => ajuste.id === id)?.motivo;
+    const novo: AgenteAjusteDto = { id, ...alvo, diferenca, ...(motivo && { motivo }) };
+    this.store.mudar({ tipo: "POR", parte: "ajustes", elemento: novo });
+  }
+
   protected testar(atributo: AtributoEnum, nome: string): void {
-    this.jogo.abrir({ janela: "TESTE", titulo: `Teste de ${nome}`, atributo, direto: true });
+    this.jogo.abrir({
+      janela: "TESTE", titulo: `Teste de ${nome}`, atributo, direto: true, desfecho: contarAjuda,
+    });
   }
 
   protected herdar(herdados: PontosHerdadosDto): void {

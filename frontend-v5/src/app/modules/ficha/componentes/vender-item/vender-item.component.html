@@ -44,9 +44,11 @@
                     estilo="contorno"
                     tamanho="medio"
                     type="button"
-                    (click)="tirar(dados.item, dados.quantidade)"
+                    appConfirmarClique
+                    #certeza="confirmarClique"
+                    (confirmado)="tirar(dados.item, dados.quantidade)"
                 >
-                    Só tirar
+                    {{ certeza.armado() ? "Tem certeza?" : "Só tirar" }}
                 </button>
                 @if (!criando || !dados.item.inicial) {
                     <button

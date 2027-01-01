@@ -12,7 +12,8 @@ describe("FaixaCopia", () => {
       ...dados, copiaDe: { fichaId: 3, data: "2026-12-28T15:00:00.000Z" },
     });
     const pedidos: string[] = [];
-    parte.tela.componentInstance.pediuParte.subscribe((aba) => pedidos.push(aba));
+    parte.tela.componentInstance.pediuParte
+      .subscribe(({ aba, alvo }) => pedidos.push(`${aba} ${alvo}`));
     return { ...parte, pedidos };
   };
   const habilidade = (qual: HabilidadeEnum) => ({ id: qual, habilidade: qual, nivel: 0 });
@@ -21,35 +22,57 @@ describe("FaixaCopia", () => {
     nome: "Origem", area: null, assuntos: [], cicatriz: null,
   } as unknown as AgenteFichaDto["escolhas"]["origem"];
 
-  it("mostra o selo com a data e conta o que falta a cada escolha", () => {
-    const { clicar, ficha, ler, pedidos, tela } = montar({ escolhas: {
+  /** Toca no aviso e no item do menu. */
+  const ir = ({ raiz, tela }: ReturnType<typeof montar>, qual: string) => {
+    raiz.querySelector<HTMLButtonElement>("button")!.click();
+    tela.detectChanges();
+    [...raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+      .find(({ textContent }) => textContent!.includes(qual))!.click();
+    tela.detectChanges();
+  };
+  const aviso = (raiz: HTMLElement) => raiz.querySelector("button")!.getAttribute("aria-label");
+
+  it("diz que é teste e leva a cada coisa que falta", () => {
+    const parte = montar({ escolhas: {
       formacao: { classe: ClasseEnum.COMBATENTE, arquetipo: ArquetipoEnum.GUERREIRO }, nivel: 2,
     } });
-    expect(ler("app-chip")).toBe("Cópia de teste · 28/12/2026");
-    expect(ler("app-aviso-ficha")).toContain("Faltam 4 habilidades, a Personalidade e a Origem.");
-    clicar("Ir a Habilidades");
-    clicar("Ir a História");
-    expect(pedidos).toEqual(["HABILIDADES", "HISTORIA"]);
+    const { ficha, pedidos, raiz, tela } = parte;
+    expect(aviso(raiz)).toBe("Cópia de teste. Faltam 4 habilidades, a Personalidade e a Origem.");
+    ir(parte, "Habilidades");
+    ir(parte, "Personalidade");
+    ir(parte, "Origem");
+    expect(pedidos).toEqual([
+      "QUEM app-niveis-habilidades", "HABILIDADES app-personalidade", "QUEM app-origem",
+    ]);
     ficha.update((atual) => ({
       ...atual, escolhas: { ...atual.escolhas, origem, personalidade },
     }));
     tela.detectChanges();
-    expect(ler("app-aviso-ficha")).toContain("Faltam 4 habilidades.");
+    expect(aviso(raiz)).toBe("Cópia de teste. Faltam 4 habilidades.");
   });
 
-  it("some quando não falta nada", () => {
-    const { raiz } = montar({ escolhas: {
+  /** Os itens do menu aberto. */
+  const itens = ({ raiz, tela }: ReturnType<typeof montar>) => {
+    raiz.querySelector<HTMLButtonElement>("button")!.click();
+    tela.detectChanges();
+    return [...raiz.querySelectorAll("[role=menuitem]")]
+      .map(({ textContent }) => textContent!.replace(/\s+/g, " ").trim());
+  };
+
+  it("sem nada faltando, o menu só diz que é teste e desde quando", () => {
+    const parte = montar({ escolhas: {
       formacao: { classe: ClasseEnum.COMBATENTE, arquetipo: ArquetipoEnum.GUERREIRO },
       habilidades: [habilidade(HabilidadeEnum.RUPTURA), habilidade(HabilidadeEnum.COLADO)],
       personalidade, origem,
     } });
-    expect(raiz.querySelector("app-aviso-ficha")).toBeNull();
-    expect(raiz.querySelector("app-chip")).not.toBeNull();
+    expect(aviso(parte.raiz)).toBe("Cópia de teste.");
+    expect(itens(parte))
+      .toEqual(["Ver a ficha da 4.1.4Cópia de teste, feita em 28/12/2026"]);
   });
 
-  it("quem só visualiza vê o selo, sem o que falta", () => {
-    const { raiz } = montar({ podeEditar: false });
-    expect(raiz.querySelector("app-chip")).not.toBeNull();
-    expect(raiz.querySelector("app-aviso-ficha")).toBeNull();
+  it("quem só visualiza não vê o que falta", () => {
+    const parte = montar({ podeEditar: false });
+    expect(aviso(parte.raiz)).toBe("Cópia de teste.");
+    expect(itens(parte)).toEqual(["Cópia de testeDa ficha da 4.1.4, feita em 28/12/2026"]);
   });
 });

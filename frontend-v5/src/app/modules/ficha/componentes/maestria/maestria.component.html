@@ -1,12 +1,11 @@
-<app-grupo-lista titulo="Maestria" marca="acento">
+<app-cartao titulo="Maestria">
     @if (avisos()) {
         <app-aviso-ficha>{{ avisos() }}</app-aviso-ficha>
     }
     @if (atual(); as atual) {
-        <li
-            app-item-lista
+        <app-carta-habilidade
             [nome]="atual.nome"
-            [etiqueta]="atual.etiqueta"
+            [origem]="atual.etiqueta"
             [podeEditar]="podeEditar()"
             (editar)="escolhendo.set(true)"
             (tirar)="tirar()"
@@ -25,7 +24,7 @@
                     <p class="resumo">Imune a {{ atual.imune }}.</p>
                 }
             }
-        </li>
+        </app-carta-habilidade>
     } @else {
         <p class="resumo convite">
             <span>Nenhuma. Ela pede 6 num atributo e custa 2 pontos de atributo.</span>
@@ -43,7 +42,7 @@
             }
         </p>
     }
-</app-grupo-lista>
+</app-cartao>
 
 <app-modal
     titulo="Escolher Maestria"
@@ -52,34 +51,12 @@
     [aberto]="escolhendo()"
     (fechou)="escolhendo.set(false)"
 >
-    @if (escolhendo()) {
-        <ul class="maestria__opcoes">
-            @for (opcao of opcoes(); track opcao.maestria) {
-                <li
-                    app-item-lista
-                    [nome]="opcao.nome"
-                    [etiqueta]="opcao.etiqueta"
-                    [apagado]="!!opcao.problema"
-                >
-                    <app-texto-regra [texto]="opcao.texto" [nome]="opcao.nome" />
-                    <div class="maestria__fim">
-                        <span>{{ opcao.escolhida ? "Na ficha" : opcao.problema }}</span>
-                        @if (!opcao.escolhida) {
-                            <button
-                                app-botao
-                                variante="secundario"
-                                estilo="contorno"
-                                tamanho="pequeno"
-                                type="button"
-                                [attr.aria-label]="'Escolher ' + opcao.nome"
-                                (click)="escolher(opcao.maestria)"
-                            >
-                                Escolher
-                            </button>
-                        }
-                    </div>
-                </li>
-            }
-        </ul>
+    @if (escolhendo() && escolhas(); as escolhas) {
+        <app-roda-maestria
+            [atributos]="escolhas.atributos"
+            [escolhida]="escolhas.maestria ?? null"
+            (escolheu)="escolher($event)"
+            (tirou)="tirar()"
+        />
     }
 </app-modal>

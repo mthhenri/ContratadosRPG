@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { obterPatente } from "@contratados-rpg/shared/motores/v5/carreira";
+import { normalizarPeso } from "@contratados-rpg/shared/motores/v5/comum";
 import {
   AtributoEnum, CategoriaItemEnum, ItemEnum, NumeroAgenteEnum, UsoFragmentoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
@@ -20,10 +21,10 @@ import { TEXTOS_ITENS } from "@contratados-rpg/shared/motores/v5/textos";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
-import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Empilhamento } from "../../../../shared/ui/empilhamento/empilhamento.component";
-import { EstadoVazio } from "../../../../shared/ui/estado-vazio/estado-vazio.component";
+import { MenuAcoes, type MenuAcoesItem } from "../../../../shared/ui/menu-acoes/menu-acoes.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarDinheiro, formatarNumero } from "../../formatar-numero";
 import { nomearFragmento } from "../../fragmentos-agente";
@@ -32,14 +33,13 @@ import {
 } from "../../inventario-agente";
 import { cabeNaCena, HABILIDADES_NA_CENA } from "../../itens-na-cena";
 import { podeTomar } from "../../itens-tomaveis";
+import { normalizar } from "../../normalizar-texto";
 import { JogoAgente } from "../../jogo-agente";
 import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
 import { HABILIDADES } from "@contratados-rpg/shared/motores/v5/habilidades";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { DadosItem } from "../dados-item/dados-item.component";
 import { EditarItem } from "../editar-item/editar-item.component";
-import { GrupoLista } from "../grupo-lista/grupo-lista.component";
-import { ItemLista } from "../item-lista/item-lista.component";
 import { criarRascunhoItem, ItemMesa, type RascunhoItem } from "../item-mesa/item-mesa.component";
 import { Loja } from "../loja/loja.component";
 import { ModificarItem } from "../modificar-item/modificar-item.component";
@@ -52,20 +52,24 @@ const ORDEM = Object.values(CategoriaItemEnum);
 /** A janela aberta sobre um item da lista. */
 type Janela = "EDITAR" | "MODIFICAR" | "TIRAR";
 
+const ACOES: readonly MenuAcoesItem[] = [
+  { id: "EDITAR", rotulo: "Editar" },
+  { id: "TIRAR", rotulo: "Excluir", perigo: true },
+];
+
 /** O que o agente carrega: o peso, os limites e cada item com o que faz. */
 @Component({
   selector: "app-inventario",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, BotaoIcone, Cartao, DadosItem, EditarItem, Empilhamento,
-    EstadoVazio, GrupoLista, Icone, ItemLista, ItemMesa, Loja, ModificarItem, NumeroFicha,
-    TextoRegra, VenderItem,
+    AcoesJogo, AvisoFicha, Botao, Campo, Cartao, DadosItem, EditarItem, Empilhamento, Icone,
+    ItemMesa, Loja, MenuAcoes, ModificarItem, NumeroFicha, TextoRegra, VenderItem,
   ],
   templateUrl: "./inventario.component.html",
   styleUrls: ["../formulario-ficha.scss", "./inventario.component.scss"],
 })
 export class Inventario {
   private readonly store = inject(FichaAgenteStore);
-  private readonly inventario = inject(InventarioAgente);
+  protected readonly inventario = inject(InventarioAgente);
   private readonly jogo = inject(JogoAgente);
 
   protected readonly podeEditar = this.store.podeEditar;
@@ -85,6 +89,12 @@ export class Inventario {
     () => (this.aberto()?.janela === "TIRAR" ? this.itemAberto() : null),
   );
 
+  protected readonly ACOES = ACOES;
+  /** O que a ficha põe sozinha não sai por aqui. */
+  protected readonly SO_EDITAR = ACOES.slice(0, 1);
+  protected readonly busca = signal("");
+  /** O item aberto na lista; um por vez. */
+  protected readonly expandido = signal<string | null>(null);
   protected readonly INVENTARIO = { numero: NumeroAgenteEnum.INVENTARIO } as const;
   protected readonly criarRascunhoItem = criarRascunhoItem;
   protected readonly avisosDeUso = this.inventario.avisosDeUso;
@@ -99,24 +109,33 @@ export class Inventario {
   });
   protected readonly resumo = computed(() => {
     const { nome, empilhamentos, vagas } = obterPatente(this.inventario.patente());
-    return `${formatarDinheiro(this.inventario.dinheiro())}. ${nome}: até ${vagas} vagas por item `
+    return `${nome}: até ${vagas} vagas por item `
       + `e ${empilhamentos} de cada modificação.`;
   });
 
-  protected readonly grupos = computed(() => {
+  /** Primeiro o que está em uso, na ordem da loja. */
+  protected readonly linhas = computed(() => {
     const linhas = [...this.inventario.itens()]
       .sort((primeiro, segundo) => this.ordenar(primeiro) - this.ordenar(segundo))
-      .map((item) => this.descrever(item));
-    const emUso = linhas.filter(({ item }) =>
-      (item.armaId !== undefined || podeUsarItem(item) && item.emUso));
-    return [
-      { titulo: "Em uso", marca: "positiva" as const, linhas: emUso },
-      {
-        titulo: "Guardado", marca: "neutra" as const,
-        linhas: linhas.filter((linha) => !emUso.includes(linha)),
-      },
-    ].filter((grupo) => grupo.linhas.length > 0);
+      .map((item) => this.descrever(item))
+      .sort((primeira, segunda) => Number(segunda.emUso) - Number(primeira.emUso));
+    const procurado = normalizar(this.busca().trim());
+    if (!procurado) return linhas;
+    return linhas.filter(({ titulo, etiqueta, onde, texto }) =>
+      normalizar(`${titulo} ${etiqueta} ${onde} ${texto}`).includes(procurado));
   });
+
+  protected buscar(evento: Event): void {
+    this.busca.set((evento.target as HTMLInputElement).value);
+  }
+
+  protected alternarExpandido(id: string): void {
+    this.expandido.update((aberto) => (aberto === id ? null : id));
+  }
+
+  protected agir(acao: string, item: AgenteItemDto): void {
+    this.abrir(acao === "EDITAR" ? "EDITAR" : "TIRAR", item);
+  }
 
   protected abrir(janela: Janela, item: AgenteItemDto): void {
     if (janela === "EDITAR" && item.personalizado) {
@@ -192,9 +211,21 @@ export class Inventario {
     const arma = armaId && this.inventario.doLivro().find(({ id }) => id === armaId);
     const dentro = (this.store.ficha()?.escolhas.fragmentos ?? []).filter(({ itemId, uso }) =>
       itemId === item.id && uso !== UsoFragmentoEnum.FORJADO).map(nomearFragmento);
+    const emUso = item.armaId !== undefined || Boolean(podeUsarItem(item) && item.emUso);
+    const usos = doLivro && this.descreverUsos(doLivro);
+    const modificacoes = doLivro ? this.descreverModificacoes(doLivro) : [];
     return {
-      item, nome,
+      item, nome, emUso, usos, modificacoes,
       titulo: quantidade > 1 ? `${nome} × ${formatarNumero(quantidade)}` : nome,
+      peso: formatarNumero(normalizarPeso(this.inventario.pesar(item).total * quantidade)),
+      troca: item.emUso ? "Guardar" : "Equipar",
+      onde: [
+        item.quebrado && "Quebrado",
+        arma ? `na ${chamarItem(arma)}` : naPochete ? "na Pochete"
+          : emUso ? "em uso" : "na mochila",
+        ...modificacoes.map((mod) => (mod.quantos > 1 ? `${mod.nome} ${mod.quantos}` : mod.nome)),
+        usos?.texto,
+      ].filter(Boolean).join(", "),
       etiqueta: [
         doLivro ? NOME_CATEGORIA_ITEM[ITENS[doLivro.item].categoria] : "Da mesa",
         apelido && nomearItem(item),
@@ -212,8 +243,6 @@ export class Inventario {
       ].filter(Boolean).join(", "),
       podeUsar: podeUsarItem(item),
       acoes: doLivro && !item.quebrado ? this.listarAcoes(doLivro) : [],
-      usos: doLivro && this.descreverUsos(doLivro),
-      modificacoes: doLivro ? this.descreverModificacoes(doLivro) : [],
       modificavel: doLivro !== null
         && Object.keys(listarModificacoesAceitas(doLivro.item)).length > 0,
       avisos: doLivro ? validarItem({

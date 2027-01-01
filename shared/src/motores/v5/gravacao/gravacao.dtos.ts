@@ -175,6 +175,12 @@ export interface AgenteComboDto extends ComCodigoDto {
     readonly golpes: readonly AgenteGolpeDto[];
 }
 
+/** Uma rolagem guardada para repetir: o nome dela e a expressão. */
+export interface AgenteRolagemSalvaDto extends ComCodigoDto {
+    readonly nome: string;
+    readonly expressao: string;
+}
+
 /** O que o jogador decidiu. */
 export interface AgenteEscolhasDto {
     readonly formacao: AgenteFormacaoDto;
@@ -193,6 +199,8 @@ export interface AgenteEscolhasDto {
     readonly fragmentos: readonly AgenteFragmentoDto[];
     readonly amplificadores: readonly AgenteAmplificadorDto[];
     readonly combos: readonly AgenteComboDto[];
+    /** As combinações salvas. A ficha guardada antes delas não tem o campo. */
+    readonly rolagensSalvas?: readonly AgenteRolagemSalvaDto[];
 }
 
 /** O que muda no jogo. */

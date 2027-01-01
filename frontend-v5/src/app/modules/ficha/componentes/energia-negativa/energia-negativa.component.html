@@ -49,9 +49,13 @@
                         estilo="contorno"
                         tamanho="pequeno"
                         type="button"
-                        (click)="tirar(sobra.id)"
+                        appConfirmarClique
+                        #certeza="confirmarClique"
+                        (confirmado)="tirar(sobra.id)"
                     >
-                        Tirar {{ nomear(sobra.penalidade) }}
+                        {{
+                            certeza.armado() ? "Tem certeza?" : "Tirar " + nomear(sobra.penalidade)
+                        }}
                     </button>
                 }
             </app-aviso-ficha>

@@ -25,13 +25,6 @@ function montar(dados: FichaDeTeste = {}) {
 }
 
 describe("Testes", () => {
-  it("cada atributo abre o teste dele, e diz quanto ajudaria um aliado", () => {
-    const { resolver } = montar();
-    const { desfecho, pedido } = resolver("Vigor", 14, null);
-    expect(pedido).toMatchObject({ titulo: "Teste de Vigor", atributo: "VIGOR" });
-    expect(desfecho.texto).toContain("ele soma +2 no teste dele");
-  });
-
   it("cada Corrida além do que o Vigor aguenta sobe a DT, e a falha grave cansa", () => {
     const { ficha, resolver } = montar({ escolhas: { nivel: 4 } });
     const primeira = resolver("Corrida", 30, true);

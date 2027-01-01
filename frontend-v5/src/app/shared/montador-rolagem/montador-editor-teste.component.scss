@@ -1,0 +1,15 @@
+@use "./editor" as editor;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    min-width: 0;
+}
+
+@include editor.comum;
+
+.teste__pool {
+    font: 600 13px var(--font-mono);
+    color: var(--text);
+}

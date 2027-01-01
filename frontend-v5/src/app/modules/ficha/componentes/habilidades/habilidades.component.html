@@ -1,7 +1,7 @@
 @if (compacta()) {
     <app-cartao titulo="Habilidades">
         <app-energia-turno cartaoFim />
-        <ul class="rapidas cartao__rolagem">
+        <ul class="rapidas cartao__rolagem" [style.--linhas]="todas().length || 1">
             @for (linha of todas(); track linha.codigo) {
                 <li class="rapidas__linha">
                     @if (podeEditar() && linha.uso) {
@@ -9,16 +9,18 @@
                             app-botao-icone
                             tamanho="compacto"
                             type="button"
-                            class="rapidas__marca"
+                            class="rapidas__marca marcar"
                             role="checkbox"
                             [ativo]="marcas.marcada(linha.uso)"
                             [attr.aria-checked]="marcas.marcada(linha.uso)"
                             [attr.aria-label]="'Marcar ' + linha.nome"
                             (click)="marcas.alternar(linha.uso)"
                         >
-                            @if (marcas.marcada(linha.uso)) {
-                                <app-icone nome="check" />
-                            }
+                            <span class="marcar__caixa">
+                                @if (marcas.marcada(linha.uso)) {
+                                    <app-icone nome="check" />
+                                }
+                            </span>
                         </button>
                     } @else {
                         <span class="rapidas__sem-marca"></span>
@@ -42,7 +44,11 @@
                             <span class="rapidas__resumo">{{ linha.resumo }}</span>
                         </span>
                     </button>
-                    <app-tipo-habilidade [momento]="linha.momento" />
+                    <app-tipo-habilidade
+                        [momento]="linha.momento"
+                        [daFicha]="todas()"
+                        [dono]="dono()"
+                    />
                     <span class="rapidas__custo">
                         @if (linha.custo) {
                             <span class="custo" [attr.aria-label]="'gasta ' + linha.custo">
@@ -72,136 +78,131 @@
         }
     </app-modal>
 } @else {
-<app-cartao titulo="Habilidades" [cabecalhoQuebravel]="true">
-    <span cartaoIndice>//</span>
-    @if (podeEditar()) {
-        <div cartaoFim class="habilidades__acoes">
-            <button
-                app-botao
-                variante="primario"
-                tamanho="pequeno"
-                type="button"
-                (click)="catalogoAberto.set(true)"
-            >
-                + Do livro
-            </button>
-            <button
-                app-botao
-                variante="secundario"
-                estilo="contorno"
-                tamanho="pequeno"
-                type="button"
-                (click)="rascunho.set(criarRascunho())"
-            >
-                + Da mesa
-            </button>
-        </div>
-    }
-
-    <div class="habilidades">
-        <app-energia-turno />
-        <div class="habilidades__identidade">
-            <app-personalidade />
-            <app-maestria />
-        </div>
-
-        @if (faltaPeculiaridade()) {
-            <app-aviso-ficha icone="info">
-                Falta a Peculiaridade do Experimento.
-                @if (podeEditar()) {
+<div class="habilidades">
+    <app-cartao class="habilidades__topo">
+        <div class="habilidades__barra">
+            <app-campo class="habilidades__busca" rotulo="Buscar habilidade" icone="busca">
+                <input
+                    class="campo__controle"
+                    type="search"
+                    placeholder="Buscar habilidade"
+                    autocomplete="off"
+                    [value]="busca()"
+                    (input)="buscar($event)"
+                />
+            </app-campo>
+            <app-energia-turno comNovoTurno />
+            @if (podeEditar()) {
+                <div class="habilidades__acoes">
                     <button
-                        avisoAcoes
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="catalogoAberto.set(true)"
+                    >
+                        + Do livro
+                    </button>
+                    <button
                         app-botao
                         variante="secundario"
                         estilo="contorno"
-                        tamanho="pequeno"
+                        tamanho="medio"
                         type="button"
-                        (click)="rascunho.set(criarRascunho(true))"
+                        (click)="rascunho.set(criarRascunho())"
                     >
-                        Escrever Peculiaridade
+                        + Da mesa
                     </button>
-                }
-            </app-aviso-ficha>
-        }
+                </div>
+            }
+        </div>
+    </app-cartao>
 
-        @if (momentos().length > 1) {
-            <div class="habilidades__filtro" role="group" aria-label="Mostrar só um momento">
-                @for (opcao of momentos(); track opcao.momento) {
-                    <button
-                        app-botao
-                        tamanho="pequeno"
-                        type="button"
-                        [variante]="filtro() === opcao.momento ? 'primario' : 'secundario'"
-                        [estilo]="filtro() === opcao.momento ? undefined : 'contorno'"
-                        [attr.aria-pressed]="filtro() === opcao.momento"
-                        (click)="filtrar(opcao.momento)"
-                    >
-                        {{ opcao.nome }}
-                    </button>
-                }
-            </div>
-        }
+    @if (faltaPeculiaridade()) {
+        <app-aviso-ficha class="habilidades__peculiaridade" icone="info">
+            Falta a Peculiaridade do Experimento.
+            @if (podeEditar()) {
+                <button
+                    avisoAcoes
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="rascunho.set(criarRascunho(true))"
+                >
+                    Escrever Peculiaridade
+                </button>
+            }
+        </app-aviso-ficha>
+    }
+    @if (foraDaFormacao()) {
+        <app-aviso-ficha>
+            A classe e o arquétipo de agora não dão acesso a {{ foraDaFormacao() }}. Continuam
+            valendo na ficha até alguém tirar.
+        </app-aviso-ficha>
+    }
 
-        @for (grupo of grupos(); track grupo.titulo) {
-            <app-grupo-lista
-                [titulo]="grupo.titulo"
-                [contagem]="'' + grupo.linhas.length"
-                [marca]="grupo.marca"
-            >
-                @if (grupo.aviso) {
-                    <app-aviso-ficha>{{ grupo.aviso }}</app-aviso-ficha>
-                }
-                @for (linha of grupo.linhas; track linha.codigo) {
-                    <li
-                        app-item-lista
-                        [nome]="linha.nome"
-                        [etiqueta]="linha.etiqueta"
-                        [valor]="linha.custo"
-                        [podeEditar]="podeEditar() && linha.entrada !== null"
-                        (editar)="editar(linha)"
-                        (tirar)="tirar(linha)"
-                    >
-                        @if (linha.texto) {
-                            <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
-                        }
-                        @if (linha.numeros.length > 0) {
-                            <div class="linha-extra">
-                                @for (numero of linha.numeros; track numero.rotulo) {
-                                    <span>
-                                        {{ numero.rotulo }}&ngsp;<app-numero-avulso
-                                            [conta]="numero.valor"
-                                            [titulo]="linha.nome + ': ' + numero.rotulo"
-                                        />
-                                    </span>
+    <div class="colunas">
+        @for (coluna of colunas(); track coluna.uso) {
+            <section class="colunas__coluna">
+                @if (coluna.titulo) {
+                    <app-cartao [titulo]="coluna.titulo">
+                        <div class="colunas__cartas">
+                        @for (linha of coluna.linhas; track linha.codigo) {
+                            <app-carta-habilidade
+                                [nome]="linha.nome"
+                                [custo]="linha.custo"
+                                [marcavel]="podeEditar() && !!linha.uso"
+                                [marcada]="!!linha.uso && marcas.marcada(linha.uso)"
+                                [podeEditar]="podeEditar() && linha.entrada !== null"
+                                [origem]="linha.etiqueta"
+                                [foraDaFormacao]="linha.fora"
+                                (marcar)="marcas.alternar(linha.uso)"
+                                (editar)="editar(linha)"
+                                (tirar)="tirar(linha)"
+                            >
+                                @if (linha.texto) {
+                                    <app-texto-regra [texto]="linha.texto" [nome]="linha.nome" />
                                 }
-                            </div>
+                                @if (linha.numeros.length > 0) {
+                                    <div class="linha-extra">
+                                        @for (numero of linha.numeros; track numero.rotulo) {
+                                            <span>
+                                                {{ numero.rotulo }}&ngsp;<app-numero-avulso
+                                                    [conta]="numero.valor"
+                                                    [titulo]="linha.nome + ': ' + numero.rotulo"
+                                                />
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                                <app-tipo-habilidade
+                                    cartaPe
+                                    [momento]="linha.momento"
+                                    [daFicha]="todas()"
+                                    [dono]="dono()"
+                                />
+                                @if (linha.mutavel) {
+                                    <app-mutacoes cartaFim />
+                                }
+                            </app-carta-habilidade>
                         }
-                        <div class="linha-extra">
-                            @if (podeEditar() && linha.uso) {
-                                <button
-                                    app-botao
-                                    tamanho="pequeno"
-                                    type="button"
-                                    [variante]="marcas.marcada(linha.uso) ? 'primario' : 'secundario'"
-                                    [estilo]="marcas.marcada(linha.uso) ? undefined : 'contorno'"
-                                    [attr.aria-pressed]="marcas.marcada(linha.uso)"
-                                    [attr.aria-label]="'Marcar ' + linha.nome"
-                                    (click)="marcas.alternar(linha.uso)"
-                                >
-                                    {{ marcas.marcada(linha.uso) ? "Marcada" : "Marcar" }}
-                                </button>
-                            }
-                            <app-tipo-habilidade [momento]="linha.momento" />
                         </div>
-                        @if (linha.mutavel) {
-                            <app-mutacoes />
-                        }
-                    </li>
+                    </app-cartao>
                 }
-            </app-grupo-lista>
+                @if (coluna.personalidade) {
+                    <app-personalidade />
+                }
+                @if (coluna.maestria) {
+                    <app-maestria />
+                }
+            </section>
+        } @empty {
+            <p class="habilidades__vazio">Nenhuma habilidade com esse nome.</p>
         }
     </div>
-</app-cartao>
+</div>
 
 @if (podeEditar()) {
     <app-catalogo-habilidades

@@ -7,11 +7,9 @@ import {
 } from "../../../../shared/ui/editor-markdown/editor-markdown.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 
-const TITULOS = {
-  aparencia: "Aparência", historia: "História", anotacoes: "Anotações",
-} as const;
+const TITULOS = { aparencia: "Aparência", historia: "História" } as const;
 
-/** Um texto livre da ficha, em markdown: aparência, história ou anotações. */
+/** Um texto livre da ficha, em markdown: aparência ou história. */
 @Component({
   selector: "app-historia",
   imports: [Botao, Cartao, EditorMarkdown],

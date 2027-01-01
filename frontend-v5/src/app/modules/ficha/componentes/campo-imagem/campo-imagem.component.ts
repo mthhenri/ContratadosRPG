@@ -1,8 +1,10 @@
-import { Component, inject, input, signal } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
+import { booleanAttribute, Component, inject, input, signal } from "@angular/core";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 const TAMANHO_MAXIMO = 2 * 1024 * 1024;
@@ -10,15 +12,23 @@ const TAMANHO_MAXIMO = 2 * 1024 * 1024;
 /** Põe, troca e tira a imagem do agente. */
 @Component({
   selector: "app-campo-imagem",
-  imports: [Botao, Icone],
+  imports: [Botao, Icone, NgTemplateOutlet, ConfirmarClique],
   templateUrl: "./campo-imagem.component.html",
   styleUrl: "./campo-imagem.component.scss",
+  host: {
+    "[class.campo-imagem--foto]": "naFoto()",
+    "[class.campo-imagem--previa]": "comPrevia()",
+  },
 })
 export class CampoImagem {
   private readonly store = inject(FichaAgenteStore);
 
   /** O que acontece com a imagem escolhida. */
-  readonly dica = input.required<string>();
+  readonly dica = input("");
+  /** O conteúdo projetado, a foto, vira o botão que a troca. */
+  readonly naFoto = input(false, { transform: booleanAttribute });
+  /** O conteúdo projetado é a foto, à vista ao lado dos botões de trocar e tirar. */
+  readonly comPrevia = input(false, { transform: booleanAttribute });
 
   protected readonly imagemUrl = this.store.imagemUrl;
   protected readonly enviando = signal(false);

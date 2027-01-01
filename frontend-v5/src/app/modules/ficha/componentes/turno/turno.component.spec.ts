@@ -14,23 +14,12 @@ describe("Turno", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("o novo turno renova o limite e gasta um turno da condição", () => {
-    const { clicar, ficha, ler } = montarParte(Turno, { estado: {
+    const { clicar, ficha } = montarParte(Turno, { estado: {
       gastoTurno: 3, condicoes: [{ id: "c", condicao: CondicaoEnum.LENTO, turnos: 2 }],
     } });
-    expect(ler(".resumo")).toContain("Fora do turno do agente");
-    expect(ler(".resumo")).toMatch(/Deslocamento de \d+ m\.$/);
     clicar("Novo turno");
-    expect(ler(".resumo")).toContain("No turno do agente");
     expect(ficha().estado).toMatchObject({ emTurno: true, gastoTurno: 0 });
     expect(ficha().estado.condicoes[0].turnos).toBe(1);
-  });
-
-  it("o que entra no gasto do turno sai da Energia", () => {
-    const { ficha, store, tela } = montarParte(Turno);
-    const limite = store.agente().limiteGasto.total;
-    tela.componentInstance["gastar"](limite + 2);
-    tela.detectChanges();
-    expect(ficha().estado).toMatchObject({ gastoTurno: limite + 2, energiaAtual: 8 - limite });
   });
 
   it("no turno, cobra o dano de cada condição uma vez só", () => {
@@ -68,6 +57,7 @@ describe("Turno", () => {
     expect(texto).toContain("mais 2 turnos");
     expect(texto).toContain("mais 1 turno");
     clicar("Tirar Anestesia");
+    clicar("Tem certeza? Tirar Anestesia");
     expect(ficha().estado.itensAtivos).toEqual([]);
     expect(ficha().estado.vidaAtual).toBe(23);
   });
@@ -87,9 +77,8 @@ describe("Turno", () => {
     expect(montando.achar("Novo turno")).toBeDefined();
   });
 
-  it("quem só lê vê o turno, sem botões", () => {
-    const { achar, ler } = montarParte(Turno, { podeEditar: false });
-    expect(ler(".resumo")).toContain("limite de gasto");
+  it("quem só lê não tem botões", () => {
+    const { achar } = montarParte(Turno, { podeEditar: false });
     expect(achar("Novo turno")).toBeUndefined();
     expect(achar("Levei dano")).toBeUndefined();
   });

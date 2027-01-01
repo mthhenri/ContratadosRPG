@@ -28,10 +28,10 @@ describe("Personalidade", () => {
       palavra: "Valente", significado: "Não recua.",
       estagios: [estagio(2, "Um."), estagio(3, "Dois.")],
     };
-    const { ficha, ler, tela } = montarParte(Personalidade, {
+    const { ficha, ler, raiz, tela } = montarParte(Personalidade, {
       escolhas: { nivel: 7, personalidade },
     });
-    expect(ler(".item__valor")).toBe("3 E");
+    expect(raiz.querySelector(".custo")!.getAttribute("aria-label")).toBe("gasta 3 E");
     expect(ler("app-aviso-ficha")).toBe("");
     ficha.update((atual) => ({
       ...atual,
@@ -41,7 +41,7 @@ describe("Personalidade", () => {
       },
     }));
     tela.detectChanges();
-    expect(ler(".item__valor")).toBe("2 E");
+    expect(raiz.querySelector(".custo")!.getAttribute("aria-label")).toBe("gasta 2 E");
     expect(ler("app-aviso-ficha")).toContain("não a tem agora");
   });
 

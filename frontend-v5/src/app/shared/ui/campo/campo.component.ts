@@ -51,6 +51,12 @@ export class Campo {
    * filho direto do `<label>` e ganha o recuo à esquerda. Sem ícone, nada muda.
    */
   readonly icone = input<IconeNome>();
+
+  /**
+   * Tira o rótulo da tela e o mantém para o leitor de tela: busca e título que se edita no lugar,
+   * onde o próprio controle já diz o que é. O resto dos campos mostra o rótulo.
+   */
+  readonly rotuloOculto = input(false);
 }
 
 /** Mantém os formulários legados em um `<label>` usando a mesma receita do `app-campo`. */

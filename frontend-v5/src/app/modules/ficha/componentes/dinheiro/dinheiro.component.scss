@@ -1,0 +1,75 @@
+@use "tema/breakpoints" as bp;
+
+.dinheiro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    // O Dinheiro, a Dívida e o Crédito lado a lado, cada um na largura do que mostra.
+    &__contas {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-8);
+        margin: 0;
+    }
+
+    &__conta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+    }
+
+    &__rotulo {
+        font: 11px var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+    }
+
+    &__valor {
+        display: flex;
+        align-items: center;
+        gap: var(--space-16);
+        min-height: 32px;
+        margin: 0;
+        font: 700 18px/1.2 var(--font-sans);
+        white-space: nowrap;
+        color: var(--text);
+    }
+
+    // O "D$" e o número são um valor só: sem o vão que separa o valor dos botões.
+    &__divida {
+        gap: var(--space-4);
+    }
+
+    &__credito {
+        gap: var(--space-8);
+        padding-inline: 0;
+        font: 700 18px/1.2 var(--font-sans);
+        text-transform: none;
+        color: var(--text);
+    }
+
+    &__acoes {
+        display: flex;
+        gap: var(--space-8);
+    }
+
+    // Só o sinal dentro: a largura é a da altura do botão.
+    &__sinal {
+        min-width: 36px;
+        padding-inline: var(--space-4);
+
+        @include bp.celular {
+            min-width: 44px;
+        }
+    }
+
+    &__itens {
+        font: 14px var(--font-sans);
+        white-space: nowrap;
+        color: var(--text-mute);
+    }
+}

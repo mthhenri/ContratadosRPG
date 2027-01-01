@@ -59,6 +59,21 @@
             border-top: 1px solid var(--border);
         }
     }
+
+    // Depois do primeiro toque o item vira um botão cheio: só o texto não se distinguia.
+    &--armado {
+        align-items: center;
+        background: var(--erro);
+        border-color: var(--erro);
+
+        .menu-acoes__rotulo {
+            color: var(--contrast);
+        }
+
+        .menu-acoes__descricao {
+            display: none;
+        }
+    }
 }
 .menu-acoes__rotulo {
     color: var(--text);

@@ -1,25 +1,27 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import {
-  GrupoHabilidadeEnum,
+  AtributoEnum,
   HabilidadeEnum,
   MomentoHabilidadeEnum,
   PenalidadeEnergiaEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteHabilidadeDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
+  cabeNoTeste,
   calcularNumerosHabilidade,
   HABILIDADES,
   nomearGrupo,
   NOME_MOMENTO,
   obterCamadaHabilidade,
-  type CamadaHabilidade,
   type NumeroHabilidadeDto,
 } from "@contratados-rpg/shared/motores/v5/habilidades";
+import { MAESTRIAS } from "@contratados-rpg/shared/motores/v5/maestrias";
 import { TEXTOS_HABILIDADES } from "@contratados-rpg/shared/motores/v5/textos";
 
 import { Icone } from "../../../../shared/icone/icone.component";
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { BotaoIcone } from "../../../../shared/ui/botao-icone/botao-icone.component";
+import { Campo } from "../../../../shared/ui/campo/campo.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { escreverCusto } from "../../escrever-custo";
@@ -27,19 +29,19 @@ import { FichaAgenteStore } from "../../ficha-agente.store";
 import { HabilidadesAgente } from "../../habilidades-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { MarcasHabilidade } from "../../marcas-habilidade";
+import { normalizar } from "../../normalizar-texto";
 import { resumirHabilidade } from "../../resumir-habilidade";
 import { escreverNivel, lerNivel, listarOpcoesNivel } from "../../melhorias-nivel";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { CartaHabilidade } from "../carta-habilidade/carta-habilidade.component";
 import { EnergiaTurno } from "../energia-turno/energia-turno.component";
 import { CatalogoHabilidades } from "../catalogo-habilidades/catalogo-habilidades.component";
 import { Escolha } from "../escolha/escolha.component";
-import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import {
   criarRascunho,
   HabilidadePersonalizada,
   type RascunhoHabilidade,
 } from "../habilidade-personalizada/habilidade-personalizada.component";
-import { ItemLista } from "../item-lista/item-lista.component";
 import { Maestria } from "../maestria/maestria.component";
 import { Mutacoes } from "../mutacoes/mutacoes.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
@@ -67,33 +69,46 @@ interface LinhaHabilidade {
   readonly resumo: string;
   readonly numeros: readonly NumeroHabilidadeDto[];
   readonly mutavel: boolean;
+  /** A classe e o arquétipo de agora não dão acesso a ela. */
+  readonly fora: boolean;
   /** O código para usar; vazio nas Passivas. */
   readonly uso: string;
 }
 
-interface Grupo {
+/** Quando a habilidade entra: as colunas da aba, na ordem de um turno de combate. */
+type Uso = "ATAQUE" | "REACAO" | "TESTE" | "TURNO" | "PASSIVA" | "IDENTIDADE";
+
+const COLUNAS: readonly { readonly uso: Uso; readonly titulo: string }[] = [
+  { uso: "ATAQUE", titulo: "No seu ataque" },
+  { uso: "REACAO", titulo: "Quando te atacam" },
+  { uso: "TESTE", titulo: "Nos seus testes" },
+  { uso: "TURNO", titulo: "No seu turno" },
+  { uso: "PASSIVA", titulo: "Sempre valem" },
+  { uso: "IDENTIDADE", titulo: "" },
+];
+
+/** Uma coluna da aba: um momento de uso, ou os quadros da identidade, um embaixo do outro. */
+interface Coluna {
+  readonly uso: Uso;
   readonly titulo: string;
-  readonly marca: "neutra" | "aviso" | "positiva" | "energia" | "acento";
-  readonly aviso?: string;
   readonly linhas: readonly LinhaHabilidade[];
+  readonly personalidade: boolean;
+  readonly maestria: boolean;
 }
 
-const CAMADAS: Readonly<Record<CamadaHabilidade, Pick<Grupo, "titulo" | "marca">>> = {
-  PROPRIA: { titulo: "De classe", marca: "acento" },
-  GERAL: { titulo: "Gerais", marca: "neutra" },
-  OUTRA: { titulo: "De fora", marca: "energia" },
-};
-
-/** As habilidades do agente, separadas por origem, com o texto do livro e os números dele. */
+/** As habilidades do agente, separadas por quando entram, com o texto do livro e os números dele. */
 @Component({
   selector: "app-habilidades",
   imports: [
-    AvisoFicha, Botao, Cartao, CatalogoHabilidades, Escolha, GrupoLista, HabilidadePersonalizada,
-    ItemLista, Maestria, Modal, Mutacoes, NumeroAvulso, Personalidade, TextoRegra, TipoHabilidade,
+    AvisoFicha, Botao, Campo, CartaHabilidade, Cartao, CatalogoHabilidades, Escolha, HabilidadePersonalizada,
+    Maestria, Modal, Mutacoes, NumeroAvulso, Personalidade, TextoRegra, TipoHabilidade,
     EnergiaTurno, BotaoIcone, Icone,
   ],
   templateUrl: "./habilidades.component.html",
-  styleUrls: ["../formulario-ficha.scss", "../_custo.scss", "./habilidades.component.scss"],
+  styleUrls: [
+    "../formulario-ficha.scss", "../_custo.scss", "../_marca-habilidade.scss",
+    "./habilidades.component.scss",
+  ],
 })
 export class Habilidades {
   private readonly store = inject(FichaAgenteStore);
@@ -109,6 +124,8 @@ export class Habilidades {
   protected readonly todas = computed(() => this.linhas());
 
   protected readonly podeEditar = this.store.podeEditar;
+  /** De quem é a ficha, para a janela dos tipos. */
+  protected readonly dono = computed(() => this.store.ficha()?.nome ?? "");
   protected readonly catalogoAberto = signal(false);
   protected readonly rascunho = signal<RascunhoHabilidade | null>(null);
   protected readonly criarRascunho = criarRascunho;
@@ -122,47 +139,26 @@ export class Habilidades {
     ];
   });
 
-  /** Os momentos que existem na ficha, na ordem do turno. */
-  protected readonly momentos = computed(() => {
-    const existem = new Set(this.linhas().map(({ momento }) => momento));
-    return Object.values(MomentoHabilidadeEnum).filter((momento) => existem.has(momento))
-      .map((momento) => ({ momento, nome: NOME_MOMENTO[momento] }));
-  });
-  private readonly escolhido = signal<MomentoHabilidadeEnum | null>(null);
-  /** O filtro some junto com a última habilidade daquele momento. */
-  protected readonly filtro = computed(() => {
-    const escolhido = this.escolhido();
-    return this.momentos().some(({ momento }) => momento === escolhido) ? escolhido : null;
+  protected readonly busca = signal("");
+  protected readonly colunas = computed<readonly Coluna[]>(() => {
+    if (!this.habilidades.formacao()) return [];
+    const linhas = this.linhas().filter((linha) => this.bate(
+      linha.nome, linha.texto, linha.etiqueta, linha.momento ? NOME_MOMENTO[linha.momento] : "Livre",
+    ));
+    const identidade = this.listarIdentidade();
+    return COLUNAS.map(({ uso, titulo }): Coluna => ({
+      uso,
+      titulo,
+      linhas: linhas.filter((linha) => classificar(linha) === uso),
+      personalidade: uso === "IDENTIDADE" && identidade.personalidade,
+      maestria: uso === "IDENTIDADE" && identidade.maestria,
+    })).filter(({ linhas: daColuna, personalidade, maestria }) =>
+      daColuna.length > 0 || personalidade || maestria);
   });
 
-  protected readonly grupos = computed<readonly Grupo[]>(() => {
-    const formacao = this.habilidades.formacao();
-    const filtro = this.filtro();
-    if (!formacao) return [];
-    const linhas = this.linhas().filter(({ momento }) => filtro === null || momento === filtro);
-    const doLivro = linhas.filter(({ entrada }) => entrada?.habilidade);
-    const daCamada = (camada: CamadaHabilidade | null) => doLivro.filter(({ entrada }) =>
-      obterCamadaHabilidade(entrada!.habilidade!, formacao) === camada);
-    const daMesa = linhas.filter(({ entrada }) => entrada?.personalizado);
-    const grupos: readonly Grupo[] = [
-      { titulo: "Inicial", marca: "acento", linhas: linhas.filter(({ entrada }) => !entrada) },
-      ...(["PROPRIA", "GERAL", "OUTRA"] as const)
-        .map((camada): Grupo => ({
-          ...CAMADAS[camada],
-          ...(camada === "PROPRIA" && { titulo: this.nomearPropria() }),
-          linhas: daCamada(camada),
-        })),
-      { titulo: "Da mesa", marca: "positiva", linhas: daMesa },
-      {
-        titulo: "Fora da formação",
-        marca: "aviso",
-        aviso: "A classe e o arquétipo de agora não dão acesso a estas. Elas continuam valendo "
-          + "na ficha até alguém tirar.",
-        linhas: daCamada(null),
-      },
-    ];
-    return grupos.filter(({ linhas: doGrupo }) => doGrupo.length > 0);
-  });
+  /** As que a ficha guarda e a formação de agora não dá. */
+  protected readonly foraDaFormacao = computed(() =>
+    this.linhas().filter(({ fora }) => fora).map(({ nome }) => nome).join(", "));
 
   /** O Experimento tem uma Peculiaridade, feita na mesa. */
   protected readonly faltaPeculiaridade = computed(() =>
@@ -177,8 +173,8 @@ export class Habilidades {
     return escreverNivel(this.habilidades.lista().find((item) => item.id === id)?.nivel);
   });
 
-  protected filtrar(momento: MomentoHabilidadeEnum): void {
-    this.escolhido.set(this.filtro() === momento ? null : momento);
+  protected buscar(evento: Event): void {
+    this.busca.set((evento.target as HTMLInputElement).value);
   }
 
   private segurando: ReturnType<typeof setTimeout> | undefined;
@@ -232,9 +228,21 @@ export class Habilidades {
     if (entrada) this.habilidades.tirar(entrada.id);
   }
 
-  private nomearPropria(): string {
-    return this.habilidades.ehExperimento()
-      ? "De classe e subclasse" : "De classe e arquétipo";
+  private bate(...textos: readonly string[]): boolean {
+    return normalizar(textos.join(" ")).includes(normalizar(this.busca()));
+  }
+
+  /** Na busca, a Personalidade e a Maestria só ficam se baterem. */
+  private listarIdentidade(): { readonly personalidade: boolean; readonly maestria: boolean } {
+    const { maestria, personalidade } = this.store.ficha()!.escolhas;
+    const semBusca = !this.busca().trim();
+    return {
+      personalidade: semBusca || Boolean(personalidade && this.bate(
+        "Personalidade", personalidade.palavra, personalidade.significado,
+        ...personalidade.estagios.map(({ texto }) => texto),
+      )),
+      maestria: semBusca || Boolean(maestria && this.bate("Maestria", MAESTRIAS[maestria].nome)),
+    };
   }
 
   private montarDoLivro(
@@ -252,9 +260,9 @@ export class Habilidades {
       codigo: entrada?.id ?? habilidade,
       nome,
       momento,
-      etiqueta: escreverEtiqueta(
-        grupo === GrupoHabilidadeEnum.GERAL ? null : nomearGrupo(grupo), entrada,
-      ),
+      etiqueta: escreverEtiqueta(entrada ? nomearGrupo(grupo) : `Inicial, ${nomearGrupo(grupo)}`,
+        entrada),
+      fora: !!entrada && obterCamadaHabilidade(habilidade, this.habilidades.formacao()!) === null,
       custo: momento === MomentoHabilidadeEnum.PASSIVA ? "" : escreverCusto(habilidade, {
         atributos: agente.atributos, foraDeRitmo: this.foraDeRitmo(),
       }),
@@ -274,7 +282,8 @@ export class Habilidades {
       resumo: resumirHabilidade(null, texto),
       etiqueta: peculiaridade
         ? "Peculiaridade"
-        : escreverEtiqueta(null, entrada),
+        : escreverEtiqueta("Da mesa", entrada),
+      fora: false,
       custo: total === null ? "No texto" : total > 0 ? `${total} E` : "",
       numeros: [],
       mutavel: false,
@@ -291,8 +300,20 @@ export class Habilidades {
 }
 
 // O momento não entra: o botão do tipo já o diz, ao lado.
-function escreverEtiqueta(origem: string | null, entrada: AgenteHabilidadeDto | null): string {
+function escreverEtiqueta(origem: string, entrada: AgenteHabilidadeDto | null): string {
   const nivel = entrada
     && (entrada.nivel === undefined ? "Fora dos Níveis" : `Nível ${entrada.nivel}`);
   return [origem, nivel].filter(Boolean).join(", ");
+}
+
+function classificar({ entrada, momento }: LinhaHabilidade): Uso {
+  if (momento === MomentoHabilidadeEnum.PASSIVA) return "PASSIVA";
+  if (momento === MomentoHabilidadeEnum.REACAO) return "REACAO";
+  if (momento === MomentoHabilidadeEnum.INTENSIFICACAO
+    || momento === MomentoHabilidadeEnum.REFINAMENTO) return "ATAQUE";
+  if (momento !== MomentoHabilidadeEnum.PREPARACAO) return "TURNO";
+  // A Preparação que não entra em teste nenhum é de ataque.
+  const habilidade = entrada?.habilidade;
+  return habilidade && !Object.values(AtributoEnum)
+    .some((atributo) => cabeNoTeste(habilidade, atributo)) ? "ATAQUE" : "TESTE";
 }

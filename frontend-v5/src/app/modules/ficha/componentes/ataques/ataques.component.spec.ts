@@ -59,6 +59,7 @@ describe("Ataques", () => {
     clicar("Começar o combo Abre e fecha");
     expect(jogo.pedido()).toMatchObject({ itemId: "a", depois: [{ habilidades: [] }] });
     clicar("Tirar Abre e fecha");
+    clicar("Tem certeza? Tirar Abre e fecha");
     expect(combos()).toEqual([]);
   });
 

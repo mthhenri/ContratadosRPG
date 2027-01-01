@@ -41,17 +41,25 @@ describe("PassoEquipamento", () => {
 
   it("devolve o preço inteiro do que foi comprado, e o inicial só sai", () => {
     const passo = montarPasso(PassoEquipamento, { dadosDinheiro: 4 });
-    const { achar, clicar, store } = passo;
+    const { achar, clicar, raiz, store, tela } = passo;
+    /** Abre o item e toca em Excluir, no menu dele. */
+    const excluirLeve = () => {
+      for (const seletor of [".inventario__linha", "[aria-label='Ações de Leve']", "[role=menuitem]:last-of-type"]) {
+        raiz.querySelector<HTMLElement>(seletor)!.click();
+        tela.detectChanges();
+      }
+    };
     trazer(passo, "Comprar com o dinheiro", "Comprar Leve");
-    clicar("Tirar Leve");
+    excluirLeve();
     clicar("Devolver por D$ 500");
     expect(store.ficha()?.escolhas.itens).toEqual([]);
     expect(store.ficha()?.estado.dinheiro).toBe(2000);
 
     trazer(passo, "Escolher equipamento inicial", "Pôr Leve");
-    clicar("Tirar Leve");
+    excluirLeve();
     expect(achar("Devolver por D$ 500")).toBeUndefined();
     clicar("Só tirar");
+    clicar("Tem certeza?");
     expect(store.ficha()?.escolhas.itens).toEqual([]);
     expect(store.ficha()?.estado.dinheiro).toBe(2000);
   });

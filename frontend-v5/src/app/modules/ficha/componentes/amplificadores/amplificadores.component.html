@@ -32,6 +32,7 @@
                         [apagado]="linha.desligado"
                         [podeEditar]="podeEditar()"
                         [editavel]="false"
+                        [confirmar]="false"
                         (tirar)="abrirRemocao(linha.codigo)"
                     >
                         <button
@@ -145,9 +146,11 @@
                         estilo="contorno"
                         tamanho="medio"
                         type="button"
-                        (click)="remover(linha.instalado, false)"
+                        appConfirmarClique
+                        #certeza="confirmarClique"
+                        (confirmado)="remover(linha.instalado, false)"
                     >
-                        Só remover
+                        {{ certeza.armado() ? "Tem certeza?" : "Só remover" }}
                     </button>
                     <button
                         app-botao

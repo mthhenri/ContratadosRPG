@@ -19,13 +19,14 @@ import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { Escolha } from "../escolha/escolha.component";
 import { ItemLista } from "../item-lista/item-lista.component";
 import { PainelLista } from "../painel-lista/painel-lista.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 const PENALIDADES = Object.values(PenalidadeEnergiaEnum);
 
 /** As faixas de Energia negativa, cada uma com a penalidade que saiu no 1D12. */
 @Component({
   selector: "app-energia-negativa",
-  imports: [AvisoFicha, Botao, Escolha, ItemLista, PainelLista],
+  imports: [AvisoFicha, Botao, Escolha, ItemLista, PainelLista, ConfirmarClique],
   templateUrl: "./energia-negativa.component.html",
   styleUrl: "./energia-negativa.component.scss",
 })

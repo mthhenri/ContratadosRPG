@@ -1,6 +1,6 @@
 import {
-  Component, ElementRef, Injector, afterNextRender, computed, effect, forwardRef,
-  inject, input, signal, viewChild,
+  Component, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, forwardRef,
+  inject, input, output, signal, viewChild,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 
@@ -31,6 +31,10 @@ export class Seletor implements ControlValueAccessor {
   readonly placeholder = input("Escolha…");
   readonly obrigatorio = input(false);
   readonly desabilitado = input(false);
+  /** Nasce aberto e com o foco: para um texto que vira caixa de seleção ao toque. */
+  readonly abrirAoNascer = input(false, { transform: booleanAttribute });
+  /** A lista fechou, com ou sem escolha. */
+  readonly fechou = output<void>();
 
   protected readonly valor = signal<string | null>(null);
   protected readonly desabilitadoPeloFormulario = signal(false);
@@ -54,6 +58,11 @@ export class Seletor implements ControlValueAccessor {
   private ultimaDigitacao = 0;
 
   constructor() {
+    afterNextRender(() => {
+      if (!this.abrirAoNascer()) return;
+      this.gatilho().nativeElement.focus();
+      this.abrir();
+    });
     effect(aoLimpar => {
       if (this.indisponivel()) this.fechar();
       if (!this.aberto()) return;
@@ -109,9 +118,11 @@ export class Seletor implements ControlValueAccessor {
   }
 
   protected fechar(): void {
+    const estava = this.aberto();
     this.lista()?.nativeElement.hidePopover?.();
     this.aberto.set(false);
     this.textoDigitado = "";
+    if (estava) this.fechou.emit();
   }
 
   protected aoSairDoFoco(): void {

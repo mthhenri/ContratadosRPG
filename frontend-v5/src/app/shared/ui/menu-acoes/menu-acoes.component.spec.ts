@@ -34,6 +34,21 @@ describe('MenuAcoes', () => {
 
   afterEach(() => document.body.replaceChildren());
 
+  it('com ícone, o gatilho não escreve o rótulo, mas o leitor de tela o diz', () => {
+    const fixture = TestBed.createComponent(MenuAcoes);
+    fixture.componentRef.setInput('rotulo', 'Ações de Guarda');
+    fixture.componentRef.setInput('icone', 'opcoes');
+    fixture.componentRef.setInput('itens', [{ id: 'EDITAR', rotulo: 'Editar' }]);
+    fixture.detectChanges();
+    const botao = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(botao.textContent!.trim()).toBe('');
+    expect(botao.getAttribute('aria-label')).toBe('Ações de Guarda');
+    botao.click();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role=menuitem]')!.textContent!.trim())
+      .toBe('Editar');
+  });
+
   it('começa fechado, com aria-haspopup, e abre ao clicar', () => {
     const { fixture, gatilho, painel } = montar();
     expect(gatilho().getAttribute('aria-haspopup')).toBe('menu');

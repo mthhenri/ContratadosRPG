@@ -7,26 +7,4 @@
         max-width: 220px;
         margin-top: var(--space-8);
     }
-
-    &__opcoes {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-        align-items: start;
-        gap: 6px;
-        max-height: 66vh;
-        margin: 0;
-        padding: 0;
-        overflow-y: auto;
-        list-style: none;
-    }
-
-    &__fim {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-8);
-        margin-top: 6px;
-        font: 11px var(--font-mono);
-        color: var(--text-mute);
-    }
 }

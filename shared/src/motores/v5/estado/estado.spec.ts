@@ -16,7 +16,7 @@ import { lerSecao, lerTabelas, lerTexto } from "../_livro/livro";
 import { CalculadorCondicoes } from "./calculador-condicoes";
 import { CalculadorLesoes } from "./calculador-lesoes";
 import { CalculadorSanidade } from "./calculador-sanidade";
-import { CONDICOES } from "./condicoes.dados";
+import { CONDICOES, GRUPOS_CONDICOES } from "./condicoes.dados";
 import type { LesaoDto, MarcaSanidadeDto, ProteseDto } from "./estado.dtos";
 import {
     adicionarLesao, calcularCustoProtese, calcularLesaoGolpe, contarMortaisAtivas,
@@ -387,5 +387,12 @@ describe("Morrendo — livro, Zerando a Vida e Morrendo", () => {
             avaliarTesteMorrendo({ total, critico, dt: 15 });
         expect([testar(15), testar(14)]).toEqual(["RESISTE", "MORRE"]);
         expect([testar(24, true), testar(14, true)]).toEqual(["ACORDA", "MORRE"]);
+    });
+});
+
+describe("GRUPOS_CONDICOES", () => {
+    it("põe cada condição em um grupo, uma vez", () => {
+        const agrupadas = GRUPOS_CONDICOES.flatMap((grupo) => grupo.condicoes);
+        expect([...agrupadas].sort()).toEqual(Object.values(CondicaoEnum).sort());
     });
 });

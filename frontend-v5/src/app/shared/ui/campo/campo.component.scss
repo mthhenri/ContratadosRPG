@@ -120,6 +120,25 @@ label[app-campo] {
         }
     }
 
+    // O rótulo continua no `<label>`, dando nome ao controle, sem ocupar lugar.
+    &--rotulo-oculto {
+        position: relative;
+
+        > .campo__rotulo {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+    }
+
+    // Com ícone, a grade sobe uma linha: a do rótulo ficaria vazia e ainda contaria o respiro.
+    &--rotulo-oculto.campo--com-icone > :not(.campo__rotulo, .campo__dica, .campo__erro) {
+        grid-row: 1;
+    }
+
     &__icone {
         grid-row: 2;
         position: relative;

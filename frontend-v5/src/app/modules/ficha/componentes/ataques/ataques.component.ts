@@ -13,6 +13,7 @@ import { Icone, type IconeNome } from "../../../../shared/icone/icone.component"
 import { Botao } from "../../../../shared/ui/botao/botao.component";
 import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
+import { Tooltip } from "../../../../shared/tooltip/tooltip.directive";
 import { listarAtaques, montarAtaque, type OpcaoAtaque } from "../../ataques-agente";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
@@ -34,6 +35,7 @@ export type RascunhoCombo = Omit<AgenteComboDto, "id"> & { readonly id: string |
   selector: "app-ataques",
   imports: [
     AvisoFicha, Botao, Cartao, EditarCombo, GrupoLista, Icone, ItemLista, Modal, NumeroFicha,
+    Tooltip,
   ],
   templateUrl: "./ataques.component.html",
   styleUrls: ["../formulario-ficha.scss", "../rolagens.scss", "./ataques.component.scss"],
@@ -86,6 +88,7 @@ export class Ataques {
   protected readonly DADOS_INICIATIVA = { numero: NumeroAgenteEnum.DADOS_INICIATIVA };
   protected readonly VALOR_INICIATIVA = { numero: NumeroAgenteEnum.VALOR_INICIATIVA };
   protected readonly DESLOCAMENTO = { numero: NumeroAgenteEnum.DESLOCAMENTO };
+  protected readonly DT_PERSONAGEM = { numero: NumeroAgenteEnum.DT_PERSONAGEM };
   protected readonly ultima = computed(() => this.jogo.rolagens()[0] ?? null);
   protected readonly percepcao = computed(() => {
     const percepcao = this.store.agente()?.percepcao;

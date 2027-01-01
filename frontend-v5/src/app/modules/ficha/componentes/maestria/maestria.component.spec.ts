@@ -9,14 +9,29 @@ import { Maestria } from "./maestria.component";
 
 const { atributos } = criarFichaVazia("Agente").escolhas;
 
+/** Abre o menu do cartão e toca na ação. */
+function acionar({ raiz, tela }: ReturnType<typeof montarParte<Maestria>>, acao: string) {
+  raiz.querySelector<HTMLButtonElement>("[aria-label='Ações de Organismo Teimoso']")!.click();
+  tela.detectChanges();
+  [...raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+    .find(({ textContent }) => textContent!.trim() === acao)!.click();
+  tela.detectChanges();
+  // Excluir pede o segundo clique.
+  [...raiz.querySelectorAll<HTMLElement>("[role=menuitem]")]
+    .find(({ textContent }) => textContent!.trim() === "Tem certeza?")?.click();
+  tela.detectChanges();
+}
+
 describe("Maestria", () => {
   it("escolhe uma, avisa o atributo que falta e tira", () => {
-    const { clicar, ficha, ler } = montarParte(Maestria);
+    const parte = montarParte(Maestria);
+    const { clicar, ficha, ler } = parte;
     clicar("Escolher Maestria");
+    clicar("Vigor 1");
     clicar("Escolher Organismo Teimoso");
     expect(ficha().escolhas.maestria).toBe(MaestriaEnum.ORGANISMO_TEIMOSO);
     expect(ler("app-aviso-ficha")).not.toBe("");
-    clicar("Tirar Organismo Teimoso");
+    acionar(parte, "Excluir");
     expect(ficha().escolhas.maestria).toBeNull();
   });
 
@@ -31,14 +46,16 @@ describe("Maestria", () => {
   });
 
   it("o Organismo Teimoso guarda a condição, e outra Maestria a apaga", () => {
-    const { clicar, escolher, ficha, raiz } = montarParte(Maestria, {
+    const parte = montarParte(Maestria, {
       escolhas: { maestria: MaestriaEnum.ORGANISMO_TEIMOSO },
     });
+    const { escolher, ficha, raiz } = parte;
     escolher("Imune a", CondicaoEnum.SANGRAMENTO);
     expect(ficha().escolhas.condicaoMaestria).toBe(CondicaoEnum.SANGRAMENTO);
-    clicar("Editar Organismo Teimoso");
-    const outra = [...raiz.querySelectorAll<HTMLButtonElement>("[aria-label^='Escolher ']")][0];
-    outra.click();
+    acionar(parte, "Editar");
+    raiz.querySelector<HTMLButtonElement>("[aria-label^='Vigor ']")!.click();
+    parte.tela.detectChanges();
+    raiz.querySelector<HTMLButtonElement>("[aria-label='Trocar por De Pé']")!.click();
     expect(ficha().escolhas.condicaoMaestria).toBeNull();
   });
 

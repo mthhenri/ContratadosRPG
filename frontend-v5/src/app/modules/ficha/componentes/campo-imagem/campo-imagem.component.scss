@@ -1,11 +1,38 @@
-:host {
+:host,
+.campo-imagem__acoes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-8) var(--space-12);
 }
 
+// Com a foto à vista: ela de um lado, o que se faz com ela do outro.
+:host(.campo-imagem--previa) {
+    flex-wrap: nowrap;
+    gap: var(--space-16);
+}
+
 .campo-imagem {
+    &__previa {
+        position: relative;
+        flex: none;
+        width: 104px;
+        height: 136px;
+        overflow: hidden;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+
+        ::ng-deep > * {
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    &__acoes {
+        flex: 1;
+        min-width: 0;
+    }
+
     // O botão ao lado abre o seletor de arquivo do sistema.
     &__arquivo {
         display: none;
@@ -14,5 +41,72 @@
     &__dica {
         font: 12px var(--font-sans);
         color: var(--text-mute);
+    }
+}
+
+// A dica fica embaixo dos botões, e não ao lado deles.
+:host(.campo-imagem--previa) .campo-imagem__dica {
+    flex-basis: 100%;
+    font-size: 14px;
+}
+
+// A foto ocupa o quadro de quem a pôs; o convite aparece sob o ponteiro, e sempre no toque.
+:host(.campo-imagem--foto) {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-4);
+
+    .campo-imagem__foto {
+        position: relative;
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+        letter-spacing: normal;
+        text-transform: none;
+
+        ::ng-deep > :first-child {
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    // A foto não ganha o fundo de botão sob o ponteiro: fica a cor do quadro.
+    .campo-imagem__foto:hover:not(:disabled),
+    .campo-imagem__foto:focus-visible {
+        background: transparent;
+    }
+
+    // Com foto, o ponteiro só a revela, como no topo da ficha; sem foto, o convite fica escrito.
+    .campo-imagem__convite {
+        position: absolute;
+        inset: auto 0 0;
+        padding: var(--space-12);
+        font: 600 14px var(--font-sans);
+        color: var(--text);
+    }
+
+    // No toque não há ponteiro: um ícone no canto diz que a foto se troca.
+    .campo-imagem__toque {
+        display: none;
+        position: absolute;
+        right: var(--space-8);
+        bottom: var(--space-8);
+        padding: var(--space-8);
+        line-height: 0;
+        color: var(--text);
+        background: color-mix(in srgb, var(--bg) 80%, transparent);
+        border-radius: var(--radius-control);
+
+        @media (hover: none) {
+            display: block;
+        }
+    }
+
+    .campo-imagem__dica:empty {
+        display: none;
     }
 }

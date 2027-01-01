@@ -113,6 +113,9 @@
     --dano-quimico: #22c55e; /* Químico */
     --dano-quimico-border: color-mix(in srgb, var(--dano-quimico) 40%, transparent);
     --dano-quimico-dim: color-mix(in srgb, var(--dano-quimico) 12%, transparent);
+    --dano-mental: #8c95a2; /* Mental: o cinza da cópia */
+    --dano-mental-border: color-mix(in srgb, var(--dano-mental) 40%, transparent);
+    --dano-mental-dim: color-mix(in srgb, var(--dano-mental) 12%, transparent);
     --dano-geral: #e5e7eb; /* Geral (irredutível) — quase branco, não confundir com --text */
     --dano-geral-border: color-mix(in srgb, var(--dano-geral) 40%, transparent);
     --dano-geral-dim: color-mix(in srgb, var(--dano-geral) 12%, transparent);
@@ -135,6 +138,7 @@
     --font-mono: var(--font-sans); /* as telas antigas ainda pedem a mono; sai com a última delas */
     --font-titulo: "Big Shoulders Stencil", var(--font-sans); /* título de página e número grande */
     --font-nome: "Contratados Nome", sans-serif; /* só a palavra CONTRATADOS */
+    --font-mao: "Caveat", cursive; /* o que foi preenchido à mão no Registro */
 
     /* --- Placa e parede --- */
     --etiqueta: #f1f2f3; /* etiqueta no alto da placa */
@@ -158,6 +162,9 @@
     --radius-compact: 2px;
     --radius-selo: 2px;
     --radius-tight: 2px;
+    /* Os cantos que o desenho arredonda: quadros da Defesa, − e +, tipos de habilidade. */
+    --radius-peca: 8px;
+    --radius-janela: 16px;
 
     /* --- Espaço (escala de 5 degraus — ui-18 — 4 · 8 · 12 · 16 · 20) --- */
     --space-4: 4px;

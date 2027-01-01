@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { escreverFormula } from "@contratados-rpg/shared/motores/v5/comum";
 import { ehCondicaoDeDano } from "@contratados-rpg/shared/motores/v5/dano";
-import { HabilidadeEnum, NumeroAgenteEnum } from "@contratados-rpg/shared/motores/v5/enums";
+import { HabilidadeEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import { ITENS } from "@contratados-rpg/shared/motores/v5/equipamento";
 import { CONDICOES } from "@contratados-rpg/shared/motores/v5/estado";
 import { encerrarItemTomado } from "@contratados-rpg/shared/motores/v5/gravacao";
@@ -17,24 +17,21 @@ import { nomearEfeito } from "../../nomear-efeito";
 import { guardarFormula } from "../../resultado-guardado";
 import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
-import { LinhaVital } from "../linha-vital/linha-vital.component";
 import { FimDaCena } from "../fim-da-cena/fim-da-cena.component";
 import { GrupoLista } from "../grupo-lista/grupo-lista.component";
 import { ItemLista } from "../item-lista/item-lista.component";
-import { NumeroFicha } from "../numero-ficha/numero-ficha.component";
 import { Passo } from "../passo/passo.component";
 
 const CICATRIZ = "CICATRIZ";
 
-/** O turno do agente: passar, reagir, e tudo que dura um tempo. */
+/** As ações do agente: passar o turno, reagir, e tudo que dura um tempo. */
 @Component({
   selector: "app-turno",
   imports: [
-    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, LinhaVital, NumeroFicha,
-    Passo,
+    AcoesJogo, AvisoFicha, Botao, Cartao, FimDaCena, GrupoLista, ItemLista, Passo,
   ],
   templateUrl: "./turno.component.html",
-  styleUrls: ["../formulario-ficha.scss", "../rolagens.scss"],
+  styleUrls: ["../formulario-ficha.scss", "../rolagens.scss", "./turno.component.scss"],
 })
 export class Turno {
   private readonly store = inject(FichaAgenteStore);
@@ -43,20 +40,6 @@ export class Turno {
 
   protected readonly podeEditar = this.store.podeEditar;
   protected readonly recado = signal("");
-  /** Quanto o agente anda no turno, à vista sem trocar de aba. */
-  protected readonly DESLOCAMENTO = { numero: NumeroAgenteEnum.DESLOCAMENTO };
-
-  protected readonly gasto = computed(() => this.jogo.estado()?.gastoTurno ?? 0);
-  protected readonly limite = computed(() => this.store.agente()?.limiteGasto.total ?? 0);
-  protected readonly LIMITE = { numero: NumeroAgenteEnum.LIMITE_GASTO };
-  protected readonly emTurno = computed(() => this.jogo.estado()?.emTurno ?? false);
-  protected readonly resumo = computed(() => {
-    const [agente, estado] = [this.store.agente(), this.jogo.estado()];
-    if (!agente || !estado) return "";
-    const { total } = agente.limiteGasto;
-    return `${estado.emTurno ? "No turno do agente" : "Fora do turno do agente"}. Resta `
-      + `${Math.max(0, total - estado.gastoTurno)} de ${total} E no limite de gasto.`;
-  });
   /** O que o botão do turno faz agora; `null` enquanto outro age no combate. */
   protected readonly botao = computed(() => {
     const lugar = this.jogo.noCombate();
@@ -65,6 +48,20 @@ export class Turno {
         ? { rotulo: "Passar a vez", fazer: () => this.combate!.passarVez() } : null;
     }
     return { rotulo: "Novo turno", fazer: () => this.novoTurno() };
+  });
+  /** O que as condições tiram do turno, em uma frase. */
+  protected readonly restricoes = computed(() => {
+    const restricoes = this.store.agente()?.restricoes;
+    if (!restricoes) return "";
+    const { acoes, podeAtacar, podeSeDeslocar, podeMirar } = restricoes;
+    if (acoes === 0) return "As condições não deixam o agente agir.";
+    const impedidas = [
+      !podeAtacar && "atacar", !podeSeDeslocar && "se deslocar", !podeMirar && "Mirar",
+    ].filter(Boolean);
+    return [
+      acoes === 1 && "Só uma ação no turno.",
+      impedidas.length > 0 && `Não pode ${impedidas.join(", ")}.`,
+    ].filter(Boolean).join(" ");
   });
   protected readonly acaoPerdida = computed(() => {
     const perdida = this.jogo.estado()?.acaoPadraoPerdida;
@@ -118,14 +115,6 @@ export class Turno {
       })),
     ];
   });
-
-  /** O que entra no turno sai da Energia, como numa habilidade. */
-  protected gastar(diferenca: number): void {
-    this.store.mudar(
-      { tipo: "SOMAR", parte: "estado.gastoTurno", diferenca },
-      { tipo: "SOMAR", parte: "estado.energiaAtual", diferenca: -diferenca },
-    );
-  }
 
   private novoTurno(): void {
     this.recado.set("");

@@ -1,0 +1,69 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-peca);
+    // Em cima do cartão, o botão secundário precisa de um tom a mais para não sumir.
+    --neutro: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+:host(.carta--marcada) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.carta {
+    &__linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        min-height: 36px;
+    }
+
+    // Quando não cabem ao lado do nome, o custo e o menu descem juntos, à direita.
+    &__fim {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        margin-left: auto;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    // O nome quebra só entre as palavras: a maior delas diz a largura mínima.
+    &__nome {
+        flex: 1;
+        min-width: min-content;
+        margin: 0;
+        overflow-wrap: break-word;
+        font: 600 15px/1.25 var(--font-sans);
+        color: var(--text);
+    }
+
+    &__pe {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-8);
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__origem {
+        font: 13px var(--font-sans);
+        color: var(--text-mute);
+
+        &--fora {
+            color: var(--warning);
+        }
+    }
+}

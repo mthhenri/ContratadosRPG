@@ -8,11 +8,11 @@
 
 .saude {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     gap: 10px;
 
     &__recurso {
-        --pad-card: var(--space-12);
+        --pad-card: var(--space-8) var(--space-12);
         position: relative;
         display: block;
         min-width: 0;
@@ -33,6 +33,11 @@
         strong {
             color: var(--text);
         }
+    }
+
+    // Sem selo, a linha deles não ocupa altura.
+    &__selos:empty {
+        display: none;
     }
 
     &__novo {
@@ -58,7 +63,7 @@
     .saude__selos,
     .saude__gasto {
         position: absolute;
-        top: var(--space-12);
+        top: var(--space-8);
         right: var(--space-12);
         z-index: 1;
     }

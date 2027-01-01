@@ -14,6 +14,7 @@
         inset: 0;
         background: var(--cor-ficha, var(--accent));
         mask: var(--mascara) center top / cover;
+        transition: opacity 0.25s;
     }
 
     &__foto {
@@ -32,6 +33,15 @@
 
     &--pronta:hover &__foto {
         opacity: 1;
+    }
+
+    &--vazada {
+        background: transparent;
+    }
+
+    // Sem fundo, os pontos apareceriam por trás de uma foto recortada.
+    &--vazada.reticula--pronta:hover &__pontos {
+        opacity: 0;
     }
 
     &__vazia {

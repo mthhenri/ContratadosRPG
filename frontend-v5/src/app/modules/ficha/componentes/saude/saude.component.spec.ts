@@ -73,6 +73,7 @@ describe("Saude", () => {
     tela.componentInstance["somarEnergia"](faixa);
     tela.detectChanges();
     clicar("Tirar Cãimbra");
+    clicar("Tem certeza?");
     expect(ficha().estado.penalidadesEnergia).toEqual([]);
     expect(ler("app-energia-negativa")).toBe("");
   });

@@ -7,29 +7,63 @@
     [accept]="tipos"
     (change)="escolher($event)"
 />
-<button
-    app-botao
-    variante="secundario"
-    estilo="contorno"
-    tamanho="medio"
-    type="button"
-    [carregando]="enviando()"
-    (click)="arquivo.click()"
->
-    <app-icone nome="imagem" />
-    {{ imagemUrl() ? "Trocar imagem" : "Pôr imagem" }}
-</button>
-@if (imagemUrl()) {
+<ng-template #foto><ng-content /></ng-template>
+@if (naFoto()) {
     <button
         app-botao
         variante="secundario"
         estilo="texto"
-        tamanho="medio"
         type="button"
+        class="campo-imagem__foto"
+        aria-label="Trocar a foto do agente"
         [disabled]="enviando()"
-        (click)="trocar(null)"
+        (click)="arquivo.click()"
     >
-        Tirar imagem
+        <ng-container [ngTemplateOutlet]="foto" />
+        @if (enviando() || !imagemUrl()) {
+            <span class="campo-imagem__convite">{{ enviando() ? "Enviando…" : "Pôr foto" }}</span>
+        } @else {
+            <span class="campo-imagem__toque" aria-hidden="true"><app-icone nome="imagem" /></span>
+        }
     </button>
+    <span class="campo-imagem__dica" role="status">{{ erro() }}</span>
+} @else {
+    @if (comPrevia()) {
+        <div class="campo-imagem__previa">
+            <ng-container [ngTemplateOutlet]="foto" />
+        </div>
+    }
+    <div class="campo-imagem__acoes">
+        <button
+            app-botao
+            variante="secundario"
+            estilo="contorno"
+            tamanho="medio"
+            type="button"
+            [carregando]="enviando()"
+            (click)="arquivo.click()"
+        >
+            <app-icone nome="imagem" />
+            {{ imagemUrl() ? "Trocar imagem" : "Pôr imagem" }}
+        </button>
+        @if (imagemUrl()) {
+            <button
+                app-botao
+                [variante]="comPrevia() ? 'perigo' : 'secundario'"
+                estilo="texto"
+                tamanho="medio"
+                type="button"
+                [disabled]="enviando()"
+                appConfirmarClique
+                #certeza="confirmarClique"
+                (confirmado)="trocar(null)"
+            >
+                @if (comPrevia() && !certeza.armado()) {
+                    <app-icone nome="excluir" />
+                }
+                {{ certeza.armado() ? "Tem certeza?" : "Tirar imagem" }}
+            </button>
+        }
+        <span class="campo-imagem__dica" role="status">{{ erro() || dica() }}</span>
+    </div>
 }
-<span class="campo-imagem__dica" role="status">{{ erro() || dica() }}</span>

@@ -104,6 +104,12 @@ export class InventarioAgente {
     }), { custo: 0, peso: 0 }));
 
   /** Peso de uma unidade. O item da mesa pesa o que o texto dele diz. */
+  /** O Equipamento de Descanso, inteiro, soma no descanso do dono. */
+  temEquipamentoDescanso(): boolean {
+    return this.doLivro().some(({ item, quebrado }) =>
+      item === ItemEnum.EQUIPAMENTO_DE_DESCANSO && !quebrado);
+  }
+
   pesar(item: AgenteItemDto): ContaDto {
     if (ehItemDoLivro(item)) {
       return calcularPesoItem({ item, itens: this.doLivro(), paiol: this.paiol() });

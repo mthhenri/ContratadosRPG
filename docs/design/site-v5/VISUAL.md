@@ -53,6 +53,7 @@ cópia, e o documento é corrigido na mesma tarefa.
 | `--font-sans` | Geist | Tudo que se lê |
 | `--font-titulo` | Big Shoulders Stencil 900 | Título de página e número grande |
 | `--font-nome` | Contratados Nome | Só a palavra CONTRATADOS, junto do emblema |
+| `--font-mao` | Caveat 600 | O que foi preenchido à mão na credencial do Registro |
 | `--font-mono` | aponta para `--font-sans` | Provisório, para as telas antigas. Sai com a última delas |
 
 - Corpo 16 px, altura de linha 1,4. Rótulo e nota 15 px. Nada abaixo de 14 px.
@@ -73,6 +74,8 @@ cópia, e o documento é corrigido na mesma tarefa.
 | Campo | 40 px de altura, 16 px, 12 px de lado, fundo `--surface-2` | 44 px |
 | Campo em foco | linha de 2 px na cor do site | igual |
 | Canto de botão e campo | 2 px | igual |
+| Canto redondo (`--radius-peca`) | 8 px: quadros da Defesa, − e + da Vida e da Energia, tipo de habilidade, cartão de habilidade | igual |
+| Canto de janela (`--radius-janela`) | 16 px; o que se abre como pasta segue reto | 16 px no alto |
 | Canto da placa | corte de 16 px no alto à direita e embaixo à esquerda | igual |
 | Etiqueta da placa | 34 px de altura, 15 px peso 600, ponta inclinada em 15 px | igual |
 | Faixa de perigo | 14 px de altura, no topo da pasta | igual |

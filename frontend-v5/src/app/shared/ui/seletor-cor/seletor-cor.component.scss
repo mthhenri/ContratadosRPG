@@ -79,6 +79,66 @@ app-seletor-cor {
         color: var(--text);
     }
 
+    &__amostras {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+    }
+
+    &__amostra {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+        cursor: pointer;
+
+        @include bp.mobile {
+            width: bp.$alvo-toque;
+            height: bp.$alvo-toque;
+        }
+
+        &[aria-pressed="true"],
+        &:has(.seletor-cor__oculta:focus-visible),
+        &:focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 2px;
+        }
+
+        &--icone {
+            background: var(--surface-2);
+            color: var(--text-mute);
+        }
+    }
+
+    &__amostras--compacto {
+        gap: var(--space-4);
+
+        .seletor-cor__amostra {
+            width: 26px;
+            height: 26px;
+
+            @include bp.mobile {
+                width: bp.$alvo-toque;
+                height: bp.$alvo-toque;
+            }
+        }
+    }
+
+    // O seletor nativo cobre o "+" inteiro, invisível: o toque nele abre a paleta do sistema.
+    &__oculta {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
     &__dica {
         font: 10px var(--font-sans);
         color: var(--text-mute);

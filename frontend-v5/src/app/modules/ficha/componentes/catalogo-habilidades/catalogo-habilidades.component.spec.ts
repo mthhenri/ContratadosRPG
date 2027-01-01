@@ -70,6 +70,7 @@ describe("CatalogoHabilidades", () => {
     clicar(`Adicionar ${nome(alvo)}`);
     expect(ficha().escolhas.habilidades.map((item) => item.habilidade)).toEqual([alvo]);
     clicar(`Tirar ${nome(alvo)}`);
+    clicar(`Tem certeza? Tirar ${nome(alvo)}`);
     expect(ficha().escolhas.habilidades).toEqual([]);
   });
 
@@ -78,6 +79,7 @@ describe("CatalogoHabilidades", () => {
     // Guerreiro já vem com a habilidade inicial, que a lista mostra e não tira.
     expect(ler(".catalogo__etiqueta")).toBe("Na ficha: 2");
     clicar(`Tirar ${nome(HabilidadeEnum.ADAPTAR_SE)} da ficha`);
+    clicar(`Tem certeza? Tirar ${nome(HabilidadeEnum.ADAPTAR_SE)} da ficha`);
     expect(ficha().escolhas.habilidades).toEqual([]);
     expect(ler(".catalogo__etiqueta")).toBe("Na ficha: 1");
   });

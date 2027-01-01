@@ -1,0 +1,181 @@
+<app-painel-flutuante
+    #painel="appPainelFlutuante"
+    id="montador-rolagem"
+    [titulo]="mobile() ? 'Montador' : 'Montador de rolagem'"
+    [aberto]="aberto()"
+    [largura]="mobile() ? null : janela.tamanho().largura"
+    [altura]="mobile() ? null : janela.tamanho().altura"
+    [mobile]="mobile()"
+    [maximizada]="janela.maximizada()"
+    [posicaoInicial]="posicaoInicial"
+    (fechar)="fechar()"
+>
+    @if (!mobile()) {
+        <button
+            painelAcoesExtras
+            app-botao-icone
+            tamanho="compacto"
+            type="button"
+            [attr.aria-label]="janela.maximizada() ? 'Restaurar o tamanho' : 'Maximizar'"
+            [appTooltip]="janela.maximizada() ? 'Restaurar o tamanho' : 'Maximizar'"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="alternarMaximizar()"
+        >
+            <app-icone [nome]="janela.maximizada() ? 'janela-restaurar' : 'janela-maximizar'" />
+        </button>
+    }
+    <button
+        painelAcoesExtras
+        app-botao
+        variante="secundario"
+        estilo="texto"
+        tamanho="pequeno"
+        type="button"
+        class="montador__guia"
+        aria-haspopup="dialog"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="guia.set(true)"
+    >
+        Guia
+    </button>
+
+    <div class="montador">
+        <app-segmentado rotulo="Modelo do montador" [fluido]="true" class="montador__modelos">
+            @for (receita of receitas; track receita.modo) {
+                <button
+                    app-segmentado-item
+                    type="button"
+                    [ativo]="modoAtual() === receita.modo"
+                    [attr.aria-label]="receita.titulo"
+                    (click)="escolher(receita)"
+                >
+                    {{ mobile() ? receita.curto : receita.titulo }}
+                </button>
+            }
+        </app-segmentado>
+
+        <app-campo rotulo="Fórmula em edição" [rotuloOculto]="true" [erro]="erro()">
+            <input
+                class="campo__controle montador__visor"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="200"
+                placeholder="Sua fórmula aparece aqui"
+                [value]="formula()"
+                (input)="escrever($event)"
+                (keydown.enter)="rolar.emit()"
+            />
+        </app-campo>
+
+        @if (leitura(); as linha) {
+            <div class="montador__leitura" aria-live="polite">
+                @if (linha.faixa) {
+                    <span class="montador__faixa">
+                        {{ linha.faixa }}
+                        @if (linha.repeticoes > 1) {
+                            · cada uma das {{ linha.repeticoes }} rolagens
+                        }
+                    </span>
+                }
+                <span class="montador__frase">{{ linha.frase }}</span>
+                @if (linha.aviso) {
+                    <span class="montador__frase montador__frase--aviso">{{ linha.aviso }}</span>
+                }
+            </div>
+        }
+        @if (nota()) {
+            <p class="montador__frase" role="status">{{ nota() }}</p>
+        }
+
+        <div class="montador__corpo">
+            @if (analise(); as atual) {
+                @if (atual.estado === "INVALIDA") {
+                    <div class="montador__invalida" role="status">
+                        <strong>Não deu para ler a fórmula</strong>
+                        <p>
+                            {{ atual.erro }} Corrija o texto ou limpe para montar pelos controles.
+                        </p>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="pequeno"
+                            type="button"
+                            (click)="limpar()"
+                        >
+                            Limpar
+                        </button>
+                    </div>
+                } @else if (teste(); as atualTeste) {
+                    <app-montador-editor-teste
+                        [teste]="atualTeste"
+                        [vazio]="atual.estado === 'VAZIA'"
+                        [ambiente]="ambiente()"
+                        (editar)="editar($event)"
+                    />
+                } @else {
+                    <app-montador-editor-termos
+                        [formula]="pecas()"
+                        [modo]="modoAtual()"
+                        [ambiente]="ambiente()"
+                        (editar)="editar($event)"
+                    />
+                }
+            }
+        </div>
+
+        <ng-content select="[montadorResultado]" />
+
+        <div class="montador__rodape">
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                tamanho="medio"
+                posicaoIcone="esquerda"
+                type="button"
+                [disabled]="!podeDesfazer()"
+                (click)="desfazer()"
+            >
+                <app-icone nome="desfazer" />
+                Desfazer
+            </button>
+            <button
+                app-botao
+                variante="secundario"
+                estilo="texto"
+                tamanho="medio"
+                type="button"
+                [disabled]="!formula()"
+                (click)="limpar()"
+            >
+                Limpar
+            </button>
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                posicaoIcone="esquerda"
+                type="button"
+                class="montador__rolar"
+                [disabled]="analise().estado !== 'PECAS'"
+                (click)="rolar.emit()"
+            >
+                <app-icone nome="d20" />
+                Rolar
+            </button>
+        </div>
+    </div>
+
+    @if (!mobile() && !janela.maximizada()) {
+        <span
+            painelRedimensionar
+            class="montador__redimensionar"
+            aria-hidden="true"
+            (pointerdown)="janela.iniciarRedimensionamento($event)"
+        ></span>
+    }
+</app-painel-flutuante>
+
+<app-guia-formula [aberto]="guia()" (fechou)="guia.set(false)" />

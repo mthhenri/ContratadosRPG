@@ -77,7 +77,7 @@ export interface GrupoRolado {
       color: var(--text);
 
       &--critico {
-        color: var(--vida-texto);
+        color: var(--accent);
       }
     }
 
@@ -102,7 +102,7 @@ export interface GrupoRolado {
 
     .resultado__critico {
       font-weight: 700;
-      color: var(--vida-texto);
+      color: var(--accent);
     }
 
     .resultado__dados {

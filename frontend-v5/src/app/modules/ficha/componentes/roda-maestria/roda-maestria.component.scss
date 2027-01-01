@@ -1,0 +1,175 @@
+// A roda se mede pela largura que a janela lhe dá, não pela da tela.
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+.roda {
+    &__regra {
+        margin: 0 0 var(--space-8);
+        font: 13px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__palco {
+        --pino: 72px;
+        --raio: min(230px, calc(50cqw - var(--pino) / 2 - 4px));
+        --emblema: min(340px, calc(var(--raio) * 2 - 66px));
+        position: relative;
+        height: calc(var(--raio) * 2 + 64px);
+        transition: height 0.5s ease;
+    }
+
+    &__emblema,
+    &__pino {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--raio) + 32px);
+    }
+
+    &__emblema {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: var(--emblema);
+        height: var(--emblema);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--text);
+        cursor: pointer;
+        transform: translate(-50%, -50%);
+        transition:
+            top 0.6s cubic-bezier(0.3, 0.8, 0.3, 1),
+            width 0.5s ease,
+            height 0.5s ease;
+
+        &:disabled {
+            cursor: default;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: var(--accent);
+            opacity: 0.3;
+            mask: url("/marcas/contratados-emblema.svg") center / contain no-repeat;
+            transition: opacity 0.2s;
+        }
+
+        &:hover:not(:disabled)::before {
+            opacity: 0.45;
+        }
+    }
+
+    &__titulo,
+    &__nota {
+        position: relative;
+    }
+
+    &__titulo {
+        font: 900 calc(var(--emblema) * 0.13) / 1 var(--font-titulo);
+        text-transform: uppercase;
+    }
+
+    &__nota {
+        font: 13px var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    // Cada atributo gira em volta do centro e desgira o rótulo, que fica sempre em pé.
+    &__palco &__pino {
+        width: var(--pino);
+        min-height: 44px;
+        margin: -22px 0 0 calc(var(--pino) / -2);
+        justify-content: center;
+        border-radius: 99px;
+        font: 900 18px / 1 var(--font-titulo);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        transform: rotate(var(--angulo)) translateY(calc(var(--raio) * -1))
+            rotate(calc(var(--angulo) * -1));
+        transition:
+            transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1),
+            top 0.6s cubic-bezier(0.3, 0.8, 0.3, 1),
+            background-color 0.15s;
+    }
+
+    // A ficha não proíbe escolher sem o 6: a borda só mostra quem já o tem.
+    &__palco &__pino--pode {
+        border: 2px solid var(--accent);
+    }
+
+    &__cartas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: var(--space-12);
+        margin: var(--space-8) 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__carta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        animation: roda-entra 0.35s ease 0.15s backwards;
+
+        &:nth-child(2) {
+            animation-delay: 0.21s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.27s;
+        }
+
+        &--na-ficha {
+            border-color: var(--accent);
+        }
+    }
+
+    // Empurrado para o pé: os três botões ficam na mesma linha.
+    &__fim {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-8);
+        margin-top: auto;
+    }
+}
+
+@container (max-width: 639px) {
+    .roda__palco {
+        --pino: 56px;
+    }
+}
+
+// Com um atributo aberto, a roda encolhe para as cartas caberem; no celular ela já é pequena.
+@container (min-width: 640px) {
+    .roda--aberta .roda__palco {
+        --raio: 150px;
+        --emblema: 220px;
+    }
+}
+
+@keyframes roda-entra {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .roda__palco,
+    .roda__emblema,
+    .roda__pino {
+        transition: none;
+    }
+
+    .roda__carta {
+        animation: none;
+    }
+}

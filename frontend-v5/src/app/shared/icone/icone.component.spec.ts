@@ -41,8 +41,9 @@ describe('Icone', () => {
             expect(svg.getAttribute('stroke')).toBe('currentColor');
         }
     });
-    it("incorpora o trio preenchido aprovado, sem confundir Vida com Machucado", () => {
-        for (const nome of ["vida", "energia", "defesa"] as const) {
+    it("preenche Vida e Energia, sem confundir Vida com Machucado, e deixa a Defesa em contorno", () => {
+        expect(montar("defesa").querySelector("svg")!.getAttribute("fill")).toBe("none");
+        for (const nome of ["vida", "energia"] as const) {
             const svg = montar(nome).querySelector("svg")!;
             expect(svg.getAttribute("fill")).toBe("currentColor");
             expect(svg.getAttribute("stroke")).toBe("none");

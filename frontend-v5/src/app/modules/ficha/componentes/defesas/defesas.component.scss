@@ -5,8 +5,11 @@
     flex-direction: column;
     gap: 11px;
 
-    // Uma fileira só, com quantos quadros houver.
+    // Uma fileira só, com quantos quadros houver. No desenho, eles são mais escuros que um botão
+    // neutro e têm o canto redondo.
     &__reacoes {
+        --neutro: var(--surface-2);
+        --radius-control: var(--radius-peca);
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
@@ -99,9 +102,8 @@
         &--quimico {
             --cor: var(--dano-quimico);
         }
-        // O tema ainda não tem uma cor para o dano Mental: o violeta de ajuda é o que sobra livre.
         &--mental {
-            --cor: var(--help);
+            --cor: var(--dano-mental);
         }
     }
 

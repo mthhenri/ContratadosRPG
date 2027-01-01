@@ -1,15 +1,13 @@
 import { Component, computed, inject } from "@angular/core";
-import { ATRIBUTOS, NOME_ATRIBUTO } from "@contratados-rpg/shared/motores/v5/atributos";
 import {
   AtributoEnum, CondicaoEnum, ItemEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteCondicaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
-import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { InventarioAgente } from "../../inventario-agente";
 import {
-  criarCodigo, JogoAgente, type DesfechoTeste, type PedidoTeste, type TesteFeito,
+  criarCodigo, JogoAgente, type DesfechoTeste, type PedidoTeste,
 } from "../../jogo-agente";
 import { AcoesJogo, type AcaoJogo } from "../acoes-jogo/acoes-jogo.component";
 
@@ -20,47 +18,22 @@ const DT_SUCATA = 15;
 const FALHA_GRAVE = 10;
 const TURNOS_CANSADO = 2;
 
-/** Quem ajuda um aliado conta só o dado. Fonte: livro, "Ajudar um Aliado". */
-function contarAjuda({ passou, teste: { dado } }: TesteFeito): DesfechoTeste {
-  const ajuda = Math.floor(dado / 5);
-  return {
-    texto: passou === null && ajuda > 0
-      ? `Se foi para ajudar um aliado, ele soma +${ajuda} no teste dele.` : "",
-  };
-}
-
-/** Os testes que o jogador pede: por atributo e os que o livro já tem prontos. */
+/** Os testes que o livro já tem prontos. Por atributo, rola-se no alto da ficha. */
 @Component({
   selector: "app-testes",
-  imports: [AcoesJogo, Cartao],
+  imports: [AcoesJogo],
   template: `
-    <app-cartao titulo="Testes">
-      <span cartaoIndice>//</span>
-      <div class="rolagens">
-        <div class="formulario__grupo">
-          <span class="formulario__rotulo" aria-hidden="true">Por atributo</span>
-          <app-acoes-jogo rotulo="Testes por atributo" [acoes]="ATRIBUTOS" />
-        </div>
-        <div class="formulario__grupo">
-          <span class="formulario__rotulo" aria-hidden="true">Do livro</span>
-          <app-acoes-jogo rotulo="Testes do livro" [acoes]="doLivro()" />
-        </div>
-      </div>
-    </app-cartao>
+    <div class="formulario__grupo">
+      <span class="formulario__rotulo" aria-hidden="true">Testes do livro</span>
+      <app-acoes-jogo rotulo="Testes do livro" [acoes]="doLivro()" />
+    </div>
   `,
-  styleUrls: ["../formulario-ficha.scss", "../rolagens.scss"],
+  styleUrl: "../formulario-ficha.scss",
 })
 export class Testes {
   private readonly store = inject(FichaAgenteStore);
   private readonly jogo = inject(JogoAgente);
   private readonly inventario = inject(InventarioAgente);
-
-  protected readonly ATRIBUTOS = ATRIBUTOS.map((atributo): AcaoJogo => ({
-    rotulo: NOME_ATRIBUTO[atributo],
-    fazer: () => this.testar({
-      titulo: `Teste de ${NOME_ATRIBUTO[atributo]}`, atributo, desfecho: contarAjuda,
-    }),
-  }));
 
   protected readonly doLivro = computed<readonly AcaoJogo[]>(() => {
     const temMarca = (this.jogo.estado()?.marcasSanidade.length ?? 0) > 0;

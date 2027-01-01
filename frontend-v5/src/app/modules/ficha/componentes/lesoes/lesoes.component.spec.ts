@@ -14,7 +14,7 @@ describe("Lesoes", () => {
     const { clicar, escolher, ficha, ler, salvar } = montarParte(Lesoes, {
       estado: { lesoes: [{ id: "a", atributo: FORCA, grau: LEVE }] },
     });
-    clicar("Adicionar uma lesão");
+    clicar("Adicionar lesão");
     expect(ler("form app-aviso-ficha")).toBe("");
     escolher("Atributo", FORCA);
     expect(ler("form app-aviso-ficha"))
@@ -29,7 +29,7 @@ describe("Lesoes", () => {
     const { clicar, escolher, ler } = montarParte(Lesoes, {
       estado: { lesoes: [{ id: "a", atributo: FORCA, grau: GRAVE, protese: { tipo: REPARO } }] },
     });
-    clicar("Adicionar uma lesão");
+    clicar("Adicionar lesão");
     escolher("Atributo", FORCA);
     escolher("Grau", GRAVE);
     expect(ler("form app-aviso-ficha")).toContain("e a prótese da antiga se perde");
@@ -74,9 +74,18 @@ describe("Lesoes", () => {
       },
     });
     expect(ler("app-aviso-ficha")).toContain("Incapacitado");
-    clicar("Adicionar uma lesão");
+    clicar("Adicionar lesão");
     escolher("Grau", MORTAL);
     salvar();
     expect(ficha().estado.lesoes).toHaveLength(4);
+  });
+
+  it("diz que golpe causa cada grau, pela Vida máxima", () => {
+    const { ler, store } = montarParte(Lesoes);
+    const vida = store.agente().vidaMaxima.total;
+    expect(ler(".lesoes__golpes")).toBe(
+      `Um golpe de ${vida} causa uma Leve, de ${Math.ceil(vida * 1.5)} uma Grave, de `
+        + `${vida * 2} uma Mortal.`,
+    );
   });
 });

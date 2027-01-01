@@ -17,7 +17,10 @@ describe("Mutacoes", () => {
     clicar("Escolher mutação");
     salvar();
     expect(ler("app-aviso-ficha")).toContain("mais de uma mutação");
-    raiz.querySelector<HTMLButtonElement>("[aria-label^=Tirar]")!.click();
+    const tirar = raiz.querySelector<HTMLButtonElement>("[aria-label^=Tirar]")!;
+    tirar.click();
+    expect(ficha().escolhas.mutacoes).toHaveLength(2);
+    tirar.click();
     expect(ficha().escolhas.mutacoes).toHaveLength(1);
   });
 

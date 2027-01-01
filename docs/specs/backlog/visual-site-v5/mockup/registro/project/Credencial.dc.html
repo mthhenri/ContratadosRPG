@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>C. Credencial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Big+Shoulders+Stencil:wght@800;900&family=Caveat:wght@600&display=swap">
+<style>
+body{margin:0}
+a{color:#f1f2f3}a:hover{color:#c3c8cf}
+.foto .real,.foto .trocar{opacity:0}
+.foto:hover .real,.foto:focus-visible .real,.foto:hover .trocar,.foto:focus-visible .trocar{opacity:1}
+.foto:hover .pontilhada,.foto:focus-visible .pontilhada{opacity:0}
+button:focus-visible{outline:2px solid #f1f2f3;outline-offset:2px}
+.escrito{padding:0 2px;border:0;border-bottom:1px dashed transparent;background:transparent;color:inherit;cursor:pointer}
+.escrito:hover,.escrito:focus-visible{border-bottom-color:currentColor}
+</style>
+</helmet>
+<div style="width: 760px; height: 560px; box-sizing: border-box; padding: 24px; background: #101112; color: #f1f2f3; font-family: Geist, sans-serif">
+  <div style="position: relative; height: 100%; background: rgba(255,255,255,0.1); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))">
+    <div style="position: absolute; inset: 1px; background: #17191b; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))"></div>
+    <div style="position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-right: 28px">
+        <h2 style="margin: 0; padding: 9px 34px 9px 16px; background: #f1f2f3; color: #101112; font-size: 15px; font-weight: 700; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)">Registro</h2>
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9"></span>
+      </div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 14px 22px 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: {{ cor }}; color: {{ corTexto }}">
+    <span style="font: 900 18px 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.16em; text-transform: uppercase">Contratados</span>
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase">Agente</span>
+  </div>
+  <div style="flex: 1; display: grid; grid-template-columns: 2fr 3fr; gap: 20px; min-height: 0">
+    <button class="foto" aria-label="Trocar a foto do agente" style="position: relative; display: block; overflow: hidden; padding: 0; border: 1px solid {{ cor }}; background: #1d2022; cursor: pointer; width: 100%; height: 100%">
+  <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0">
+    <defs><pattern id="pontos" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="{{ cor }}"></circle></pattern></defs>
+    <rect width="200" height="260" fill="url(#pontos)" opacity="0.22"></rect>
+    <g class="pontilhada" fill="url(#pontos)"><circle cx="100" cy="104" r="44"></circle><path d="M24 260 C28 188 62 162 100 162 C138 162 172 188 176 260 Z"></path></g>
+    <g class="real" fill="#c3c8cf"><circle cx="100" cy="104" r="44"></circle><path d="M24 260 C28 188 62 162 100 162 C138 162 172 188 176 260 Z"></path></g>
+  </svg>
+  <span class="trocar" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: rgba(16,17,18,0.86); color: #f1f2f3; font: 600 14px Geist, sans-serif">Trocar foto</span>
+</button>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 900 34px/1 'Big Shoulders Stencil', sans-serif; text-transform: uppercase">Helena Vidal</span>
+        <span style="font-size: 15px; color: #c3c8cf">Suporte, Paramédico</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #232527; border-radius: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Nível</span>
+  <span style="font-size: 17px; font-weight: 700">2</span>
+</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #232527; border-radius: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Prestígio</span>
+  <span style="font-size: 17px; font-weight: 700">1</span>
+</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #232527; border-radius: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Crédito</span>
+  <span style="font-size: 17px; font-weight: 700">Baixo</span>
+</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #232527; border-radius: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Salário</span>
+  <span style="font-size: 17px; font-weight: 700">D$ 1.000</span>
+</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #232527; border-radius: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Modificações</span>
+  <span style="font-size: 17px; font-weight: 700">1, com 2 vagas</span>
+</div>
+      </div>
+    </div>
+  </div>
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.28)">
+    <div><div style="display: flex; flex-direction: column; gap: 8px">
+  <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa1a9">Cor da ficha</span>
+  <div style="display: grid; grid-template-columns: repeat(11, 22px); gap: 8px 6px">
+    <sc-for list="{{ amostras }}" as="amostra" hint-placeholder-count="11">
+      <button aria-label="{{ amostra.nome }}" aria-pressed="{{ amostra.marcada }}" onClick="{{ amostra.escolher }}" style="width: 22px; height: 22px; padding: 0; border: 1px solid rgba(255,255,255,0.18); border-radius: 4px; background: {{ amostra.cor }}; box-shadow: {{ amostra.anel }}; cursor: pointer"></button>
+    </sc-for>
+  </div>
+</div></div>
+    <div style="display: flex; gap: 8px">
+  <button style="min-height: 44px; border: 0; border-radius: 8px; font: 600 15px Geist, sans-serif; padding: 0 18px; cursor: pointer; background: {{ cor }}; color: {{ corTexto }}">Subir de nível</button>
+  <button style="min-height: 44px; border: 0; border-radius: 8px; font: 600 15px Geist, sans-serif; padding: 0 18px; cursor: pointer; background: #232527; color: #f1f2f3">Editar</button>
+</div>
+  </div>
+</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":560}}'>
+class Component extends DCLogic {
+  state = { cor: "#4a9d6b" };
+  renderVals() {
+    const cor = this.state.cor;
+    const n = parseInt(cor.slice(1), 16);
+    const luz = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    return {
+      cor,
+      corTexto: luz > 120 ? "#101112" : "#ffffff",
+      corCarimbo: luz > 200 ? "#101112" : "#ffffff",
+      tintaCarimbo: "#ffffff",
+      haloCarimbo: luz > 200 ? "drop-shadow(0 0 1px #101112) drop-shadow(0 0 1px #101112)" : "none",
+      amostras: ["#d53030", "#4c8dd0", "#4a9d6b", "#d9a441", "#9a6dd7", "#d95a9d", "#c9a227", "#3bb9b3", "#8b929b", "#ffffff", "#000000"].map((c) => ({
+        cor: c,
+        nome: "Cor " + c,
+        marcada: c === cor,
+        anel: c === cor ? "0 0 0 2px #17191b, 0 0 0 4px #f1f2f3" : "none",
+        escolher: () => this.setState({ cor: c }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

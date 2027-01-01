@@ -1,0 +1,66 @@
+.descanso {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    container-type: inline-size;
+
+    &__tipo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+        padding: var(--space-8) var(--space-4);
+        text-transform: none;
+        letter-spacing: normal;
+    }
+
+    &__nome {
+        font: 700 17px var(--font-sans);
+        color: var(--text);
+    }
+
+    &__dura {
+        font: 13px var(--font-sans);
+        color: var(--text-mute);
+    }
+
+    &__ganho {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 var(--space-8);
+        font: 600 15px var(--font-sans);
+        white-space: nowrap;
+    }
+
+    &__energia,
+    &__vida {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        line-height: 1.2;
+    }
+
+    &__energia {
+        color: var(--energy);
+    }
+
+    &__vida {
+        color: var(--vida);
+    }
+
+    &__nota {
+        margin: var(--space-8) 0 0;
+        font: 13px var(--font-sans);
+        color: var(--text-mute);
+    }
+}
+
+// No quadro estreito, Energia e Vida vão uma embaixo da outra nos três, e não só no que não couber.
+@container (max-width: 400px) {
+    .descanso__ganho {
+        flex-direction: column;
+        align-items: center;
+    }
+}

@@ -126,51 +126,63 @@
                 <span><strong>{{ ultima.titulo }}</strong> última rolagem<br />{{ ultima.detalhe }}</span>
             </p>
         }
-        <div class="tres">
-            <div class="tres__item">
-                <span class="tres__valor">
-                    <app-numero-ficha [alvo]="DADOS_INICIATIVA" unidade="D6" />
-                    @if (temBonusIniciativa()) {
-                        &ngsp;<app-numero-ficha [alvo]="VALOR_INICIATIVA" [comSinal]="true" />
+        <div class="tres-caixa">
+            <div class="tres">
+                <div class="tres__item tres__item--iniciativa">
+                    @if (podeEditar()) {
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="contorno"
+                            tamanho="medio"
+                            type="button"
+                            class="tres__dado"
+                            aria-label="Rolar Iniciativa"
+                            appTooltip="Rolar Iniciativa"
+                            (click)="rolarIniciativa()"
+                        >
+                            <app-icone nome="d20" />
+                        </button>
                     }
-                </span>
-                @if (podeEditar()) {
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="texto"
-                        type="button"
-                        class="tres__rotulo tres__acao"
-                        (click)="rolarIniciativa()"
-                    >
-                        Iniciativa <app-icone nome="d20" />
-                    </button>
-                } @else {
-                    <span class="tres__rotulo">Iniciativa</span>
-                }
-            </div>
-            <div class="tres__item">
-                <span class="tres__valor">
-                    <app-numero-ficha [alvo]="DESLOCAMENTO" unidade=" m" />
-                </span>
-                <span class="tres__rotulo">Deslocamento</span>
-            </div>
-            @if (percepcao(); as percepcao) {
-                <div class="tres__item">
-                    <span class="tres__valor">{{ percepcao.area }}</span>
-                    <button
-                        app-botao
-                        variante="secundario"
-                        estilo="texto"
-                        type="button"
-                        class="tres__rotulo tres__acao"
-                        aria-haspopup="dialog"
-                        (click)="lendoPercepcao.set(true)"
-                    >
-                        Percepção <app-icone nome="info" />
-                    </button>
+                    <div class="tres__texto">
+                        <span class="tres__valor">
+                            <app-numero-ficha [alvo]="DADOS_INICIATIVA" unidade="D6" />
+                            @if (temBonusIniciativa()) {
+                                &ngsp;<app-numero-ficha [alvo]="VALOR_INICIATIVA" [comSinal]="true" />
+                            }
+                        </span>
+                        <span class="tres__rotulo">Iniciativa</span>
+                    </div>
                 </div>
-            }
+                <div class="tres__item">
+                    <span class="tres__valor">
+                        <app-numero-ficha [alvo]="DESLOCAMENTO" unidade=" m" />
+                    </span>
+                    <span class="tres__rotulo">Deslocamento</span>
+                </div>
+                @if (percepcao(); as percepcao) {
+                    <div class="tres__item">
+                        <span class="tres__valor">{{ percepcao.area }}</span>
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            type="button"
+                            class="tres__rotulo tres__acao"
+                            aria-haspopup="dialog"
+                            (click)="lendoPercepcao.set(true)"
+                        >
+                            Percepção <app-icone nome="info" />
+                        </button>
+                    </div>
+                }
+                <div class="tres__item">
+                    <span class="tres__valor">
+                        <app-numero-ficha [alvo]="DT_PERSONAGEM" />
+                    </span>
+                    <span class="tres__rotulo">DT de personagem</span>
+                </div>
+            </div>
         </div>
     }
     </div>

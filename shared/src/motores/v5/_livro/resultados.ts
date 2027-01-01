@@ -1,6 +1,6 @@
 import { ATRIBUTOS, NOME_ATRIBUTO } from "../atributos";
 import {
-    calcularBonusMonetario, calcularDinheiroInicial, obterPatentePorPrestigio,
+    calcularBonusMonetario, calcularDinheiroInicial, FAIXAS_CREDITO, obterPatentePorPrestigio,
 } from "../carreira";
 import {
     calcularMaximo, calcularMedia, calcularMinimo, escreverFormula, normalizarPeso,
@@ -48,12 +48,9 @@ const NOME_ALCANCE: Readonly<Record<AlcanceEnum, string>> = {
     [AlcanceEnum.MEDIO]: "médio", [AlcanceEnum.LONGO]: "longo",
     [AlcanceEnum.LONGINQUO]: "longínquo",
 };
-const NOME_CREDITO: Readonly<Record<LimiteCreditoEnum, string>> = {
-    [LimiteCreditoEnum.BAIXO]: "Baixo", [LimiteCreditoEnum.MEDIO]: "Médio",
-    [LimiteCreditoEnum.CONFORTAVEL]: "Confortável", [LimiteCreditoEnum.ALTO]: "Alto",
-    [LimiteCreditoEnum.ELEVADO]: "Elevado", [LimiteCreditoEnum.PRESTIGIADO]: "Prestigiado",
-    [LimiteCreditoEnum.EXCLUSIVO]: "Exclusivo", [LimiteCreditoEnum.IRRESTRITO]: "Irrestrito",
-};
+function nomearCredito(limite: LimiteCreditoEnum): string {
+    return FAIXAS_CREDITO.find((faixa) => faixa.limite === limite)!.nome;
+}
 
 /** Número no jeito do livro: vírgula e sinal de menos. */
 function escrever(valor: number): string {
@@ -114,7 +111,7 @@ export function montarResultados(ficha: FichaDeProva): Resultados {
     const patente = obterPatentePorPrestigio(ficha.prestigio);
     anotar(grupoInventario, "Patente", `${patente.nome}: ${patente.empilhamentos} empilhamento`
         + `${patente.empilhamentos > 1 ? "s" : ""}, ${patente.vagas} vagas, salário `
-        + `D$ ${patente.salario}, crédito ${NOME_CREDITO[patente.limiteCredito]}`);
+        + `D$ ${patente.salario}, crédito ${nomearCredito(patente.limiteCredito)}`);
     if (nivel > 0) {
         anotar(grupoInventario, "Bônus monetário se entrasse agora",
             `D$ ${calcularBonusMonetario({ nivel, prestigio: ficha.prestigio })}`);

@@ -1,8 +1,9 @@
 <app-painel-lista
     titulo="Lesões"
     marca="vida"
-    vazio="Nenhuma lesão."
-    rotuloAdicionar="Adicionar uma lesão"
+    quadro
+    vazio=""
+    rotuloAdicionar="Adicionar lesão"
     [contagem]="contagem()"
     [podeEditar]="podeEditar()"
     (adicionar)="abrirNova()"
@@ -53,6 +54,12 @@
                 </div>
             }
         </li>
+    }
+    @if (golpes(); as golpes) {
+        <p painelNota class="resumo lesoes__golpes">
+            Um golpe de {{ golpes.leve }} causa uma Leve, de {{ golpes.grave }} uma Grave, de
+            {{ golpes.mortal }} uma Mortal.
+        </p>
     }
 </app-painel-lista>
 

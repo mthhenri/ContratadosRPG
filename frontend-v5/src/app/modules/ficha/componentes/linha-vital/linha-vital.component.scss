@@ -69,6 +69,7 @@
     }
 
     &__faixa {
+        --radius-control: var(--radius-peca);
         display: flex;
         align-items: center;
         gap: var(--space-8);
@@ -126,6 +127,24 @@
     .linha-vital__faixa {
         grid-area: faixa;
         margin-top: var(--space-4);
+
+        button {
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    // Na ficha, a caixa é baixa: o número menor e os botões ao lado dele.
+    .linha-vital__atual {
+        font-size: 38px;
+    }
+
+    .linha-vital__acoes {
+        gap: 6px;
+
+        ::ng-deep button {
+            min-height: 32px;
+        }
     }
 }
 
@@ -146,6 +165,7 @@
 
             ::ng-deep button {
                 flex: 1;
+                min-height: 44px;
             }
         }
     }

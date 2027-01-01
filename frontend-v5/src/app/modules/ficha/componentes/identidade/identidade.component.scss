@@ -1,51 +1,281 @@
-@use "tema/breakpoints" as bp;
+// A credencial: a faixa da Fundação, o carimbo da Patente, a foto e o que foi preenchido à mão.
+.registro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    container-type: inline-size;
 
-.identidade {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: var(--space-12) var(--space-16);
-
-    @include bp.mobile {
-        grid-template-columns: 72px minmax(0, 1fr);
+    &__faixa {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 34px;
+        padding-inline: var(--space-16);
+        background: var(--accent);
+        color: var(--text);
     }
 
-    &__retrato {
-        grid-row: 1 / span 2;
-        width: 120px;
-        height: 150px;
+    &__fundacao {
+        font: 900 18px var(--font-titulo);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-shadow: 0 0 2px var(--surface);
+    }
 
-        @include bp.mobile {
-            grid-row: 1;
-            width: 72px;
-            height: 72px;
+    // Maior que a faixa, de propósito: sai dela como um carimbo batido por cima, na tinta do tema.
+    // O botão só gira e brilha sob o ponteiro; a tinta falhada é do que está dentro.
+    button.registro__carimbo {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        right: var(--space-16);
+        max-width: 55%;
+        min-height: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        color: var(--text);
+        transform: rotate(-9deg);
+        transition: filter 0.2s;
+    }
+
+    button.registro__carimbo:hover:not(:disabled),
+    button.registro__carimbo:focus-visible {
+        background: transparent;
+        color: var(--text);
+        filter: drop-shadow(0 0 4px var(--text)) drop-shadow(0 0 10px var(--accent));
+    }
+
+    &__tinta {
+        display: block;
+        padding: 6px 18px;
+        border: 4px double currentColor;
+        border-radius: var(--radius-control);
+        font: 900 28px/1.1 var(--font-titulo);
+        letter-spacing: 0.08em;
+        text-align: center;
+        text-transform: uppercase;
+        filter: url("#tinta-carimbo");
+    }
+
+    // Numa cor de ficha que engole a tinta, a faixa escreve ao contrário e o carimbo ganha contorno.
+    &--apaga &__faixa {
+        color: var(--surface);
+    }
+
+    &--apaga button.registro__carimbo {
+        color: var(--text);
+        filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 1px var(--surface))
+            drop-shadow(0 0 2px var(--surface)) drop-shadow(0 0 3px var(--surface));
+    }
+
+    // Patente de nome comprido: menor e em duas linhas, para não tapar o nome.
+    button.registro__carimbo--longo {
+        max-width: 45%;
+    }
+
+    &__carimbo--longo &__tinta {
+        padding: var(--space-4) var(--space-12);
+        font-size: 17px;
+    }
+
+    &__filtro {
+        position: absolute;
+        width: 0;
+        height: 0;
+    }
+
+    &__corpo {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: var(--space-20);
+    }
+
+    &__foto {
+        min-height: 300px;
+
+        &--so-vista {
+            border: 1px solid var(--accent);
         }
     }
 
-    &__textos {
+    // O respiro de cima é o que sobra do carimbo para fora da faixa.
+    &__dados {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-8);
+        gap: var(--space-12);
         min-width: 0;
+        padding-top: var(--space-16);
     }
 
+    // O nome: escrito à mão, e um campo no mesmo lugar quando se toca nele.
     &__nome {
-        margin: 0;
-        font: 700 24px/1.15 var(--font-mono);
-        color: var(--text);
-        overflow-wrap: anywhere;
+        min-width: 0;
+    }
 
-        @include bp.mobile {
-            font-size: 20px;
+    &__nome .registro__escrito,
+    &__nome ::ng-deep .valor-editavel__botao {
+        padding: 0 2px;
+        margin: 0;
+        border: 0;
+        border-bottom: 1px dashed transparent;
+        border-radius: 0;
+        background: transparent;
+        font: 600 46px/1 var(--font-mao);
+        letter-spacing: normal;
+        text-align: left;
+        text-transform: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        color: var(--text);
+    }
+
+    &__nome ::ng-deep .valor-editavel__botao:hover:not(:disabled),
+    &__nome ::ng-deep .valor-editavel__botao:focus-visible {
+        background: transparent;
+        border-bottom-color: currentColor;
+        color: var(--text);
+    }
+
+    &__entrada {
+        width: 100%;
+        min-width: 0;
+        padding: var(--space-4) var(--space-8);
+        // Menor que o nome escrito: o campo não quebra linha, e o nome tem de caber nele.
+        font: 600 30px/1.2 var(--font-mao);
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-control);
+        outline: none;
+
+        &:focus {
+            border-color: var(--accent-border);
         }
     }
 
-    &__carreira {
-        min-width: 0;
+    &__seletor {
+        display: inline-block;
+        width: min(100%, 240px);
+        vertical-align: middle;
+    }
 
-        @include bp.mobile {
-            grid-column: 1 / -1;
+    &__contrato {
+        margin: 0;
+        font: 14px/2.1 var(--font-sans);
+        color: var(--text-dim);
+    }
+
+    // A linha pontilhada só aparece sob o ponteiro, para dizer que dá para editar.
+    &__escrito,
+    button.registro__escrito {
+        min-height: 0;
+        padding: 0 2px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px dashed transparent;
+        border-radius: 0;
+        font: 600 26px/1.1 var(--font-mao);
+        letter-spacing: normal;
+        text-align: left;
+        text-transform: none;
+        color: var(--text);
+    }
+
+    button.registro__escrito:hover:not(:disabled),
+    button.registro__escrito:focus-visible {
+        background: transparent;
+        border-bottom-color: currentColor;
+        color: var(--text);
+    }
+
+    &__campos {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0;
+    }
+
+    &__campo {
+        grid-column: span 2;
+        min-width: 0;
+        padding: var(--space-8);
+        background: var(--surface-2);
+        border-radius: var(--radius-control);
+
+        &--largo {
+            grid-column: span 3;
         }
+
+        dt,
+        dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        dd {
+            margin-top: var(--space-4);
+            font: 700 17px var(--font-sans);
+            color: var(--text);
+        }
+    }
+
+    // No toque o alvo é largo; o número continua começando onde os outros começam.
+    &__campo ::ng-deep .valor-editavel__botao {
+        justify-content: flex-start;
+    }
+
+    &__campo dt,
+    &__titulo {
+        font: 600 11px var(--font-sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-mute);
+    }
+
+    &__observacoes {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        margin-top: auto;
+        padding: var(--space-8) var(--space-12);
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-control);
+        font: 13px/1.6 var(--font-sans);
+        color: var(--text-dim);
+
+        p {
+            margin: 0;
+        }
+
+        em {
+            margin-left: 2px;
+            font: 600 20px/1.1 var(--font-mao);
+            color: var(--text);
+        }
+    }
+
+    &__pe {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-12);
+        padding-top: var(--space-12);
+        border-top: 1px dashed var(--border-strong);
+    }
+
+    // As cores dividem a linha com os botões: sem largura para todas, são elas que quebram.
+    &__cor {
+        flex: 1 1 200px;
+        min-width: 0;
+    }
+
+    &__acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-8);
+        margin-left: auto;
     }
 
     &__form {
@@ -54,14 +284,72 @@
         gap: var(--space-16);
     }
 
-    &__linha {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-8) var(--space-12);
+    // Classe e arquétipo dividem uma linha; Nível e Prestígio, a de baixo.
+    &__form app-campos-formacao,
+    &__numeros {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-12);
     }
 
-    &__salvar {
-        align-self: flex-end;
+    &__rodape {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-8);
+    }
+
+    // Os rótulos da janela no tamanho do guia, todos iguais ao do Nome.
+    &__form ::ng-deep .escolha__rotulo,
+    &__form ::ng-deep .formulario__rotulo {
+        font: 400 15px/1.4 var(--font-sans);
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    &__form ::ng-deep app-escolha,
+    &__form ::ng-deep .formulario__grupo {
+        gap: var(--space-8);
+    }
+}
+
+// Num quadro estreito, a foto vai para cima e os dados ficam com a largura toda.
+@container (max-width: 439px) {
+    .registro__corpo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .registro__foto {
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+    }
+
+    .registro__nome .registro__escrito,
+    .registro__nome ::ng-deep .valor-editavel__botao {
+        font-size: 38px;
+    }
+
+    .registro__fundacao {
+        font-size: 15px;
+        letter-spacing: 0.08em;
+    }
+
+    .registro button.registro__carimbo--longo {
+        max-width: 38%;
+        right: var(--space-8);
+    }
+
+    .registro .registro__carimbo--longo .registro__tinta {
+        padding-inline: var(--space-8);
+        font-size: 14px;
+    }
+
+    // Dois por linha: "Prestigiado" não cabe num terço.
+    .registro__campo {
+        grid-column: span 3;
+
+        &:last-child {
+            grid-column: span 6;
+        }
     }
 }

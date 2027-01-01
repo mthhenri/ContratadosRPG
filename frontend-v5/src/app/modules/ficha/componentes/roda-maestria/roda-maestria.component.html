@@ -1,0 +1,75 @@
+<p class="roda__regra">Uma só. Pede 6 no atributo e custa 2 pontos de atributo.</p>
+<div class="roda" [class.roda--aberta]="atual()">
+    <div class="roda__palco">
+        <button
+            type="button"
+            class="roda__emblema"
+            [attr.aria-label]="atual() ? 'Voltar aos atributos' : null"
+            [disabled]="!atual()"
+            (click)="voltar()"
+        >
+            <span class="roda__titulo">{{ atual()?.nome ?? "Maestria" }}</span>
+            <span class="roda__nota">{{ atual()?.situacao ?? "toque num atributo" }}</span>
+        </button>
+        @for (pino of pinos(); track pino.atributo) {
+            <button
+                app-botao
+                tamanho="pequeno"
+                type="button"
+                class="roda__pino"
+                [variante]="pino.marcado ? 'primario' : 'secundario'"
+                [class.roda__pino--pode]="pino.pode"
+                [style.--angulo]="pino.angulo"
+                [attr.data-atributo]="pino.atributo"
+                [attr.aria-label]="pino.nome + ' ' + pino.valor"
+                [attr.aria-expanded]="atual()?.atributo === pino.atributo"
+                (click)="alternar(pino.atributo)"
+            >
+                {{ pino.sigla }}
+            </button>
+        }
+    </div>
+    @if (atual(); as atual) {
+        <ul class="roda__cartas">
+            @for (carta of atual.maestrias; track carta.maestria) {
+                <li
+                    app-item-lista
+                    class="roda__carta"
+                    [class.roda__carta--na-ficha]="carta.naFicha"
+                    [nome]="carta.nome"
+                >
+                    <app-texto-regra [texto]="carta.texto" [nome]="carta.nome" />
+                    <div class="roda__fim">
+                        @if (carta.naFicha) {
+                            <button
+                                app-botao
+                                appConfirmarClique
+                                #certeza="confirmarClique"
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="pequeno"
+                                type="button"
+                                (confirmado)="tirou.emit()"
+                            >
+                                {{ certeza.armado() ? "Tem certeza?" : "Tirar da ficha" }}
+                            </button>
+                        } @else {
+                            <button
+                                app-botao
+                                variante="primario"
+                                tamanho="pequeno"
+                                type="button"
+                                [attr.aria-label]="
+                                    (escolhida() ? 'Trocar por ' : 'Escolher ') + carta.nome
+                                "
+                                (click)="escolheu.emit(carta.maestria)"
+                            >
+                                {{ escolhida() ? "Trocar por esta" : "Escolher" }}
+                            </button>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>

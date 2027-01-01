@@ -87,6 +87,11 @@
         font: 900 34px/1 var(--font-titulo);
         color: var(--text);
     }
+
+    // O número não se separa do que ele conta.
+    &__junto {
+        white-space: nowrap;
+    }
 }
 
 .linha-extra {

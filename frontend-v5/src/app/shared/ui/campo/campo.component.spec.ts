@@ -105,6 +105,35 @@ describe('Campo', () => {
     expect(campo().classList.contains('campo--compacto')).toBe(false);
   });
 
+  describe('com o rótulo oculto', () => {
+    @Component({
+      imports: [Campo],
+      template: `
+        <app-campo rotulo="Buscar na campanha" [rotuloOculto]="oculto()">
+          <input class="campo__controle" type="search" />
+        </app-campo>
+      `,
+    })
+    class HospedeiroOculto {
+      readonly oculto = signal(true);
+    }
+
+    it('o rótulo some da tela e continua dando nome ao controle, dentro do <label>', () => {
+      TestBed.configureTestingModule({ imports: [HospedeiroOculto] });
+      const fixture = TestBed.createComponent(HospedeiroOculto);
+      fixture.detectChanges();
+      const campo = (fixture.nativeElement as HTMLElement).querySelector('label.campo')!;
+
+      expect(campo.classList.contains('campo--rotulo-oculto')).toBe(true);
+      expect(campo.querySelector('.campo__rotulo')?.textContent?.trim()).toBe('Buscar na campanha');
+      expect(campo.querySelector(':scope > input')).not.toBeNull();
+
+      fixture.componentInstance.oculto.set(false);
+      fixture.detectChanges();
+      expect(campo.classList.contains('campo--rotulo-oculto')).toBe(false);
+    });
+  });
+
   describe('com ícone', () => {
     @Component({
       imports: [Campo],

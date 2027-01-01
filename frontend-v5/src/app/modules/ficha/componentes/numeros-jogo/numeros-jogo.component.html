@@ -2,9 +2,6 @@
     <app-cartao titulo="Em jogo">
         <span cartaoIndice>//</span>
         <div class="numeros">
-            @if (restricoes(); as restricoes) {
-                <app-aviso-ficha class="numeros__aviso">{{ restricoes }}</app-aviso-ficha>
-            }
             <app-stat rotulo="Deslocamento" tamanho="fino">
                 <app-numero-ficha appStatValor [alvo]="DESLOCAMENTO" unidade=" m" />
             </app-stat>

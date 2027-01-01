@@ -10,6 +10,7 @@ import {
 import type { Dom } from "../fragmentos";
 import type {
     AgenteAmplificadorDto as Amplificador, AgenteComboDto as Combo, AgenteEscolhasDto as Escolhas,
+    AgenteRolagemSalvaDto as RolagemSalva,
     AgenteFormacaoDto as FormacaoGuardada, AgenteFragmentoDto as Fragmento,
     AgenteGolpeDto as Golpe, AgenteHabilidadeDto as Habilidade, AgenteItemDto as Item,
     AgenteOrigemDto as Origem, AgentePersonalidadeDto as Personalidade,
@@ -19,6 +20,7 @@ import type {
 } from "../gravacao/gravacao.dtos";
 import type { Mutacao, UsoHabilidade } from "../habilidades";
 import { CONDICOES_ORGANISMO_TEIMOSO } from "../maestrias";
+import { TAMANHO_MAXIMO_EXPRESSAO } from "../rolagem";
 import { conferirAlvo } from "./ajustes";
 import {
     booleano, conforme, decimal, inteiro, lista, objeto, opcional, ouNulo, registroParcial, texto,
@@ -228,6 +230,12 @@ const COMBO = objeto<Combo>({
     golpes: lista(GOLPE, 10, 1),
 });
 
+const ROLAGEM_SALVA = objeto<RolagemSalva>({
+    id: CODIGO,
+    nome: NOME_OBRIGATORIO,
+    expressao: texto(TAMANHO_MAXIMO_EXPRESSAO, 1),
+});
+
 export const ESCOLHAS = objeto<Escolhas>({
     formacao: FORMACAO,
     nivel: inteiro(0, NIVEL_MAXIMO),
@@ -243,6 +251,7 @@ export const ESCOLHAS = objeto<Escolhas>({
     fragmentos: lista(FRAGMENTO, 100),
     amplificadores: lista(AMPLIFICADOR, 40),
     combos: lista(COMBO, 30),
+    rolagensSalvas: opcional(lista(ROLAGEM_SALVA, 40)),
 });
 
 /** O conteúdo é do livro ou inventado na mesa: um dos dois, e só um. */

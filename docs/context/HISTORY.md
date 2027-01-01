@@ -1,19 +1,124 @@
 # HISTORY.md — Histórico do Projeto
 
-## 2026-12-31 — documentos que se contradiziam: o texto atrasado
+## 2027-01-01 — Ficha 5.0.0: desenhos de um montador melhor
 
-Conferidas contra o código as contradições anotadas na revisão das skills. Com o ok do autor, corrigidos oito pontos em
-`SYSTEM.SPEC.md` (quem usa a genérica, `?` e `VALUES` no SQL da genérica, class-validator que não existe, livro da
-5.0.0, tokens), `CONVENTIONS.md` (número da migration, `usuarioRepository`, tokens), `CLAUDE.md`/`AGENTS.md` (livro da
-5.0.0, tokens), `VISUAL.md` (onde a disposição troca) e na skill `design-fidelity`. `repo:verificar` aprovado; só
-documentação.
+Três desenhos clicáveis, publicados como artifact e guardados em
+[montador-rolagem-v5-melhorias](../specs/backlog/montador-rolagem-v5-melhorias.spec.md): Fita, Lista e bandeja e
+Calculadora. O site não mudou; falta o autor escolher.
 
-Decisões do autor em 01/01/2027: o repositório é um só (`BaseRepository` e `GenericRepository` deveriam ser a mesma
-coisa; juntar é código, anotado na `api-generica`), e os componentes de `shared/ui/` são obrigatórios. A `design-fidelity`
-passou a dizer que componente só no nome não conta e a conferir controle por controle. Contagem por texto na 5.0.0, sem
-abrir tela: 31 controles nativos sem componente, e 62 botões com o componente cuja classe local redefine fundo, borda ou
-letra. O `Custom` da genérica virou a exceção escrita do `A | B`, no `PADRAO.md`. A §9 da `SYSTEM.SPEC.md` foi completada com as salas e todos os
-avisos, conferidos contra os gateways, e o `P-162` saiu (o autor preferiu a lista completa a só as regras).
+## 2027-01-01 — Ficha 5.0.0: cartão Ações e combinações pelo montador
+
+- **Origem:** o autor achou que, de Testes e Turno, só os botões do turno e os testes do livro ficam, e que as
+  combinações salvas deviam usar o montador ([spec](../specs/done/rolagens-organizacao-v5.spec.md)).
+- **Cartão Ações:** junta os dois. Saíram o teste por atributo (o toque no atributo já rola), a frase de situação e a
+  barra de gasto no turno, e com ela o ajuste à mão desse gasto. Ficou o que só aparece quando há: avisos e dano de
+  condição, Fúria, Vida extra, dados guardados, efeitos em vigor. O "quanto ajudaria um aliado" foi para o atributo.
+- **Combinações:** Nova e Editar abrem o montador, que ganhou a linha do nome e o Salvar; a janela de Nova combinação
+  saiu. Aberto pelo Rolar, o montador também guarda. Fórmula com tipo de dano abre em Dano de arma.
+- **Testes e tela:** `frontend-v5` 1899, lint sem erros. Na aplicação, em 360, 960, 1366 e 1920: criar, editar, rolar e
+  remover uma combinação, abrir o Levei dano e um teste do livro; sem rolagem lateral e sem erro no console.
+- **Achado no teste:** o teste das Anotações adiantava o relógio sem limite e deixava 2 erros soltos na suíte, que o
+  filtro da saída escondia. Corrigido.
+
+## 2027-01-01 — Ficha 5.0.0: o montador de rolagem
+
+- **Origem:** o autor pediu o montador da 4.1 de volta no cartão Rolar ([spec](../specs/done/montador-rolagem-v5.spec.md)).
+- **Motor:** `motores/v5/rolagem` passa a ler uma expressão em peças e escrevê-la de volta (pelo próprio
+  `LeitorExpressao`) e a calcular faixa e média exatas.
+- **Tela:** `shared/montador-rolagem` com os três modelos, visor, leitura, termos, termo escolhido, Desfazer, Limpar,
+  Rolar e guia. O cartão ganhou o botão do montador; a fórmula é uma só, guardada no `JogoAgente`.
+- **Diferenças da 4.1:** um atributo por teste, sem Proficiência nem maior/menor no teste; tipo e subtipo no lugar do
+  "meio a meio"; sem implosão, sem margem fora do teste e sem `CORPO`/`FURTIVO`. O teste novo já entra com o que a
+  ficha soma ao atributo.
+- **Testes e tela:** `shared` 3363, `frontend-v5` 1896, lint sem erros. Na aplicação, em 360, 960, 1366 e 1920, e no
+  tema claro: os três modelos, rolar, desfazer, erro de escrita, guia, minimizar e trocar de aba; sem rolagem lateral
+  e sem erro no console.
+- **Achado na tela:** aberta dentro do cartão, a janela ficava por baixo da barra de abas, que é uma camada acima do
+  painel. Ela é montada junto das outras janelas da ficha.
+
+## 2027-01-01 — Ficha 5.0.0: aba Rolagens como na cópia e DT de personagem na Ficha
+
+- **O que mudou:** a aba Rolagens tem as **Combinações salvas** no lugar grande e, ao lado, o cartão **Rolar** com o
+  Histórico (menor) embaixo. O Rolar lê a fórmula do motor do 5 (`app-rolar`, `rolagem-livre.ts`) e monta tocando nos
+  dados; Pública/Oculta saiu do histórico e passou para ele. O cartão "Em jogo" saiu da aba (segue na revisão da
+  criação) e o aviso de restrições das condições foi para o Turno. A DT de personagem está na Ficha, depois da
+  Percepção: duas por linha no quadro estreito, quatro quando cabem.
+- **Ficou:** Testes e Turno abaixo das combinações, à espera da decisão do autor sobre o Turno. O montador completo da
+  4.1 não foi portado: é feito sobre o motor antigo, e o modo de teste muda na escrita do 5.
+- **Formato da ficha:** campo novo `escolhas.rolagensSalvas` (nome e expressão, até 40), opcional; ficha guardada sem
+  ele abre e aceita a primeira combinação. Retrato do formato e contratos OpenAPI regravados.
+- **Testes e tela:** `shared` 3333, `backend` 1693, `frontend-v5` 1881, lint sem erros. Na aplicação, em 360, 960, 1366
+  e 1920: montar, rolar, erro de escrita, salvar, recarregar, remover; sem rolagem lateral e sem erro no console.
+- **Achado na tela:** o menu de uma linha abria por baixo do cartão seguinte (P-166, contornado neste cartão).
+
+## 2027-01-01 — Ficha 5.0.0: Anotações sempre em edição
+
+- **O que mudou:** a aba Anotações não tem mais Escrever, Salvar nem Cancelar. O campo fica aberto e grava 500 ms depois
+  da última tecla, ao sair dele e ao trocar de aba (`app-anotacoes`). História e Aparência seguem com Salvar.
+- **Testes e tela:** `frontend-v5` 1876, lint sem erros. Na aplicação, em 1366 e 360: abrir não grava nada, o cursor não
+  pula depois de gravar e o que foi digitado na troca de aba volta ao recarregar.
+
+## 2027-01-01 — "Tem certeza?" preenchido e a barra do editor em uma linha
+
+- **Confirmar:** o botão e o item de menu viram um botão cheio na cor de perigo. Só o texto não se distinguia.
+- **Editor de texto (`app-editor-markdown`, todos os usos):** a barra de formatação não quebra mais. Na coluna estreita
+  da ficha ela tinha quatro linhas; agora é uma, com botões de 28px abaixo de 520px de barra. O que não cabe rola de
+  lado, também com a roda do mouse.
+- **Testes e tela:** `frontend-v5` 1872, lint sem erros. Barra medida em 360, 960, 1200, 1366 e 1920 na aba "Quem é".
+
+## 2027-01-01 — Ficha 5.0.0: a Maestria se escolhe na roda
+
+- **O que mudou:** a lista de 30 Maestrias virou a opção C do desenho (`app-roda-maestria`): os dez atributos em volta
+  do emblema, na cor da ficha. O tocado sobe ao topo e abre as três dele; o emblema ou Esc volta. Quem tem 6 fica
+  destacado, e a da ficha pode ser tirada ali, com dois cliques. Vale na aba Habilidades e na criação.
+- **Avisa, não proíbe:** o desenho mostrava o botão apagado para quem não tem 6. No site ele continua escolhendo, como
+  a ficha já fazia, e o aviso aparece no cartão.
+- **"Tem certeza?" cinza:** nos botões em contorno do primitivo, o estilo dele ganhava do de perigo. A regra global
+  subiu de especificidade.
+- **Testes e tela:** `frontend-v5` 1872, lint sem erros. Conferido em 360, 960, 1366, 1920 e no tema claro.
+
+## 2027-01-01 — Ficha 5.0.0: condição em grupos, dois cliques para tirar e o desenho da Maestria
+
+- **Condições:** a janela mostra os quatro grupos do livro (`GRUPOS_CONDICOES`, no motor) e, ao escolher uma, abre só
+  ela, com o que faz, o teste que resiste e o que preencher. No celular ficam duas colunas, só com nome e atributo.
+- **Tirar da ficha pede dois cliques:** `appConfirmarClique` (novo em `shared/ui/`) e `confirmar` no item do menu de
+  ações. O botão vira "Tem certeza?" e desarma com Esc, ao sair dele ou em 4 s; duplo clique não conta como dois.
+  Vale para habilidade, condição, mutação, Energia Negativa, equipamento, fragmento, amplificador, item próprio do
+  catálogo e a imagem do agente. Onde o clique só abre uma janela, quem confirma é o botão dela.
+- **Foto:** o hover do Registro só mostra o convite quando não há imagem, e os pontos somem junto com a foto.
+- **Editar agente:** Nome e Patente em linha própria; Classe com Arquétipo e Nível com Prestígio, lado a lado.
+- **Maestria:** três desenhos clicáveis (anel, duas fileiras, roda) em
+  [`mockup/maestria/`](../specs/backlog/visual-site-v5/mockup/maestria/gerar.py), no artifact "Contratados 5: Seletor
+  de Maestria". **Nada foi para o site: o autor escolhe primeiro.**
+- **Testes e tela:** `frontend-v5` 1868, `shared` 3331, lint sem erros. Condições, confirmação e Editar conferidos no
+  computador e em 360; o desenho da Maestria, nos dois, sem sobreposição nem rolagem de lado.
+
+## 2027-01-01 — Ficha 5.0.0: janela de Editar agente, barra das abas presa e título de habilidade
+
+- **Editar agente:** a foto aparece na janela, com "Trocar imagem" e "Tirar imagem" (em vermelho) ao lado; a Patente
+  fica ao lado do nome; os rótulos ficaram iguais aos do Nome; entrou o Cancelar. `app-campo-imagem` ganhou
+  `comPrevia`, que só esta janela liga: a criação do agente segue como estava.
+- **Barra das abas:** o voltar, as abas, o aviso e o ✓ acompanham a rolagem, também no computador. O fundo só entra
+  quando a barra está presa, para não tapar os pontos do topo. No celular, a Energia do turno fica logo abaixo dela.
+- **Habilidades:** "Sempre Preparado" partia letra por letra na coluna estreita. O nome quebra só entre palavras, e o
+  custo e o menu descem juntos quando não cabem.
+- **Testes e tela:** `frontend-v5` 1864 e lint sem erros. Conferido em 360, 1366 e 1920, e a janela no tema claro.
+  Não conferido: envio de uma foto de verdade por mim.
+
+## 2026-12-31 — Ficha 5.0.0: escrever no próprio lugar, carimbo de tinta e o Experimento como subclasse
+
+- **Experimento:** deixou de aparecer como classe. As classes são três, e o Experimento entra na lista de arquétipo ou
+  subclasse da classe de origem, como o livro diz ("abdicar do arquétipo"). Vale na criação, no Editar, no Registro e
+  onde a formação é escrita ("Combatente, Experimento Bestial"). A ficha continua gravando o Experimento como classe.
+- **No próprio lugar:** no Registro, o nome vira campo, a classe e o arquétipo viram caixa de seleção, e Nível e
+  Prestígio se digitam; no Equipamento, o Dinheiro também. `app-seletor` ganhou `abrirAoNascer` e `(fechou)`.
+- **Carimbo:** tinta falhada e de borda tremida (filtro SVG), brilho sob o ponteiro, sem fundo de botão. O contorno
+  só entra quando a cor da ficha engole a tinta.
+- **Foto e cores:** foto sem fundo no Registro (`app-foto-reticula semFundo`) e amostras menores (`app-seletor-cor
+  compacto`), na mesma linha de Subir de nível e Editar.
+- **Rolagem de lado:** o pé dos Ataques avançava 8px para fora da própria rolagem.
+- **Testes e tela:** `frontend-v5` 1864 e lint sem erros. Sem rolagem de lado de 360 a 1920 (fora a fileira de abas,
+  que rola de propósito). Cliques e Esc conferidos na aplicação, inclusive gravar um Experimento e voltar.
 
 ## 2026-12-31 — API no padrão de escrita: calendário, caderno, cena e os dois do quadro
 
@@ -31,6 +136,65 @@ avisos, conferidos contra os gateways, e o `P-162` saiu (o autor preferiu a list
   evento já apagado. As cinco comparações anteriores seguem sem diferença.
 - **Testes:** backend 1693 passando (78 pulados), lint sem erros, tipos limpos; no PostgreSQL local, cena (10) e
   quadro (1). Sem conferência na tela: nenhum site mudou. Os 500 que já existiam ficaram no P-164.
+
+## 2026-12-31 — Ficha 5.0.0: a credencial no Registro e a janela de Descanso
+
+- **Registro:** a credencial do [mockup](../specs/backlog/visual-site-v5/mockup/registro/): "Fundação SCP", o carimbo
+  da Patente por cima da faixa, a foto pontilhada (tocar nela troca), o nome, a classe e o arquétipo escritos à mão
+  (`--font-mao`), Nível, Prestígio, Crédito, salário e modificações, as Observações e a Cor da ficha no pé. No
+  Experimento, a frase diz de que classe ele veio. A coluna dela em "Quem é" ficou mais larga.
+- **Descanso:** a janela separa escolher um (tipo e lugar, em `app-segmentado`), escolher da lista (refeição) e marcar
+  o que houve (`app-marcas` com `[caixas]`, com o +1× ou −1× de cada). O quadro e a janela usam os mesmos tipos.
+- **Miúdos:** dado dos atributos maior, crítico na cor da ficha, folga no Deslocamento e no Gastar/Receber, ícones do
+  Descanso alinhados. O Registro do Civil espera o suplemento (I-067).
+- **Testes e tela:** `frontend-v5` 1862 e lint sem erros. Conferido em 1920×1080, 1366×768, 960×1080 e 360×800, sem
+  rolagem de lado; a credencial também no claro, com foto, Experimento e Patente de nome comprido. A foto, o
+  Experimento e o crítico foram postos só no navegador, sem gravar na ficha. Na conferência apareceram a foto sumida,
+  o nome pequeno e o carimbo comprido sobre o nome, corrigidos.
+
+## 2026-12-31 — Ficha 5.0.0: botões leves na Iniciativa e no Dinheiro, e o Descanso à vista
+
+- **Iniciativa:** o dado passou de botão cheio a contorno, como o Curar; a coluna dela é mais larga que a do
+  Deslocamento.
+- **Dinheiro:** Gastar e Receber são `app-botao` pequeno em contorno (antes `app-botao-icone` preenchido, que sumia
+  no fundo sob o ponteiro); 44 px de largura no celular.
+- **Descanso:** o quadro mostra Curto, Médio e Longo com a duração e o que cada um devolve em campo, sem refeição
+  (conta o Equipamento de Descanso). Tocar num abre a janela já no tipo.
+- **Registro:** só desenho, no [mockup](../specs/backlog/visual-site-v5/mockup/registro/): a credencial com "Fundação
+  SCP", o carimbo por cima da faixa e o nome escrito à mão, para agente e Experimento. A ficha do site não mudou.
+- **Testes e tela:** `frontend-v5` 1862 e lint sem erros. Conferido em 1920×1080, 1366×768, 960×1080 e 360×800, sem
+  rolagem de lado. Em 360 o Limite de Crédito fica na segunda linha.
+
+## 2026-12-31 — Ficha 5.0.0: quadros nas Habilidades, dado da Iniciativa e Dinheiro numa linha
+
+- **Habilidades:** cada momento é um quadro, como a Personalidade e a Maestria (que deixaram o `app-grupo-lista`).
+  A busca, o gasto do turno e os botões ficam numa barra com o fundo dos quadros.
+- **Iniciativa:** o dado é um botão próprio, da altura do número e do nome; o nome virou só texto.
+- **Dinheiro:** dinheiro, Dívida e Crédito lado a lado, com Gastar e Receber em dois botões junto ao saldo.
+- **Lesões:** o Descanso é um quadro próprio (`app-descanso`), acima das Condições.
+- **Testes e tela:** `frontend-v5` 1860. Conferido em 1920×1080, 1366×768, 960×1080 e 360×800, sem rolagem de
+  lado, e um agente de Nível 20 simulado no navegador: a coluna "No seu turno" fica muito mais alta que as outras
+  (13 de 20 habilidades). Em 1366 o rodapé dos Ataques e o Crédito apertaram, e foram ajustados na conferência.
+
+## 2026-12-31 — Ficha 5.0.0: "Quem é" e Lesões como na cópia, crédito no Equipamento e a aba no endereço
+
+- **"Quem é" em três colunas:** Registro e Cor da ficha; Origem e Personalidade; História e Aparência. O card
+  Níveis fica embaixo, na largura toda.
+  - O Registro substitui a Identidade e o `app-carreira` (apagado): classe, Nível, Prestígio, Patente (abre a
+    tabela), salário e modificações. Nome, foto, classe, Nível, Prestígio e Patente mudam na janela "Editar".
+  - "Subir de nível" é uma janela: o que o Nível dá, Vida, Energia, Defesa e gasto por turno antes e depois, e o
+    atalho para escolher a habilidade.
+  - A cor muda num toque: `app-seletor-cor` ganhou `[amostras]` e `semCor`; sem eles, fica como era.
+- **Equipamento:** o cartão do Dinheiro ganhou a Dívida e o Limite de Crédito, com a janela das faixas e das regras.
+  A tabela do livro virou dado do motor (`FAIXAS_CREDITO`, `REGRAS_CREDITO`), conferida contra o livro em teste.
+- **Lesões:** três quadros (`app-painel-lista` com `quadro`; a Energia negativa segue com o filete). O Descansar
+  está no alto das Condições, e as Lesões dizem que golpe causa cada grau.
+- **Endereço:** a aba fica em `?aba=`, e o F5 volta a ela. Na ficha flutuante da campanha, não.
+- **Escape:** o atalho das janelas de jogo devolvia `false` sem janela aberta, e o Angular cancelava a tecla:
+  nenhuma janela da ficha fechava com Escape. Corrigido, com teste; só apareceu na conferência ao vivo.
+- **Testes e tela:** `frontend-v5` 1860 e lint sem erros; carreira e livro do `shared` 48. Conferido em 1920×1080,
+  1366×768, 960×1080 e 360×800, sem rolagem de lado. Não foi visto ao vivo: confirmar a subida de Nível, a Origem na
+  criação e a ficha flutuante.
 
 ## 2026-12-31 — API: revisão das cinco features passadas para o padrão, nomes e DTOs
 
@@ -50,6 +214,31 @@ As respostas continuam as mesmas.
   textos, e os ajudantes técnicos com primitivo (o cache do `patchnote` e o resumo do código da passagem).
 - **Conferido:** lint sem erros; 1693 testes no backend e 3330 no `shared`; 79 com PostgreSQL numa cópia do banco;
   respostas e avisos comparados com a versão anterior ao padrão, sem diferença (18, 83, 211, 47 e 105 respostas).
+
+## 2026-12-31 — Ficha 5.0.0: aba Equipamento em 2/3 e 1/3, Níveis em "Quem é" e o aviso da cópia num ícone
+
+Retorno do autor sobre a ficha.
+
+- A aba "Mochila" passou a "Equipamento": o Inventário fica com dois terços e, ao lado, Dinheiro (novo, com Gastar e
+  Receber), Fragmentos e Amplificadores. O item virou uma linha (nome, onde está, peso) que abre ao toque, com
+  busca, como na cópia; Editar e Excluir vão no menu "⋯". O quadro curto da aba Ficha passou a se chamar Inventário.
+- O quadro de Níveis saiu de Habilidades e foi para "Quem é".
+- A barra amarela e o selo "Cópia de teste" viraram um ícone de aviso ao lado do "Salvo": o menu dele abre a ficha da
+  4.1.4, diz desde quando é teste e leva a cada coisa que falta. Numa barra estreita as abas apertam um pouco.
+- Conferido: testes do `frontend-v5` (1849), lint sem erro, e na tela em 1920×1080, 1366×768, 960×1080 e 360×800. A
+  ficha de teste local não é cópia: o aviso foi visto alterando a resposta só no navegador.
+
+## 2026-12-31 — Aba Habilidades 5.0.0: uma coluna por momento, cartão sólido e menu "⋯"
+
+Retorno do autor sobre a aba: o cartão transparente ficou estranho, os títulos quebravam no meio da palavra e as
+colunas corridas misturavam os grupos.
+
+- Cada momento é uma coluna; a Personalidade e a Maestria dividem uma, uma embaixo da outra.
+- Um cartão só (`app-carta-habilidade`) para habilidade, Personalidade e Maestria: fundo `--surface-2`, letra menor,
+  custo com o raio e um menu "⋯" com Editar e Excluir. A caixa de marcar saiu para `_marca-habilidade.scss`, que a
+  lista curta da aba Ficha também usa.
+- `app-menu-acoes` ganhou `[icone]`, o gatilho só com ícone, pedido pelo autor; sem ele, nada muda nos usos antigos.
+- Conferido: testes do `frontend-v5` (1847), lint sem erro, e na tela em 1920×1080, 1366×768, 960×1080 e 360×800.
 
 ## 2026-12-31 — kit de projeto novo: o `docs/generic_base/` sai e vira spec
 
@@ -79,6 +268,20 @@ repassam o nome. Na amostra de um quarto deles, o script anterior perdia 851 par
 versão do conserto, por expressão regular, perdia o `import` seguido de `export` (achado da revisão independente).
 Cada chamada passou de cerca de 0,6 s para 1,5 s, inclusive no hook. `npm run repo:test` com 24 testes. O hook só foi
 rodado à mão.
+
+## 2026-12-31 — Ficha 5.0.0: barra amarela, iniciativa no cartão e a aba Habilidades em colunas
+
+- **Barra amarela** da ficha trazida da 4.1.4: "História" levava a uma aba que não existe, e caía na Ficha. Agora há um
+  botão por pendência (Habilidades, Peculiaridade, Personalidade, Origem), e cada um abre a aba e rola até o quadro.
+- **Iniciativa** rola no toque, no cartão do canto, como o teste; também pelo turno e pelo pedido do combate. O total
+  vai para a lista e para o combate assim que não há mais dado para rolar de novo, ou ao fechar o cartão.
+- **Aba Habilidades** como na cópia: barra com busca, "X de Y no turno" e os botões de adicionar; cartões em até quatro
+  colunas, por quando entram (no seu ataque, quando te atacam, nos seus testes, no seu turno, sempre valem), com a
+  Personalidade e a Maestria no meio. Saíram os filtros por momento e a separação por origem, que vai no pé do cartão.
+  Os Níveis seguem abaixo. A criação de agente usa a mesma lista.
+- **"X de Y no turno"** abre a conta do Limite de gasto, com o que já foi gasto e o que está marcado.
+- Conferido: testes do `frontend-v5` (1846), lint sem erro, e na tela em 1920×1080, 1366×768, 960×1080 e 360×800,
+  mais o passo de Habilidades da criação. A barra amarela só em teste: a conta local não tem ficha trazida da 4.1.4.
 
 ## 2026-12-31 — CONTEXT.md enxugado: o texto anterior, guardado
 
@@ -2736,6 +2939,35 @@ Questões que precisam de resposta do autor mas não são decisões de rumo est�
 seção 1 e em [`PROBLEMS.md`](PROBLEMS.md).
 
 ---
+
+## 2026-12-31 — Ficha 5.0.0, terceira rodada: cantos, caixas, bônus e o explicador dos tipos
+
+Retorno do autor sobre a segunda rodada, ainda na aba Ficha. Onde este bloco diverge dos de baixo, vale este.
+
+- **Cantos:** entraram `--radius-peca` (8 px: quadros da Defesa, − e +, tipo e cartão de habilidade) e
+  `--radius-janela` (16 px, em **todas** as janelas do site, que agora também sobem ao abrir; a pasta segue reta).
+- **Vida e Energia** param em 330 px cada e ficaram baixas; a sobra da largura é do nome, com a linha de baixo embaixo
+  dele de novo.
+- **Atributos:** o quadro ficou mais escuro (o botão por cima somava um fundo), a chapa mais justa, e o lápis e os
+  textos foram para o lado da etiqueta (`app-cartao` ganhou o slot `[cartaoJunto]` e `--cartao-vao`).
+- **Bônus extra do teste:** no lápis, cada atributo tem "Pontos" e "Bônus extra". `VALOR_TESTE` entrou em
+  `NUMEROS_AJUSTAVEIS` (decisão do autor), e o retrato do formato da ficha foi regravado. O +D20 não é ajustável.
+- **Defesa:** escudo só em contorno (vale também no cartão do combatente, no cartão da mesa e na revisão da criação);
+  quadros mais escuros; a conta de cada resistência diz o que é aquele tipo de dano.
+- **Habilidades:** colunas comuns a todas as linhas, caixa de marcar vazada, e no celular o tipo fica na mesma linha.
+  Tocar no tipo abre o explicador: a fila do teste, as habilidades daquele tipo na ficha e a troca entre os seis
+  tipos. "Ação padrão" e "Movimento", que a cópia lista, não são tipos no livro 5.0.0 e ficaram fora.
+- **"Salvo"** virou um sinal, com o texto no tooltip; só a falta de conexão segue escrita.
+- **Dano Mental** deixou o violeta emprestado e ganhou o cinza da cópia (`--dano-mental`, `#8c95a2`), na Defesa e no
+  "Levei dano".
+
+Testes: frontend-v5 1845 (com o contorno do `P-138`), shared 3328, backend 1693; lint sem erros.
+Ao vivo, com conta de teste local: 1920×1080, 1920×890, 1366×768, 960×1080 e 360×800, e o claro em 1920; o bônus extra
+gravou e voltou depois de recarregar. Sem sobra para os lados nem erro no console; em 1366×768 a página ainda rola
+47 px (rolava 89 no meio da rodada).
+
+Não conferido: o cartão do combatente, o cartão da mesa e a revisão da criação com o escudo novo; a ficha flutuante da
+campanha; as animações olhadas em movimento.
 
 ## 2026-12-31 — Ficha 5.0.0, segunda rodada: o desenho da cópia na aba Ficha
 

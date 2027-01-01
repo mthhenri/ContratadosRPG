@@ -1,0 +1,40 @@
+// Linhas de "rótulo e valor" dos quadros da ficha, separadas por um filete.
+.pares {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+
+    &__linha {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-12);
+        padding: var(--space-8) 0;
+        border-bottom: 1px solid var(--border);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    &__rotulo {
+        flex: none;
+        width: 9.5em;
+        font: 11px/1.6 var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-label);
+        color: var(--text-mute);
+    }
+
+    &__valor {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4) var(--space-8);
+        min-width: 0;
+        margin: 0;
+        font: 14px/1.5 var(--font-sans);
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+}

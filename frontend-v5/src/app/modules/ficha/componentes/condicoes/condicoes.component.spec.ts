@@ -7,11 +7,11 @@ const { CAIDO, CORROIDO } = CondicaoEnum;
 
 describe("Condicoes", () => {
   it("põe uma condição e mostra a que veio dela, com a causa e sem como tirar", () => {
-    const { achar, clicar, escolher, ficha, ler, salvar, store } = montarParte(Condicoes);
-    expect(ler("app-painel-lista")).toContain("Nenhuma condição.");
+    const { achar, clicar, ficha, ler, salvar, store } = montarParte(Condicoes);
+    expect(ler(".painel__contagem")).toBe("nenhuma");
     const defesa = store.agente().defesa.total;
-    clicar("Pôr uma condição");
-    escolher("Condição", CAIDO);
+    clicar("Adicionar condição");
+    clicar("Caído");
     salvar();
     expect(ficha().estado.condicoes).toEqual([{ id: expect.any(String), condicao: CAIDO }]);
     expect(store.agente().defesa.total).toBe(defesa - 2);
@@ -22,9 +22,9 @@ describe("Condicoes", () => {
 
   it("guarda o dado, a DT e o tipo do golpe do Corroído, e muda o acúmulo por diferença", () => {
     const { clicar, digitar, escolher, ficha, mudar, raiz, salvar, tela } = montarParte(Condicoes);
-    clicar("Pôr uma condição");
-    escolher("Condição", CORROIDO);
-    escolher("Dado por acúmulo", "8");
+    clicar("Adicionar condição");
+    clicar("Corroído");
+    clicar("1D8");
     escolher("Tipo do golpe", TipoDanoEnum.BALISTICO);
     digitar("input[type=number]:not(.stepper__valor)", "18");
     salvar();
@@ -43,12 +43,13 @@ describe("Condicoes", () => {
     const { clicar, tela } = montarParte(Condicoes, {
       estado: { condicoes: [{ id: "c", condicao: CAIDO }, { id: "d", condicao: CORROIDO }] },
     });
-    clicar("Pôr uma condição");
-    const opcoes = tela.componentInstance["opcoes"]().map(({ valor }) => valor);
-    expect(opcoes).toContain(CORROIDO);
-    expect(opcoes).not.toContain(CAIDO);
-    expect(opcoes).not.toContain(CondicaoEnum.MACHUCADO);
-    expect(opcoes).not.toContain(CondicaoEnum.MORRENDO);
+    clicar("Adicionar condição");
+    const opcoes = tela.componentInstance["grupos"]().flatMap((grupo) => grupo.opcoes);
+    const abertas = opcoes.filter(({ naFicha }) => !naFicha).map(({ valor }) => valor);
+    expect(abertas).toContain(CORROIDO);
+    expect(abertas).not.toContain(CAIDO);
+    expect(opcoes.map(({ valor }) => valor)).not.toContain(CondicaoEnum.MACHUCADO);
+    expect(opcoes.map(({ valor }) => valor)).not.toContain(CondicaoEnum.MORRENDO);
   });
 
   it("só mostra, para quem visualiza", () => {

@@ -10,18 +10,21 @@ import {
 import { TEXTOS_MAESTRIAS } from "@contratados-rpg/shared/motores/v5/textos";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { Cartao } from "../../../../shared/ui/cartao/cartao.component";
 import { Modal } from "../../../../shared/ui/modal/modal.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { CartaHabilidade } from "../carta-habilidade/carta-habilidade.component";
 import { Escolha } from "../escolha/escolha.component";
-import { GrupoLista } from "../grupo-lista/grupo-lista.component";
-import { ItemLista } from "../item-lista/item-lista.component";
+import { RodaMaestria } from "../roda-maestria/roda-maestria.component";
 import { TextoRegra } from "../texto-regra/texto-regra.component";
 
 /** A Maestria do agente: uma só, passiva, de um atributo com 6. */
 @Component({
   selector: "app-maestria",
-  imports: [AvisoFicha, Botao, Escolha, GrupoLista, ItemLista, Modal, TextoRegra],
+  imports: [
+    AvisoFicha, Botao, CartaHabilidade, Escolha, Cartao, Modal, RodaMaestria, TextoRegra,
+  ],
   templateUrl: "./maestria.component.html",
   styleUrls: ["../formulario-ficha.scss", "./maestria.component.scss"],
 })
@@ -54,19 +57,7 @@ export class Maestria {
     const { atributos, maestria } = escolhas;
     return validarMaestria({ maestria, atributos }).join(" ");
   });
-  /** As que o agente pode ter agora vêm primeiro. */
-  protected readonly opcoes = computed(() => {
-    const escolhas = this.store.ficha()?.escolhas;
-    if (!escolhas || !this.escolhendo()) return [];
-    return Object.values(MaestriaEnum).map((maestria) => ({
-      maestria,
-      nome: MAESTRIAS[maestria].nome,
-      etiqueta: NOME_ATRIBUTO[MAESTRIAS[maestria].atributo],
-      texto: TEXTOS_MAESTRIAS[maestria],
-      escolhida: maestria === escolhas.maestria,
-      problema: validarMaestria({ maestria, atributos: escolhas.atributos })[0] ?? "",
-    })).sort((uma, outra) => Number(!!uma.problema) - Number(!!outra.problema));
-  });
+  protected readonly escolhas = computed(() => this.store.ficha()?.escolhas);
 
   protected escolher(maestria: MaestriaEnum): void {
     this.definir(maestria);

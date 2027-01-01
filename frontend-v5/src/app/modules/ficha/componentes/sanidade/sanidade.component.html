@@ -1,8 +1,10 @@
 <app-painel-lista
-    titulo="Medos e Traumas"
+    titulo="Medos e traumas"
+    quadro
+    contagemPropria
     marca="neutra"
-    vazio="Nenhum Medo ou Trauma."
-    rotuloAdicionar="Adicionar um Medo ou Trauma"
+    vazio="Nenhum. Quem falha diante do horror ganha um Medo, e o Medo pode virar Trauma."
+    rotuloAdicionar="Adicionar medo"
     [contagem]="contagem()"
     [podeEditar]="podeEditar()"
     (adicionar)="abrirNova()"
@@ -13,9 +15,9 @@
             Trauma da conta.
         </app-aviso-ficha>
     }
-    <p painelResumo class="resumo">
-        Traumas sem tratamento: {{ traumas() }} de&ngsp;<app-numero-ficha [alvo]="LIMITE" />
-    </p>
+    <span painelContagem class="sanidade__traumas">
+        {{ traumas() }} de&ngsp;<app-numero-ficha [alvo]="LIMITE" />
+    </span>
     @for (linha of linhas(); track linha.marca.id) {
         <li
             app-item-lista

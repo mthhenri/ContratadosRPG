@@ -85,6 +85,7 @@
                         [apagado]="!linha.imposto"
                         [podeEditar]="podeEditar()"
                         (editar)="editar(linha.fragmento)"
+                        [confirmar]="false"
                         (tirar)="abrir('TIRAR', linha.fragmento)"
                     >
                         @for (dados of linha.doms; track dados.dom.molde) {

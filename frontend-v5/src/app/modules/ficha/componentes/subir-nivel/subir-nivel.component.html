@@ -1,0 +1,76 @@
+<app-modal
+    largura="min(92vw, 480px)"
+    posicao="inferior"
+    [titulo]="nome() + (subiu() === null ? ' vai para o Nível ' : ' chegou ao Nível ') + proximo()"
+    [aberto]="aberto()"
+    (fechou)="fechou.emit()"
+>
+    @if (aberto() && ganho(); as ganho) {
+        <div class="subir">
+            <section class="subir__ganho">
+                <h3 class="subir__melhoria">{{ ganho.nome }}</h3>
+                <p class="subir__texto">{{ ganho.cabe }}</p>
+                <p class="subir__texto">
+                    Ponha também {{ ganho.pontos }}, na aba Ficha, em Atributos.
+                </p>
+            </section>
+
+            @if (subiu() === null) {
+                <dl class="pares">
+                    @for (numero of numeros(); track numero.rotulo) {
+                        <div class="pares__linha">
+                            <dt class="pares__rotulo">{{ numero.rotulo }}</dt>
+                            <dd class="pares__valor">
+                                {{ numero.antes }}
+                                @if (numero.depois !== numero.antes) {
+                                    <span aria-label="passa a">→</span>
+                                    <strong class="subir__novo">{{ numero.depois }}</strong>
+                                }
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            }
+
+            <div class="subir__acoes">
+                <button
+                    app-botao
+                    variante="secundario"
+                    estilo="contorno"
+                    tamanho="medio"
+                    type="button"
+                    (click)="fechou.emit()"
+                >
+                    {{ subiu() === null ? "Cancelar" : "Fechar" }}
+                </button>
+                @if (subiu() === null) {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="confirmar()"
+                    >
+                        Subir para o Nível {{ proximo() }}
+                    </button>
+                } @else {
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        (click)="escolher()"
+                    >
+                        Escolher habilidade
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</app-modal>
+
+<app-catalogo-habilidades
+    [aberto]="escolhendo()"
+    [nivel]="subiu()"
+    (fechou)="escolhendo.set(false)"
+/>

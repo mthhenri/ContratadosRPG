@@ -1,0 +1,139 @@
+<app-cartao titulo="Dinheiro" [cabecalhoQuebravel]="true">
+    <span cartaoFim class="dinheiro__itens">{{ emItens() }} em itens</span>
+    <div class="dinheiro">
+        <dl class="dinheiro__contas">
+            <div class="dinheiro__conta">
+                <dt class="dinheiro__rotulo">Dinheiro</dt>
+                <dd class="dinheiro__valor">
+                    <span class="dinheiro__saldo">
+                        D$&ngsp;<app-numero-digitado
+                            rotulo="Dinheiro"
+                            [valor]="dinheiro()"
+                            [min]="dinheiro() < 0 ? -9999999 : 0"
+                            [max]="9999999"
+                            [podeEditar]="podeEditar()"
+                            (mudou)="mudarDinheiro($event)"
+                        />
+                    </span>
+                    @if (podeEditar()) {
+                        <span class="dinheiro__acoes">
+                            <button
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="pequeno"
+                                type="button"
+                                class="dinheiro__sinal"
+                                aria-label="Gastar"
+                                appTooltip="Gastar"
+                                (click)="abrir('GASTAR')"
+                            >
+                                −
+                            </button>
+                            <button
+                                app-botao
+                                variante="secundario"
+                                estilo="contorno"
+                                tamanho="pequeno"
+                                type="button"
+                                class="dinheiro__sinal"
+                                aria-label="Receber"
+                                appTooltip="Receber"
+                                (click)="abrir('RECEBER')"
+                            >
+                                +
+                            </button>
+                        </span>
+                    }
+                </dd>
+            </div>
+            @if (estado(); as estado) {
+                <div class="dinheiro__conta">
+                    <dt class="dinheiro__rotulo">Dívida</dt>
+                    <dd class="dinheiro__valor dinheiro__divida">
+                        D$&ngsp;<app-numero-digitado
+                            rotulo="Dívida"
+                            [valor]="estado.divida"
+                            [max]="9999999"
+                            [podeEditar]="podeEditar()"
+                            (mudou)="mudarDivida($event)"
+                        />
+                    </dd>
+                </div>
+                <div class="dinheiro__conta">
+                    <dt class="dinheiro__rotulo">Crédito</dt>
+                    <dd class="dinheiro__valor">
+                        <button
+                            app-botao
+                            variante="secundario"
+                            estilo="texto"
+                            tamanho="pequeno"
+                            type="button"
+                            class="dinheiro__credito"
+                            aria-label="Ver o Limite de Crédito"
+                            appTooltip="O que o crédito cobre"
+                            (click)="vendoCredito.set(true)"
+                        >
+                            {{ credito() }}
+                            <app-icone nome="info" />
+                        </button>
+                    </dd>
+                </div>
+            }
+        </dl>
+    </div>
+</app-cartao>
+
+@if (estado(); as estado) {
+    <app-janela-credito
+        [aberto]="vendoCredito()"
+        [patente]="estado.patente"
+        (fechou)="vendoCredito.set(false)"
+    />
+}
+
+@if (podeEditar()) {
+    <app-modal
+        largura="min(92vw, 420px)"
+        posicao="inferior"
+        [titulo]="(acao() === 'RECEBER' ? 'Receber' : 'Gastar') + ' dinheiro'"
+        [aberto]="acao() !== null"
+        (fechou)="acao.set(null)"
+    >
+        @if (acao(); as acao) {
+            <div class="formulario">
+                <app-passo
+                    rotulo="Quanto"
+                    [max]="9999999"
+                    [valor]="quanto()"
+                    (mudou)="quanto.set($event)"
+                />
+                <p class="antes-depois" role="status">
+                    O dinheiro vai de {{ saldo() }} para <strong>{{ depois() }}</strong>
+                </p>
+                <div class="formulario__acoes">
+                    <button
+                        app-botao
+                        variante="secundario"
+                        estilo="contorno"
+                        tamanho="medio"
+                        type="button"
+                        (click)="this.acao.set(null)"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        app-botao
+                        variante="primario"
+                        tamanho="medio"
+                        type="button"
+                        [disabled]="quanto() === 0"
+                        (click)="aplicar()"
+                    >
+                        {{ acao === "RECEBER" ? "Receber" : "Gastar" }}
+                    </button>
+                </div>
+            </div>
+        }
+    </app-modal>
+}

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, input, linkedSignal, signal } from "@angular/core";
 import {
   DescansoEnum, ItemEnum, LocalDescansoEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
@@ -9,12 +9,15 @@ import {
 } from "@contratados-rpg/shared/motores/v5/recuperacao";
 
 import { Botao } from "../../../../shared/ui/botao/botao.component";
+import { SegmentadoItem } from "../../../../shared/ui/segmentado/segmentado-item.component";
+import { Segmentado } from "../../../../shared/ui/segmentado/segmentado.component";
 import { FichaAgenteStore } from "../../ficha-agente.store";
 import { formatarDinheiro, formatarNumero } from "../../formatar-numero";
 import { FragmentosAgente } from "../../fragmentos-agente";
 import { chamarItem, InventarioAgente } from "../../inventario-agente";
 import { JogoAgente } from "../../jogo-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
+import { TIPOS_DESCANSO } from "../descanso/tipos-descanso";
 import { Escolha } from "../escolha/escolha.component";
 import { alternarCodigo, Marcas } from "../marcas/marcas.component";
 
@@ -26,7 +29,7 @@ type Situacao = "confortavel" | "insalubre" | "interrompido" | "equipamentoDesca
 /** Um descanso inteiro: onde, com o quê, o que ele devolve e o que ele muda na ficha. */
 @Component({
   selector: "app-janela-descanso",
-  imports: [AvisoFicha, Botao, Escolha, Marcas],
+  imports: [AvisoFicha, Botao, Escolha, Marcas, Segmentado, SegmentadoItem],
   templateUrl: "./janela-descanso.component.html",
   styleUrl: "../formulario-ficha.scss",
 })
@@ -36,34 +39,36 @@ export class JanelaDescanso {
   private readonly inventario = inject(InventarioAgente);
   private readonly jogo = inject(JogoAgente);
 
-  protected readonly TIPOS = [
-    { valor: DescansoEnum.CURTO, rotulo: "Curto" },
-    { valor: DescansoEnum.MEDIO, rotulo: "Médio" },
-    { valor: DescansoEnum.LONGO, rotulo: "Longo" },
-  ];
+  protected readonly TIPOS = TIPOS_DESCANSO;
   protected readonly LUGARES = [
     { valor: EM_CAMPO, rotulo: "Em campo" },
-    { valor: LocalDescansoEnum.ALOJAMENTO, rotulo: "Alojamento da Base" },
-    { valor: LocalDescansoEnum.ENFERMARIA, rotulo: "Enfermaria da Base" },
+    { valor: LocalDescansoEnum.ALOJAMENTO, rotulo: "Alojamento" },
+    { valor: LocalDescansoEnum.ENFERMARIA, rotulo: "Enfermaria" },
   ];
-  protected readonly tipo = signal<string>(DescansoEnum.LONGO);
+  /** O tipo tocado no quadro do Descanso. */
+  readonly inicial = input<DescansoEnum>();
+
+  protected readonly tipo = linkedSignal<string>(() => this.inicial() ?? DescansoEnum.LONGO);
   protected readonly lugar = signal<string>(EM_CAMPO);
   protected readonly refeicao = signal<string>(NENHUMA);
   private readonly ligadas = signal<ReadonlySet<Situacao>>(
-    new Set(this.temEquipamento() ? ["equipamentoDescanso"] : []),
+    new Set(this.inventario.temEquipamentoDescanso() ? ["equipamentoDescanso"] : []),
   );
   private readonly separar = signal<ReadonlySet<string>>(new Set());
 
   protected readonly longo = computed(() => this.tipo() === DescansoEnum.LONGO);
+  protected readonly naBase = computed(() => this.lugar() !== EM_CAMPO);
+  protected readonly explicacao = computed(() =>
+    TIPOS_DESCANSO.find(({ tipo }) => tipo === this.tipo())?.explicacao ?? "");
   protected readonly situacoes = computed(() => {
-    const opcoes: readonly (readonly [Situacao, string, boolean])[] = [
-      ["confortavel", "Confortável", this.lugar() === EM_CAMPO],
-      ["insalubre", "Insalubre", this.lugar() === EM_CAMPO],
-      ["interrompido", "Interrompido", true],
-      ["equipamentoDescanso", "Equipamento de Descanso", true],
+    const opcoes: readonly (readonly [Situacao, string, string, boolean])[] = [
+      ["confortavel", "Confortável", "+1×", !this.naBase()],
+      ["insalubre", "Insalubre", "−1×", !this.naBase()],
+      ["interrompido", "Interrompido", "−1×", true],
+      ["equipamentoDescanso", "Equipamento de Descanso", "+1×", true],
     ];
-    return opcoes.filter(([, , cabe]) => cabe)
-      .map(([codigo, rotulo]) => ({ codigo, rotulo, ligado: this.ligadas().has(codigo) }));
+    return opcoes.filter(([, , , cabe]) => cabe).map(([codigo, rotulo, efeito]) =>
+      ({ codigo, rotulo, efeito, ligado: this.ligadas().has(codigo) }));
   });
   /** As da mochila e, na Base, as do Refeitório, pela metade do preço. */
   protected readonly refeicoes = computed(() => [
@@ -100,9 +105,9 @@ export class JanelaDescanso {
   });
   protected readonly ganho = computed(() => {
     const ficha = this.store.ficha();
-    if (!ficha) return "";
+    if (!ficha) return null;
     const { energia, vida } = calcularGanhoDescanso({ ficha, descanso: this.descanso() });
-    return `Recupera até ${formatarNumero(energia)} de Energia e ${formatarNumero(vida)} de Vida.`;
+    return { energia: formatarNumero(energia), vida: formatarNumero(vida) };
   });
   protected readonly morrendo = computed(() =>
     (this.store.ficha()?.estado.dtMorrendo ?? null) !== null);
@@ -131,10 +136,5 @@ export class JanelaDescanso {
         ? [{ tipo: "SOMAR", parte: "estado.dinheiro", diferenca: -comida.preco } as const] : []),
     );
     this.jogo.fechar();
-  }
-
-  private temEquipamento(): boolean {
-    return this.inventario.doLivro().some(({ item, quebrado }) =>
-      item === ItemEnum.EQUIPAMENTO_DE_DESCANSO && !quebrado);
   }
 }

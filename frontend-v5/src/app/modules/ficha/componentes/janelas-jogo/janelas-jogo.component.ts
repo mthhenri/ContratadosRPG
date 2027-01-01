@@ -62,9 +62,6 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
             @case ("GOLPE") {
               <app-janela-golpe />
             }
-            @case ("INICIATIVA") {
-              <app-janela-iniciativa />
-            }
             @case ("CONDICAO") {
               <app-janela-condicao [codigo]="pedido.id" />
             }
@@ -87,7 +84,7 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
               <app-janela-montar [pedido]="pedido" />
             }
             @case ("DESCANSO") {
-              <app-janela-descanso />
+              <app-janela-descanso [inicial]="pedido.tipo" />
             }
             @case ("EFEITO") {
               <app-janela-efeito />
@@ -115,6 +112,8 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
                 <app-janela-teste [pedido]="pedido" compacta />
               } @else if (pedido.janela === "ATAQUE") {
                 <app-janela-ataque [pedido]="pedido" compacta />
+              } @else if (pedido.janela === "INICIATIVA") {
+                <app-janela-iniciativa />
               }
             }
           </div>
@@ -143,6 +142,12 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
 
     app-cartao {
       display: block;
+    }
+
+    /* O dado rolado vai até a borda, onde fica o X. */
+    .visor app-janela-iniciativa {
+      display: block;
+      padding-right: 36px;
     }
 
     .visor__fechar {
@@ -177,7 +182,7 @@ const TITULO_RECURSO = { CURAR: "Curar", GASTAR: "Gastar Energia", GANHAR: "Ganh
   `,
   host: {
     "(click)": "guardarFoco()",
-    "(document:keydown.escape)": "noCartao() && jogo.fechar()",
+    "(document:keydown.escape)": "aoEscapar()",
   },
 })
 export class JanelasJogo {
@@ -190,9 +195,18 @@ export class JanelasJogo {
     const pedido = this.jogo.pedido();
     return pedido ? [pedido] : [];
   });
+  /**
+   * O Escape fecha o resultado no canto. Nada devolve: um `false` aqui cancelaria a tecla, e as
+   * outras janelas da ficha deixariam de fechar com ela.
+   */
+  protected aoEscapar(): void {
+    if (this.noCartao()) this.jogo.fechar();
+  }
+
   /** O que rolou no próprio toque não tapa a ficha. */
   protected readonly noCartao = computed(() => {
     const pedido = this.jogo.pedido();
+    if (pedido?.janela === "INICIATIVA") return true;
     return (pedido?.janela === "TESTE" || pedido?.janela === "ATAQUE") && Boolean(pedido.direto);
   });
   protected readonly titulo = computed(() => {

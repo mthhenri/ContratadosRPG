@@ -1,7 +1,20 @@
 @if (pontos(); as pontos) {
     <app-cartao titulo="Atributos">
         <span cartaoIndice>//</span>
-        <span cartaoFim class="atributos__fim">
+        <span cartaoJunto class="atributos__junto">
+            @if (podeEditar()) {
+                <button
+                    app-botao-icone
+                    tamanho="compacto"
+                    type="button"
+                    class="atributos__lapis"
+                    [ativo]="editando()"
+                    [attr.aria-label]="editando() ? 'Terminar a mudança' : 'Mudar os pontos'"
+                    (click)="editando.set(!editando())"
+                >
+                    <app-icone [nome]="editando() ? 'check' : 'editar'" />
+                </button>
+            }
             @if (rola()) {
                 <span class="atributos__convite">toque em um para rolar</span>
             }
@@ -12,18 +25,6 @@
                         titulo="Pontos de atributo"
                     />&ngsp;pontos
                 </span>
-            }
-            @if (podeEditar()) {
-                <button
-                    app-botao-icone
-                    tamanho="compacto"
-                    type="button"
-                    [ativo]="editando()"
-                    [attr.aria-label]="editando() ? 'Terminar a mudança' : 'Mudar os pontos'"
-                    (click)="editando.set(!editando())"
-                >
-                    <app-icone [nome]="editando() ? 'check' : 'editar'" />
-                </button>
             }
         </span>
 
@@ -92,6 +93,7 @@
                                     [leitura]="rola()"
                                 />
                                 @if (editando()) {
+                                    <span class="atributos__campo" aria-hidden="true">Pontos</span>
                                     <app-step-input
                                         class="atributos__pontos"
                                         tamanho="compacto"
@@ -100,6 +102,19 @@
                                         [max]="PONTOS_MAXIMOS"
                                         [valorExterno]="pontos[item.atributo]"
                                         (valorAlterado)="definir(item.atributo, $event)"
+                                    />
+                                    <span class="atributos__campo" aria-hidden="true">
+                                        Bônus extra
+                                    </span>
+                                    <app-step-input
+                                        class="atributos__pontos"
+                                        tamanho="compacto"
+                                        [ariaRotulo]="'Bônus extra de ' + item.nome"
+                                        [min]="-BONUS_MAXIMO"
+                                        [max]="BONUS_MAXIMO"
+                                        [comSinal]="true"
+                                        [valorExterno]="extras()[item.atributo]"
+                                        (valorAlterado)="ajustarBonus(item.atributo, $event)"
                                     />
                                 }
                                 <span class="atributos__teste">

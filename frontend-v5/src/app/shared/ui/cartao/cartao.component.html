@@ -7,6 +7,7 @@
             } @else {
                 <h2 class="cartao__titulo">{{ tituloTexto }}</h2>
             }
+            <ng-content select="[cartaoJunto]" />
             <span class="cartao__regua"></span>
             <ng-content select="[cartaoFim]" />
         </div>

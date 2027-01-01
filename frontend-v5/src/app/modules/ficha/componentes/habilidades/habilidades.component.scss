@@ -3,55 +3,92 @@
 .habilidades {
     display: flex;
     flex-direction: column;
-    gap: var(--space-16);
+    gap: var(--space-12);
+    min-width: 0;
 
-    &__acoes,
-    &__filtro {
+    // A barra é baixa: o respiro do quadro fica menor que o dos outros.
+    &__topo {
+        --pad-card: var(--space-12);
+    }
+
+    &__barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-12);
+    }
+
+    &__busca {
+        flex: 0 1 340px;
+
+        @include bp.mobile {
+            flex-basis: 100%;
+        }
+    }
+
+    // O nome do campo já está dentro dele; o de cima fica só para o leitor de tela.
+    &__busca ::ng-deep .campo__rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    app-energia-turno {
+        flex: 1;
+        justify-content: flex-start;
+    }
+
+    &__acoes {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
     }
 
-    &__identidade {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-        align-items: start;
-        gap: var(--space-16) var(--space-12);
+    &__vazio {
+        font: 14px var(--font-sans);
+        color: var(--text-mute);
     }
 }
 
-// A lista curta da aba Ficha: uma linha por habilidade.
+// No celular o turno já está preso no topo da ficha.
+@container ficha (max-width: 640px) {
+    .habilidades__barra app-energia-turno {
+        display: none;
+    }
+}
+
+// A lista curta da aba Ficha. A grade é da lista, e as linhas a repartem: o tipo e o custo ficam
+// em colunas certas, e a sobra de altura abre as linhas até um teto.
 .rapidas {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-auto-rows: minmax(48px, 1fr);
+    column-gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
 
     &__linha {
-        display: flex;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
         align-items: center;
-        gap: var(--space-8);
-        min-height: 48px;
+
+        app-tipo-habilidade {
+            justify-self: end;
+        }
     }
 
     &__marca,
     &__sem-marca {
-        flex: none;
         width: 28px;
         height: 28px;
     }
 
-    &__marca {
-        border: 1.5px solid var(--text-mute);
-    }
-
-    &__marca[aria-checked="true"] {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--accent-text);
-    }
-
     &__nome {
-        flex: 1;
         justify-content: flex-start;
         min-width: 0;
         padding: 0;
@@ -66,14 +103,15 @@
         min-width: 0;
 
         strong {
-            font: 500 15px/1.25 var(--font-sans);
+            overflow-wrap: anywhere;
+            font: 500 16px/1.25 var(--font-sans);
             color: var(--text);
         }
     }
 
     &__resumo {
         overflow: hidden;
-        font: 400 13px/1.3 var(--font-sans);
+        font: 400 14px/1.3 var(--font-sans);
         text-overflow: ellipsis;
         white-space: nowrap;
         color: var(--text-mute);
@@ -81,54 +119,77 @@
 
     &__custo {
         display: flex;
-        flex: none;
         justify-content: flex-end;
-        min-width: 44px;
-    }
-
-    // No celular o tipo desce para baixo do nome.
-    @container ficha (max-width: 640px) {
-        &__linha {
-            flex-wrap: wrap;
-            padding: var(--space-4) 0;
-        }
-
-        &__nome {
-            flex: 1 0 calc(100% - 120px);
-        }
-
-        &__linha app-tipo-habilidade {
-            order: 1;
-            margin-left: calc(44px + var(--space-8));
-        }
+        min-width: 42px;
     }
 
     &__vazia {
+        grid-column: 1 / -1;
         font: 14px var(--font-sans);
         color: var(--text-mute);
     }
 
+    // Com largura, a linha cresce com a sobra só até um teto.
+    @container ficha (min-width: 641px) {
+        max-height: calc(var(--linhas, 1) * 72px);
+    }
+
+    // No celular a área do toque passa da coluna, para o nome não perder largura, e o custo
+    // comprido quebra em duas linhas.
     @include bp.mobile {
+        column-gap: 6px;
+
         &__marca,
         &__sem-marca {
             width: bp.$alvo-toque;
             height: bp.$alvo-toque;
+            margin-inline: -8px;
+        }
+
+        &__textos strong {
+            font-size: 15px;
+        }
+
+        &__custo .custo {
+            max-width: 56px;
+            text-align: center;
+            white-space: normal;
         }
     }
 }
 
-// Na aba Habilidades, cada uma é um cartão, em até quatro colunas.
-:host ::ng-deep .grupo__lista {
+// Na aba Habilidades, cada momento é uma coluna. As que não couberem lado a lado passam para baixo.
+.colunas {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     align-items: start;
-    gap: 10px;
+    gap: var(--space-12);
+
+    &__coluna {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        max-width: 520px;
+        min-width: 0;
+    }
+
+    &__cartas {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    ::ng-deep app-texto-regra .texto {
+        font: 400 14px/1.35 var(--font-sans);
+    }
 }
 
-:host ::ng-deep .grupo__lista > li {
-    min-width: 0;
-    padding: var(--space-12);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-control);
+// Os textos da Personalidade no mesmo corpo das habilidades.
+.colunas ::ng-deep {
+    .convite,
+    .personalidade__significado,
+    .personalidade__limite {
+        font-size: 14px;
+        line-height: 1.35;
+    }
 }

@@ -326,6 +326,6 @@ export class Icone {
 
     protected readonly glifo = computed(() => this.nome() === "criatura" ? "scp" : this.nome());
     protected readonly preenchido = computed(() =>
-        ["scp", "contratados", "vida", "energia", "defesa"].includes(this.glifo()),
+        ["scp", "contratados", "vida", "energia"].includes(this.glifo()),
     );
 }

@@ -10,11 +10,12 @@ import { formatarDinheiro } from "../../formatar-numero";
 import { chamarItem, InventarioAgente } from "../../inventario-agente";
 import { AvisoFicha } from "../aviso-ficha/aviso-ficha.component";
 import { NumeroAvulso } from "../numero-avulso/numero-avulso.component";
+import { ConfirmarClique } from "../../../../shared/ui/confirmar-clique/confirmar-clique.directive";
 
 /** Tira um item da ficha, vendendo ou não. O que a regra não deixa vender avisa e deixa. */
 @Component({
   selector: "app-vender-item",
-  imports: [AvisoFicha, Botao, Modal, NumeroAvulso, StepInput],
+  imports: [AvisoFicha, Botao, Modal, NumeroAvulso, StepInput, ConfirmarClique],
   templateUrl: "./vender-item.component.html",
   styleUrl: "../formulario-ficha.scss",
 })

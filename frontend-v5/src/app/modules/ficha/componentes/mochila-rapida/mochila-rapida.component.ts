@@ -12,12 +12,12 @@ import { InventarioAgente, nomearItem } from "../../inventario-agente";
 import { criarRascunhoItem, ItemMesa, type RascunhoItem } from "../item-mesa/item-mesa.component";
 import { Loja } from "../loja/loja.component";
 
-/** O que o agente carrega, de relance, e o que entra nela. O resto é na aba Mochila. */
+/** O que o agente carrega, de relance, e o que entra nela. O resto é na aba Equipamento. */
 @Component({
   selector: "app-mochila-rapida",
   imports: [Botao, Cartao, ItemMesa, Loja],
   template: `
-    <app-cartao titulo="Mochila">
+    <app-cartao titulo="Inventário">
       <span cartaoFim class="mochila__peso">{{ peso() }} de {{ cabe() }}</span>
       @if (podeEditar()) {
         <button
@@ -59,7 +59,7 @@ import { Loja } from "../loja/loja.component";
             </span>
           </li>
         } @empty {
-          <li class="mochila__item mochila__item--vazia">Mochila vazia.</li>
+          <li class="mochila__item mochila__item--vazia">Inventário vazio.</li>
         }
       </ul>
     </app-cartao>

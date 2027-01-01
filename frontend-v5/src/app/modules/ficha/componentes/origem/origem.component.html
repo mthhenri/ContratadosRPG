@@ -14,55 +14,57 @@
     }
 
     @if (atual(); as atual) {
-        <div class="origem">
-            <h3 class="origem__nome">{{ atual.nome }}</h3>
-            @if (atual.avisos.length > 0) {
-                <app-aviso-ficha>{{ atual.avisos.join(" ") }}</app-aviso-ficha>
+        @if (atual.avisos.length > 0) {
+            <app-aviso-ficha>{{ atual.avisos.join(" ") }}</app-aviso-ficha>
+        }
+        <dl class="pares">
+            <div class="pares__linha">
+                <dt class="pares__rotulo">Origem</dt>
+                <dd class="pares__valor origem__nome">{{ atual.nome }}</dd>
+            </div>
+            @if (atual.area) {
+                <div class="pares__linha">
+                    <dt class="pares__rotulo">Área</dt>
+                    <dd class="pares__valor origem__texto">
+                        {{ atual.area }}
+                        <span class="origem__efeito">
+                            @if (semArea()) {
+                                No Experimento, a Peculiaridade fica no lugar da Área.
+                            } @else {
+                                +1 dado nos testes desses assuntos, menos em ataque, reação e
+                                resistência a condição.
+                            }
+                        </span>
+                    </dd>
+                </div>
             }
-            <dl class="origem__partes">
-                @if (atual.area) {
-                    <div>
-                        <dt class="origem__rotulo">Área</dt>
-                        <dd class="origem__texto">
-                            {{ atual.area }}
-                            <span class="origem__efeito">
-                                @if (semArea()) {
-                                    No Experimento, a Peculiaridade fica no lugar da Área.
-                                } @else {
-                                    +1 dado nos testes desses assuntos, menos em ataque, reação e
-                                    resistência a condição.
-                                }
-                            </span>
-                        </dd>
-                    </div>
-                }
-                @if (atual.amaldicoado) {
-                    <div>
-                        <dt class="origem__rotulo">Amaldiçoado pelo Passado</dt>
-                        <dd class="origem__texto">
-                            {{ atual.areaExtra }}
-                            <span class="origem__efeito">
-                                Mais uma Área, com o mesmo dado. Também dá 1 dado nos Testes de Medo
-                                e 2 no limite de Traumas.
-                            </span>
-                        </dd>
-                    </div>
-                }
-                @if (atual.cicatriz; as cicatriz) {
-                    <div>
-                        <dt class="origem__rotulo">Cicatriz: {{ cicatriz.nome }}</dt>
-                        <dd class="origem__texto">
-                            {{ cicatriz.texto }}
-                            <span class="origem__efeito">
-                                {{ cicatriz.efeito }} Quando ela pesa numa cena, devolve
-                                <strong class="origem__energia">{{ cicatriz.energia }}</strong>
-                                uma vez por cena.
-                            </span>
-                        </dd>
-                    </div>
-                }
-            </dl>
-        </div>
+            @if (atual.amaldicoado) {
+                <div class="pares__linha">
+                    <dt class="pares__rotulo">Amaldiçoado pelo Passado</dt>
+                    <dd class="pares__valor origem__texto">
+                        {{ atual.areaExtra }}
+                        <span class="origem__efeito">
+                            Mais uma Área, com o mesmo dado. Também dá 1 dado nos Testes de Medo
+                            e 2 no limite de Traumas.
+                        </span>
+                    </dd>
+                </div>
+            }
+            @if (atual.cicatriz; as cicatriz) {
+                <div class="pares__linha">
+                    <dt class="pares__rotulo">Cicatriz</dt>
+                    <dd class="pares__valor origem__texto">
+                        <strong>{{ cicatriz.nome }}</strong>
+                        {{ cicatriz.texto }}
+                        <span class="origem__efeito">
+                            {{ cicatriz.efeito }} Quando ela pesa numa cena, devolve
+                            <strong class="origem__energia">{{ cicatriz.energia }}</strong>
+                            uma vez por cena.
+                        </span>
+                    </dd>
+                </div>
+            }
+        </dl>
     } @else {
         <p class="resumo convite">
             Nenhuma ainda.

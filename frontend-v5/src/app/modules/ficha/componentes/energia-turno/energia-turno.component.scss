@@ -11,8 +11,10 @@
 
 .turno-energia {
     &__conta {
-        font: 14px var(--font-sans);
+        font: 400 14px var(--font-sans);
         color: var(--text-mute);
+        text-transform: none;
+        letter-spacing: normal;
 
         strong {
             color: var(--text);

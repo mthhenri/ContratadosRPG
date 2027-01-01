@@ -11,6 +11,13 @@
     border-radius: var(--radius-card);
 }
 
+:host(.painel--quadro) {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
 :host(.painel--aviso) {
     --marca: var(--warning);
 }
@@ -50,6 +57,16 @@
         color: var(--marca);
         background: color-mix(in srgb, var(--marca) 14%, transparent);
         border-color: color-mix(in srgb, var(--marca) 40%, transparent);
+    }
+
+    &__corpo {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__adicionar {
+        align-self: flex-start;
     }
 
     &__vazio {

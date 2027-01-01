@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import type {
-  AmplificadorEnum, AtributoEnum, GrauLesaoEnum, ItemEnum,
+  AmplificadorEnum, AtributoEnum, DescansoEnum, GrauLesaoEnum, ItemEnum,
 } from "@contratados-rpg/shared/motores/v5/enums";
 import {
   HabilidadeEnum, MomentoHabilidadeEnum, PenalidadeEnergiaEnum,
@@ -17,7 +17,7 @@ import {
   type AgenteAmplificadorDto,
   type AgenteGolpeDto,
   type GolpeAplicadoDto,
-  type MudancaDto,
+  type MudancaDto, type AgenteRolagemSalvaDto,
 } from "@contratados-rpg/shared/motores/v5/gravacao";
 import {
   avaliarUso,
@@ -35,6 +35,7 @@ import { COMBATE_DA_FICHA } from "./combate-da-ficha";
 import { FichaAgenteStore } from "./ficha-agente.store";
 import { HabilidadesAgente } from "./habilidades-agente";
 import type { ResultadoGuardado } from "./resultado-guardado";
+import { rolarLivre, type RolagemLivre } from "./rolagem-livre";
 import { type HabilidadeUsavel, type UsoMarcado } from "./usos-agente";
 
 const { ESFORCO_EXTRA, MUSCULATURA_DE_IMPACTO, SEMPRE_PREPARADO } = HabilidadeEnum;
@@ -57,6 +58,9 @@ export interface DesfechoTeste {
   readonly texto: string;
   readonly acoes?: readonly { readonly rotulo: string; readonly fazer: () => void }[];
 }
+
+/** Quantas combinações de rolagem uma ficha guarda. */
+export const MAXIMO_SALVAS = 40;
 
 /** Um teste pedido por qualquer parte da ficha. */
 export interface PedidoTeste {
@@ -164,7 +168,7 @@ export type PedidoJogo =
   | { readonly janela: "CONDICAO"; readonly id: string }
   /** O teste que evita uma condição, ou a põe na ficha. */
   | { readonly janela: "RESISTIR" }
-  | { readonly janela: "DESCANSO" }
+  | { readonly janela: "DESCANSO"; readonly tipo?: DescansoEnum }
   | { readonly janela: "HABILIDADE"; readonly codigo: string }
   | { readonly janela: "EFEITO" };
 
@@ -230,6 +234,66 @@ export class JogoAgente {
       ...this.listarPersonalidade(),
     ];
   });
+
+  /** O que saiu da última fórmula escrita ou salva. */
+  private readonly _livres = signal<readonly RolagemLivre[]>([]);
+  readonly livres = this._livres.asReadonly();
+
+  /** A fórmula que o cartão Rolar e o montador editam juntos. */
+  private readonly _formula = signal("");
+  readonly formula = this._formula.asReadonly();
+  private readonly _erroFormula = signal("");
+  readonly erroFormula = this._erroFormula.asReadonly();
+
+  /** Os botões que abrem o montador moram nos cartões e a janela, fora deles. */
+  readonly montadorAberto = signal(false);
+  private readonly _pedidoMontador = signal({ vez: 0, abrir: false });
+  readonly pedidoMontador = this._pedidoMontador.asReadonly();
+
+  /** A combinação que o montador está guardando: sem id, é nova. `null` quando não veio da lista. */
+  readonly combinacao = signal<{ readonly id: string | null; readonly nome: string } | null>(null);
+
+  alternarMontador(): void {
+    this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: false }));
+  }
+
+  /** Abre o montador com uma combinação salva, ou vazio para fazer uma nova. */
+  montarCombinacao(salva?: AgenteRolagemSalvaDto): void {
+    this.combinacao.set({ id: salva?.id ?? null, nome: salva?.nome ?? "" });
+    this.alterarFormula(salva?.expressao ?? "");
+    this._pedidoMontador.update(({ vez }) => ({ vez: vez + 1, abrir: true }));
+  }
+
+  alterarFormula(texto: string): void {
+    this._formula.set(texto);
+    this._erroFormula.set("");
+  }
+
+  rolarFormulaEscrita(): void {
+    if (!this._formula().trim()) {
+      this._erroFormula.set("Escreva uma fórmula, como 3d20 + 10, ou toque nos dados.");
+      return;
+    }
+    this._erroFormula.set(this.rolarFormulaLivre("Rolagem", this._formula()));
+  }
+
+  /** Rola uma fórmula com os números do agente. Devolve por que ela não se lê, ou "". */
+  rolarFormulaLivre(titulo: string, texto: string): string {
+    const [agente, ficha] = [this.store.agente(), this.store.ficha()];
+    if (!agente || !ficha || !this.store.podeEditar()) return "";
+    let livres: readonly RolagemLivre[];
+    try {
+      livres = rolarLivre(texto, agente.atributos, ficha.escolhas.nivel);
+    } catch (erro) {
+      return erro instanceof Error ? erro.message : "Não entendi a fórmula.";
+    }
+    // O histórico guarda a mais nova em cima: a primeira repetição entra por último.
+    for (const { detalhe, total, critico, resultado } of [...livres].reverse()) {
+      this.registrar({ titulo, detalhe, total: String(total), critico, resultado });
+    }
+    this._livres.set(livres);
+    return "";
+  }
 
   abrir(pedido: PedidoJogo): void {
     if (this.store.podeEditar()) this._pedido.set(pedido);

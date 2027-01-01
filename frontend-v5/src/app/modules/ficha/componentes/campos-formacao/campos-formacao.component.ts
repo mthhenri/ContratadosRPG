@@ -2,10 +2,12 @@ import { Component, computed, input, output } from "@angular/core";
 import type { ClasseEnum } from "@contratados-rpg/shared/motores/v5/enums";
 import type { AgenteFormacaoDto } from "@contratados-rpg/shared/motores/v5/gravacao";
 
-import { listarArquetipos, montarFormacao, OPCOES_CLASSE } from "../../formacao";
+import {
+  arquetipoEscolhido, classeDeContrato, listarArquetipos, montarFormacao, OPCOES_CLASSE,
+} from "../../formacao";
 import { Escolha } from "../escolha/escolha.component";
 
-/** Classe e, quando ela não é um Experimento, arquétipo. */
+/** A classe de contrato e o arquétipo ou a subclasse dela, onde entra o Experimento. */
 @Component({
   selector: "app-campos-formacao",
   imports: [Escolha],
@@ -13,17 +15,15 @@ import { Escolha } from "../escolha/escolha.component";
     <app-escolha
       rotulo="Classe"
       [opcoes]="classes"
-      [valor]="formacao().classe"
+      [valor]="classe()"
       (escolheu)="escolherClasse($event)"
     />
-    @if (arquetipos().length > 0) {
-      <app-escolha
-        rotulo="Arquétipo"
-        [opcoes]="arquetipos()"
-        [valor]="formacao().arquetipo ?? ''"
-        (escolheu)="escolherArquetipo($event)"
-      />
-    }
+    <app-escolha
+      rotulo="Arquétipo ou subclasse"
+      [opcoes]="arquetipos()"
+      [valor]="arquetipo()"
+      (escolheu)="escolherArquetipo($event)"
+    />
   `,
   styles: `
     :host {
@@ -38,6 +38,8 @@ export class CamposFormacao {
   readonly mudou = output<AgenteFormacaoDto>();
 
   protected readonly classes = OPCOES_CLASSE;
+  protected readonly classe = computed(() => classeDeContrato(this.formacao().classe));
+  protected readonly arquetipo = computed(() => arquetipoEscolhido(this.formacao()));
   protected readonly arquetipos = computed(() => listarArquetipos(this.formacao().classe));
 
   protected escolherClasse(classe: string): void {

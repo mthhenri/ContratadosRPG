@@ -9,6 +9,7 @@ import {
 import {
   adicionarLesao,
   calcularCustoProtese,
+  calcularLesaoGolpe,
   contarMortaisAtivas,
   DESVANTAGENS_PROTESE,
   EFEITO_LESAO,
@@ -62,6 +63,21 @@ export class Lesoes {
     () => this.store.ficha()?.estado.lesoes ?? [],
   );
   protected readonly contagem = computed(() => String(this.lesoes().length));
+  /** O menor dano de um golpe que causa cada grau, pela Vida máxima de agora. */
+  protected readonly golpes = computed(() => {
+    const vidaMaxima = this.store.agente()?.vidaMaxima.total;
+    if (!vidaMaxima) return null;
+    let dano = 0;
+    const achar = (grau: GrauLesaoEnum) => {
+      while (calcularLesaoGolpe({ dano, vidaMaxima }) !== grau) dano++;
+      return dano;
+    };
+    return {
+      leve: achar(GrauLesaoEnum.LEVE),
+      grave: achar(GrauLesaoEnum.GRAVE),
+      mortal: achar(GrauLesaoEnum.MORTAL),
+    };
+  });
   protected readonly incapacitado = computed(
     () => contarMortaisAtivas(this.lesoes()) >= LIMITE_LESOES_MORTAIS,
   );

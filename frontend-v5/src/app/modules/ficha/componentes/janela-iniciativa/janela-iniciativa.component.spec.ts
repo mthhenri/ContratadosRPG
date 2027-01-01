@@ -12,23 +12,21 @@ describe("JanelaIniciativa", () => {
 
   function montar(lugar?: LugarNoCombate) {
     const { atributos } = criarFichaVazia("").escolhas;
-    const montada = montarParte(JanelaIniciativa, { lugar, escolhas: { atributos: {
+    marcarDados([1, 6], [5, 6], [6, 6]);
+    return montarParte(JanelaIniciativa, { lugar, escolhas: { atributos: {
       ...atributos, [AtributoEnum.DESTREZA]: 2, [AtributoEnum.SENTIDOS]: 1,
     } } });
-    marcarDados([1, 6], [5, 6], [6, 6]);
-    montada.clicar("Rolar 2D6");
-    return montada;
   }
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("no combate, manda o total que ficou depois da rerolagem, ao fechar", () => {
+  it("no combate, manda o total assim que não há mais o que rolar de novo, e uma vez só", () => {
     const { combate, ler, raiz, tela } = montar(FALTA);
     expect(ler('p[role="status"]')).toContain("Resta 1");
     raiz.querySelector<HTMLButtonElement>("app-dados-rolados button")!.click();
     tela.detectChanges();
-    expect(ler('p[role="status"]')).toBe("Ao fechar, ela entra na ordem do combate.");
-    expect(combate.dizerIniciativa).not.toHaveBeenCalled();
+    expect(ler('p[role="status"]')).toBe("Entrou na ordem do combate.");
+    expect(combate.dizerIniciativa).toHaveBeenCalledExactlyOnceWith(7, 11);
     tela.destroy();
     expect(combate.dizerIniciativa).toHaveBeenCalledExactlyOnceWith(7, 11);
   });

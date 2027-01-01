@@ -1,0 +1,33 @@
+@use "../marca-habilidade";
+@use "tema/breakpoints" as bp;
+
+.marcas {
+    &__lista {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__linha {
+        justify-content: flex-start;
+        gap: var(--space-12);
+        min-height: 36px;
+        padding-inline: 0;
+        text-align: left;
+        text-transform: none;
+        letter-spacing: normal;
+        color: var(--text);
+
+        @include bp.celular {
+            min-height: 44px;
+        }
+    }
+
+    &__nome {
+        flex: 1;
+    }
+
+    &__efeito {
+        font: 600 14px var(--font-sans);
+        color: var(--text-mute);
+    }
+}
