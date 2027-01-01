@@ -1,5 +1,20 @@
 # HISTORY.md — Histórico do Projeto
 
+## 2027-01-01 — Site 5.0.0: menus da barra lateral com título, ícones e respiro
+
+Pedido do autor. O desenho aprovado (`docs/design/examples/site-v5/copia/`) não tem ícone nos itens nem etiqueta no
+menu ao lado: **o ajuste vale sobre a cópia**.
+
+- O título do menu ao lado (barra recolhida) virou a etiqueta do `app-cartao` (`[titulo]`), a mesma do "Mais" do
+  celular. Nome de campanha comprido quebra dentro dela.
+- Os itens ganharam o ícone que já tinham no dado, na gaveta aberta e no menu ao lado, e 4 px entre um e outro.
+- "Admin" passou a "Área Admin", também na barra de baixo do celular.
+- A grade do "Mais" do celular também ganhou os ícones. Nela a versão de Novidades desceu para baixo do rótulo: ao
+  lado, a palavra quebrava no meio.
+
+Conferido no site rodando: 1920×1080 (dois temas), 1366×768 e 960×1080 (campanha de nome longo) e 360×800.
+Testes do layout e do tema 53/53 (com `NODE_OPTIONS=--no-experimental-webstorage`), lint sem erro e build.
+
 ## 2027-01-01 — Site 5.0.0: toda janela sai animada; botões do guia
 
 - **Saída das janelas:** o `app-modal` só animava na abertura. Agora o "×", o fundo e o Escape esperam a descida para

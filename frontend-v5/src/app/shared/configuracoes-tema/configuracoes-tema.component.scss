@@ -20,6 +20,10 @@
 .config-gatilho {
     @include linha;
 
+    &__icone {
+        @include icone;
+    }
+
     &__atual {
         @include nota;
     }

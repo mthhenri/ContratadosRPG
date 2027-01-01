@@ -66,8 +66,7 @@
                         [style.--topo.px]="aoLado()!.topo"
                         [style.--linhas]="gaveta.itens.length"
                     >
-                        <app-cartao class="barra-lateral__placa">
-                            <h2 class="barra-lateral__ao-lado-titulo">{{ gaveta.titulo }}</h2>
+                        <app-cartao class="barra-lateral__placa" [titulo]="gaveta.titulo">
                             <ul class="barra-lateral__itens">
                                 @for (item of gaveta.itens; track item.rotulo) {
                                     <li>

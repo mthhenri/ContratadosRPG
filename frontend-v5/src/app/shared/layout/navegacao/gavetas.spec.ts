@@ -26,7 +26,7 @@ describe("montarGavetas", () => {
   it("só o administrador vê Admin", () => {
     const admin = { ...BASE, usuario: { nome: "Nina", tipo: TipoUsuarioEnum.ADMIN } };
 
-    expect(rotulos(admin, 0)).toEqual(["Campanhas", "Fichas", "Admin"]);
+    expect(rotulos(admin, 0)).toEqual(["Campanhas", "Fichas", "Área Admin"]);
     expect(rotulos({ ...BASE, usuario: { nome: "N", tipo: TipoUsuarioEnum.TESTER } }, 0))
       .toEqual(["Campanhas", "Fichas"]);
   });

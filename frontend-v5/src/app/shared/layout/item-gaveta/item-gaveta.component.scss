@@ -53,10 +53,16 @@
         margin-left: auto;
         border-radius: 50%;
         background: var(--accent);
+    }
+}
 
-        + .item-gaveta__nota {
-            margin-left: 0;
-        }
+:host(:not(.item-gaveta-atalho)) {
+    .item-gaveta__icone {
+        @include icone;
+    }
+
+    .item-gaveta--sair .item-gaveta__icone {
+        color: inherit;
     }
 }
 

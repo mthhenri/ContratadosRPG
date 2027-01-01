@@ -94,7 +94,7 @@ function montarContratados(contexto: ContextoNavegacao): GavetaNavegacao {
       },
       { rotulo: "Fichas", icone: "ficha", rota: ["/fichas"], detalhe: contexto.ficha ?? undefined },
       ...(admin
-        ? [{ rotulo: "Admin", icone: "conta-admin", rota: ["/admin/usuarios"] } as ItemNavegacao]
+        ? [{ rotulo: "Área Admin", icone: "conta-admin", rota: ["/admin/usuarios"] } as ItemNavegacao]
         : []),
     ],
   };

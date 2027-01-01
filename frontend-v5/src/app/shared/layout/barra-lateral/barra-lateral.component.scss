@@ -110,6 +110,9 @@
     }
 
     &__itens {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
         margin: 0;
         padding: 0 6px var(--space-8);
         list-style: none;
@@ -149,7 +152,7 @@
     &__ao-lado {
         // Sobe quando não cabe abaixo do botão.
         position: fixed;
-        top: max(10px, min(var(--topo), calc(100dvh - var(--linhas) * 40px - 70px)));
+        top: max(10px, min(var(--topo), calc(100dvh - var(--linhas) * 44px - 70px)));
         left: 74px;
         z-index: 45;
         width: 238px;
@@ -158,14 +161,14 @@
         filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.45));
         animation: barra-lateral-abrir 0.14s ease-out;
         --item-altura: 40px;
-    }
+        --cartao-vao: var(--space-8);
 
-    &__ao-lado-titulo {
-        margin: 0;
-        padding: 13px 16px 7px;
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        // Nome de campanha comprido quebra dentro da etiqueta, sem vazar dos 238px.
+        ::ng-deep .cartao__titulo {
+            min-width: 0;
+            padding-block: var(--space-4);
+            overflow-wrap: anywhere;
+        }
     }
 }
 

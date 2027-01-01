@@ -10,9 +10,7 @@
     aria-label="Configurações de tema"
     (click)="abrir()"
 >
-    @if (variante() === "parede") {
-        <app-icone nome="tema" />
-    }
+    <app-icone nome="tema" [class.config-gatilho__icone]="variante() === 'linha'" />
     <span>Tema</span>
     @if (variante() === "linha") {
         <span class="config-gatilho__atual">{{ tema.base() }}</span>

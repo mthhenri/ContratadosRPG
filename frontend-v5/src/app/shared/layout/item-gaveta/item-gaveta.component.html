@@ -1,17 +1,19 @@
 <ng-template #conteudo>
-    @if (forma() === "atalho") {
-        <app-icone [nome]="item().icone" />
-    }
+    <app-icone class="item-gaveta__icone" [nome]="item().icone" />
     <span class="item-gaveta__rotulo">
         {{ item().rotulo }}
         @if (item().detalhe && forma() === "linha") {
             <span class="item-gaveta__detalhe">{{ item().detalhe }}</span>
         }
+        <!-- Na grade a nota não cabe ao lado do rótulo: vai embaixo. -->
+        @if (item().nota && forma() === "grade") {
+            <span class="item-gaveta__detalhe">{{ item().nota }}</span>
+        }
     </span>
     @if (item().ponto && forma() === "grade") {
         <span class="item-gaveta__ponto" role="img" aria-label="Há novidade"></span>
     }
-    @if (item().nota && forma() !== "atalho") {
+    @if (item().nota && forma() === "linha") {
         <span class="item-gaveta__nota">{{ item().nota }}</span>
     }
 </ng-template>
