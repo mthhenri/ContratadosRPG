@@ -84,3 +84,191 @@ export interface CenaDocumentoFocoInternoDefinirDto {
     readonly cenaId: number;
     readonly id: number | null;
 }
+
+/** Entrada da criação com a campanha da rota. */
+export interface CenaCampanhaCriarDto {
+  readonly campanhaId: number;
+  readonly nome: string;
+  readonly tipo: CenaTipoEnum;
+  readonly ativarImediatamente: boolean;
+}
+
+/** A criação já conferida, pronta para gravar; `motor` diz se o tipo tem iniciativa. */
+export interface CenaGravarDto {
+  readonly campanhaId: number;
+  readonly nome: string;
+  readonly tipo: CenaTipoEnum;
+  readonly ativarImediatamente: boolean;
+  readonly motor?: TipoMotorEnum;
+}
+
+/** A cena criada e a que deixou de ser a ativa, se houve troca. */
+export interface CenaGravadaDto {
+  readonly cenaCriada: CenaLinhaDto;
+  readonly cenaEncerrada: CenaLinhaDto | null;
+}
+
+/** A abertura já conferida. */
+export interface CenaAberturaGravarDto {
+  readonly id: number;
+  readonly campanhaId: number;
+}
+
+/** A cena aberta e a que deixou de ser a ativa. */
+export interface CenaAberturaGravadaDto {
+  readonly cenaAberta: CenaLinhaDto;
+  readonly cenaEncerrada: CenaLinhaDto | null;
+}
+
+/** O encerramento já conferido. */
+export interface CenaEncerramentoGravarDto {
+  readonly id: number;
+}
+
+/** A troca de tipo já conferida. */
+export interface CenaTipoGravarDto {
+  readonly id: number;
+  readonly tipo: CenaTipoEnum;
+}
+
+/** A cena com o tipo novo e o encontro que a troca encerrou, se a mesa o via. */
+export interface CenaTipoGravadoDto {
+  readonly cenaAlterada: CenaLinhaDto;
+  readonly encontroEncerradoId: number | null;
+}
+
+/** A nova fila de planejadas, já conferida. */
+export interface CenaOrdemGravarDto {
+  readonly ordem: readonly number[];
+}
+
+/** As cenas alteradas por uma gravação, para avisar a mesa. */
+export interface CenaAlteracoesEmitirDto {
+  readonly cenas: readonly (CenaLinhaDto | null)[];
+}
+
+/** O tipo e o motor de regras, para saber se há iniciativa. */
+export interface CenaIniciativaValidarDto {
+  readonly tipo: CenaTipoEnum;
+  readonly motor?: TipoMotorEnum;
+}
+
+/** As cenas de uma campanha. */
+export interface CenaListarDto {
+  readonly campanhaId: number;
+}
+
+/** As cenas de uma campanha no recorte de um papel. */
+export interface CenaCampanhaListarDto {
+  readonly campanhaId: number;
+  readonly incluirPlanejadas: boolean;
+  readonly incluirEncerradas: boolean;
+}
+
+/** A cena em andamento da campanha. */
+export interface CenaAtivaRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** A última posição usada na fila da campanha. */
+export interface CenaOrdemMaiorRecuperarDto {
+  readonly campanhaId: number;
+}
+
+/** A linha a travar até o fim da transação. */
+export interface CenaTravarDto {
+  readonly id: number;
+}
+
+/** A cena cujo palco e foco são zerados. */
+export interface CenaDocumentoMarcasLimparDto {
+  readonly cenaId: number;
+}
+
+/** A coluna Documentos de uma cena, como quem pede a vê. */
+export interface CenaDocumentoListarDto {
+  readonly cenaId: number;
+}
+
+/** A coluna completa, só depois de ação do mestre. */
+export interface CenaDocumentoColunaListarDto {
+  readonly cenaId: number;
+}
+
+/** Anexar um documento à cena da rota. */
+export interface CenaDocumentoVinculoAnexarDto {
+  readonly cenaId: number;
+  readonly documentoId: number;
+}
+
+/** O vínculo de um documento com uma cena. */
+export interface CenaDocumentoVinculoRecuperarDto {
+  readonly cenaId: number;
+  readonly documentoId: number;
+}
+
+/** Tirar um documento da cena. */
+export interface CenaDocumentoVinculoRemoverDto {
+  readonly cenaId: number;
+  readonly documentoId: number;
+}
+
+/** Abrir um documento no palco do mestre. */
+export interface CenaDocumentoVinculoFocarDto {
+  readonly cenaId: number;
+  readonly documentoId: number;
+}
+
+/** Revelar e apresentar um documento. */
+export interface CenaDocumentoVinculoApresentarDto {
+  readonly cenaId: number;
+  readonly documentoId: number;
+}
+
+/** A nova ordem da coluna de uma cena. */
+export interface CenaDocumentoVinculoReordenarDto {
+  readonly cenaId: number;
+  readonly ordem: readonly number[];
+}
+
+/** A nova ordem, já em ids de vínculo. */
+export interface CenaDocumentoOrdemGravarDto {
+  readonly ids: readonly number[];
+}
+
+/** O foco e o palco de um vínculo. */
+export interface CenaDocumentoApresentacaoGravarDto {
+  readonly cenaId: number;
+  readonly id: number | null;
+}
+
+/** Um vínculo pelo id. */
+export interface CenaDocumentoRecuperarDto {
+  readonly id: number;
+}
+
+/** A coluna de uma cena, com ou sem os ocultos. */
+export interface CenaDocumentoCenaListarDto {
+  readonly cenaId: number;
+  readonly apenasRevelados: boolean;
+}
+
+/** A última posição usada na coluna. */
+export interface CenaDocumentoOrdemMaiorRecuperarDto {
+  readonly cenaId: number;
+}
+
+/** O vínculo marcado no palco da cena. */
+export interface CenaDocumentoPalcoRecuperarDto {
+  readonly cenaId: number;
+}
+
+/** O vínculo que está no palco. */
+export interface CenaDocumentoPalcoRecuperadoDto {
+  readonly id: number;
+}
+
+/** Exclusão lógica de um vínculo. */
+export interface CenaDocumentoVinculoExcluirDto {
+  readonly id: number;
+}

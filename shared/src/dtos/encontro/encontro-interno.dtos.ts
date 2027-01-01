@@ -171,3 +171,14 @@ export interface EncontroEventoInternoRegistrarDto {
   readonly turno: number;
   readonly texto: string;
 }
+
+/** A rota de encontro antiga, com a campanha dela. */
+export interface EncontroCampanhaCriarDto {
+  readonly campanhaId: number;
+  readonly nome: string;
+}
+
+/** Exclusão lógica da montagem que a mesa nunca viu. */
+export interface EncontroExcluirDto {
+    readonly id: number;
+}

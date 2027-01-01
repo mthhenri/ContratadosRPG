@@ -1871,6 +1871,573 @@ export const schemasContratosPublicos = {
         "additionalProperties": false,
         "description": "Linha crua de `cena_documento`, já com os campos do documento resolvidos pelo `JOIN` (m7-25)."
     },
+    "CenaCampanhaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "COMBATE",
+                    "INVESTIGACAO",
+                    "FURTIVA",
+                    "PERSEGUICAO",
+                    "RESISTENCIA"
+                ]
+            },
+            "ativarImediatamente": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "nome",
+            "tipo",
+            "ativarImediatamente"
+        ],
+        "additionalProperties": false,
+        "description": "Entrada da criação com a campanha da rota."
+    },
+    "CenaGravarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "COMBATE",
+                    "INVESTIGACAO",
+                    "FURTIVA",
+                    "PERSEGUICAO",
+                    "RESISTENCIA"
+                ]
+            },
+            "ativarImediatamente": {
+                "type": "boolean"
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ]
+            }
+        },
+        "required": [
+            "campanhaId",
+            "nome",
+            "tipo",
+            "ativarImediatamente"
+        ],
+        "additionalProperties": false,
+        "description": "A criação já conferida, pronta para gravar; `motor` diz se o tipo tem iniciativa."
+    },
+    "CenaGravadaDto": {
+        "type": "object",
+        "properties": {
+            "cenaCriada": {
+                "$ref": "#/components/schemas/CenaLinhaDto"
+            },
+            "cenaEncerrada": {
+                "$ref": "#/components/schemas/CenaLinhaDto"
+            }
+        },
+        "required": [
+            "cenaCriada",
+            "cenaEncerrada"
+        ],
+        "additionalProperties": false,
+        "description": "A cena criada e a que deixou de ser a ativa, se houve troca."
+    },
+    "CenaAberturaGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id",
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A abertura já conferida."
+    },
+    "CenaAberturaGravadaDto": {
+        "type": "object",
+        "properties": {
+            "cenaAberta": {
+                "$ref": "#/components/schemas/CenaLinhaDto"
+            },
+            "cenaEncerrada": {
+                "$ref": "#/components/schemas/CenaLinhaDto"
+            }
+        },
+        "required": [
+            "cenaAberta",
+            "cenaEncerrada"
+        ],
+        "additionalProperties": false,
+        "description": "A cena aberta e a que deixou de ser a ativa."
+    },
+    "CenaEncerramentoGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O encerramento já conferido."
+    },
+    "CenaTipoGravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            },
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "COMBATE",
+                    "INVESTIGACAO",
+                    "FURTIVA",
+                    "PERSEGUICAO",
+                    "RESISTENCIA"
+                ]
+            }
+        },
+        "required": [
+            "id",
+            "tipo"
+        ],
+        "additionalProperties": false,
+        "description": "A troca de tipo já conferida."
+    },
+    "CenaTipoGravadoDto": {
+        "type": "object",
+        "properties": {
+            "cenaAlterada": {
+                "$ref": "#/components/schemas/CenaLinhaDto"
+            },
+            "encontroEncerradoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaAlterada",
+            "encontroEncerradoId"
+        ],
+        "additionalProperties": false,
+        "description": "A cena com o tipo novo e o encontro que a troca encerrou, se a mesa o via."
+    },
+    "CenaOrdemGravarDto": {
+        "type": "object",
+        "properties": {
+            "ordem": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            }
+        },
+        "required": [
+            "ordem"
+        ],
+        "additionalProperties": false,
+        "description": "A nova fila de planejadas, já conferida."
+    },
+    "CenaAlteracoesEmitirDto": {
+        "type": "object",
+        "properties": {
+            "cenas": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CenaLinhaDto"
+                }
+            }
+        },
+        "required": [
+            "cenas"
+        ],
+        "additionalProperties": false,
+        "description": "As cenas alteradas por uma gravação, para avisar a mesa."
+    },
+    "CenaIniciativaValidarDto": {
+        "type": "object",
+        "properties": {
+            "tipo": {
+                "type": "string",
+                "enum": [
+                    "COMBATE",
+                    "INVESTIGACAO",
+                    "FURTIVA",
+                    "PERSEGUICAO",
+                    "RESISTENCIA"
+                ]
+            },
+            "motor": {
+                "type": "string",
+                "enum": [
+                    "V4",
+                    "V5"
+                ]
+            }
+        },
+        "required": [
+            "tipo"
+        ],
+        "additionalProperties": false,
+        "description": "O tipo e o motor de regras, para saber se há iniciativa."
+    },
+    "CenaListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "As cenas de uma campanha."
+    },
+    "CenaCampanhaListarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "incluirPlanejadas": {
+                "type": "boolean"
+            },
+            "incluirEncerradas": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "incluirPlanejadas",
+            "incluirEncerradas"
+        ],
+        "additionalProperties": false,
+        "description": "As cenas de uma campanha no recorte de um papel."
+    },
+    "CenaAtivaRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A cena em andamento da campanha."
+    },
+    "CenaOrdemMaiorRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "campanhaId"
+        ],
+        "additionalProperties": false,
+        "description": "A última posição usada na fila da campanha."
+    },
+    "CenaTravarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "A linha a travar até o fim da transação."
+    },
+    "CenaDocumentoMarcasLimparDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId"
+        ],
+        "additionalProperties": false,
+        "description": "A cena cujo palco e foco são zerados."
+    },
+    "CenaDocumentoListarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId"
+        ],
+        "additionalProperties": false,
+        "description": "A coluna Documentos de uma cena, como quem pede a vê."
+    },
+    "CenaDocumentoColunaListarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId"
+        ],
+        "additionalProperties": false,
+        "description": "A coluna completa, só depois de ação do mestre."
+    },
+    "CenaDocumentoVinculoAnexarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "Anexar um documento à cena da rota."
+    },
+    "CenaDocumentoVinculoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "O vínculo de um documento com uma cena."
+    },
+    "CenaDocumentoVinculoRemoverDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "Tirar um documento da cena."
+    },
+    "CenaDocumentoVinculoFocarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "Abrir um documento no palco do mestre."
+    },
+    "CenaDocumentoVinculoApresentarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "documentoId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "documentoId"
+        ],
+        "additionalProperties": false,
+        "description": "Revelar e apresentar um documento."
+    },
+    "CenaDocumentoVinculoReordenarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "ordem": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            }
+        },
+        "required": [
+            "cenaId",
+            "ordem"
+        ],
+        "additionalProperties": false,
+        "description": "A nova ordem da coluna de uma cena."
+    },
+    "CenaDocumentoOrdemGravarDto": {
+        "type": "object",
+        "properties": {
+            "ids": {
+                "type": "array",
+                "items": {
+                    "type": "number"
+                }
+            }
+        },
+        "required": [
+            "ids"
+        ],
+        "additionalProperties": false,
+        "description": "A nova ordem, já em ids de vínculo."
+    },
+    "CenaDocumentoApresentacaoGravarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId",
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O foco e o palco de um vínculo."
+    },
+    "CenaDocumentoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Um vínculo pelo id."
+    },
+    "CenaDocumentoCenaListarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            },
+            "apenasRevelados": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "cenaId",
+            "apenasRevelados"
+        ],
+        "additionalProperties": false,
+        "description": "A coluna de uma cena, com ou sem os ocultos."
+    },
+    "CenaDocumentoOrdemMaiorRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId"
+        ],
+        "additionalProperties": false,
+        "description": "A última posição usada na coluna."
+    },
+    "CenaDocumentoPalcoRecuperarDto": {
+        "type": "object",
+        "properties": {
+            "cenaId": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "cenaId"
+        ],
+        "additionalProperties": false,
+        "description": "O vínculo marcado no palco da cena."
+    },
+    "CenaDocumentoPalcoRecuperadoDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "O vínculo que está no palco."
+    },
+    "CenaDocumentoVinculoExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Exclusão lógica de um vínculo."
+    },
     "CenaCriarDto": {
         "type": "object",
         "properties": {
@@ -3414,6 +3981,36 @@ export const schemasContratosPublicos = {
         ],
         "additionalProperties": false,
         "description": "Linha crua de `encontro_combatente` **já com a ficha resolvida** pelo `JOIN`. `fichaDados` é o\nJSONB da ficha — quem interpreta a forma (jogador × criatura) é a service, que conhece os dois\ncontratos. NPC ainda não tem contrato tipado (`m4-05`): cai no ramo genérico e usa só o que é\ncomum."
+    },
+    "EncontroCampanhaCriarDto": {
+        "type": "object",
+        "properties": {
+            "campanhaId": {
+                "type": "number"
+            },
+            "nome": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "campanhaId",
+            "nome"
+        ],
+        "additionalProperties": false,
+        "description": "A rota de encontro antiga, com a campanha dela."
+    },
+    "EncontroExcluirDto": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "number"
+            }
+        },
+        "required": [
+            "id"
+        ],
+        "additionalProperties": false,
+        "description": "Exclusão lógica da montagem que a mesa nunca viu."
     },
     "OrdemTurnoDto": {
         "type": "object",
