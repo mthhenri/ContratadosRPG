@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verificarComponentes } from "./componentes-a-mao.mjs";
 
 /** Confere destinos de documentação e artefatos na lista candidata ao versionamento. */
 export function verificarCaminhos(caminhos) {
@@ -111,9 +112,14 @@ export function verificarRepositorio(raiz, preparado = false) {
         .filter(caminho => preparado || existsSync(resolve(raiz, caminho)));
     const lerArquivo = caminho => preparado
         ? git(["show", `:${caminho}`]) : readFileSync(resolve(raiz, caminho));
+    // São centenas de fontes: no índice, o que não mudou na árvore é lido do disco, sem um `git show` por arquivo.
+    const diferencas = ["-c", "core.safecrlf=false", "diff", "--name-only", "-z"];
+    const mudados = preparado && new Set(git(diferencas).toString("utf8").split("\0"));
+    const lerFonte = caminho => preparado && !mudados.has(caminho)
+        ? readFileSync(resolve(raiz, caminho)) : lerArquivo(caminho);
     return [
         ...verificarCaminhos(caminhos), ...verificarEspelhos(caminhos, lerArquivo),
-        ...verificarCopiasGeradas(caminhos, lerArquivo)
+        ...verificarCopiasGeradas(caminhos, lerArquivo), ...verificarComponentes(caminhos, lerFonte)
     ];
 }
 
@@ -132,7 +138,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             console.error(erros.join("\n"));
             process.exitCode = 1;
         } else {
-            console.log(`Organização e espelhos aprovados (${preparado ? "índice" : "árvore local"}).`);
+            console.log(`Organização, espelhos e componentes aprovados (${preparado ? "índice" : "árvore local"}).`);
         }
     }
 }

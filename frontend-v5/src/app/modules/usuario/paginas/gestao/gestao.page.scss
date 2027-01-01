@@ -23,32 +23,6 @@
     align-items: end;
     margin-bottom: 16px;
 }
-.gestao label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font: 600 10px var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    color: var(--text-mute);
-}
-.gestao input,
-.gestao select {
-    min-height: 42px;
-    padding: 9px 11px;
-    color: var(--text);
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
-    font: 14px var(--font-mono);
-}
-.gestao__lixeira {
-    flex-direction: row !important;
-    align-items: center;
-}
-.gestao__lixeira input {
-    min-height: auto;
-}
 .gestao__lista {
     list-style: none;
     margin: 0;
@@ -65,6 +39,7 @@
 }
 .gestao__linha {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
     padding: 12px 16px;
@@ -73,7 +48,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    flex: 1;
+    // A base impede que os botões espremam o nome até zero: sem espaço, as ações descem de linha.
+    flex: 1 1 160px;
 }
 .gestao__identidade strong {
     font: 700 14px var(--font-mono);
@@ -88,6 +64,7 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+    justify-content: flex-end;
 }
 .gestao__painel,
 .gestao__confirmacao {
@@ -107,8 +84,7 @@
 .gestao__senha {
     position: relative;
 }
-.gestao__senha input {
-    width: 100%;
+.gestao__senha .campo__controle {
     padding-right: 44px;
 }
 .gestao__senha-olho {
@@ -124,22 +100,6 @@
 }
 .gestao__paginacao {
     margin-top: 16px;
-}
-.gestao__comandos .botao,
-.gestao__acoes .botao {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 38px;
-    padding: 8px 12px;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-}
-.gestao__acao--perigo {
-    background: var(--accent-dim);
 }
 @include bp.mobile {
     .gestao__filtros,
@@ -163,42 +123,26 @@
     }
     .gestao__acoes .botao {
         flex: 1;
-        min-height: bp.$alvo-toque;
-    }
-    .gestao__comandos .botao {
-        min-height: bp.$alvo-toque;
-    }
-    .gestao input,
-    .gestao select {
-        min-height: bp.$alvo-toque;
     }
 }
 
 @media (min-width: 561px) {
+    // Quebra linha quando os quatro não cabem: a coluna é estreita até perto de 1000px de janela.
     .gestao__filtros {
-        grid-template-columns: minmax(240px, 1fr) max-content max-content 42px;
+        display: flex;
+        flex-wrap: wrap;
 
-        select {
-            width: max-content;
-            min-width: 100%;
+        > app-campo {
+            flex: 0 1 200px;
+        }
+
+        > app-campo:first-child {
+            flex: 1 1 240px;
         }
     }
 
     .gestao__grade {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-.gestao__limpar-filtros {
-    width: 42px;
-    height: 42px;
-    background: var(--surface-2);
-}
-
-@include bp.mobile {
-    .gestao__limpar-filtros {
-        width: bp.$alvo-toque;
-        height: bp.$alvo-toque;
     }
 }
 
@@ -224,34 +168,6 @@
     gap: 6px;
 }
 
-.gestao__tipo {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 8px;
-    color: var(--accent);
-    background: transparent;
-    border: 1px solid var(--accent-border);
-    border-radius: var(--radius-compact);
-    font: 600 10px var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.gestao__tipo[data-tipo="ADMIN"],
-.gestao__tipo-menu button[data-tipo="ADMIN"] {
-    color: var(--text);
-    border-color: color-mix(in srgb, var(--text) 40%, transparent);
-    background: color-mix(in srgb, var(--text) 7%, transparent);
-}
-
-.gestao__tipo[data-tipo="TESTER"],
-.gestao__tipo-menu button[data-tipo="TESTER"] {
-    color: var(--energy);
-    border-color: color-mix(in srgb, var(--energy) 40%, transparent);
-    background: color-mix(in srgb, var(--energy) 10%, transparent);
-}
-
 .gestao__tipo-menu {
     position: absolute;
     z-index: 20;
@@ -262,25 +178,10 @@
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-control);
+}
 
-    button {
-        width: 100%;
-        min-height: 38px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 10px;
-        color: var(--text);
-        background: transparent;
-        border: 0;
-        border-radius: var(--radius-control);
-        font: 12px var(--font-mono);
-        cursor: pointer;
-
-        &:hover {
-            background: var(--surface-2);
-        }
-    }
+.gestao__tipo-item {
+    width: 100%;
 }
 
 @media (min-width: 561px) {
@@ -319,7 +220,7 @@
             margin-bottom: 0;
         }
 
-        > label {
+        > app-campo {
             flex: 0 1 50%;
             max-width: 50%;
         }
@@ -336,11 +237,6 @@
     .gestao__tipo-container {
         width: 100%;
         flex: none;
-    }
-
-    .gestao__tipo,
-    .gestao__tipo-menu button {
-        min-height: bp.$alvo-toque;
     }
 
     .gestao__tipo-menu {
@@ -378,7 +274,7 @@
         gap: 14px;
 
         > .gestao__grade,
-        > label,
+        > app-campo,
         > .gestao__acoes {
             width: 100%;
             margin-bottom: 0;
@@ -399,30 +295,6 @@
 
     .gestao__confirmacao > .gestao__acoes .botao {
         width: 100%;
-    }
-}
-
-.gestao__tipo-confirmar,
-.gestao__tipo-cancelar {
-    width: 34px;
-    height: 34px;
-}
-
-.gestao__tipo-confirmar {
-    color: var(--accent-text);
-    background: var(--accent);
-    border: 0;
-}
-
-.gestao__tipo-cancelar {
-    font: 20px/1 var(--font-sans);
-}
-
-@include bp.mobile {
-    .gestao__tipo-confirmar,
-    .gestao__tipo-cancelar {
-        width: bp.$alvo-toque;
-        height: bp.$alvo-toque;
     }
 }
 

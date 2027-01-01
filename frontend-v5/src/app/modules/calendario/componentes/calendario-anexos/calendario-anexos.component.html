@@ -3,12 +3,18 @@
         @for (anexo of anexos(); track anexo.id) {
             <li class="anexos__item" [class.anexos__item--bloqueado]="anexo.bloqueado">
                 @if (anexo.bloqueado) {
-                    <span class="anexos__alvo" [attr.aria-label]="'Anexo bloqueado: ' + rotulo(anexo)">
+                    <span
+                        app-linha
+                        class="anexos__alvo"
+                        [tracejada]="true"
+                        [attr.aria-label]="'Anexo bloqueado: ' + rotulo(anexo)"
+                    >
                         <app-icone [nome]="icone(anexo)" />
                         <span class="anexos__texto">{{ rotulo(anexo) }}</span>
                     </span>
                 } @else {
                     <button
+                        app-linha
                         type="button"
                         class="anexos__alvo anexos__alvo--botao"
                         [attr.aria-label]="'Abrir ' + tipoRotulo(anexo) + ': ' + rotulo(anexo)"

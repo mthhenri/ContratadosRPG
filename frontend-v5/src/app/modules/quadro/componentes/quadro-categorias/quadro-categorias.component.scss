@@ -26,11 +26,6 @@
     &__nome {
         flex: 1;
         min-width: 0;
-        min-height: 32px;
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
     }
 
     &__leitura {

@@ -1,0 +1,39 @@
+{
+    "crus": {
+        "frontend-v5/src/app/modules/calendario/componentes/calendario-faixa-hoje/calendario-faixa-hoje.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/roda-maestria/roda-maestria.component.html": 1,
+        "frontend-v5/src/app/modules/quadro/componentes/quadro-mural/quadro-mural.component.html": 5,
+        "frontend-v5/src/app/shared/historico-rolagens-sidebar/historico-rolagens-sidebar.component.html": 1
+    },
+    "redesenhados": {
+        "frontend-v5/src/app/modules/campanha/componentes/cartao-combatente/cartao-combatente.component.html": 3,
+        "frontend-v5/src/app/modules/campanha/componentes/cartao-mesa/cartao-mesa.component.html": 1,
+        "frontend-v5/src/app/modules/campanha/componentes/documentos-e-caderno/documentos-e-caderno.component.html": 1,
+        "frontend-v5/src/app/modules/cena/componentes/casca-investigacao/casca-investigacao.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/ataques/ataques.component.html": 2,
+        "frontend-v5/src/app/modules/ficha/componentes/atributos/atributos.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/campo-imagem/campo-imagem.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/catalogo-habilidades/catalogo-habilidades.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/condicoes/condicoes.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/dados-rolados/dados-rolados.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/defesas/defesas.component.html": 3,
+        "frontend-v5/src/app/modules/ficha/componentes/descanso/descanso.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/dinheiro/dinheiro.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/energia-turno/energia-turno.component.ts": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/identidade/identidade.component.html": 2,
+        "frontend-v5/src/app/modules/ficha/componentes/janela-golpe/janela-golpe.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/marcas/marcas.component.ts": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/numero-ficha/numero-ficha.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/painel-lista/painel-lista.component.ts": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/resultado-rolado/resultado-rolado.component.ts": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/roda-maestria/roda-maestria.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/saude/saude.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/componentes/tipo-habilidade/tipo-habilidade.component.html": 1,
+        "frontend-v5/src/app/modules/ficha/paginas/criar/criar.page.html": 1,
+        "frontend-v5/src/app/modules/quadro/componentes/quadro-tela/quadro-tela.component.html": 1,
+        "frontend-v5/src/app/shared/configuracoes-tema/configuracoes-tema.component.html": 1,
+        "frontend-v5/src/app/shared/layout/barra-celular/barra-celular.component.html": 1,
+        "frontend-v5/src/app/shared/layout/barra-lateral/barra-lateral.component.html": 3,
+        "frontend-v5/src/app/shared/layout/item-gaveta/item-gaveta.component.html": 4
+    }
+}

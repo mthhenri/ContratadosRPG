@@ -28,6 +28,9 @@ import { Icone } from '../../shared/icone/icone.component';
 import { Tooltip } from '../../shared/tooltip/tooltip.directive';
 import { CadernoParticipantes } from './caderno-participantes.component';
 import { Botao } from '../../shared/ui/botao/botao.component';
+import { Campo, CampoRotulado } from '../../shared/ui/campo/campo.component';
+import { Paginador } from '../../shared/ui/paginador/paginador.component';
+import { Seletor } from '../../shared/ui/seletor/seletor.component';
 import { BotaoIcone } from '../../shared/ui/botao-icone/botao-icone.component';
 import { EstadoVazio } from '../../shared/ui/estado-vazio/estado-vazio.component';
 import { Segmentado } from '../../shared/ui/segmentado/segmentado.component';
@@ -46,6 +49,8 @@ import {
 import { derivarTituloDeArquivo } from './importar-markdown';
 import type { EditorMarkdownSelecao } from '../../shared/ui/editor-markdown/editor-markdown.component';
 import { CadernoVinculoBiblioteca, PREFIXO_DOCUMENTO_CADERNO, lerDocumentoDoVinculo } from './caderno-vinculo-biblioteca.component';
+import { Linha } from '../../shared/ui/linha/linha.component';
+import { Chip } from '../../shared/ui/chip/chip.component';
 
 type ModoCaderno = 'MEU' | 'ESQUADRAO' | 'JOGADORES';
 
@@ -64,7 +69,11 @@ interface TrocaPaginaPendente {
   selector: 'app-caderno-conteudo',
   standalone: true,
   imports: [
-    Botao,
+    Chip, Linha, Botao,
+    Campo,
+    CampoRotulado,
+    Paginador,
+    Seletor,
     BotaoIcone,
     CadernoParticipantes,
     DatePipe,
@@ -143,6 +152,9 @@ export class CadernoConteudo {
   protected readonly jogadores = computed(() =>
     this.membros().filter((membro) => membro.papel === TipoCampanhaMembroPapelEnum.JOGADOR),
   );
+  protected readonly opcoesJogador = computed(() =>
+    this.jogadores().map((jogador) => ({ valor: String(jogador.usuarioId), rotulo: jogador.nome })),
+  );
   protected readonly fontesPermitidas = computed<
     readonly { readonly valor: BuscaCampanhaFonteEnum; readonly rotulo: string }[]
   >(() =>
@@ -170,6 +182,7 @@ export class CadernoConteudo {
     conteudoMarkdown: new FormControl('', { nonNullable: true }),
   });
   protected readonly termoBusca = new FormControl('', { nonNullable: true });
+  protected readonly jogadorControle = new FormControl('', { nonNullable: true });
   protected readonly buscaAtiva = computed(() => this.termoBuscaAtual().trim().length > 0);
 
   private jaRecolhido = false;
@@ -273,6 +286,9 @@ export class CadernoConteudo {
               conteudoMarkdown: rascunho.conteudoMarkdown ?? '',
             }),
       );
+    this.jogadorControle.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((opcao) => this.selecionarJogador(opcao));
     this.termoBusca.valueChanges
       .pipe(
         tap((termo) => this.termoBuscaAtual.set(termo)),
@@ -362,6 +378,7 @@ export class CadernoConteudo {
     this.store.salvarAgora();
     this.modoCaderno.set(modo);
     this.jogadorSelecionadoId.set(null);
+    this.jogadorControle.setValue('', { emitEvent: false });
     this.exclusaoPendente.set(false);
     this.avisoImportacao.set(null);
     this.colaboracaoEsquadrao.fechar();
@@ -371,8 +388,8 @@ export class CadernoConteudo {
     this.store.definirVistaMobile('LISTA');
   }
 
-  protected selecionarJogador(evento: Event): void {
-    const valor = Number((evento.target as HTMLSelectElement).value);
+  private selecionarJogador(opcao: string): void {
+    const valor = Number(opcao);
     this.jogadorSelecionadoId.set(Number.isInteger(valor) && valor > 0 ? valor : null);
     if (this.jogadorSelecionadoId() !== null) {
       this.store.carregarCadernoMembro(this.campanhaId(), this.jogadorSelecionadoId()!);

@@ -15,15 +15,16 @@
         @for (grupo of grupos(); track grupo.id) {
             <section class="quadro-sumario__grupo" [attr.aria-label]="grupo.nome">
                 <span class="quadro-sumario__categoria">
-                    <span class="quadro-sumario__amostra" [style.background-color]="grupo.cor"></span>
+                    <span
+                        class="quadro-sumario__amostra"
+                        [style.background-color]="grupo.cor"
+                    ></span>
                     {{ grupo.nome }}
                 </span>
                 @for (item of grupo.itens; track item.id) {
                     <button
-                        app-botao
+                        app-linha
                         type="button"
-                        variante="secundario"
-                        estilo="texto"
                         tamanho="pequeno"
                         class="quadro-sumario__item"
                         (click)="ir.emit(item.id)"
@@ -46,7 +47,10 @@
         }
 
         @if (quadro().notasSoltas.length > 0 || quadro().paginasSoltas.length > 0) {
-            <section class="quadro-sumario__grupo quadro-sumario__soltas" aria-label="Itens fora do quadro">
+            <section
+                class="quadro-sumario__grupo quadro-sumario__soltas"
+                aria-label="Itens fora do quadro"
+            >
                 <span class="quadro-sumario__categoria">Fora do quadro</span>
                 @for (nota of quadro().notasSoltas; track nota.id) {
                     <div class="quadro-sumario__solta">

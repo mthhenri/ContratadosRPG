@@ -3,7 +3,13 @@
         <span cartaoIndice>//</span>
         <span cartaoFim class="gestao__contagem">{{ totalItens() }}</span>
         <div class="gestao__comandos">
-            <button app-botao variante="primario" type="button" (click)="alternarCriacao()">
+            <button
+                app-botao
+                variante="primario"
+                tamanho="medio"
+                type="button"
+                (click)="alternarCriacao()"
+            >
                 <app-icone nome="mais" /> Criar conta
             </button>
         </div>
@@ -11,48 +17,61 @@
         <form class="gestao__painel gestao__criacao" [formGroup]="criacaoForm" (ngSubmit)="criar()">
             <strong class="gestao__criacao-titulo">Nova conta</strong>
             <div class="gestao__grade">
-                <label>Nome<input formControlName="nome" required /></label
-                ><label>Login<input formControlName="login" required /></label
-                ><label
-                    >Senha<input
+                <app-campo rotulo="Nome">
+                    <input class="campo__controle" formControlName="nome" required />
+                </app-campo>
+                <app-campo rotulo="Login">
+                    <input class="campo__controle" formControlName="login" required />
+                </app-campo>
+                <app-campo rotulo="Senha">
+                    <input
+                        class="campo__controle"
                         type="password"
                         formControlName="senha"
                         autocomplete="new-password"
-                        required /></label
-                ><label
-                    >Tipo<select formControlName="tipo" required>
-                        @for (tipo of tipos; track tipo.codigo) {
-                        <option [value]="tipo.codigo">{{ tipo.rotulo }}</option>
-                        }
-                    </select></label
-                >
+                        required
+                    />
+                </app-campo>
+                <app-campo rotulo="Tipo">
+                    <app-seletor
+                        rotulo="Tipo"
+                        formControlName="tipo"
+                        [opcoes]="opcoesTipo"
+                        [obrigatorio]="true"
+                    />
+                </app-campo>
             </div>
             <div class="gestao__acoes">
-                <button app-botao variante="primario" type="submit">Criar conta</button
-                ><button app-botao variante="secundario" type="button" (click)="alternarCriacao()">
+                <button app-botao tamanho="medio" variante="primario" type="submit">
+                    Criar conta</button
+                ><button
+                    app-botao
+                    tamanho="medio"
+                    variante="secundario"
+                    type="button"
+                    (click)="alternarCriacao()"
+                >
                     Cancelar
                 </button>
             </div>
         </form>
         }
         <form class="gestao__filtros" [formGroup]="filtroForm">
-            <label
-                >Buscar por nome ou login<input formControlName="busca" autocomplete="off" /></label
-            ><label
-                >Tipo<select formControlName="tipo">
-                    <option value="">Todos</option>
-                    @for (tipo of tipos; track tipo.codigo) {
-                    <option [value]="tipo.codigo">{{ tipo.rotulo }}</option>
-                    }
-                </select></label
-            ><label
-                >Situação<select formControlName="situacao">
-                    <option [value]="SituacaoEnum.ATIVOS">Não deletados</option>
-                    <option [value]="SituacaoEnum.EXCLUIDOS">Deletados</option>
-                    <option [value]="SituacaoEnum.TODOS">Todos</option>
-                </select></label
+            <app-campo rotulo="Buscar por nome ou login">
+                <input class="campo__controle" formControlName="busca" autocomplete="off" />
+            </app-campo>
+            <app-campo rotulo="Tipo">
+                <app-seletor rotulo="Tipo" formControlName="tipo" [opcoes]="opcoesFiltroTipo" />
+            </app-campo>
+            <app-campo rotulo="Situação">
+                <app-seletor
+                    rotulo="Situação"
+                    formControlName="situacao"
+                    [opcoes]="opcoesSituacao"
+                /> </app-campo
             ><button
                 app-botao-icone
+                tamanho="padrao"
                 class="gestao__limpar-filtros"
                 type="button"
                 aria-label="Limpar filtros"
@@ -81,22 +100,29 @@
                         <strong>{{ usuario.nome }}</strong><span>{{ usuario.login }}</span>
                     </div>
                     <div class="gestao__tipo-container">
+                        @let tipoExibido = tipoPendente()?.usuarioId === usuario.id ?
+                        tipoPendente()!.tipo : usuario.tipo;
                         <button
-                            app-botao
+                            app-opcao
+                            formato="etiqueta"
+                            [tom]="tomTipo(tipoExibido)"
                             class="gestao__tipo"
                             type="button"
-                            [attr.data-tipo]="tipoPendente()?.usuarioId === usuario.id ? tipoPendente()!.tipo : usuario.tipo"
+                            [attr.data-tipo]="tipoExibido"
                             [attr.aria-expanded]="menuTipoUsuarioId() === usuario.id"
                             (click)="alternarMenuTipo(usuario)"
                         >
-                            <app-icone
-                                [nome]="iconeTipo(tipoPendente()?.usuarioId === usuario.id ? tipoPendente()!.tipo : usuario.tipo)"
-                            />{{ tipoPendente()?.usuarioId === usuario.id ? (tipos | tipoRotulo:
-                            tipoPendente()!.tipo) : usuario.tipoDescricao }}</button
+                            <app-icone [nome]="iconeTipo(tipoExibido)" />{{
+                            tipoPendente()?.usuarioId === usuario.id ? (tipos | tipoRotulo:
+                            tipoExibido) : usuario.tipoDescricao }}</button
                         >@if (menuTipoUsuarioId() === usuario.id) {
                         <div class="gestao__tipo-menu">
                             @for (tipo of tipos; track tipo.codigo) {@if (tipo.codigo !==
                             usuario.tipo) {<button
+                                app-opcao
+                                formato="item"
+                                [tom]="tomTipo(tipo.codigo)"
+                                class="gestao__tipo-item"
                                 type="button"
                                 [attr.data-tipo]="tipo.codigo"
                                 (click)="selecionarTipo(usuario, tipo.codigo)"
@@ -106,6 +132,8 @@
                         </div>
                         }@if (tipoPendente()?.usuarioId === usuario.id) {<button
                             app-botao-icone
+                            variante="primario"
+                            [preenchido]="true"
                             class="gestao__tipo-confirmar"
                             type="button"
                             aria-label="Confirmar tipo"
@@ -127,6 +155,7 @@
                     <div class="gestao__acoes">
                         @if (usuario.isDeleted) {<button
                             app-botao
+                            tamanho="pequeno"
                             variante="primario"
                             type="button"
                             (click)="reativar(usuario)"
@@ -136,6 +165,7 @@
                             class="gestao__impersonacao-contexto"
                             ><button
                                 app-botao
+                                tamanho="pequeno"
                                 variante="secundario"
                                 type="button"
                                 (click)="pedirImpersonacao(usuario)"
@@ -144,6 +174,7 @@
                             </button></span
                         >}<button
                             app-botao
+                            tamanho="pequeno"
                             variante="secundario"
                             type="button"
                             (click)="abrirEditor(usuario, 'perfil')"
@@ -151,6 +182,7 @@
                             Editar</button
                         ><button
                             app-botao
+                            tamanho="pequeno"
                             variante="secundario"
                             type="button"
                             (click)="abrirEditor(usuario, 'senha')"
@@ -158,8 +190,8 @@
                             Redefinir senha</button
                         ><button
                             app-botao
+                            tamanho="pequeno"
                             variante="perigo"
-                            class="gestao__acao--perigo"
                             type="button"
                             (click)="pedirExclusao(usuario)"
                         >
@@ -172,13 +204,19 @@
                     @switch (editorAberto()?.modo) {@case ('perfil') {
                     <form [formGroup]="perfilForm" (ngSubmit)="salvarPerfil(usuario)">
                         <div class="gestao__grade">
-                            <label>Nome<input formControlName="nome" required /></label
-                            ><label>Login<input formControlName="login" required /></label>
+                            <app-campo rotulo="Nome">
+                                <input class="campo__controle" formControlName="nome" required />
+                            </app-campo>
+                            <app-campo rotulo="Login">
+                                <input class="campo__controle" formControlName="login" required />
+                            </app-campo>
                         </div>
                         <div class="gestao__acoes">
-                            <button app-botao variante="primario">Salvar alterações</button
+                            <button app-botao tamanho="medio" variante="primario">
+                                Salvar alterações</button
                             ><button
                                 app-botao
+                                tamanho="medio"
                                 variante="secundario"
                                 type="button"
                                 (click)="fecharEdicao()"
@@ -189,10 +227,10 @@
                     </form>
                     } @case ('senha') {
                     <form [formGroup]="senhaForm" (ngSubmit)="salvarSenha(usuario)">
-                        <label
-                            >Nova senha
+                        <app-campo rotulo="Nova senha">
                             <div class="gestao__senha">
                                 <input
+                                    class="campo__controle"
                                     [type]="senhaVisivel() ? 'text' : 'password'"
                                     formControlName="novaSenha"
                                     autocomplete="new-password"
@@ -208,12 +246,15 @@
                                     [attr.aria-pressed]="senhaVisivel()"
                                 >
                                     <app-icone [nome]="senhaVisivel() ? 'olho-fechado' : 'olho'" />
-                                </button></div
-                        ></label>
+                                </button>
+                            </div>
+                        </app-campo>
                         <div class="gestao__acoes">
-                            <button app-botao variante="primario">Salvar nova senha</button
+                            <button app-botao tamanho="medio" variante="primario">
+                                Salvar nova senha</button
                             ><button
                                 app-botao
+                                tamanho="medio"
                                 variante="secundario"
                                 type="button"
                                 (click)="fecharEdicao()"
@@ -231,14 +272,15 @@
                     <div class="gestao__acoes">
                         <button
                             app-botao
+                            tamanho="pequeno"
                             variante="perigo"
-                            class="gestao__acao--perigo"
                             type="button"
                             (click)="confirmarExclusao(usuario)"
                         >
                             Confirmar exclusão</button
                         ><button
                             app-botao
+                            tamanho="pequeno"
                             variante="secundario"
                             type="button"
                             (click)="fecharEdicao()"
@@ -261,6 +303,7 @@
                     <div class="gestao__acoes">
                         <button
                             app-botao
+                            tamanho="pequeno"
                             variante="primario"
                             type="button"
                             [disabled]="impersonandoId() !== null"
@@ -269,6 +312,7 @@
                             Confirmar login</button
                         ><button
                             app-botao
+                            tamanho="pequeno"
                             variante="secundario"
                             type="button"
                             [disabled]="impersonandoId() !== null"

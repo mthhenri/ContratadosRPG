@@ -24,6 +24,7 @@ import { linhasVisiveis, montarArvore, type LinhaArvore, type NoPasta } from '..
 import { DocumentoService } from '../../../documento/documento.service';
 import { PaginaCadernoService } from '../../../pagina-caderno/pagina-caderno.service';
 import { CalendarioService } from '../../calendario.service';
+import { Linha } from '../../../../shared/ui/linha/linha.component';
 
 /** Onde os anexos escolhidos ficam presos: um acontecimento ou um dia. */
 export type CalendarioAtrelarAlvo =
@@ -66,7 +67,7 @@ export function documentosDaPasta(no: NoPasta): readonly DocumentoResumoDto[] {
 @Component({
   selector: 'app-calendario-atrelar-dialog',
   imports: [
-    AutoFocus,
+    Linha, AutoFocus,
     Botao,
     BotaoIcone,
     Campo,

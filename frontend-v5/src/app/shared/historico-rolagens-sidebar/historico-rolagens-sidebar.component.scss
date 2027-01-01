@@ -89,22 +89,6 @@
 
     &__fechar {
         flex: none;
-        width: 26px;
-        height: 26px;
-        font-size: 13px;
-        color: var(--text-dim);
-        background: transparent;
-        border: 1px solid var(--border-strong);
-        transition:
-            color 0.15s ease,
-            border-color 0.15s ease,
-            background-color 0.15s ease;
-
-        &:hover {
-            color: var(--accent);
-            border-color: var(--accent-border);
-            background: var(--surface-2);
-        }
     }
 
     &__corpo {
@@ -204,20 +188,8 @@
     }
 
     &__mais {
-        display: block;
+        display: flex;
         margin: var(--space-4) auto 0;
-        padding: var(--space-8) var(--space-16);
-        background: transparent;
-        color: var(--text-dim);
-        border: 1px solid var(--border-strong);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-
-        &:hover:not(:disabled) {
-            color: var(--text);
-            border-color: var(--accent-border);
-        }
     }
 
     @include bp.mobile {

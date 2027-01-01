@@ -2,6 +2,7 @@
     app-botao
     variante="secundario"
     type="button"
+    tamanho="pequeno"
     class="paginador__extremo"
     [disabled]="pagina() === 1"
     (click)="irPara(1)"
@@ -25,6 +26,7 @@
                 app-botao
                 [variante]="numero === pagina() ? 'primario' : 'secundario'"
                 type="button"
+                tamanho="pequeno"
                 class="paginador__pagina"
                 [attr.aria-current]="numero === pagina() ? 'page' : null"
                 (click)="irPara(numero)"
@@ -51,6 +53,7 @@
     app-botao
     variante="secundario"
     type="button"
+    tamanho="pequeno"
     class="paginador__extremo"
     [disabled]="pagina() === totalPaginas()"
     (click)="irPara(totalPaginas())"

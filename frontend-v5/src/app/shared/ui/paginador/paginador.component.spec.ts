@@ -45,6 +45,13 @@ describe('Paginador', () => {
     expect(container.getAttribute('aria-label')).toBe('Paginação');
   });
 
+  it('deixa o desenho com o botão: extremos e números no degrau pequeno', () => {
+    const botoes = raiz(montar(10, 44)).querySelectorAll('.paginador__extremo, .paginador__pagina');
+
+    expect(botoes).toHaveLength(7);
+    botoes.forEach((botao) => expect(botao.classList).toContain('botao--pequeno'));
+  });
+
   it('mostra 2 páginas de cada lado da atual, com a atual marcada aria-current', () => {
     const fixture = montar(10, 44);
 

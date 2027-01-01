@@ -8,6 +8,7 @@ import { Chip } from '../../../../shared/ui/chip/chip.component';
 import { EstadoVazio } from '../../../../shared/ui/estado-vazio/estado-vazio.component';
 import { agruparAgenda } from '../../calendario-faixas';
 import { rotuloPeriodo } from '../../calendario-rotulos';
+import { Linha } from '../../../../shared/ui/linha/linha.component';
 
 /**
  * Visão Agenda (a padrão no celular): lista cronológica em "Por vir", "Hoje" e "Antes", cada
@@ -15,7 +16,7 @@ import { rotuloPeriodo } from '../../calendario-rotulos';
  */
 @Component({
   selector: 'app-calendario-agenda',
-  imports: [Chip, EstadoVazio, Icone],
+  imports: [Linha, Chip, EstadoVazio, Icone],
   templateUrl: './calendario-agenda.component.html',
   styleUrl: './calendario-agenda.component.scss',
 })

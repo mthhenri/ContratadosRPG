@@ -1,10 +1,16 @@
 @if (rotulo()) {
-    <span class="caderno__salvamento" [class.caderno__salvamento--erro]="erro()" aria-live="polite">{{
-        rotulo()
-    }}</span>
+    <span
+        class="caderno__salvamento"
+        [class.caderno__salvamento--erro]="erro()"
+        aria-live="polite"
+        >{{ rotulo() }}</span
+    >
     @if (store.estadoSalvamento() === "CONFLITO") {
         <button
             app-botao
+            variante="primario"
+            estilo="contorno"
+            tamanho="pequeno"
             class="caderno__recarregar"
             type="button"
             (click)="store.recarregarPaginaAtiva()"

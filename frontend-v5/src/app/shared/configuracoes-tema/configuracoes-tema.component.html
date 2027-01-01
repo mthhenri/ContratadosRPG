@@ -32,28 +32,26 @@
     >
         <section class="config-secao">
             <span class="config-secao__rotulo">Base</span>
-            <div class="config-opcoes" role="group" aria-label="Base do tema">
+            <app-segmentado class="config-opcoes" rotulo="Base do tema" [fluido]="true">
                 <button
-                    app-botao
+                    app-segmentado-item
                     type="button"
                     class="config-opcao"
-                    [class.config-opcao--ativa]="tema.base() === 'escuro'"
-                    [attr.aria-pressed]="tema.base() === 'escuro'"
+                    [ativo]="tema.base() === 'escuro'"
                     (click)="selecionarBase('escuro')"
                 >
                     Escuro
                 </button>
                 <button
-                    app-botao
+                    app-segmentado-item
                     type="button"
                     class="config-opcao"
-                    [class.config-opcao--ativa]="tema.base() === 'claro'"
-                    [attr.aria-pressed]="tema.base() === 'claro'"
+                    [ativo]="tema.base() === 'claro'"
                     (click)="selecionarBase('claro')"
                 >
                     Claro
                 </button>
-            </div>
+            </app-segmentado>
         </section>
 
         <section class="config-secao">
@@ -61,16 +59,13 @@
             <div class="config-swatches" role="group" aria-label="Preset de cor">
                 @for (preset of tema.presetsExibicao(); track preset.id) {
                     <button
-                        app-botao
+                        app-opcao
                         type="button"
                         class="config-swatch"
-                        [class.config-swatch--ativo]="
-                            tema.presetId() === preset.id && !tema.accentCustom()
-                        "
+                        [marcada]="tema.presetId() === preset.id && !tema.accentCustom()"
                         [class.config-swatch--travado]="preset.travado"
                         [style.--swatch-cor]="preset.cor"
                         [disabled]="preset.travado"
-                        [attr.aria-pressed]="tema.presetId() === preset.id && !tema.accentCustom()"
                         [attr.aria-label]="
                             preset.rotulo +
                             (preset.travado ? ' (contraste insuficiente nesta base)' : '')
@@ -89,12 +84,12 @@
                 @if (tema.accentCustomSalvo(); as corSalva) {
                     <div class="config-swatch-slot">
                         <button
-                            app-botao
+                            app-opcao
                             type="button"
                             class="config-swatch config-swatch--salvo"
-                            [class.config-swatch--ativo]="tema.salvoAtivo()"
+                            [marcada]="tema.salvoAtivo()"
+                            [tracejada]="true"
                             [style.--swatch-cor]="corSalva"
-                            [attr.aria-pressed]="tema.salvoAtivo()"
                             [attr.aria-label]="
                                 'Cor salva: ' + tema.nomeAccentSalvo() + ' (' + corSalva + ')'
                             "
@@ -133,6 +128,7 @@
                     app-botao
                     type="button"
                     tamanho="pequeno"
+                    variante="secundario"
                     class="config-custom__salvar"
                     (click)="salvarCor()"
                 >
@@ -153,7 +149,15 @@
             }
         </section>
 
-        <button app-botao type="button" modalAcoes class="config-btn" (click)="fechar()">
+        <button
+            app-botao
+            type="button"
+            modalAcoes
+            variante="secundario"
+            tamanho="medio"
+            class="config-btn"
+            (click)="fechar()"
+        >
             Fechar
         </button>
     </app-modal>

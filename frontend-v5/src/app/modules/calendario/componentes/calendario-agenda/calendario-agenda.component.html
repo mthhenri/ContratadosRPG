@@ -18,20 +18,21 @@
                 @for (evento of grupo.eventos; track evento.id) {
                     <li>
                         <button
+                            app-linha
                             type="button"
                             class="agenda__evento"
-                            [class.agenda__evento--oculto]="evento.oculto"
-                            [style.--cor-faixa]="evento.cor"
+                            [faixa]="evento.cor"
+                            [tracejada]="evento.oculto"
                             (click)="abriu.emit(evento)"
                             (contextmenu)="aoMenu($event, evento.id)"
                         >
                             <span class="agenda__nome">{{ evento.titulo }}</span>
                             <span class="agenda__periodo">{{ periodo(evento) }}</span>
                             @if (detalhe(evento)) {
-                                <span class="agenda__detalhe">{{ detalhe(evento) }}</span>
+                                <span linhaNota class="agenda__detalhe">{{ detalhe(evento) }}</span>
                             }
                             @if (evento.oculto) {
-                                <app-chip severidade="aviso" tom="sutil">
+                                <app-chip linhaNota severidade="aviso" tom="sutil">
                                     <app-icone nome="olho-fechado" />
                                     Oculto
                                 </app-chip>

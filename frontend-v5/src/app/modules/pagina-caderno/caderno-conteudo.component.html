@@ -31,14 +31,16 @@
         }
     </app-segmentado>
     @if (modoCaderno() === "JOGADORES") {
-        <label class="caderno__jogador">
-            <span>Jogador</span>
-            <select aria-label="Escolher jogador" (change)="selecionarJogador($event)">
-                <option value="">Escolha um jogador</option>
-                @for (jogador of jogadores(); track jogador.usuarioId) {
-                    <option [value]="jogador.usuarioId">{{ jogador.nome }}</option>
-                }
-            </select>
+        <!-- o controle é o app-seletor, que a regra do lint não enxerga dentro do rótulo -->
+        <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+        <label app-campo class="caderno__jogador">
+            <span class="campo__rotulo">Jogador</span>
+            <app-seletor
+                rotulo="Escolher jogador"
+                placeholder="Escolha um jogador"
+                [formControl]="jogadorControle"
+                [opcoes]="opcoesJogador()"
+            />
         </label>
     }
     <!-- Status de salvamento da janela externa; no painel ele fica no cabeçalho da janela. -->
@@ -46,15 +48,20 @@
 </div>
 
 <div class="caderno__busca" [class.caderno__busca--escrevendo]="escrevendoNoCelular()">
-    <label class="caderno__busca-campo">
-        <app-icone nome="busca" />
+    <app-campo
+        class="caderno__busca-campo"
+        rotulo="Buscar na campanha"
+        icone="busca"
+        [rotuloOculto]="true"
+    >
         <input
+            class="campo__controle"
             [formControl]="termoBusca"
             maxlength="200"
             aria-label="Buscar na campanha"
             placeholder="Buscar nas anotações…"
         />
-    </label>
+    </app-campo>
     <div class="caderno__fontes" role="group" aria-label="Onde buscar">
         @for (fonte of fontesPermitidas(); track fonte.valor) {
             <label>
@@ -85,7 +92,13 @@
         } @else if (erroBusca()) {
             <div class="caderno__estado caderno__estado--erro">
                 Não foi possível buscar agora.
-                <button type="button" (click)="solicitarBusca(store.resultadosBusca().paginaAtual)">
+                <button
+                    app-botao
+                    variante="secundario"
+                    tamanho="pequeno"
+                    type="button"
+                    (click)="solicitarBusca(store.resultadosBusca().paginaAtual)"
+                >
                     Tentar novamente
                 </button>
             </div>
@@ -102,48 +115,36 @@
                     track resultado.tipo + "-" + resultado.id
                 ) {
                     <button
+                        app-linha
                         type="button"
+                        class="caderno__resultado"
                         [attr.data-resultado-id]="resultado.id"
                         (click)="selecionarResultado(resultado)"
                     >
-                        <span class="caderno__resultado-tipo">{{
+                        <app-chip variante="sutil">{{
                             resultado.tipo === "PAGINA_CADERNO" ? "Página" : "Ficha"
-                        }}</span>
+                        }}</app-chip>
                         <strong>{{ resultado.titulo }}</strong>
-                        <span class="caderno__resultado-meta">
+                        <span linhaNota class="caderno__resultado-meta">
                             {{ resultado.autorNome }}
                             @if (resultado.fichaNome) {
                                 · {{ resultado.fichaNome }}
                             }
                         </span>
-                        <span class="caderno__resultado-trecho">{{ resultado.trecho }}</span>
+                        <span linhaNota class="caderno__resultado-trecho">{{
+                            resultado.trecho
+                        }}</span>
                     </button>
                 }
             </div>
             @if (store.resultadosBusca().totalPaginas > 1) {
-                <nav class="caderno__paginacao" aria-label="Páginas dos resultados">
-                    <button
-                        type="button"
-                        [disabled]="store.resultadosBusca().paginaAtual <= 1"
-                        (click)="solicitarBusca(store.resultadosBusca().paginaAtual - 1)"
-                    >
-                        Anterior
-                    </button>
-                    <span
-                        >{{ store.resultadosBusca().paginaAtual }} /
-                        {{ store.resultadosBusca().totalPaginas }}</span
-                    >
-                    <button
-                        type="button"
-                        [disabled]="
-                            store.resultadosBusca().paginaAtual >=
-                            store.resultadosBusca().totalPaginas
-                        "
-                        (click)="solicitarBusca(store.resultadosBusca().paginaAtual + 1)"
-                    >
-                        Próxima
-                    </button>
-                </nav>
+                <app-paginador
+                    class="caderno__paginacao"
+                    aria-label="Páginas dos resultados"
+                    [pagina]="store.resultadosBusca().paginaAtual"
+                    [totalPaginas]="store.resultadosBusca().totalPaginas"
+                    (paginaAlterada)="solicitarBusca($event)"
+                />
             }
         }
     </section>
@@ -240,13 +241,15 @@
                 <nav class="caderno__paginas" aria-label="Páginas">
                     @for (pagina of store.paginas(); track pagina.id) {
                         <button
+                            app-linha
                             type="button"
+                            class="caderno__pagina"
                             [attr.data-pagina-id]="pagina.id"
-                            [class.caderno__pagina--ativa]="store.paginaAtiva()?.id === pagina.id"
+                            [atual]="store.paginaAtiva()?.id === pagina.id"
                             (click)="selecionarPagina(pagina.id)"
                         >
                             <strong>{{ pagina.titulo }}</strong>
-                            <span
+                            <span linhaNota
                                 >{{
                                     pagina.autorNome ??
                                         (modoCaderno() === "ESQUADRAO" ? "Esquadrão" : "Caderno")
@@ -286,6 +289,8 @@
             @if (mobile()) {
                 <button
                     app-botao
+                    variante="secundario"
+                    tamanho="pequeno"
                     class="caderno__voltar"
                     type="button"
                     aria-label="Voltar para páginas"
@@ -304,14 +309,20 @@
                     estado().vistaMobile === "CONTEUDO")
             ) {
                 <div class="caderno__editor-cabecalho">
-                    <input
-                        class="caderno__titulo-input"
-                        formControlName="titulo"
-                        maxlength="120"
-                        aria-label="Título da página"
-                        placeholder="Título da página"
-                        [readOnly]="somenteLeitura()"
-                    />
+                    <app-campo
+                        class="caderno__titulo"
+                        rotulo="Título da página"
+                        [rotuloOculto]="true"
+                    >
+                        <input
+                            class="campo__controle caderno__titulo-input"
+                            formControlName="titulo"
+                            maxlength="120"
+                            aria-label="Título da página"
+                            placeholder="Título da página"
+                            [readOnly]="somenteLeitura()"
+                        />
+                    </app-campo>
                     @if (somenteLeitura()) {
                         <span class="caderno__somente-leitura">Somente leitura</span>
                     }
@@ -372,7 +383,7 @@
                             <button
                                 app-botao
                                 variante="perigo"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 data-acao="excluir"
                                 (click)="pedirExclusao()"
@@ -391,7 +402,13 @@
                                 }}
                             } @else if (store.estadoSalvamento() === "CONFLITO") {
                                 Conflito de versão ·
-                                <button type="button" (click)="recarregarVersao()">
+                                <button
+                                    app-botao
+                                    variante="primario"
+                                    estilo="link"
+                                    type="button"
+                                    (click)="recarregarVersao()"
+                                >
                                     Recarregar versão
                                 </button>
                             } @else {
@@ -402,7 +419,7 @@
                             <button
                                 app-botao
                                 variante="primario"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 data-acao="salvar"
                                 (click)="salvar()"
@@ -425,7 +442,7 @@
                             <button
                                 app-botao
                                 variante="perigo"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 data-acao="confirmar-exclusao"
                                 (click)="confirmarExclusao()"
@@ -435,7 +452,7 @@
                             <button
                                 app-botao
                                 variante="secundario"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 (click)="cancelarExclusao()"
                             >
@@ -456,7 +473,7 @@
                             <button
                                 app-botao
                                 variante="perigo"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 data-acao="confirmar-descartar-rascunho"
                                 (click)="confirmarDescarteDeRascunho()"
@@ -466,7 +483,7 @@
                             <button
                                 app-botao
                                 variante="secundario"
-                                class="caderno__acao"
+                                tamanho="pequeno"
                                 type="button"
                                 data-acao="cancelar-descartar-rascunho"
                                 (click)="cancelarDescarteDeRascunho()"

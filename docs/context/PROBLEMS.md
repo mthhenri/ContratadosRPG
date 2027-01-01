@@ -36,6 +36,37 @@
 - **Correção:** o menu abrir na camada de topo (`popover`), como já faz no modo contextual.
 - **Desde:** 2027-01-01.
 
+### P-168 — Cartão de combatente fica com 176px na cena em 1280×720 · `ABERTO` · frontend-v5/cena
+
+- **Sintoma:** os nomes partem no meio da palavra e o cartão fica muito alto.
+- **Causa:** as colunas do painel de combate deixam pouco para os cartões nessa largura.
+- **Contorno:** alargar a janela.
+- **Correção:** rever a divisão das colunas do combate entre 1200 e 1360px.
+- **Desde:** observado em 2027-01-01; acontecia igual com os botões pequenos.
+
+### P-167 — Cabeçalho da lista do Caderno corta "Recolher páginas" perto de 700px · `ABERTO` · frontend-v5/caderno
+
+- **Sintoma:** em 700px de janela, o terceiro botão de "Páginas" passa 12px da coluna.
+- **Causa:** a coluna tem no mínimo 220px, e o rótulo com três botões de 44px não cabe.
+- **Contorno:** alargar a janela.
+- **Correção:** deixar o cabeçalho quebrar linha ou subir o mínimo da coluna.
+- **Desde:** observado em 2027-01-01; o botão é igual ao do commit c769c2f1.
+
+### P-171 — No celular, a lixeira da cor salva cobre o canto do cartão · `ABERTO` · frontend-v5/tema
+
+- **Sintoma:** na janela de Tema em 360px, o botão de remover a cor salva tapa o canto direito do cartão dela.
+- **Causa:** o botão é `mini` solto no canto, e abaixo de 820px todo botão de ícone passa a ter 44×44.
+- **Contorno:** tocar na parte do cartão que sobra.
+
+### P-165 — Janela de rolagens não oferece "Carregar mais" a Mestre e jogador · `ABERTO` · frontend-v5/campanha
+
+- **Sintoma:** com 160 rolagens, a janela `/janela/campanha/:id/historico-rolagens` aberta pelo Mestre não mostra o botão.
+- **Causa:** em `historico-rolagens-janela.page.ts`, os itens vêm de `this.rolagens`, mas `temMais` e `carregarMais()` vêm
+  da projeção, que só é aberta para o espectador. Lido no código e visto na tela; não conferido no `frontend/`.
+- **Contorno:** não há pela janela.
+- **Correção:** ligar `temMais` e `carregarMais()` à mesma fonte dos itens.
+- **Desde:** observado em 2027-01-01.
+
 ### P-163 — Sair da campanha pode ultrapassar a entrada na sala · `ABERTO` · backend/gateway
 
 - **Sintoma:** quem abre e fecha a tela da campanha muito rápido pode continuar na sala e receber os avisos dela até

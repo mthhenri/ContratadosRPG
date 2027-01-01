@@ -24,7 +24,10 @@ import { TempoRealService } from '../../../../core/services/tempo-real.service';
 import { Botao } from '../../../../shared/ui/botao/botao.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Cartao } from '../../../../shared/ui/cartao/cartao.component';
+import { Opcao, type OpcaoTom } from '../../../../shared/ui/opcao/opcao.component';
 import { Paginador } from '../../../../shared/ui/paginador/paginador.component';
+import { Campo } from '../../../../shared/ui/campo/campo.component';
+import { Seletor, SeletorOpcao } from '../../../../shared/ui/seletor/seletor.component';
 
 type ModoEditor = 'perfil' | 'senha' | 'tipo';
 interface EditorUsuario { readonly usuarioId: number; readonly modo: ModoEditor }
@@ -38,7 +41,7 @@ export class TipoRotuloPipe implements PipeTransform {
 
 @Component({
   selector: 'app-usuario-gestao',
-  imports: [ReactiveFormsModule, Icone, TipoRotuloPipe, Tooltip, Botao, BotaoIcone, Cartao, Paginador],
+  imports: [ReactiveFormsModule, Icone, TipoRotuloPipe, Tooltip, Botao, BotaoIcone, Cartao, Paginador, Campo, Seletor, Opcao],
   templateUrl: './gestao.page.html',
   styleUrl: './gestao.page.scss',
 })
@@ -55,6 +58,13 @@ export class UsuarioGestao {
     { codigo: TipoUsuarioEnum.NORMAL, rotulo: 'Normal' },
     { codigo: TipoUsuarioEnum.ADMIN, rotulo: 'Administrador' },
     { codigo: TipoUsuarioEnum.TESTER, rotulo: 'Testador' },
+  ];
+  protected readonly opcoesTipo: readonly SeletorOpcao[] = this.tipos.map((tipo) => ({ valor: tipo.codigo, rotulo: tipo.rotulo }));
+  protected readonly opcoesFiltroTipo: readonly SeletorOpcao[] = [{ valor: '', rotulo: 'Todos' }, ...this.opcoesTipo];
+  protected readonly opcoesSituacao: readonly SeletorOpcao[] = [
+    { valor: SituacaoEnum.ATIVOS, rotulo: 'Não deletados' },
+    { valor: SituacaoEnum.EXCLUIDOS, rotulo: 'Deletados' },
+    { valor: SituacaoEnum.TODOS, rotulo: 'Todos' },
   ];
   protected readonly usuarios = signal<UsuarioResumoDto[]>([]);
   protected readonly carregando = signal(true);
@@ -174,6 +184,11 @@ export class UsuarioGestao {
   }
   protected fecharEdicao(): void { this.editorAberto.set(null); this.exclusaoPendenteId.set(null); this.impersonacaoPendenteId.set(null); }
   protected alternarSenha(): void { this.senhaVisivel.update((visivel) => !visivel); }
+  protected tomTipo(tipo: TipoUsuarioEnum): OpcaoTom {
+    if (tipo === TipoUsuarioEnum.ADMIN) return 'neutro';
+    return tipo === TipoUsuarioEnum.TESTER ? 'energia' : 'primario';
+  }
+
   protected iconeTipo(tipo: TipoUsuarioEnum): 'agente' | 'conta-admin' | 'conta-teste' {
     if (tipo === TipoUsuarioEnum.ADMIN) return 'conta-admin';
     if (tipo === TipoUsuarioEnum.TESTER) return 'conta-teste';

@@ -21,17 +21,6 @@
             border-color: var(--vida-border);
         }
     }
-    &__recarregar {
-        min-height: 28px;
-        padding: 0 7px;
-        color: var(--accent);
-        background: transparent;
-        border: 1px solid var(--accent-border);
-        font-size: 8px;
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-    }
 }
 
 @include bp.mobile {

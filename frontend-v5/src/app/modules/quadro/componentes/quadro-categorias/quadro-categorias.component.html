@@ -26,16 +26,23 @@
                     >
                         <span
                             class="quadro-categorias__amostra"
-                            [style.background-color]="'var(--quadro-papel-' + linha.categoria.cor + ')'"
+                            [style.background-color]="
+                                'var(--quadro-papel-' + linha.categoria.cor + ')'
+                            "
                         ></span>
                     </button>
-                    <input
-                        class="campo__controle quadro-categorias__nome"
-                        [attr.aria-label]="'Nome da categoria ' + linha.categoria.nome"
-                        [value]="linha.categoria.nome"
-                        [attr.maxlength]="nomeMaximo"
-                        (change)="renomear(linha.categoria, $event)"
-                    />
+                    <app-campo
+                        class="quadro-categorias__nome"
+                        [rotulo]="'Nome da categoria ' + linha.categoria.nome"
+                        [rotuloOculto]="true"
+                    >
+                        <input
+                            class="campo__controle"
+                            [value]="linha.categoria.nome"
+                            [attr.maxlength]="nomeMaximo"
+                            (change)="renomear(linha.categoria, $event)"
+                        />
+                    </app-campo>
                     <span class="quadro-categorias__quantidade">{{ linha.quantidade }}</span>
                     <button
                         app-botao-icone

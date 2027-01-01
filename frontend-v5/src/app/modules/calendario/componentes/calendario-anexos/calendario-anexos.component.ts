@@ -6,6 +6,7 @@ import { TipoCalendarioAnexoEnum } from '@contratados-rpg/shared/enums';
 import { Icone, type IconeNome } from '../../../../shared/icone/icone.component';
 import { BotaoIcone } from '../../../../shared/ui/botao-icone/botao-icone.component';
 import { Tooltip } from '../../../../shared/tooltip/tooltip.directive';
+import { Linha } from '../../../../shared/ui/linha/linha.component';
 
 /**
  * Rótulo do anexo: o título quando se pode abrir; senão nunca o título (anexo bloqueado), só o
@@ -35,7 +36,7 @@ export function rotuloAnexo(anexo: CalendarioAnexoDto): string {
  */
 @Component({
   selector: 'app-calendario-anexos',
-  imports: [BotaoIcone, Icone, Tooltip],
+  imports: [Linha, BotaoIcone, Icone, Tooltip],
   templateUrl: './calendario-anexos.component.html',
   styleUrl: './calendario-anexos.component.scss',
 })

@@ -1,0 +1,80 @@
+// Linha de lista clicável. Fundo e linha de caixa interna, como o `app-cartao-receita`; o atual e o marcado
+// usam a família `--accent-border`/`--accent-dim`. Foco vem do global `button:focus-visible` (`_base.scss`).
+// A disposição padrão é uma fileira; quem empilha ou usa grade faz isso na própria classe.
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    min-width: 0;
+    min-height: 40px;
+    padding: var(--space-8) var(--space-12);
+    font: 500 16px/1.4 var(--font-sans);
+    color: var(--text);
+    text-align: left;
+    background: var(--linha-fundo, var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+:host(button) {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    :host(button:hover:not(:disabled)) {
+        border-color: var(--accent-border);
+    }
+}
+
+:host(:disabled) {
+    opacity: 0.55;
+    cursor: default;
+}
+
+:host([aria-current="true"]),
+:host([aria-pressed="true"]) {
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+}
+
+// O traço mantém a cor dele também sob o ponteiro e marcado.
+:host(.linha--com-faixa),
+:host(button.linha--com-faixa:hover:not(:disabled)) {
+    border-left-width: 4px;
+    border-left-color: var(--linha-faixa);
+}
+
+:host(.linha--tracejada:not(.linha--com-faixa)) {
+    border-style: dashed;
+}
+
+:host(.linha--tracejada.linha--com-faixa) {
+    border-left-style: dashed;
+}
+
+:host(.linha--pequena) {
+    min-height: 36px;
+    padding-block: var(--space-4);
+    font-size: 15px;
+}
+
+@include bp.celular {
+    :host,
+    :host(.linha--pequena) {
+        min-height: bp.$alvo-toque;
+    }
+}
+
+// Sem caixa própria: o que vem dentro entra na disposição da linha.
+.linha__nota {
+    display: contents;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-mute);
+}

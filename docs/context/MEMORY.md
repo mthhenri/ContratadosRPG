@@ -260,6 +260,7 @@ O contrato funcional do caderno está em
 Organização e artefatos: `docs/SYSTEM.SPEC.md` §3.1;
 `docs/specs/README.md`; skill `task-flow`; `scripts/verificar-organizacao.mjs`
 (`npm run repo:verificar`, modo `--staged` para o índice); saídas locais em `.artifacts/`.
+Controle feito à mão no `frontend-v5/`: `scripts/componentes-a-mao.mjs` e a base ao lado (`npm run repo:componentes`).
 
 A lista completa está no [`CLAUDE.md`](../../CLAUDE.md) ("Development Commands") e no
 [`README.md`](../../README.md). Os que mais importam:

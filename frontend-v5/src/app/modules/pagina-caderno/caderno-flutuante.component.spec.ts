@@ -410,9 +410,8 @@ describe('CadernoFlutuante', () => {
     fixture.detectChanges();
     abrirCaderno();
     clicar('[aria-label="Selecionar cadernos dos jogadores"]');
-    const seletor = obter<HTMLSelectElement>('[aria-label="Escolher jogador"]');
-    seletor.value = '8';
-    seletor.dispatchEvent(new Event('change'));
+    clicar('[aria-label="Escolher jogador"]');
+    clicar('app-seletor [role="option"]');
     fixture.detectChanges();
     clicar('[data-pagina-id="11"]');
     expect(raiz().textContent).toContain('Somente leitura');

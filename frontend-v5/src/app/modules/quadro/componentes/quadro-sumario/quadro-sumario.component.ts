@@ -18,6 +18,7 @@ import {
   formaDoLugar,
   tituloDoLugar,
 } from '../../quadro-apresentacao';
+import { Linha } from '../../../../shared/ui/linha/linha.component';
 
 /**
  * Painel "Sumário" (`quadro-02`): os itens do quadro agrupados por categoria, com "ir até o item",
@@ -26,7 +27,7 @@ import {
  */
 @Component({
   selector: 'app-quadro-sumario',
-  imports: [Botao, BotaoIcone, Cartao, Icone, Tooltip],
+  imports: [Linha, Botao, BotaoIcone, Cartao, Icone, Tooltip],
   templateUrl: './quadro-sumario.component.html',
   styleUrl: './quadro-sumario.component.scss',
 })

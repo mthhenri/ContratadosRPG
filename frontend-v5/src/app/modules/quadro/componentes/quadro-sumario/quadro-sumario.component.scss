@@ -46,26 +46,13 @@
     }
 
     &__item {
-        justify-content: flex-start;
+        flex-wrap: nowrap;
         width: 100%;
-        min-height: 30px;
-        padding: 6px 8px;
-        text-align: left;
-        text-transform: none;
-        letter-spacing: 0;
-        font-family: var(--font-sans);
-        font-weight: 400;
-        background: var(--surface-2);
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
     }
 
     &__titulo {
         flex: 1;
         min-width: 0;
-        font-size: 12px;
         overflow-wrap: anywhere;
     }
 

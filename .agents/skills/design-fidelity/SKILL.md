@@ -101,13 +101,16 @@ Screenshot ou relato de subagente não fecha o gate: olhe você. Sem como rodar,
 
 ## Antes de entregar
 
-- **Controle por controle**, nos `.html` da tarefa: cada um leva o componente (ou está dentro do `app-campo`), e o
+- **Controle por controle**, nos `.html` e nos `template:` dos `.ts` da tarefa: cada um leva o componente (ou está dentro do `app-campo`), e o
   `.scss` não o redesenha. Liste com o comando abaixo; `checkbox`, `radio`, `file`, `color` e `range` não têm
   componente.
 
   ```bash
-  grep -n -A4 -E "<(button|input|select|textarea)\b" <arquivos .html da tarefa>
+  grep -n -A4 -E "<(button|input|select|textarea)\b" <arquivos .html e .ts da tarefa>
   ```
+- No `frontend-v5/`, o `npm run repo:verificar` conta por arquivo o controle sem componente e o componente redesenhado
+  por classe local, e reprova se a conta mudar. Subiu: use o componente. Caiu: `npm run repo:componentes -- --gravar`.
+  `-- --listar` mostra onde estão. A conta não substitui a lista acima: não vê `div` clicável nem seletor descendente.
 - HTML e SCSS legíveis, sem bloco compactado numa linha. Formate **só o que você tocou**, de dentro
   da pasta do site: `npx prettier --write src/caminho/do/arquivo.scss`. O `format:html-scss` reescreve
   o site inteiro, inclusive o que outra sessão está editando.

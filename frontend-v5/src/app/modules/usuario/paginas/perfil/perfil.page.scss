@@ -131,21 +131,6 @@
         gap: 12px;
     }
 
-    &__acao {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 16px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-label);
-
-        @include bp.mobile {
-            min-height: bp.$alvo-toque;
-        }
-    }
-
     &__sucesso {
         font-family: var(--font-mono);
         font-size: 11px;

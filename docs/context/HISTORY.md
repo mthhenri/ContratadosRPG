@@ -58,6 +58,59 @@ Calculadora. O site não mudou; falta o autor escolher.
 - **Testes e tela:** `frontend-v5` 1876, lint sem erros. Na aplicação, em 1366 e 360: abrir não grava nada, o cursor não
   pula depois de gravar e o que foi digitado na troca de aba volta ao recarregar.
 
+## 2027-01-01 — Site 5.0.0: controles feitos à mão trocados pelos componentes
+
+- **Origem:** o autor viu que as telas não usavam os componentes de `shared/ui/`.
+- **Trocado:** Gestão (campos em `app-campo`, listas em `app-seletor`, tamanhos do `app-botao`), Perfil, Caderno (seletor de
+  jogador, `app-paginador`, botões), salvamento do Caderno, histórico de rolagens e a janela de Tema (`app-segmentado`).
+  Saiu o SCSS que redesenhava esses controles.
+- **Rótulo oculto (pedido aceito pelo autor):** `app-campo` ganhou `[rotuloOculto]`, que tira o rótulo da tela e o mantém
+  dando nome ao controle. Usado na busca e no título do Caderno e no nome de categoria do Quadro, que passaram a ter o
+  desenho padrão de campo (o título deixou de ser um texto sem fundo). Desligado por padrão: os outros consumidores de
+  `app-campo` não mudam.
+- **Conferência nova (aceita pelo autor):** `scripts/componentes-a-mao.mjs` roda dentro do `repo:verificar` e do CI e
+  reprova se, em qualquer arquivo do `frontend-v5/`, mudar o número de controles sem componente ou de componentes
+  redesenhados por classe local. Quando cai, `npm run repo:componentes -- --gravar` guarda o ganho; a gravação recusa total
+  maior.
+- **Correção da conta:** os primeiros números (31 e 64 no começo, 12 e 40 depois) eram imprecisos: a busca só lia
+  `.html` (28 componentes usam `template:` no `.ts`), um `appTooltip` valia como componente e a regra de um bloco pegava o
+  elemento de outro. Com a régua nova, o último commit tem 31 e 60.
+- **Base e ficha:** a base foi medida com o trabalho da ficha na pasta, já commitado em `b9f9d6ed`.
+- **Linha clicável (aceita pelo autor):** `shared/ui/linha` (`button[app-linha]`/`span[app-linha]`), com atual, marcada,
+  desabilitada, faixa de cor, traço interrompido e tamanho pequeno; a disposição fica com a tela. Usada na lista de
+  páginas e na busca do Caderno, na agenda, nos anexos e no atrelar do Calendário e no sumário do Quadro; o selo do
+  resultado virou `app-chip`. A conferência também reprova `app-linha` redesenhado por fora.
+- **Conta hoje:** 9 sem componente e 44 redesenhados.
+- **Ficou:** opção marcada (amostras de cor e tipo da conta). Não são linha: gavetas da barra
+  (navegação aprovada), nome dos cartões e a data de hoje no Calendário (títulos clicáveis). Peças do mural e o fundo do
+  painel não são botão comum. A ficha não foi tocada.
+- **Verificado:** 1920×1080 e 360×800, tema escuro e claro em Gestão, Perfil, Caderno e categorias do Quadro; testes 1873 com
+  `NODE_OPTIONS=--no-experimental-webstorage` (P-138), lint dos arquivos sem erro, build. **Não visto na tela:** "Carregar
+  mais" e fechar do histórico, "Recarregar versão" e "Tentar novamente" do Caderno.
+- **Verificado (linha):** agenda, dia aberto, atrelar, lista e busca do Caderno e sumário do Quadro em 1920×1080 e
+  360×800, escuro e claro; testes 1896 (um de rota estourou o tempo numa rodada e passou na seguinte), lint e build.
+- **Paginador (aceito pelo autor):** os botões passaram a ser do `app-botao` no degrau pequeno (saíram as maiúsculas de
+  10px e a altura de 32px); abaixo de 820px os números ficam na fileira de cima. Usos: Gestão e busca do Caderno.
+- **Corrigido:** a linha de filtros da Gestão, com os campos em 200px desta entrega, estourava entre 561 e ~1000px de
+  janela; agora quebra linha. Medido em 600, 700, 960, 1366 e 1920.
+- **Corrigido:** na lista da Gestão, os botões de ação maiores espremiam o nome a zero entre 600 e 820px e o selo de
+  tipo caía por cima dele; a linha agora quebra. Medido de 360 a 1920.
+- **Os casos que ficaram antes da opção marcada, fora a ficha:** 9 sem componente (peças do mural 5, data de hoje no
+  Calendário 2, menu de tipo da conta 1, fundo do painel de rolagens 1) e 20 redesenhados: navegação aprovada 8; título clicável 3; fundo
+  próprio por estar sobre outra coisa 2 (selo da investigação, tela cheia do Quadro); opção marcada e amostra de cor 4;
+  botões dos cartões 3 (resolvidos abaixo).
+- **Botões dos cartões (decisão do autor: tamanho antigo):** a espada e os três pontinhos do combatente chegaram a
+  passar para o tamanho do componente; o autor pediu o tamanho de antes (26×22), e o cartão de combate voltou ao que era,
+  contado como redesenhado (2 casos a mais na base, ajustada à mão). No cartão de mesa saiu a regra local, que já era
+  vencida pelo componente (40×40 na tela).
+- **Opção marcada (aceita pelo autor):** `shared/ui/opcao` (`button[app-opcao]`), nos formatos cartão (cor do tema),
+  etiqueta (tipo da conta) e item (menu de tipos), com tom, marcada e traço interrompido. A conferência também reprova
+  `app-opcao` redesenhado por fora. Medido antes e depois em 1920×1080, 700×900 e 360×800, escuro e claro: igual, menos
+  entre 560 e 820px, onde os três passam à altura de toque de 44px, como os outros componentes.
+- **Conta final:** 8 sem componente e 40 redesenhados.
+- **Rodada final:** 1902 testes, lint e build.
+
+
 ## 2027-01-01 — "Tem certeza?" preenchido e a barra do editor em uma linha
 
 - **Confirmar:** o botão e o item de menu viram um botão cheio na cor de perigo. Só o texto não se distinguia.
@@ -214,6 +267,21 @@ As respostas continuam as mesmas.
   textos, e os ajudantes técnicos com primitivo (o cache do `patchnote` e o resumo do código da passagem).
 - **Conferido:** lint sem erros; 1693 testes no backend e 3330 no `shared`; 79 com PostgreSQL numa cópia do banco;
   respostas e avisos comparados com a versão anterior ao padrão, sem diferença (18, 83, 211, 47 e 105 respostas).
+
+## 2026-12-31 — documentos que se contradiziam: o texto atrasado
+
+Conferidas contra o código as contradições anotadas na revisão das skills. Com o ok do autor, corrigidos oito pontos em
+`SYSTEM.SPEC.md` (quem usa a genérica, `?` e `VALUES` no SQL da genérica, class-validator que não existe, livro da
+5.0.0, tokens), `CONVENTIONS.md` (número da migration, `usuarioRepository`, tokens), `CLAUDE.md`/`AGENTS.md` (livro da
+5.0.0, tokens), `VISUAL.md` (onde a disposição troca) e na skill `design-fidelity`. `repo:verificar` aprovado; só
+documentação.
+
+Decisões do autor em 01/01/2027: o repositório é um só (`BaseRepository` e `GenericRepository` deveriam ser a mesma
+coisa; juntar é código, anotado na `api-generica`), e os componentes de `shared/ui/` são obrigatórios. A `design-fidelity`
+passou a dizer que componente só no nome não conta e a conferir controle por controle. Contagem por texto na 5.0.0, sem
+abrir tela: 31 controles nativos sem componente, e 62 botões com o componente cuja classe local redefine fundo, borda ou
+letra. O `Custom` da genérica virou a exceção escrita do `A | B`, no `PADRAO.md`. A §9 da `SYSTEM.SPEC.md` foi completada com as salas e todos os
+avisos, conferidos contra os gateways, e o `P-162` saiu (o autor preferiu a lista completa a só as regras).
 
 ## 2026-12-31 — Ficha 5.0.0: aba Equipamento em 2/3 e 1/3, Níveis em "Quem é" e o aviso da cópia num ícone
 

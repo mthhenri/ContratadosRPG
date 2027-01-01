@@ -1,0 +1,111 @@
+// Opção que se escolhe. As medidas dos três formatos são as que o tema e a Gestão já usavam. Foco vem do
+// global `button:focus-visible` (`_base.scss`).
+@use "tema/breakpoints" as bp;
+
+:host {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+:host(.opcao--cartao) {
+    gap: 10px;
+    padding: var(--space-8) var(--space-12);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+}
+
+@media (hover: hover) {
+    :host(.opcao--cartao:hover:not(:disabled)) {
+        color: var(--text);
+        border-color: var(--accent-border);
+    }
+}
+
+:host(.opcao--cartao[aria-pressed="true"]) {
+    color: var(--text);
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+}
+
+:host(.opcao--cartao.opcao--tracejada) {
+    border: 2px dashed var(--accent-border);
+}
+
+:host(:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+:host(.opcao--etiqueta) {
+    display: inline-flex;
+    gap: 6px;
+    padding: 5px var(--space-8);
+    font: 600 10px var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-compact);
+}
+
+:host(.opcao--etiqueta.opcao--primario) {
+    color: var(--accent);
+    border-color: var(--accent-border);
+}
+
+:host(.opcao--etiqueta.opcao--neutro) {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border-color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+:host(.opcao--etiqueta.opcao--energia) {
+    color: var(--energy);
+    background: color-mix(in srgb, var(--energy) 10%, transparent);
+    border-color: color-mix(in srgb, var(--energy) 40%, transparent);
+}
+
+:host(.opcao--item) {
+    gap: var(--space-8);
+    min-height: 38px;
+    padding: var(--space-8) 10px;
+    font: 12px var(--font-mono);
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-control);
+}
+
+:host(.opcao--item.opcao--neutro) {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+:host(.opcao--item.opcao--energia) {
+    color: var(--energy);
+    background: color-mix(in srgb, var(--energy) 10%, transparent);
+}
+
+// Depois dos tons: sob o ponteiro o fundo é o mesmo em todos os itens.
+@media (hover: hover) {
+    :host(.opcao--item.opcao:hover) {
+        background: var(--surface-2);
+    }
+}
+
+@include bp.celular {
+    :host(.opcao) {
+        min-height: bp.$alvo-toque;
+    }
+}

@@ -41,37 +41,6 @@
     }
 }
 
-// === Base (escuro/claro) ===
-.config-opcoes {
-    display: flex;
-    gap: 8px;
-}
-
-// ui-19: padding bate com o degrau `pequeno` do app-botao, mas font-size é 12px (o degrau é
-// 11px) — não migrado para `[tamanho]`.
-.config-opcao {
-    flex: 1;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    color: var(--text-dim);
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    padding: 8px 12px;
-
-    &:hover {
-        color: var(--text);
-        border-color: var(--accent-border);
-    }
-
-    &--ativa {
-        color: var(--accent);
-        border-color: var(--accent-border);
-        background: var(--accent-dim);
-    }
-}
-
 // === Presets de accent ===
 .config-swatches {
     display: grid;
@@ -80,25 +49,8 @@
     gap: 8px;
 }
 
-// ui-19: padding bate com o degrau `pequeno` do app-botao, mas font-size é 12px (o degrau é
-// 11px) — não migrado para `[tamanho]`.
+// A cor do tema é um `app-opcao`; aqui só o que é deste painel.
 .config-swatch {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-dim);
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    padding: 8px 12px;
-    text-align: left;
-
-    &:hover {
-        color: var(--text);
-        border-color: var(--accent-border);
-    }
-
     &__amostra {
         flex: 0 0 auto;
         width: 16px;
@@ -108,28 +60,8 @@
         border: 1px solid var(--border-strong);
     }
 
-    &--ativo {
-        color: var(--text);
-        border-color: var(--accent-border);
-        background: var(--accent-dim);
-    }
-
-    &--travado {
-        opacity: 0.4;
-        cursor: not-allowed;
-
-        &:hover {
-            color: var(--text-dim);
-            border-color: var(--border-strong);
-        }
-    }
-
-    // Swatch do slot custom salvo (m1-16): borda tracejada e mais grossa — o "S" de canto anterior
-    // ficava difícil de notar no meio dos presets fixos (feedback do autor).
+    // Slot da cor salva: ocupa a célula toda, dentro do wrapper que segura o botão de remover.
     &--salvo {
-        border-width: 2px;
-        border-style: dashed;
-        border-color: var(--accent-border);
         width: 100%;
     }
 }
@@ -170,18 +102,8 @@
         color: var(--text);
     }
 
-    // Padding/font-size/font-weight/letter-spacing batiam byte a byte com o degrau `pequeno`
-    // (ui-19) — migrado para `[tamanho]="pequeno"`.
     &__salvar {
         margin-left: auto;
-        color: var(--text-dim);
-        background: var(--surface-2);
-        border: 1px solid var(--border-strong);
-
-        &:hover {
-            color: var(--text);
-            border-color: var(--accent-border);
-        }
     }
 
     &__aviso {
@@ -208,28 +130,8 @@
     .config-swatches {
         grid-template-columns: repeat(2, 1fr);
     }
-    .config-opcao,
-    .config-swatch {
-        min-height: bp.$alvo-toque;
-    }
     .config-custom__picker,
     .config-custom__salvar {
         min-height: bp.$alvo-toque;
-    }
-}
-
-// === Botão "Fechar" — linguagem do botão secundário do tema ===
-.config-btn {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    color: var(--text);
-    background: transparent;
-    border: 1px solid var(--border-strong);
-    padding: 8px 16px;
-
-    &:hover {
-        border-color: var(--accent-border);
     }
 }
