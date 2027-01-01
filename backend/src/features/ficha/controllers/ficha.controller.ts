@@ -1,5 +1,4 @@
 import {
-    Body,
     Controller,
     Delete,
     Get,
@@ -81,7 +80,7 @@ export class FichaController {
     constructor(private readonly fichaService: FichaService) {}
 
     @Post()
-    async criar(@Body() dto: FichaCriarDto, @ActiveUser() usuarioAtivo: JwtPayload): Promise<FichaCriadaDto> {
+    async criar(@BodyOrEmpty() dto: FichaCriarDto, @ActiveUser() usuarioAtivo: JwtPayload): Promise<FichaCriadaDto> {
         const resposta = await this.fichaService.criarFicha(dto, usuarioAtivo);
 
         return resposta;
@@ -142,7 +141,10 @@ export class FichaController {
     /** Importação administrativa do arquivo JSON exportado pelo acervo (só `ADMIN`). */
     @TiposPermitidos(TipoUsuarioEnum.ADMIN)
     @Post("importar")
-    async importar(@Body() dto: FichaImportarDto, @ActiveUser() usuarioAtivo: JwtPayload): Promise<FichaImportadaDto> {
+    async importar(
+        @BodyOrEmpty() dto: FichaImportarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<FichaImportadaDto> {
         const resposta = await this.fichaService.importarFicha(dto, usuarioAtivo);
 
         return resposta;
@@ -150,7 +152,7 @@ export class FichaController {
 
     @Post("criatura")
     async criarCriatura(
-        @Body() dto: FichaCriaturaCriarDto,
+        @BodyOrEmpty() dto: FichaCriaturaCriarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaCriaturaCriadaDto> {
         const resposta = await this.fichaService.criarFichaCriatura(dto, usuarioAtivo);
@@ -194,7 +196,10 @@ export class FichaController {
 
     /** NPC reusa imagem, acesso, exclusão e atribuição das rotas genéricas. */
     @Post("npc")
-    async criarNpc(@Body() dto: FichaNpcCriarDto, @ActiveUser() usuarioAtivo: JwtPayload): Promise<FichaNpcCriadaDto> {
+    async criarNpc(
+        @BodyOrEmpty() dto: FichaNpcCriarDto,
+        @ActiveUser() usuarioAtivo: JwtPayload,
+    ): Promise<FichaNpcCriadaDto> {
         const resposta = await this.fichaService.criarFichaNpc(dto, usuarioAtivo);
 
         return resposta;
@@ -293,7 +298,7 @@ export class FichaController {
     @Patch(":id/vitalidade")
     async alterarVitalidade(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: FichaVitalidadeAlterarDto,
+        @BodyOrEmpty() dto: FichaVitalidadeAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAlteradaDto> {
         const fichaVitalidadeInternoAlterarDto: FichaVitalidadeInternoAlterarDto = {

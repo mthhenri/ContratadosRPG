@@ -70,6 +70,7 @@ import {
 } from "../../../core/exceptions";
 import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { validarEstrutura } from "../../../core/generics";
 import { TransactionService } from "../../../database/transaction.service";
 import { Transactional } from "../../../database/transactional.decorator";
 import { CalendarioService } from "../../calendario/services/calendario.service";
@@ -122,6 +123,9 @@ export class PaginaCadernoService {
 
     /** Cria a página privada e a prende na zona "Do Caderno" do quadro onde mora. */
     async criarPagina(dto: PaginaCadernoCriarDto, usuarioAtivo: JwtPayload): Promise<PaginaCadernoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<PaginaCadernoCriarDto>(dto);
+
         // A página nasce.
         const pagina = await this.inserirPagina(dto, usuarioAtivo);
 
@@ -443,6 +447,9 @@ export class PaginaCadernoService {
     }
 
     async alterarPagina(dto: PaginaCadernoAlterarDto, usuarioAtivo: JwtPayload): Promise<PaginaCadernoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<PaginaCadernoAlterarDto>(dto);
+
         // A página, de quem é membro.
         const paginaCadernoRecuperarDto: PaginaCadernoRecuperarDto = {
             id: dto.id,
@@ -546,6 +553,9 @@ export class PaginaCadernoService {
         dto: PaginaCadernoEsquadraoCriarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<PaginaCadernoEsquadraoEstadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<PaginaCadernoEsquadraoCriarDto>(dto);
+
         // A página nasce.
         const criada = await this.inserirPaginaEsquadrao(dto, usuarioAtivo);
 

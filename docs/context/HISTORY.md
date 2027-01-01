@@ -37,6 +37,21 @@ menu ao lado: **o ajuste vale sobre a cópia**.
 Conferido no site rodando: 1920×1080 (dois temas), 1366×768 e 960×1080 (campanha de nome longo) e 360×800.
 Testes do layout e do tema 53/53 (com `NODE_OPTIONS=--no-experimental-webstorage`), lint sem erro e build.
 
+## 2027-01-01 — API: pedido incompleto responde 400 (P-164, P-169, P-170)
+
+- **P-164:** 30 métodos de service começam conferindo o pedido com `validarEstrutura`, e o corpo entra sempre com
+  `@BodyOrEmpty()`; o lint passou a recusar `@Body()`. Peça de livro com `filhos` que não é lista também responde 400.
+- **Validador:** campo de objeto que pode ser nulo recusava o `null` (`gerar-dtos.ts` abria o objeto e perdia o
+  "pode ser nulo"). Agora fica como `object|null`.
+- **P-169:** o inventário de esquadrão recusa item sem os campos ou com categoria que não existe, e quantidade sem
+  `delta`.
+- **P-170:** as médias numa campanha 5.0.0 respondem 400 avisando que a versão não tem a conta. A conta em si não foi
+  criada: é regra de jogo.
+
+Conferido na API rodando, com contas de teste apagadas depois: 155 rotas de escrita sem corpo e com `{}` sem nenhum
+500, e 51 pedidos válidos aceitos nas duas versões. Sobraram as rotas que respondem 200 a um pedido vazio (P-173).
+Sem commit.
+
 ## 2027-01-01 — Site 5.0.0: toda janela sai animada; botões do guia
 
 - **Saída das janelas:** o `app-modal` só animava na abertura. Agora o "×", o fundo e o Escape esperam a descida para

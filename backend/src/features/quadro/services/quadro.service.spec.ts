@@ -982,4 +982,11 @@ describe('QuadroService', () => {
       );
     });
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['criarFio', () => service.criarFio({ campanhaId: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

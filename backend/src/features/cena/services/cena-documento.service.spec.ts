@@ -396,4 +396,11 @@ describe('CenaDocumentoService', () => {
       expect(campanhaGateway.emitirCenaDocumentoAlterado).not.toHaveBeenCalled();
     });
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['anexar', () => service.anexar({ cenaId: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

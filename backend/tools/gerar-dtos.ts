@@ -61,7 +61,8 @@ function lerTipo(leitor: ts.TypeChecker, tipo: ts.Type, niveis: number): unknown
     // Só abre o que é nosso. Data e arquivo são do JavaScript, e ficam como "object".
     const nosso = objeto?.symbol?.declarations?.[0].getSourceFile().fileName.includes("/shared/src/");
     const simples = valores.length === 1 && nosso && !leitor.isArrayType(objeto);
-    return simples && niveis > 0 ? lerCampos(leitor, objeto, niveis - 1) : `object${nulo}`;
+    // O que pode ser nulo não abre: o formato aberto não teria onde dizer que o "null" vale.
+    return simples && niveis > 0 && !nulo ? lerCampos(leitor, objeto, niveis - 1) : `object${nulo}`;
 }
 
 if (process.argv[1]?.includes("gerar-dtos")) writeFileSync(SAIDA, gerarDtos());

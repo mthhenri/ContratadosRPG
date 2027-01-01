@@ -1194,4 +1194,15 @@ describe('EncontroService', () => {
       });
     }
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['adicionarCombatente', () => service.adicionarCombatente({ encontroId: 1 } as never, { sub: 7 } as never)],
+    ['atribuirIniciativa', () => service.atribuirIniciativa({ id: 1 } as never, { sub: 7 } as never)],
+    ['ajustarVida', () => service.ajustarVida({ id: 1 } as never, { sub: 7 } as never)],
+    ['aplicarCondicao', () => service.aplicarCondicao({ id: 1 } as never, { sub: 7 } as never)],
+    ['rolarIniciativasFaltantes', () => service.rolarIniciativasFaltantes({ encontroId: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

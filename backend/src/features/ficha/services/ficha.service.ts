@@ -108,6 +108,7 @@ import {
     type StorageProvider,
 } from "../../../core/storage";
 import { copyWith } from "../../../core/utils/copy-with.util";
+import { validarEstrutura } from "../../../core/generics";
 import { TransactionService } from "../../../database/transaction.service";
 import { Transactional } from "../../../database/transactional.decorator";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
@@ -204,6 +205,9 @@ export class FichaService {
      * têm de ser as mesmas da campanha; senão, `BusinessException`.
      */
     async criarFicha(dto: FichaCriarDto, usuarioAtivo: JwtPayload): Promise<FichaCriadaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaCriarDto>(dto);
+
         // `== null` cobre `undefined` (corpo da requisição, DTO público) e `null` (repasse direto de
         // `duplicarFicha`, que lê `campanhaId` de uma `FichaRecuperadaDto` já tipada `number | null`).
         if (dto.campanhaId == null) {
@@ -525,6 +529,13 @@ export class FichaService {
         // Parte do que quem pede enxerga
         const membro = await this.recuperarMembroLeitor(dto, usuarioAtivo);
 
+        // O motor 5.0.0 ainda não tem esta conta
+        const motor = obterMotorDoRegistro(membro);
+
+        if (motor.codigo === TipoMotorEnum.V5) {
+            throw new BusinessException("As médias do esquadrão ainda não existem nas regras 5.0.0");
+        }
+
         const fichaMembroListarDto: FichaMembroListarDto = {
             campanhaId: dto.campanhaId,
             membro: membro,
@@ -545,7 +556,7 @@ export class FichaService {
             fichas: agentes,
         };
 
-        const medias = obterMotorDoRegistro(membro).ficha.calcularMediasEsquadrao(fichaMediasEsquadraoCalcularDto);
+        const medias = motor.ficha.calcularMediasEsquadrao(fichaMediasEsquadraoCalcularDto);
 
         return medias;
     }
@@ -657,6 +668,9 @@ export class FichaService {
      * estão gravados (`preservarCamposPrivados`, P-080).
      */
     async alterarFicha(dto: FichaInternoAlterarDto, usuarioAtivo: JwtPayload): Promise<FichaAlteradaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaInternoAlterarDto>(dto);
+
         // A ficha precisa existir e ser editável por quem pede
         const fichaRecuperarDto: FichaRecuperarDto = {
             id: dto.id,
@@ -1199,6 +1213,9 @@ export class FichaService {
      * `recuperarFicha` — quem está na sala já podia ver a ficha.
      */
     async criarFichaCriatura(dto: FichaCriaturaCriarDto, usuarioAtivo: JwtPayload): Promise<FichaCriaturaCriadaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaCriaturaCriarDto>(dto);
+
         // Só o mestre cria ameaça
         const fichaMestreConferirDto: FichaMestreConferirDto = {
             campanhaId: dto.campanhaId,
@@ -1309,6 +1326,9 @@ export class FichaService {
         dto: FichaCriaturaInternoAlterarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<FichaCriaturaAlteradaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaCriaturaInternoAlterarDto>(dto);
+
         // A criatura precisa existir e ser editável por quem pede
         const fichaRecuperarDto: FichaRecuperarDto = {
             id: dto.id,
@@ -1369,6 +1389,9 @@ export class FichaService {
 
     /** Cria NPC para o mestre da campanha ou, solto, para mestre de alguma campanha. */
     async criarFichaNpc(dto: FichaNpcCriarDto, usuarioAtivo: JwtPayload): Promise<FichaNpcCriadaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaNpcCriarDto>(dto);
+
         // Só o mestre cria NPC
         const fichaMestreConferirDto: FichaMestreConferirDto = {
             campanhaId: dto.campanhaId,
@@ -1810,6 +1833,9 @@ export class FichaService {
         dto: FichaCampanhaInternoAtribuirDto,
         usuarioAtivo: JwtPayload,
     ): Promise<FichaCampanhaAtribuidaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaCampanhaInternoAtribuirDto>(dto);
+
         // A ficha precisa existir e ser editável por quem pede
         const fichaRecuperarDto: FichaRecuperarDto = {
             id: dto.id,
@@ -1899,6 +1925,9 @@ export class FichaService {
      * ficha não existir; `UnauthorizedAccessException` se o autor não puder conceder.
      */
     async concederAcesso(dto: FichaAcessoConcederDto, usuarioAtivo: JwtPayload): Promise<FichaAcessoConcedidoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<FichaAcessoConcederDto>(dto);
+
         // A ficha precisa existir e ser editável por quem concede
         const fichaRecuperarDto: FichaRecuperarDto = {
             id: dto.fichaId,

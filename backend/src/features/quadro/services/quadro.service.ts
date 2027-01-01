@@ -168,6 +168,7 @@ import {
 } from "@contratados-rpg/shared/validators";
 import { BusinessException, ResourceNotFoundException, UnauthorizedAccessException } from "../../../core/exceptions";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { validarEstrutura } from "../../../core/generics";
 import { TransactionService } from "../../../database/transaction.service";
 import { Transactional } from "../../../database/transactional.decorator";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
@@ -1323,6 +1324,9 @@ export class QuadroService {
     // ── Fios ───────────────────────────────────────────────────────────────────
 
     async criarFio(dto: QuadroFioCriarDto, usuarioAtivo: JwtPayload): Promise<QuadroFioCriadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<QuadroFioCriarDto>(dto);
+
         // As duas pontas, visíveis a quem pede.
         const quadroContextoResolverDto: QuadroContextoResolverDto = {
             campanhaId: dto.campanhaId,

@@ -1241,4 +1241,19 @@ describe('CampanhaService', () => {
       expect(repositorio.alterarInventario).toHaveBeenCalledWith({ campanhaId: 3, itens: [] });
     });
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['criarCampanha', () => service.criarCampanha({} as never, { sub: 7 } as never)],
+    ['entrarCampanha', () => service.entrarCampanha({} as never, { sub: 7 } as never)],
+    ['alterarPapelMembro', () => service.alterarPapelMembro({ id: 1, usuarioId: 2 } as never, { sub: 7 } as never)],
+    ['alterarCampanha', () => service.alterarCampanha({ id: 1 } as never, { sub: 7 } as never)],
+    ['alterarEstado', () => service.alterarEstado({ id: 1 } as never, { sub: 7 } as never)],
+    ['transferirMestre', () => service.transferirMestre({ id: 1 } as never, { sub: 7 } as never)],
+    ['adicionarItemInventario', () => service.adicionarItemInventario({ campanhaId: 1 } as never, { sub: 7 } as never)],
+    ['alterarItemInventario', () => service.alterarItemInventario({ campanhaId: 1, itemId: 'a' } as never, { sub: 7 } as never)],
+    ['ajustarQuantidadeItemInventario', () => service.ajustarQuantidadeItemInventario({ campanhaId: 1, itemId: 'a' } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

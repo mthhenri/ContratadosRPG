@@ -491,4 +491,13 @@ describe('RolagemService', () => {
       expect(resultado).toEqual([resumoRolagem]);
     });
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['registrarRolagem', () => service.registrarRolagem({ fichaId: 1 } as never, { sub: 7 } as never)],
+    ['registrarRolagemAvulso', () => service.registrarRolagemAvulso({ encontroId: 1, combatenteId: 1 } as never, { sub: 7 } as never)],
+    ['registrarCampanhaAvulsa', () => service.registrarCampanhaAvulsa({ campanhaId: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

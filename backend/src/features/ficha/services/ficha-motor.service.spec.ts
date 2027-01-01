@@ -224,8 +224,8 @@ describe("FichaService: versão das regras", () => {
     it("as médias usam o motor da campanha", async () => {
         leituras.listarPorCampanha.mockResolvedValue([]);
         await expect(service.calcularMediasEsquadrao({ campanhaId: CAMPANHA }, dono)).resolves.toBeDefined();
-        await expect(service.calcularMediasEsquadrao({ campanhaId: OUTRA_CAMPANHA }, dono))
-            .rejects.toThrow('O motor 5.0.0 ainda não calcula "calcularMediasEsquadrao"');
+        expect(await avisoDe(service.calcularMediasEsquadrao({ campanhaId: OUTRA_CAMPANHA }, dono)))
+            .toContain("As médias do esquadrão ainda não existem nas regras 5.0.0");
     });
 
     describe("trava da 5.0.0 (m13-03)", () => {

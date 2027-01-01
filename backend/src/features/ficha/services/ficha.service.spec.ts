@@ -1478,6 +1478,16 @@ describe('FichaService', () => {
         .toEqual({ mediaNivel: 2.5, mediaPrestigio: 5.5, quantidade: 2 });
     });
 
+    it('numa campanha 5.0.0, recusa com aviso em vez de erro interno', async () => {
+      campanhaRepositorio.recuperarMembro.mockResolvedValue({
+        papel: TipoCampanhaMembroPapelEnum.JOGADOR, motor: TipoMotorEnum.V5,
+      });
+
+      await expect(service.calcularMediasEsquadrao({ campanhaId: 3 }, usuarioMembro))
+        .rejects.toThrow(new BusinessException('As médias do esquadrão ainda não existem nas regras 5.0.0'));
+      expect(fichaRepositorio.listarVisiveisParaUsuario).not.toHaveBeenCalled();
+    });
+
     it('não infere fichas fora do recorte vazio e preserva primeiro agente', async () => {
       campanhaRepositorio.recuperarMembro.mockResolvedValue({ papel: TipoCampanhaMembroPapelEnum.JOGADOR });
       fichaRepositorio.listarVisiveisParaUsuario.mockResolvedValue([]);
@@ -3882,5 +3892,18 @@ describe('FichaService', () => {
         ).rejects.toThrow(ResourceNotFoundException);
       });
     });
+  });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['criarFicha', () => service.criarFicha({} as never, { sub: 7 } as never)],
+    ['criarFichaCriatura', () => service.criarFichaCriatura({} as never, { sub: 7 } as never)],
+    ['criarFichaNpc', () => service.criarFichaNpc({} as never, { sub: 7 } as never)],
+    ['alterarFicha', () => service.alterarFicha({ id: 1 } as never, { sub: 7 } as never)],
+    ['alterarFichaCriatura', () => service.alterarFichaCriatura({ id: 1 } as never, { sub: 7 } as never)],
+    ['atribuirCampanha', () => service.atribuirCampanha({ id: 1 } as never, { sub: 7 } as never)],
+    ['concederAcesso', () => service.concederAcesso({ fichaId: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
   });
 });

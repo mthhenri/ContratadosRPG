@@ -84,6 +84,7 @@ import {
     type StorageImageSave,
     type StorageProvider,
 } from "../../../core/storage";
+import { validarEstrutura } from "../../../core/generics";
 import { recorteCenasDoPapel, validarCenaVisivelAoPapel } from "../../campanha/cena-visibilidade";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
 import { FichaService } from "../../ficha/services/ficha.service";
@@ -389,6 +390,9 @@ export class EncontroService {
         dto: EncontroMontagemCombatenteAdicionarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<EncontroMontagemCombatenteAdicionarDto>(dto);
+
         // Só o mestre adiciona, e em encontro ainda aberto.
         const encontroRecuperarDto: EncontroRecuperarDto = {
             id: dto.encontroId,
@@ -708,6 +712,9 @@ export class EncontroService {
         dto: EncontroCombatenteIniciativaAtribuirDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<EncontroCombatenteIniciativaAtribuirDto>(dto);
+
         // O combatente e o encontro dele, ainda aberto.
         const encontroCombatenteRecuperarDto: EncontroCombatenteRecuperarDto = {
             id: dto.id,
@@ -802,6 +809,9 @@ export class EncontroService {
         dto: EncontroIniciativaRolarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<EncontroIniciativaRolarDto>(dto);
+
         // Só o mestre, em encontro ainda aberto.
         const encontroRecuperarDto: EncontroRecuperarDto = {
             id: dto.encontroId,
@@ -1104,6 +1114,9 @@ export class EncontroService {
      * nunca é recalculada aqui: soma-se o delta ao valor corrente lido da fonte.
      */
     async ajustarVida(dto: EncontroCombatenteVidaAjustarDto, usuarioAtivo: JwtPayload): Promise<EncontroRecuperadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<EncontroCombatenteVidaAjustarDto>(dto);
+
         // O combatente, pelo mestre.
         const encontroCombatenteRecuperarDto: EncontroCombatenteRecuperarDto = {
             id: dto.id,
@@ -1260,6 +1273,9 @@ export class EncontroService {
         dto: EncontroCombatenteCondicaoAtribuirDto,
         usuarioAtivo: JwtPayload,
     ): Promise<EncontroRecuperadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<EncontroCombatenteCondicaoAtribuirDto>(dto);
+
         // O combatente, pelo mestre.
         const encontroCombatenteRecuperarDto: EncontroCombatenteRecuperarDto = {
             id: dto.id,

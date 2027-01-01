@@ -50,6 +50,9 @@ export default tseslint.config(
       }, {
         selector: 'ArrowFunctionExpression',
         message: 'Não há função no meio do método. Use um laço ou um método com nome.',
+      }, {
+        selector: 'Decorator > CallExpression[callee.name="Body"]',
+        message: 'Use @BodyOrEmpty(): sem corpo, o @Body() entrega undefined e a rota responde 500.',
       }],
       'object-curly-newline': ['error', { ObjectExpression: { multiline: true, minProperties: 1 } }],
       'object-property-newline': 'error',

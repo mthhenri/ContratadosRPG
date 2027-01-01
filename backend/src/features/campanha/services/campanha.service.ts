@@ -59,6 +59,7 @@ import { BusinessException, ResourceNotFoundException, UnauthorizedAccessExcepti
 import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
 import { obterMotorDoRegistro, recuperarMotorDaRequisicao, validarMotorDoConvite } from "../../../core/motor";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { validarEstrutura } from "../../../core/generics";
 import { TransactionService } from "../../../database/transaction.service";
 import { Transactional } from "../../../database/transactional.decorator";
 import { CampanhaRepository } from "../repositories/campanha.repository";
@@ -165,6 +166,9 @@ export class CampanhaService {
      * ainda não alcança a 5.0.0 nem chega aqui (m13-03).
      */
     async criarCampanha(dto: CampanhaCriarDto, usuarioAtivo: JwtPayload): Promise<CampanhaCriadaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaCriarDto>(dto);
+
         // Os dois convites, o de jogador e o de espectador.
         const codigoConvite = this.gerarCodigoConvite();
         const codigoConviteEspectador = this.gerarCodigoConvite();
@@ -285,6 +289,9 @@ export class CampanhaService {
      * não existir; `UnauthorizedAccessException` se o autor não for o mestre.
      */
     async alterarCampanha(dto: CampanhaInternoAlterarDto, usuarioAtivo: JwtPayload): Promise<CampanhaAlteradaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaInternoAlterarDto>(dto);
+
         // A campanha tem de existir.
         const campanhaRecuperarDto: CampanhaRecuperarDto = {
             id: dto.id,
@@ -342,6 +349,9 @@ export class CampanhaService {
      * o índice único `uix_campanha_membro_campanha_usuario_ativo`.
      */
     async entrarCampanha(dto: CampanhaEntrarDto, usuarioAtivo: JwtPayload): Promise<CampanhaEntradaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaEntrarDto>(dto);
+
         // O convite leva a uma campanha deste site.
         const campanhaConviteRecuperarDto: CampanhaConviteRecuperarDto = {
             codigoConvite: dto.codigoConvite,
@@ -485,6 +495,9 @@ export class CampanhaService {
         dto: CampanhaMembroPapelAlterarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaMembroPapelAlteradoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaMembroPapelAlterarDto>(dto);
+
         // Só o mestre, numa campanha que existe.
         const campanhaRecuperarDto: CampanhaRecuperarDto = {
             id: dto.id,
@@ -729,6 +742,9 @@ export class CampanhaService {
         dto: CampanhaInventarioItemAdicionarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaInventarioDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaInventarioItemAdicionarDto>(dto);
+
         // Os itens de hoje, para quem pode mexer neles.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
@@ -794,6 +810,9 @@ export class CampanhaService {
         dto: CampanhaInventarioItemAlterarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaInventarioDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaInventarioItemAlterarDto>(dto);
+
         // Os itens de hoje, e o item pedido entre eles.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
@@ -905,6 +924,9 @@ export class CampanhaService {
         dto: CampanhaInventarioItemQuantidadeAjustarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaInventarioDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaInventarioItemQuantidadeAjustarDto>(dto);
+
         // Os itens de hoje, para quem pode mexer neles.
         const campanhaMembroInternoRecuperarDto: CampanhaMembroInternoRecuperarDto = {
             campanhaId: dto.campanhaId,
@@ -1035,6 +1057,9 @@ export class CampanhaService {
         dto: CampanhaMestreTransferirDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaMestreTransferidoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaMestreTransferirDto>(dto);
+
         // Só o mestre, numa campanha que existe.
         const campanhaRecuperarDto: CampanhaRecuperarDto = {
             id: dto.id,
@@ -1120,6 +1145,9 @@ export class CampanhaService {
         dto: CampanhaEstadoAlterarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<CampanhaEstadoAlteradaDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<CampanhaEstadoAlterarDto>(dto);
+
         // A campanha tem de existir.
         const campanhaRecuperarDto: CampanhaRecuperarDto = {
             id: dto.id,

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
+import { Controller, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common";
 import type { FichaLeituraDto, FichaRecuperarDto, FichaResumoDto } from "@contratados-rpg/shared/dtos/ficha";
 import type {
     FichaAgenteAlterarDto,
@@ -34,7 +34,7 @@ export class FichaAgenteController {
 
     @Post()
     async criar(
-        @Body() dto: FichaAgenteCriarDto,
+        @BodyOrEmpty() dto: FichaAgenteCriarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRecuperadaDto> {
         const ficha = await this.fichaAgenteService.criarFicha(dto, usuarioAtivo);
@@ -45,7 +45,7 @@ export class FichaAgenteController {
     /** Traz uma ficha da 4.1.4 (m14-02). */
     @Post("copias")
     async trazer(
-        @Body() dto: FichaAgenteCopiaCriarDto,
+        @BodyOrEmpty() dto: FichaAgenteCopiaCriarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<FichaAgenteRecuperadaDto> {
         const copia = await this.fichaCopiaService.trazerFicha(dto, usuarioAtivo);

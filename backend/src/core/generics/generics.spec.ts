@@ -6,6 +6,7 @@ import type {
     UsuarioAdministrativoCriarDto, UsuarioCriadoDto, UsuarioCriarDto, UsuarioExcluirDto,
     UsuarioListarDto, UsuarioRecuperarDto,
 } from "@contratados-rpg/shared/dtos/usuario";
+import type { FichaInternoAlterarDto } from "@contratados-rpg/shared/dtos/ficha";
 import { describe, expect, it } from "vitest";
 import { vite as dtoTipo } from "../../../tools/dto-type.js";
 import { gerarDtos } from "../../../tools/gerar-dtos";
@@ -204,6 +205,13 @@ describe("a estrutura", () => {
 
     it("descarta o que não está no DTO", () => {
         expect(validarEstrutura<UsuarioRecuperarDto>({ id: 7, tipo: "ADMIN" } as never)).toEqual({ id: 7 });
+    });
+
+    it("aceita null no campo de objeto que pode ser nulo, e recusa no que não pode", () => {
+        const ficha = { id: 1, nome: "Ana", imagemFoco: null, dados: {} };
+
+        expect(validarEstrutura<FichaInternoAlterarDto>(ficha as never)).toEqual(ficha);
+        expect(() => validarEstrutura<FichaInternoAlterarDto>({ id: 1, nome: "Ana", dados: null } as never)).toThrow();
     });
 
     it("lê os DTOs como eles estão hoje", () => {

@@ -304,6 +304,13 @@ function exigirHabilidadeInicial(tipo: TipoRegraPecaEnum, filhos: readonly Regra
         return;
     }
 
+    // O que não é lista é recusado por `conferirEsqueleto`.
+    const recebidos: unknown = filhos;
+
+    if (!Array.isArray(recebidos)) {
+        return;
+    }
+
     let iniciais = 0;
 
     for (const filho of filhos) {

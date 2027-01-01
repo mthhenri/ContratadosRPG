@@ -42,6 +42,7 @@ import {
 } from "../../../core/exceptions";
 import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { validarEstrutura } from "../../../core/generics";
 import { TransactionService } from "../../../database/transaction.service";
 import { Transactional } from "../../../database/transactional.decorator";
 import { validarCenaVisivelAoPapel } from "../../campanha/cena-visibilidade";
@@ -172,6 +173,9 @@ export class CenaDocumentoService {
 
     /** Anexa no fim da fila um documento da biblioteca da campanha. Idempotente. */
     async anexar(dto: CenaDocumentoVinculoAnexarDto, usuarioAtivo: JwtPayload): Promise<CenaDocumentoResumoDto[]> {
+        // O pedido veio com os campos.
+        validarEstrutura<CenaDocumentoVinculoAnexarDto>(dto);
+
         // A cena que o mestre ainda edita.
         const cenaRecuperarDto: CenaRecuperarDto = {
             id: dto.cenaId,

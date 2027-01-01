@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from "@nestjs/common";
+import { Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from "@nestjs/common";
 import type {
     CampanhaAlteradaDto,
     CampanhaAlterarDto,
@@ -51,7 +51,7 @@ export class CampanhaController {
 
     @Post()
     async criar(
-        @Body() dto: CampanhaCriarDto,
+        @BodyOrEmpty() dto: CampanhaCriarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<CampanhaCriadaDto> {
         const resposta = await this.campanhaService.criarCampanha(dto, usuarioAtivo);
@@ -74,7 +74,7 @@ export class CampanhaController {
 
     @Post("entrar")
     async entrar(
-        @Body() dto: CampanhaEntrarDto,
+        @BodyOrEmpty() dto: CampanhaEntrarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<CampanhaEntradaDto> {
         const resposta = await this.campanhaService.entrarCampanha(dto, usuarioAtivo);
@@ -328,7 +328,7 @@ export class CampanhaController {
     async ajustarQuantidadeItemInventario(
         @Param("id", ParseIntPipe) id: number,
         @Param("itemId") itemId: string,
-        @Body() dto: CampanhaInventarioItemQuantidadeAjustarDto,
+        @BodyOrEmpty() dto: CampanhaInventarioItemQuantidadeAjustarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<CampanhaInventarioDto> {
         const campanhaInventarioItemQuantidadeAjustarDto: CampanhaInventarioItemQuantidadeAjustarDto = {

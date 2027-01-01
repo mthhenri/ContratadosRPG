@@ -33,6 +33,7 @@ import { ROLAGEM_FEED_LIMITE_MAXIMO } from "@contratados-rpg/shared/validators";
 import { BusinessException, ResourceNotFoundException, UnauthorizedAccessException } from "../../../core/exceptions";
 import { CampanhaGateway } from "../../../core/gateway/campanha.gateway";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
+import { validarEstrutura } from "../../../core/generics";
 import { CampanhaRepository } from "../../campanha/repositories/campanha.repository";
 import { EncontroRepository } from "../../encontro/repositories/encontro.repository";
 import { FichaService } from "../../ficha/services/ficha.service";
@@ -79,6 +80,9 @@ export class RolagemService {
      * pela visibilidade (`PUBLICA` vai à sala cheia/espectador; `PRIVADA` só à sala do mestre).
      */
     async registrarRolagem(dto: RolagemFichaRegistrarDto, usuarioAtivo: JwtPayload): Promise<RolagemResumoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<RolagemFichaRegistrarDto>(dto);
+
         // A ficha, que a pessoa tem de poder ver.
         const fichaRecuperarDto: FichaRecuperarDto = {
             id: dto.fichaId,
@@ -126,6 +130,9 @@ export class RolagemService {
         dto: RolagemAvulsoRegistrarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<RolagemAvulsoRegistrarDto>(dto);
+
         // O combatente avulso, do encontro que veio na rota.
         const encontroCombatenteRecuperarDto: EncontroCombatenteRecuperarDto = {
             id: dto.combatenteId,
@@ -176,6 +183,9 @@ export class RolagemService {
         dto: RolagemCampanhaAvulsaRegistrarDto,
         usuarioAtivo: JwtPayload,
     ): Promise<RolagemResumoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<RolagemCampanhaAvulsaRegistrarDto>(dto);
+
         // Só o mestre rola sem ficha.
         const rolagemMestreValidarDto: RolagemMestreValidarDto = {
             campanhaId: dto.campanhaId,

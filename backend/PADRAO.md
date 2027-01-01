@@ -121,13 +121,14 @@ Nem chamada, nem `await`, nem conta, nem objeto montado no `return`.
 
 ### Controller
 
-Só rota, decorators, o DTO e a chamada. Sem `if`, sem `try`. No construtor entra só a service da feature.
+Só rota, decorators, o DTO e a chamada. Sem `if`, sem `try`. No construtor entra só a service da feature. O corpo entra
+com `@BodyOrEmpty()`: com o `@Body()` do Nest, um pedido sem corpo chega `undefined` e a rota responde 500.
 
 ```ts
 @Patch("admin/:id/tipo")
 async alterarTipo(
     @Param("id", ParseIntPipe) id: number,
-    @Body() dto: UsuarioTipoAlterarDto,
+    @BodyOrEmpty() dto: UsuarioTipoAlterarDto,
     @ActiveUser() usuarioAtivo: JwtPayload,
 ): Promise<UsuarioTipoAlteradoDto> {
     const usuarioTipoAlterarDto: UsuarioTipoAlterarDto = {

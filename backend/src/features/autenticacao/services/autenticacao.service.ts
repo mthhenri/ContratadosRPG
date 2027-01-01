@@ -12,6 +12,7 @@ import type {
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
 import { BusinessException } from "../../../core/exceptions";
 import { SessionTokenService } from "../../../core/session/session-token.service";
+import { validarEstrutura } from "../../../core/generics";
 import { UsuarioRepository } from "../../usuario/repositories/usuario.repository";
 import { UsuarioService } from "../../usuario/services/usuario.service";
 
@@ -52,6 +53,9 @@ export class AutenticacaoService {
 
     /** Autentica um usuário pelo login e senha e retorna um JWT + os dados básicos. */
     async autenticarUsuario(dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
+        // O pedido veio com os campos.
+        validarEstrutura<UsuarioAutenticarDto>(dto);
+
         // A conta do login.
         const usuarioLoginRecuperarDto: UsuarioLoginRecuperarDto = {
             login: dto.login,

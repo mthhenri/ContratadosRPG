@@ -594,4 +594,13 @@ describe('PaginaCadernoService', () => {
 
     expect(quadro['prenderPaginaNova']).toHaveBeenCalledWith({ paginaId: 9, usuarioId: 7 });
   });
+
+  // O pedido sem os campos é recusado antes de qualquer leitura ou gravação (P-164, P-169).
+  it.each([
+    ['criarPagina', () => service.criarPagina({ campanhaId: 1 } as never, { sub: 7 } as never)],
+    ['criarPaginaEsquadrao', () => service.criarPaginaEsquadrao({ campanhaId: 1 } as never, { sub: 7 } as never)],
+    ['alterarPagina', () => service.alterarPagina({ id: 1 } as never, { sub: 7 } as never)],
+  ])('recusa %s sem os campos', async (_metodo, chamar) => {
+    await expect(chamar()).rejects.toMatchObject({ response: { mensagem: 'Dados inválidos' } });
+  });
 });

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
+import { Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import type {
     UsuarioAdministrativoCriarDto,
     UsuarioCriadoDto,
@@ -20,7 +20,7 @@ import type {
     UsuarioTipoAlterarDto,
 } from "@contratados-rpg/shared/dtos/usuario";
 import { TipoUsuarioEnum } from "@contratados-rpg/shared/enums";
-import { ActiveUser, TiposPermitidos } from "../../../core/decorators";
+import { ActiveUser, BodyOrEmpty, TiposPermitidos } from "../../../core/decorators";
 import { ReadQuery } from "../../../core/generics";
 import { DocumentarController } from "../../../core/openapi";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
@@ -48,7 +48,7 @@ export class UsuarioController {
     @Patch("perfil")
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async alterarPerfil(
-        @Body() dto: UsuarioPerfilAlterarDto,
+        @BodyOrEmpty() dto: UsuarioPerfilAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioPerfilAlteradoDto> {
         const usuarioPerfilInternoAlterarDto: UsuarioPerfilInternoAlterarDto = {
@@ -64,7 +64,7 @@ export class UsuarioController {
     @Patch("senha")
     @TiposPermitidos(TipoUsuarioEnum.ADMIN, TipoUsuarioEnum.NORMAL, TipoUsuarioEnum.TESTER)
     async alterarSenha(
-        @Body() dto: UsuarioSenhaAlterarDto,
+        @BodyOrEmpty() dto: UsuarioSenhaAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioSenhaAlteradaDto> {
         const usuarioAlterado = await this.usuarioService.alterarSenha(dto, usuarioAtivo);
@@ -94,7 +94,7 @@ export class UsuarioController {
 
     @Post("admin")
     async criar(
-        @Body() dto: UsuarioAdministrativoCriarDto,
+        @BodyOrEmpty() dto: UsuarioAdministrativoCriarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioCriadoDto> {
         const usuarioCriado = await this.usuarioService.criar<UsuarioAdministrativoCriarDto>(dto, usuarioAtivo);
@@ -104,7 +104,7 @@ export class UsuarioController {
     @Patch("admin/:id")
     async alterar(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: UsuarioPerfilAlterarDto,
+        @BodyOrEmpty() dto: UsuarioPerfilAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioPerfilAlteradoDto> {
         const usuarioPerfilInternoAlterarDto: UsuarioPerfilInternoAlterarDto = {
@@ -142,7 +142,7 @@ export class UsuarioController {
     @Patch("admin/:id/tipo")
     async alterarTipo(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: UsuarioTipoAlterarDto,
+        @BodyOrEmpty() dto: UsuarioTipoAlterarDto,
         @ActiveUser() usuarioAtivo: JwtPayload,
     ): Promise<UsuarioTipoAlteradoDto> {
         const usuarioTipoAlterarDto: UsuarioTipoAlterarDto = {
@@ -157,7 +157,7 @@ export class UsuarioController {
     @Patch("admin/:id/senha")
     async resetarSenha(
         @Param("id", ParseIntPipe) id: number,
-        @Body() dto: UsuarioSenhaResetarDto,
+        @BodyOrEmpty() dto: UsuarioSenhaResetarDto,
     ): Promise<UsuarioSenhaResetadaDto> {
         const usuarioSenhaResetarDto: UsuarioSenhaResetarDto = {
             id: id,

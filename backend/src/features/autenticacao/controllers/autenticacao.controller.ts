@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Controller, Post } from "@nestjs/common";
 import type {
     UsuarioAutenticadoDto,
     UsuarioAutenticarDto,
@@ -7,7 +7,7 @@ import type {
     UsuarioPassagemCriadaDto,
     UsuarioPassagemTrocarDto,
 } from "@contratados-rpg/shared/dtos/usuario";
-import { ActiveUser, Public } from "../../../core/decorators";
+import { ActiveUser, BodyOrEmpty, Public } from "../../../core/decorators";
 import { DocumentarController } from "../../../core/openapi";
 import type { JwtPayload } from "../../../core/session/jwt-payload.interface";
 import { AutenticacaoService } from "../services/autenticacao.service";
@@ -28,7 +28,7 @@ export class AutenticacaoController {
 
     @Public()
     @Post("registro")
-    async criarUsuario(@Body() dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
+    async criarUsuario(@BodyOrEmpty() dto: UsuarioCriarDto): Promise<UsuarioCriadoDto> {
         const usuario = await this.autenticacaoService.criarUsuario(dto);
 
         return usuario;
@@ -36,7 +36,7 @@ export class AutenticacaoController {
 
     @Public()
     @Post("login")
-    async autenticarUsuario(@Body() dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
+    async autenticarUsuario(@BodyOrEmpty() dto: UsuarioAutenticarDto): Promise<UsuarioAutenticadoDto> {
         const sessao = await this.autenticacaoService.autenticarUsuario(dto);
 
         return sessao;
@@ -51,7 +51,7 @@ export class AutenticacaoController {
 
     @Public()
     @Post("passagem/trocar")
-    async trocarPassagem(@Body() dto: UsuarioPassagemTrocarDto): Promise<UsuarioAutenticadoDto> {
+    async trocarPassagem(@BodyOrEmpty() dto: UsuarioPassagemTrocarDto): Promise<UsuarioAutenticadoDto> {
         const sessao = await this.passagemService.trocarPassagem(dto);
 
         return sessao;

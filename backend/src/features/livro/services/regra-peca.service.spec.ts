@@ -275,6 +275,15 @@ describe("RegraPecaService — criar com esqueleto", () => {
     expect(linhas).toHaveLength(1);
   });
 
+  it("recusa com aviso os filhos que não são uma lista", async () => {
+    const { servico } = criar([classe(1)]);
+    const habilidade = criarEsqueletoPeca(Tipo.HABILIDADE);
+    const aviso = new BusinessException("Os filhos do esqueleto precisam ser uma lista.");
+
+    await expect(servico.criar({ ...pedido, filhos: {} as never }, admin)).rejects.toThrow(aviso);
+    await expect(servico.criar({ ...pedido, filhos: [{ ...habilidade, filhos: 1 as never }] }, admin)).rejects.toThrow(BusinessException);
+  });
+
   it("recusa filho que não cabe no pai, dados malformados e esqueleto grande demais", async () => {
     const { servico, linhas } = criar([classe(1)]);
     const habilidade = criarEsqueletoPeca(Tipo.HABILIDADE);
